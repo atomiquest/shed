@@ -1,0 +1,10 @@
+{
+  "name": "shed",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "data": "node scripts/fetch-snapshot.mjs",
+    "data:test": "node scripts/fetch-snapshot.mjs --limit 40"
+  }
+}

@@ -38,8 +38,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .ends{display:flex;justify-content:space-between;margin-top:-10px;font-size:13px;color:var(--mute)}
 .day{min-width:4.5em;font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 :focus-visible{outline:3px solid var(--skin2);outline-offset:3px}
-.panel{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
-.panel h2{margin:0 0 8px;font:600 clamp(24px,2.4vw,32px)/1.1 Anybody,sans-serif}
+.wallet,.panel{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
+.wallet>p{margin:0;max-width:62ch;color:var(--mute)}
+.wallet h2,.panel h2{margin:0 0 8px;font:600 clamp(24px,2.4vw,32px)/1.1 Anybody,sans-serif}
 .panel>p{margin:0;max-width:62ch;color:var(--mute)}
 .lps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:20px}
 .lp{display:grid;grid-template-columns:minmax(0,1fr) 112px 3.2em;align-items:center;gap:12px;min-height:64px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
@@ -49,6 +50,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp small{font-size:13px;color:var(--mute)}
 .lp svg{display:block;width:100%;height:auto}
 .lp .v{text-align:end;font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
+.wform{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px;max-width:900px}
+.wform input{flex:1 1 260px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--deep);color:var(--ink);font:16px Figtree,sans-serif}
+.wform input::placeholder{color:#7fa397}
+.wstatus{margin:12px 0 0;min-height:1.5em;color:var(--mute);max-width:70ch}
+.wact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.linkbtn{min-height:44px;padding:0;border:0;background:none;color:var(--skin2);font:inherit;text-decoration:underline;cursor:pointer}
 .note{margin:20px 0 0;font-size:13px;color:var(--mute)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;max-width:1400px;margin:0 auto;font-size:14px;color:var(--mute)}
 .foot a{color:var(--skin2)}
@@ -67,7 +74,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 <header class="band top">
  <div>
   <h1 class="word" aria-label="Shed"><span aria-hidden="true">S</span><span aria-hidden="true">H</span><span aria-hidden="true">E</span><span aria-hidden="true">D</span></h1>
-  <p class="lede">Each scale on this gecko's tail is a Solana token launched in the last 30 days. When a token stops trading, its scale drops off, the way a gecko drops its tail.</p>
+  <p class="lede" id="lede">Each scale on this gecko's tail is a Solana token launched in the last 30 days. When a token stops trading, its scale drops off, the way a gecko drops its tail.</p>
  </div>
  <p class="stat" id="stat">The gecko is waking up.</p>
 </header>
@@ -78,6 +85,18 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  <output class="day" id="day">1 Nov</output>
  <button class="btn ghost" id="rand" type="button">Open a random token</button>
 </div>
+<section class="band wallet">
+ <h2>Check your own wallet</h2>
+ <p>Connect a Solana wallet or paste any address. Your launchpad tokens become the gecko's tail, and the ones that stopped trading drop off.</p>
+ <form class="wform" id="wform">
+  <button class="btn" id="connect" type="button">Connect wallet</button>
+  <label class="sr" for="addr">Solana wallet address</label>
+  <input id="addr" name="addr" type="text" autocomplete="off" spellcheck="false" placeholder="or paste a Solana address">
+  <button class="btn ghost" type="submit">Show this wallet</button>
+ </form>
+ <p class="wstatus" id="wstatus" aria-live="polite"></p>
+ <div class="wact"><span id="wact" hidden><button class="btn ghost" id="back" type="button">Back to all of Solana</button></span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
+</section>
 <section class="band panel">
  <h2>Survival by launchpad</h2>
  <p>Share of tokens still attached seven days after launch. Pick a launchpad to light up its scales on the tail.</p>
@@ -99,7 +118,7 @@ const R=mul(20261201);
 const gauss=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
 const snap=await fetch('data/snapshot.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 const LIVE=!!(snap&&Array.isArray(snap.tokens)&&snap.tokens.length);
-const STEP=2,TAU=Math.PI*2,DAYS=LIVE?(+snap.window_days||30):30,T0=LIVE?Date.parse(snap.window_start):Date.UTC(2026,10,1);
+const STEP=2,TAU=Math.PI*2,DAYMS=864e5;let DAYS=LIVE?(+snap.window_days||30):30,T0=LIVE?Date.parse(snap.window_start):Date.UTC(2026,10,1);
 
 /* ---------- data: CoinGecko snapshot when present, otherwise sample data ---------- */
 const LP=[{id:'pump-fun',name:'Pump.fun',share:.55,k:.5,lam:.9,imm:.04},{id:'raydium-launchlab',name:'LetsBonk',share:.25,k:.55,lam:1.4,imm:.06},{id:'meteora-dbc',name:'Meteora DBC',share:.12,k:.65,lam:2.4,imm:.1},{id:'boop-fun',name:'Boop.fun',share:.08,k:.6,lam:1.8,imm:.07}];
@@ -107,12 +126,12 @@ const LPM=Object.fromEntries(LP.map(l=>[l.id,l]));
 const ADJ=['Sticky','Turbo','Sleepy','Golden','Cosmic','Feral','Smol','Giga','Lil','Baby','Night','Fern','Crispy','Based','Moon','Wet','Tiny','Hyper'];
 const NOUN=['Gecko','Cat','Frog','Dog','Tail','Lizard','Hamster','Moth','Toad','Fish','Duck','Worm','Penguin','Goat','Cricket','Newt','Snail','Otter'];
 const CAUSE=['Liquidity pulled','Volume dried up','Price fell 99%','Holders sold out'];
+const hsh=s=>{let x=2166136261;for(const ch of String(s))x=Math.imul(x^ch.charCodeAt(0),16777619);return(x>>>0)/4294967296};
+const mk=(x,L,D)=>({L,age:Math.max(.02,D-L),D,lp:LPM[x.lp],name:String(x.n||x.s||'Unnamed'),tick:String(x.s||'?').toUpperCase().slice(0,12),cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
 let toks=[];
 if(LIVE){
- const h=s=>{let x=2166136261;for(const ch of String(s))x=Math.imul(x^ch.charCodeAt(0),16777619);return(x>>>0)/4294967296};
  const src=snap.tokens.filter(x=>LPM[x.lp]&&x.L>=0&&x.L<=DAYS),cap=1500,stp=Math.max(1,src.length/cap);
- for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)],D=x.D==null?Infinity:+x.D;
-  toks.push({L:+x.L,age:Math.max(.02,D-x.L),D,lp:LPM[x.lp],name:String(x.n||x.s||'Unnamed'),tick:String(x.s||'?').toUpperCase().slice(0,12),cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,j:h(x.m+'a'),r2:h(x.m+'b')})}
+ for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)];toks.push(mk(x,+x.L,x.D==null?Infinity:+x.D))}
 }else{
  for(let n=0;n<900;n++){
   let u=R(),lp=LP[LP.length-1];
@@ -124,14 +143,15 @@ if(LIVE){
  }
 }
 toks.sort((x,y)=>x.L-y.L);
-const N=toks.length,peakOf=t=>t.series?t.peak:t.peak;
-const rank=new Float32Array(N);[...toks.keys()].sort((x,y)=>peakOf(toks[x])-peakOf(toks[y])).forEach((q,p)=>rank[q]=p/N);
+let N=toks.length,rank;const peakOf=t=>t.peak;
+function ranks(){rank=new Float32Array(N);[...toks.keys()].sort((x,y)=>peakOf(toks[x])-peakOf(toks[y])).forEach((q,p)=>rank[q]=p/N)}
+ranks();
 function liq(t,a){if(a<0||a>=t.age)return 0;const life=Number.isFinite(t.age)?t.age:24;let v=t.peak*(1-Math.exp(-a/(t.pd*.35+.03)));if(a>t.pd)v*=Math.exp(-(a-t.pd)/Math.max(.25,life*.45));if(Number.isFinite(t.age))v*=Math.min(1,(t.age-a)/(t.age*.12+.02));return v}
 function surv(list,a){let n=0,s=0;for(const t of list)if(t.L<=DAYS-a){n++;if(t.age>a)s++}return n?s/n:0}
 const fmt=n=>n.toLocaleString('en-US');
 const asOf=LIVE?new Date(snap.generated_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC':'';
 const money=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
-const dstr=d=>new Date(T0+d*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const dstr=d=>new Date(T0+d*DAYMS).toLocaleDateString('en-GB',DAYS>300?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});
 const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.round(a);return d+(d===1?' day':' days')};
 const status=t=>t.D<=T?`Dropped off after ${ageStr(t.age)}.`:`Still attached, ${ageStr(T-t.L)} old.`;
 
@@ -147,7 +167,9 @@ function spiral(sp){const out=[],Q=sp.turns*TAU,b=Math.log(sp.r0/10)/Q;for(let q
 function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
 function resample(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=c[c.length-1],x=[],y=[];let j=0;for(let s=0;s<=L;s+=STEP){while(j<c.length-2&&c[j+1]<s)j++;const f=(s-c[j])/((c[j+1]-c[j])||1);x.push(p[j][0]+(p[j+1][0]-p[j][0])*f);y.push(p[j][1]+(p[j+1][1]-p[j][1])*f)}return{x:Float32Array.from(x),y:Float32Array.from(y)}}
 
-const born=new Uint8Array(N),dead=new Uint8Array(N),onPile=new Uint8Array(N),bt=new Float32Array(N),SX=new Float32Array(N),SY=new Float32Array(N),PX=new Float32Array(N),PY=new Float32Array(N),PR=new Float32Array(N),SI=new Int32Array(N),SL=new Float32Array(N),shade=new Uint8Array(N);
+let born,dead,onPile,bt,SX,SY,PX,PY,PR,SI,SL,SZ,shade;
+function alloc(){born=new Uint8Array(N);dead=new Uint8Array(N);onPile=new Uint8Array(N);bt=new Float32Array(N);SX=new Float32Array(N);SY=new Float32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);PR=new Float32Array(N);SI=new Int32Array(N);SL=new Float32Array(N);SZ=new Float32Array(N);shade=new Uint8Array(N)}
+alloc();
 let iTip=0,G=null,lay='',BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,M=0,Lb=0,Ltot=0,ib=0,ipv=0,D=6,bodySpots=[],tubs=[];
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,FY=0,X0=0,nb=3,BW=7,heap=new Float32Array(3),inc=1;
 let T=0,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,parts=[],pileList=[],blinkT=-9,nextBlink=2,cur=-1,cardTxt='';
@@ -160,9 +182,9 @@ function build(name){
  [X,Y,NX,NY,LXa,LYa,RXa,RYa,WA]=Array.from({length:9},()=>new Float32Array(M));
  const TL=Ltot-Lb,rows=d=>{const o=[];let j=0;for(let s=Lb+d*.6;s<Ltot-2;s+=d,j++)o.push([s,Math.max(1,Math.floor(tailW((s-Lb)/TL)*.9/d)),j]);return o};
  const cnt=d=>rows(d).reduce((a,q)=>a+q[1],0);
- let lo=1.5,hi=24;for(let it=0;it<28;it++){const m=(lo+hi)/2;if(cnt(m)>=N)lo=m;else hi=m}
+ let lo=1.5,hi=400;for(let it=0;it<28;it++){const m=(lo+hi)/2;if(cnt(m)>=N)lo=m;else hi=m}
  D=lo;let q=0;
- for(const [s,m,j] of rows(D)){for(let c=0;c<m&&q<N;c++,q++){SI[q]=Math.min(M-1,Math.round(s/STEP));SL[q]=(c-(m-1)/2)*D+(m>1?(j%2?.25:-.25)*D:0)}if(q>=N)break}
+ for(const [s,m,j] of rows(D)){for(let c=0;c<m&&q<N;c++,q++){SI[q]=Math.min(M-1,Math.round(s/STEP));SL[q]=(c-(m-1)/2)*D+(m>1?(j%2?.25:-.25)*D:0);SZ[q]=Math.min(D,Math.max(2.5,tailW((s-Lb)/TL)*.95))}if(q>=N)break}
  const sp=[];for(let s=Lb+14;s<Ltot;s+=30+R2()*18){const w=tailW((s-Lb)/TL);sp.push([s,(R2()-.5)*w*.6,(4+R2()*6)*Math.max(.35,w/70)])}
  for(let i=0;i<N;i++){const s=SI[i]*STEP,l=SL[i];let spot=false;for(const [a,b,rr] of sp)if(Math.abs(a-s)<rr&&Math.hypot(a-s,b-l)<rr){spot=true;break}shade[i]=spot?5:Math.min(4,Math.floor((1-rank[i])*5))}
  bodySpots=[];for(let n=0;n<24;n++)bodySpots.push([.33+R2()*.62,(R2()-.5)*1.3,3.6+R2()*6]);for(let n=0;n<7;n++)bodySpots.push([.05+R2()*.14,(R2()-.5)*1.1,2+R2()*2.6]);
@@ -183,7 +205,7 @@ function resize(){
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
  const name=W<640?'tall':'wide';if(name!==lay)build(name);
  k=Math.min(W/G.w,H/G.h);ox=(W-G.w*k)/2;oy=(H-G.h*k)/2;
- FY=(H-oy)/k-6-D*.4;X0=-ox/k;nb=Math.ceil(W/k/BW)+3;heap=new Float32Array(nb);inc=D*D*.62/BW;
+ FY=(H-oy)/k-6-D*.4;X0=-ox/k;BW=Math.max(7,D*1.2);nb=Math.ceil(W/k/BW)+3;heap=new Float32Array(nb);inc=D*D*.62/BW;
  paintBg();pose();rebuildPile();
 }
 
@@ -196,12 +218,12 @@ function pose(){
  for(let q=0;q<N;q++){const i=SI[q];SX[q]=X[i]+NX[i]*SL[q];SY[q]=Y[i]+NY[i]*SL[q]}
 }
 const SHED=['#D6E3DB','#C4D5CB','#B2C6BB','#9FB5A9'];
-function paintOne(i){const t=toks[i];pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);pc.globalAlpha=filter&&t.lp.id!==filter?.16:.92;pc.fillStyle=SHED[t.j*4|0];pc.beginPath();pc.ellipse(PX[i],PY[i],D*.52,D*.38,PR[i],0,TAU);pc.fill();pc.globalAlpha=1}
+function paintOne(i){const t=toks[i];pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);pc.globalAlpha=filter&&t.lp.id!==filter?.16:.92;pc.fillStyle=SHED[t.j*4|0];pc.beginPath();pc.ellipse(PX[i],PY[i],SZ[i]*.52,SZ[i]*.38,PR[i],0,TAU);pc.fill();pc.globalAlpha=1}
 function repaintPile(){pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);for(const i of pileList)paintOne(i)}
 function land(i,x,r){
  const t=toks[i];if(x===undefined){x=SX[i]+(t.j-.5)*G.w*.22;r=t.r2*TAU}
  x=Math.max(X0+4,Math.min(X0+W/k-4,x));const b=Math.max(1,Math.min(nb-2,Math.round((x-X0)/BW)));
- PX[i]=x;PY[i]=FY-heap[b]+D*.2;PR[i]=r;heap[b-1]+=inc*.25;heap[b]+=inc*.5;heap[b+1]+=inc*.25;
+ PX[i]=x;const ic=SZ[i]*SZ[i]*.62/BW;PY[i]=FY-heap[b]+SZ[i]*.2;PR[i]=r;heap[b-1]+=ic*.25;heap[b]+=ic*.5;heap[b+1]+=ic*.25;
  onPile[i]=1;pileList.push(i);paintOne(i)}
 function rebuildPile(){
  heap.fill(0);pileList=[];onPile.fill(0);pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);
@@ -253,15 +275,16 @@ function draw(){
   if(lid<.5){let px=0,py=0;if(ptr){const dx=ptr.x-ex,dy=ptr.y-ey,l=Math.hypot(dx,dy)||1;px=dx/l*2.2;py=dy/l*2.2}
    ctx.beginPath();ctx.ellipse(ex+px,ey+py,7.6,1.7+(RM?0:.8*Math.sin(time*.4)),ea,0,TAU);ctx.fillStyle='#120804';ctx.fill();
    ctx.beginPath();ctx.arc(ex+px-3,ey+py-3.2,1.7,0,TAU);ctx.fillStyle='rgba(255,255,240,.85)';ctx.fill()}}
- ctx.fillStyle='rgba(255,196,138,.07)';ctx.beginPath();for(let i=0;i<N;i++){if(born[i]&&!dead[i])continue;const a=Math.atan2(-NX[SI[i]],NY[SI[i]]),rx=D*.5;ctx.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));ctx.ellipse(SX[i],SY[i],rx,D*.4,a,0,TAU)}ctx.fill();
+ ctx.fillStyle='rgba(255,196,138,.07)';ctx.beginPath();for(let i=0;i<N;i++){if(born[i]&&!dead[i])continue;const a=Math.atan2(-NX[SI[i]],NY[SI[i]]),rx=SZ[i]*.5;ctx.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));ctx.ellipse(SX[i],SY[i],rx,SZ[i]*.4,a,0,TAU)}ctx.fill();
  for(const g of grp)g.length=0;
  for(let i=0;i<N;i++){if(!born[i]||dead[i])continue;(filter&&toks[i].lp.id!==filter?grp[6]:grp[shade[i]]).push(i)}
  for(let g=0;g<7;g++){if(!grp[g].length)continue;ctx.fillStyle=g<6?SH6[g]:'rgba(255,154,82,.15)';ctx.beginPath();
-  for(const i of grp[g]){let e=1;if(!RM){const p=Math.min(1,(time-bt[i])/.35),q=p-1;e=1+2.70158*q*q*q+1.70158*q*q}const rx=D*.56*e;if(rx<=0)continue;const ry=D*.46*e,a=Math.atan2(-NX[SI[i]],NY[SI[i]]);ctx.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));ctx.ellipse(SX[i],SY[i],rx,ry,a,0,TAU)}ctx.fill()}
+  for(const i of grp[g]){let e=1;if(!RM){const p=Math.min(1,(time-bt[i])/.35),q=p-1;e=1+2.70158*q*q*q+1.70158*q*q}const rx=SZ[i]*.56*e;if(rx<=0)continue;const ry=SZ[i]*.46*e,a=Math.atan2(-NX[SI[i]],NY[SI[i]]);ctx.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));ctx.ellipse(SX[i],SY[i],rx,ry,a,0,TAU)}ctx.fill()}
+ if(D*k>26){ctx.textAlign='center';ctx.textBaseline='middle';for(let i=0;i<N;i++){if(!born[i]||dead[i]||(filter&&toks[i].lp.id!==filter)||SZ[i]*k<26)continue;ctx.font=`700 ${Math.min(SZ[i]*.22,13/k)}px Figtree, sans-serif`;ctx.fillStyle=shade[i]>=4?'#FFE7CC':'#2B1206';ctx.fillText(toks[i].tick.slice(0,6),SX[i],SY[i])}ctx.textBaseline='alphabetic';ctx.textAlign='left'}
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(pile,0,0);
  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
- for(const p of parts){ctx.fillStyle=p.a<.06?'#FFE7CC':mix(Math.min(1,p.a/.7));ctx.beginPath();ctx.ellipse(p.x,p.y,D*.52,D*.38,p.r,0,TAU);ctx.fill()}
- if(hover>=0&&born[hover]&&(!dead[hover]||onPile[hover])){const x=dead[hover]?PX[hover]:SX[hover],y=dead[hover]?PY[hover]:SY[hover];ctx.beginPath();ctx.arc(x,y,Math.max(D*1.15,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle='#FFE7CC';ctx.stroke()}
+ for(const p of parts){ctx.fillStyle=p.a<.06?'#FFE7CC':mix(Math.min(1,p.a/.7));ctx.beginPath();ctx.ellipse(p.x,p.y,SZ[p.i]*.52,SZ[p.i]*.38,p.r,0,TAU);ctx.fill()}
+ if(hover>=0&&born[hover]&&(!dead[hover]||onPile[hover])){const x=dead[hover]?PX[hover]:SX[hover],y=dead[hover]?PY[hover]:SY[hover];ctx.beginPath();ctx.arc(x,y,Math.max(SZ[hover]*1.15,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle='#FFE7CC';ctx.stroke()}
  labels();
 }
 function labels(){
@@ -282,7 +305,15 @@ const S7={all:surv(toks,7)};
 const rowsH=LP.map(l=>{const list=toks.filter(t=>t.lp===l),c=[];for(let a=0;a<=14;a++)c.push(surv(list,a));S7[l.id]=c[7];return{l,n:list.length,c}}).sort((a,b)=>b.c[7]-a.c[7]);
 const spark=c=>{const p=c.map((v,a)=>`${(2+a/14*108).toFixed(1)},${(33-v*30).toFixed(1)}`);return `<svg viewBox="0 0 112 36" aria-hidden="true"><path d="M2,33 L${p.join(' L')} L110,33Z" fill="rgba(255,154,82,.18)"/><polyline points="${p.join(' ')}" fill="none" stroke="#FF9A52" stroke-width="2" stroke-linejoin="round"/><circle cx="${(2+7/14*108).toFixed(1)}" cy="${(33-c[7]*30).toFixed(1)}" r="3" fill="#FFC48A"/></svg>`};
 lps.innerHTML=rowsH.map(r=>`<button class="lp" type="button" data-id="${r.l.id}" aria-pressed="false"><span><b>${r.l.name}</b><small>${fmt(r.n)} ${LIVE?'sampled':'launched'}</small></span>${spark(r.c)}<span class="v">${Math.round(r.c[7]*100)}%</span></button>`).join('');
+let MODE='solana',WSAMPLE=false,SOL=null;
+const isSample=()=>MODE==='wallet'?WSAMPLE:!LIVE;
+const nowStr=()=>new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
 function statText(){
+ if(MODE==='wallet'){const list=filter?toks.filter(t=>t.lp.id===filter):toks,who=WSAMPLE?"this sample wallet's":'your';let n=0,al=0,best=null;
+  for(const t of list)if(t.L<=T){n++;if(t.D>T){al++;if(!best||t.L<best.L)best=t}}
+  if(T>=DAYS)return `The gecko dropped ${fmt(n-al)} of ${who} ${fmt(n)} launchpad tokens. ${fmt(al)} ${al===1?'is':'are'} still trading${best?`, and $${best.tick} has held on for ${ageStr(T-best.L)}`:''}.`;
+  if(!n)return `${dstr(T)}. Waiting for the first launch.`;
+  return `${dstr(T)}. ${fmt(n)} of ${who} launchpad tokens launched so far, ${fmt(al)} still trading.`}
  const list=filter?toks.filter(t=>t.lp.id===filter):toks,nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0;
  for(const t of list)if(t.L<=T){n++;if(t.D>T)al++}
  const what=LIVE?'launches we sampled':'tokens launched';
@@ -291,7 +322,7 @@ function statText(){
  return `${dstr(T)}. Of ${fmt(n)} ${what} on ${nm} so far, ${fmt(al)} are still trading.`}
 let lastS='',lastD='';
 function texts(){const s=statText();if(s!==lastS){statEl.textContent=s;cv.setAttribute('aria-label','A gecko whose tail is made of Solana tokens. '+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}}
-const label=()=>{play.textContent=playing?'Pause':T>=DAYS?'Replay the month':'Play'};
+const label=()=>{play.textContent=playing?'Pause':T>=DAYS?(MODE==='wallet'?'Replay':'Replay the month'):'Play'};
 
 /* ---------- shed card ---------- */
 const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg');
@@ -312,7 +343,7 @@ function drawCard(t){
  c.textBaseline='alphabetic';c.fillStyle='#E8F1EA';fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
  c.fillStyle='#A3C2B7';c.font='500 28px Figtree, sans-serif';c.fillText(t.name,500,248);
  let pts=[],pk=0,pa=0,l2,now;
- if(t.series){pts=t.series.length>1?t.series:[0,0];pts.forEach((v,q)=>{if(v>pk){pk=v;pa=q/(pts.length-1)*a}});l2=`Peak 4-hour volume ${money(t.peak||pk)}, around day ${Math.floor(pa)+1}`;now=`${money(t.reserve)} liquidity`}
+ if(t.series){pts=t.series.length>1?t.series:[0,0];pts.forEach((v,q)=>{if(v>pk){pk=v;pa=q/(pts.length-1)*a}});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}, around day ${Math.floor(pa)+1}`;now=`${money(t.reserve)} liquidity`}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
  const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?`Dropped off after ${ageStr(t.age)}. ${t.cause}.`:`Still attached after ${ageStr(a)}, with ${now}.`;
@@ -323,7 +354,7 @@ function drawCard(t){
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=dd?'#CFDDD4':'#FF9A52';c.lineWidth=3;c.stroke();
  c.strokeStyle='#2A5249';c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
  c.font='500 20px Figtree, sans-serif';c.fillStyle='#A3C2B7';c.fillText(`${t.series?'Trading volume':'Liquidity'} from launch to ${dd?'drop-off':'now'}`,x0,y0+30);c.textAlign='right';c.fillText(dstr(dd?t.D:T),x1,y0+30);
- c.font='500 19px Figtree, sans-serif';c.fillText(LIVE?`CoinGecko data as of ${asOf}`:'Sample data, not real figures',x1,600);c.textAlign='left';c.fillText('Data powered by CoinGecko API',60,600);
+ c.font='500 19px Figtree, sans-serif';c.fillText(isSample()?'Sample data, not real figures':`CoinGecko data as of ${MODE==='wallet'?nowStr():asOf}`,x1,600);c.textAlign='left';c.fillText('Data powered by CoinGecko API',60,600);
  cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?`dropped off Solana's long tail after ${ageStr(t.age)}`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
  $('#cardtxt').textContent=cardTxt}
 async function openCard(i){cur=i;try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}drawCard(toks[i]);$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
@@ -342,7 +373,51 @@ lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;fi
 $('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;T=DAYS;slider.value=T;update(true);label();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#another').addEventListener('click',()=>{const c=pickable();if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
-$('#copy').addEventListener('click',async()=>{const o=$('#copied'),txt=cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(LIVE?'.':' (sample data preview).');try{await navigator.clipboard.writeText(txt);o.textContent='Post text copied.'}catch(e){o.textContent='Copying is blocked here. The text: '+txt}});
+$('#copy').addEventListener('click',async()=>{const o=$('#copied'),txt=cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(isSample()?' (sample data preview).':'.');try{await navigator.clipboard.writeText(txt);o.textContent='Post text copied.'}catch(e){o.textContent='Copying is blocked here. The text: '+txt}});
+
+/* ---------- your wallet ---------- */
+const wst=$('#wstatus'),wact=$('#wact'),demo=$('#demo'),addrEl=$('#addr');
+const short=a=>a.slice(0,4)+'…'+a.slice(-4);
+const OFFLINE='Wallet lookups run on the live site, which checks each token with CoinGecko on its server. Try the sample wallet to see how it looks.';
+function useData(list,days,t0){
+ toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
+ alloc();ranks();lay='';parts=[];pileList=[];filter=null;hover=-1;cur=-1;tip.hidden=true;
+ for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
+ slider.max=DAYS;$('#e0').textContent=dstr(0);$('#e1').textContent=dstr(DAYS);
+ $('#lede').textContent=MODE==='wallet'?"Each scale on this gecko's tail is a launchpad token from this wallet, oldest near the body. When a token stops trading, its scale drops off, the way a gecko drops its tail.":"Each scale on this gecko's tail is a Solana token launched in the last 30 days. When a token stops trading, its scale drops off, the way a gecko drops its tail.";
+ T=RM?DAYS:0;slider.value=T;resize();update(true);playing=!RM;lastS='';lastD='';label()}
+function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
+ for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
+  const D=dd?Math.max(L+.05*DAYMS,Math.min(now-.1*DAYMS,L+Math.max(.1,Math.pow(r(),3)*40)*DAYMS)):null;
+  out.push({s:(a+b).length<=9?a+b:b,n:a+' '+b,m:'sample'+i+'_'+(r()*1e9|0),lp:lp.id,L,D,c:dd?CAUSE[r()*CAUSE.length|0]:null,pk:Math.round(5e3+r()*2e5),r:dd?0:Math.round(1e3+r()*4e4),v:Array.from({length:24},(_,q)=>Math.round(Math.exp(-q/4)*(5e3+r()*3e4)))})}
+ return out}
+function showWallet(addr,list,sample){
+ const now=Date.now(),ok=list.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L));
+ if(!ok.length){wst.textContent=`No launchpad tokens found in ${short(addr)}. Try another wallet.`;return}
+ const t0=Math.min(...ok.map(x=>+x.L))-DAYMS*.5;
+ if(!SOL)SOL={toks,DAYS,T0};
+ MODE='wallet';WSAMPLE=sample;
+ useData(ok.map(x=>mk(x,(x.L-t0)/DAYMS,x.D==null?Infinity:(x.D-t0)/DAYMS)),Math.max(7,(now-t0)/DAYMS),t0);
+ wact.hidden=false;
+ wst.textContent=sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad tokens found.`;
+ stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
+async function lookup(raw){
+ const addr=String(raw||'').trim();
+ if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)){wst.textContent="That doesn't look like a Solana address. Check it and try again.";return}
+ wst.textContent='Reading the wallet and checking each token with CoinGecko. This can take up to 30 seconds.';
+ try{const r=await fetch('/api/wallet?address='+encodeURIComponent(addr));let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok||!j){wst.textContent=j&&j.error?String(j.error):OFFLINE;demo.hidden=false;return}
+  showWallet(addr,Array.isArray(j.tokens)?j.tokens:[],false)}
+ catch(e){wst.textContent=OFFLINE;demo.hidden=false}}
+$('#connect').addEventListener('click',async()=>{
+ const p=window.phantom?.solana||window.solflare||window.backpack||window.solana;
+ if(!p||!p.connect){wst.textContent='No Solana wallet found in this browser. Paste an address instead.';return}
+ try{const r=await p.connect();const pk=((r&&r.publicKey)||p.publicKey)?.toString();if(!pk)throw 0;addrEl.value=pk;lookup(pk)}
+ catch(e){wst.textContent="The wallet didn't connect. Try again, or paste the address instead."}});
+$('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value)});
+demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
+$('#back').addEventListener('click',()=>{if(!SOL)return;MODE='solana';WSAMPLE=false;useData(SOL.toks,SOL.DAYS,SOL.T0);wact.hidden=true;wst.textContent='Showing all of Solana again.'});
+demo.hidden=LIVE;
 
 /* ---------- loop ---------- */
 function frame(now){
