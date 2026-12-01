@@ -57,7 +57,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .attr{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px;text-decoration:none}
-.attr img{width:22px;height:22px;flex:none}
+.attr img{width:auto;height:24px;flex:none}
 .attr:hover span,.attr:focus-visible span{text-decoration:underline}
 .wform{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px;max-width:900px}
 .wform input{flex:1 1 260px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--deep);color:var(--ink);font:16px Figtree,sans-serif}
@@ -88,7 +88,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  <p class="stat" id="stat">The gecko is waking up.</p>
 </header>
 <section class="stage" id="stage"><canvas id="cv" role="img" aria-label="A gecko whose tail is made of Solana tokens"></canvas><div class="tip" id="tip" hidden></div></section>
-<div class="band src"><p class="srcnote" id="src1"></p><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Data powered by</span><img src="assets/coingecko-symbol.svg" alt="" width="22" height="22"><b>CoinGecko API</b></a></div>
+<div class="band src"><p class="srcnote" id="src1"></p><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></div>
 <div class="band controls">
  <button class="btn" id="play" type="button">Play</button>
  <div class="scrub"><label class="sr" for="t">Day of the month</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" aria-hidden="true"><span id="e0">1 Nov</span><span id="e1">1 Dec</span></div></div>
@@ -337,7 +337,7 @@ function texts(){const s=statText();if(s!==lastS){statEl.textContent=s;cv.setAtt
 const label=()=>{play.textContent=playing?'Pause':T>=DAYS?'Replay':'Play'};
 
 /* ---------- shed card ---------- */
-const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/coingecko-symbol.svg';
+const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/GT-Lockup-1.svg';
 function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=Math.PI/6+q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r*1.12)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
 function drawCard(t){
@@ -366,7 +366,7 @@ function drawCard(t){
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=dd?'#CFDDD4':'#FF9A52';c.lineWidth=3;c.stroke();
  c.strokeStyle='#2A5249';c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
  c.font='500 20px Figtree, sans-serif';c.fillStyle='#A3C2B7';c.fillText(`${t.series?'Trading volume':'Liquidity'} from launch to ${dd?'drop-off':'now'}`,x0,y0+30);c.textAlign='right';c.fillText(dstr(dd?t.D:T),x1,y0+30);
- c.font='500 19px Figtree, sans-serif';c.fillText(isSample()?'Sample data, not real figures':`CoinGecko data as of ${MODE==='wallet'?nowStr():asOf}`,x1,600);c.textAlign='left';{let tx=60;if(cgImg.complete&&cgImg.naturalWidth){c.drawImage(cgImg,60,580,26,26);tx=96}c.fillText('Data powered by CoinGecko API',tx,600)}
+ c.font='500 19px Figtree, sans-serif';c.fillText(isSample()?'Sample data, not real figures':`CoinGecko data as of ${MODE==='wallet'?nowStr():asOf}`,x1,600);c.textAlign='left';{const lbl='On-chain data powered by';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,60,600);c.drawImage(cgImg,60+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',60,600)}
  cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?`dropped off Solana's long tail after ${ageStr(t.age)}`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
  $('#cardtxt').textContent=cardTxt}
 async function openCard(i){cur=i;try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}drawCard(toks[i]);$('#copied').textContent='';if(!dlg.open)dlg.showModal()}

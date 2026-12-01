@@ -50,7 +50,7 @@ A token counts as still trading when its main pool holds at least $1,000 of liqu
 
 **Following launches from birth.** Token listings drop dead pools over time, so a look-back sample over-represents survivors: in our first 60-day run, week-one survival rose from about 2% for launches one to two weeks old to 14–21% for launches five to eight weeks old, while the number of older LetsBonk and Meteora DBC pools returned shrank sharply. So every run also records launches from the previous 12 hours (`data/registry.json`) and keeps re-checking each one. Survival figures use only launches from the last 14 days plus every launch followed from birth; one-month survival appears once at least 50 followed launches are 30 days old.
 
-Data is credited as "Data powered by CoinGecko API" with CoinGecko's official symbol (`assets/coingecko-symbol.svg`, unmodified, from CoinGecko's Long Tail Builder Kit), linked to the CoinGecko API page, directly under the gecko and on every token card, following CoinGecko's attribution guide. Each section also names the endpoints behind it.
+Onchain data is credited as "On-chain data powered by" with the official GeckoTerminal lockup for dark backgrounds (`assets/GT-Lockup-1.svg`, unmodified, from CoinGecko's Brand Kit), linked to the CoinGecko API page, directly under the gecko and on every token card, following CoinGecko's attribution guide. The footer also credits "Data powered by CoinGecko API". Each section names the endpoints behind it.
 
 ## How Solana is used
 
@@ -60,7 +60,7 @@ Data is credited as "Data powered by CoinGecko API" with CoinGecko's official sy
 ## Project layout
 
 ```
-assets/coingecko-symbol.svg    CoinGecko's official symbol, used for attribution
+assets/GT-Lockup-1.svg         official GeckoTerminal lockup (Brand Kit), used for attribution
 index.html                     the page: gecko, timeline, launchpad survival, token cards, wallet view
 api/wallet.js                  serverless wallet lookup (Solana RPC + CoinGecko)
 scripts/fetch-snapshot.mjs     builds data/snapshot.json from the CoinGecko API
