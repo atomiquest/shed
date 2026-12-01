@@ -30,7 +30,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 ## Phase 1: design (2 to 5 Dec)
 
 - [ ] Pick the gecko species and palette (atomiquest is researching species). Direction so far: a green gecko, original, never CoinGecko's mascot. Previews tried: green day gecko on dark bark (OG SHED's pick) and on plum night. Red markings only on the body, never on tail scales; a natural leaf green, not CoinGecko's brand green
-- [ ] Move every colour in index.html into one palette object, with no visual change, so the species decision is a one-line swap
+- [x] Move every colour in index.html into one palette object, with no visual change, so the species decision is a one-line swap (`SPECIES` / `const P` in the head script)
 - [ ] Gecko redesign: convincingly a gecko (broad head, lidded eyes, toe pads, thick tail base), richer skin, more life at rest
 - [ ] First screen: the hero moment, headline and gecko working as one composition
 - [ ] Playback: scales crack before they fall, a better shed-skin pile, a clear ending beat
