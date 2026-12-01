@@ -16,7 +16,7 @@ Prefer your own machine? `git clone https://github.com/atomiquest/shed && cd she
 
 ### 2. OG SHED: the original claude.ai chat in the SHED project
 
-The coordinator. Already set up. Use it for research, reviews, browser checks in your Chrome, and to keep `docs/PLAN.md` current.
+The coordinator and research designer. Already set up. Use it for research (gecko biology, species, references, the metaphor), reviews, browser checks in your Chrome, and to keep `docs/PLAN.md` current. Research notes go in `docs/research/`; decisions go in `docs/PLAN.md`.
 
 ### 3. Optional role chats in the SHED project
 
@@ -24,7 +24,7 @@ Only start one when you want to think something through with a specialist yourse
 
 > You're the {designer | data-analyst | qa-tester | judge | storyteller} for SHED. Read CLAUDE.md, docs/PLAN.md and .claude/agents/{role}.md in github.com/atomiquest/shed, and follow the agent file.
 
-A designer chat is the useful one now, for researching gecko species with you.
+Not needed for design research: OG SHED covers that.
 
 ## Kickoff prompt for Claude Code (Phase 1)
 

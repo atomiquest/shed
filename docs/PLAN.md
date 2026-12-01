@@ -13,7 +13,7 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 | qa-tester agent | Browser checks before visual changes ship |
 | judge agent | Independent review at the end of each phase |
 | storyteller agent | README, demo script, X thread, submission text |
-| OG SHED (claude.ai chat) | Coordinator: research, browser checks in your Chrome, reviews, keeping this plan current |
+| OG SHED (claude.ai chat) | Coordinator and research designer: gecko research and references, browser checks in your Chrome, reviews, keeping this plan current |
 
 How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
