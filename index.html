@@ -201,7 +201,10 @@ const SH={
  wide:{w:1600,h:600,base:6,ctrl:[[140,300],[205,292],[275,283],[345,281],[445,292],[545,314],[625,334],[735,372],[875,396],[1005,382],[1095,335]],sp:{cx:1300,cy:285,r0:150,turns:1.6,th:Math.PI,dir:1}},
  tall:{w:700,h:1080,base:6,ctrl:[[335,60],[340,125],[346,195],[350,262],[352,362],[348,462],[340,532],[324,632],[308,742],[304,805]],sp:{cx:440,cy:850,r0:132,turns:1.6,th:Math.PI,dir:-1}}
 };
-const BODY=[[0,0],[.006,22],[.02,38],[.05,52],[.1,62],[.15,61],[.21,47],[.27,40],[.33,52],[.45,80],[.62,90],[.8,82],[.92,74],[1,73]];
+const BODY=[[0,0],[.004,26],[.012,42],[.03,57],[.06,71],[.09,82],[.125,90],[.155,94],[.19,82],[.235,60],[.265,58],[.31,68],[.37,78],[.48,96],[.62,102],[.74,98],[.82,88],[.89,88],[1,88]];
+/* fleshy tail base: over the first 150 units of tail the skin swells by this much and fades into the band;
+   scales are drawn on top, so none moves or hides, and empty slots there show as faint imprints */
+const SLV=[[0,15],[30,20],[70,10],[110,3],[150,0]];
 const kf=(arr,t)=>{for(let i=1;i<arr.length;i++)if(t<=arr[i][0]){const a=arr[i-1],b=arr[i],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(f*Math.PI))/2}return arr[arr.length-1][1]};
 const tailW=f=>70*Math.pow(Math.max(0,1-f),.8)+3;
 function spiral(sp){const out=[],Q=sp.turns*TAU,b=Math.log(sp.r0/10)/Q;for(let q=0;q<=Q;q+=.28){const th=sp.th+sp.dir*q,r=sp.r0*Math.exp(-b*q);out.push([sp.cx+r*Math.cos(th),sp.cy+r*Math.sin(th)])}return out}
@@ -211,16 +214,16 @@ function resample(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.h
 let born,dead,onPile,bt,SX,SY,PX,PY,PR,SI,SL,SZ,shade;
 function alloc(){born=new Uint8Array(N);dead=new Uint8Array(N);onPile=new Uint8Array(N);bt=new Float32Array(N);SX=new Float32Array(N);SY=new Float32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);PR=new Float32Array(N);SI=new Int32Array(N);SL=new Float32Array(N);SZ=new Float32Array(N);shade=new Uint8Array(N)}
 alloc();
-let iTip=0,G=null,lay='',BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,M=0,Lb=0,Ltot=0,ib=0,ipv=0,D=6,bodySpots=[],tubs=[];
+let iTip=0,G=null,lay='',BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,iS=0,ipv=0,D=6,bodySpots=[],tubs=[];
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,FY=0,X0=0,nb=3,BW=7,heap=new Float32Array(3),inc=1;
-let T=0,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,parts=[],pileList=[],blinkT=-9,nextBlink=2,cur=-1,cardTxt='';
+let T=0,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,parts=[],pileList=[],blinkT=-9,nextBlink=2,lidB=.32,cur=-1,cardTxt='';
 
 function build(name){
  lay=name;G=SH[name];const R2=mul(77);
  const pts=sampleCR(G.ctrl.concat(spiral(G.sp)),24);
  let lb=0;for(let i=1;i<=G.base*24;i++)lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
- const r=resample(pts);BX=r.x;BY=r.y;M=BX.length;Ltot=(M-1)*STEP;Lb=lb;ib=Math.round(Lb/STEP);ipv=Math.round(.27*Lb/STEP);
- [X,Y,NX,NY,LXa,LYa,RXa,RYa,WA]=Array.from({length:9},()=>new Float32Array(M));
+ const r=resample(pts);BX=r.x;BY=r.y;M=BX.length;Ltot=(M-1)*STEP;Lb=lb;ib=Math.round(Lb/STEP);ipv=Math.round(.27*Lb/STEP);iS=Math.min(M-1,ib+Math.round(150/STEP));
+ [X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO]=Array.from({length:10},()=>new Float32Array(M));
  const TL=Ltot-Lb,rows=d=>{const o=[];let j=0;for(let s=Lb+d*.6;s<Ltot-2;s+=d,j++)o.push([s,Math.max(1,Math.floor(tailW((s-Lb)/TL)*.9/d)),j]);return o};
  const cnt=d=>rows(d).reduce((a,q)=>a+q[1],0);
  let lo=1.5,hi=400;for(let it=0;it<28;it++){const m=(lo+hi)/2;if(cnt(m)>=N)lo=m;else hi=m}
@@ -228,8 +231,8 @@ function build(name){
  for(const [s,m,j] of rows(D)){for(let c=0;c<m&&q<N;c++,q++){SI[q]=Math.min(M-1,Math.round(s/STEP));SL[q]=(c-(m-1)/2)*D+(m>1?(j%2?.25:-.25)*D:0);SZ[q]=Math.min(D,Math.max(2.5,tailW((s-Lb)/TL)*.95))}if(q>=N)break}
  const sp=[];for(let s=Lb+14;s<Ltot;s+=30+R2()*18){const w=tailW((s-Lb)/TL);sp.push([s,(R2()-.5)*w*.6,(4+R2()*6)*Math.max(.35,w/70)])}
  for(let i=0;i<N;i++){const s=SI[i]*STEP,l=SL[i];let spot=false;for(const [a,b,rr] of sp)if(Math.abs(a-s)<rr&&Math.hypot(a-s,b-l)<rr){spot=true;break}shade[i]=spot?5:Math.min(4,Math.floor((1-rank[i])*5))}
- bodySpots=[];for(let n=0;n<24;n++)bodySpots.push([.33+R2()*.62,(R2()-.5)*1.3,3.6+R2()*6]);for(let n=0;n<7;n++)bodySpots.push([.05+R2()*.14,(R2()-.5)*1.1,2+R2()*2.6]);
- tubs=[];for(let t=.3;t<.97;t+=.032)tubs.push([t,.3],[t+.016,-.3]);
+ bodySpots=[];for(let n=0;n<46;n++)bodySpots.push([.3+R2()*.66,(R2()-.5)*1.3,2.6+R2()*3.4]);for(let n=0;n<12;n++)bodySpots.push([.03+R2()*.18,(R2()-.5)*1.2,1.6+R2()*1.8]);
+ tubs=[];for(let t=.3;t<.97;t+=.024)for(const lf of [.22,.5,-.22,-.5])tubs.push([t+(R2()-.5)*.01,lf+(R2()-.5)*.08,1.6+R2()*.6]);
  iTip=ib;for(let i=ib;i<M;i++){if(name==='wide'?BY[i]<BY[iTip]:BX[i]>BX[iTip])iTip=i}
 }
 
@@ -282,40 +285,64 @@ const SH6=[...P.scales,P.spot],grp=[[],[],[],[],[],[],[]];
 const mix=m=>lerp(P.skin,P.shed,m);
 function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=b;i>=a;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.closePath()}
 function legs(){
- ctx.lineCap='round';ctx.lineJoin='round';
- for(const [tf,front] of [[.36,1],[.84,0]])for(const sg of [1,-1]){
+ ctx.lineCap='round';ctx.lineJoin='round';const pads=[];
+ for(const [tf,front] of [[.37,1],[.86,0]])for(const sg of [1,-1]){
   const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.07*Math.sin(time*1.3+tf*9+sg);
   const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
-  const sx=X[i]+ux*w*.5,sy=Y[i]+uy*w*.5;
-  const [u,l,hd,L1,L2,TLn]=front?[dir(.35+wob,tx,ty),dir(1.15-wob,-tx,-ty),dir(.75,-tx,-ty),34,28,15]:[dir(.3+wob,-tx,-ty),dir(1.2-wob,tx,ty),dir(.7,tx,ty),42,34,17];
+  const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55;
+  // diagonal stride: same-side front and hind legs are posed opposite; widths taper from upper limb to wrist
+  const [u,l,hd,L1,L2,TLn,W1,W2,ang,len]=front?[dir(.35+.25*sg+wob,tx,ty),dir(1.15-.15*sg-wob,-tx,-ty),dir(.75,-tx,-ty),30,26,17,18,12,[-1.2,-.6,0,.6,1.15],[.62,.92,1,.95,.7]]
+   :[dir(.3+.25*sg+wob,-tx,-ty),dir(1.2+.15*sg-wob,tx,ty),dir(.7,tx,ty),38,32,20,24,14,[-1.1,-.5,.05,.55,1.05],[.6,.88,1,1.05,.72]];
   const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
-  for(let q=-2;q<=2;q++){const a=q*.5,c=Math.cos(a),s=Math.sin(a),len=TLn*(q===0?1.05:q*q===1?1:.78);toes.push([wx+(hd[0]*c-hd[1]*s)*len,wy+(hd[0]*s+hd[1]*c)*len])}
-  for(const [col,w1,w2] of [[P.limbEdge,20,7.5],[P.limb,16,4.8]]){ctx.strokeStyle=col;ctx.lineWidth=w1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();ctx.lineWidth=w2;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}
-  ctx.fillStyle=P.skinLight;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(px+4.6,py);ctx.arc(px,py,4.6,0,TAU)}ctx.fill()}}
+  for(let q=0;q<5;q++){const a=ang[q]*sg,c=Math.cos(a),s=Math.sin(a),dx=hd[0]*c-hd[1]*s,dy=hd[0]*s+hd[1]*c,ln=TLn*len[q];toes.push([wx+dx*ln*.9,wy+dy*ln*.9,Math.atan2(dy,dx)]);pads.push(toes[q])}
+  for(const [col,e] of [[P.limbEdge,4],[P.limb,0]]){ctx.strokeStyle=col;ctx.fillStyle=col;
+   ctx.lineWidth=W1+e;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
+   if(!front){ctx.beginPath();ctx.ellipse((sx+ex)/2,(sy+ey)/2,L1*.55+e/2,14+e/2,Math.atan2(u[1],u[0]),0,TAU);ctx.fill()}
+   ctx.lineWidth=W2+e;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();
+   ctx.beginPath();ctx.arc(wx,wy,6+e/2,0,TAU);ctx.fill();
+   ctx.lineWidth=3.8+e*.55;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}}
+ // toe pads: broad flattened tips, with lamellae when they are big enough to see
+ ctx.beginPath();for(const [px,py,a] of pads){ctx.moveTo(px+5*Math.cos(a),py+5*Math.sin(a));ctx.ellipse(px,py,5,4.2,a,0,TAU)}
+ ctx.fillStyle=P.skinLight;ctx.fill();ctx.strokeStyle=tint(P.limbEdge,.8);ctx.lineWidth=1.1;ctx.stroke();
+ if(k*dpr>=1.2){ctx.beginPath();for(const [px,py,a] of pads){const c=Math.cos(a),s=Math.sin(a);for(const o of [-1.6,.6]){const cx=px+c*o,cy=py+s*o;ctx.moveTo(cx+s*3.2,cy-c*3.2);ctx.lineTo(cx-s*3.2,cy+c*3.2)}}ctx.strokeStyle=tint(P.limbEdge,.2);ctx.lineWidth=.8;ctx.stroke()}}
+// the fleshy tail base: one shape over the swollen width, faded along the tail by a gradient (no strips, so no seams)
+function sleeve(a){ctx.beginPath();for(let i=a;i<=iS;i++){const h=WO[i]/2;ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=iS;i>=a;i--){const h=WO[i]/2;ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.closePath()}
+function sleeveEdges(){ctx.beginPath();for(const sg of [1,-1])for(let i=ib;i<=iS;i++){const h=WO[i]/2*sg,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h;i===ib?ctx.moveTo(x,y):ctx.lineTo(x,y)}}
+function fadeAlong(col,a){const g=ctx.createLinearGradient(X[ib],Y[ib],X[iS],Y[iS]);for(let n=0;n<=8;n++){const f=n/8;g.addColorStop(f,tint(col,a*(1-f)*(1-f)))}return g}
 function draw(){
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);
  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  const TL=Ltot-Lb,br=RM?0:Math.sin(time*2.1)*.035;
- for(let i=0;i<M;i++){const s=i*STEP;let w;if(i<=ib){const t=s/Lb;w=kf(BODY,t);if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}else w=tailW((s-Lb)/TL);const h=w/2;WA[i]=w;LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
- ctx.save();ctx.translate(4,9);path(0,ib);ctx.fillStyle=tint(P.shadow,.38);ctx.fill();ctx.restore();
+ for(let i=0;i<M;i++){const s=i*STEP;let w;if(i<=ib){const t=s/Lb;w=kf(BODY,t);if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}else w=tailW((s-Lb)/TL);const h=w/2;WA[i]=w;WO[i]=i>ib&&i<=iS?w+kf(SLV,s-Lb):w;LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
+ ctx.save();ctx.translate(4,9);ctx.fillStyle=tint(P.shadow,.38);path(0,ib);ctx.fill();sleeve(ib);ctx.fillStyle=fadeAlong(P.shadow,.38);ctx.fill();ctx.restore();
  path(ib,M-1);ctx.fillStyle=tint(P.skin,.07);ctx.fill();ctx.lineWidth=1/k;ctx.strokeStyle=tint(P.skinLight,.24);ctx.stroke();
  legs();
  path(0,ib);ctx.fillStyle=P.body;ctx.fill();
- ctx.beginPath();for(let i=3;i<=ib;i++){const h=WA[i]*.21;i===3?ctx.moveTo(X[i]+NX[i]*h,Y[i]+NY[i]*h):ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=ib;i>=3;i--){const h=WA[i]*.21;ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.fillStyle=tint(P.stripe,.55);ctx.fill();
+ sleeve(Math.max(0,ib-2));ctx.fillStyle=fadeAlong(P.body,1);ctx.fill();
+ const sw=i=>{const t=i*STEP/Lb;return WA[i]*.21*Math.max(0,Math.min(1,(t-.24)/.14,(1-t)/.1))},i0=Math.round(.24*Lb/STEP);
+ ctx.beginPath();for(let i=i0;i<=ib;i++){const h=sw(i);ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=ib;i>=i0;i--){const h=sw(i);ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.fillStyle=tint(P.stripe,.25);ctx.fill();
  ctx.save();path(0,ib);ctx.clip();ctx.fillStyle=P.spot;ctx.beginPath();
  for(const [t,lf,r] of bodySpots){const i=Math.round(t*Lb/STEP),h=WA[i]/2*lf,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h,a=Math.atan2(-NX[i],NY[i]);ctx.moveTo(x+r*1.3*Math.cos(a),y+r*1.3*Math.sin(a));ctx.ellipse(x,y,r*1.3,r,a,0,TAU)}ctx.fill();
- ctx.fillStyle=tint(P.tubercle,.55);ctx.beginPath();for(const [t,lf] of tubs){const i=Math.min(ib,Math.round(t*Lb/STEP)),h=WA[i]/2*lf,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU)}ctx.fill();ctx.restore();
- path(0,ib);ctx.strokeStyle=tint(P.outline,.7);ctx.lineWidth=1.4;ctx.stroke();
- const ino=Math.max(1,Math.round(.02*Lb/STEP));ctx.fillStyle=P.nostril;ctx.beginPath();for(const sg of [1,-1]){const h=WA[ino]*.22*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.7,y);ctx.arc(x,y,1.7,0,TAU)}ctx.fill();
- const ie=Math.round(.095*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]);let lid=0;
+ ctx.fillStyle=tint(P.tubercle,.35);ctx.beginPath();for(const [t,lf,r] of tubs){const i=Math.min(ib,Math.round(t*Lb/STEP)),h=WA[i]/2*lf,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h;ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU)}ctx.fill();ctx.restore();
+ ctx.beginPath();for(let i=ib;i>=0;i--)ctx.lineTo(LXa[i],LYa[i]);for(let i=0;i<=ib;i++)ctx.lineTo(RXa[i],RYa[i]);ctx.strokeStyle=tint(P.outline,.7);ctx.lineWidth=1.4;ctx.stroke();
+ sleeveEdges();ctx.strokeStyle=fadeAlong(P.outline,.7);ctx.stroke();
+ const ino=Math.max(1,Math.round(.022*Lb/STEP)),iea=Math.round(.205*Lb/STEP),eaa=Math.atan2(-NX[iea],NY[iea]);ctx.fillStyle=P.nostril;ctx.beginPath();
+ for(const sg of [1,-1]){let h=WA[ino]*.3*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU);h=(WA[iea]/2-6)*sg;x=X[iea]+NX[iea]*h;y=Y[iea]+NY[iea]*h;ctx.moveTo(x+3.2*Math.cos(eaa),y+3.2*Math.sin(eaa));ctx.ellipse(x,y,3.2,2.2,eaa,0,TAU)}ctx.fill();
+ const ie=Math.round(.105*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]);let lid=0;
  if(!RM){if(time>nextBlink){blinkT=time;nextBlink=time+2.5+Math.random()*4}const p=(time-blinkT)/.18;if(p<1)lid=Math.sin(p*Math.PI)}
- for(const sg of [1,-1]){const h=(WA[ie]/2-3)*sg,ex=X[ie]+NX[ie]*h,ey=Y[ie]+NY[ie]*h;
-  ctx.beginPath();ctx.ellipse(ex,ey,11.5,11.5,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
-  ctx.beginPath();ctx.ellipse(ex,ey,10,Math.max(.3,10*(1-lid*.94)),ea,0,TAU);ctx.fillStyle=P.iris;ctx.fill();
-  if(lid<.5){let px=0,py=0;if(ptr){const dx=ptr.x-ex,dy=ptr.y-ey,l=Math.hypot(dx,dy)||1;px=dx/l*2.2;py=dy/l*2.2}
-   ctx.beginPath();ctx.ellipse(ex+px,ey+py,7.6,1.7+(RM?0:.8*Math.sin(time*.4)),ea,0,TAU);ctx.fillStyle=P.pupil;ctx.fill();
-   ctx.beginPath();ctx.arc(ex+px-3,ey+py-3.2,1.7,0,TAU);ctx.fillStyle=tint(P.glint,.85);ctx.fill()}}
- ctx.fillStyle=tint(P.skinLight,.07);ctx.beginPath();for(let i=0;i<N;i++){if(born[i]&&!dead[i])continue;const a=Math.atan2(-NX[SI[i]],NY[SI[i]]),rx=SZ[i]*.5;ctx.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));ctx.ellipse(SX[i],SY[i],rx,SZ[i]*.4,a,0,TAU)}ctx.fill();
+ const cov=RM?.3:lidB+(1-lidB)*lid;
+ for(const sg of [1,-1]){const ux=NX[ie]*sg,uy=NY[ie]*sg,h=WA[ie]/2-11,ex=X[ie]+ux*h,ey=Y[ie]+uy*h;
+  // orbit (its inner half reads as the brow ridge), rim, iris, vertical slit pupil, glint, then the upper lid sliding outward
+  ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,0,TAU);ctx.fillStyle=P.body;ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,sg>0?-.35:Math.PI-.35,sg>0?Math.PI+.35:TAU+.35);ctx.strokeStyle=tint(P.outline,.7);ctx.lineWidth=1.4;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
+  ctx.beginPath();ctx.ellipse(ex,ey,13.5,12,ea,0,TAU);ctx.fillStyle=P.iris;ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.45);ctx.lineWidth=1.6;ctx.stroke();
+  let px=0,py=0;if(ptr){const dx=ptr.x-ex,dy=ptr.y-ey,l=Math.hypot(dx,dy)||1;px=dx/l*2.6;py=dy/l*2.6}
+  ctx.beginPath();ctx.ellipse(ex+px,ey+py,10.5,1.9+(RM?0:.8*Math.sin(time*.4)),lay==='wide'?ea+Math.PI/2:ea,0,TAU);ctx.fillStyle=P.pupil;ctx.fill();
+  ctx.beginPath();ctx.arc(ex+ux*4-NY[ie]*4,ey+uy*4+NX[ie]*4,2,0,TAU);ctx.fillStyle=tint(P.glint,.85);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.clip();const r=14,RR=1.9*r,d=RR+r*(1-2*cov);
+  ctx.beginPath();ctx.arc(ex-ux*d,ey-uy*d,RR,0,TAU);ctx.fillStyle=P.skin;ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.9);ctx.lineWidth=1.8;ctx.stroke();ctx.restore()}
+ const gp=new Path2D(),gb=new Path2D();for(let i=0;i<N;i++){if(born[i]&&!dead[i])continue;const a=Math.atan2(-NX[SI[i]],NY[SI[i]]),rx=SZ[i]*.5,q=SI[i]<iS?gb:gp;q.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));q.ellipse(SX[i],SY[i],rx,SZ[i]*.4,a,0,TAU)}
+ ctx.fillStyle=tint(P.skinLight,.07);ctx.fill(gp);ctx.fill(gb);ctx.fillStyle=tint(P.outline,.14);ctx.fill(gb);
  for(const g of grp)g.length=0;
  for(let i=0;i<N;i++){if(!born[i]||dead[i])continue;(filter&&toks[i].lp.id!==filter?grp[6]:grp[shade[i]]).push(i)}
  for(let g=0;g<7;g++){if(!grp[g].length)continue;ctx.fillStyle=g<6?SH6[g]:tint(P.skin,.15);ctx.beginPath();
@@ -329,7 +356,7 @@ function draw(){
 }
 function labels(){
  const fs=13/k;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.fillStyle=tint(P.mute,.95);ctx.textBaseline='middle';
- const wide=lay==='wide',i=Math.min(M-1,ib+Math.round((wide?70:30)/STEP)),h=WA[i]/2+(wide?16:10)/k;
+ const wide=lay==='wide',i=Math.min(M-1,ib+Math.round((wide?70:30)/STEP)),h=WO[i]/2+(wide?16:10)/k;
  ctx.textAlign=wide?'center':'right';ctx.fillText(`Launched ${dstr(0)}`,X[i]+NX[i]*h,Y[i]+NY[i]*h);
  const j=iTip,hj=WA[j]/2+12/k;
  if(wide){ctx.textAlign='center';ctx.fillText('Newest launches',X[j],Y[j]-hj)}else{ctx.textAlign='left';ctx.fillText('Newest',X[j]+hj,Y[j])}
@@ -469,6 +496,7 @@ function frame(now){
   let tg=RM?0:.12*Math.sin(time*.5);
   if(ptr){const fx=BX[0]-BX[ipv],fy=BY[0]-BY[ipv],px=ptr.x-BX[ipv],py=ptr.y-BY[ipv],d=Math.atan2(fx*py-fy*px,fx*px+fy*py);if(Math.abs(d)<2)tg=Math.max(-.4,Math.min(.4,d))}
   headA+=(tg-headA)*Math.min(1,dt*3);
+  if(!RM){const e=Math.round(.105*Lb/STEP),lt=ptr&&Math.hypot(ptr.x-X[e],ptr.y-Y[e])<220?.18:.32;lidB+=(lt-lidB)*Math.min(1,dt*4)}
   pose();update(false);
   for(let n=parts.length-1;n>=0;n--){const p=parts[n];p.a+=dt;p.vy+=900*dt;p.vx*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;const b=Math.max(1,Math.min(nb-2,Math.round((p.x-X0)/BW)));if(p.y>=FY-heap[b]){parts.splice(n,1);land(p.i,p.x,p.r)}}
   draw();texts()}
