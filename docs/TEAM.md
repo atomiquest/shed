@@ -1,0 +1,42 @@
+# How the SHED team works
+
+Everyone reads `CLAUDE.md` (the product and the rules) and `docs/PLAN.md` (what's next) before starting. The repo is the only source of truth: no copies of the plan in chats or project docs.
+
+## Setting up
+
+### 1. The coder: Claude Code on atomiquest's computer
+
+```bash
+git clone https://github.com/atomiquest/shed
+cd shed
+claude
+```
+
+- Approve the project's `coingecko-docs` MCP when asked.
+- Type `/agents` and check that five agents are listed: designer, data-analyst, qa-tester, judge, storyteller.
+- For local data runs only: `cp .env.example .env` and put the key in `.env`. Never anywhere else.
+- Paste the kickoff prompt below.
+
+### 2. OG SHED: the original claude.ai chat in the SHED project
+
+The coordinator. Already set up. Use it for research, reviews, browser checks in your Chrome, and to keep `docs/PLAN.md` current.
+
+### 3. Optional role chats in the SHED project
+
+Only start one when you want to think something through with a specialist yourself; inside Claude Code the coder calls the agents on its own. The chat needs GitHub connected to read the repo. Open it with:
+
+> You're the {designer | data-analyst | qa-tester | judge | storyteller} for SHED. Read CLAUDE.md, docs/PLAN.md and .claude/agents/{role}.md in github.com/atomiquest/shed, and follow the agent file.
+
+A designer chat is the useful one now, for researching gecko species with you.
+
+## Kickoff prompt for Claude Code (Phase 1)
+
+> Read CLAUDE.md, docs/PLAN.md and docs/TEAM.md. We're starting Phase 1 (design). The gecko's species and colours are not decided yet, so don't change the palette. First, move every colour in index.html (CSS variables, canvas fills, the token card, the particle colour mix) into one palette object at the top of the script, with no visual change, so a new species is a one-line swap. Then use the designer agent to screenshot the page at 1440px and 390px, critique the gecko and the first screen, and redesign the gecko's anatomy so it reads unmistakably as a gecko: broad flat head, lidded eyes, toe pads, a thick tail base. Keep it original, never CoinGecko's mascot. Run the qa-tester before each commit, and tick what you finish in docs/PLAN.md.
+
+## Ground rules for working together
+
+- **Pull before you start, push when you finish.** Only one session edits `index.html` at a time; say so in your commit if you're mid-way through something.
+- **Every task ends with a commit** and a tick in `docs/PLAN.md`. Decisions go in the decisions table with the reason.
+- **Reviews.** The data-analyst reviews any change to the script, the rules or a figure. The qa-tester runs before visual changes ship. The judge reviews at the end of each phase.
+- **atomiquest decides** product questions (look, wording that represents the project, anything public or account-related). Agents propose; they don't post, submit or deploy.
+- **Keys and accounts** never pass through chats or files in the repo.

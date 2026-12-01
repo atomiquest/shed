@@ -13,7 +13,9 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 | qa-tester agent | Browser checks before visual changes ship |
 | judge agent | Independent review at the end of each phase |
 | storyteller agent | README, demo script, X thread, submission text |
-| Claude (claude.ai chat) | Research, browser checks in your Chrome, reviews, keeping this plan current |
+| OG SHED (claude.ai chat) | Coordinator: research, browser checks in your Chrome, reviews, keeping this plan current |
+
+How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 ## Phase 0: foundation (1 Dec) — done
 
@@ -27,6 +29,8 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 
 ## Phase 1: design (2 to 5 Dec)
 
+- [ ] Pick the gecko species and palette (atomiquest is researching species). Direction so far: a green gecko, original, never CoinGecko's mascot. Previews tried: green day gecko on dark bark (OG SHED's pick) and on plum night. Red markings only on the body, never on tail scales; a natural leaf green, not CoinGecko's brand green
+- [ ] Move every colour in index.html into one palette object, with no visual change, so the species decision is a one-line swap
 - [ ] Gecko redesign: convincingly a gecko (broad head, lidded eyes, toe pads, thick tail base), richer skin, more life at rest
 - [ ] First screen: the hero moment, headline and gecko working as one composition
 - [ ] Playback: scales crack before they fall, a better shed-skin pile, a clear ending beat
@@ -67,11 +71,12 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Survival only from the last 14 days plus launches followed from birth | Listings drop dead pools, so older launches look healthier than they were (week-one survival read 2% for 1–2 week old launches vs 14–21% for 5–8 week old ones) |
 | No 30-day survival before judging | It needs followed launches that are 30 days old (about 31 Dec); the page says so |
 | Boop.fun left out | The API returned no pools for it |
+| A green gecko (species to be picked) | atomiquest's call; the leopard-gecko orange is a placeholder until then |
 | Vercel for hosting | Static page plus a small server function, so the key stays hidden for wallet lookups |
 
 ## Open questions for you
 
-- The gecko's look: keep the leopard-gecko orange, or try another species' palette?
+- Which gecko species? (atomiquest researching; this sets the palette)
 - Do you want a custom domain (for example shed.fun), or is a vercel.app link fine?
 - Do you post on X under your own account during the build?
 

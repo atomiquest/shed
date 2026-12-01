@@ -53,7 +53,7 @@ python3 -m http.server 8000                           # view the page; wallet lo
 ## Design system
 
 - Voice: a naturalist's field note about one strange creature, told with real numbers. Plain words, sentence case, no hype.
-- Palette (one night palette in light and dark mode): ground `#0F2B27`, deep `#0A201C`, gecko skin `#FF9A52` / `#E5763A`, light skin `#FFC48A`, spots `#8E3A1C`, shed skin `#CFDDD4`, ink `#E8F1EA`, muted `#A3C2B7`, lines `#2A5249`.
+- Palette: **the gecko is becoming green; the species (and so the palette) is not decided yet, so don't redesign colours until docs/PLAN.md says it's picked.** Current placeholder (one night palette in light and dark mode): ground `#0F2B27`, deep `#0A201C`, gecko skin `#FF9A52` / `#E5763A`, light skin `#FFC48A`, spots `#8E3A1C`, shed skin `#CFDDD4`, ink `#E8F1EA`, muted `#A3C2B7`, lines `#2A5249`.
 - Type: Anybody (display; the wordmark tapers by width and weight like a tail) and Figtree (reading). Tabular numbers for figures.
 - Motion: one orchestrated moment (the month playing back). Everything else answers a visitor's action. Respect `prefers-reduced-motion`.
 - Avoid: neon-on-black crypto look, purple gradients, card grids with identical shadows, all-caps eyebrow labels, emoji icons.
@@ -75,6 +75,8 @@ The main Claude Code session is the coder. Specialists live in `.claude/agents/`
 | `qa-tester` | screenshots across sizes and motion settings, console errors, accessibility |
 | `judge` | independent scoring against the hackathon rules and criteria |
 | `storyteller` | README copy, demo script, X thread, submission text |
+
+Setup steps, kickoff prompt and the rules for working together: `docs/TEAM.md`.
 
 ## Setup for CoinGecko tools in Claude Code
 
