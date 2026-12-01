@@ -22,7 +22,7 @@ const OUT = args.out ?? 'data/snapshot.json';
 
 const RULES = {
   alive_reserve_usd: 1000,  // main pool must hold at least this much liquidity
-  active_volume_usd: 100,   // a 4-hour candle with at least this volume counts as trading
+  active_volume_usd: 1000,  // a 4-hour candle with at least this volume counts as trading (filters out bot dust)
   quiet_hours: 24,          // no trading for this long means the token has dropped off
 };
 
@@ -108,6 +108,7 @@ async function main() {
         }
       }
       process.stdout.write(`\r${lp.name}: day ${d + 1}/${DAYS}, ${launches.size} launches sampled, ${calls} calls`);
+      if (d === 0 && ![...launches.values()].some(t => t.lp === lp.id)) { console.log(`\nNo pools found for dex id "${lp.id}", skipping it.`); break; }
     }
     process.stdout.write('\n');
   }
@@ -150,7 +151,7 @@ async function main() {
     const active = series.filter(([, x]) => x.v >= RULES.active_volume_usd);
     const lastActive = active.length ? active[active.length - 1][0] : null;
     const alive = t.reserve >= RULES.alive_reserve_usd && lastActive !== null && lastActive >= now - RULES.quiet_hours * HOUR;
-    const death = alive ? null : Math.max(t.created + HOUR, lastActive !== null ? lastActive + 4 * HOUR : t.created + HOUR);
+    const death = alive ? null : Math.min(now, Math.max(t.created + HOUR, lastActive !== null ? lastActive + 4 * HOUR : t.created + HOUR));
     const life = series.filter(([ts]) => death === null || ts <= death);
     const maxHigh = Math.max(0, ...life.map(([, x]) => x.h));
     const lastClose = life.length ? life[life.length - 1][1].c : 0;

@@ -8,7 +8,7 @@ const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQd
 const LAUNCHPADS = ['pump-fun', 'raydium-launchlab', 'meteora-dbc', 'boop-fun'];
 // Vanity mint suffixes, used when a graduated token no longer lists its launchpad pool.
 const SUFFIX = [['pump', 'pump-fun'], ['bonk', 'raydium-launchlab'], ['boop', 'boop-fun']];
-const RULES = { alive_reserve_usd: 1000, active_volume_usd: 100 };
+const RULES = { alive_reserve_usd: 1000, active_volume_usd: 1000 };
 const MAX_MINTS = 120, MAX_TOKENS = 40, DAY = 864e5;
 
 const cache = new Map(); // address -> { at, body }, lives as long as the server instance

@@ -45,7 +45,7 @@ The key never reaches the browser.
 | Trading history | `/onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=4` | 4-hour candles from launch to now, used to find when trading stopped and the token's peak |
 | Wallet lookups | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` and `/onchain/networks/solana/pools/{pool}/ohlcv/day` | For a connected wallet: which of its tokens came from a launchpad, where each trades now, and when it stopped |
 
-A token counts as still trading when its main pool holds at least $1,000 of liquidity and it traded at least $100 in a 4-hour window during the last 24 hours. Otherwise it dropped off at its last active window. These thresholds live in `RULES` in `scripts/fetch-snapshot.mjs` and are shown on the page.
+A token counts as still trading when its main pool holds at least $1,000 of liquidity and it traded at least $1,000 in a 4-hour window during the last 24 hours. The $1,000 trading bar filters out tokens kept barely alive by tiny bot trades. Otherwise it dropped off at its last active window. These thresholds live in `RULES` in `scripts/fetch-snapshot.mjs` and are shown on the page.
 
 Data is credited as "Data powered by CoinGecko API" wherever it appears, following CoinGecko's attribution guide.
 
