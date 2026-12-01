@@ -19,6 +19,9 @@ const PER_DAY = +(args['per-day'] ?? 20);     // launches sampled per launchpad 
 const WINDOWS = +(args.windows ?? 4);         // the day is split into this many windows so samples spread across it
 const LIMIT = +(args.limit ?? 0);             // stop after this many tokens (0 = no limit)
 const OUT = args.out ?? 'data/snapshot.json';
+const REGISTRY = args.registry ?? 'data/registry.json'; // launches followed from birth, grows every run
+const FRESH_HOURS = +(args['fresh-hours'] ?? 12);        // each run records launches from this many recent hours
+const FRESH_PER_HOUR = +(args['fresh-per-hour'] ?? 4);   // per launchpad
 
 const RULES = {
   alive_reserve_usd: 1000,  // main pool must hold at least this much liquidity
@@ -136,6 +139,32 @@ async function main() {
     process.stdout.write('\n');
   }
 
+  // 1b. Follow launches from birth. Listings drop dead pools over time, so a look-back sample
+  //     over-represents survivors. Fresh launches are recorded now and re-checked on every run.
+  const registry = existsSync(REGISTRY) ? JSON.parse(readFileSync(REGISTRY, 'utf8')) : { started_at: new Date(now).toISOString(), tokens: {} };
+  let added = 0;
+  for (const lp of LAUNCHPADS) {
+    for (let h = 0; h < FRESH_HOURS && !LIMIT; h++) {
+      const page = await cg('/onchain/pools/megafilter', {
+        networks: 'solana', dexes: lp.id, sort: 'pool_created_at_desc',
+        pool_created_hour_min: h, pool_created_hour_max: h + 1, include: 'base_token', page: 1,
+      });
+      const tokens = new Map((page?.included || []).filter(x => x.type === 'token').map(x => [x.id, x.attributes]));
+      for (const pool of evenly(page?.data || [], FRESH_PER_HOUR)) {
+        const mint = addr(pool.relationships?.base_token?.data?.id);
+        if (!mint || registry.tokens[mint]) continue;
+        const t = tokens.get(pool.relationships.base_token.data.id) || {};
+        registry.tokens[mint] = { lp: lp.id, launchPool: pool.attributes.address, created: Date.parse(pool.attributes.pool_created_at), name: t.name || pool.attributes.name, symbol: t.symbol || '' };
+        added++;
+      }
+    }
+  }
+  for (const [mint, r] of Object.entries(registry.tokens)) {
+    const prev = launches.get(mint);
+    launches.set(mint, { ...(prev || {}), mint, lp: r.lp, launchPool: r.launchPool, created: r.created, name: r.name, symbol: r.symbol, followed: true });
+  }
+  console.log(`Following ${Object.keys(registry.tokens).length} launches from birth (${added} new this run), ${calls} calls`);
+
   // 2. Find each token's main pool today. A graduated token moves to a new DEX pool.
   const list = [...launches.values()];
   for (const group of chunk(list, 30)) {
@@ -199,7 +228,8 @@ async function main() {
   }
   process.stdout.write('\n');
 
-  // 4. Write the snapshot.
+  // 4. Write the snapshot and the registry.
+  if (!LIMIT) { mkdirSync(dirname(REGISTRY), { recursive: true }); writeFileSync(REGISTRY, JSON.stringify(registry)); }
   const day = ts => +((ts - windowStart) / DAY).toFixed(4);
   const snapshot = {
     generated_at: new Date(now).toISOString(),
@@ -208,11 +238,13 @@ async function main() {
     source: 'CoinGecko API (onchain megafilter, tokens multi, token OHLCV)',
     method: { per_launchpad_per_day: PER_DAY, windows_per_day: WINDOWS },
     rules: RULES,
+    followed_since: registry.started_at,
     launchpads: LAUNCHPADS.map(lp => ({ ...lp, sampled: list.filter(t => t.lp === lp.id).length })),
     tokens: list.filter(t => t.created >= windowStart).sort((a, b) => a.created - b.created).map(t => ({
       s: t.symbol, n: t.name, m: t.mint, lp: t.lp, p: t.mainPool,
       L: day(t.created), D: t.death === null ? null : day(t.death),
       c: t.cause, pk: Math.round(t.peak), r: Math.round(t.reserve), v: t.series.map(Math.round),
+      ...(t.followed ? { f: 1 } : {}),
     })),
     api_calls: calls,
   };

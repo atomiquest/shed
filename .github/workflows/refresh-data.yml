@@ -10,6 +10,9 @@ on:
       - .github/workflows/refresh-data.yml
 permissions:
   contents: write
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -27,6 +30,6 @@ jobs:
         run: |
           git config user.name "shed-bot"
           git config user.email "shed-bot@users.noreply.github.com"
-          git add data/snapshot.json
+          git add data/snapshot.json data/registry.json
           git diff --cached --quiet || git commit -m "Refresh launch snapshot"
           git push
