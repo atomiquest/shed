@@ -80,15 +80,20 @@ const evenly = (a, n) => a.length <= n ? a : Array.from({ length: n }, (_, i) =>
 // Keep only launchpads whose dex id exists on Solana, and log the launchpad-like ids we see.
 async function checkDexes() {
   const ids = new Set();
-  for (let page = 1; page <= 20; page++) {
-    const res = await cg('/onchain/networks/solana/dexes', { page });
+  let complete = false;
+  for (let page = 1; page <= 30; page++) {
+    let res;
+    try { res = await cg('/onchain/networks/solana/dexes', { page }); }
+    catch (e) { console.log(`Dex list stopped at page ${page}: ${e.message}`); complete = page > 1; break; }
     const rows = res?.data || [];
     rows.forEach(d => ids.add(d.id));
-    if (rows.length === 0) break;
+    if (rows.length === 0) { complete = true; break; }
   }
+  console.log(`Listed ${ids.size} Solana dex ids${complete ? '' : ' (list may be incomplete)'}`);
   if (!ids.size) return; // couldn't list them; keep the defaults
   const lookalikes = [...ids].filter(id => /pump|bonk|launch|dbc|boop|moon|believe|bags|heaven|letsbonk|jup/i.test(id));
   console.log(`Solana dex ids that look like launchpads: ${lookalikes.join(', ') || 'none'}`);
+  if (!complete) return; // only drop launchpads when we know the full list
   for (let i = LAUNCHPADS.length - 1; i >= 0; i--) {
     if (!ids.has(LAUNCHPADS[i].id)) { console.log(`Skipping ${LAUNCHPADS[i].name}: dex id "${LAUNCHPADS[i].id}" not found`); LAUNCHPADS.splice(i, 1); }
   }
@@ -96,7 +101,7 @@ async function checkDexes() {
 
 async function main() {
   const now = Date.now();
-  await checkDexes();
+  try { await checkDexes(); } catch (e) { console.log(`Launchpad check skipped: ${e.message}`); }
   const windowStart = now - DAYS * DAY;
   const perWindow = Math.max(1, Math.round(PER_DAY / WINDOWS));
   const hours = 24 / WINDOWS;
@@ -224,4 +229,4 @@ function downsample(a, n) {
   return out;
 }
 
-main().catch(e => { console.error('\n' + e.message); process.exit(1); });
+main().catch(e => { console.error('\nFAILED: ' + (e.stack || e.message)); process.exit(1); });
