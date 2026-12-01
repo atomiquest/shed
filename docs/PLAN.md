@@ -1,0 +1,88 @@
+# SHED plan
+
+Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit on **14 Dec**, keeping a day spare.
+
+## Who does what
+
+| Who | Role |
+|---|---|
+| You (atomiquest) | Product lead: decisions, accounts (Vercel, X, Superteam Earn), recording the demo, submitting |
+| Claude Code | The coder: builds in this repo, calls the specialist agents in `.claude/agents/` |
+| designer agent | Gecko, motion, layout, share card |
+| data-analyst agent | Data script, method, verifying every figure |
+| qa-tester agent | Browser checks before visual changes ship |
+| judge agent | Independent review at the end of each phase |
+| storyteller agent | README, demo script, X thread, submission text |
+| Claude (claude.ai chat) | Research, browser checks in your Chrome, reviews, keeping this plan current |
+
+## Phase 0: foundation (1 Dec) — done
+
+- [x] Track chosen: Analytics, Data & Media
+- [x] Repo, README, `.env.example`, key only in GitHub secret
+- [x] Data pipeline: megafilter sampling across Pump.fun, LetsBonk (Raydium LaunchLab), Meteora DBC; token-level 4-hour history; launchpad id check
+- [x] Survivorship-bias check and the fix: launches followed from birth (`data/registry.json`), fair survival figures
+- [x] Wallet view and `api/wallet.js`
+- [x] Official GeckoTerminal attribution
+- [x] First version of the page
+
+## Phase 1: design (2 to 5 Dec)
+
+- [ ] Gecko redesign: convincingly a gecko (broad head, lidded eyes, toe pads, thick tail base), richer skin, more life at rest
+- [ ] First screen: the hero moment, headline and gecko working as one composition
+- [ ] Playback: scales crack before they fall, a better shed-skin pile, a clear ending beat
+- [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
+- [ ] Judge review #1 (5 Dec)
+
+## Phase 2: live (5 to 9 Dec)
+
+- [ ] Deploy on Vercel with `COINGECKO_API_KEY` (you)
+- [ ] Test wallet lookups against the real API with a few real wallets
+- [ ] Share flow: save card image, "Post on X" link, link preview image for the site
+- [ ] Mobile performance with 4,000 scales
+- [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
+- [ ] Judge review #2
+
+## Phase 3: polish and proof (9 to 12 Dec)
+
+- [ ] Accessibility and edge cases (empty wallet, API errors, slow networks)
+- [ ] README: 2 to 4 screenshots or GIFs, final numbers checked by the data-analyst
+- [ ] Build in public: one or two posts on X tagging @coingecko_api and @superteam (you, drafted by the storyteller)
+
+## Phase 4: ship (12 to 14 Dec)
+
+- [ ] Demo script, up to 3 minutes (storyteller)
+- [ ] Record the demo (you, 13 Dec); upload to YouTube or Loom, viewable with the link
+- [ ] Final judge review and fixes
+- [ ] Submit on Superteam Earn, Analytics track (you, 14 Dec)
+
+After submitting: keep the site and the data job running. Winners are announced on 22 Dec, and the free API key works until 31 Dec.
+
+## Decisions so far
+
+| Decision | Why |
+|---|---|
+| Analytics, Data & Media track | People mainly watch and share what SHED shows; it's the track's first suggested idea (launchpad survival study) |
+| An original gecko, not CoinGecko's mascot | Their mascot is their trademark; ours makes the entry clearly our own |
+| "Still trading" = main pool ≥ $1,000 and ≥ $1,000 traded in a 4-hour window in the last 24 hours | $100 let bot dust keep dead tokens looking alive |
+| Survival only from the last 14 days plus launches followed from birth | Listings drop dead pools, so older launches look healthier than they were (week-one survival read 2% for 1–2 week old launches vs 14–21% for 5–8 week old ones) |
+| No 30-day survival before judging | It needs followed launches that are 30 days old (about 31 Dec); the page says so |
+| Boop.fun left out | The API returned no pools for it |
+| Vercel for hosting | Static page plus a small server function, so the key stays hidden for wallet lookups |
+
+## Open questions for you
+
+- The gecko's look: keep the leopard-gecko orange, or try another species' palette?
+- Do you want a custom domain (for example shed.fun), or is a vercel.app link fine?
+- Do you post on X under your own account during the build?
+
+## Bias check (data-analyst)
+
+```bash
+node -e '
+const s=JSON.parse(require("fs").readFileSync("data/snapshot.json","utf8")),T=s.tokens,W=s.window_days;
+for(let w=0;w<9;w++){const lo=W-(w+1)*7,hi=W-w*7;const row=[];for(const id of [...new Set(T.map(t=>t.lp))]){
+const l=T.filter(t=>t.lp===id&&t.L>=lo&&t.L<hi),el=l.filter(t=>t.L<=W-7),k=el.filter(t=>t.D===null||t.D-t.L>7).length;
+row.push(`${id.slice(0,8)} n=${l.length} 7d=${el.length?Math.round(k/el.length*100)+"%":"-"}`)}console.log(`${w*7}-${(w+1)*7}d ago: `+row.join(" | "))}'
+```
+
+If older launch weeks show much higher week-one survival than recent ones, the look-back sample is biased toward survivors.

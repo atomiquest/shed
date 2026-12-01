@@ -1,0 +1,86 @@
+# SHED
+
+Solana's long tail, drawn as a gecko. Every scale on the gecko's tail is a Solana launchpad token; when a token stops trading, its scale cracks off and falls into a pile of shed skin, the way a real gecko drops its tail. Visitors watch 60 days of launches play back, compare launchpads, check their own wallet, and share token cards.
+
+Entry for the **Long Tail hackathon** (CoinGecko API × Superteam), **Analytics, Data & Media** track. Submissions close **15 Dec 2026, 23:59 UTC**. Winners announced 22 Dec.
+
+## What the judges score
+
+1. Usefulness: a real problem for a specific user. Would someone use it next week?
+2. CoinGecko data at work: the data drives the product, and it's used well.
+3. Execution: works end to end; a judge can run it from the README.
+4. Solana integration: onchain data, wallets, payments, programs, Actions or Blinks.
+5. Design and demo: clear UX and a clear 3-minute story.
+6. Track lens: **is the insight original and accurate, and would people share it?**
+
+Disqualifiers: leaked API keys, fabricated results, a reskinned Builder Kit recipe, slides or mock-ups without a working build.
+
+Submission needs: live link, public repo, demo video up to 3 minutes, README with setup, `.env.example`, "How CoinGecko API is used", "How Solana is used", 2 to 4 screenshots or GIFs, and CoinGecko attribution wherever data is shown.
+
+## Architecture
+
+```
+index.html                  the whole front end: canvas gecko, timeline, wallet view, launchpad survival, token cards
+api/wallet.js               Vercel serverless function: Solana RPC token accounts + CoinGecko lookups for one wallet
+scripts/fetch-snapshot.mjs  builds data/snapshot.json from the CoinGecko API (Analyst plan)
+data/snapshot.json          latest data, rewritten by the scheduled GitHub Action
+data/registry.json          launches followed from birth; grows every run, never edit by hand
+assets/GT-Lockup-1.svg      official GeckoTerminal lockup (Brand Kit), used for attribution; never modify
+.github/workflows/          refresh-data.yml runs the script twice a day and on script changes
+```
+
+Hosting: Vercel (static page + `api/`), with `COINGECKO_API_KEY` as an environment variable. Data refresh: GitHub Actions with the repository secret `COINGECKO_API_KEY`.
+
+## Commands
+
+```bash
+cp .env.example .env                                  # put the key in .env, never anywhere else
+node scripts/fetch-snapshot.mjs --limit 40            # quick data test, about 100 calls
+node scripts/fetch-snapshot.mjs                       # full run, about 3,500 calls
+python3 -m http.server 8000                           # view the page; wallet lookups need `npx vercel dev`
+```
+
+## Rules that must never break
+
+- **Keys.** The CoinGecko key lives only in `.env` (gitignored), the GitHub secret and the Vercel env var. Never print it, log it, commit it, put it in the front end, or paste it into chat. Before every commit, check the diff for anything key-like.
+- **Accuracy.** Every number on the page must come from `data/snapshot.json` or a live API call, computed in code. Never type a figure by hand. Sample data must always be labelled as sample.
+- **Fair survival.** Listings drop dead pools over time, so a look-back sample flatters old launches. Survival figures use only launches from the last 14 days plus launches followed from birth (`f: 1`). Don't remove this without re-running the bias check in `docs/PLAN.md`.
+- **"Still trading"** means the main pool holds at least $1,000 and traded at least $1,000 in a 4-hour window in the last 24 hours (`RULES` in the script). Change it only with a data-analyst review, and update the page note and README.
+- **Attribution.** Onchain data shows "On-chain data powered by" + `assets/GT-Lockup-1.svg`, linked to `https://www.coingecko.com/en/api?utm_source=shed&utm_medium=referral`, next to the data and on every card. Never modify CoinGecko or GeckoTerminal logos. Never imply partnership or endorsement.
+- **Our gecko is original.** Never draw, trace or animate CoinGecko's mascot.
+- **No financial advice.** Describe what happened; never tell anyone to buy, sell or hold.
+
+## Design system
+
+- Voice: a naturalist's field note about one strange creature, told with real numbers. Plain words, sentence case, no hype.
+- Palette (one night palette in light and dark mode): ground `#0F2B27`, deep `#0A201C`, gecko skin `#FF9A52` / `#E5763A`, light skin `#FFC48A`, spots `#8E3A1C`, shed skin `#CFDDD4`, ink `#E8F1EA`, muted `#A3C2B7`, lines `#2A5249`.
+- Type: Anybody (display; the wordmark tapers by width and weight like a tail) and Figtree (reading). Tabular numbers for figures.
+- Motion: one orchestrated moment (the month playing back). Everything else answers a visitor's action. Respect `prefers-reduced-motion`.
+- Avoid: neon-on-black crypto look, purple gradients, card grids with identical shadows, all-caps eyebrow labels, emoji icons.
+
+## Working style
+
+- Small, reviewable commits on `main` with clear messages. Run the qa-tester before pushing visual changes and the data-analyst before changing the script or any figure.
+- Test in a real browser at 1440px and 390px wide, with and without reduced motion, and with zero console errors.
+- Ask the judge agent for a review at the end of each phase in `docs/PLAN.md`.
+
+## Team
+
+The main Claude Code session is the coder. Specialists live in `.claude/agents/`:
+
+| Agent | Use it for |
+|---|---|
+| `designer` | gecko illustration, motion, layout, type, the share card |
+| `data-analyst` | the fetch script, survival method, bias checks, verifying every figure |
+| `qa-tester` | screenshots across sizes and motion settings, console errors, accessibility |
+| `judge` | independent scoring against the hackathon rules and criteria |
+| `storyteller` | README copy, demo script, X thread, submission text |
+
+## Setup for CoinGecko tools in Claude Code
+
+`.mcp.json` adds the CoinGecko Docs MCP for this project. Optionally also run:
+
+```bash
+npx skills add coingecko/skills -g -y
+claude mcp add --transport http coingecko https://mcp.pro-api.coingecko.com/mcp
+```

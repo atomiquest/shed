@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "coingecko-docs": {
+      "type": "http",
+      "url": "https://docs.coingecko.com/mcp"
+    }
+  }
+}
