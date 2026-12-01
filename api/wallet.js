@@ -93,7 +93,8 @@ async function launchpadTokens(mints, key) {
   const now = Date.now(), out = [];
   for (const t of found.slice(0, MAX_TOKENS)) {
     const a = t.main.attributes;
-    const ohlcv = await cg(`/onchain/networks/solana/pools/${a.address}/ohlcv/day`, { limit: 1000, currency: 'usd' }, key);
+    const ohlcv = await cg(`/onchain/networks/solana/tokens/${t.mint}/ohlcv/day`, { limit: 1000, currency: 'usd' }, key)
+      || await cg(`/onchain/networks/solana/pools/${a.address}/ohlcv/day`, { limit: 1000, currency: 'usd' }, key);
     const days = (ohlcv?.data?.attributes?.ohlcv_list || []).map(([ts, , h, , c, v]) => ({ ts: ts * 1000, h: +h, c: +c, v: +v })).sort((x, y) => x.ts - y.ts);
     const active = days.filter(d => d.v >= RULES.active_volume_usd);
     const lastActive = active.length ? active[active.length - 1].ts : null;

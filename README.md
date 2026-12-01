@@ -2,7 +2,7 @@
 
 Solana's long tail, drawn as a gecko.
 
-Every scale on the gecko's tail is a Solana token launched in the last 30 days, oldest near the body and newest at the tip. When a token stops trading, its scale cracks off and falls into a pile of shed skin, the way a real gecko drops its tail to escape a predator. Press play and watch a month of launches grow the tail while most of it falls away.
+Every scale on the gecko's tail is a Solana token launched in the last 60 days, oldest near the body and newest at the tip. When a token stops trading, its scale cracks off and falls into a pile of shed skin, the way a real gecko drops its tail to escape a predator. Press play and watch a month of launches grow the tail while most of it falls away.
 
 Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Data & Media track).
 
@@ -11,7 +11,7 @@ Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Dat
 - Watch the month play back, or drag the timeline to any day.
 - Hover or tap a scale to see the token and whether it is still trading.
 - Open a token's card: when it launched, its peak trading, and how long it lasted.
-- Compare launchpads: the share of tokens still trading seven days after launch, with a survival curve for each.
+- Compare launchpads: the share of tokens still trading one week and one month after launch, with a survival curve for each.
 - Check your own wallet: connect a Solana wallet or paste any address, and your launchpad tokens become the gecko's tail.
 
 ## Run it locally
@@ -23,7 +23,7 @@ git clone <this repo>
 cd shed
 cp .env.example .env          # then put your key in .env
 node scripts/fetch-snapshot.mjs --limit 40   # quick test run, about 100 API calls
-node scripts/fetch-snapshot.mjs              # full run, about 5,000 API calls
+node scripts/fetch-snapshot.mjs              # full run, 60 days, about 5,000 API calls
 python3 -m http.server 8000   # or any static server
 ```
 
@@ -40,14 +40,17 @@ The key never reaches the browser.
 
 | Step | Endpoint | What it gives SHED |
 |---|---|---|
-| Sample launches | `/onchain/pools/megafilter` with `networks=solana`, `dexes=<launchpad>`, `sort=pool_created_at_desc` and pool-age windows | New pools on Pump.fun, Raydium LaunchLab (LetsBonk), Meteora DBC and Boop.fun, spread across every day of the window |
+| Check launchpads | `/onchain/networks/solana/dexes` | Confirms each launchpad's dex id exists before sampling it |
+| Sample launches | `/onchain/pools/megafilter` with `networks=solana`, `dexes=<launchpad>`, `sort=pool_created_at_desc` and pool-age windows | 20 new pools a day on each launchpad (Pump.fun, Raydium LaunchLab for LetsBonk, Meteora DBC), spread across 60 days |
 | Find where each token trades now | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Each token's main pool and its liquidity today, including the DEX pool a token moved to after leaving its bonding curve |
-| Trading history | `/onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=4` | 4-hour candles from launch to now, used to find when trading stopped and the token's peak |
-| Wallet lookups | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` and `/onchain/networks/solana/pools/{pool}/ohlcv/day` | For a connected wallet: which of its tokens came from a launchpad, where each trades now, and when it stopped |
+| Trading history | `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4` | 4-hour candles across all of a token's pools, from launch to now, used to find when trading stopped and the token's peak |
+| Wallet lookups | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` and `/onchain/networks/solana/tokens/{address}/ohlcv/day` | For a connected wallet: which of its tokens came from a launchpad, where each trades now, and when it stopped |
 
 A token counts as still trading when its main pool holds at least $1,000 of liquidity and it traded at least $1,000 in a 4-hour window during the last 24 hours. The $1,000 trading bar filters out tokens kept barely alive by tiny bot trades. Otherwise it dropped off at its last active window. These thresholds live in `RULES` in `scripts/fetch-snapshot.mjs` and are shown on the page.
 
-Data is credited as "Data powered by CoinGecko API" wherever it appears, following CoinGecko's attribution guide.
+Sixty days of launches means one-month survival is measured only on tokens launched at least 30 days ago, and one-week survival on tokens at least 7 days old.
+
+Data is credited as "Data powered by CoinGecko API" with CoinGecko's official symbol (`assets/coingecko-symbol.svg`, unmodified, from CoinGecko's Long Tail Builder Kit), linked to the CoinGecko API page, directly under the gecko and on every token card, following CoinGecko's attribution guide. Each section also names the endpoints behind it.
 
 ## How Solana is used
 
@@ -57,6 +60,7 @@ Data is credited as "Data powered by CoinGecko API" wherever it appears, followi
 ## Project layout
 
 ```
+assets/coingecko-symbol.svg    CoinGecko's official symbol, used for attribution
 index.html                     the page: gecko, timeline, launchpad survival, token cards, wallet view
 api/wallet.js                  serverless wallet lookup (Solana RPC + CoinGecko)
 scripts/fetch-snapshot.mjs     builds data/snapshot.json from the CoinGecko API

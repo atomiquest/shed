@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Builds data/snapshot.json for SHED from the CoinGecko API (Analyst plan or above).
 //
-//   node scripts/fetch-snapshot.mjs                 full run (about 5,000 calls)
+//   node scripts/fetch-snapshot.mjs                 full run (about 6,000 calls, 60 days)
 //   node scripts/fetch-snapshot.mjs --limit 40      quick test run
 //
-// Options: --days 30  --per-day 20  --windows 4  --limit 0  --out data/snapshot.json
+// Options: --days 60  --per-day 20  --windows 4  --limit 0  --out data/snapshot.json
 // The API key comes from COINGECKO_API_KEY in the environment or in .env. It is never written to the snapshot.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -14,7 +14,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
   return acc;
 }, []));
-const DAYS = +(args.days ?? 30);
+const DAYS = +(args.days ?? 60);           // 60 days so 30-day survival can be measured
 const PER_DAY = +(args['per-day'] ?? 20);     // launches sampled per launchpad per day
 const WINDOWS = +(args.windows ?? 4);         // the day is split into this many windows so samples spread across it
 const LIMIT = +(args.limit ?? 0);             // stop after this many tokens (0 = no limit)
@@ -77,8 +77,26 @@ const addr = id => String(id || '').replace(/^solana_/, '');
 const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 const evenly = (a, n) => a.length <= n ? a : Array.from({ length: n }, (_, i) => a[Math.floor(i * a.length / n)]);
 
+// Keep only launchpads whose dex id exists on Solana, and log the launchpad-like ids we see.
+async function checkDexes() {
+  const ids = new Set();
+  for (let page = 1; page <= 20; page++) {
+    const res = await cg('/onchain/networks/solana/dexes', { page });
+    const rows = res?.data || [];
+    rows.forEach(d => ids.add(d.id));
+    if (rows.length === 0) break;
+  }
+  if (!ids.size) return; // couldn't list them; keep the defaults
+  const lookalikes = [...ids].filter(id => /pump|bonk|launch|dbc|boop|moon|believe|bags|heaven|letsbonk|jup/i.test(id));
+  console.log(`Solana dex ids that look like launchpads: ${lookalikes.join(', ') || 'none'}`);
+  for (let i = LAUNCHPADS.length - 1; i >= 0; i--) {
+    if (!ids.has(LAUNCHPADS[i].id)) { console.log(`Skipping ${LAUNCHPADS[i].name}: dex id "${LAUNCHPADS[i].id}" not found`); LAUNCHPADS.splice(i, 1); }
+  }
+}
+
 async function main() {
   const now = Date.now();
+  await checkDexes();
   const windowStart = now - DAYS * DAY;
   const perWindow = Math.max(1, Math.round(PER_DAY / WINDOWS));
   const hours = 24 / WINDOWS;
@@ -132,15 +150,23 @@ async function main() {
   }
   console.log(`Main pools found, ${calls} calls`);
 
-  // 3. Trading history: 4-hour candles from launch to now, launch pool and main pool combined.
-  const candles = async pool => {
-    const res = await cg(`/onchain/networks/solana/pools/${pool}/ohlcv/hour`, { aggregate: 4, limit: 200, currency: 'usd' });
-    return res?.data?.attributes?.ohlcv_list || []; // [timestamp, open, high, low, close, volume]
+  // 3. Trading history: 4-hour token candles from launch to now, across all of the token's pools.
+  const limit = Math.min(1000, Math.ceil(DAYS * 6) + 12);
+  const candles = async t => {
+    const res = await cg(`/onchain/networks/solana/tokens/${t.mint}/ohlcv/hour`, { aggregate: 4, limit, currency: 'usd' });
+    let rows = res?.data?.attributes?.ohlcv_list;
+    if (!rows) { // fall back to the pools if the token chart is unavailable
+      rows = [];
+      for (const pool of new Set([t.launchPool, t.mainPool].filter(Boolean))) {
+        const r = await cg(`/onchain/networks/solana/pools/${pool}/ohlcv/hour`, { aggregate: 4, limit, currency: 'usd' });
+        rows.push(...(r?.data?.attributes?.ohlcv_list || []));
+      }
+    }
+    return rows; // [timestamp, open, high, low, close, volume]
   };
   let done = 0;
   for (const t of list) {
-    const rows = await candles(t.launchPool);
-    if (t.mainPool && t.mainPool !== t.launchPool) rows.push(...await candles(t.mainPool));
+    const rows = await candles(t);
     const byTs = new Map();
     for (const [ts, , h, , c, v] of rows) {
       const k = ts * 1000; if (k < t.created - 4 * HOUR) continue;
@@ -174,7 +200,7 @@ async function main() {
     generated_at: new Date(now).toISOString(),
     window_start: new Date(windowStart).toISOString(),
     window_days: DAYS,
-    source: 'CoinGecko API (onchain megafilter, tokens multi, pool OHLCV)',
+    source: 'CoinGecko API (onchain megafilter, tokens multi, token OHLCV)',
     method: { per_launchpad_per_day: PER_DAY, windows_per_day: WINDOWS },
     rules: RULES,
     launchpads: LAUNCHPADS.map(lp => ({ ...lp, sampled: list.filter(t => t.lp === lp.id).length })),
