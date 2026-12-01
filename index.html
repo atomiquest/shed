@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHED: Solana's long tail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a naturalist's field note about one strange creature, told with market numbers.
+   IDEA: Solana's long tail is a gecko's tail. Geckos drop their tails; tokens drop off when liquidity dies.
+   PICTURE: a night-lit gecko on canvas, one scale per token, dead scales falling into a pile of shed skin.
+   COLOUR and TYPE: rainforest-night teal ground, leopard-gecko orange skin, burnt spots, pale shed grey. Anybody tapered by width and weight, Figtree to read.
+   LAYOUT: tapered wordmark and the live finding, full-bleed gecko band, timeline, launchpad survival rows, attribution. */
+:root{color-scheme:dark;--bg:#0F2B27;--deep:#0A201C;--skin:#FF9A52;--skin2:#FFC48A;--shed:#CFDDD4;--ink:#E8F1EA;--mute:#A3C2B7;--line:#2A5249}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px 56px;align-items:end;max-width:1400px;margin:0 auto;padding-bottom:8px}
+.word{margin:0 0 12px;display:flex;align-items:center;font-family:Anybody,sans-serif;font-size:clamp(60px,8vw,112px);line-height:.85;color:var(--skin)}
+.word span:nth-child(1){font-stretch:150%;font-weight:900}
+.word span:nth-child(2){font-size:.8em;font-stretch:118%;font-weight:720}
+.word span:nth-child(3){font-size:.63em;font-stretch:86%;font-weight:520}
+.word span:nth-child(4){font-size:.5em;font-stretch:58%;font-weight:280}
+.lede{margin:0;max-width:44ch;color:var(--mute);font-size:17px}
+.stat{margin:0;font-family:Anybody,sans-serif;font-weight:500;font-stretch:90%;font-size:clamp(22px,2.5vw,34px);line-height:1.18;text-wrap:balance;max-width:32ch;font-variant-numeric:tabular-nums}
+.stage{position:relative;height:clamp(380px,58vh,680px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.tip{position:absolute;z-index:2;pointer-events:none;width:max-content;max-width:min(320px,80vw);background:#071a17f2;border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.35;transform:translate(-50%,calc(-100% - 16px))}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:1400px;margin:0 auto;padding-top:14px;padding-bottom:14px}
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--skin);background:var(--skin);color:#2B1206;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--skin2);border-color:var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.scrub{flex:1 1 260px}
+.scrub input{width:100%;height:44px;margin:0;accent-color:var(--skin);cursor:pointer}
+.ends{display:flex;justify-content:space-between;margin-top:-10px;font-size:13px;color:var(--mute)}
+.day{min-width:4.5em;font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--skin2);outline-offset:3px}
+.panel{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
+.panel h2{margin:0 0 8px;font:600 clamp(24px,2.4vw,32px)/1.1 Anybody,sans-serif}
+.panel>p{margin:0;max-width:62ch;color:var(--mute)}
+.lps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:20px}
+.lp{display:grid;grid-template-columns:minmax(0,1fr) 112px 3.2em;align-items:center;gap:12px;min-height:64px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.lp:hover{border-color:#3f7366}
+.lp[aria-pressed=true]{border-color:var(--skin);background:#ff9a5214}
+.lp b{display:block;font-weight:600;line-height:1.25}
+.lp small{font-size:13px;color:var(--mute)}
+.lp svg{display:block;width:100%;height:auto}
+.lp .v{text-align:end;font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
+.note{margin:20px 0 0;font-size:13px;color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;max-width:1400px;margin:0 auto;font-size:14px;color:var(--mute)}
+.foot a{color:var(--skin2)}
+dialog{width:min(820px,94vw);padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--deep);color:var(--ink)}
+dialog::backdrop{background:#04100ed9}
+dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
+.dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.dact output{font-size:14px;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.stage{height:min(150vw,88vh)}.lp{grid-template-columns:minmax(0,1fr) 84px 3em}}
+@media(prefers-reduced-motion:reduce){.btn:hover{filter:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div>
+  <h1 class="word" aria-label="Shed"><span aria-hidden="true">S</span><span aria-hidden="true">H</span><span aria-hidden="true">E</span><span aria-hidden="true">D</span></h1>
+  <p class="lede">Each scale on this gecko's tail is a Solana token launched in the last 30 days. When a token stops trading, its scale drops off, the way a gecko drops its tail.</p>
+ </div>
+ <p class="stat" id="stat">The gecko is waking up.</p>
+</header>
+<section class="stage" id="stage"><canvas id="cv" role="img" aria-label="A gecko whose tail is made of Solana tokens"></canvas><div class="tip" id="tip" hidden></div></section>
+<div class="band controls">
+ <button class="btn" id="play" type="button">Play</button>
+ <div class="scrub"><label class="sr" for="t">Day of the month</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" aria-hidden="true"><span id="e0">1 Nov</span><span id="e1">1 Dec</span></div></div>
+ <output class="day" id="day">1 Nov</output>
+ <button class="btn ghost" id="rand" type="button">Open a random token</button>
+</div>
+<section class="band panel">
+ <h2>Survival by launchpad</h2>
+ <p>Share of tokens still attached seven days after launch. Pick a launchpad to light up its scales on the tail.</p>
+ <div class="lps" id="lps"></div>
+ <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
+</section>
+<footer class="band foot"><a href="https://www.coingecko.com/en/api">Data powered by CoinGecko API</a><span>Built for the Long Tail hackathon on Solana</span></footer>
+<dialog id="dlg" aria-label="Token card">
+ <canvas id="cc" width="1200" height="630"></canvas>
+ <p class="sr" id="cardtxt"></p>
+ <div class="dact"><button class="btn" id="copy" type="button">Copy post text</button><button class="btn ghost" id="another" type="button">Open another token</button><button class="btn ghost" id="close" type="button">Close</button><output id="copied"></output></div>
+</dialog>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=mul(20261201);
+const gauss=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const snap=await fetch('data/snapshot.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const LIVE=!!(snap&&Array.isArray(snap.tokens)&&snap.tokens.length);
+const STEP=2,TAU=Math.PI*2,DAYS=LIVE?(+snap.window_days||30):30,T0=LIVE?Date.parse(snap.window_start):Date.UTC(2026,10,1);
+
+/* ---------- data: CoinGecko snapshot when present, otherwise sample data ---------- */
+const LP=[{id:'pump-fun',name:'Pump.fun',share:.55,k:.5,lam:.9,imm:.04},{id:'raydium-launchlab',name:'LetsBonk',share:.25,k:.55,lam:1.4,imm:.06},{id:'meteora-dbc',name:'Meteora DBC',share:.12,k:.65,lam:2.4,imm:.1},{id:'boop-fun',name:'Boop.fun',share:.08,k:.6,lam:1.8,imm:.07}];
+const LPM=Object.fromEntries(LP.map(l=>[l.id,l]));
+const ADJ=['Sticky','Turbo','Sleepy','Golden','Cosmic','Feral','Smol','Giga','Lil','Baby','Night','Fern','Crispy','Based','Moon','Wet','Tiny','Hyper'];
+const NOUN=['Gecko','Cat','Frog','Dog','Tail','Lizard','Hamster','Moth','Toad','Fish','Duck','Worm','Penguin','Goat','Cricket','Newt','Snail','Otter'];
+const CAUSE=['Liquidity pulled','Volume dried up','Price fell 99%','Holders sold out'];
+let toks=[];
+if(LIVE){
+ const h=s=>{let x=2166136261;for(const ch of String(s))x=Math.imul(x^ch.charCodeAt(0),16777619);return(x>>>0)/4294967296};
+ const src=snap.tokens.filter(x=>LPM[x.lp]&&x.L>=0&&x.L<=DAYS),cap=1500,stp=Math.max(1,src.length/cap);
+ for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)],D=x.D==null?Infinity:+x.D;
+  toks.push({L:+x.L,age:Math.max(.02,D-x.L),D,lp:LPM[x.lp],name:String(x.n||x.s||'Unnamed'),tick:String(x.s||'?').toUpperCase().slice(0,12),cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,j:h(x.m+'a'),r2:h(x.m+'b')})}
+}else{
+ for(let n=0;n<900;n++){
+  let u=R(),lp=LP[LP.length-1];
+  for(const l of LP){if(u<l.share){lp=l;break}u-=l.share}
+  const L=DAYS*Math.pow(R(),.8);
+  const age=R()<lp.imm?Infinity:Math.max(.1,lp.lam*Math.pow(-Math.log(1-R()),1/lp.k));
+  const a=ADJ[R()*ADJ.length|0],b=NOUN[R()*NOUN.length|0],ab=a+b;
+  toks.push({L,age,D:L+age,lp,peak:Math.max(1e4,Math.exp(Math.log(26e3)+1.1*gauss())),pd:Math.min(Number.isFinite(age)?age*.3:2,.15+R()*2),name:a+' '+b,tick:(ab.length<=9?ab:(R()<.5?a:b)).toUpperCase(),cause:age<.5?CAUSE[0]:CAUSE[R()*CAUSE.length|0],j:R(),r2:R()});
+ }
+}
+toks.sort((x,y)=>x.L-y.L);
+const N=toks.length,peakOf=t=>t.series?t.peak:t.peak;
+const rank=new Float32Array(N);[...toks.keys()].sort((x,y)=>peakOf(toks[x])-peakOf(toks[y])).forEach((q,p)=>rank[q]=p/N);
+function liq(t,a){if(a<0||a>=t.age)return 0;const life=Number.isFinite(t.age)?t.age:24;let v=t.peak*(1-Math.exp(-a/(t.pd*.35+.03)));if(a>t.pd)v*=Math.exp(-(a-t.pd)/Math.max(.25,life*.45));if(Number.isFinite(t.age))v*=Math.min(1,(t.age-a)/(t.age*.12+.02));return v}
+function surv(list,a){let n=0,s=0;for(const t of list)if(t.L<=DAYS-a){n++;if(t.age>a)s++}return n?s/n:0}
+const fmt=n=>n.toLocaleString('en-US');
+const asOf=LIVE?new Date(snap.generated_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC':'';
+const money=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
+const dstr=d=>new Date(T0+d*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.round(a);return d+(d===1?' day':' days')};
+const status=t=>t.D<=T?`Dropped off after ${ageStr(t.age)}.`:`Still attached, ${ageStr(T-t.L)} old.`;
+
+/* ---------- gecko geometry ---------- */
+const SH={
+ wide:{w:1600,h:600,base:6,ctrl:[[140,300],[205,292],[275,283],[345,281],[445,292],[545,314],[625,334],[735,372],[875,396],[1005,382],[1095,335]],sp:{cx:1300,cy:285,r0:150,turns:1.6,th:Math.PI,dir:1}},
+ tall:{w:700,h:1080,base:6,ctrl:[[335,60],[340,125],[346,195],[350,262],[352,362],[348,462],[340,532],[324,632],[308,742],[304,805]],sp:{cx:440,cy:850,r0:132,turns:1.6,th:Math.PI,dir:-1}}
+};
+const BODY=[[0,0],[.006,22],[.02,38],[.05,52],[.1,62],[.15,61],[.21,47],[.27,40],[.33,52],[.45,80],[.62,90],[.8,82],[.92,74],[1,73]];
+const kf=(arr,t)=>{for(let i=1;i<arr.length;i++)if(t<=arr[i][0]){const a=arr[i-1],b=arr[i],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(f*Math.PI))/2}return arr[arr.length-1][1]};
+const tailW=f=>70*Math.pow(Math.max(0,1-f),.8)+3;
+function spiral(sp){const out=[],Q=sp.turns*TAU,b=Math.log(sp.r0/10)/Q;for(let q=0;q<=Q;q+=.28){const th=sp.th+sp.dir*q,r=sp.r0*Math.exp(-b*q);out.push([sp.cx+r*Math.cos(th),sp.cy+r*Math.sin(th)])}return out}
+function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
+function resample(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=c[c.length-1],x=[],y=[];let j=0;for(let s=0;s<=L;s+=STEP){while(j<c.length-2&&c[j+1]<s)j++;const f=(s-c[j])/((c[j+1]-c[j])||1);x.push(p[j][0]+(p[j+1][0]-p[j][0])*f);y.push(p[j][1]+(p[j+1][1]-p[j][1])*f)}return{x:Float32Array.from(x),y:Float32Array.from(y)}}
+
+const born=new Uint8Array(N),dead=new Uint8Array(N),onPile=new Uint8Array(N),bt=new Float32Array(N),SX=new Float32Array(N),SY=new Float32Array(N),PX=new Float32Array(N),PY=new Float32Array(N),PR=new Float32Array(N),SI=new Int32Array(N),SL=new Float32Array(N),shade=new Uint8Array(N);
+let iTip=0,G=null,lay='',BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,M=0,Lb=0,Ltot=0,ib=0,ipv=0,D=6,bodySpots=[],tubs=[];
+let W=0,H=0,dpr=1,k=1,ox=0,oy=0,FY=0,X0=0,nb=3,BW=7,heap=new Float32Array(3),inc=1;
+let T=0,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,parts=[],pileList=[],blinkT=-9,nextBlink=2,cur=-1,cardTxt='';
+
+function build(name){
+ lay=name;G=SH[name];const R2=mul(77);
+ const pts=sampleCR(G.ctrl.concat(spiral(G.sp)),24);
+ let lb=0;for(let i=1;i<=G.base*24;i++)lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+ const r=resample(pts);BX=r.x;BY=r.y;M=BX.length;Ltot=(M-1)*STEP;Lb=lb;ib=Math.round(Lb/STEP);ipv=Math.round(.27*Lb/STEP);
+ [X,Y,NX,NY,LXa,LYa,RXa,RYa,WA]=Array.from({length:9},()=>new Float32Array(M));
+ const TL=Ltot-Lb,rows=d=>{const o=[];let j=0;for(let s=Lb+d*.6;s<Ltot-2;s+=d,j++)o.push([s,Math.max(1,Math.floor(tailW((s-Lb)/TL)*.9/d)),j]);return o};
+ const cnt=d=>rows(d).reduce((a,q)=>a+q[1],0);
+ let lo=1.5,hi=24;for(let it=0;it<28;it++){const m=(lo+hi)/2;if(cnt(m)>=N)lo=m;else hi=m}
+ D=lo;let q=0;
+ for(const [s,m,j] of rows(D)){for(let c=0;c<m&&q<N;c++,q++){SI[q]=Math.min(M-1,Math.round(s/STEP));SL[q]=(c-(m-1)/2)*D+(m>1?(j%2?.25:-.25)*D:0)}if(q>=N)break}
+ const sp=[];for(let s=Lb+14;s<Ltot;s+=30+R2()*18){const w=tailW((s-Lb)/TL);sp.push([s,(R2()-.5)*w*.6,(4+R2()*6)*Math.max(.35,w/70)])}
+ for(let i=0;i<N;i++){const s=SI[i]*STEP,l=SL[i];let spot=false;for(const [a,b,rr] of sp)if(Math.abs(a-s)<rr&&Math.hypot(a-s,b-l)<rr){spot=true;break}shade[i]=spot?5:Math.min(4,Math.floor((1-rank[i])*5))}
+ bodySpots=[];for(let n=0;n<24;n++)bodySpots.push([.33+R2()*.62,(R2()-.5)*1.3,3.6+R2()*6]);for(let n=0;n<7;n++)bodySpots.push([.05+R2()*.14,(R2()-.5)*1.1,2+R2()*2.6]);
+ tubs=[];for(let t=.3;t<.97;t+=.032)tubs.push([t,.3],[t+.016,-.3]);
+ iTip=ib;for(let i=ib;i<M;i++){if(name==='wide'?BY[i]<BY[iTip]:BX[i]>BX[iTip])iTip=i}
+}
+
+/* ---------- canvases ---------- */
+const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),bgc=bg.getContext('2d'),pile=document.createElement('canvas'),pc=pile.getContext('2d');
+function leaf(c,x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(l*.3,-w,l*.72,-w*.8,l,0);c.bezierCurveTo(l*.72,w*.8,l*.3,w,0,0);c.fillStyle=col;c.fill();c.strokeStyle='rgba(120,190,160,.08)';c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.lineTo(l*.96,0);for(let i=1;i<7;i++){const p=l*i/7,v=w*.55*Math.sin(Math.PI*i/7);c.moveTo(p,0);c.lineTo(p+l*.08,-v);c.moveTo(p,0);c.lineTo(p+l*.08,v)}c.stroke();c.restore()}
+function paintBg(){const c=bgc,Z=Math.min(H,W*.9);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#0F2B27';c.fillRect(0,0,W,H);
+ const g=c.createRadialGradient(W*.42,H*.35,10,W*.42,H*.35,Math.max(W,H)*.75);g.addColorStop(0,'rgba(130,215,185,.13)');g.addColorStop(1,'rgba(130,215,185,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(const [x,y,l,w,a,col] of [[0,1.04,.62,.17,-1.05,'#0B241F'],[.09,1.08,.46,.13,-.62,'#11342E'],[1,-.02,.56,.16,2.25,'#0B241F'],[.9,-.08,.42,.12,1.85,'#11342E'],[1.03,.92,.5,.15,-2.6,'#0D2924']])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
+ const gr=c.createLinearGradient(0,H-90,0,H);gr.addColorStop(0,'rgba(4,16,14,0)');gr.addColorStop(1,'rgba(4,16,14,.55)');c.fillStyle=gr;c.fillRect(0,H-90,W,90)}
+
+function resize(){
+ W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);
+ for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+ const name=W<640?'tall':'wide';if(name!==lay)build(name);
+ k=Math.min(W/G.w,H/G.h);ox=(W-G.w*k)/2;oy=(H-G.h*k)/2;
+ FY=(H-oy)/k-6-D*.4;X0=-ox/k;nb=Math.ceil(W/k/BW)+3;heap=new Float32Array(nb);inc=D*D*.62/BW;
+ paintBg();pose();rebuildPile();
+}
+
+/* ---------- motion ---------- */
+function pose(){
+ const px=BX[ipv],py=BY[ipv];
+ for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*Math.min(1,(ipv-i)/(ipv*.6)),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}X[i]=x;Y[i]=y}
+ for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}
+ if(!RM){const TL=Ltot-Lb;for(let i=ib;i<M;i++){const s=i*STEP,f=(s-Lb)/TL,d=5*Math.min(1,f*3)*(1-f*.6)*Math.sin(s/42-time*1.7);X[i]+=NX[i]*d;Y[i]+=NY[i]*d}}
+ for(let q=0;q<N;q++){const i=SI[q];SX[q]=X[i]+NX[i]*SL[q];SY[q]=Y[i]+NY[i]*SL[q]}
+}
+const SHED=['#D6E3DB','#C4D5CB','#B2C6BB','#9FB5A9'];
+function paintOne(i){const t=toks[i];pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);pc.globalAlpha=filter&&t.lp.id!==filter?.16:.92;pc.fillStyle=SHED[t.j*4|0];pc.beginPath();pc.ellipse(PX[i],PY[i],D*.52,D*.38,PR[i],0,TAU);pc.fill();pc.globalAlpha=1}
+function repaintPile(){pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);for(const i of pileList)paintOne(i)}
+function land(i,x,r){
+ const t=toks[i];if(x===undefined){x=SX[i]+(t.j-.5)*G.w*.22;r=t.r2*TAU}
+ x=Math.max(X0+4,Math.min(X0+W/k-4,x));const b=Math.max(1,Math.min(nb-2,Math.round((x-X0)/BW)));
+ PX[i]=x;PY[i]=FY-heap[b]+D*.2;PR[i]=r;heap[b-1]+=inc*.25;heap[b]+=inc*.5;heap[b+1]+=inc*.25;
+ onPile[i]=1;pileList.push(i);paintOne(i)}
+function rebuildPile(){
+ heap.fill(0);pileList=[];onPile.fill(0);pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);
+ parts=parts.filter(p=>dead[p.i]);const falling=new Set(parts.map(p=>p.i)),ds=[];
+ for(let i=0;i<N;i++)if(dead[i]&&!falling.has(i))ds.push(i);
+ ds.sort((a,b)=>toks[a].D-toks[b].D);for(const i of ds)land(i)}
+function spawn(i){const t=toks[i],n=SI[i];parts.push({i,x:SX[i],y:SY[i],vx:(t.j-.5)*G.w*.19+NX[n]*20,vy:-30-t.r2*50,r:Math.atan2(-NX[n],NY[n]),vr:(t.r2-.5)*12,a:0})}
+function update(instant){let rb=false;
+ for(let i=0;i<N;i++){const t=toks[i],b=t.L<=T,d=t.D<=T;
+  if(b&&!born[i]){born[i]=1;bt[i]=instant?-9:time}else if(!b&&born[i])born[i]=0;
+  if(d&&!dead[i]){dead[i]=1;if(instant||RM)land(i);else spawn(i)}else if(!d&&dead[i]){dead[i]=0;rb=true}}
+ if(rb)rebuildPile()}
+
+/* ---------- drawing ---------- */
+const SH6=['#FFD2A1','#FFB77A','#FF9A52','#EE7F3C','#D2652C','#8E3A1C'],grp=[[],[],[],[],[],[],[]];
+const mix=m=>`rgb(${255-48*m|0},${154+67*m|0},${82+130*m|0})`;
+function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=b;i>=a;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.closePath()}
+function legs(){
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(const [tf,front] of [[.36,1],[.84,0]])for(const sg of [1,-1]){
+  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.07*Math.sin(time*1.3+tf*9+sg);
+  const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
+  const sx=X[i]+ux*w*.5,sy=Y[i]+uy*w*.5;
+  const [u,l,hd,L1,L2,TLn]=front?[dir(.35+wob,tx,ty),dir(1.15-wob,-tx,-ty),dir(.75,-tx,-ty),34,28,15]:[dir(.3+wob,-tx,-ty),dir(1.2-wob,tx,ty),dir(.7,tx,ty),42,34,17];
+  const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
+  for(let q=-2;q<=2;q++){const a=q*.5,c=Math.cos(a),s=Math.sin(a),len=TLn*(q===0?1.05:q*q===1?1:.78);toes.push([wx+(hd[0]*c-hd[1]*s)*len,wy+(hd[0]*s+hd[1]*c)*len])}
+  for(const [col,w1,w2] of [['#3E1709',20,7.5],['#DB6F35',16,4.8]]){ctx.strokeStyle=col;ctx.lineWidth=w1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();ctx.lineWidth=w2;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}
+  ctx.fillStyle='#FFC48A';ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(px+4.6,py);ctx.arc(px,py,4.6,0,TAU)}ctx.fill()}}
+function draw(){
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);
+ ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ const TL=Ltot-Lb,br=RM?0:Math.sin(time*2.1)*.035;
+ for(let i=0;i<M;i++){const s=i*STEP;let w;if(i<=ib){const t=s/Lb;w=kf(BODY,t);if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}else w=tailW((s-Lb)/TL);const h=w/2;WA[i]=w;LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
+ ctx.save();ctx.translate(4,9);path(0,ib);ctx.fillStyle='rgba(2,12,10,.38)';ctx.fill();ctx.restore();
+ path(ib,M-1);ctx.fillStyle='rgba(255,154,82,.07)';ctx.fill();ctx.lineWidth=1/k;ctx.strokeStyle='rgba(255,196,138,.24)';ctx.stroke();
+ legs();
+ path(0,ib);ctx.fillStyle='#E5763A';ctx.fill();
+ ctx.beginPath();for(let i=3;i<=ib;i++){const h=WA[i]*.21;i===3?ctx.moveTo(X[i]+NX[i]*h,Y[i]+NY[i]*h):ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=ib;i>=3;i--){const h=WA[i]*.21;ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.fillStyle='rgba(255,172,108,.55)';ctx.fill();
+ ctx.save();path(0,ib);ctx.clip();ctx.fillStyle='#8E3A1C';ctx.beginPath();
+ for(const [t,lf,r] of bodySpots){const i=Math.round(t*Lb/STEP),h=WA[i]/2*lf,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h,a=Math.atan2(-NX[i],NY[i]);ctx.moveTo(x+r*1.3*Math.cos(a),y+r*1.3*Math.sin(a));ctx.ellipse(x,y,r*1.3,r,a,0,TAU)}ctx.fill();
+ ctx.fillStyle='rgba(255,205,150,.55)';ctx.beginPath();for(const [t,lf] of tubs){const i=Math.min(ib,Math.round(t*Lb/STEP)),h=WA[i]/2*lf,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU)}ctx.fill();ctx.restore();
+ path(0,ib);ctx.strokeStyle='rgba(50,18,6,.7)';ctx.lineWidth=1.4;ctx.stroke();
+ const ino=Math.max(1,Math.round(.02*Lb/STEP));ctx.fillStyle='#3A1407';ctx.beginPath();for(const sg of [1,-1]){const h=WA[ino]*.22*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.7,y);ctx.arc(x,y,1.7,0,TAU)}ctx.fill();
+ const ie=Math.round(.095*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]);let lid=0;
+ if(!RM){if(time>nextBlink){blinkT=time;nextBlink=time+2.5+Math.random()*4}const p=(time-blinkT)/.18;if(p<1)lid=Math.sin(p*Math.PI)}
+ for(const sg of [1,-1]){const h=(WA[ie]/2-3)*sg,ex=X[ie]+NX[ie]*h,ey=Y[ie]+NY[ie]*h;
+  ctx.beginPath();ctx.ellipse(ex,ey,11.5,11.5,ea,0,TAU);ctx.fillStyle='#4A1A08';ctx.fill();
+  ctx.beginPath();ctx.ellipse(ex,ey,10,Math.max(.3,10*(1-lid*.94)),ea,0,TAU);ctx.fillStyle='#EBCB62';ctx.fill();
+  if(lid<.5){let px=0,py=0;if(ptr){const dx=ptr.x-ex,dy=ptr.y-ey,l=Math.hypot(dx,dy)||1;px=dx/l*2.2;py=dy/l*2.2}
+   ctx.beginPath();ctx.ellipse(ex+px,ey+py,7.6,1.7+(RM?0:.8*Math.sin(time*.4)),ea,0,TAU);ctx.fillStyle='#120804';ctx.fill();
+   ctx.beginPath();ctx.arc(ex+px-3,ey+py-3.2,1.7,0,TAU);ctx.fillStyle='rgba(255,255,240,.85)';ctx.fill()}}
+ ctx.fillStyle='rgba(255,196,138,.07)';ctx.beginPath();for(let i=0;i<N;i++){if(born[i]&&!dead[i])continue;const a=Math.atan2(-NX[SI[i]],NY[SI[i]]),rx=D*.5;ctx.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));ctx.ellipse(SX[i],SY[i],rx,D*.4,a,0,TAU)}ctx.fill();
+ for(const g of grp)g.length=0;
+ for(let i=0;i<N;i++){if(!born[i]||dead[i])continue;(filter&&toks[i].lp.id!==filter?grp[6]:grp[shade[i]]).push(i)}
+ for(let g=0;g<7;g++){if(!grp[g].length)continue;ctx.fillStyle=g<6?SH6[g]:'rgba(255,154,82,.15)';ctx.beginPath();
+  for(const i of grp[g]){let e=1;if(!RM){const p=Math.min(1,(time-bt[i])/.35),q=p-1;e=1+2.70158*q*q*q+1.70158*q*q}const rx=D*.56*e;if(rx<=0)continue;const ry=D*.46*e,a=Math.atan2(-NX[SI[i]],NY[SI[i]]);ctx.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));ctx.ellipse(SX[i],SY[i],rx,ry,a,0,TAU)}ctx.fill()}
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(pile,0,0);
+ ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ for(const p of parts){ctx.fillStyle=p.a<.06?'#FFE7CC':mix(Math.min(1,p.a/.7));ctx.beginPath();ctx.ellipse(p.x,p.y,D*.52,D*.38,p.r,0,TAU);ctx.fill()}
+ if(hover>=0&&born[hover]&&(!dead[hover]||onPile[hover])){const x=dead[hover]?PX[hover]:SX[hover],y=dead[hover]?PY[hover]:SY[hover];ctx.beginPath();ctx.arc(x,y,Math.max(D*1.15,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle='#FFE7CC';ctx.stroke()}
+ labels();
+}
+function labels(){
+ const fs=13/k;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.fillStyle='rgba(163,194,183,.95)';ctx.textBaseline='middle';
+ const wide=lay==='wide',i=Math.min(M-1,ib+Math.round((wide?70:30)/STEP)),h=WA[i]/2+(wide?16:10)/k;
+ ctx.textAlign=wide?'center':'right';ctx.fillText(`Launched ${dstr(0)}`,X[i]+NX[i]*h,Y[i]+NY[i]*h);
+ const j=iTip,hj=WA[j]/2+12/k;
+ if(wide){ctx.textAlign='center';ctx.fillText('Newest launches',X[j],Y[j]-hj)}else{ctx.textAlign='left';ctx.fillText('Newest',X[j]+hj,Y[j])}
+ let bL=-1,bR=-1,hm=0;for(let b=0;b<nb;b++){if(heap[b]>inc*.4){if(bL<0)bL=b;bR=b}if(heap[b]>hm)hm=heap[b]}
+ if(bL>=0&&pileList.length){const txt=`${fmt(pileList.length)} dropped off`,tw=ctx.measureText(txt).width,gl=bL*BW,gr=(nb-1-bR)*BW,pad=12/k;ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(207,221,212,.95)';
+  if(Math.max(gl,gr)>tw+pad*2){if(gl>=gr){ctx.textAlign='right';ctx.fillText(txt,X0+gl-pad,FY)}else{ctx.textAlign='left';ctx.fillText(txt,X0+(bR+1)*BW+pad,FY)}}
+  else{ctx.textAlign='left';ctx.fillText(txt,X0+pad,FY-hm-pad)}}
+ ctx.textBaseline='alphabetic'}
+
+/* ---------- words ---------- */
+const statEl=$('#stat'),dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#tip'),lps=$('#lps');
+const S7={all:surv(toks,7)};
+const rowsH=LP.map(l=>{const list=toks.filter(t=>t.lp===l),c=[];for(let a=0;a<=14;a++)c.push(surv(list,a));S7[l.id]=c[7];return{l,n:list.length,c}}).sort((a,b)=>b.c[7]-a.c[7]);
+const spark=c=>{const p=c.map((v,a)=>`${(2+a/14*108).toFixed(1)},${(33-v*30).toFixed(1)}`);return `<svg viewBox="0 0 112 36" aria-hidden="true"><path d="M2,33 L${p.join(' L')} L110,33Z" fill="rgba(255,154,82,.18)"/><polyline points="${p.join(' ')}" fill="none" stroke="#FF9A52" stroke-width="2" stroke-linejoin="round"/><circle cx="${(2+7/14*108).toFixed(1)}" cy="${(33-c[7]*30).toFixed(1)}" r="3" fill="#FFC48A"/></svg>`};
+lps.innerHTML=rowsH.map(r=>`<button class="lp" type="button" data-id="${r.l.id}" aria-pressed="false"><span><b>${r.l.name}</b><small>${fmt(r.n)} ${LIVE?'sampled':'launched'}</small></span>${spark(r.c)}<span class="v">${Math.round(r.c[7]*100)}%</span></button>`).join('');
+function statText(){
+ const list=filter?toks.filter(t=>t.lp.id===filter):toks,nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0;
+ for(const t of list)if(t.L<=T){n++;if(t.D>T)al++}
+ const what=LIVE?'launches we sampled':'tokens launched';
+ if(T>=DAYS){const s=S7[filter||'all'],w=s>=.5?`${Math.round(s*100)}% lasted a week`:s>0?`only 1 in ${Math.round(1/s)} lasted a week`:'none lasted a week';return `Of ${fmt(n)} ${what} on ${nm} in the last ${DAYS} days, ${fmt(al)} are still trading. The other ${fmt(n-al)} are on the floor, and ${w}.`}
+ if(!n)return `${dstr(T)}. The tail is about to grow.`;
+ return `${dstr(T)}. Of ${fmt(n)} ${what} on ${nm} so far, ${fmt(al)} are still trading.`}
+let lastS='',lastD='';
+function texts(){const s=statText();if(s!==lastS){statEl.textContent=s;cv.setAttribute('aria-label','A gecko whose tail is made of Solana tokens. '+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}}
+const label=()=>{play.textContent=playing?'Pause':T>=DAYS?'Replay the month':'Play'};
+
+/* ---------- shed card ---------- */
+const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg');
+function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=Math.PI/6+q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r*1.12)}c.closePath()}
+function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
+function drawCard(t){
+ const c=c2,dd=t.D<=T,a=dd?t.age:T-t.L;
+ c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle='#0F2B27';c.fillRect(0,0,1200,630);
+ const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,'rgba(130,215,185,.17)');g.addColorStop(1,'rgba(130,215,185,0)');c.fillStyle=g;c.fillRect(0,0,1200,630);
+ leaf(c,-40,690,520,150,-1.05,'#0B241F');leaf(c,1240,-30,380,110,2.3,'#0B241F');
+ c.fillStyle='rgba(0,8,6,.35)';c.beginPath();c.ellipse(250,dd?505:480,115,16,0,0,TAU);c.fill();
+ c.save();c.translate(250,dd?330:290);c.rotate(dd?.42:-.1);hexPath(c,130);c.lineJoin='round';c.lineWidth=34;c.strokeStyle=dd?'#9FB5A9':'#D2652C';c.stroke();c.fillStyle=dd?'#C4D5CB':'#FF9A52';c.fill();
+ c.save();c.translate(-22,-26);hexPath(c,70);c.fillStyle=dd?'rgba(255,255,255,.32)':'rgba(255,215,170,.55)';c.fill();c.restore();
+ if(dd){c.strokeStyle='#5F7A6E';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-20,-150);c.lineTo(6,-62);c.lineTo(-16,4);c.lineTo(22,72);c.lineTo(6,152);c.moveTo(6,-62);c.lineTo(62,-30);c.moveTo(-16,4);c.lineTo(-70,30);c.stroke()}
+ else{c.fillStyle='#8E3A1C';c.beginPath();for(const [x,y,r] of [[44,40,17],[-52,62,12],[58,-74,10],[-60,-40,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
+ c.restore();
+ let x=500;c.fillStyle='#FF9A52';c.textBaseline='middle';for(const [ch,w,s] of [['S',900,50],['H',700,41],['E',500,33],['D',300,26]]){c.font=`${w} ${s}px Anybody, sans-serif`;c.fillText(ch,x,84);x+=c.measureText(ch).width+3}
+ c.textBaseline='alphabetic';c.fillStyle='#E8F1EA';fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
+ c.fillStyle='#A3C2B7';c.font='500 28px Figtree, sans-serif';c.fillText(t.name,500,248);
+ let pts=[],pk=0,pa=0,l2,now;
+ if(t.series){pts=t.series.length>1?t.series:[0,0];pts.forEach((v,q)=>{if(v>pk){pk=v;pa=q/(pts.length-1)*a}});l2=`Peak 4-hour volume ${money(t.peak||pk)}, around day ${Math.floor(pa)+1}`;now=`${money(t.reserve)} liquidity`}
+ else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
+ pk=pk||1;const nq=pts.length-1;
+ const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?`Dropped off after ${ageStr(t.age)}. ${t.cause}.`:`Still attached after ${ageStr(a)}, with ${now}.`;
+ c.fillStyle='#E8F1EA';fitFont(c,l1,640,30,500,'Figtree');c.fillText(l1,500,318);fitFont(c,l2,640,30,500,'Figtree');c.fillText(l2,500,362);
+ c.fillStyle=dd?'#CFDDD4':'#FFC48A';fitFont(c,l3,640,30,600,'Figtree');c.fillText(l3,500,406);
+ const x0=500,x1=1140,y0=530,hh=80,px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
+ c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=dd?'rgba(207,221,212,.16)':'rgba(255,154,82,.22)';c.fill();
+ c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=dd?'#CFDDD4':'#FF9A52';c.lineWidth=3;c.stroke();
+ c.strokeStyle='#2A5249';c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
+ c.font='500 20px Figtree, sans-serif';c.fillStyle='#A3C2B7';c.fillText(`${t.series?'Trading volume':'Liquidity'} from launch to ${dd?'drop-off':'now'}`,x0,y0+30);c.textAlign='right';c.fillText(dstr(dd?t.D:T),x1,y0+30);
+ c.font='500 19px Figtree, sans-serif';c.fillText(LIVE?`CoinGecko data as of ${asOf}`:'Sample data, not real figures',x1,600);c.textAlign='left';c.fillText('Data powered by CoinGecko API',60,600);
+ cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?`dropped off Solana's long tail after ${ageStr(t.age)}`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
+ $('#cardtxt').textContent=cardTxt}
+async function openCard(i){cur=i;try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}drawCard(toks[i]);$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
+function pickable(){const c=[];for(let i=0;i<N;i++)if(born[i]&&(!dead[i]||onPile[i])&&i!==cur)c.push(i);return c}
+
+/* ---------- input ---------- */
+function pick(x,y){let best=-1,bd=Math.max(D*1.2,12/k)**2;for(let i=0;i<N;i++){if(!born[i])continue;let px,py;if(dead[i]){if(!onPile[i])continue;px=PX[i];py=PY[i]}else{px=SX[i];py=SY[i]}const d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;best=i}}return best}
+const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};hover=pick(ptr.x,ptr.y);cv.style.cursor=hover>=0?'pointer':'';
+ if(hover>=0){const t=toks[hover],d=dead[hover];tip.textContent=`$${t.tick} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,(d?PX[hover]:SX[hover])*k+ox))+'px';tip.style.top=((d?PY[hover]:SY[hover])*k+oy)+'px'}else tip.hidden=true});
+stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
+cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
+play.addEventListener('click',()=>{if(playing)playing=false;else{if(T>=DAYS){T=0;slider.value=0;update(true)}playing=true}label()});
+slider.addEventListener('input',()=>{playing=false;T=+slider.value;update(true);label()});
+lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;filter=filter===b.dataset.id?null:b.dataset.id;for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===filter));repaintPile()});
+$('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;T=DAYS;slider.value=T;update(true);label();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
+$('#another').addEventListener('click',()=>{const c=pickable();if(c.length)openCard(c[Math.random()*c.length|0])});
+$('#close').addEventListener('click',()=>dlg.close());
+$('#copy').addEventListener('click',async()=>{const o=$('#copied'),txt=cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(LIVE?'.':' (sample data preview).');try{await navigator.clipboard.writeText(txt);o.textContent='Post text copied.'}catch(e){o.textContent='Copying is blocked here. The text: '+txt}});
+
+/* ---------- loop ---------- */
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(G){
+  if(!RM)time+=dt;
+  if(playing){T=Math.min(DAYS,T+dt*DAYS/14);slider.value=T;if(T>=DAYS){playing=false;label()}}
+  let tg=RM?0:.12*Math.sin(time*.5);
+  if(ptr){const fx=BX[0]-BX[ipv],fy=BY[0]-BY[ipv],px=ptr.x-BX[ipv],py=ptr.y-BY[ipv],d=Math.atan2(fx*py-fy*px,fx*px+fy*py);if(Math.abs(d)<2)tg=Math.max(-.4,Math.min(.4,d))}
+  headA+=(tg-headA)*Math.min(1,dt*3);
+  pose();update(false);
+  for(let n=parts.length-1;n>=0;n--){const p=parts[n];p.a+=dt;p.vy+=900*dt;p.vx*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;const b=Math.max(1,Math.min(nb-2,Math.round((p.x-X0)/BW)));if(p.y>=FY-heap[b]){parts.splice(n,1);land(p.i,p.x,p.r)}}
+  draw();texts()}
+ requestAnimationFrame(frame)}
+T=RM?DAYS:0;slider.max=DAYS;slider.value=T;
+$('#e0').textContent=dstr(0);$('#e1').textContent=dstr(DAYS);
+if(LIVE)$('#note').textContent=`Live CoinGecko API data as of ${asOf}: ${fmt(N)} launches sampled across ${LP.length} launchpads. A token counts as still trading if its main pool has at least $${fmt(snap.rules?.alive_reserve_usd??1000)} liquidity and trades in the last 24 hours.`;
+resize();update(true);label();
+const ro=new ResizeObserver(()=>resize());ro.observe(stage);
+requestAnimationFrame(frame);
+if(!RM)setTimeout(()=>{if(T<DAYS){playing=true;label()}},700);
+})();
+</script>
+</body>
+</html>

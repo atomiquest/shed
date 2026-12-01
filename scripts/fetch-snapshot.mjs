@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+// Builds data/snapshot.json for SHED from the CoinGecko API (Analyst plan or above).
+//
+//   node scripts/fetch-snapshot.mjs                 full run (about 5,000 calls)
+//   node scripts/fetch-snapshot.mjs --limit 40      quick test run
+//
+// Options: --days 30  --per-day 20  --windows 4  --limit 0  --out data/snapshot.json
+// The API key comes from COINGECKO_API_KEY in the environment or in .env. It is never written to the snapshot.
+
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
+  if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
+  return acc;
+}, []));
+const DAYS = +(args.days ?? 30);
+const PER_DAY = +(args['per-day'] ?? 20);     // launches sampled per launchpad per day
+const WINDOWS = +(args.windows ?? 4);         // the day is split into this many windows so samples spread across it
+const LIMIT = +(args.limit ?? 0);             // stop after this many tokens (0 = no limit)
+const OUT = args.out ?? 'data/snapshot.json';
+
+const RULES = {
+  alive_reserve_usd: 1000,  // main pool must hold at least this much liquidity
+  active_volume_usd: 100,   // a 4-hour candle with at least this volume counts as trading
+  quiet_hours: 24,          // no trading for this long means the token has dropped off
+};
+
+const LAUNCHPADS = [
+  { id: 'pump-fun', name: 'Pump.fun' },
+  { id: 'raydium-launchlab', name: 'LetsBonk (Raydium LaunchLab)' },
+  { id: 'meteora-dbc', name: 'Meteora DBC' },
+  { id: 'boop-fun', name: 'Boop.fun' },
+];
+
+const KEY = process.env.COINGECKO_API_KEY || readEnv().COINGECKO_API_KEY;
+if (!KEY) {
+  console.error('Missing COINGECKO_API_KEY. Copy .env.example to .env and add your key.');
+  process.exit(1);
+}
+
+const BASE = 'https://pro-api.coingecko.com/api/v3';
+const GAP_MS = 150; // about 400 calls a minute, under the Analyst plan's 500
+const HOUR = 3600e3, DAY = 24 * HOUR;
+let calls = 0, lastCall = 0;
+
+function readEnv() {
+  if (!existsSync('.env')) return {};
+  return Object.fromEntries(readFileSync('.env', 'utf8').split('\n')
+    .map(l => l.trim()).filter(l => l && !l.startsWith('#') && l.includes('='))
+    .map(l => { const i = l.indexOf('='); return [l.slice(0, i).trim(), l.slice(i + 1).trim().replace(/^["']|["']$/g, '')]; }));
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function cg(path, params = {}) {
+  const url = `${BASE}${path}${Object.keys(params).length ? '?' + new URLSearchParams(params) : ''}`;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const wait = lastCall + GAP_MS - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastCall = Date.now(); calls++;
+    let res;
+    try {
+      res = await fetch(url, { headers: { 'x-cg-pro-api-key': KEY, accept: 'application/json' } });
+    } catch (e) {
+      await sleep(1000 * 2 ** attempt); continue;
+    }
+    if (res.ok) return res.json();
+    if (res.status === 404) return null;
+    if (res.status === 429 || res.status >= 500) { await sleep(1000 * 2 ** attempt); continue; }
+    throw new Error(`${res.status} on ${path}: ${(await res.text()).slice(0, 200)}`);
+  }
+  throw new Error(`Gave up on ${path} after retries`);
+}
+
+const addr = id => String(id || '').replace(/^solana_/, '');
+const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+const evenly = (a, n) => a.length <= n ? a : Array.from({ length: n }, (_, i) => a[Math.floor(i * a.length / n)]);
+
+async function main() {
+  const now = Date.now();
+  const windowStart = now - DAYS * DAY;
+  const perWindow = Math.max(1, Math.round(PER_DAY / WINDOWS));
+  const hours = 24 / WINDOWS;
+
+  // 1. Sample launches: newest pools on each launchpad, window by window, back to DAYS ago.
+  const launches = new Map(); // mint -> launch info
+  outer: for (const lp of LAUNCHPADS) {
+    for (let d = 0; d < DAYS; d++) {
+      for (let w = 0; w < WINDOWS; w++) {
+        const min = d * 24 + w * hours;
+        const page = await cg('/onchain/pools/megafilter', {
+          networks: 'solana', dexes: lp.id, sort: 'pool_created_at_desc',
+          pool_created_hour_min: min, pool_created_hour_max: min + hours,
+          include: 'base_token', page: 1,
+        });
+        const tokens = new Map((page?.included || []).filter(x => x.type === 'token').map(x => [x.id, x.attributes]));
+        for (const pool of evenly(page?.data || [], perWindow)) {
+          const mint = addr(pool.relationships?.base_token?.data?.id);
+          if (!mint || launches.has(mint)) continue;
+          const t = tokens.get(pool.relationships.base_token.data.id) || {};
+          launches.set(mint, {
+            mint, lp: lp.id, launchPool: pool.attributes.address,
+            created: Date.parse(pool.attributes.pool_created_at),
+            name: t.name || pool.attributes.name, symbol: t.symbol || '',
+          });
+          if (LIMIT && launches.size >= LIMIT) break outer;
+        }
+      }
+      process.stdout.write(`\r${lp.name}: day ${d + 1}/${DAYS}, ${launches.size} launches sampled, ${calls} calls`);
+    }
+    process.stdout.write('\n');
+  }
+
+  // 2. Find each token's main pool today. A graduated token moves to a new DEX pool.
+  const list = [...launches.values()];
+  for (const group of chunk(list, 30)) {
+    const res = await cg(`/onchain/networks/solana/tokens/multi/${group.map(t => t.mint).join(',')}`, { include: 'top_pools' });
+    const pools = new Map((res?.included || []).filter(x => x.type === 'pool').map(x => [x.id, x.attributes]));
+    for (const tok of res?.data || []) {
+      const t = launches.get(tok.attributes?.address || addr(tok.id));
+      if (!t) continue;
+      let best = null;
+      for (const ref of tok.relationships?.top_pools?.data || []) {
+        const p = pools.get(ref.id);
+        if (p && (!best || +p.reserve_in_usd > +best.reserve_in_usd)) best = p;
+      }
+      t.mainPool = best?.address || t.launchPool;
+      t.reserve = +(best?.reserve_in_usd || 0);
+    }
+  }
+  console.log(`Main pools found, ${calls} calls`);
+
+  // 3. Trading history: 4-hour candles from launch to now, launch pool and main pool combined.
+  const candles = async pool => {
+    const res = await cg(`/onchain/networks/solana/pools/${pool}/ohlcv/hour`, { aggregate: 4, limit: 200, currency: 'usd' });
+    return res?.data?.attributes?.ohlcv_list || []; // [timestamp, open, high, low, close, volume]
+  };
+  let done = 0;
+  for (const t of list) {
+    const rows = await candles(t.launchPool);
+    if (t.mainPool && t.mainPool !== t.launchPool) rows.push(...await candles(t.mainPool));
+    const byTs = new Map();
+    for (const [ts, , h, , c, v] of rows) {
+      const k = ts * 1000; if (k < t.created - 4 * HOUR) continue;
+      const cur = byTs.get(k) || { v: 0, h: 0, c };
+      cur.v += +v; cur.h = Math.max(cur.h, +h); cur.c = +c; byTs.set(k, cur);
+    }
+    const series = [...byTs.entries()].sort((a, b) => a[0] - b[0]);
+    const active = series.filter(([, x]) => x.v >= RULES.active_volume_usd);
+    const lastActive = active.length ? active[active.length - 1][0] : null;
+    const alive = t.reserve >= RULES.alive_reserve_usd && lastActive !== null && lastActive >= now - RULES.quiet_hours * HOUR;
+    const death = alive ? null : Math.max(t.created + HOUR, lastActive !== null ? lastActive + 4 * HOUR : t.created + HOUR);
+    const life = series.filter(([ts]) => death === null || ts <= death);
+    const maxHigh = Math.max(0, ...life.map(([, x]) => x.h));
+    const lastClose = life.length ? life[life.length - 1][1].c : 0;
+    const graduated = t.mainPool && t.mainPool !== t.launchPool;
+    t.alive = alive; t.death = death;
+    t.peak = Math.max(0, ...life.map(([, x]) => x.v));
+    t.series = downsample(life.map(([, x]) => x.v), 48);
+    t.cause = alive ? null
+      : !active.length ? 'Never really traded'
+      : !graduated ? 'Stalled on the bonding curve'
+      : maxHigh > 0 && lastClose / maxHigh < 0.05 ? 'Price fell over 95%'
+      : 'Trading dried up';
+    if (++done % 50 === 0) process.stdout.write(`\rHistories: ${done}/${list.length}, ${calls} calls`);
+  }
+  process.stdout.write('\n');
+
+  // 4. Write the snapshot.
+  const day = ts => +((ts - windowStart) / DAY).toFixed(4);
+  const snapshot = {
+    generated_at: new Date(now).toISOString(),
+    window_start: new Date(windowStart).toISOString(),
+    window_days: DAYS,
+    source: 'CoinGecko API (onchain megafilter, tokens multi, pool OHLCV)',
+    method: { per_launchpad_per_day: PER_DAY, windows_per_day: WINDOWS },
+    rules: RULES,
+    launchpads: LAUNCHPADS.map(lp => ({ ...lp, sampled: list.filter(t => t.lp === lp.id).length })),
+    tokens: list.filter(t => t.created >= windowStart).sort((a, b) => a.created - b.created).map(t => ({
+      s: t.symbol, n: t.name, m: t.mint, lp: t.lp, p: t.mainPool,
+      L: day(t.created), D: t.death === null ? null : day(t.death),
+      c: t.cause, pk: Math.round(t.peak), r: Math.round(t.reserve), v: t.series.map(Math.round),
+    })),
+    api_calls: calls,
+  };
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, JSON.stringify(snapshot));
+  const alive = snapshot.tokens.filter(t => t.D === null).length;
+  console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens, ${alive} still trading, ${calls} API calls.`);
+}
+
+function downsample(a, n) {
+  if (a.length <= n) return a;
+  const out = Array(n).fill(0);
+  a.forEach((v, i) => { out[Math.min(n - 1, Math.floor(i * n / a.length))] += v; });
+  return out;
+}
+
+main().catch(e => { console.error('\n' + e.message); process.exit(1); });
