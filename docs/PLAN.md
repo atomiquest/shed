@@ -31,8 +31,9 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 - [ ] Pick the gecko species and palette (atomiquest is researching species). Direction so far: a green gecko, original, never CoinGecko's mascot. Previews tried: green day gecko on dark bark (OG SHED's pick) and on plum night. Red markings only on the body, never on tail scales; a natural leaf green, not CoinGecko's brand green
 - [x] Move every colour in index.html into one palette object, with no visual change, so the species decision is a one-line swap (`SPECIES` / `const P` in the head script)
-- [ ] Gecko redesign: convincingly a gecko (broad head, lidded eyes, toe pads, thick tail base), richer skin, more life at rest
-- [ ] First screen: the hero moment, headline and gecko working as one composition
+- [x] Gecko anatomy: broad blunt head with ear holes, big lidded eyes with slit pupils, tapered legs in a diagonal stride with toe pads, chunkier trunk, fleshy tail base that fades into the scale band. Tail scales untouched (same positions, pixel-identical past the base)
+- [ ] Richer skin and more life at rest. Done so far: lids hood the eyes at rest, blink fully and widen when the pointer comes near. Still to do (after the species is picked): skin texture and pattern; the pale dorsal stripe is the last salamander cue; maybe an occasional eye-lick
+- [ ] First screen: the hero moment, headline and gecko working as one composition. Designer notes (2 Dec): at 1440 about 150px of empty dark between the lede and the gecko, and the source note pushes Play and the scrubber to the bottom edge (move `#src1` below the controls, keep the attribution next to the stage); at 390 the 290px header pushes the pile and its label below the fold during playback, and the wordmark's D reads as a small box
 - [ ] Playback: scales crack before they fall, a better shed-skin pile, a clear ending beat
 - [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
 - [ ] Judge review #1 (5 Dec)
@@ -71,6 +72,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Survival only from the last 14 days plus launches followed from birth | Listings drop dead pools, so older launches look healthier than they were (week-one survival read 2% for 1–2 week old launches vs 14–21% for 5–8 week old ones) |
 | No 30-day survival before judging | It needs followed launches that are 30 days old (about 31 Dec); the page says so |
 | Boop.fun left out | The API returned no pools for it |
+| The thick tail base is drawn over the tail, not made by moving scales | Scale positions are the data; the flesh fades into the band and empty slots there show as imprints, so every token keeps its place |
 | A green gecko (species to be picked) | atomiquest's call; the leopard-gecko orange is a placeholder until then |
 | Vercel for hosting | Static page plus a small server function, so the key stays hidden for wallet lookups |
 
