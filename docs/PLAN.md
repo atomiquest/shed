@@ -7,7 +7,7 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 | Who | Role |
 |---|---|
 | You (atomiquest) | Product lead: decisions, accounts (Vercel, X, Superteam Earn), recording the demo, submitting |
-| Claude Code | The coder: builds in this repo, calls the specialist agents in `.claude/agents/` |
+| Claude Code (cloud session) | The coder: builds in this repo, calls the specialist agents in `.claude/agents/` |
 | designer agent | Gecko, motion, layout, share card |
 | data-analyst agent | Data script, method, verifying every figure |
 | qa-tester agent | Browser checks before visual changes ship |

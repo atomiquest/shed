@@ -4,18 +4,15 @@ Everyone reads `CLAUDE.md` (the product and the rules) and `docs/PLAN.md` (what'
 
 ## Setting up
 
-### 1. The coder: Claude Code on atomiquest's computer
+### 1. The coder: a Claude Code session in the cloud
 
-```bash
-git clone https://github.com/atomiquest/shed
-cd shed
-claude
-```
+No local machine needed. Start a Claude Code session on the web (claude.ai/code), pick the **atomiquest/shed** repo, and paste the kickoff prompt below. It reads this repo's `CLAUDE.md` and `.claude/agents/` on its own and can push to GitHub.
 
-- Approve the project's `coingecko-docs` MCP when asked.
-- Type `/agents` and check that five agents are listed: designer, data-analyst, qa-tester, judge, storyteller.
-- For local data runs only: `cp .env.example .env` and put the key in `.env`. Never anywhere else.
-- Paste the kickoff prompt below.
+- It doesn't need the CoinGecko key: the data refresh runs on GitHub Actions, and the page works from the committed `data/snapshot.json`. Keep the key out of cloud sessions.
+- Cloud sessions may not reach api.coingecko.com directly. That's fine for the same reason; ask OG SHED or run the workflow if fresh data is needed.
+- Several cloud sessions can run at once for separate tasks, but only one edits `index.html` at a time.
+
+Prefer your own machine? `git clone https://github.com/atomiquest/shed && cd shed && claude`, approve the `coingecko-docs` MCP, check `/agents` lists five agents, and keep any local key in `.env` only.
 
 ### 2. OG SHED: the original claude.ai chat in the SHED project
 
