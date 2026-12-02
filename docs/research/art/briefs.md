@@ -15,13 +15,21 @@ Our gecko three times side by side, in the colours of the giant day gecko, the g
 - **Brief:** our gecko clinging head-up to a dark tree trunk at night. A few pale scales are falling from its hips into its curled tail, which is about half full of pale scales from the tip up. At the foot of the tree, two dropped pale tails lie nearly straight on the ground. Keep the top quarter plain bark, as space for a title. No text.
 - **Colours and skin:** like `2026-12-02-colour-study-giant-day-gecko.png`: olive leaf green covered in small tiled scales, red markings on the back only, brown bark. The pale dead scales take the exact shape of the tail's tiles, not ovals on top.
 
-## 3. Demo video thumbnail: open
+## 3. Demo video thumbnail: v1 in (3 Dec, `2026-12-03-thumbnail-v1.png`); v2 open if atomiquest wants it
+
+**v2 (only when atomiquest asks for it):** start from v1, the one with the lit trunk edge on the right. Keep the light, the composition, the gecko's size and place, and the empty dark left two thirds. Change only the skin: pale scales scattered through the tail, a few near the base and more toward the curled tip, each the exact shape of a tail tile, never a solid block; the red as single scales in short sideways rows across the back between the shoulders and hips, never painted bands or chevrons; one or two pale scales falling from the hips toward the tail. Same giant day gecko olive green as v1. No text.
+
+The first brief, for reference:
 
 - **For:** the 3-minute demo video (YouTube or Loom)
 - **Aspect:** wide, 16:9
 - **Brief:** our gecko on the right third, close enough that its curled tail and pale scales read at small size; plain dark bark across the left two thirds for a title we'll add. Strong contrast so it reads as a small thumbnail. No text.
 
-## 4. X header: open
+## 4. X header: v1 in (3 Dec, `2026-12-03-x-header-v1.png`); v2 open if atomiquest wants it
+
+**v2 (only when atomiquest asks for it):** start from v1. Keep the bark, the lit trunk edge, the gecko's size and place on the right, its all-green new tail and the empty left side. Change only two things: the three dropped tails lie at different angles on the ground, one partly across another, each relaxed and slightly curved, with a closed, rounded break at the thick end (never a hollow tube or cone), covered in the same small pale tiles; and the red on the back becomes single scales in short sideways rows, never painted bands or chevrons. No text.
+
+The first brief, for reference:
 
 - **For:** atomiquest's X profile during the build
 - **Aspect:** very wide, 3:1
