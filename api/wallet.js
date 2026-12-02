@@ -11,10 +11,9 @@ const LAUNCHPADS = ['pump-fun', 'letsbonk-fun', 'stonkfun', 'raydium-launchlab',
 // Vanity mint suffixes. tokens/multi's top_pools does not list a graduated token's launch pool (0 of 26 checked,
 // data/coverage.json), so a graduated token is recognised only by its suffix; others are missed.
 const SUFFIX = [['pump', 'pump-fun'], ['bonk', 'letsbonk-fun'], ['boop', 'boop-fun']];
-// "Still trading", rule B, as in scripts/fetch-snapshot.mjs: the token holds at least alive_reserve_usd of liquidity
-// and at least volume_24h_usd of it traded in the last 24 hours (volume_usd.h24). Liquidity is the token's
-// total_reserve_in_usd across its pools, or its main pool's reserve_in_usd where that is missing or larger (lq
-// 'total' or 'pool'). Under liquidity_unknown_below_usd it is not a measurement (CoinGecko reports about $0 for Meteora DBC
+// "Still trading", rule B, as in scripts/fetch-snapshot.mjs: the main pool holds at least alive_reserve_usd of liquidity
+// and at least volume_24h_usd of the token traded in the last 24 hours (volume_usd.h24). Liquidity is the main pool's
+// reserve_in_usd (lq 'pool'). Under liquidity_unknown_below_usd it is not a measurement (CoinGecko reports about $0 for Meteora DBC
 // pools and most DAMM v2 pools they move to, even while they trade): lq 'unknown', judged by trading alone, and
 // the page labels it. The drop-off day comes from daily candles: the end of the last UTC day in which the token
 // traded volume_24h_usd (the scene uses rolling 24 hours on 4-hour candles; daily candles reach back further for
@@ -100,8 +99,7 @@ async function launchpadTokens(mints, key) {
       const created = Math.min(...mine.map(p => Date.parse(p.attributes.pool_created_at)).filter(Number.isFinite));
       // Token-level 24-hour volume (all its pools); NaN if missing, then the main pool's own figure is used.
       const vol24 = parseFloat(tok.attributes?.volume_usd?.h24);
-      const total = parseFloat(tok.attributes?.total_reserve_in_usd); // liquidity across all its pools; NaN if missing
-      found.push({ mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, main, created, img: imageUrl(tok.attributes?.image_url), vol24, total });
+      found.push({ mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, main, created, img: imageUrl(tok.attributes?.image_url), vol24 });
     }
   }
   found.sort((a, b) => b.created - a.created);
@@ -114,9 +112,8 @@ async function launchpadTokens(mints, key) {
     const days = (ohlcv?.data?.attributes?.ohlcv_list || []).map(([ts, , h, , c, v]) => ({ ts: ts * 1000, h: +h, c: +c, v: +v })).sort((x, y) => x.ts - y.ts);
     const active = days.filter(d => d.v >= RULES.volume_24h_usd); // days that held the volume bar
     const lastActive = active.length ? active[active.length - 1].ts : null;
-    const pool = +a.reserve_in_usd || 0, useTotal = Number.isFinite(t.total) && !(pool > t.total); // the larger if they disagree
-    const liq = useTotal ? t.total : pool;
-    const lq = !(liq >= RULES.liquidity_unknown_below_usd) ? 'unknown' : useTotal ? 'total' : 'pool';
+    const liq = +a.reserve_in_usd || 0;
+    const lq = liq >= RULES.liquidity_unknown_below_usd ? 'pool' : 'unknown';
     const vol24 = Number.isFinite(t.vol24) ? t.vol24 : +(a.volume_usd?.h24 || 0);
     const alive = (lq === 'unknown' || liq >= RULES.alive_reserve_usd) && vol24 >= RULES.volume_24h_usd;
     const death = alive ? null : Math.min(now, Math.max(t.created + 3600e3, lastActive !== null ? lastActive + DAY : t.created + 3600e3));

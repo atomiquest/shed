@@ -38,10 +38,11 @@ const PER_HOUR = +(args['per-hour'] ?? args['fresh-per-hour'] ?? 2); // launches
 const BACKFILL_DAYS = +(args['backfill-days'] ?? 6);  // oldest launches sampled: listings start thinning at about 7 days
 const FROM_BIRTH_HOURS = 24;                           // first sampled within this many hours of launch: f: 1, else f: 2
 
-// "Still trading", rule B (atomiquest, 2 Dec): the token holds at least alive_reserve_usd of liquidity, and at least
+// "Still trading", rule B (atomiquest, 2 Dec): the main pool holds at least alive_reserve_usd of liquidity, and at least
 // volume_24h_usd of the token traded, across all its pools, in the last 24 hours.
-// Liquidity (decision 3, 2 Dec): tokens/multi's total_reserve_in_usd, the token's liquidity across all its pools;
-// the main pool's reserve_in_usd (its pool with the most liquidity now) where that is missing. CoinGecko reports
+// Liquidity (decision 3, 2 Dec): the main pool's reserve_in_usd (its pool with the most liquidity now). The token's
+// total_reserve_in_usd was tried and is not liquidity: CoinGecko defines it as the token's own side of its pools only,
+// and it was under the main pool for 597 of 1,178 tokens in the 2 Dec 15:28 run (logged only now). CoinGecko reports
 // about $0 for Meteora DBC pools and most of the Meteora DAMM v2 pools they move to, even while they trade tens of
 // thousands of dollars a day, and the token total repeats it (2 Dec 14:36 run: of 213 tokens that failed only on
 // liquidity, 151 had a main pool under $10 and 145 a total under $10). A reported liquidity under
@@ -59,7 +60,7 @@ const FROM_BIRTH_HOURS = 24;                           // first sampled within t
 const RULES = {
   alive_reserve_usd: 5000,
   volume_24h_usd: 5000,
-  liquidity_from: 'tokens/multi total_reserve_in_usd (token, all pools); the main pool reserve_in_usd where that is missing or larger (lq on each token: total or pool)',
+  liquidity_from: 'the main pool reserve_in_usd (tokens/multi top_pools: the token\'s pool with the most liquidity now); lq on each token: pool or unknown',
   liquidity_unknown_below_usd: 10,
   liquidity_unknown: 'reported liquidity under liquidity_unknown_below_usd is not a measurement (lq: unknown): the token is judged by volume_24h_usd alone',
   volume_24h_from: 'tokens/multi volume_usd.h24 (token, all pools); the 4-hour candles that started in the last 24 hours where it is missing or fails the run check (v24_source)',
@@ -330,9 +331,8 @@ async function main() {
   // A token tokens/multi leaves out has no liquidity figure at all: unknown too.
   for (const t of list) {
     // The total should never be under the main pool; where CoinGecko's figures disagree, the larger one is used.
-    const pool = t.inMulti ? t.reserve : NaN, useTotal = Number.isFinite(t.totalReserve) && !(pool > t.totalReserve);
-    t.liq = useTotal ? t.totalReserve : pool;
-    t.lq = !(t.liq >= RULES.liquidity_unknown_below_usd) ? 'unknown' : useTotal ? 'total' : 'pool';
+    t.liq = t.inMulti ? t.reserve : NaN;
+    t.lq = !(t.liq >= RULES.liquidity_unknown_below_usd) ? 'unknown' : 'pool';
   }
   console.log(`Main pools found, ${calls} calls`);
   console.log(`Token images: ${imgCount.url} with an image, ${imgCount.placeholder} missing.png placeholders, ${imgCount.none} with none; URL starts: ${[...imgHosts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([h, n]) => `${h} (${n})`).join(', ') || 'none'}`);
@@ -495,7 +495,7 @@ async function main() {
     v24_source: v24Ok ? 'token' : 'candles',
     run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added },
     rule_check: ruleCheck(scene, { day, W }),
-    // r: liquidity in USD as rule B used it (lq 'total': all pools, lq 'pool': main pool); with lq 'unknown', the
+    // r: liquidity in USD as rule B used it (lq 'pool': the main pool); with lq 'unknown', the
     // figure CoinGecko reported (under rules.liquidity_unknown_below_usd, or 0 if none), which the rule does not use.
     tokens: scene.map(t => ({
       s: t.symbol, n: t.name, m: t.mint, lp: t.lp, p: t.mainPool,
