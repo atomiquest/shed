@@ -127,6 +127,17 @@ When someone checks a wallet, they get a gecko with a pattern of its own, like t
 5. **The wallet card** shows the wallet's gecko with its name, the counts (launchpad tokens found, still trading, dropped off) and the share buttons from "Token card".
 6. **Sample wallet:** the "Try a sample wallet" button shows a sample morph, labelled as sample.
 
+## Wallet: what it's for (atomiquest, 2 Dec: "add everything")
+
+Checking a wallet should be worth doing more than once. Four parts, in this order:
+
+1. **Your gecko**: the morph above, with its name, on a card you can share.
+2. **The whole history, not just what you still hold.** Today the lookup sees only token accounts the wallet still has (Solana RPC). Add CoinGecko's Solana wallet trades (`/onchain/networks/solana/wallets/{address}/trades`, Analyst plan) so tokens the wallet bought and sold count too. Keep the RPC read: it also gives part 4.
+3. **You against everyone.** Compare the wallet's launchpad tokens with the scene's, using the same rules: for example "Your launchpad tokens traded for a median of X hours; across all launches in SHED it's Y", and the share still trading after a week, yours against everyone's (the fair subset). Computed in code from the lookup and the snapshot; worded as what happened, never as advice. Say the comparison is SHED's own.
+4. **What's still trading in your wallet**, read-only: the wallet's tokens in two lists, still trading (liquidity and last day's trading) and stopped trading (when it stopped). Under the second list: how many token accounts those tokens occupy and the SOL held in them as rent deposits, summed from the accounts' lamports in the RPC reply (plus its USD value from CoinGecko's SOL price), which closing the accounts would return. Plain facts: no "dead weight", no "you should".
+5. **Later, only after the rest is done and reviewed: close accounts.** The visitor picks each token themselves (nothing preselected), sees its name, address, last trade and what they get back, and signs in their own wallet; one transaction burns what's left of that token and closes the account. Irreversible, so say so, and remember "stopped trading" is our label, not a fact about the future. This is a real Solana transaction.
+6. **Stretch, only if everything else is finished by 12 Dec: mint your gecko** as a compressed NFT. Costs, storage and signing make it a big job; skip it rather than risk the rest.
+
 ## Token card (changes 2 Dec, atomiquest)
 
 1. **The token's logo inside the scale.** The hexagon on the card shows the token's own image, clipped to the hexagon, with a red rim if the token is still trading and a pale rim if it stopped (and pale-tinted). The image URL comes from CoinGecko's onchain token data (`image_url` on `/onchain/networks/solana/tokens/multi`, which the script already calls): store it in the snapshot, and in the wallet lookup's reply. If there's no image, the API returns a `missing.png` placeholder, or the image fails to load, show the plain scale.
