@@ -90,7 +90,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .v{display:grid;justify-items:end;line-height:1.1}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 .lp .v small{font-size:13px;white-space:nowrap}
-.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.35}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red-hi)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
+.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .attr{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px;text-decoration:none}
@@ -223,7 +223,7 @@ const asOf=LIVE?new Date(snap.generated_at).toLocaleString('en-GB',{day:'numeric
 const money=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 const dstr=d=>new Date(T0+d*DAYMS).toLocaleDateString('en-GB',DAYS>300?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});
 const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d+(d===1?' day':' days')};
-const status=t=>t.D<=T?`Dropped off after ${ageStr(t.age)}.`:`Still attached, ${ageStr(T-t.L)} old.`;
+const status=t=>t.D<=T?`Dropped off after ${ageStr(t.age)}.`:t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.`:`Still attached, ${ageStr(T-t.L)} old.`;
 
 /* ---------- gecko geometry ---------- */
 /* The gecko clings head-up to the tree. The body runs from the snout to the vent through BODYCTRL; the tail hangs straight
@@ -516,7 +516,7 @@ function skinTiles(end){
   if(off){hex(dim,x,y,tx,ty,r);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place
   const f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0;
-  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else if(toks[i].unk&&!Number.isFinite(toks[i].D)){const R0=r/.86*.97;hex(redHi,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=r/.86*.97;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
+  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else if(toks[i].unk&&!Number.isFinite(toks[i].D)){const R0=r/.86*.97;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=r/.86*.97;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
  green.forEach((g,j)=>{ctx.fillStyle=P.scales[j];ctx.fill(g)});
  ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.pile[1];ctx.fill(pale[1]);
  ctx.fillStyle=P.redHi;ctx.fill(redHi);ctx.fillStyle=P.red;ctx.fill(red);ctx.fillStyle=P.scales[1];ctx.fill(hole);
@@ -627,6 +627,7 @@ function statText(){
  return `${dstr(T)}. Of ${fmt(n)} ${FS?(n===1?'launch':'launches'):what} on ${nm} so far, ${fmt(al)} ${al===1?'is':'are'} still trading${au?` and ${fmt(au)} trading with liquidity unknown`:''}.`}
 let lastS='',lastD='',lastV='';
 const rate=v=>v<1?`${Math.round(v*24)} hours a second`:`${+v.toFixed(1)} ${v===1?'day':'days'} a second`;
+function statMin(){const t0=T;T=DAYS;const e=statText();T=t0;const keep=statEl.textContent;statEl.style.minHeight='';statEl.textContent=e;const h=statEl.offsetHeight;statEl.textContent=keep;statEl.style.minHeight=h+'px'}
 function texts(){const s=statText();if(s!==lastS){statEl.textContent=s;cv.setAttribute('aria-label','A gecko clinging head-up to a tree; each scale is a Solana token. '+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
  // how fast the playback runs: slow through the first day, then faster; the change is labelled and briefly highlighted
  const v=p<p1?rate(V1):p<p2?'speeding up':rate(V2);if(v!==lastV){const el=$('#speed');el.textContent=v;if(lastV&&!RM&&playing){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),600)}lastV=v}}
@@ -645,7 +646,7 @@ function drawCard(t,logo){
  const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
  leaf(c,-40,690,520,150,-1.05,P.leaves[0]);leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
  c.fillStyle=tint(P.cardShadow,.35);c.beginPath();c.ellipse(250,dd?505:480,115,16,0,0,TAU);c.fill();
- const uk=!dd&&t.unk;c.save();c.translate(250,dd?330:290);c.rotate(dd?.42:-.1);hexPath(c,130);c.lineJoin='round';c.lineWidth=34;c.strokeStyle=dd?P.paleShade:P.redHi;c.stroke();c.fillStyle=dd?P.pale:uk?P.scales[1]:P.red;c.fill();
+ const uk=!dd&&t.unk;c.save();c.translate(250,dd?330:290);c.rotate(dd?.42:-.1);hexPath(c,130);c.lineJoin='round';c.lineWidth=34;c.strokeStyle=dd?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=dd?P.pale:uk?P.scales[1]:P.red;c.fill();
  if(logo){c.save();hexPath(c,128);c.clip();c.rotate(dd?-.42:.1);const w=logo.naturalWidth,h=logo.naturalHeight,sc=300/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
   hexPath(c,130);c.lineWidth=dd?30:34;c.strokeStyle=dd?P.pale:P.red;c.stroke();hexPath(c,113);c.lineWidth=3;c.strokeStyle=dd?P.paleShade:P.redHi;c.stroke()}
  else if(!uk){c.save();c.translate(-22,-26);hexPath(c,70);c.fillStyle=dd?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
@@ -659,7 +660,7 @@ function drawCard(t,logo){
   c.font='500 20px Figtree, sans-serif';while(name.length>4&&c.measureText(name+tail).width>640)name=name.slice(0,-2).trimEnd()+'…',name=name.replace(/……$/,'…');
   const nm=name+tail;c.fillStyle=P.mute;fitFont(c,nm,640,28,500,'Figtree');c.fillText(nm,500,248)}
  let pts=[],pk=0,pa=0,l2,now;
- if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;const lqs=t.unk?'liquidity unknown':`${money(t.reserve)} liquidity`;now=!dd?(t.v24!=null?(t.unk?`Last 24 hours: ${money(t.v24)} traded`:`Last 24 hours: ${lqs}, ${money(t.v24)} traded`):`Liquidity now: ${t.unk?'unknown':lqs}`):''}
+ if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});const miss=t.unk&&t.v24>0&&pts.slice(-6).reduce((a,v)=>a+v,0)<t.v24/2;l2=miss?`CoinGecko's ${MODE==='wallet'?'daily':'4-hour'} candles miss most of its trading`:`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;const lqs=t.unk?'liquidity unknown':`${money(t.reserve)} liquidity`;now=!dd?(t.v24!=null?(t.unk?`Last 24 hours: ${money(t.v24)} traded`:`Last 24 hours: ${lqs}, ${money(t.v24)} traded`):`Liquidity now: ${t.unk?'unknown':lqs}`):''}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
  const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?`Dropped off after ${ageStr(t.age)}. ${t.cause}.`:t.unk?`Trading after ${ageStr(a)}, liquidity unknown.`:`Still trading after ${ageStr(a)}.`,l4=t.series?now:!dd?`${now} now`:'';
@@ -691,7 +692,7 @@ stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr
 stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
 cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
 play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=0;T=0;slider.value=0;pX=-Infinity}else if(pX===Infinity)pX=p;if(RM)pX=Infinity;playing=true}started=true;label()});
-slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;T=+slider.value;p=T>=DAYS?P_END:pOf(T);label()});
+slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
 lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;filter=filter===b.dataset.id?null:b.dataset.id;for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===filter));pileKey=''});
 $('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#another').addEventListener('click',()=>{const c=pickable();if(c.length)openCard(c[Math.random()*c.length|0])});
@@ -733,9 +734,9 @@ function useData(list,days,t0){
  toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
  alloc();ranks();build();schedule();filter=null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
- slider.max=DAYS;timeline();
+ slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));
  $('#lede').textContent=MODE==='wallet'?"Each scale on this gecko is a launchpad token from this wallet. Launches appear at its hips and climb its back while they keep trading, higher the longer they last. Shortly before a token stops trading its scale goes pale; when it stops, the scale falls into the tail.":`${ledeHead()} New launches appear at its hips and climb its back while they keep trading, higher the longer they last. Shortly before a token stops trading its scale goes pale; when it stops, the scale falls into the tail.`;
- srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();playing=!RM;lastS='';lastD='';lastV='';label()}
+ srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
   const D=dd?Math.max(L+.05*DAYMS,Math.min(now-.1*DAYMS,L+Math.max(.1,Math.pow(r(),3)*40)*DAYMS)):null;
@@ -794,7 +795,7 @@ srcNote();
 $('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));
 if(LIVE)$('#note').textContent=FS?noteFair():`"Still trading", "dropped off", loosening and copycat notes are SHED's own labels, worked out from CoinGecko data; they are not CoinGecko fields. Live CoinGecko API data as of ${asOf}: ${fmt(SAMPLED)} launches sampled across ${rowsH.length} launchpads${SAMPLED>N?`; the scene and the figures on this page use an even ${fmt(N)} of them, spread across launch dates`:''}. ${snap.rules?.volume_24h_usd!=null?`A token counts as still trading if its main pool holds at least $${fmt(snap.rules.alive_reserve_usd)} and at least $${fmt(snap.rules.volume_24h_usd)} of the token traded, across all its pools, in the last 24 hours. Otherwise it dropped off at the end of the last 4-hour candle that closed 24 hours with that much trading (one hour after launch if none did), or at the snapshot time if only its liquidity fell short.`:`A token counts as still trading if its main pool holds at least $${fmt(snap.rules?.alive_reserve_usd??1000)} and it traded at least $${fmt(snap.rules?.active_volume_usd??1000)} in a 4-hour window during the last 24 hours.`} Survival uses only launches from the last 14 days plus every launch SHED has followed from birth since ${new Date(snap.followed_since||snap.generated_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}: older launches are left out because dead pools drop out of the listings, which would flatter the numbers.`;
 build();schedule();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
-const ro=new ResizeObserver(()=>resize());ro.observe(stage);
+const ro=new ResizeObserver(()=>{resize();statMin()});ro.observe(stage);
 requestAnimationFrame(frame);
 // start playing once the scene is mostly on screen
 if(!RM){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(T<DAYS&&!started){started=true;playing=true;label()}}},{threshold:.5});io.observe(stage)}
