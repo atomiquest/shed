@@ -1,0 +1,2316 @@
+{
+ "generated_at": "2026-12-02T14:29:11.408Z",
+ "purpose": "One-off: can launches that already died be found straight from the CoinGecko API for an old window (docs/PLAN.md, \"From the hackathon check\"; docs/research/hackathon-check-2-dec.md, item 3)? Nothing here changes the snapshot or the scene.",
+ "method": [
+  "Every request is listed in requests with its endpoint, parameters (never the key), HTTP status and any error text (redacted).",
+  "Dead means dropped off under rules in this run (rule B), from this run's candles. last_trade_timestamp is compared with the 4-hour candle of the token's last trade.",
+  "d counts the pools megafilter lists in the same short window at each age, paged to a short page; exact is true when it got there. If old windows list far fewer pools than fresh ones, listings drop dead pools.",
+  "c records whether each filter changed the rows (same_rows_as_plain): a parameter megafilter ignores returns the plain rows rather than an error."
+ ],
+ "settings": {
+  "budget_calls": 60,
+  "filter_hours_ago": [
+   720,
+   721
+  ],
+  "filters": {
+   "plain": {},
+   "reserve_max_1000": {
+    "reserve_in_usd_max": 1000
+   },
+   "volume_24h_max_100": {
+    "h24_volume_usd_max": 100
+   },
+   "no_trades_24h": {
+    "tx_count_max": 0,
+    "tx_count_duration": "24h"
+   },
+   "inactive": {
+    "include_inactive_source": true
+   },
+   "inactive_reserve_max_1000": {
+    "include_inactive_source": true,
+    "reserve_in_usd_max": 1000
+   }
+  },
+  "count": [
+   {
+    "dex": "pump-fun",
+    "hours": 0.03
+   },
+   {
+    "dex": "meteora-dbc",
+    "hours": 0.3
+   }
+  ],
+  "count_ages_hours": [
+   2,
+   360,
+   720,
+   1416
+  ],
+  "count_max_pages": 3,
+  "far_probe_hours": 2160
+ },
+ "rules": {
+  "alive_reserve_usd": 5000,
+  "volume_24h_usd": 5000,
+  "volume_24h_from": "tokens/multi volume_usd.h24 (token, all pools); the 4-hour candles that started in the last 24 hours where it is missing or fails the run check (v24_source)",
+  "drop_off": "end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; the snapshot time if only liquidity fails"
+ },
+ "api": {
+  "calls": 42,
+  "minutes": 0.1,
+  "skipped_for_budget": []
+ },
+ "summary": [
+  "a. tokens/multi, 16 tokens that dropped off (0 the main run's tokens/multi left out, 10 older than 14 days, 6 followed from birth): plain returned 16 (HTTP 200), with include_inactive_source 16 (HTTP 200); only with the flag: 0.",
+  "a. single token: zwGCxB… plain 200, flag 200; 4f1WLA… plain 200, flag 200. Pools: single plain 200 / flag 200; multi 10 of 10 plain, 10 with the flag.",
+  "a. last_trade_timestamp (or any last_trade key) seen on 18 records; inside our last trading 4-hour candle for 15, outside for 3.",
+  "b. followed launches that dropped off, still listed by megafilter around their creation time: 3 of 4 (not listed 1, inconclusive 0).",
+  "c. pump-fun, one hour 30 days ago, page 1: plain 3 rows (0 under $1,000 liquidity, 2 without trades in 24 h); reserve_max_1000 0 rows (0 under $1,000 liquidity, 0 without trades in 24 h, 0 not in plain); volume_24h_max_100 3 rows (0 under $1,000 liquidity, 2 without trades in 24 h, same rows as plain); no_trades_24h 2 rows (0 under $1,000 liquidity, 2 without trades in 24 h, 0 not in plain); inactive 3 rows (0 under $1,000 liquidity, 2 without trades in 24 h, same rows as plain); inactive_reserve_max_1000 0 rows (0 under $1,000 liquidity, 0 without trades in 24 h, 0 not in plain).",
+  "c. meteora-dbc, one hour 30 days ago, page 1: plain 0 rows (0 under $1,000 liquidity, 0 without trades in 24 h); reserve_max_1000 0 rows (0 under $1,000 liquidity, 0 without trades in 24 h, same rows as plain); volume_24h_max_100 0 rows (0 under $1,000 liquidity, 0 without trades in 24 h, same rows as plain); no_trades_24h 0 rows (0 under $1,000 liquidity, 0 without trades in 24 h, same rows as plain); inactive 0 rows (0 under $1,000 liquidity, 0 without trades in 24 h, same rows as plain); inactive_reserve_max_1000 0 rows (0 under $1,000 liquidity, 0 without trades in 24 h, same rows as plain).",
+  "d. pump-fun, pools listed in a 2-minute window: 2 hours ago 34, 15 days ago 0, 30 days ago 0, 59 days ago 0, 90 days ago 0.",
+  "d. meteora-dbc, pools listed in a 18-minute window: 2 hours ago 15, 15 days ago 0, 30 days ago 0, 59 days ago 0, 90 days ago 0.",
+  "e. OHLCV: pool found by megafilter (plain) HTTP 200, 44 candles, last trade candle 2026-11-30T04:00:00.000Z; pool found by megafilter (inactive) HTTP 200, 44 candles, last trade candle 2026-11-30T04:00:00.000Z; token we know dropped off (plain) HTTP 200, 2 candles, last trade candle 2026-12-02T04:00:00.000Z; token we know dropped off (inactive) HTTP 200, 2 candles, last trade candle 2026-12-02T04:00:00.000Z.",
+  "f. Meteora DBC pools trading $5000+ with under $10 liquidity: 6 of 6 returned (HTTP 200); reserve_in_usd 0.00207457845923911, 0.0, 0.0218, 0.029, 0.029, 2.0081."
+ ],
+ "a_tokens": {
+  "tokens_multi": [
+   {
+    "mint": "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk",
+    "lp": "letsbonk-fun",
+    "launch_pool": "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-10-13T17:08:01.000Z",
+    "dropped_off": "2026-10-13T18:08:01.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-12-02T04:00:00.000Z",
+     "2026-12-02T08:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796192647",
+     "at": "2026-12-02T06:24:07.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "4f1WLARPQN4XD6TJEtj6Q3Fkwgi5h2Abed4Cb5quzyzh",
+    "lp": "meteora-dbc",
+    "launch_pool": "8QtLjVAswwNxwoSVTUEVLzXkKjrNhDeJjXw1D9BXjpMT",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-10-28T22:15:36.000Z",
+    "dropped_off": "2026-10-28T23:15:36.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-11-26T00:00:00.000Z",
+     "2026-11-26T04:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1795655374",
+     "at": "2026-11-26T01:09:34.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "6WepnDNcGNxPCgiZN4YTSnc41H3fo75S8B5N4o3Vpump",
+    "lp": "pump-fun",
+    "launch_pool": "DDSCAhQXxWBuyV22qdjoJrtAAcBHExFZykKvmtxPAyFB",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-10-06T23:06:55.000Z",
+    "dropped_off": "2026-10-07T20:00:00.000Z",
+    "cause": "Stalled on the bonding curve",
+    "last_trading_candle": [
+     "2026-11-28T16:00:00.000Z",
+     "2026-11-28T20:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1795886572",
+     "at": "2026-11-28T17:22:52.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "5zf1iwa5vNyW2AhpE7iPrWfv4JcXvuvpnN77YPFCpump",
+    "lp": "pump-fun",
+    "launch_pool": "H1Baydqo9Rr1dLX2T6pYdoWcWvpBG1Q9RPkeF6BqpAMx",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-10-15T05:53:23.000Z",
+    "dropped_off": "2026-10-16T04:00:00.000Z",
+    "cause": "Stalled on the bonding curve",
+    "last_trading_candle": [
+     "2026-11-26T04:00:00.000Z",
+     "2026-11-26T08:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1792306197",
+     "at": "2026-10-18T06:49:57.000Z"
+    },
+    "last_trade_in_our_last_candle": false
+   },
+   {
+    "mint": "FwNh4976bzw8zpHUxGvkVoxuxwiR6Zn3vLfwWFYVpump",
+    "lp": "pump-fun",
+    "launch_pool": "BEZs12rESUpKA7g9JS6CxwmuwuvtZjpzpvcx7xvDM1aV",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-10-23T18:33:45.000Z",
+    "dropped_off": "2026-10-23T19:33:45.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-11-26T00:00:00.000Z",
+     "2026-11-26T04:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1792780702",
+     "at": "2026-10-23T18:38:22.000Z"
+    },
+    "last_trade_in_our_last_candle": false
+   },
+   {
+    "mint": "3FpRw4KzQFNkfN5yxdFEHWXxVmKGRtwQTQmeYBRFpump",
+    "lp": "pump-fun",
+    "launch_pool": "5ofHExWgy63sCqttBjmmtN4vz44u5i8AmRirJ9cb5KBG",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-11-01T05:31:21.000Z",
+    "dropped_off": "2026-11-02T04:00:00.000Z",
+    "cause": "Stalled on the bonding curve",
+    "last_trading_candle": [
+     "2026-11-27T04:00:00.000Z",
+     "2026-11-27T08:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1795765113",
+     "at": "2026-11-27T07:38:33.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "E1qpeXetoy7bTxy6B6y3wWP7ucyfBWTVHfq2p9Kypump",
+    "lp": "pump-fun",
+    "launch_pool": "6ooeSEtSx9Fkck9ZEfGydMFQmFVyznFfbHWLY1xaci69",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-11-09T19:45:36.000Z",
+    "dropped_off": "2026-11-10T16:00:00.000Z",
+    "cause": "Stalled on the bonding curve",
+    "last_trading_candle": [
+     "2026-11-30T20:00:00.000Z",
+     "2026-12-01T00:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796071538",
+     "at": "2026-11-30T20:45:38.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "4kBTPPBxpiDrZ4jKzhrVt3n9JQCUaZ4eJmRFisciTRiX",
+    "lp": "raydium-launchlab",
+    "launch_pool": "HZ8A6iaujUxRuAMGAyfx1pn6LCSoAZPDrPwXJQvuHRo6",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-10-05T15:49:09.000Z",
+    "dropped_off": "2026-10-06T16:00:00.000Z",
+    "cause": "Stalled on the bonding curve",
+    "last_trading_candle": [
+     "2026-12-02T00:00:00.000Z",
+     "2026-12-02T04:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796183187",
+     "at": "2026-12-02T03:46:27.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "EhWgXU9KC9TdGALvKFwxu8mCRdrpcZaNaJEk4gdknwn",
+    "lp": "raydium-launchlab",
+    "launch_pool": "GV55g1yJL1WL2MGh5HJMQVBoWXkbbE6AjPfe6oq2bvvW",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-11-09T12:40:09.000Z",
+    "dropped_off": "2026-11-10T12:00:00.000Z",
+    "cause": "Stalled on the bonding curve",
+    "last_trading_candle": [
+     "2026-11-25T12:00:00.000Z",
+     "2026-11-25T16:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1794414771",
+     "at": "2026-11-11T16:32:51.000Z"
+    },
+    "last_trade_in_our_last_candle": false
+   },
+   {
+    "mint": "9bUpMog7v67otTJGRmSTpTU5Q1CXxUB1HUrePAoP3oUK",
+    "lp": "stonkfun",
+    "launch_pool": "6BViuqZi5Zr7SFCAC6jobVxKm6SUG4w8f3jxP37ftzAw",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-10-23T14:13:36.000Z",
+    "dropped_off": "2026-10-24T12:00:00.000Z",
+    "cause": "Stalled on the bonding curve",
+    "last_trading_candle": [
+     "2026-12-01T16:00:00.000Z",
+     "2026-12-01T20:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796143007",
+     "at": "2026-12-01T16:36:47.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "8uje5iRtZ63zBtfEvQABHH7f93A79PEdnZMPYG9s46Dj",
+    "lp": "raydium-launchlab",
+    "launch_pool": "2T84iZuh6Wja4JZdGHuCkoekgsn3foaZvM4dE2CTeesJ",
+    "followed": true,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-12-01T09:55:33.000Z",
+    "dropped_off": "2026-12-01T10:55:33.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-12-01T08:00:00.000Z",
+     "2026-12-01T12:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796119260",
+     "at": "2026-12-01T10:01:00.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "5zLsa5UP6X1bLGgSEbNFMscCxYpBMtj6eHgHfL7cpump",
+    "lp": "pump-fun",
+    "launch_pool": "CkZF8ePDu1iUAMhYk99dK2djw3rxZ881DaKMKFMoZy3f",
+    "followed": true,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-12-01T15:53:49.000Z",
+    "dropped_off": "2026-12-01T16:53:49.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-12-01T16:00:00.000Z",
+     "2026-12-01T20:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796144683",
+     "at": "2026-12-01T17:04:43.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "8JpRHTFJ9e6bcJKFkZsK6g6VrqJJmp6wjsPejJ9ZZMxm",
+    "lp": "raydium-launchlab",
+    "launch_pool": "GiGNPjfCte2t22zJbLFgrScT9NZm2gntg6MZcqrkigFC",
+    "followed": true,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-12-01T19:48:18.000Z",
+    "dropped_off": "2026-12-01T20:48:18.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-12-02T00:00:00.000Z",
+     "2026-12-02T04:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796180216",
+     "at": "2026-12-02T02:56:56.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "38Ci7WQQyjwunXGAWhNC8N3z7uuZSZxQadCMepFEqFnF",
+    "lp": "raydium-launchlab",
+    "launch_pool": "2uno1u8vrTT88qAuXk1iWc1F9RHBvCrcyfp2WjMbNvwZ",
+    "followed": true,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-12-01T23:25:06.000Z",
+    "dropped_off": "2026-12-02T00:25:06.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-12-01T20:00:00.000Z",
+     "2026-12-02T00:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796167634",
+     "at": "2026-12-01T23:27:14.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "H9ZMWqpRjYjjomcD9HRTTxpN2LuxtCMtp6dQqpGypump",
+    "lp": "pump-fun",
+    "launch_pool": "AQYywS85UZv5z8VsqxMRcA69ogJMZT9HXBhkz7JAZvrt",
+    "followed": true,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-12-02T02:04:08.000Z",
+    "dropped_off": "2026-12-02T03:04:08.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-12-02T00:00:00.000Z",
+     "2026-12-02T04:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796177121",
+     "at": "2026-12-02T02:05:21.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   },
+   {
+    "mint": "9uMdSwP25i9Qn9Fy8wSWNfdiRgJUwEFUDvQQzKhNbonk",
+    "lp": "letsbonk-fun",
+    "launch_pool": "4FvPbpy1TBe7fgLBh6sAeku35CwADUk5q57ytBC4QYrk",
+    "followed": true,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-12-02T04:55:54.000Z",
+    "dropped_off": "2026-12-02T05:55:54.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-12-02T04:00:00.000Z",
+     "2026-12-02T08:00:00.000Z"
+    ],
+    "returned_plain": true,
+    "returned_with_flag": true,
+    "last_trade": {
+     "key": "last_trade_timestamp",
+     "raw": "1796187445",
+     "at": "2026-12-02T04:57:25.000Z"
+    },
+    "last_trade_in_our_last_candle": true
+   }
+  ],
+  "single_tokens": [
+   {
+    "mint": "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk",
+    "lp": "letsbonk-fun",
+    "launch_pool": "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-10-13T17:08:01.000Z",
+    "dropped_off": "2026-10-13T18:08:01.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-12-02T04:00:00.000Z",
+     "2026-12-02T08:00:00.000Z"
+    ],
+    "plain": {
+     "status": 200,
+     "returned": true,
+     "last_trade": null,
+     "last_trade_in_our_last_candle": null,
+     "volume_h24_usd": 70
+    },
+    "inactive": {
+     "status": 200,
+     "returned": true,
+     "last_trade": {
+      "key": "last_trade_timestamp",
+      "raw": "1796192647",
+      "at": "2026-12-02T06:24:07.000Z"
+     },
+     "last_trade_in_our_last_candle": true,
+     "volume_h24_usd": 70
+    }
+   },
+   {
+    "mint": "4f1WLARPQN4XD6TJEtj6Q3Fkwgi5h2Abed4Cb5quzyzh",
+    "lp": "meteora-dbc",
+    "launch_pool": "8QtLjVAswwNxwoSVTUEVLzXkKjrNhDeJjXw1D9BXjpMT",
+    "followed": false,
+    "in_tokens_multi_this_run": true,
+    "created": "2026-10-28T22:15:36.000Z",
+    "dropped_off": "2026-10-28T23:15:36.000Z",
+    "cause": "Never really traded",
+    "last_trading_candle": [
+     "2026-11-26T00:00:00.000Z",
+     "2026-11-26T04:00:00.000Z"
+    ],
+    "plain": {
+     "status": 200,
+     "returned": true,
+     "last_trade": null,
+     "last_trade_in_our_last_candle": null,
+     "volume_h24_usd": 0
+    },
+    "inactive": {
+     "status": 200,
+     "returned": true,
+     "last_trade": {
+      "key": "last_trade_timestamp",
+      "raw": "1795655374",
+      "at": "2026-11-26T01:09:34.000Z"
+     },
+     "last_trade_in_our_last_candle": true,
+     "volume_h24_usd": 0
+    }
+   }
+  ],
+  "pools": {
+   "single_plain": {
+    "status": 200,
+    "returned": 1
+   },
+   "single_inactive": {
+    "status": 200,
+    "returned": 1
+   },
+   "multi_plain": {
+    "status": 200,
+    "returned": 10,
+    "asked": 10
+   },
+   "multi_inactive": {
+    "status": 200,
+    "returned": 10,
+    "asked": 10
+   }
+  }
+ },
+ "b_followed_dead_in_megafilter": [
+  {
+   "mint": "8uje5iRtZ63zBtfEvQABHH7f93A79PEdnZMPYG9s46Dj",
+   "lp": "raydium-launchlab",
+   "launch_pool": "2T84iZuh6Wja4JZdGHuCkoekgsn3foaZvM4dE2CTeesJ",
+   "followed": true,
+   "in_tokens_multi_this_run": true,
+   "created": "2026-12-01T09:55:33.000Z",
+   "dropped_off": "2026-12-01T10:55:33.000Z",
+   "cause": "Never really traded",
+   "last_trading_candle": [
+    "2026-12-01T08:00:00.000Z",
+    "2026-12-01T12:00:00.000Z"
+   ],
+   "status": 200,
+   "rows": 3,
+   "listed": true
+  },
+  {
+   "mint": "5E6S7YfpM8YUKQyUB6uiKLqnGQ84273S8oGtAuThYsYU",
+   "lp": "raydium-launchlab",
+   "launch_pool": "3yxBXCsVsrco8g88xNXV31fTizskGYnVBKmMrgSVtUHS",
+   "followed": true,
+   "in_tokens_multi_this_run": true,
+   "created": "2026-12-01T10:13:23.000Z",
+   "dropped_off": "2026-12-01T11:13:23.000Z",
+   "cause": "Never really traded",
+   "last_trading_candle": [
+    "2026-12-01T08:00:00.000Z",
+    "2026-12-01T12:00:00.000Z"
+   ],
+   "status": 200,
+   "rows": 0,
+   "listed": false
+  },
+  {
+   "mint": "8JTShdCtF9pLqnFkBtE8nuxy1vu1EUS9Ng8zYbomBray",
+   "lp": "raydium-launchlab",
+   "launch_pool": "4Aecb6GEgZE7aqg2zQpNjfTCiVduo71JTY5xuHPi8xtZ",
+   "followed": true,
+   "in_tokens_multi_this_run": true,
+   "created": "2026-12-01T10:28:43.000Z",
+   "dropped_off": "2026-12-01T11:28:43.000Z",
+   "cause": "Never really traded",
+   "last_trading_candle": [
+    "2026-12-02T12:00:00.000Z",
+    "2026-12-02T16:00:00.000Z"
+   ],
+   "status": 200,
+   "rows": 1,
+   "listed": true
+  },
+  {
+   "mint": "AXVxoGMEJCHx4uvSpUL9zEhwbg5vLavXk9DzQHjXxtm6",
+   "lp": "meteora-dbc",
+   "launch_pool": "5JsEDMUGRqCifmGueLG9pbnuov2dYvR6GxK3honHvEEN",
+   "followed": true,
+   "in_tokens_multi_this_run": true,
+   "created": "2026-12-01T10:41:55.000Z",
+   "dropped_off": "2026-12-01T11:41:55.000Z",
+   "cause": "Never really traded",
+   "last_trading_candle": [
+    "2026-12-01T08:00:00.000Z",
+    "2026-12-01T12:00:00.000Z"
+   ],
+   "status": 200,
+   "rows": 3,
+   "listed": true
+  }
+ ],
+ "c_megafilter_filters": {
+  "hours_ago": [
+   720,
+   721
+  ],
+  "results": {
+   "pump-fun": {
+    "plain": {
+     "status": 200,
+     "count": 3,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 2,
+     "same_rows_as_plain": null,
+     "not_in_plain": 0
+    },
+    "reserve_max_1000": {
+     "status": 200,
+     "count": 0,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 0,
+     "same_rows_as_plain": false,
+     "not_in_plain": 0
+    },
+    "volume_24h_max_100": {
+     "status": 200,
+     "count": 3,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 2,
+     "same_rows_as_plain": true,
+     "not_in_plain": 0
+    },
+    "no_trades_24h": {
+     "status": 200,
+     "count": 2,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 2,
+     "same_rows_as_plain": false,
+     "not_in_plain": 0
+    },
+    "inactive": {
+     "status": 200,
+     "count": 3,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 2,
+     "same_rows_as_plain": true,
+     "not_in_plain": 0
+    },
+    "inactive_reserve_max_1000": {
+     "status": 200,
+     "count": 0,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 0,
+     "same_rows_as_plain": false,
+     "not_in_plain": 0
+    }
+   },
+   "meteora-dbc": {
+    "plain": {
+     "status": 200,
+     "count": 0,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 0,
+     "same_rows_as_plain": null,
+     "not_in_plain": 0
+    },
+    "reserve_max_1000": {
+     "status": 200,
+     "count": 0,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 0,
+     "same_rows_as_plain": true,
+     "not_in_plain": 0
+    },
+    "volume_24h_max_100": {
+     "status": 200,
+     "count": 0,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 0,
+     "same_rows_as_plain": true,
+     "not_in_plain": 0
+    },
+    "no_trades_24h": {
+     "status": 200,
+     "count": 0,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 0,
+     "same_rows_as_plain": true,
+     "not_in_plain": 0
+    },
+    "inactive": {
+     "status": 200,
+     "count": 0,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 0,
+     "same_rows_as_plain": true,
+     "not_in_plain": 0
+    },
+    "inactive_reserve_max_1000": {
+     "status": 200,
+     "count": 0,
+     "rows_reserve_under_1000": 0,
+     "rows_no_trades_24h": 0,
+     "same_rows_as_plain": true,
+     "not_in_plain": 0
+    }
+   }
+  }
+ },
+ "d_megafilter_counts": {
+  "pump-fun": {
+   "window_hours": 0.03,
+   "ages": [
+    {
+     "hours_ago": [
+      2,
+      2.03
+     ],
+     "pages": 2,
+     "pools": 34,
+     "ended": "short page",
+     "exact": true,
+     "created_earliest": "2026-12-02T12:27:05.000Z",
+     "created_latest": "2026-12-02T12:29:00.000Z",
+     "reserve_usd_median": 1609,
+     "rows_reserve_under_1000": 8
+    },
+    {
+     "hours_ago": [
+      360,
+      360.03
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "exact": true,
+     "created_earliest": null,
+     "created_latest": null,
+     "reserve_usd_median": null,
+     "rows_reserve_under_1000": 0
+    },
+    {
+     "hours_ago": [
+      720,
+      720.03
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "exact": true,
+     "created_earliest": null,
+     "created_latest": null,
+     "reserve_usd_median": null,
+     "rows_reserve_under_1000": 0
+    },
+    {
+     "hours_ago": [
+      1416,
+      1416.03
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "exact": true,
+     "created_earliest": null,
+     "created_latest": null,
+     "reserve_usd_median": null,
+     "rows_reserve_under_1000": 0
+    },
+    {
+     "hours_ago": [
+      2160,
+      2160.03
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "exact": true,
+     "created_earliest": null,
+     "created_latest": null,
+     "reserve_usd_median": null,
+     "rows_reserve_under_1000": 0
+    }
+   ]
+  },
+  "meteora-dbc": {
+   "window_hours": 0.3,
+   "ages": [
+    {
+     "hours_ago": [
+      2,
+      2.3
+     ],
+     "pages": 1,
+     "pools": 15,
+     "ended": "short page",
+     "exact": true,
+     "created_earliest": "2026-12-02T12:12:21.000Z",
+     "created_latest": "2026-12-02T12:28:30.000Z",
+     "reserve_usd_median": 0,
+     "rows_reserve_under_1000": 15
+    },
+    {
+     "hours_ago": [
+      360,
+      360.3
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "exact": true,
+     "created_earliest": null,
+     "created_latest": null,
+     "reserve_usd_median": null,
+     "rows_reserve_under_1000": 0
+    },
+    {
+     "hours_ago": [
+      720,
+      720.3
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "exact": true,
+     "created_earliest": null,
+     "created_latest": null,
+     "reserve_usd_median": null,
+     "rows_reserve_under_1000": 0
+    },
+    {
+     "hours_ago": [
+      1416,
+      1416.3
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "exact": true,
+     "created_earliest": null,
+     "created_latest": null,
+     "reserve_usd_median": null,
+     "rows_reserve_under_1000": 0
+    },
+    {
+     "hours_ago": [
+      2160,
+      2160.3
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "exact": true,
+     "created_earliest": null,
+     "created_latest": null,
+     "reserve_usd_median": null,
+     "rows_reserve_under_1000": 0
+    }
+   ]
+  }
+ },
+ "e_ohlcv": [
+  {
+   "kind": "pool found by megafilter",
+   "flag": "plain",
+   "dex": "pump-fun",
+   "pool": "8cUsRDMAY6CNtmx6hNwcxQzfQHRn2eD13nL9w3ftEEUk",
+   "mint": "36VzBk7Xh8ZXWKD62xQ65UEFbAJa3fJ3yu7N8Mtppump",
+   "created": "2026-11-02T14:05:48.000Z",
+   "reserve_usd": 1360,
+   "tx_h24": 0,
+   "status": 200,
+   "candles": 44,
+   "first": "2026-11-02T12:00:00.000Z",
+   "last": "2026-11-30T04:00:00.000Z",
+   "volume_usd": 549,
+   "last_trading_candle": "2026-11-30T04:00:00.000Z",
+   "rule_b_dropped_off": "2026-11-02T15:05:48.000Z"
+  },
+  {
+   "kind": "pool found by megafilter",
+   "flag": "inactive",
+   "dex": "pump-fun",
+   "pool": "8cUsRDMAY6CNtmx6hNwcxQzfQHRn2eD13nL9w3ftEEUk",
+   "mint": "36VzBk7Xh8ZXWKD62xQ65UEFbAJa3fJ3yu7N8Mtppump",
+   "created": "2026-11-02T14:05:48.000Z",
+   "reserve_usd": 1360,
+   "tx_h24": 0,
+   "status": 200,
+   "candles": 44,
+   "first": "2026-11-02T12:00:00.000Z",
+   "last": "2026-11-30T04:00:00.000Z",
+   "volume_usd": 549,
+   "last_trading_candle": "2026-11-30T04:00:00.000Z",
+   "rule_b_dropped_off": "2026-11-02T15:05:48.000Z"
+  },
+  {
+   "kind": "token we know dropped off",
+   "flag": "plain",
+   "mint": "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk",
+   "lp": "letsbonk-fun",
+   "launch_pool": "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+   "followed": false,
+   "in_tokens_multi_this_run": true,
+   "created": "2026-10-13T17:08:01.000Z",
+   "dropped_off": "2026-10-13T18:08:01.000Z",
+   "cause": "Never really traded",
+   "last_trading_candle": "2026-12-02T04:00:00.000Z",
+   "status": 200,
+   "candles": 2,
+   "first": "2026-10-13T16:00:00.000Z",
+   "last": "2026-12-02T04:00:00.000Z",
+   "volume_usd": 4527,
+   "rule_b_dropped_off": "2026-10-13T18:08:01.000Z"
+  },
+  {
+   "kind": "token we know dropped off",
+   "flag": "inactive",
+   "mint": "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk",
+   "lp": "letsbonk-fun",
+   "launch_pool": "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+   "followed": false,
+   "in_tokens_multi_this_run": true,
+   "created": "2026-10-13T17:08:01.000Z",
+   "dropped_off": "2026-10-13T18:08:01.000Z",
+   "cause": "Never really traded",
+   "last_trading_candle": "2026-12-02T04:00:00.000Z",
+   "status": 200,
+   "candles": 2,
+   "first": "2026-10-13T16:00:00.000Z",
+   "last": "2026-12-02T04:00:00.000Z",
+   "volume_usd": 4527,
+   "rule_b_dropped_off": "2026-10-13T18:08:01.000Z"
+  }
+ ],
+ "f_dbc_reserve": {
+  "status": 200,
+  "asked": 6,
+  "main_pool_is_launch_pool": 1,
+  "first_raw_attributes": {
+   "base_token_price_usd": "0.0000000231737256042415756671320393585709364477261598143803038734660352",
+   "base_token_price_native_currency": "0.00000000197648591350712",
+   "quote_token_price_usd": "72.237012939528336976102990257206762190117601024",
+   "quote_token_price_native_currency": "1.0",
+   "base_token_price_quote_token": "0.000000001976485914",
+   "quote_token_price_base_token": "505948457.9",
+   "address": "AyoBr4KyWEhpP6UT8mN6ibK8wpK5SkZVkr63MjuU7LUx",
+   "name": "CHIP / SOL",
+   "pool_name": "CHIP / SOL",
+   "pool_fee_percentage": null,
+   "pool_created_at": "2026-12-02T14:06:55Z",
+   "fdv_usd": null,
+   "market_cap_usd": null,
+   "price_change_percentage": {
+    "m5": "0",
+    "m15": "0",
+    "m30": "-99.937",
+    "h1": "-99.937",
+    "h6": "-99.937",
+    "h24": "-99.937"
+   },
+   "transactions": {
+    "m5": {
+     "buys": 0,
+     "sells": 0,
+     "buyers": 0,
+     "sellers": 0,
+     "unique_traders": 0
+    },
+    "m15": {
+     "buys": 0,
+     "sells": 0,
+     "buyers": 0,
+     "sellers": 0,
+     "unique_traders": 0
+    },
+    "m30": {
+     "buys": 16,
+     "sells": 8,
+     "buyers": 11,
+     "sellers": 7,
+     "unique_traders": 15
+    },
+    "h1": {
+     "buys": 16,
+     "sells": 8,
+     "buyers": 11,
+     "sellers": 7,
+     "unique_traders": 15
+    },
+    "h6": {
+     "buys": 16,
+     "sells": 8,
+     "buyers": 11,
+     "sellers": 7,
+     "unique_traders": 15
+    },
+    "h24": {
+     "buys": 16,
+     "sells": 8,
+     "buyers": 11,
+     "sellers": 7,
+     "unique_traders": 15
+    }
+   },
+   "volume_usd": {
+    "m5": "0.0",
+    "m15": "0.0",
+    "m30": "0.3039407471",
+    "h1": "0.3039407471",
+    "h6": "0.3039407471",
+    "h24": "0.3039407471"
+   },
+   "reserve_in_usd": "0.00207457845923911",
+   "locked_liquidity_percentage": null
+  },
+  "rows": [
+   {
+    "pool": "AyoBr4KyWEhpP6UT8mN6ibK8wpK5SkZVkr63MjuU7LUx",
+    "dex": "meteora-damm-v2",
+    "reserve_usd": "0.00207457845923911",
+    "volume_h24_usd": 0,
+    "tx_h24": {
+     "buys": 16,
+     "sells": 8,
+     "buyers": 11,
+     "sellers": 7,
+     "unique_traders": 15
+    },
+    "locked_liquidity_percentage": null
+   },
+   {
+    "pool": "7uaiaD67X4mnZM9JynoG3BWJiqvRfKobLhBxJLHuVReS",
+    "dex": "meteora-dbc",
+    "reserve_usd": "0.0",
+    "volume_h24_usd": 0,
+    "tx_h24": {
+     "buys": 1,
+     "sells": 0,
+     "buyers": 1,
+     "sellers": 0,
+     "unique_traders": 1
+    },
+    "locked_liquidity_percentage": null
+   },
+   {
+    "pool": "71TUERy8VUEcv6wcR43mqpJHNTRMfuFcRXn7vAQR1pq9",
+    "dex": "meteora-damm-v2",
+    "reserve_usd": "0.0218",
+    "volume_h24_usd": 3,
+    "tx_h24": {
+     "buys": 40,
+     "sells": 13,
+     "buyers": 22,
+     "sellers": 12,
+     "unique_traders": 31
+    },
+    "locked_liquidity_percentage": null
+   },
+   {
+    "pool": "D1NKPUc957BuwTSgDwahhEw2cX5RDfxPBebPcdi1CPpN",
+    "dex": "meteora-damm-v2",
+    "reserve_usd": "0.029",
+    "volume_h24_usd": 0,
+    "tx_h24": {
+     "buys": 12,
+     "sells": 2,
+     "buyers": 8,
+     "sellers": 2,
+     "unique_traders": 8
+    },
+    "locked_liquidity_percentage": null
+   },
+   {
+    "pool": "4C3saVP4wBgutaRx9fe956VinDnGDp5uFMHoyfUHMfnM",
+    "dex": "meteora-damm-v2",
+    "reserve_usd": "0.029",
+    "volume_h24_usd": 1,
+    "tx_h24": {
+     "buys": 45,
+     "sells": 36,
+     "buyers": 14,
+     "sellers": 11,
+     "unique_traders": 18
+    },
+    "locked_liquidity_percentage": null
+   },
+   {
+    "pool": "7v6FeEra6xffkLSLkUYuLZcG5ts72HKm4QW3b6DG6cWT",
+    "dex": "meteora-damm-v2",
+    "reserve_usd": "2.0081",
+    "volume_h24_usd": 19885,
+    "tx_h24": {
+     "buys": 245,
+     "sells": 273,
+     "buyers": 136,
+     "sellers": 123,
+     "unique_traders": 137
+    },
+    "locked_liquidity_percentage": "100.0"
+   }
+  ]
+ },
+ "requests": [
+  {
+   "section": "a_tokens_multi",
+   "endpoint": "/onchain/networks/solana/tokens/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "addresses": [
+    "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk",
+    "4f1WLARPQN4XD6TJEtj6Q3Fkwgi5h2Abed4Cb5quzyzh",
+    "6WepnDNcGNxPCgiZN4YTSnc41H3fo75S8B5N4o3Vpump",
+    "5zf1iwa5vNyW2AhpE7iPrWfv4JcXvuvpnN77YPFCpump",
+    "FwNh4976bzw8zpHUxGvkVoxuxwiR6Zn3vLfwWFYVpump",
+    "3FpRw4KzQFNkfN5yxdFEHWXxVmKGRtwQTQmeYBRFpump",
+    "E1qpeXetoy7bTxy6B6y3wWP7ucyfBWTVHfq2p9Kypump",
+    "4kBTPPBxpiDrZ4jKzhrVt3n9JQCUaZ4eJmRFisciTRiX",
+    "EhWgXU9KC9TdGALvKFwxu8mCRdrpcZaNaJEk4gdknwn",
+    "9bUpMog7v67otTJGRmSTpTU5Q1CXxUB1HUrePAoP3oUK",
+    "8uje5iRtZ63zBtfEvQABHH7f93A79PEdnZMPYG9s46Dj",
+    "5zLsa5UP6X1bLGgSEbNFMscCxYpBMtj6eHgHfL7cpump",
+    "8JpRHTFJ9e6bcJKFkZsK6g6VrqJJmp6wjsPejJ9ZZMxm",
+    "38Ci7WQQyjwunXGAWhNC8N3z7uuZSZxQadCMepFEqFnF",
+    "H9ZMWqpRjYjjomcD9HRTTxpN2LuxtCMtp6dQqpGypump",
+    "9uMdSwP25i9Qn9Fy8wSWNfdiRgJUwEFUDvQQzKhNbonk"
+   ],
+   "count": 16,
+   "asked": 16,
+   "marker_keys": [],
+   "attribute_keys": [
+    "address",
+    "name",
+    "symbol",
+    "decimals",
+    "image_url",
+    "coingecko_coin_id",
+    "total_supply",
+    "normalized_total_supply",
+    "price_usd",
+    "fdv_usd",
+    "total_reserve_in_usd",
+    "volume_usd",
+    "market_cap_usd",
+    "launchpad_details"
+   ]
+  },
+  {
+   "section": "a_tokens_multi",
+   "endpoint": "/onchain/networks/solana/tokens/multi/{addresses}",
+   "params": {
+    "include_inactive_source": true
+   },
+   "status": 200,
+   "addresses": [
+    "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk",
+    "4f1WLARPQN4XD6TJEtj6Q3Fkwgi5h2Abed4Cb5quzyzh",
+    "6WepnDNcGNxPCgiZN4YTSnc41H3fo75S8B5N4o3Vpump",
+    "5zf1iwa5vNyW2AhpE7iPrWfv4JcXvuvpnN77YPFCpump",
+    "FwNh4976bzw8zpHUxGvkVoxuxwiR6Zn3vLfwWFYVpump",
+    "3FpRw4KzQFNkfN5yxdFEHWXxVmKGRtwQTQmeYBRFpump",
+    "E1qpeXetoy7bTxy6B6y3wWP7ucyfBWTVHfq2p9Kypump",
+    "4kBTPPBxpiDrZ4jKzhrVt3n9JQCUaZ4eJmRFisciTRiX",
+    "EhWgXU9KC9TdGALvKFwxu8mCRdrpcZaNaJEk4gdknwn",
+    "9bUpMog7v67otTJGRmSTpTU5Q1CXxUB1HUrePAoP3oUK",
+    "8uje5iRtZ63zBtfEvQABHH7f93A79PEdnZMPYG9s46Dj",
+    "5zLsa5UP6X1bLGgSEbNFMscCxYpBMtj6eHgHfL7cpump",
+    "8JpRHTFJ9e6bcJKFkZsK6g6VrqJJmp6wjsPejJ9ZZMxm",
+    "38Ci7WQQyjwunXGAWhNC8N3z7uuZSZxQadCMepFEqFnF",
+    "H9ZMWqpRjYjjomcD9HRTTxpN2LuxtCMtp6dQqpGypump",
+    "9uMdSwP25i9Qn9Fy8wSWNfdiRgJUwEFUDvQQzKhNbonk"
+   ],
+   "count": 16,
+   "asked": 16,
+   "marker_keys": [
+    "last_trade_timestamp"
+   ],
+   "attribute_keys": [
+    "address",
+    "name",
+    "symbol",
+    "decimals",
+    "image_url",
+    "coingecko_coin_id",
+    "total_supply",
+    "normalized_total_supply",
+    "price_usd",
+    "fdv_usd",
+    "total_reserve_in_usd",
+    "volume_usd",
+    "market_cap_usd",
+    "launchpad_details",
+    "last_trade_timestamp"
+   ]
+  },
+  {
+   "section": "a_token",
+   "endpoint": "/onchain/networks/solana/tokens/{address}",
+   "params": {},
+   "status": 200,
+   "addresses": [
+    "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk"
+   ],
+   "returned": true,
+   "marker_keys": [],
+   "attribute_keys": [
+    "address",
+    "name",
+    "symbol",
+    "decimals",
+    "image_url",
+    "coingecko_coin_id",
+    "total_supply",
+    "normalized_total_supply",
+    "price_usd",
+    "fdv_usd",
+    "total_reserve_in_usd",
+    "volume_usd",
+    "market_cap_usd",
+    "launchpad_details"
+   ]
+  },
+  {
+   "section": "a_token",
+   "endpoint": "/onchain/networks/solana/tokens/{address}",
+   "params": {
+    "include_inactive_source": true
+   },
+   "status": 200,
+   "addresses": [
+    "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk"
+   ],
+   "returned": true,
+   "marker_keys": [
+    "last_trade_timestamp"
+   ],
+   "attribute_keys": [
+    "address",
+    "name",
+    "symbol",
+    "decimals",
+    "image_url",
+    "coingecko_coin_id",
+    "total_supply",
+    "normalized_total_supply",
+    "price_usd",
+    "fdv_usd",
+    "total_reserve_in_usd",
+    "volume_usd",
+    "market_cap_usd",
+    "launchpad_details",
+    "last_trade_timestamp"
+   ]
+  },
+  {
+   "section": "a_token",
+   "endpoint": "/onchain/networks/solana/tokens/{address}",
+   "params": {},
+   "status": 200,
+   "addresses": [
+    "4f1WLARPQN4XD6TJEtj6Q3Fkwgi5h2Abed4Cb5quzyzh"
+   ],
+   "returned": true,
+   "marker_keys": [],
+   "attribute_keys": [
+    "address",
+    "name",
+    "symbol",
+    "decimals",
+    "image_url",
+    "coingecko_coin_id",
+    "total_supply",
+    "normalized_total_supply",
+    "price_usd",
+    "fdv_usd",
+    "total_reserve_in_usd",
+    "volume_usd",
+    "market_cap_usd",
+    "launchpad_details"
+   ]
+  },
+  {
+   "section": "a_token",
+   "endpoint": "/onchain/networks/solana/tokens/{address}",
+   "params": {
+    "include_inactive_source": true
+   },
+   "status": 200,
+   "addresses": [
+    "4f1WLARPQN4XD6TJEtj6Q3Fkwgi5h2Abed4Cb5quzyzh"
+   ],
+   "returned": true,
+   "marker_keys": [
+    "last_trade_timestamp"
+   ],
+   "attribute_keys": [
+    "address",
+    "name",
+    "symbol",
+    "decimals",
+    "image_url",
+    "coingecko_coin_id",
+    "total_supply",
+    "normalized_total_supply",
+    "price_usd",
+    "fdv_usd",
+    "total_reserve_in_usd",
+    "volume_usd",
+    "market_cap_usd",
+    "launchpad_details",
+    "last_trade_timestamp"
+   ]
+  },
+  {
+   "section": "a_pool",
+   "endpoint": "/onchain/networks/solana/pools/{address}",
+   "params": {},
+   "status": 200,
+   "addresses": [
+    "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi"
+   ],
+   "count": 1,
+   "created_earliest": "2026-10-13T17:08:01.000Z",
+   "created_latest": "2026-10-13T17:08:01.000Z",
+   "reserve_usd_min": 1215,
+   "reserve_usd_max": 1215,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+     "dex": "letsbonk-fun",
+     "created": "2026-10-13T17:08:01Z",
+     "reserve_usd": 1215,
+     "volume_h24_usd": 70,
+     "tx_h24": 2
+    }
+   ],
+   "attribute_keys": [
+    "base_token_price_usd",
+    "base_token_price_native_currency",
+    "quote_token_price_usd",
+    "quote_token_price_native_currency",
+    "base_token_price_quote_token",
+    "quote_token_price_base_token",
+    "address",
+    "name",
+    "pool_name",
+    "pool_fee_percentage",
+    "pool_created_at",
+    "fdv_usd",
+    "market_cap_usd",
+    "price_change_percentage",
+    "transactions",
+    "volume_usd",
+    "reserve_in_usd",
+    "locked_liquidity_percentage",
+    "launchpad_details"
+   ]
+  },
+  {
+   "section": "a_pool",
+   "endpoint": "/onchain/networks/solana/pools/{address}",
+   "params": {
+    "include_inactive_source": true
+   },
+   "status": 200,
+   "addresses": [
+    "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi"
+   ],
+   "count": 1,
+   "created_earliest": "2026-10-13T17:08:01.000Z",
+   "created_latest": "2026-10-13T17:08:01.000Z",
+   "reserve_usd_min": 1215,
+   "reserve_usd_max": 1215,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+     "dex": "letsbonk-fun",
+     "created": "2026-10-13T17:08:01Z",
+     "reserve_usd": 1215,
+     "volume_h24_usd": 70,
+     "tx_h24": 2
+    }
+   ],
+   "attribute_keys": [
+    "base_token_price_usd",
+    "base_token_price_native_currency",
+    "quote_token_price_usd",
+    "quote_token_price_native_currency",
+    "base_token_price_quote_token",
+    "quote_token_price_base_token",
+    "address",
+    "name",
+    "pool_name",
+    "pool_fee_percentage",
+    "pool_created_at",
+    "fdv_usd",
+    "market_cap_usd",
+    "price_change_percentage",
+    "transactions",
+    "volume_usd",
+    "reserve_in_usd",
+    "locked_liquidity_percentage",
+    "launchpad_details"
+   ]
+  },
+  {
+   "section": "a_pools_multi",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "addresses": [
+    "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+    "8QtLjVAswwNxwoSVTUEVLzXkKjrNhDeJjXw1D9BXjpMT",
+    "DDSCAhQXxWBuyV22qdjoJrtAAcBHExFZykKvmtxPAyFB",
+    "H1Baydqo9Rr1dLX2T6pYdoWcWvpBG1Q9RPkeF6BqpAMx",
+    "BEZs12rESUpKA7g9JS6CxwmuwuvtZjpzpvcx7xvDM1aV",
+    "5ofHExWgy63sCqttBjmmtN4vz44u5i8AmRirJ9cb5KBG",
+    "6ooeSEtSx9Fkck9ZEfGydMFQmFVyznFfbHWLY1xaci69",
+    "HZ8A6iaujUxRuAMGAyfx1pn6LCSoAZPDrPwXJQvuHRo6",
+    "GV55g1yJL1WL2MGh5HJMQVBoWXkbbE6AjPfe6oq2bvvW",
+    "6BViuqZi5Zr7SFCAC6jobVxKm6SUG4w8f3jxP37ftzAw"
+   ],
+   "count": 10,
+   "created_earliest": "2026-10-05T15:49:09.000Z",
+   "created_latest": "2026-11-09T19:45:36.000Z",
+   "reserve_usd_min": 1135,
+   "reserve_usd_max": 5021,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 4,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+     "dex": "letsbonk-fun",
+     "created": "2026-10-13T17:08:01Z",
+     "reserve_usd": 1215,
+     "volume_h24_usd": 70,
+     "tx_h24": 2
+    },
+    {
+     "pool": "8QtLjVAswwNxwoSVTUEVLzXkKjrNhDeJjXw1D9BXjpMT",
+     "dex": "meteora-dbc",
+     "created": "2026-10-28T22:15:36Z",
+     "reserve_usd": 5021,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "DDSCAhQXxWBuyV22qdjoJrtAAcBHExFZykKvmtxPAyFB",
+     "dex": "pump-fun",
+     "created": "2026-10-06T23:06:55Z",
+     "reserve_usd": 1575,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "H1Baydqo9Rr1dLX2T6pYdoWcWvpBG1Q9RPkeF6BqpAMx",
+     "dex": "pump-fun",
+     "created": "2026-10-15T05:53:23Z",
+     "reserve_usd": 1579,
+     "volume_h24_usd": 1,
+     "tx_h24": 1
+    },
+    {
+     "pool": "BEZs12rESUpKA7g9JS6CxwmuwuvtZjpzpvcx7xvDM1aV",
+     "dex": "pump-fun",
+     "created": "2026-10-23T18:33:45Z",
+     "reserve_usd": 1573,
+     "volume_h24_usd": 3,
+     "tx_h24": 1
+    }
+   ],
+   "asked": 10
+  },
+  {
+   "section": "a_pools_multi",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {
+    "include_inactive_source": true
+   },
+   "status": 200,
+   "addresses": [
+    "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+    "8QtLjVAswwNxwoSVTUEVLzXkKjrNhDeJjXw1D9BXjpMT",
+    "DDSCAhQXxWBuyV22qdjoJrtAAcBHExFZykKvmtxPAyFB",
+    "H1Baydqo9Rr1dLX2T6pYdoWcWvpBG1Q9RPkeF6BqpAMx",
+    "BEZs12rESUpKA7g9JS6CxwmuwuvtZjpzpvcx7xvDM1aV",
+    "5ofHExWgy63sCqttBjmmtN4vz44u5i8AmRirJ9cb5KBG",
+    "6ooeSEtSx9Fkck9ZEfGydMFQmFVyznFfbHWLY1xaci69",
+    "HZ8A6iaujUxRuAMGAyfx1pn6LCSoAZPDrPwXJQvuHRo6",
+    "GV55g1yJL1WL2MGh5HJMQVBoWXkbbE6AjPfe6oq2bvvW",
+    "6BViuqZi5Zr7SFCAC6jobVxKm6SUG4w8f3jxP37ftzAw"
+   ],
+   "count": 10,
+   "created_earliest": "2026-10-05T15:49:09.000Z",
+   "created_latest": "2026-11-09T19:45:36.000Z",
+   "reserve_usd_min": 1135,
+   "reserve_usd_max": 5021,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 4,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "6uoywyQymv5fT9H2qaCSCEZScwiGvH5xRKHDZZnb6msi",
+     "dex": "letsbonk-fun",
+     "created": "2026-10-13T17:08:01Z",
+     "reserve_usd": 1215,
+     "volume_h24_usd": 70,
+     "tx_h24": 2
+    },
+    {
+     "pool": "8QtLjVAswwNxwoSVTUEVLzXkKjrNhDeJjXw1D9BXjpMT",
+     "dex": "meteora-dbc",
+     "created": "2026-10-28T22:15:36Z",
+     "reserve_usd": 5021,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "DDSCAhQXxWBuyV22qdjoJrtAAcBHExFZykKvmtxPAyFB",
+     "dex": "pump-fun",
+     "created": "2026-10-06T23:06:55Z",
+     "reserve_usd": 1575,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "H1Baydqo9Rr1dLX2T6pYdoWcWvpBG1Q9RPkeF6BqpAMx",
+     "dex": "pump-fun",
+     "created": "2026-10-15T05:53:23Z",
+     "reserve_usd": 1579,
+     "volume_h24_usd": 1,
+     "tx_h24": 1
+    },
+    {
+     "pool": "BEZs12rESUpKA7g9JS6CxwmuwuvtZjpzpvcx7xvDM1aV",
+     "dex": "pump-fun",
+     "created": "2026-10-23T18:33:45Z",
+     "reserve_usd": 1573,
+     "volume_h24_usd": 3,
+     "tx_h24": 1
+    }
+   ],
+   "asked": 10
+  },
+  {
+   "section": "b_followed_dead_in_megafilter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium-launchlab",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 28.5513,
+    "pool_created_hour_max": 28.5713,
+    "page": 1
+   },
+   "status": 200,
+   "count": 3,
+   "created_earliest": "2026-12-01T09:54:06.000Z",
+   "created_latest": "2026-12-01T09:55:33.000Z",
+   "reserve_usd_min": 1967,
+   "reserve_usd_max": 2036,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 3,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "2T84iZuh6Wja4JZdGHuCkoekgsn3foaZvM4dE2CTeesJ",
+     "dex": "raydium-launchlab",
+     "created": "2026-12-01T09:55:33Z",
+     "reserve_usd": 1967,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "4Zi71iWvj2nL9DkpFehvWiy7ipDMxn4kyGYJP2s12qBn",
+     "dex": "raydium-launchlab",
+     "created": "2026-12-01T09:54:21Z",
+     "reserve_usd": 1987,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "HMCCX6YViwXj9fMurpvWoUytd5MSRnSeD4cV1xDYCghc",
+     "dex": "raydium-launchlab",
+     "created": "2026-12-01T09:54:06Z",
+     "reserve_usd": 2036,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    }
+   ]
+  },
+  {
+   "section": "b_followed_dead_in_megafilter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium-launchlab",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 28.2541,
+    "pool_created_hour_max": 28.2741,
+    "page": 1
+   },
+   "status": 200,
+   "count": 0,
+   "created_earliest": null,
+   "created_latest": null,
+   "reserve_usd_min": null,
+   "reserve_usd_max": null,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": []
+  },
+  {
+   "section": "b_followed_dead_in_megafilter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium-launchlab",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 27.9986,
+    "pool_created_hour_max": 28.0186,
+    "page": 1
+   },
+   "status": 200,
+   "count": 1,
+   "created_earliest": "2026-12-01T10:28:43.000Z",
+   "created_latest": "2026-12-01T10:28:43.000Z",
+   "reserve_usd_min": 2038,
+   "reserve_usd_max": 2038,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 1,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "4Aecb6GEgZE7aqg2zQpNjfTCiVduo71JTY5xuHPi8xtZ",
+     "dex": "raydium-launchlab",
+     "created": "2026-12-01T10:28:43Z",
+     "reserve_usd": 2038,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    }
+   ]
+  },
+  {
+   "section": "b_followed_dead_in_megafilter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 27.7787,
+    "pool_created_hour_max": 27.7987,
+    "page": 1
+   },
+   "status": 200,
+   "count": 3,
+   "created_earliest": "2026-12-01T10:41:08.000Z",
+   "created_latest": "2026-12-01T10:41:55.000Z",
+   "reserve_usd_min": 0,
+   "reserve_usd_max": 0,
+   "rows_reserve_under_1000": 3,
+   "rows_no_trades_24h": 3,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "5JsEDMUGRqCifmGueLG9pbnuov2dYvR6GxK3honHvEEN",
+     "dex": "meteora-dbc",
+     "created": "2026-12-01T10:41:55Z",
+     "reserve_usd": 0,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "E7Y86oyBckJe1666psjduHc3WPjkt7pdJqBawVo4TqHe",
+     "dex": "meteora-dbc",
+     "created": "2026-12-01T10:41:21Z",
+     "reserve_usd": 0,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "9h6BNjeJL18FtyD5JHwPtiLAyHABo5c69KvuUTaSyZ3v",
+     "dex": "meteora-dbc",
+     "created": "2026-12-01T10:41:08Z",
+     "reserve_usd": 0,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    }
+   ]
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1
+   },
+   "status": 200,
+   "count": 3,
+   "created_earliest": "2026-11-02T14:01:21.000Z",
+   "created_latest": "2026-11-02T14:19:31.000Z",
+   "reserve_usd_min": 1360,
+   "reserve_usd_max": 1697,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 2,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "2szmnb27M9zM4Y3E21Fo2427Y5sC6c145Dpu6Ccp5oWp",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:19:31Z",
+     "reserve_usd": 1608,
+     "volume_h24_usd": 17,
+     "tx_h24": 3
+    },
+    {
+     "pool": "8cUsRDMAY6CNtmx6hNwcxQzfQHRn2eD13nL9w3ftEEUk",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:05:48Z",
+     "reserve_usd": 1360,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "BRuz2ExWT84T4Gf46LEFHspctMVVWgZChWZ3fUtdgTzR",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:01:21Z",
+     "reserve_usd": 1697,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    }
+   ]
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "reserve_in_usd_max": 1000
+   },
+   "status": 200,
+   "count": 0,
+   "created_earliest": null,
+   "created_latest": null,
+   "reserve_usd_min": null,
+   "reserve_usd_max": null,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": []
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "h24_volume_usd_max": 100
+   },
+   "status": 200,
+   "count": 3,
+   "created_earliest": "2026-11-02T14:01:21.000Z",
+   "created_latest": "2026-11-02T14:19:31.000Z",
+   "reserve_usd_min": 1360,
+   "reserve_usd_max": 1697,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 2,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "2szmnb27M9zM4Y3E21Fo2427Y5sC6c145Dpu6Ccp5oWp",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:19:31Z",
+     "reserve_usd": 1608,
+     "volume_h24_usd": 17,
+     "tx_h24": 3
+    },
+    {
+     "pool": "8cUsRDMAY6CNtmx6hNwcxQzfQHRn2eD13nL9w3ftEEUk",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:05:48Z",
+     "reserve_usd": 1360,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "BRuz2ExWT84T4Gf46LEFHspctMVVWgZChWZ3fUtdgTzR",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:01:21Z",
+     "reserve_usd": 1697,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    }
+   ]
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "tx_count_max": 0,
+    "tx_count_duration": "24h"
+   },
+   "status": 200,
+   "count": 2,
+   "created_earliest": "2026-11-02T14:01:21.000Z",
+   "created_latest": "2026-11-02T14:05:48.000Z",
+   "reserve_usd_min": 1360,
+   "reserve_usd_max": 1697,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 2,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "8cUsRDMAY6CNtmx6hNwcxQzfQHRn2eD13nL9w3ftEEUk",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:05:48Z",
+     "reserve_usd": 1360,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "BRuz2ExWT84T4Gf46LEFHspctMVVWgZChWZ3fUtdgTzR",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:01:21Z",
+     "reserve_usd": 1697,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    }
+   ]
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "include_inactive_source": true
+   },
+   "status": 200,
+   "count": 3,
+   "created_earliest": "2026-11-02T14:01:21.000Z",
+   "created_latest": "2026-11-02T14:19:31.000Z",
+   "reserve_usd_min": 1360,
+   "reserve_usd_max": 1697,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 2,
+   "marker_keys": [],
+   "samples": [
+    {
+     "pool": "2szmnb27M9zM4Y3E21Fo2427Y5sC6c145Dpu6Ccp5oWp",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:19:31Z",
+     "reserve_usd": 1608,
+     "volume_h24_usd": 17,
+     "tx_h24": 3
+    },
+    {
+     "pool": "8cUsRDMAY6CNtmx6hNwcxQzfQHRn2eD13nL9w3ftEEUk",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:05:48Z",
+     "reserve_usd": 1360,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    },
+    {
+     "pool": "BRuz2ExWT84T4Gf46LEFHspctMVVWgZChWZ3fUtdgTzR",
+     "dex": "pump-fun",
+     "created": "2026-11-02T14:01:21Z",
+     "reserve_usd": 1697,
+     "volume_h24_usd": 0,
+     "tx_h24": 0
+    }
+   ]
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "include_inactive_source": true,
+    "reserve_in_usd_max": 1000
+   },
+   "status": 200,
+   "count": 0,
+   "created_earliest": null,
+   "created_latest": null,
+   "reserve_usd_min": null,
+   "reserve_usd_max": null,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": []
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1
+   },
+   "status": 200,
+   "count": 0,
+   "created_earliest": null,
+   "created_latest": null,
+   "reserve_usd_min": null,
+   "reserve_usd_max": null,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": []
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "reserve_in_usd_max": 1000
+   },
+   "status": 200,
+   "count": 0,
+   "created_earliest": null,
+   "created_latest": null,
+   "reserve_usd_min": null,
+   "reserve_usd_max": null,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": []
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "h24_volume_usd_max": 100
+   },
+   "status": 200,
+   "count": 0,
+   "created_earliest": null,
+   "created_latest": null,
+   "reserve_usd_min": null,
+   "reserve_usd_max": null,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": []
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "tx_count_max": 0,
+    "tx_count_duration": "24h"
+   },
+   "status": 200,
+   "count": 0,
+   "created_earliest": null,
+   "created_latest": null,
+   "reserve_usd_min": null,
+   "reserve_usd_max": null,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": []
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "include_inactive_source": true
+   },
+   "status": 200,
+   "count": 0,
+   "created_earliest": null,
+   "created_latest": null,
+   "reserve_usd_min": null,
+   "reserve_usd_max": null,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": []
+  },
+  {
+   "section": "c_megafilter_filters",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 721,
+    "include": "base_token",
+    "page": 1,
+    "include_inactive_source": true,
+    "reserve_in_usd_max": 1000
+   },
+   "status": 200,
+   "count": 0,
+   "created_earliest": null,
+   "created_latest": null,
+   "reserve_usd_min": null,
+   "reserve_usd_max": null,
+   "rows_reserve_under_1000": 0,
+   "rows_no_trades_24h": 0,
+   "marker_keys": [],
+   "samples": []
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 2,
+    "pool_created_hour_max": 2.03,
+    "page": 1
+   },
+   "status": 200,
+   "count": 20
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 2,
+    "pool_created_hour_max": 2.03,
+    "page": 2
+   },
+   "status": 200,
+   "count": 14
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 360,
+    "pool_created_hour_max": 360.03,
+    "page": 1
+   },
+   "status": 200,
+   "count": 0
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 720.03,
+    "page": 1
+   },
+   "status": 200,
+   "count": 0
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 1416,
+    "pool_created_hour_max": 1416.03,
+    "page": 1
+   },
+   "status": 200,
+   "count": 0
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 2160,
+    "pool_created_hour_max": 2160.03,
+    "page": 1
+   },
+   "status": 200,
+   "count": 0
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 2,
+    "pool_created_hour_max": 2.3,
+    "page": 1
+   },
+   "status": 200,
+   "count": 15
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 360,
+    "pool_created_hour_max": 360.3,
+    "page": 1
+   },
+   "status": 200,
+   "count": 0
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 720,
+    "pool_created_hour_max": 720.3,
+    "page": 1
+   },
+   "status": 200,
+   "count": 0
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 1416,
+    "pool_created_hour_max": 1416.3,
+    "page": 1
+   },
+   "status": 200,
+   "count": 0
+  },
+  {
+   "section": "d_megafilter_counts",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": 2160,
+    "pool_created_hour_max": 2160.3,
+    "page": 1
+   },
+   "status": 200,
+   "count": 0
+  },
+  {
+   "section": "e_ohlcv_dead_pool",
+   "endpoint": "/onchain/networks/solana/pools/{address}/ohlcv/hour",
+   "params": {
+    "aggregate": 4,
+    "limit": 1000,
+    "currency": "usd"
+   },
+   "status": 200,
+   "addresses": [
+    "8cUsRDMAY6CNtmx6hNwcxQzfQHRn2eD13nL9w3ftEEUk"
+   ],
+   "candles": 44,
+   "first": "2026-11-02T12:00:00.000Z",
+   "last": "2026-11-30T04:00:00.000Z",
+   "volume_usd": 549,
+   "last_trading_candle": "2026-11-30T04:00:00.000Z",
+   "rule_b_dropped_off": "2026-11-02T15:05:48.000Z"
+  },
+  {
+   "section": "e_ohlcv_dead_pool",
+   "endpoint": "/onchain/networks/solana/pools/{address}/ohlcv/hour",
+   "params": {
+    "aggregate": 4,
+    "limit": 1000,
+    "currency": "usd",
+    "include_inactive_source": true
+   },
+   "status": 200,
+   "addresses": [
+    "8cUsRDMAY6CNtmx6hNwcxQzfQHRn2eD13nL9w3ftEEUk"
+   ],
+   "candles": 44,
+   "first": "2026-11-02T12:00:00.000Z",
+   "last": "2026-11-30T04:00:00.000Z",
+   "volume_usd": 549,
+   "last_trading_candle": "2026-11-30T04:00:00.000Z",
+   "rule_b_dropped_off": "2026-11-02T15:05:48.000Z"
+  },
+  {
+   "section": "e_ohlcv_known_dead_token",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/ohlcv/hour",
+   "params": {
+    "aggregate": 4,
+    "limit": 1000,
+    "currency": "usd"
+   },
+   "status": 200,
+   "addresses": [
+    "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk"
+   ],
+   "candles": 2,
+   "first": "2026-10-13T16:00:00.000Z",
+   "last": "2026-12-02T04:00:00.000Z",
+   "volume_usd": 4527,
+   "last_trading_candle": "2026-12-02T04:00:00.000Z",
+   "rule_b_dropped_off": "2026-10-13T18:08:01.000Z"
+  },
+  {
+   "section": "e_ohlcv_known_dead_token",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/ohlcv/hour",
+   "params": {
+    "aggregate": 4,
+    "limit": 1000,
+    "currency": "usd",
+    "include_inactive_source": true
+   },
+   "status": 200,
+   "addresses": [
+    "zwGCxB1iCfwAEb8ABqWHCTod9Y3XEYKCLCQaCbabonk"
+   ],
+   "candles": 2,
+   "first": "2026-10-13T16:00:00.000Z",
+   "last": "2026-12-02T04:00:00.000Z",
+   "volume_usd": 4527,
+   "last_trading_candle": "2026-12-02T04:00:00.000Z",
+   "rule_b_dropped_off": "2026-10-13T18:08:01.000Z"
+  },
+  {
+   "section": "f_dbc_reserve",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "addresses": [
+    "AyoBr4KyWEhpP6UT8mN6ibK8wpK5SkZVkr63MjuU7LUx",
+    "7uaiaD67X4mnZM9JynoG3BWJiqvRfKobLhBxJLHuVReS",
+    "71TUERy8VUEcv6wcR43mqpJHNTRMfuFcRXn7vAQR1pq9",
+    "D1NKPUc957BuwTSgDwahhEw2cX5RDfxPBebPcdi1CPpN",
+    "4C3saVP4wBgutaRx9fe956VinDnGDp5uFMHoyfUHMfnM",
+    "7v6FeEra6xffkLSLkUYuLZcG5ts72HKm4QW3b6DG6cWT"
+   ]
+  }
+ ]
+}
