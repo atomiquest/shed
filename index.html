@@ -214,10 +214,12 @@ function looseAt(x,L,D){if(!Number.isFinite(D))return null;if('S' in x)return x.
  const v=Array.isArray(x.v)?x.v.map(Number):[],fl=+(snap?.loosening?.min_candle_usd??snap?.rules?.active_volume_usd??1000),bar=Math.max(fl,.1*(+x.pk||0));let ia=-1,j=-1;v.forEach((a,i)=>{if(a>=fl)ia=i;if(a>=bar)j=i});
  if(ia<0)return L;if(j>=ia)return D;return v.length<48?Math.max(L,D-(ia-j)/6):Math.min(D,L+(j+1)*(D-L)/48)}
 // the API returns some names and symbols HTML-escaped (M&amp;F); show them as written
-const unesc=v=>String(v).replace(/&(amp|lt|gt|quot|#39);/g,(m,e)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[e]);
+// Names and tickers are shown as the data has them (no masking). Only invisible direction-control and zero-width
+// characters are removed: they change nothing visible, but U+202E would reverse the text on the card and in the share text.
+const unesc=v=>String(v).replace(/&(amp|lt|gt|quot|#39);/g,(m,e)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[e]).replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'');
 const logoUrl=v=>typeof v==='string'&&/^https:\/\//.test(v)&&!/missing\.png/.test(v)?v:null;
 const coinId=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9-]{0,99}$/.test(v)?v:null,poolId=v=>typeof v==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)?v:null;
-const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed'),tick:unesc(x.s||'?').replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,lq:x.lq||null,unk:x.lq==='unknown',j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
+const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed')||'Unnamed',tick:unesc(x.s||'?').trim().replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,lq:x.lq||null,unk:x.lq==='unknown',j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
 let toks=[],SAMPLED=0;
 if(LIVE){
  // the scene shows at most 4,000 launches: an even sample of the snapshot's, in launch order; the page says so when it thins them

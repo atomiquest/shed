@@ -24,7 +24,7 @@ Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploy
 
 **1. Accuracy first**
 1. Snapshot 24-hour volume too high (Phase 2 below): 16 of 47 "still trading" inflated. Fix in the script with the data-analyst, re-run, and re-check every figure on the page.
-2. Strip invisible direction-control characters from names and tickers where shown (Phase 2, "Token names"). Display fix only, no masking.
+2. ~~Strip invisible direction-control characters from names and tickers where shown~~ (done 3 Dec) (Phase 2, "Token names"). Display fix only, no masking.
 3. Data-analyst: check the registry grows as expected, and say whether hourly sampling of fresh launches is worth its calls (Phase 2). Don't switch it on without atomiquest.
 
 **2. Sharing**
@@ -150,8 +150,8 @@ Not now: closing stopped tokens' accounts (after review) and minting the gecko a
   - [x] Credit: "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." README "How Solana is used" gets the onchain listing
   - Calibrate Bonk.fun and StonkFun with their launches followed from birth once there are 10 or more of each, then re-run the check
   - Optional re-run on 12 Dec for 5 to 12 Nov
-- [ ] Token names: show every name and ticker exactly as the data has it, no masking (atomiquest, 2 Dec: "nothing mask, we display as it is"). Still do:
-  - Strip invisible direction-control characters (U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, U+FEFF) from names and tickers where they're shown: they change nothing visible, but U+202E reverses the text and scrambles the card (a display fix, not masking; atomiquest can veto)
+- [x] Token names: show every name and ticker exactly as the data has it, no masking (atomiquest, 2 Dec: "nothing mask, we display as it is"). Still do:
+  - Strip invisible direction-control characters (U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, U+FEFF) from names and tickers where they're shown: they change nothing visible, but U+202E reverses the text and scrambles the card (a display fix, not masking; atomiquest can veto) (done 3 Dec, in the page's name cleaner, so cards, tooltips, file names and the share text all get it; 4 tokens in the 3 Dec snapshot had them: GDNEW no longer shows as WENDG, and one whose name and ticker were only such characters shows as "Unnamed" and "?")
   - Share text keeps the name as it is too (atomiquest, 2 Dec: visitors decide what they post)
   - The artifact preview published on 2 Dec masks those 7 names in a copy of the snapshot; the next preview shows them as they are
 - [x] Token card: a link to the token on CoinGecko (its coin page if it has one, otherwise its main pool on GeckoTerminal), with our UTM (spec: "Token card", point 6; atomiquest, 2 Dec) (done 2 Dec: `cg` from tokens/multi in the snapshot and the wallet reply; "View on GeckoTerminal" to the main pool otherwise; hidden on sample data)
