@@ -41,6 +41,10 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - [x] Scrubber as the launch timeline (month dates, launches per day, days that left survivors); every scale opens the token card
   - [x] Wallet view in the hourglass
   - [ ] Proportions: tapered tail with a curl (spec: docs/specs/hourglass.md, "Proportions"): new tail shape and curl, a dropped tail relaxes straight as it falls, tighter framing
+- [ ] OG SHED review of the overnight build (2 Dec, real snapshot, 1440 and 390, zero console errors; it works end to end). Fix with the proportions change:
+  - Survivors between the 6-hour and 1-day bands overlap into a knot; spread them across the back so each stays visible and clickable
+  - The pile of dropped tails reads as a heap of grey rags; lay the relaxed tails in a neat, slightly overlapping stack
+  - Tail scales are much smaller than body scales, and the thinner tail shrinks them a little more; check they still read and click at 390
 - [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
 - [ ] Judge review #1 (5 Dec)
 
