@@ -17,6 +17,8 @@ const SPECIES={
   // the night: page, canvas ground, foliage
   ground:'#0F2B27',deep:'#0A201C',ink:'#E8F1EA',mute:'#A3C2B7',hint:'#7FA397',line:'#2A5249',lineHi:'#3F7366',
   tip:'#071A17',dusk:'#04100E',glow:'#82D7B9',vein:'#78BEA0',leaves:['#0B241F','#11342E','#0D2924'],shadow:'#020C0A',cardShadow:'#000806',
+  // the tree the gecko clings to: bark, its grain and fissures
+  bark:'#173731',barkGrain:'#78BEA0',barkFissure:'#04100E',
   // the gecko's skin, limbs and eyes
   skin:'#FF9A52',body:'#E5763A',skinLight:'#FFC48A',stripe:'#FFAC6C',tubercle:'#FFCD96',spot:'#8E3A1C',outline:'#321206',
   limb:'#DB6F35',limbEdge:'#3E1709',nostril:'#3A1407',eyeRim:'#4A1A08',iris:'#EBCB62',pupil:'#120804',glint:'#FFFFF0',
@@ -34,21 +36,24 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const tint=(h,a)=>`rgba(${rgb(h).join(',')},${a})`;
 const hexA=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,'0');
 const lerp=(a,b,m)=>{const x=rgb(a),y=rgb(b);return`rgb(${x.map((v,i)=>v+(y[i]-v)*m|0).join(',')})`};
-{const v={bg:P.ground,deep:P.deep,skin:P.skin,skin2:P.skinLight,shed:P.shed,ink:P.ink,mute:P.mute,line:P.line,'line-hi':P.lineHi,hint:P.hint,'on-skin':P.onSkin,tip:hexA(P.tip,.95),scrim:hexA(P.dusk,.85),pressed:hexA(P.skin,.08)};
+{const v={bg:P.ground,bark:P.bark,deep:P.deep,skin:P.skin,skin2:P.skinLight,shed:P.shed,ink:P.ink,mute:P.mute,line:P.line,'line-hi':P.lineHi,hint:P.hint,'on-skin':P.onSkin,tip:hexA(P.tip,.95),scrim:hexA(P.dusk,.85),pressed:hexA(P.skin,.08)};
  for(const k in v)document.documentElement.style.setProperty('--'+k,v[k])}
 </script>
 <style>
 /* VOICE: a naturalist's field note about one strange creature, told with market numbers.
-   IDEA: Solana's long tail is a gecko's tail. Geckos drop their tails; tokens drop off when liquidity dies.
-   PICTURE: a night-lit gecko on canvas, one scale per token, dead scales falling into a pile of shed skin.
-   COLOUR and TYPE: rainforest-night teal ground, leopard-gecko orange skin, burnt spots, pale shed grey. Anybody tapered by width and weight, Figtree to read.
-   LAYOUT: tapered wordmark and the live finding, full-bleed gecko band, timeline, launchpad survival rows, attribution. */
+   IDEA: Solana's long tail is a gecko clinging head-up to a tree. Launches appear at its hips and climb its back while they trade;
+         the dead fall into its tail, and a full tail drops to the foot of the tree (docs/specs/hourglass.md).
+   PICTURE: a tall canvas scene on bark, one scale per token.
+   COLOUR and TYPE: from the palette script (species not picked yet). Anybody tapered by width and weight, Figtree to read.
+   LAYOUT: text, finding and controls on the left, the tall scene on the right with attribution under it; stacked on phones, the scene filling the screen. */
 :root{color-scheme:dark} /* colour variables are set from the palette script above */
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px 56px;align-items:end;max-width:1400px;margin:0 auto;padding-bottom:8px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 clamp(24px,4vw,56px);max-width:1400px;margin:0 auto;padding:0 max(5vw,16px)}
+.side{display:flex;flex-direction:column;justify-content:center;gap:24px;padding:32px 0}
+.scene{margin:0;padding-top:12px}
 .word{margin:0 0 12px;display:flex;align-items:center;font-family:Anybody,sans-serif;font-size:clamp(60px,8vw,112px);line-height:.85;color:var(--skin)}
 .word span:nth-child(1){font-stretch:150%;font-weight:900}
 .word span:nth-child(2){font-size:.8em;font-stretch:118%;font-weight:720}
@@ -56,14 +61,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .word span:nth-child(4){font-size:.5em;font-stretch:58%;font-weight:280}
 .lede{margin:0;max-width:44ch;color:var(--mute);font-size:17px}
 .stat{margin:0;font-family:Anybody,sans-serif;font-weight:500;font-stretch:90%;font-size:clamp(22px,2.5vw,34px);line-height:1.18;text-wrap:balance;max-width:32ch;font-variant-numeric:tabular-nums}
-.stage{position:relative;height:clamp(380px,58vh,680px)}
+.stage{position:relative;height:clamp(600px,calc(100vh - 56px),1080px);height:clamp(600px,calc(100svh - 56px),1080px);border-radius:16px;overflow:hidden;background:var(--bark)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 .tip{position:absolute;z-index:2;pointer-events:none;width:max-content;max-width:min(320px,80vw);background:var(--tip);border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.35;transform:translate(-50%,calc(-100% - 16px))}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:1400px;margin:0 auto;padding-top:14px;padding-bottom:14px}
+.controls{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center}
 .btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--skin);background:var(--skin);color:var(--on-skin);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--skin2);border-color:var(--line)}
 .btn:hover{filter:brightness(1.08)}
-.scrub{flex:1 1 260px}
+.scrub{grid-column:1/-1}
 .scrub input{width:100%;height:44px;margin:0;accent-color:var(--skin);cursor:pointer}
 .ends{display:flex;justify-content:space-between;margin-top:-10px;font-size:13px;color:var(--mute)}
 .day{min-width:4.5em;font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}
@@ -83,7 +88,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .v{display:grid;justify-items:end;line-height:1.1}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 .lp .v small{font-size:13px;white-space:nowrap}
-.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;max-width:1400px;margin:0 auto;padding-top:10px;padding-bottom:0}
+.src{display:flex;justify-content:flex-end;padding:2px 0 0}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .attr{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px;text-decoration:none}
@@ -104,27 +109,32 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
 .dact output{font-size:14px;color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.stage{height:min(150vw,88vh)}.lp{grid-template-columns:minmax(0,1fr) 64px auto}.lp .vals{gap:10px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
+@media(max-width:640px){.word{font-size:58px}.word span:nth-child(4){font-size:.62em;font-weight:440;font-stretch:72%}.lede{font-size:15px}.lp{grid-template-columns:minmax(0,1fr) 64px auto}.lp .vals{gap:10px}}
 @media(prefers-reduced-motion:reduce){.btn:hover{filter:none}}
 </style>
 </head>
 <body>
-<header class="band top">
- <div>
-  <h1 class="word" aria-label="Shed"><span aria-hidden="true">S</span><span aria-hidden="true">H</span><span aria-hidden="true">E</span><span aria-hidden="true">D</span></h1>
-  <p class="lede" id="lede">Each scale on this gecko's tail is a Solana token launched in the last 30 days. When a token stops trading, its scale drops off, the way a gecko drops its tail.</p>
+<main class="hero">
+ <div class="side">
+  <header class="intro">
+   <h1 class="word" aria-label="Shed"><span aria-hidden="true">S</span><span aria-hidden="true">H</span><span aria-hidden="true">E</span><span aria-hidden="true">D</span></h1>
+   <p class="lede" id="lede">Each scale on this gecko is a Solana launchpad token. New launches appear at its hips and climb its back while they keep trading; the ones that stop fall into its tail.</p>
+  </header>
+  <p class="stat" id="stat">The gecko is waking up.</p>
+  <div class="controls">
+   <button class="btn" id="play" type="button">Play</button>
+   <output class="day" id="day">1 Nov</output>
+   <button class="btn ghost" id="rand" type="button">Open a random token</button>
+   <div class="scrub"><label class="sr" for="t">Day of the month</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" aria-hidden="true"><span id="e0">1 Nov</span><span id="e1">1 Dec</span></div></div>
+  </div>
+  <p class="srcnote" id="src1"></p>
  </div>
- <p class="stat" id="stat">The gecko is waking up.</p>
-</header>
-<section class="stage" id="stage"><canvas id="cv" role="img" aria-label="A gecko whose tail is made of Solana tokens"></canvas><div class="tip" id="tip" hidden></div></section>
-<div class="band src"><p class="srcnote" id="src1"></p><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></div>
-<div class="band controls">
- <button class="btn" id="play" type="button">Play</button>
- <div class="scrub"><label class="sr" for="t">Day of the month</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" aria-hidden="true"><span id="e0">1 Nov</span><span id="e1">1 Dec</span></div></div>
- <output class="day" id="day">1 Nov</output>
- <button class="btn ghost" id="rand" type="button">Open a random token</button>
-</div>
+ <figure class="scene">
+  <section class="stage" id="stage"><canvas id="cv" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana token"></canvas><div class="tip" id="tip" hidden></div></section>
+  <figcaption class="src"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
+ </figure>
+</main>
 <section class="band wallet">
  <h2>Check your own wallet</h2>
  <p>Connect a Solana wallet or paste any address. Your launchpad tokens become the gecko's tail, and the ones that stopped trading drop off.</p>
@@ -197,30 +207,27 @@ const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' 
 const status=t=>t.D<=T?`Dropped off after ${ageStr(t.age)}.`:`Still attached, ${ageStr(T-t.L)} old.`;
 
 /* ---------- gecko geometry ---------- */
-const SH={
- wide:{w:1600,h:600,base:6,ctrl:[[140,300],[205,292],[275,283],[345,281],[445,292],[545,314],[625,334],[735,372],[875,396],[1005,382],[1095,335]],sp:{cx:1300,cy:285,r0:150,turns:1.6,th:Math.PI,dir:1}},
- tall:{w:700,h:1080,base:6,ctrl:[[335,60],[340,125],[346,195],[350,262],[352,362],[348,462],[340,532],[324,632],[308,742],[304,805]],sp:{cx:440,cy:850,r0:132,turns:1.6,th:Math.PI,dir:-1}}
-};
+/* the gecko clings head-up to the tree: the first 7 control points are the body (snout to vent), the rest the hanging tail with a hook */
+const GEO={w:520,h:1060,ground:1044,base:6,ctrl:[[252,36],[255,102],[259,172],[261,240],[260,338],[255,432],[248,506],[239,590],[228,672],[234,752],[258,822],[282,868],[284,902],[264,916]]};
 const BODY=[[0,0],[.004,26],[.012,42],[.03,57],[.06,71],[.09,82],[.125,90],[.155,94],[.19,82],[.235,60],[.265,58],[.31,68],[.37,78],[.48,96],[.62,102],[.74,98],[.82,88],[.89,88],[1,88]];
 /* fleshy tail base: over the first 150 units of tail the skin swells by this much and fades into the band;
    scales are drawn on top, so none moves or hides, and empty slots there show as faint imprints */
 const SLV=[[0,15],[30,20],[70,10],[110,3],[150,0]];
 const kf=(arr,t)=>{for(let i=1;i<arr.length;i++)if(t<=arr[i][0]){const a=arr[i-1],b=arr[i],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(f*Math.PI))/2}return arr[arr.length-1][1]};
 const tailW=f=>70*Math.pow(Math.max(0,1-f),.8)+3;
-function spiral(sp){const out=[],Q=sp.turns*TAU,b=Math.log(sp.r0/10)/Q;for(let q=0;q<=Q;q+=.28){const th=sp.th+sp.dir*q,r=sp.r0*Math.exp(-b*q);out.push([sp.cx+r*Math.cos(th),sp.cy+r*Math.sin(th)])}return out}
 function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
 function resample(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=c[c.length-1],x=[],y=[];let j=0;for(let s=0;s<=L;s+=STEP){while(j<c.length-2&&c[j+1]<s)j++;const f=(s-c[j])/((c[j+1]-c[j])||1);x.push(p[j][0]+(p[j+1][0]-p[j][0])*f);y.push(p[j][1]+(p[j+1][1]-p[j][1])*f)}return{x:Float32Array.from(x),y:Float32Array.from(y)}}
 
 let born,dead,onPile,bt,SX,SY,PX,PY,PR,SI,SL,SZ,shade;
 function alloc(){born=new Uint8Array(N);dead=new Uint8Array(N);onPile=new Uint8Array(N);bt=new Float32Array(N);SX=new Float32Array(N);SY=new Float32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);PR=new Float32Array(N);SI=new Int32Array(N);SL=new Float32Array(N);SZ=new Float32Array(N);shade=new Uint8Array(N)}
 alloc();
-let iTip=0,G=null,lay='',BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,iS=0,ipv=0,D=6,bodySpots=[],tubs=[];
+const G=GEO;let BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,iS=0,ipv=0,D=6,bodySpots=[],tubs=[];
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,FY=0,X0=0,nb=3,BW=7,heap=new Float32Array(3),inc=1;
-let T=0,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,parts=[],pileList=[],blinkT=-9,nextBlink=2,lidB=.32,cur=-1,cardTxt='';
+let T=0,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,parts=[],pileList=[],blinkT=-9,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
-function build(name){
- lay=name;G=SH[name];const R2=mul(77);
- const pts=sampleCR(G.ctrl.concat(spiral(G.sp)),24);
+function build(){
+ const R2=mul(77);
+ const pts=sampleCR(G.ctrl,24);
  let lb=0;for(let i=1;i<=G.base*24;i++)lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
  const r=resample(pts);BX=r.x;BY=r.y;M=BX.length;Ltot=(M-1)*STEP;Lb=lb;ib=Math.round(Lb/STEP);ipv=Math.round(.27*Lb/STEP);iS=Math.min(M-1,ib+Math.round(150/STEP));
  [X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO]=Array.from({length:10},()=>new Float32Array(M));
@@ -233,21 +240,21 @@ function build(name){
  for(let i=0;i<N;i++){const s=SI[i]*STEP,l=SL[i];let spot=false;for(const [a,b,rr] of sp)if(Math.abs(a-s)<rr&&Math.hypot(a-s,b-l)<rr){spot=true;break}shade[i]=spot?5:Math.min(4,Math.floor((1-rank[i])*5))}
  bodySpots=[];for(let n=0;n<46;n++)bodySpots.push([.3+R2()*.66,(R2()-.5)*1.3,2.6+R2()*3.4]);for(let n=0;n<12;n++)bodySpots.push([.03+R2()*.18,(R2()-.5)*1.2,1.6+R2()*1.8]);
  tubs=[];for(let t=.3;t<.97;t+=.024)for(const lf of [.22,.5,-.22,-.5])tubs.push([t+(R2()-.5)*.01,lf+(R2()-.5)*.08,1.6+R2()*.6]);
- iTip=ib;for(let i=ib;i<M;i++){if(name==='wide'?BY[i]<BY[iTip]:BX[i]>BX[iTip])iTip=i}
 }
 
 /* ---------- canvases ---------- */
 const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),bgc=bg.getContext('2d'),pile=document.createElement('canvas'),pc=pile.getContext('2d');
 function leaf(c,x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(l*.3,-w,l*.72,-w*.8,l,0);c.bezierCurveTo(l*.72,w*.8,l*.3,w,0,0);c.fillStyle=col;c.fill();c.strokeStyle=tint(P.vein,.08);c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.lineTo(l*.96,0);for(let i=1;i<7;i++){const p=l*i/7,v=w*.55*Math.sin(Math.PI*i/7);c.moveTo(p,0);c.lineTo(p+l*.08,-v);c.moveTo(p,0);c.lineTo(p+l*.08,v)}c.stroke();c.restore()}
-function paintBg(){const c=bgc,Z=Math.min(H,W*.9);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=P.ground;c.fillRect(0,0,W,H);
- const g=c.createRadialGradient(W*.42,H*.35,10,W*.42,H*.35,Math.max(W,H)*.75);g.addColorStop(0,tint(P.glow,.13));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,W,H);
- for(const [x,y,l,w,a,col] of [[0,1.04,.62,.17,-1.05,P.leaves[0]],[.09,1.08,.46,.13,-.62,P.leaves[1]],[1,-.02,.56,.16,2.25,P.leaves[0]],[.9,-.08,.42,.12,1.85,P.leaves[1]],[1.03,.92,.5,.15,-2.6,P.leaves[2]]])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
- const gr=c.createLinearGradient(0,H-90,0,H);gr.addColorStop(0,tint(P.dusk,0));gr.addColorStop(1,tint(P.dusk,.55));c.fillStyle=gr;c.fillRect(0,H-90,W,90)}
+function paintBg(){const c=bgc,r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=P.bark;c.fillRect(0,0,W,H);
+ // bark: wavy vertical grain and a few dark fissures, a soft light at the shoulders, leaves at the edges, leaf litter at the foot
+ for(let n=0;n<72;n++){const fis=n>=60,x=r()*W,amp=4+r()*12,ph=r()*TAU;c.strokeStyle=fis?tint(P.barkFissure,.3):tint(P.barkGrain,.04+r()*.04);c.lineWidth=fis?1.5+r()*2.5:.8+r()*2;c.beginPath();for(let y=-10;y<=H+10;y+=12){const xx=x+Math.sin(y/90+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
+ const sx=ox+250*k,sy=oy+230*k,g=c.createRadialGradient(sx,sy,10,sx,sy,Math.max(W,H)*.7);g.addColorStop(0,tint(P.glow,.1));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,W,H);
+ const Z=Math.min(H,W*1.2);for(const [x,y,l,w,a,col] of [[-.04,.18,.42,.12,.35,P.leaves[0]],[1.04,.62,.4,.11,2.75,P.leaves[1]]])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
+ const gy=oy+(G.ground-70)*k,gr=c.createLinearGradient(0,gy,0,H);gr.addColorStop(0,tint(P.dusk,0));gr.addColorStop(1,tint(P.dusk,.55));c.fillStyle=gr;c.fillRect(0,gy,W,H-gy)}
 
 function resize(){
  W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
- const name=W<640?'tall':'wide';if(name!==lay)build(name);
  k=Math.min(W/G.w,H/G.h);ox=(W-G.w*k)/2;oy=(H-G.h*k)/2;
  FY=(H-oy)/k-6-D*.4;X0=-ox/k;BW=Math.max(7,D*1.2);nb=Math.ceil(W/k/BW)+3;heap=new Float32Array(nb);inc=D*D*.62/BW;
  paintBg();pose();rebuildPile();
@@ -258,7 +265,7 @@ function pose(){
  const px=BX[ipv],py=BY[ipv];
  for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*Math.min(1,(ipv-i)/(ipv*.6)),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}X[i]=x;Y[i]=y}
  for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}
- if(!RM){const TL=Ltot-Lb;for(let i=ib;i<M;i++){const s=i*STEP,f=(s-Lb)/TL,d=5*Math.min(1,f*3)*(1-f*.6)*Math.sin(s/42-time*1.7);X[i]+=NX[i]*d;Y[i]+=NY[i]*d}}
+ if(!RM){const TL=Ltot-Lb;for(let i=ib;i<M;i++){const u=Math.max(0,(i*STEP-Lb)/TL),d=3.5*Math.pow(u,1.5)*Math.sin(time*.9-u*1.2);X[i]+=NX[i]*d;Y[i]+=NY[i]*d}}
  for(let q=0;q<N;q++){const i=SI[q];SX[q]=X[i]+NX[i]*SL[q];SY[q]=Y[i]+NY[i]*SL[q]}
 }
 function paintOne(i){const t=toks[i];pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);pc.globalAlpha=filter&&t.lp.id!==filter?.16:.92;pc.fillStyle=P.pile[t.j*P.pile.length|0];pc.beginPath();pc.ellipse(PX[i],PY[i],SZ[i]*.52,SZ[i]*.38,PR[i],0,TAU);pc.fill();pc.globalAlpha=1}
@@ -337,7 +344,7 @@ function draw(){
   ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
   ctx.beginPath();ctx.ellipse(ex,ey,13.5,12,ea,0,TAU);ctx.fillStyle=P.iris;ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.45);ctx.lineWidth=1.6;ctx.stroke();
   let px=0,py=0;if(ptr){const dx=ptr.x-ex,dy=ptr.y-ey,l=Math.hypot(dx,dy)||1;px=dx/l*2.6;py=dy/l*2.6}
-  ctx.beginPath();ctx.ellipse(ex+px,ey+py,10.5,1.9+(RM?0:.8*Math.sin(time*.4)),lay==='wide'?ea+Math.PI/2:ea,0,TAU);ctx.fillStyle=P.pupil;ctx.fill();
+  ctx.beginPath();ctx.ellipse(ex+px,ey+py,10.5,1.9+(RM?0:.8*Math.sin(time*.4)),ea,0,TAU);ctx.fillStyle=P.pupil;ctx.fill();
   ctx.beginPath();ctx.arc(ex+ux*4-NY[ie]*4,ey+uy*4+NX[ie]*4,2,0,TAU);ctx.fillStyle=tint(P.glint,.85);ctx.fill();
   ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.clip();const r=14,RR=1.9*r,d=RR+r*(1-2*cov);
   ctx.beginPath();ctx.arc(ex-ux*d,ey-uy*d,RR,0,TAU);ctx.fillStyle=P.skin;ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.9);ctx.lineWidth=1.8;ctx.stroke();ctx.restore()}
@@ -356,10 +363,9 @@ function draw(){
 }
 function labels(){
  const fs=13/k;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.fillStyle=tint(P.mute,.95);ctx.textBaseline='middle';
- const wide=lay==='wide',i=Math.min(M-1,ib+Math.round((wide?70:30)/STEP)),h=WO[i]/2+(wide?16:10)/k;
- ctx.textAlign=wide?'center':'right';ctx.fillText(`Launched ${dstr(0)}`,X[i]+NX[i]*h,Y[i]+NY[i]*h);
- const j=iTip,hj=WA[j]/2+12/k;
- if(wide){ctx.textAlign='center';ctx.fillText('Newest launches',X[j],Y[j]-hj)}else{ctx.textAlign='left';ctx.fillText('Newest',X[j]+hj,Y[j])}
+ const i=Math.min(M-1,ib+Math.round(40/STEP)),h=WO[i]/2+12/k;
+ ctx.textAlign='right';ctx.fillText(`Launched ${dstr(0)}`,X[i]-Math.abs(NX[i])*h,Y[i]);
+ const j=M-1;ctx.textAlign='left';ctx.fillText('Newest',X[j]+20/k,Y[j]+6/k);
  let bL=-1,bR=-1,hm=0;for(let b=0;b<nb;b++){if(heap[b]>inc*.4){if(bL<0)bL=b;bR=b}if(heap[b]>hm)hm=heap[b]}
  if(bL>=0&&pileList.length){const txt=`${fmt(pileList.length)} dropped off`,tw=ctx.measureText(txt).width,gl=bL*BW,gr=(nb-1-bR)*BW,pad=12/k;ctx.textBaseline='alphabetic';ctx.fillStyle=tint(P.shed,.95);
   if(Math.max(gl,gr)>tw+pad*2){if(gl>=gr){ctx.textAlign='right';ctx.fillText(txt,X0+gl-pad,FY)}else{ctx.textAlign='left';ctx.fillText(txt,X0+(bR+1)*BW+pad,FY)}}
@@ -449,7 +455,7 @@ const short=a=>a.slice(0,4)+'…'+a.slice(-4);
 const OFFLINE='Wallet lookups run on the live site, which checks each token with CoinGecko on its server. Try the sample wallet to see how it looks.';
 function useData(list,days,t0){
  toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
- alloc();ranks();lay='';parts=[];pileList=[];filter=null;hover=-1;cur=-1;tip.hidden=true;
+ alloc();ranks();build();parts=[];pileList=[];filter=null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
  slider.max=DAYS;$('#e0').textContent=dstr(0);$('#e1').textContent=dstr(DAYS);
  $('#lede').textContent=MODE==='wallet'?"Each scale on this gecko's tail is a launchpad token from this wallet, oldest near the body. When a token stops trading, its scale drops off, the way a gecko drops its tail.":`Each scale on this gecko's tail is a Solana token launched in the last ${Math.round(DAYS)} days. When a token stops trading, its scale drops off, the way a gecko drops its tail.`;
@@ -508,10 +514,11 @@ $('#ptext').textContent=`Share of tokens still trading ${MONTH?'one week and one
 {const src=$('#src1'),ep=['/onchain/pools/megafilter','/onchain/networks/solana/tokens/multi','/onchain/networks/solana/tokens/{address}/ohlcv'],parts=[LIVE?'Launches from ':'This preview uses sample data. Live, launches come from ',ep[0],' on each launchpad, sorted by pool creation time. Where each token trades now from ',ep[1],'. When trading stopped from 4-hour candles at ',ep[2],'.'];
  src.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
 if(LIVE)$('#note').textContent=`Live CoinGecko API data as of ${asOf}: ${fmt(N)} launches sampled across ${rowsH.length} launchpads. A token counts as still trading if its main pool holds at least $${fmt(snap.rules?.alive_reserve_usd??1000)} and it traded at least $${fmt(snap.rules?.active_volume_usd??1000)} in a 4-hour window during the last 24 hours. Survival uses only launches from the last 14 days plus every launch SHED has followed from birth since ${new Date(snap.followed_since||snap.generated_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}: older launches are left out because dead pools drop out of the listings, which would flatter the numbers.`;
-resize();update(true);label();
+build();resize();update(true);label();
 const ro=new ResizeObserver(()=>resize());ro.observe(stage);
 requestAnimationFrame(frame);
-if(!RM)setTimeout(()=>{if(T<DAYS){playing=true;label()}},700);
+// start playing once the scene is mostly on screen
+if(!RM){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(T<DAYS&&!started){started=true;playing=true;label()}}},{threshold:.5});io.observe(stage)}
 })();
 </script>
 </body>
