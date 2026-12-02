@@ -79,7 +79,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 ## Open questions for you
 
 - Which gecko species? (atomiquest researching; this sets the palette)
-- Which shedding behaviour? Two motion studies compared in docs/research/motion-study/ (open index.html): A. scales shed (tail as a timeline, rare bad-day tail drop) vs B. dead weight (dead slide into the tail, it sags and drops when full). OG SHED recommends B's story with A's honesty: timeline tail, dead stay on as pale dead weight, tail drops when about 9 in 10 of its scales are dead, survivors climb onto the body, loosening first. Needs data-analyst rules before building
+- Which shedding behaviour? Three motion studies compared in docs/research/motion-study/ (open index.html): A. scales shed (tail as a timeline), B. dead weight (dead slide into the tail, it drops when full; atomiquest's idea), C. hourglass (head-up gecko; launches appear at the hips and climb while they trade; the dead fall into the tail, which drops to the foot of the tree when full; atomiquest's vertical idea). OG SHED recommends C, with A's loosening stage and A's timeline kept in the scrubber. Needs data-analyst rules (loosening, time scale for height, tail size) before building
 - Do you want a custom domain (for example shed.fun), or is a vercel.app link fine?
 - Do you post on X under your own account during the build?
 

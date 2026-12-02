@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hourglass: a SHED motion study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a naturalist's field sketch of one invented behaviour.
+   IDEA: a gecko clinging head-up to a tree trunk, its tail an hourglass for the dead.
+   PICTURE: the vertical gecko on bark: launches appear at the hips, survivors climb, the dead fall into the tail.
+   COLOUR and TYPE: bark-brown ground, leaf-green gecko with a few red markings, pale shed skin. Anybody and Figtree.
+   LAYOUT: text, caption and controls on the left, the tall gecko on the right; stacked on phones with the gecko after the caption. */
+:root{color-scheme:dark;--bg:#2A2018;--deep:#1E1611;--ink:#F3EDE4;--mute:#C9BBA8;--line:#4A3B2E;--leaf:#5CC85A;--leaf2:#BDF0A8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;max-width:1300px;margin:0 auto;padding:0 max(4vw,16px)}
+.side{padding:clamp(18px,3vw,40px) 0;display:flex;flex-direction:column;gap:22px}
+h1{margin:0 0 8px;font:700 clamp(32px,4.4vw,52px)/1.05 Anybody,sans-serif;font-stretch:120%;color:var(--leaf)}
+.sub{margin:0;color:var(--mute);max-width:46ch}
+.cap{margin:0;font:500 clamp(20px,2.2vw,28px)/1.25 Anybody,sans-serif;font-stretch:92%;text-wrap:balance;max-width:30ch;min-height:3.75em}
+.stage{position:relative;height:min(94vh,1000px);min-height:520px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn.main{background:var(--leaf);border-color:var(--leaf);color:#0D260F}
+.scrub{flex:1 1 100%}
+.scrub input{width:100%;height:44px;margin:0;accent-color:var(--leaf);cursor:pointer}
+:focus-visible{outline:3px solid var(--leaf2);outline-offset:3px}
+.notes h2{margin:0 0 10px;font:600 22px/1.1 Anybody,sans-serif}
+.notes dl{margin:0;display:grid;gap:10px}
+.notes dt{font-weight:600;color:var(--leaf2)}
+.notes dd{margin:0;color:var(--mute);max-width:52ch}
+.foot{font-size:14px;color:var(--mute);max-width:52ch}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{height:150vw;max-height:92vh;order:2}.side{display:contents}.intro{order:1;padding-top:20px}.controls{order:3;padding:14px 0}.notes{order:4}.foot{order:5;padding-bottom:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="side">
+  <div class="intro">
+   <h1>Hourglass</h1>
+   <p class="sub">A third motion study for SHED. The gecko clings head-up to the bark. New launches appear at its hips, survivors climb its back, and the dead fall into its tail until it's full. Sample motion, not live data.</p>
+   <p class="cap" id="cap" aria-live="polite" style="margin-top:18px"></p>
+  </div>
+  <div class="controls">
+   <button class="btn main" id="play" type="button">Pause</button>
+   <button class="btn" type="button" data-k="climb">Climbing</button>
+   <button class="btn" type="button" data-k="fall">Falling</button>
+   <button class="btn" type="button" data-k="drop">The drop</button>
+   <button class="btn" type="button" data-k="brutal">Brutal days</button>
+   <div class="scrub"><label for="t" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Time in the study</label><input id="t" type="range" min="0" max="26" step="0.01" value="0"></div>
+  </div>
+  <section class="notes" aria-label="What it would mean in the data">
+   <h2>What it would mean in the data</h2>
+   <dl>
+    <dt>Height on the body</dt><dd>How long a token has lasted. Every launch starts at the hips; the higher it climbs, the longer it kept trading. Survivors gather at the shoulders.</dd>
+    <dt>Falling</dt><dd>A token that stops trading goes pale and falls into the tail. No legend needed: falling reads as dying.</dd>
+    <dt>The tail</dt><dd>Fills with the dead from the tip up, like an hourglass. When it's full it drops to the foot of the tree and a fresh one grows. How many tails drop depends on the tail's size, so it is never quoted as a statistic; the real counts sit beside it.</dd>
+    <dt>Phones</dt><dd>The whole scene is tall, so it fits a phone screen and a vertical video for X without cropping.</dd>
+   </dl>
+  </section>
+  <p class="foot">Not real gecko behaviour: geckos drop their tails to escape predators, not to store the dead. Biology in docs/research/gecko-shedding.md.</p>
+ </div>
+ <section class="stage" id="stage"><canvas id="cv" role="img" aria-label="Animated gecko clinging head-up to bark; dead tokens fall into its tail"></canvas></section>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=mul(21);
+const SW=800,SH=1150,GROUND=1134,STEP=2,G=600,D=11,DT=15,END=26;
+const C={bg:'#2A2018',skin:'#6BDC6E',deadFlesh:'#7FA571',scale:['#3FAE4A','#45B24E','#379C42','#4FBF55','#2F8F3D'],red:'#D9452F',pale:[220,233,206],leg:'#3A9C44',legDark:'#173A1A',pad:'#BDF0A8',eye:'#EBCB62',line:'rgba(10,40,14,.75)'};
+const clamp=v=>v<0?0:v>1?1:v,ease=v=>1-Math.pow(1-clamp(v),2);
+const mixRGB=(a,b,f)=>`rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`;
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const SCALE=C.scale.map(hex),PALE2=mixRGB(C.pale,[200,214,186],.4);
+
+/* ---------- a gecko hanging head-up ---------- */
+const ctrl=[[300,70],[302,120],[305,175],[306,232],[304,312],[300,402],[298,472],[305,560],[318,660],[310,760],[292,855],[286,935],[296,985],[318,1003],[336,990]];
+const BODY=[[0,0],[.006,19],[.02,32],[.05,44],[.1,53],[.15,52],[.21,40],[.27,34],[.33,44],[.45,68],[.62,76],[.8,70],[.92,63],[1,60]];
+const kf=t=>{for(let i=1;i<BODY.length;i++)if(t<=BODY[i][0]){const a=BODY[i-1],b=BODY[i],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(f*Math.PI))/2}return 60};
+const tailW=f=>56*Math.pow(Math.max(0,1-f),.75)+4;
+function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
+const pts=sampleCR(ctrl,24);
+let Lb=0;for(let i=1;i<=6*24;i++)Lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+const BX=[],BY=[];{let j=0;for(let s=0;s<=cum[cum.length-1];s+=STEP){while(j<cum.length-2&&cum[j+1]<s)j++;const f=(s-cum[j])/((cum[j+1]-cum[j])||1);BX.push(pts[j][0]+(pts[j+1][0]-pts[j][0])*f);BY.push(pts[j][1]+(pts[j+1][1]-pts[j][1])*f)}}
+const M=BX.length,ib=Math.round(Lb/STEP),Ltot=(M-1)*STEP,TL=Ltot-Lb,ipv=Math.round(.27*Lb/STEP),iB=Math.round((Lb+12)/STEP);
+const normals=(X,Y,NX,NY)=>{for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}};
+const BNX=new Float32Array(M),BNY=new Float32Array(M);normals(BX,BY,BNX,BNY);
+const width=i=>i<=ib?kf(i*STEP/Lb):tailW((i*STEP-Lb)/TL);
+
+/* ---------- tokens: born at the hips, climbing while they trade ---------- */
+const sH=.93*Lb,sN=.3*Lb,V=26;
+const TS=[];for(let s=Ltot-6,j=0;s>Lb+DT*.8;s-=DT*.9,j++){const i=Math.round(s/STEP),w=width(i),m=Math.max(1,Math.floor(w*.85/DT));for(let c=0;c<m;c++)TS.push({i,lat:(c-(m-1)/2)*DT+(m>1?(j%2?.25:-.25)*DT:0),sz:Math.min(DT,Math.max(5,w*.95))})}
+const N=TS.length,TK=[];
+for(let b=0;b<24;b+=1/(b<12?10:16)){const brutal=b>=12,r=R();const life=r<(brutal?.9:.78)?.35+R()*2.2:r<(brutal?.97:.93)?2.5+R()*9:Infinity;TK.push({b:b+R()*.1,life,lf:(R()*2-1)*.72,shade:R()*5|0,stop:sN+R()*45})}
+const sAt=(k,age)=>Math.max(k.stop,sH-V*age);
+const dead=TK.filter(k=>isFinite(k.life)&&k.b+k.life<25.5).sort((a,b)=>(a.b+a.life)-(b.b+b.life));
+const CY=[];{let c={start:0,count:0};CY.push(c);
+ for(const k of dead){const sd=sAt(k,k.life),i=Math.round(sd/STEP),lat=k.lf*width(i)/2;k.td=k.b+k.life;k.sd=sd;k.x0=BX[i]+BNX[i]*lat;k.y0=BY[i]+BNY[i]*lat;
+  const sl=TS[c.count],fd=Math.max(.35,Math.sqrt(2*Math.max(10,BY[sl.i]-k.y0)/G));let detach=k.td+.3,arrive=detach+fd;if(arrive<c.start+.05){arrive=c.start+.05;detach=arrive-fd}
+  Object.assign(k,{cyc:CY.length-1,slot:c.count,detach,arrive,fd});c.count++;
+  if(c.count===N){c.full=arrive;c.drop=arrive+.6;c.grow=c.drop+.25;c.grown=c.grow+1.3;c={start:c.grown,count:0};CY.push(c)}}}
+const DROPPED=CY.filter(c=>c.drop!==undefined);
+
+/* ---------- pose ---------- */
+const X=new Float32Array(M),Y=new Float32Array(M),NX=new Float32Array(M),NY=new Float32Array(M),WA=new Float32Array(M),LX=new Float32Array(M),LY=new Float32Array(M),RX=new Float32Array(M),RY=new Float32Array(M);
+const tailEnd=t=>{let c=null;for(const d of DROPPED)if(t>=d.drop)c=d;if(!c||t>=c.grown)return M-1;return t<c.grow?iB:Math.round(iB+(M-1-iB)*ease((t-c.grow)/(c.grown-c.grow)))};
+function pose(t,end){
+ const headA=.08*Math.sin(t*.6),px=BX[ipv],py=BY[ipv];
+ for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*Math.min(1,(ipv-i)/(ipv*.6)),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}if(!RM&&i>ib){const u=(i-ib)/(M-1-ib);x+=6*u*Math.sin(t*1.25-u*2.2)}X[i]=x;Y[i]=y}
+ normals(X,Y,NX,NY);
+ const br=RM?0:Math.sin(t*2.1)*.03;
+ for(let i=0;i<=end;i++){let w=width(i);const tt=i*STEP/Lb;if(i<=ib&&tt>.35&&tt<.95)w*=1+br*Math.sin(Math.PI*(tt-.35)/.6);if(end<M-1&&end-i<8)w*=Math.max(.3,(end-i)/8);const h=w/2;WA[i]=w;LX[i]=X[i]+NX[i]*h;LY[i]=Y[i]+NY[i]*h;RX[i]=X[i]-NX[i]*h;RY[i]=Y[i]-NY[i]*h}
+}
+function path(c,a,b){c.beginPath();c.moveTo(LX[a],LY[a]);for(let i=a+1;i<=b;i++)c.lineTo(LX[i],LY[i]);for(let i=b;i>=a;i--)c.lineTo(RX[i],RY[i]);c.closePath()}
+
+/* ---------- each dropped tail: falls, topples onto the ground, wriggles ---------- */
+const DROPS=DROPPED.map((c,ci)=>{pose(c.drop,M-1);const o={cx:[],cy:[],nx:[],ny:[],w:[],t0:c.drop,tx:X[iB],ty:Y[iB],th:(ci%2?1.5:-1.5)};
+ for(let i=iB;i<M;i++){o.cx.push(X[i]);o.cy.push(Y[i]);o.nx.push(NX[i]);o.ny.push(NY[i]);o.w.push(WA[i])}o.n=M-iB;
+ const c2=Math.cos(o.th),s2=Math.sin(o.th);let mnx=1e9,mxx=-1e9,mxy=-1e9;
+ for(let q=0;q<o.n;q++){const dx=o.cx[q]-o.tx,dy=o.cy[q]-o.ty,x=o.tx+dx*c2-dy*s2,y=o.ty+dx*s2+dy*c2;mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mxy=Math.max(mxy,y+o.w[q]/2)}
+ o.dxF=SW/2-(mnx+mxx)/2+(ci%3-1)*24;o.dyF=GROUND-ci*15-mxy;return o});
+function dropped(o,t){const dt=t-o.t0,u=clamp(dt/.9),th=o.th*u*u,c=Math.cos(th),s=Math.sin(th),mv=u*u,tl=Math.max(0,dt-.9),amp=RM?0:11*Math.exp(-tl*1.1)*(dt>.9?1:0);
+ return(q,off)=>{const p=q/(o.n-1),wig=amp*p*Math.sin(p*14-tl*10),x=o.cx[q]+o.nx[q]*(off+wig)-o.tx,y=o.cy[q]+o.ny[q]*(off+wig)-o.ty;return[o.tx+x*c-y*s+o.dxF*mv,o.ty+x*s+y*c+o.dyF*mv]}}
+
+/* ---------- drawing ---------- */
+const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),bgc=bg.getContext('2d');
+let W=0,H=0,dpr=1,k=1,ox=0,oy=0;
+function paintBg(){const c=bgc,r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=C.bg;c.fillRect(0,0,W,H);
+ for(let n=0;n<70;n++){const x=r()*W,amp=5+r()*12,ph=r()*TAU;c.strokeStyle=r()<.8?`rgba(255,225,190,${.02+r()*.04})`:`rgba(0,0,0,${.12+r()*.12})`;c.lineWidth=.8+r()*2.4;c.beginPath();for(let y=-10;y<=H+10;y+=12){const xx=x+Math.sin(y/90+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
+ const g=c.createRadialGradient(W*.45,H*.35,10,W*.45,H*.35,Math.max(W,H)*.7);g.addColorStop(0,'rgba(255,214,160,.10)');g.addColorStop(1,'rgba(255,214,160,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const gy=oy+GROUND*k;const gr=c.createLinearGradient(0,gy-40*k,0,H);gr.addColorStop(0,'rgba(14,9,6,0)');gr.addColorStop(1,'rgba(14,9,6,.7)');c.fillStyle=gr;c.fillRect(0,gy-40*k,W,H-gy+40*k)}
+function resize(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);for(const c of [cv,bg]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}k=Math.min(W/SW,H/SH);ox=(W-SW*k)/2;oy=(H-SH*k)/2;paintBg()}
+function scaleShape(x,y,a,rx,ry){ctx.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));ctx.ellipse(x,y,rx,ry,a,0,TAU)}
+function legs(t){ctx.lineCap='round';ctx.lineJoin='round';
+ for(const [tf,front] of [[.36,1],[.84,0]])for(const sg of [1,-1]){
+  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.05*Math.sin(t*1.3+tf*9+sg);
+  const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
+  const sx=X[i]+ux*w*.5,sy=Y[i]+uy*w*.5;
+  const [u,l,hd,L1,L2,TLn]=front?[dir(.2+wob,tx,ty),dir(1.0-wob,-tx,-ty),dir(.7,-tx,-ty),32,26,14]:[dir(.15+wob,-tx,-ty),dir(1.1-wob,tx,ty),dir(.75,tx,ty),38,30,16];
+  const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
+  for(let q=-2;q<=2;q++){const a=q*.5,c=Math.cos(a),s=Math.sin(a),len=TLn*(q===0?1.05:q*q===1?1:.78);toes.push([wx+(hd[0]*c-hd[1]*s)*len,wy+(hd[0]*s+hd[1]*c)*len])}
+  for(const [col,w1,w2] of [[C.legDark,18,7],[C.leg,14,4.4]]){ctx.strokeStyle=col;ctx.lineWidth=w1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();ctx.lineWidth=w2;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}
+  ctx.fillStyle=C.pad;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(px+4.6,py);ctx.arc(px,py,4.6,0,TAU)}ctx.fill()}}
+const at=(i,lat)=>[X[i]+NX[i]*lat,Y[i]+NY[i]*lat,Math.atan2(-NX[i],NY[i])];
+function draw(t){
+ const end=tailEnd(t);pose(t,end);
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ /* dropped tails at the foot of the tree */
+ DROPS.forEach((o,ci)=>{if(t<o.t0)return;const f=dropped(o,t),n=o.n;ctx.beginPath();for(let q=0;q<n;q++){const [x,y]=f(q,o.w[q]/2);q?ctx.lineTo(x,y):ctx.moveTo(x,y)}for(let q=n-1;q>=0;q--){const [x,y]=f(q,-o.w[q]/2);ctx.lineTo(x,y)}ctx.closePath();ctx.fillStyle=C.deadFlesh;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle=PALE2;ctx.beginPath();for(const sl of TS){const q=sl.i-iB;if(q<0||q>=n)continue;const [x,y]=f(q,sl.lat),[x2,y2]=f(Math.min(n-1,q+1),sl.lat);scaleShape(x,y,Math.atan2(y2-y,x2-x),sl.sz*.5,sl.sz*.4)}ctx.fill()});
+ ctx.save();ctx.translate(5,7);path(ctx,0,end);ctx.fillStyle='rgba(8,5,3,.35)';ctx.fill();ctx.restore();
+ legs(t);path(ctx,0,end);ctx.fillStyle=C.skin;ctx.fill();
+ ctx.strokeStyle='rgba(20,70,24,.35)';ctx.lineWidth=.8;ctx.beginPath();for(const sl of TS){if(sl.i>end)continue;const [x,y,a]=at(sl.i,sl.lat);scaleShape(x,y,a,sl.sz*.5,sl.sz*.4)}ctx.stroke();
+ /* the dead already settled in the current tail */
+ const cur=(()=>{let c=0;for(let q=0;q<CY.length;q++)if(CY[q].drop!==undefined&&t>=CY[q].drop)c=q+1;return c})();
+ ctx.fillStyle=PALE2;ctx.beginPath();for(const kk of dead){if(kk.cyc!==cur||t<kk.arrive)continue;const sl=TS[kk.slot];if(sl.i>end)continue;const [x,y,a]=at(sl.i,sl.lat);scaleShape(x,y,a,sl.sz*.5,sl.sz*.4)}ctx.fill();
+ /* living tokens climbing the body, and the dying turning pale */
+ const groups=C.scale.map(()=>[]),dying=[];
+ for(const kk of TK){if(t<kk.b)continue;const td=kk.b+kk.life;if(t>=td){if(kk.detach!==undefined&&t<kk.detach)dying.push(kk);continue}groups[kk.shade].push(kk)}
+ groups.forEach((g,gi)=>{ctx.fillStyle=C.scale[gi];ctx.beginPath();for(const kk of g){const age=t-kk.b,s=sAt(kk,age),i=Math.round(s/STEP),e=clamp(age/.25),[x,y,a]=at(i,kk.lf*WA[i]/2);scaleShape(x,y,a,D*.56*e,D*.46*e)}ctx.fill()});
+ for(const kk of dying){const i=Math.round(kk.sd/STEP),[x,y,a]=at(i,kk.lf*WA[i]/2),p=clamp((t-kk.td)/.3);ctx.fillStyle=mixRGB(SCALE[kk.shade],C.pale,p);ctx.beginPath();scaleShape(x,y,a,D*.58,D*.48);ctx.fill()}
+ /* falling into the tail */
+ for(const kk of dead){if(t<kk.detach||t>=kk.arrive)continue;const sl=TS[kk.slot],u=clamp((t-kk.detach)/kk.fd),[sx,sy]=at(sl.i,sl.lat),x=kk.x0+(sx-kk.x0)*(u*u*(3-2*u)),y=kk.y0+(sy-kk.y0)*u*u;ctx.fillStyle=mixRGB(C.pale,[255,255,245],.35);ctx.beginPath();scaleShape(x,y,Math.PI/2+u*3*(kk.lf),D*.56,D*.44);ctx.fill()}
+ path(ctx,0,end);ctx.strokeStyle=C.line;ctx.lineWidth=1.3;ctx.stroke();
+ /* head */
+ {const a=Math.round(.015*Lb/STEP),b=Math.round(.085*Lb/STEP);ctx.strokeStyle=C.red;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X[a],Y[a]);ctx.lineTo(X[b],Y[b]);ctx.stroke();
+  ctx.fillStyle=C.red;ctx.beginPath();for(const [tt,lf,r] of [[.16,.3,2.4],[.19,-.35,2.2],[.24,.1,2]]){const i=Math.round(tt*Lb/STEP),h=WA[i]/2*lf;ctx.moveTo(X[i]+NX[i]*h+r,Y[i]+NY[i]*h);ctx.arc(X[i]+NX[i]*h,Y[i]+NY[i]*h,r,0,TAU)}ctx.fill();
+  const ie=Math.round(.095*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]),bl=RM?0:((t%4.3)<.18?Math.sin((t%4.3)/.18*Math.PI):0);
+  for(const sg of [1,-1]){const h=(WA[ie]/2-2.5)*sg,ex=X[ie]+NX[ie]*h,ey=Y[ie]+NY[ie]*h;ctx.beginPath();ctx.ellipse(ex,ey,10.5,10.5,ea,0,TAU);ctx.fillStyle='#173A1A';ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,9,Math.max(.3,9*(1-bl*.94)),ea,0,TAU);ctx.fillStyle=C.eye;ctx.fill();if(bl<.5){ctx.beginPath();ctx.ellipse(ex,ey,4.2,3.6,ea,0,TAU);ctx.fillStyle='#120804';ctx.fill();ctx.beginPath();ctx.arc(ex-2.6,ey-2.8,1.5,0,TAU);ctx.fillStyle='rgba(255,255,240,.85)';ctx.fill()}}}
+ /* crack at the base of the tail */
+ for(const c of DROPPED)if(t>=c.full&&t<c.drop+.05){const p=clamp((t-c.full)/(c.drop-c.full-.1)),i=iB,w=WA[i];ctx.strokeStyle='rgba(20,12,6,.9)';ctx.lineWidth=1.8;ctx.beginPath();for(let q=0;q<=6*p;q++){const off=-w/2+w*(q/6),zz=(q%2?2.5:-2.5),x=X[i]+NX[i]*off+NY[i]*zz,y=Y[i]+NY[i]*off-NX[i]*zz;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+}
+const F0=DROPPED[0]?DROPPED[0].full:9,F1=DROPPED[1]?DROPPED[1].full:17;
+const KEY={climb:[1.5,6.5],fall:[4,8],drop:[F0-.3,F0+1.6],brutal:[12,23]};
+const CAPS=[[0,'Hourglass. The gecko clings to the bark head-up. New launches appear at its hips.'],[1.8,'Tokens that keep trading climb its back. How high a scale gets is how long the token lasted.'],[4.2,'Tokens that stop trading go pale, fall, and settle in the tail from the tip up.'],[Math.max(5.5,F0-2.5),'The tail fills like an hourglass.'],[F0,'Full. The tail drops to the foot of the tree, and a fresh one grows.'],[12,'Brutal days. More tokens fall, so the tail fills faster.'],[Math.max(13,F1),'And it drops again.'],[24.3,'Survivors near the head, dropped tails at the foot of the tree. Sample motion, not live data.']].sort((a,b)=>a[0]-b[0]);
+let lastCap='';function caption(t){let c=CAPS[0][1];for(const [s,txt] of CAPS)if(t>=s)c=txt;if(c!==lastCap){$('#cap').textContent=c;cv.setAttribute('aria-label','Hourglass motion study. '+c);lastCap=c}}
+let t=RM?23:0,playing=!RM,last=performance.now();
+const play=$('#play'),slider=$('#t');
+const label=()=>{play.textContent=playing?'Pause':'Play';play.setAttribute('aria-pressed',String(playing))};
+play.addEventListener('click',()=>{playing=!playing;label()});
+slider.addEventListener('input',()=>{playing=false;t=+slider.value;label()});
+for(const b of document.querySelectorAll('[data-k]'))b.addEventListener('click',()=>{const [a,z]=KEY[b.dataset.k];t=RM?z:a;slider.value=t;if(RM){playing=false;label()}});
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing){t+=dt;if(t>=END)t=0;slider.value=t}if(W)draw(t);caption(t);requestAnimationFrame(frame)}
+resize();new ResizeObserver(()=>resize()).observe(stage);label();slider.value=t;requestAnimationFrame(frame);
+window.__study={N,drops:DROPPED.map(c=>+c.full.toFixed(2)),born:TK.length,dead:dead.length};
+}
+</script>
+</body>
+</html>

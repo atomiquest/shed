@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Two ways to shed</title>
+<title>Three ways to shed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Figtree:wght@400;500;600&display=swap">
@@ -21,13 +21,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 h1{margin:0 0 8px;font:700 clamp(32px,4.4vw,52px)/1.05 Anybody,sans-serif;font-stretch:120%;color:var(--leaf)}
 h2{margin:0 0 12px;font:600 clamp(22px,2.2vw,30px)/1.1 Anybody,sans-serif}
 .lede{margin:0;color:var(--mute);max-width:64ch}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .study{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--deep)}
 .study header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;padding:12px 16px}
 .study h3{margin:0;font:600 20px Anybody,sans-serif}
 .study p{margin:0;font-size:14px;color:var(--mute)}
 .study a{color:var(--leaf2);font-size:14px}
-.study iframe{display:block;width:100%;height:clamp(420px,52vw,640px);border:0;background:var(--bg)}
+.study iframe{display:block;width:100%;height:820px;border:0;background:var(--bg)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:start;vertical-align:top;padding:12px 14px;border-top:1px solid var(--line)}
@@ -38,14 +38,14 @@ td{color:var(--mute)}
 .rec ol{margin:0;padding-inline-start:1.3em;max-width:72ch}
 .rec li{margin:0 0 10px;color:var(--mute)}
 .rec li b{color:var(--ink)}
-@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1200px){.pair{grid-template-columns:minmax(0,1fr)}.study iframe{height:clamp(560px,90vw,820px)}}
 @media(max-width:600px){table{font-size:14px}tbody th{white-space:normal}}
 </style>
 </head>
 <body>
 <header class="band">
- <h1>Two ways to shed</h1>
- <p class="lede">Two motion studies for SHED, side by side. Both use the same green gecko and sample motion, not live data. Underneath: how they compare, and which to build.</p>
+ <h1>Three ways to shed</h1>
+ <p class="lede">Three motion studies for SHED, side by side. All use the same green gecko and sample motion, not live data. Underneath: how they compare, and which to build.</p>
 </header>
 <section class="band pair" aria-label="The two motion studies">
  <article class="study">
@@ -56,35 +56,40 @@ td{color:var(--mute)}
   <header><h3>B. Dead weight</h3><a href="deadweight.html">Open on its own</a><p>The body holds recent launches; dead tokens slide into the tail; the tail sags as it fills and drops when it's full.</p></header>
   <iframe src="deadweight.html" title="Motion study B: dead weight" loading="lazy"></iframe>
  </article>
+ <article class="study">
+  <header><h3>C. Hourglass</h3><a href="hourglass.html">Open on its own</a><p>The gecko clings head-up. Launches appear at the hips and climb while they trade; the dead fall into the tail, which drops to the foot of the tree when full.</p></header>
+  <iframe src="hourglass.html" title="Motion study C: hourglass" loading="lazy"></iframe>
+ </article>
 </section>
 <section class="band" aria-label="Comparison">
  <h2>How they compare</h2>
  <div class="scroll">
  <table>
-  <thead><tr><th scope="col"></th><th scope="col">A. Scales shed</th><th scope="col">B. Dead weight</th></tr></thead>
+  <thead><tr><th scope="col"></th><th scope="col">A. Scales shed</th><th scope="col">B. Dead weight</th><th scope="col">C. Hourglass</th></tr></thead>
   <tbody>
-   <tr><th scope="row">What you see at a glance</th><td>Which launch days left survivors: lit scales sit where they launched.</td><td>Alive versus dead, and how fast tokens die: the tail fills, sags and drops faster on bad days.</td></tr>
-   <tr><th scope="row">The joke</th><td>The long tail sheds. Works, but the tail drop is a rare extra.</td><td>The long tail drops its tail, again and again. The joke is the main event.</td></tr>
-   <tr><th scope="row">Honesty</th><td>Every scale maps to one token in its place in time. The bad-day drop needs a threshold rule.</td><td>Every pale scale is a real dead token, but how many tails drop depends on how big we make the tail, so it can never be quoted as a finding.</td></tr>
-   <tr><th scope="row">With real data</th><td>About 2,300 of 2,345 sampled tokens die, so most scales end up on the floor and the tail looks bare except the newest tip.</td><td>The same deaths give about 15 drops in 60 days with a tail of 150; we'd tune the tail size or playback length so drops stay dramatic, not constant.</td></tr>
-   <tr><th scope="row">Demo moment</th><td>A slow crumble, with one rare drop as the climax.</td><td>A loop people will clip and share: fill, sag, crack, drop, regrow, with tails piling up on the floor.</td></tr>
-   <tr><th scope="row">Wallet view</th><td>Fits as is: your tokens in launch order, your dead ones fall.</td><td>Needs the tail size set to your wallet; then "your tail dropped" means most of your tokens died.</td></tr>
-   <tr><th scope="row">Biology</th><td>Close to real: geckos shed scales and skin in patches; fish-scale geckos drop scales.</td><td>Invented: real geckos drop tails to escape predators, not to dump the dead. Fine as a metaphor, and the page can say so.</td></tr>
-   <tr><th scope="row">Build effort</th><td>Small: extends the live page.</td><td>Medium: new layout, scales travelling down the body, repeating drops.</td></tr>
+   <tr><th scope="row">What you see at a glance</th><td>Which launch days left survivors: lit scales sit where they launched.</td><td>Alive versus dead, and how fast tokens die: the tail fills, sags and drops faster on bad days.</td><td>How long tokens last (how high they climb) and how many died (how full the tail is), in one picture.</td></tr>
+   <tr><th scope="row">The joke</th><td>The long tail sheds. Works, but the tail drop is a rare extra.</td><td>The long tail drops its tail, again and again. The joke is the main event.</td><td>The long tail fills up and drops to the foot of the tree, again and again. Gravity does the explaining.</td></tr>
+   <tr><th scope="row">Honesty</th><td>Every scale maps to one token in its place in time. The bad-day drop needs a threshold rule.</td><td>Every pale scale is a real dead token, but how many tails drop depends on how big we make the tail, so it can never be quoted as a finding.</td><td>Height maps to how long a token really lasted, and every pale scale is a real dead token. Tail size is still a design choice, so the drops are never a statistic.</td></tr>
+   <tr><th scope="row">With real data</th><td>About 2,300 of 2,345 sampled tokens die, so most scales end up on the floor and the tail looks bare except the newest tip.</td><td>The same deaths give about 15 drops in 60 days with a tail of 150; we'd tune the tail size or playback length so drops stay dramatic, not constant.</td><td>Most tokens die within hours, so they fall from just above the hips; the few survivors climbing to the shoulders stand out.</td></tr>
+   <tr><th scope="row">Demo moment</th><td>A slow crumble, with one rare drop as the climax.</td><td>A loop people will clip and share: fill, sag, crack, drop, regrow, with tails piling up on the floor.</td><td>Made for a vertical phone video: everything happens top to bottom.</td></tr>
+   <tr><th scope="row">Wallet view</th><td>Fits as is: your tokens in launch order, your dead ones fall.</td><td>Needs the tail size set to your wallet; then "your tail dropped" means most of your tokens died.</td><td>Your tokens climb and fall the same way, with the tail sized to your wallet.</td></tr>
+   <tr><th scope="row">Biology</th><td>Close to real: geckos shed scales and skin in patches; fish-scale geckos drop scales.</td><td>Invented: real geckos drop tails to escape predators, not to dump the dead. Fine as a metaphor, and the page can say so.</td><td>Half real: geckos do cling head-up on bark. Storing the dead in the tail is invented.</td></tr>
+   <tr><th scope="row">Build effort</th><td>Small: extends the live page.</td><td>Medium: new layout, scales travelling down the body, repeating drops.</td><td>Medium to large: a new pose, climbing, falling, filling and repeated drops.</td></tr>
   </tbody>
  </table>
  </div>
 </section>
 <section class="band rec" aria-label="Recommendation">
- <h2>Recommendation: B's story with A's honesty</h2>
+ <h2>Recommendation: build C, the hourglass</h2>
  <ol>
-  <li><b>The tail stays a timeline.</b> Newest launches at the tip, as in A, so you can still see when things launched and which days left survivors.</li>
-  <li><b>Dead scales stay on as dead weight.</b> Instead of falling one by one, dead tokens turn pale and the tail sags as the dead share grows, as in B.</li>
-  <li><b>The tail drops when it's mostly dead</b>, for example when 9 in 10 of its scales are dead. A fresh tail grows from the stump with the next launches. Drops come faster when tokens die faster, which is B's rhythm with a rule anyone can check.</li>
-  <li><b>Survivors climb onto the body.</b> When a tail drops, the few tokens on it that are still trading move up onto the gecko's back. Over the 60 days the body slowly fills with survivors, and the floor fills with dropped tails: the two numbers that matter, drawn as a creature.</li>
-  <li><b>Loosening from A stays.</b> Tokens barely trading go pale first, so dying reads as a process, not a switch.</li>
+  <li><b>A head-up gecko on the bark.</b> New launches appear at the hips. How high a scale climbs is how long the token really lasted, on a fixed time scale shown on the page.</li>
+  <li><b>Loosening first, from A.</b> Tokens still listed but barely trading go pale before they fall, so dying reads as a process, not a switch.</li>
+  <li><b>The dead fall into the tail</b> and fill it from the tip up. When it's full it drops to the foot of the tree and a fresh tail grows. Drops come faster when tokens die faster. The real counts always sit beside it; the number of tails never does.</li>
+  <li><b>Survivors gather at the shoulders.</b> The handful that last are the first thing you see at the top.</li>
+  <li><b>A's timeline lives on underneath:</b> the scrubber shows launches by day, so you can still ask which days left survivors.</li>
+  <li><b>Phones first.</b> The scene is tall, so it fills a phone and becomes the vertical demo clip for X.</li>
  </ol>
- <p class="lede">Next step if you agree: the data-analyst sets the drop threshold and the loosening rule against the real data, then the coder builds it into the live page.</p>
+ <p class="lede">Next step if you agree: the data-analyst sets the loosening rule, the time scale for height and the tail size against the real data; then the coder builds it into the live page.</p>
 </section>
 </body>
 </html>
