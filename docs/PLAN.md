@@ -29,7 +29,7 @@ Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploy
 
 **2. Sharing**
 4. Link preview for the site: `og:title`, `og:description`, `og:image` and `twitter:card` = `summary_large_image`, with a 1,200 × 630 image of the coded gecko and the SHED wordmark. No figures in it, so it never goes stale.
-5. A link to one token: `?t=<mint>` opens that token's card on load, and Share on X shares that link instead of the bare site, so whoever clicks lands on the same card. (OG SHED's proposal; atomiquest can veto.)
+5. ~~A link to one token: `?t=<mint>` opens that token's card on load, and Share on X shares that link instead of the bare site, so whoever clicks lands on the same card. (OG SHED's proposal; atomiquest can veto.)~~ (done 3 Dec: works for every token in the Solana scene; a wallet token that isn't in it, and sample data, share the bare page; closing the card drops `?t` so a reload doesn't reopen it)
 
 **3. Wallet**
 6. The three wallet fixes in Phase 2: say "checked 120 of N token accounts" when capped and check mints ending in `pump` or `bonk` first; date labels that don't overlap; "this wallet's" for a pasted address.

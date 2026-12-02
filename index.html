@@ -704,13 +704,16 @@ function drawCard(t,logo){
  cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?`dropped off Solana's long tail after ${ageStr(t.age)}`:t.unk?`is trading after ${ageStr(a)}, with liquidity SHED can't measure (CoinGecko reports under $${fmt(snap?.rules?.liquidity_unknown_below_usd??10)})`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
  $('#cardtxt').textContent=cardTxt;
  // share on X: the composer gets the post text and the page's link (X can't take an attached image; the link preview does that later)
- $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(location.origin+location.pathname);
+ $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(shareUrl(t));
  const ca=$('#caddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?mint.slice(0,4)+'…'+mint.slice(-4):'';$('#mint').title=mint;$('#addrout').textContent='';
  // the token on CoinGecko: its coin page if it has one, otherwise its main pool on GeckoTerminal (not in the picture)
  const vw=$('#view'),utm='?utm_source=shed&utm_medium=referral',live=!isSample();
  if(live&&t.cg){vw.href=`https://www.coingecko.com/en/coins/${t.cg}${utm}`;vw.textContent='View on CoinGecko';vw.hidden=false}
  else if(live&&t.pool){vw.href=`https://www.geckoterminal.com/solana/pools/${t.pool}${utm}`;vw.textContent='View on GeckoTerminal';vw.hidden=false}
  else{vw.removeAttribute('href');vw.hidden=true}}
+const MINT_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+function shareUrl(t){const base=location.origin+location.pathname,m=t&&!isSample()&&String(t.mint||'');
+ const inScene=m&&MINT_RE.test(m)&&(MODE!=='wallet'||(SOL&&SOL.toks.some(x=>x.mint===m)));return inScene?`${base}?t=${m}`:base}
 const postText=()=>cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(isSample()?' (sample data preview).':'.');
 const logos=new Map();
 // Logos come through api/logo.js, a same-origin copy limited to CoinGecko's and GeckoTerminal's image hosts, so the
@@ -761,7 +764,7 @@ dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.
  $('#svimg').addEventListener('click',async()=>{const b=await cardPng.p;if(!b){msg(NOIMG);makePng();return}
   const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=cardFile();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);msg(`Saved as ${a.download}.`)});
  $('#shimg').addEventListener('click',()=>{const c=cardPng;if(!c.file){if(c.done){msg(NOIMG);makePng()}else msg('Making the picture. Try again in a moment.');return}
-  navigator.share({files:[c.file],text:postText()+' '+location.origin+location.pathname}).then(()=>msg(''),e=>{if(e?.name==='AbortError')return;msg(e?.name==='NotAllowedError'?'Sharing is blocked here. Use Save image instead.':NOIMG)})})}
+  navigator.share({files:[c.file],text:postText()+' '+shareUrl(toks[cur])}).then(()=>msg(''),e=>{if(e?.name==='AbortError')return;msg(e?.name==='NotAllowedError'?'Sharing is blocked here. Use Save image instead.':NOIMG)})})}
 $('#copyaddr').addEventListener('click',async()=>{const o=$('#addrout'),m=toks[cur]?.mint;try{await navigator.clipboard.writeText(String(m));o.textContent='Copied'}catch(e){o.textContent='Copying is blocked here: '+m}});
 
 
@@ -890,6 +893,9 @@ if(LIVE)$('#note').textContent=FS?noteFair():`"Still trading", "dropped off", lo
 build();schedule();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
 const ro=new ResizeObserver(()=>{resize();statMin()});ro.observe(stage);
 requestAnimationFrame(frame);
+{const q=new URLSearchParams(location.search).get('t'),i=q&&MINT_RE.test(q)?toks.findIndex(t=>t.mint===q):-1;
+ if(i>=0){started=true;playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();openCard(i);
+  dlg.addEventListener('close',()=>{const u=new URL(location.href);u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)},{once:true})}}
 // start playing once the scene is mostly on screen
 if(!RM){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(T<DAYS&&!started){started=true;playing=true;label()}}},{threshold:.5});io.observe(stage)}
 })();
