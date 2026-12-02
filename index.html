@@ -177,7 +177,8 @@ const LIVE=!!(snap&&Array.isArray(snap.tokens)&&snap.tokens.length);
 const STEP=2,TAU=Math.PI*2,DAYMS=864e5;let DAYS=LIVE?(+snap.window_days||30):30,T0=LIVE?Date.parse(snap.window_start):Date.UTC(2026,10,1);
 
 /* ---------- data: CoinGecko snapshot when present, otherwise sample data ---------- */
-const LP=[{id:'pump-fun',name:'Pump.fun',apps:'Its own launch program',share:.55,k:.5,lam:.9,imm:.04},{id:'raydium-launchlab',name:'Raydium LaunchLab',apps:'StonkFun, Bonk.fun and other apps launch here',share:.25,k:.55,lam:1.4,imm:.06},{id:'meteora-dbc',name:'Meteora DBC',apps:'Bags, Jupiter Studio and other apps launch here',share:.12,k:.65,lam:2.4,imm:.1},{id:'boop-fun',name:'Boop.fun',share:.08,k:.6,lam:1.8,imm:.07}];
+// launchpads as CoinGecko lists them (docs/research/launchpads.md); share, k, lam and imm only shape the labelled sample data
+const LP=[{id:'pump-fun',name:'Pump.fun',apps:'Its own launch program',share:.5,k:.5,lam:.9,imm:.04},{id:'letsbonk-fun',name:'Bonk.fun',apps:'Runs on Raydium LaunchLab; CoinGecko lists it on its own',share:.12,k:.55,lam:1.4,imm:.06},{id:'stonkfun',name:'StonkFun',apps:'Runs on Raydium LaunchLab; CoinGecko lists it on its own',share:.1,k:.55,lam:1.2,imm:.05},{id:'raydium-launchlab',name:'Raydium LaunchLab',apps:'Other LaunchLab apps; Bonk.fun and StonkFun are counted on their own',share:.08,k:.55,lam:1.4,imm:.06},{id:'meteora-dbc',name:'Meteora DBC',apps:"Apps on Meteora's bonding curve, except Bags (listed on its own, not included)",share:.12,k:.65,lam:2.4,imm:.1},{id:'boop-fun',name:'Boop.fun',share:.08,k:.6,lam:1.8,imm:.07}];
 const LPM=Object.fromEntries(LP.map(l=>[l.id,l]));
 const ADJ=['Sticky','Turbo','Sleepy','Golden','Cosmic','Feral','Smol','Giga','Lil','Baby','Night','Fern','Crispy','Based','Moon','Wet','Tiny','Hyper'];
 const NOUN=['Gecko','Cat','Frog','Dog','Tail','Lizard','Hamster','Moth','Toad','Fish','Duck','Worm','Penguin','Goat','Cricket','Newt','Snail','Otter'];
@@ -191,9 +192,10 @@ function looseAt(x,L,D){if(!Number.isFinite(D))return null;if('S' in x)return x.
 const unesc=v=>String(v).replace(/&(amp|lt|gt|quot|#39);/g,(m,e)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[e]);
 const logoUrl=v=>typeof v==='string'&&/^https:\/\//.test(v)&&!/missing\.png/.test(v)?v:null;
 const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed'),tick:unesc(x.s||'?').replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
-let toks=[];
+let toks=[],SAMPLED=0;
 if(LIVE){
- const src=snap.tokens.filter(x=>LPM[x.lp]&&x.L>=0&&x.L<=DAYS),cap=4000,stp=Math.max(1,src.length/cap);
+ // the scene shows at most 4,000 launches: an even sample of the snapshot's, in launch order; the page says so when it thins them
+ const src=snap.tokens.filter(x=>LPM[x.lp]&&x.L>=0&&x.L<=DAYS),cap=4000,stp=Math.max(1,src.length/cap);SAMPLED=src.length;
  for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)];const D=x.D==null?Infinity:+x.D;toks.push(mk(x,+x.L,D,looseAt(x,+x.L,D)))}
 }else{
  for(let n=0;n<900;n++){
@@ -610,7 +612,7 @@ function statText(){
   return `${dstr(T)}. ${fmt(n)} of ${who} launchpad tokens launched so far, ${fmt(al)} still trading.`}
  const list=filter?toks.filter(t=>t.lp.id===filter):toks,nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0;
  for(const t of list)if(t.L<=T){n++;if(t.D>T)al++}
- const what=n===1?(LIVE?'launch we sampled':'token launched'):(LIVE?'launches we sampled':'tokens launched');
+ const thin=LIVE&&SAMPLED>N,what=n===1?(LIVE?(thin?'launch shown':'launch we sampled'):'token launched'):(LIVE?(thin?'launches shown':'launches we sampled'):'tokens launched');
  if(T>=DAYS){const fl=filter?FAIR.filter(t=>t.lp.id===filter):FAIR,[s7,n7]=survN(fl,7),[s30,n30]=MONTH?survN(fl,30):[0,0];
   const w=n7?`Of the ${fmt(n7)} ${n7===1?'launch':'launches'} we can judge fairly, ${s7?fmt(s7):'none'} lasted a week${MONTH&&n30?`, and ${s30?fmt(s30):'none'} of ${fmt(n30)} lasted a month`:''}.`:'None of these launches is old enough to judge fairly yet.';
   return `Of ${fmt(n)} ${what} on ${nm} in the last ${Math.round(DAYS)} days, ${fmt(al)} ${al===1?'is':'are'} still trading and ${fmt(n-al)} ${n-al===1?'has':'have'} dropped off. ${w}`}
@@ -764,12 +766,12 @@ function frame(now){
 T=RM?DAYS:0;slider.max=DAYS;slider.value=T;
 timeline();
 $('#lede').textContent=`Each scale on this gecko is a Solana launchpad token from the last ${Math.round(DAYS)} days. New launches appear at its hips and climb its back while they keep trading, higher the longer they last. Shortly before a token stops trading its scale goes pale; when it stops, the scale falls into the tail.`;
-$('#ptext').textContent=`Share of tokens still trading ${MONTH?'one week and one month':'one week'} after launch, and how fast they fall in the first week. Each row is a launch program; most branded launchpads run on one of these three. Pick one to light up its scales on the gecko.`;
+$('#ptext').textContent=`Share of tokens still trading ${MONTH?'one week and one month':'one week'} after launch, and how fast they fall in the first week. Each row is a launchpad as CoinGecko lists it, sampled at the same rate, so rows compare fairly; the all-launchpads figure counts each one equally, though Pump.fun makes most launches. Pick one to light up its scales on the gecko.`;
 // the method note next to the controls: how the data shown was collected (the snapshot, or a wallet lookup)
 function srcNote(){const src=$('#src1'),ep=['/onchain/pools/megafilter','/onchain/networks/solana/tokens/multi','/onchain/networks/solana/tokens/{address}/ohlcv'],parts=MODE==='wallet'?[WSAMPLE?'This sample wallet is made up for the preview. For a real wallet, its token accounts come from Solana RPC ':'Token accounts from Solana RPC ','getTokenAccountsByOwner','. Where each token trades from ',ep[1],'. When trading stopped from its daily chart at ',ep[2],'.']:[LIVE?'Launches from ':'This preview uses sample data. Live, launches come from ',ep[0],' on each launchpad, sorted by pool creation time. Where each token trades now from ',ep[1],'. When trading stopped from 4-hour candles at ',ep[2],'.'];
  src.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
 srcNote();
-if(LIVE)$('#note').textContent=`"Still trading", "dropped off", loosening and copycat notes are SHED's own labels, worked out from CoinGecko data; they are not CoinGecko fields. Live CoinGecko API data as of ${asOf}: ${fmt(N)} launches sampled across ${rowsH.length} launchpads. A token counts as still trading if its main pool holds at least $${fmt(snap.rules?.alive_reserve_usd??1000)} and it traded at least $${fmt(snap.rules?.active_volume_usd??1000)} in a 4-hour window during the last 24 hours. Survival uses only launches from the last 14 days plus every launch SHED has followed from birth since ${new Date(snap.followed_since||snap.generated_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}: older launches are left out because dead pools drop out of the listings, which would flatter the numbers.`;
+if(LIVE)$('#note').textContent=`"Still trading", "dropped off", loosening and copycat notes are SHED's own labels, worked out from CoinGecko data; they are not CoinGecko fields. Live CoinGecko API data as of ${asOf}: ${fmt(SAMPLED)} launches sampled across ${rowsH.length} launchpads${SAMPLED>N?`; the scene and the figures on this page use an even ${fmt(N)} of them, spread across launch dates`:''}. A token counts as still trading if its main pool holds at least $${fmt(snap.rules?.alive_reserve_usd??1000)} and it traded at least $${fmt(snap.rules?.active_volume_usd??1000)} in a 4-hour window during the last 24 hours. Survival uses only launches from the last 14 days plus every launch SHED has followed from birth since ${new Date(snap.followed_since||snap.generated_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}: older launches are left out because dead pools drop out of the listings, which would flatter the numbers.`;
 build();schedule();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
 const ro=new ResizeObserver(()=>resize());ro.observe(stage);
 requestAnimationFrame(frame);
