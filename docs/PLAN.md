@@ -18,6 +18,39 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 
 How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
+## Coder queue (set 3 Dec by OG SHED, atomiquest: "give the coder a lot of work")
+
+Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploys); tick the item where it lives in this plan and record any decision with its reason. Data-analyst before any change to the script or a figure, qa-tester before any visual push, designer and storyteller where named. Check each change on https://shedgecko.vercel.app at 1,440 and 390 px with zero console errors. Anything that needs atomiquest goes under "Open questions for you" and work carries on with the next item.
+
+**1. Accuracy first**
+1. Snapshot 24-hour volume too high (Phase 2 below): 16 of 47 "still trading" inflated. Fix in the script with the data-analyst, re-run, and re-check every figure on the page.
+2. Strip invisible direction-control characters from names and tickers where shown (Phase 2, "Token names"). Display fix only, no masking.
+3. Data-analyst: check the registry grows as expected, and say whether hourly sampling of fresh launches is worth its calls (Phase 2). Don't switch it on without atomiquest.
+
+**2. Sharing**
+4. Link preview for the site: `og:title`, `og:description`, `og:image` and `twitter:card` = `summary_large_image`, with a 1,200 × 630 image of the coded gecko and the SHED wordmark. No figures in it, so it never goes stale.
+5. A link to one token: `?t=<mint>` opens that token's card on load, and Share on X shares that link instead of the bare site, so whoever clicks lands on the same card. (OG SHED's proposal; atomiquest can veto.)
+
+**3. Wallet**
+6. The three wallet fixes in Phase 2: say "checked 120 of N token accounts" when capped and check mints ending in `pump` or `bonk` first; date labels that don't overlap; "this wallet's" for a pasted address.
+7. Wallet gecko (spec "Wallet gecko" points 1 to 7): common parts from the calm morph sheet, rare ones (about 1 in 50 wallets) from the bold sheet, a plain name for each, seeded by the address. The three rules in point 7: one marking that reads at the scene's size, nothing lighter than the base green on the tail, the red must win.
+8. The wallet card (spec point 5): the wallet's gecko with its name and counts, with Share on X, Copy image and Save image like the token card ("Share card v2": a card for a whole wallet).
+9. Wallet, what it's for (Phase 1): the whole history through CoinGecko's Solana wallet trades endpoint (check it in the CoinGecko docs MCP first; keep the RPC read as the fallback), then "you against everyone", then what's still trading with the SOL held in stopped tokens' accounts, read-only.
+10. Edge cases (Phase 3): an empty wallet, an invalid address, the API failing, a slow network. Each gets a plain message saying what happened and what to do.
+
+**4. The page**
+11. Review #3 (Phase 1): storyteller cuts each section's intro to one or two plain sentences; method details and endpoint names move into one "How we count" note; designer replaces the identical launchpad cards with a plain list or a small chart; data-analyst confirms the all-launchpads figure is weighted or left out.
+12. Phones (Phase 1, "First screen"): at 390 px the gecko starts above the fold during playback; a shorter lede and stat for phones.
+13. qa-tester at 390 px: survivors spread out and each clickable; tail scales still readable and clickable.
+14. Mobile performance with about 4,000 scales (Phase 2): measure with Chrome's 4× CPU slowdown and keep playback smooth.
+15. Storyteller: README opening rewritten for the gecko as it is now; "How CoinGecko API is used" and "How Solana is used" brought up to date (Helius RPC, the 30-day onchain sample, the wallet lookup, the logo proxy).
+16. Optional, if time: CoinGecko's own quality signals on the token card (GT Score, mint and freeze authority), labelled as CoinGecko's, never used to drop launches (Phase 2, hackathon check). Data-analyst checks which endpoint has them and the call cost first.
+
+**5. Then**
+17. Judge review #1 (due 5 Dec): run the judge agent on the live site and the repo, write its scores and top fixes into this plan, and fix the top three.
+
+Not now: closing stopped tokens' accounts (after review) and minting the gecko as an NFT (stretch, only if everything else is done by 12 Dec).
+
 ## Phase 0: foundation (1 Dec) — done
 
 - [x] Track chosen: Analytics, Data & Media
