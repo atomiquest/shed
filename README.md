@@ -2,6 +2,8 @@
 
 Solana's long tail, drawn as a gecko.
 
+Live: https://shedgecko.vercel.app
+
 Every scale on the gecko's tail is a Solana launchpad token SHED has followed since its first days, oldest near the body and newest at the tip. When a token stops trading, its scale cracks off and falls into a pile of shed skin, the way a real gecko drops its tail to escape a predator. Press play and watch the launches grow the tail while most of it falls away.
 
 Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Data & Media track).

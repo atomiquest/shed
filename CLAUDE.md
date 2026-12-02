@@ -29,7 +29,7 @@ assets/GT-Lockup-1.svg      official GeckoTerminal lockup (Brand Kit), used for 
 .github/workflows/          refresh-data.yml runs the script twice a day and on script changes
 ```
 
-Hosting: Vercel (static page + `api/`), live at https://shed-zeta.vercel.app, with `COINGECKO_API_KEY` and `SOLANA_RPC_URL` (Helius; it holds a key, never print it) as environment variables. Every push to `main` redeploys. Data refresh: GitHub Actions with the repository secret `COINGECKO_API_KEY`.
+Hosting: Vercel (static page + `api/`), live at https://shedgecko.vercel.app, with `COINGECKO_API_KEY` and `SOLANA_RPC_URL` (Helius; it holds a key, never print it) as environment variables. Every push to `main` redeploys. Data refresh: GitHub Actions with the repository secret `COINGECKO_API_KEY`.
 
 ## Commands
 
