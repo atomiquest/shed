@@ -22,8 +22,10 @@ figcaption{padding-top:10px}
 figcaption b{display:block;font:600 21px/1.15 Anybody,sans-serif;font-stretch:96%}
 figcaption p{margin:4px 0 0;color:var(--mute);font-size:15px}
 figcaption .n{color:var(--ink);font-variant-numeric:tabular-nums}
+h2{margin:36px 0 6px;font:600 clamp(24px,2.6vw,34px)/1.1 Anybody,sans-serif;font-stretch:110%}
+.sheet.four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1460px}
 .foot{margin-top:22px;color:var(--mute);font-size:14px;max-width:80ch}
-@media(max-width:1000px){.sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.sheet,.sheet.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -31,6 +33,9 @@ figcaption .n{color:var(--ink);font-variant-numeric:tabular-nums}
 <h1>Heads or tails</h1>
 <p class="sub">The same hourglass gecko with five sets of proportions. Each one is framed the way the site's tall stage would frame it, so a shorter gecko is drawn bigger. Sample scales, not live data.</p>
 <div class="sheet" id="sheet"></div>
+<h2>Four and five together</h2>
+<p class="sub">The turnip-tailed build with the curled tip. The dead still fill the tail from the tip, so the curl fills first, then the swollen part. When a tail drops, its curl relaxes as it falls, so it lies nearly straight at the foot of the tree.</p>
+<div class="sheet four" id="sheet2"></div>
 <p class="foot">Shape reference for the turnip tail: the turnip-tailed gecko (Thecadactylus rapicauda), a big tree-trunk gecko with a wide head and a thick tail about as long as its body. Colours stay the green placeholder until the species is picked.</p>
 </main>
 <script>
@@ -49,10 +54,13 @@ const HEADS={
 };
 /* tails: centre line after the hips, and a width profile from base (0) to tip (1) */
 const BODY=[[300,70],[302,120],[305,175],[306,232],[304,312],[300,402],[298,472]];
+function spiral(y1,r0,b,sweep){const o=[[300,540],[303,600],[301,y1]],cx=301+r0,cy=y1+50;for(let p=0;p<=sweep;p+=.2){const r=r0*Math.exp(-b*p),th=Math.PI-p;o.push([cx+r*Math.cos(th),cy+r*Math.sin(th)])}return o}
 const longW=f=>56*Math.pow(Math.max(0,1-f),.75)+4;
 const TAILS={
  long:{ctrl:[[305,560],[318,660],[310,760],[292,855],[286,935],[296,985],[318,1003],[336,990]],w:longW},
  turnip:{ctrl:[[300,540],[303,610],[302,680],[297,745],[293,800],[294,836]],w:(f,hip)=>cosI([[0,hip],[.14,hip+24],[.34,hip+38],[.56,hip+26],[.78,hip-6],[.92,24],[1,6]],f)},
+ turnipCurl:{ctrl:spiral(660,58,.24,5.4),w:(f,hip)=>cosI([[0,hip],[.1,hip+22],[.25,hip+36],[.42,hip+24],[.55,hip-8],[.66,40],[.82,22],[1,5]],f)},
+ turnipCoil:{ctrl:spiral(640,74,.2,7.3),w:(f,hip)=>cosI([[0,hip],[.08,hip+22],[.2,hip+36],[.34,hip+24],[.45,hip-8],[.55,42],[.78,22],[1,5]],f)},
  curl:{ctrl:(()=>{const o=[[299,560],[299,650]],r0=84,cx=299+r0,cy=720,b=.19;for(let p=0;p<=7.6;p+=.22){const r=r0*Math.exp(-b*p),th=Math.PI-p;o.push([cx+r*Math.cos(th),cy+r*Math.sin(th)])}return o})(),w:longW}
 };
 
@@ -94,12 +102,18 @@ function draw(cv,g){
  const c=cv.getContext('2d'),dpr=2;cv.width=SW*dpr;cv.height=SH*dpr;c.scale(dpr,dpr);bark(c,SW,SH,7);
  const {X,Y,NX,NY,WA,M,TS,iB,Lb}=g,at=(i,lat)=>[X[i]+NX[i]*lat,Y[i]+NY[i]*lat,Math.atan2(-NX[i],NY[i])];
  /* frame: the gecko plus a strip of ground below its tail for dropped tails */
- const b=g.box,ground=b.maxY+120,fw=Math.max(b.maxX-b.minX,g.TL*.9+80)+40,fh=ground-b.minY+50;
+ const b=g.box,ground=b.maxY+120,fw=Math.max(b.maxX-b.minX,g.TL*(g.o.relax?1:.9)+80)+40,fh=ground-b.minY+50;
  const k=Math.min(SW/fw,SH/fh),ox=SW/2-((b.minX+b.maxX)/2)*k,oy=(SH-fh*k)/2-(b.minY-20)*k;g.k=k;
  const gy=oy+ground*k,gr=c.createLinearGradient(0,gy-40*k,0,SH);gr.addColorStop(0,'rgba(14,9,6,0)');gr.addColorStop(1,'rgba(14,9,6,.7)');c.fillStyle=gr;c.fillRect(0,gy-40*k,SW,SH);
  c.save();c.translate(ox,oy);c.scale(k,k);
  /* one dropped tail lying at the foot of the tree */
- {const th=-1.5,cs=Math.cos(th),sn=Math.sin(th),tx=X[iB],ty=Y[iB];let mnx=1e9,mxx=-1e9,mxy=-1e9;const rot=(x,y)=>{const dx=x-tx,dy=y-ty;return[tx+dx*cs-dy*sn,ty+dx*sn+dy*cs]};
+ if(g.o.relax){const n=M-iB,len=(n-1)*STEP,PX=[],PY=[],NXs=[],NYs=[],x0=(b.minX+b.maxX)/2-len/2;
+  for(let q=0;q<n;q++){const u=q/(n-1);PX.push(x0+q*STEP);PY.push(-16*Math.sin(Math.PI*u))}
+  for(let q=0;q<n;q++){const a=Math.max(0,q-1),z=Math.min(n-1,q+1),tx=PX[z]-PX[a],ty=PY[z]-PY[a],l=Math.hypot(tx,ty);NXs.push(-ty/l);NYs.push(tx/l)}
+  let mxy=-1e9;for(let q=0;q<n;q++)mxy=Math.max(mxy,PY[q]+g.WA[iB+q]/2);const dy=ground-mxy;
+  c.beginPath();for(let q=0;q<n;q++){const h=g.WA[iB+q]/2;c[q?'lineTo':'moveTo'](PX[q]+NXs[q]*h,PY[q]+NYs[q]*h+dy)}for(let q=n-1;q>=0;q--){const h=g.WA[iB+q]/2;c.lineTo(PX[q]-NXs[q]*h,PY[q]-NYs[q]*h+dy)}c.closePath();c.fillStyle=C.deadFlesh;c.fill();c.strokeStyle=C.line;c.lineWidth=1.2;c.stroke();
+  c.fillStyle=C.pale;c.beginPath();for(const sl of TS){const q=sl.i-iB;if(q<0||q>=n)continue;ell(c,PX[q]+NXs[q]*sl.lat,PY[q]+NYs[q]*sl.lat+dy,Math.atan2(-NXs[q],NYs[q]),sl.sz*.5,sl.sz*.4)}c.fill()}
+ else {const th=-1.5,cs=Math.cos(th),sn=Math.sin(th),tx=X[iB],ty=Y[iB];let mnx=1e9,mxx=-1e9,mxy=-1e9;const rot=(x,y)=>{const dx=x-tx,dy=y-ty;return[tx+dx*cs-dy*sn,ty+dx*sn+dy*cs]};
   for(let i=iB;i<M;i++)for(const [x,y] of [[g.LX[i],g.LY[i]],[g.RX[i],g.RY[i]]]){const p=rot(x,y);mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0]);mxy=Math.max(mxy,p[1])}
   const dx=(b.minX+b.maxX)/2-(mnx+mxx)/2,dy=ground-mxy,tf=(x,y)=>{const p=rot(x,y);return[p[0]+dx,p[1]+dy]};
   path(c,g,iB,M-1,tf);c.fillStyle=C.deadFlesh;c.fill();c.strokeStyle=C.line;c.lineWidth=1.2;c.stroke();
@@ -131,10 +145,16 @@ const OPTS=[
  {name:'Turnip-tailed gecko',head:'stout',tail:'turnip',note:'The real species\'s build: wide head, stout body, sturdy legs, turnip tail.'},
  {name:'Curled tail',head:'small',tail:'curl',note:'Same head; the long tail coils at the tip like a watch spring.'}
 ];
-const sheet=document.getElementById('sheet'),out=[];let k0=0;
-OPTS.forEach((o,n)=>{const g=build(o),f=document.createElement('figure'),cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',o.name+': '+o.note);f.append(cv);draw(cv,g);if(!n)k0=g.k;
- const cap=document.createElement('figcaption');cap.innerHTML=`<b>${o.name}</b><p>${o.note}</p><p class="n">Tail ${(g.TL/g.Lb).toFixed(1)}× the body. Holds ${g.TS.length} dead. Drawn ${(g.k/k0).toFixed(2)}× today's size.</p>`;f.append(cap);sheet.append(f);
- out.push({name:o.name,tailToBody:+(g.TL/g.Lb).toFixed(2),holds:g.TS.length,size:+(g.k/k0).toFixed(2)})});
+const OPTS2=[
+ OPTS[3],OPTS[4],
+ {name:'Turnip with a curl',head:'stout',tail:'turnipCurl',relax:1,note:'The turnip-tailed build; the thin end of the tail turns up in a small curl.'},
+ {name:'Turnip with a coil',head:'stout',tail:'turnipCoil',relax:1,note:'The same, with a fuller coil of more than a turn.'}
+];
+const out=[];let k0=0;
+function render(list,el){for(const o of list){const g=build(o),f=document.createElement('figure'),cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',o.name+': '+o.note);f.append(cv);draw(cv,g);if(!k0)k0=g.k;
+ const cap=document.createElement('figcaption');cap.innerHTML=`<b>${o.name}</b><p>${o.note}</p><p class="n">Tail ${(g.TL/g.Lb).toFixed(1)}× the body. Holds ${g.TS.length} dead. Drawn ${(g.k/k0).toFixed(2)}× today's size.</p>`;f.append(cap);el.append(f);
+ out.push({name:o.name,tailToBody:+(g.TL/g.Lb).toFixed(2),holds:g.TS.length,size:+(g.k/k0).toFixed(2)})}}
+render(OPTS,document.getElementById('sheet'));render(OPTS2,document.getElementById('sheet2'));
 window.__study=out;
 }
 </script>

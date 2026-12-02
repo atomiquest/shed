@@ -85,7 +85,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 ## Open questions for you
 
 - Which gecko species? (atomiquest researching; this sets the palette)
-- Gecko proportions: atomiquest finds the long thin tail too much for the small head. Five options in `docs/research/proportion-study/` (sheet: `heads-or-tails.png`): today, bigger head, turnip tail, the turnip-tailed gecko's build, curled tail. OG SHED's pick: the turnip-tailed build (wide head, stout body, sturdy legs, a swollen tail about as long as the body). Until it's decided, the coder keeps the tail's length and width profile as parameters
+- Gecko proportions: atomiquest finds the long thin tail too much for the small head. Five options in `docs/research/proportion-study/` (sheet: `heads-or-tails.png`): today, bigger head, turnip tail, the turnip-tailed gecko's build, curled tail; then two that combine the last two (sheet: `four-plus-five.png`). OG SHED's pick: "turnip with a curl", the turnip-tailed build (wide head, stout body, sturdy legs) with a swollen tail about as long as the body whose thin end curls; a dropped tail relaxes straight as it falls. Until it's decided, the coder keeps the tail's length and width profile as parameters
 - Do you want a custom domain (for example shed.fun), or is a vercel.app link fine?
 - Do you post on X under your own account during the build?
 
