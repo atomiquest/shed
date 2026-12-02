@@ -236,13 +236,13 @@ function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0
 
 /* per token: where it is drawn now and how big (SX,SY,CS; VIS 1 = clickable), its place across the back (Q), its pile position,
    and its schedule in playback seconds */
-let SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
+let HID=new Uint8Array(0),SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
 function alloc(){SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
 alloc();
 const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,ipv=0,iHip=0,iSh=0,iB=0,RW,BNX,BNY;
 /* the skin: tiles (hexagonal scales) in the body's own coordinates. Per tile: spine index, offset across, radius, kind, shade.
    Kinds: 0 head and body, 1 a row on the back that tokens use (hips to shoulders), 2 the tail. */
-let TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],PATCH=1,occ,tokTile;
+let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],PATCH=1,occ,tokTile;
 /* the tail: CAP dead per tail, filled tip first; cycles of filling and dropping; the tail now */
 let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='';
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0;
@@ -274,7 +274,7 @@ function schedule(){
  // still trading when it launches, so tokens launched together climb together as one pattern
  ORD=[...toks.keys()].sort((a,b)=>toks[a].L-toks[b].L);
  {const live=[];for(const i of ORD){const t=toks[i];for(let q=live.length-1;q>=0;q--){const u=toks[live[q]];if(u.L<t.L-.25||u.D<=t.L)live.splice(q,1)}
-  const used=new Set(live.map(j=>Q[j]));let q=0;while(used.has(q))q++;Q[i]=q;live.push(i)}}
+  const used=new Array(13).fill(0);for(const j of live)used[Q[j]]++;let q=0;for(let z=1;z<13;z++)if(used[z]<used[q])q=z;Q[i]=q;live.push(i)}}
  // the tail holds CAP dead tokens (docs/specs/hourglass.md, rules 3 and 4); the skin is laid out to match
  const dead=[];for(let i=0;i<N;i++){cycOf[i]=-1;if(Number.isFinite(pD[i]))dead.push(i)}
  CAP=MODE==='wallet'?Math.max(5,Math.ceil(N/3)):Math.max(100,Math.round(dead.length/6.5/50)*50);
@@ -301,8 +301,14 @@ function schedule(){
  // check the fan against the gecko's outline and lower the ground until every tail lies clear of the curl
  let dy=0;for(const c of drops)for(let q=0;q<n;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[iB+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[iB+q]/2*sg;
   for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
+ // which pile scales are hidden under a newer tail
+ const outl=drops.map(c=>{const o=[];for(let q=0;q<n;q+=2)o.push([c.fx[q]+c.fnx[q]*RW[iB+q]/2,c.fy[q]+c.fny[q]*RW[iB+q]/2]);for(let q=n-1;q>=0;q-=2)o.push([c.fx[q]-c.fnx[q]*RW[iB+q]/2,c.fy[q]-c.fny[q]*RW[iB+q]/2]);return o});
+ const inside=(x,y,o)=>{let a=false;for(let u=0,v=o.length-1;u<o.length;v=u++){const [xu,yu]=o[u],[xv,yv]=o[v];if((yu>y)!==(yv>y)&&x<(xv-xu)*(y-yu)/(yv-yu)+xu)a=!a}return a};
+ HID=new Uint8Array(N);drops.forEach((c,ci)=>{for(const i of cycList[CY.indexOf(c)])for(let cj=ci+1;cj<drops.length;cj++)if(inside(PX[i],PY[i],outl[cj])){HID[i]=1;break}});
  if(dy>0){dy=Math.ceil(dy);G.ground+=dy;G.h+=dy;pileTop+=dy;for(const c of drops)for(let q=0;q<n;q++)c.fy[q]+=dy;for(const c of drops)for(const i of cycList[CY.indexOf(c)])PY[i]+=dy}
  pileKey=''}
+// the direction of a line at each point, unwrapped so a curl's turning adds up
+function angles(x,y){const n=x.length,a=new Float64Array(n);for(let q=0;q<n;q++){const u=Math.min(n-1,q+1),v=Math.max(0,u-1);let t=Math.atan2(y[u]-y[v],x[u]-x[v]);if(q){while(t-a[q-1]>Math.PI)t-=TAU;while(t-a[q-1]<-Math.PI)t+=TAU}a[q]=t}return a}
 function normalsOf(x,y){const n=x.length,nx=new Float32Array(n),ny=new Float32Array(n);for(let q=0;q<n;q++){const a=Math.max(0,q-1),b=Math.min(n-1,q+1),tx=x[b]-x[a],ty=y[b]-y[a],l=Math.hypot(tx,ty)||1;nx[q]=-ty/l;ny[q]=tx/l}return[nx,ny]}
 // the centre of a tail slot (one tile, or a patch of tiles in a wallet), given a mapping from (spine index, offset) to a point
 function patchCentre(q,f){let x=0,y=0;for(let j=0;j<PATCH;j++){const t=TT[q*PATCH+j],[a,b]=f(TI[t],TLT[t]);x+=a;y+=b}return[x/PATCH,y/PATCH]}
@@ -312,7 +318,7 @@ function patchCentre(q,f){let x=0,y=0;for(let j=0;j<PATCH;j++){const t=TT[q*PATC
    of the back, so every band has room for the most tokens alive at once in it. */
 function rowsOf(d,s0,s1){const o=[];let s=s0,j=0;while(s<s1){const i=Math.min(M-1,Math.round(s/STEP)),w=RW[i]*.94,m=Math.max(1,Math.round(w/d)),tw=w/m;o.push([s,i,m,tw,j]);s+=Math.max(1.6,tw*.866);j++}return o}
 function tiles(){
- const s0=Lb+3,cnt=d=>rowsOf(d,s0,Ltot-1).reduce((a,r)=>a+r[2],0),want=MODE==='wallet'?Math.max(CAP,350):CAP;
+ const s0=iB*STEP+1,cnt=d=>rowsOf(d,s0,Ltot-1).reduce((a,r)=>a+r[2],0),want=MODE==='wallet'?Math.max(CAP,350):CAP;
  let lo=1.5,hi=40;for(let it=0;it<30;it++){const m=(lo+hi)/2;if(cnt(m)>=want)lo=m;else hi=m}dTail=lo;
  dBody=Math.min(dTail,96*.94/13.2);
  const L=[];
@@ -327,7 +333,9 @@ function tiles(){
  // rows on the back, each with its tiles in the order they fill: from the spine outward, alternating sides
  ROWS=[];let cur=null;
  L.forEach((a,q)=>{if(a[3]!==1)return;if(!cur||cur.s!==a[4]){cur={s:a[4],h:(sHip()-a[4])/(sHip()-sSh()),t:[]};ROWS.push(cur)}cur.t.push(q)});
- for(const r of ROWS){r.b=bandOf(r.h);r.t.sort((a,b)=>Math.abs(TLT[a])-Math.abs(TLT[b])||TLT[b]-TLT[a])}}
+ TROW=new Int16Array(tileN).fill(-1);tokTile.fill(-1);ROWS.forEach((r,ri)=>{for(const t of r.t)TROW[t]=ri});
+ for(const r of ROWS){r.b=bandOf(r.h);r.t.sort((a,b)=>TLT[a]-TLT[b]);const tw=r.t.length>1?TLT[r.t[1]]-TLT[r.t[0]]:dBody;
+  r.pref=[];for(let q=0;q<13;q++){const want=(q%2?1:-1)*Math.ceil(q/2)*tw*(q?1:0);let best=0;for(let z=1;z<r.t.length;z++)if(Math.abs(TLT[r.t[z]]-want)<Math.abs(TLT[r.t[best]]-want))best=z;r.pref.push(best)}}}
 // the row on the back for a height: the nearest row in the token's own band, so heights never cross a band line
 function rowFor(h){const b=bandOf(h),s=sAt(h);let best=-1,bd=1e9;for(let r=0;r<ROWS.length;r++){if(ROWS[r].b!==b)continue;const d=Math.abs(ROWS[r].s-s);if(d<bd){bd=d;best=r}}return best<0?0:best}
 // in exact mode (after scrubbing, and with reduced motion) a tail drops and lies still the moment its last token stops trading
@@ -424,7 +432,7 @@ function draw(){
  head();
  bands();
  falling();
- for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))for(const i of cycList[CY.indexOf(c)]){SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[TT[slotOf[i]*PATCH]]*1.7*Math.sqrt(PATCH);VIS[i]=1}
+ for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))for(const i of cycList[CY.indexOf(c)]){SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[TT[slotOf[i]*PATCH]]*1.7*Math.sqrt(PATCH);VIS[i]=HID[i]?0:1}
  if(crack>=0){const i=iB,w=WO[i]/2+1;ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8;ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?2.5:-2.5,x=X[i]+NX[i]*off+NY[i]*z,y=Y[i]+NY[i]*off-NX[i]*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
  if(hover>=0&&VIS[hover]===1){ctx.beginPath();ctx.arc(SX[hover],SY[hover],Math.max(CS[hover]*.75,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}
  labels();
@@ -434,12 +442,13 @@ function draw(){
    A token holds its scale from launch until it stops trading; the pale beat after that is a flake lifted off the back. */
 function placeTokens(){
  occ.fill(-1);
- for(const i of ORD){tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
-  let r=rowFor(h),tile=-1;const b=ROWS[r].b;
-  for(let dr=0;dr<ROWS.length&&tile<0;dr++)for(const rr of dr?[r+dr,r-dr]:[r]){if(rr<0||rr>=ROWS.length||ROWS[rr].b!==b)continue;const L=ROWS[rr].t,q0=Math.min(Q[i],L.length-1);
-   for(let d=0;d<L.length&&tile<0;d++)for(const q of d?[q0+d,q0-d]:[q0])if(q>=0&&q<L.length&&occ[L[q]]<0){tile=L[q];break}
+ for(const i of ORD){const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
+  // a token keeps last frame's scale while it is still in the right row and free, so patterns only move as they climb
+  let r=rowFor(h),tile=prev>=0&&TROW[prev]===r&&occ[prev]<0?prev:-1;const b=ROWS[r].b;
+  for(let dr=0;dr<ROWS.length&&tile<0;dr++)for(const rr of dr?[r+dr,r-dr]:[r]){if(rr<0||rr>=ROWS.length||ROWS[rr].b!==b)continue;const L=ROWS[rr].t,q0=ROWS[rr].pref[Q[i]],sd=Q[i]%2?1:-1;
+   for(let d=0;d<L.length&&tile<0;d++)for(const q of d?[q0+sd*d,q0-sd*d]:[q0])if(q>=0&&q<L.length&&occ[L[q]]<0){tile=L[q];break}
    if(tile>=0)break}
-  if(tile<0)tile=ROWS[r].t[Math.min(Q[i],ROWS[r].t.length-1)];
+  if(tile<0)tile=ROWS[r].t[ROWS[r].pref[Q[i]]];
   occ[tile]=i;tokTile[i]=tile}}
 function skinTiles(end){
  const green=[new Path2D(),new Path2D(),new Path2D()],red=new Path2D(),redHi=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),mixed=[];
@@ -450,14 +459,15 @@ function skinTiles(end){
   const i=TKD[t]===2?(tq[t]>=0&&tq[t]<CAP*PATCH?filled[tq[t]]:-1):occ[t];
   if(i<0){hex(green[TSH[t]],x,y,tx,ty,r);continue}
   const off=filter&&toks[i].lp.id!==filter;
+  if(off)hex(green[TSH[t]],x,y,tx,ty,r);
   if(TKD[t]===2){hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,r);if(i>=0&&slotOf[i]*PATCH===tq[t]){[SX[i],SY[i]]=patchCentre(slotOf[i],(m,lat)=>at(m,lat));CS[i]=r*2*Math.sqrt(PATCH);VIS[i]=1}continue}
   SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;
   if(off){hex(dim,x,y,tx,ty,r);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place
   const f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0;
-  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else{hex(red,x,y,tx,ty,r);hex(redHi,x-tx*r*.3,y-ty*r*.3,tx,ty,r*.38)}}
+  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else{hex(red,x,y,tx,ty,r/.86*.97);hex(redHi,x-tx*r*.3,y-ty*r*.3,tx,ty,r*.42)}}
  green.forEach((g,j)=>{ctx.fillStyle=P.scales[j];ctx.fill(g)});
- ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.paleShade;ctx.fill(pale[1]);
+ ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.pile[1];ctx.fill(pale[1]);
  ctx.fillStyle=P.red;ctx.fill(red);ctx.fillStyle=P.redHi;ctx.fill(redHi);
  for(const [x,y,tx,ty,r,f] of mixed){ctx.fillStyle=lerp(P.red,P.pale,f);ctx.beginPath();hex(ctx,x,y,tx,ty,r);ctx.fill()}
  ctx.fillStyle=tint(P.red,.3);ctx.fill(dim);ctx.fillStyle=tint(P.pale,.35);ctx.fill(dimPale)}
@@ -486,7 +496,7 @@ function head(){
 // changing from its own shape and size to the tail scale's as it lands
 function falling(){
  if(pX===Infinity)return;const sh=new Path2D(),fl=[];
- for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),r0=ROWS[rowFor(h)],L=r0.t,t0=L[Math.min(Q[i],L.length-1)];
+ for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),r0=ROWS[rowFor(h)],L=r0.t,t0=L[r0.pref[Q[i]]];
   const [x0,y0,tx0,ty0]=at(TI[t0],TLT[t0]),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[x1,y1,tx1,ty1]=at(TI[tt],TLT[tt]),R1=TRD[tt]*.86;
   const u=p<pDet[i]?0:clamp01((p-pDet[i])/(pArr[i]-pDet[i])),lift=p<pDet[i]?1:1-u;
   const x=x0+(x1-x0)*u*u*(3-2*u)-1.5*lift,y=y0+(y1-y0)*u*u-2.5*lift,a=Math.atan2(ty0,tx0)+(p<pDet[i]?(RM?0:.15*Math.sin(time*TAU*7+i)):u*3*(TLT[t0]<0?-1:1)),r=R0+(R1-R0)*u;
@@ -500,15 +510,16 @@ function droppedTail(c2,c,still){
  const n=M-iB,dt=still?99:p-c.drop,u=clamp01(dt/.6),e=u*u,tl=Math.max(0,dt-.6),amp=RM||still||dt<.6?0:7*Math.exp(-1.5*tl);
  let cx,cy,nx,ny;
  if(still){cx=c.fx;cy=c.fy;nx=c.fnx;ny=c.fny}else{cx=new Float32Array(n);cy=new Float32Array(n);
-  for(let q=0;q<n;q++){const i=iB+q;cx[q]=BX[i]+(c.fx[q]-BX[i])*e;cy[q]=BY[i]+(c.fy[q]-BY[i])*e}
+  if(!c.thf){c.thr=angles(BX.subarray(iB),BY.subarray(iB));c.thf=angles(c.fx,c.fy);const k2=Math.round((c.thr[0]-c.thf[0])/TAU);for(let q=0;q<n;q++)c.thf[q]+=k2*TAU}
+  cx[0]=BX[iB]+(c.fx[0]-BX[iB])*e;cy[0]=BY[iB]+(c.fy[0]-BY[iB])*e;for(let q=1;q<n;q++){const a=c.thr[q-1]+(c.thf[q-1]-c.thr[q-1])*e;cx[q]=cx[q-1]+STEP*Math.cos(a);cy[q]=cy[q-1]+STEP*Math.sin(a)}
   [nx,ny]=normalsOf(cx,cy);if(amp)for(let q=0;q<n;q++){const f=q/(n-1),w=amp*f*Math.sin(f*14-tl*10);cx[q]+=nx[q]*w;cy[q]+=ny[q]*w}}
  c2.beginPath();for(let q=0;q<n;q++){const h=RW[iB+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=n-1;q>=0;q--){const h=RW[iB+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.closePath();
  c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.tileLine;c2.fill();c2.strokeStyle=tint(P.outline,.9);c2.lineWidth=1.6;c2.stroke();
  const own=new Int32Array(TT.length).fill(-1);for(const i of cycList[CY.indexOf(c)])for(let j=0;j<PATCH;j++)own[slotOf[i]*PATCH+j]=i;
  const green=[new Path2D(),new Path2D(),new Path2D()],pale=[new Path2D(),new Path2D()],dim=new Path2D();
  for(let q=0;q<TT.length;q++){const t=TT[q],m=TI[t]-iB;if(m<0||m>=n)continue;const x=cx[m]+nx[m]*TLT[t],y=cy[m]+ny[m]*TLT[t],r=TRD[t]*.86,i=own[q];
-  if(i<0)hex(green[TSH[t]],x,y,ny[m],-nx[m],r);else hex(filter&&toks[i].lp.id!==filter?dim:pale[toks[i].j*2|0],x,y,ny[m],-nx[m],r)}
- green.forEach((g,j)=>{c2.fillStyle=P.scales[j];c2.fill(g)});c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.paleShade;c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
+  if(i<0)hex(green[TSH[t]],x,y,ny[m],-nx[m],r);else if(filter&&toks[i].lp.id!==filter){hex(green[TSH[t]],x,y,ny[m],-nx[m],r);hex(dim,x,y,ny[m],-nx[m],r)}else hex(pale[toks[i].j*2|0],x,y,ny[m],-nx[m],r)}
+ green.forEach((g,j)=>{c2.fillStyle=P.scales[j];c2.fill(g)});c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.pile[1];c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
  if(!still)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[cx[m-iB]+nx[m-iB]*lat,cy[m-iB]+ny[m-iB]*lat]);SX[i]=x;SY[i]=y;VIS[i]=3}}
 function paintPile(){let n=0;for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))n++;const key=n+'|'+filter+'|'+W+'x'+H;if(key===pileKey)return;pileKey=key;
  pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
@@ -627,9 +638,9 @@ function timeline(){
  const days=Math.ceil(DAYS),L=new Array(days).fill(0),A=new Array(days).fill(0);
  for(const t of toks){const d=Math.min(days-1,Math.max(0,Math.floor(t.L)));L[d]++;if(!(t.D<=DAYS))A[d]++}
  const mL=Math.max(1,...L),mA=Math.max(1,...A),w=1000/DAYS;let svg='';
- for(let d=0;d<days;d++){const x=(d*w).toFixed(1),bw=Math.max(1,w*.8).toFixed(1);if(L[d]){const h=(16*Math.sqrt(L[d]/mL)).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.lineHi}"/>`}
-  if(A[d]){const h=Math.max(2,16*Math.sqrt(L[d]/mL)*A[d]/L[d]).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.redHi}"/>`}}
- $('#strip').innerHTML=svg;$('#k1').style.background=P.lineHi;$('#k2').style.background=P.redHi;marks()}
+ for(let d=0;d<days;d++){const x=(d*w).toFixed(1),bw=Math.max(1,w*.8).toFixed(1);if(L[d]){const h=(16*Math.sqrt(L[d]/mL)).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.line}"/>`}
+  if(A[d]){const h=Math.max(2,16*Math.sqrt(L[d]/mL)*A[d]/L[d]).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.highlight}"/>`}}
+ $('#strip').innerHTML=svg;$('#k1').style.background=P.line;$('#k2').style.background=P.highlight;marks()}
 // dates under the slider: the window's ends and the first of each month between them, dropping any that would crowd
 function marks(){
  const wpx=Math.max(1,slider.clientWidth),out=[[0,dstr(0)]],st=new Date(T0);
