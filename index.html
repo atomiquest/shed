@@ -13,35 +13,30 @@
    the falling scales, the shed pile and the token card. A new species is a new entry in SPECIES
    and a change to the one line `const P=SPECIES...` below. Colours are hex; alphas are applied in code. */
 const SPECIES={
- // Placeholder until docs/PLAN.md picks the species: leopard-gecko orange on a rainforest night.
- placeholder:{
-  // the night: page, canvas ground, foliage
-  ground:'#0F2B27',deep:'#0A201C',ink:'#E8F1EA',mute:'#A3C2B7',hint:'#7FA397',line:'#2A5249',lineHi:'#3F7366',
-  tip:'#071A17',dusk:'#04100E',glow:'#82D7B9',vein:'#78BEA0',leaves:['#0B241F','#11342E','#0D2924'],shadow:'#020C0A',cardShadow:'#000806',
-  // the tree the gecko clings to: bark, its grain and fissures
-  bark:'#173731',barkGrain:'#78BEA0',barkFissure:'#04100E',
-  // the gecko's skin, limbs and eyes
-  skin:'#FF9A52',body:'#E5763A',skinLight:'#FFC48A',stripe:'#FFAC6C',tubercle:'#FFCD96',spot:'#8E3A1C',outline:'#321206',
-  limb:'#DB6F35',limbEdge:'#3E1709',nostril:'#3A1407',eyeRim:'#4A1A08',iris:'#EBCB62',pupil:'#120804',glint:'#FFFFF0',
-  onSkin:'#2B1206',pale:'#FFE7CC',
-  // tail scale tones, from the tokens with the biggest peak (0) to the smallest (4); scales inside a spot use `spot`
-  scales:['#FFD2A1','#FFB77A','#FF9A52','#EE7F3C','#D2652C'],
-  // shed skin: a falling scale fades from `skin` to `shed`, then lands as one of the `pile` tones
-  shed:'#CFDDD4',pile:['#D6E3DB','#C4D5CB','#B2C6BB','#9FB5A9'],
-  // the token card: highlight on a live scale, sheen and crack on a dead one
-  highlight:'#FFD7AA',sheen:'#FFFFFF',crack:'#5F7A6E',
-  // the hourglass: a loosening scale goes pale before it falls; growth bands across the back
-  loose:'#D3DCD3',band:'#321206',
-  // dropped tails lying at the foot of the tree
-  deadFlesh:'#657B75',deadEdge:'#0A201C'
+ // The giant day gecko (picked 2 Dec 2026; docs/specs/hourglass.md, "Skin"). Skin, red, pale, bark, eye and toe pad colours are
+ // sampled from the picked picture; the page's text and lines are derived from the bark and the pale.
+ giantDay:{
+  // the page and the tree: bark browns, leaves at the edges
+  ground:'#26170B',deep:'#1D1108',ink:'#F1EDD8',mute:'#C9C3A1',hint:'#9A9472',line:'#4A3320',lineHi:'#6B4D2D',
+  tip:'#160D06',dusk:'#100904',glow:'#CDD68F',vein:'#7AA820',leaves:['#22300C','#2A3A10','#1D290A'],shadow:'#0C0703',cardShadow:'#080502',
+  bark:'#341F0F',barkMid:'#3B2311',barkLight:'#412612',barkGrain:'#5A471D',barkFissure:'#140B05',
+  // the gecko: three shades of scale, the line between scales, limbs, eyes, toe pads
+  scales:['#7AA820','#709D18','#669114'],tileLine:'#3E5A0B',outline:'#2A3D07',limb:'#709D18',limbEdge:'#3E5A0B',
+  nostril:'#24340A',eyeRim:'#3A3206',iris:'#C2AE30',irisShade:'#877616',pupil:'#120804',glint:'#FFFDE8',pad:'#CDD490',
+  // red: a token still trading (deep fill, the bright red only as a small highlight); pale: a token that stopped trading
+  red:'#8E2306',redHi:'#C13105',pale:'#CDD68F',paleShade:'#ABC05E',shed:'#CDD68F',pile:['#CDD68F','#C4CF82','#B8C771','#ABC05E'],
+  // the interface: buttons and wordmark in the skin green, focus and highlights in a light leaf green
+  skin:'#7AA820',skinLight:'#C9DB7A',onSkin:'#152006',
+  // growth bands across the back, and the token card
+  band:'#1F2C08',highlight:'#E0532C',sheen:'#FFFFFF',crack:'#6E7A3C',spot:'#5A1503'
  }
 };
-const P=SPECIES.placeholder;
+const P=SPECIES.giantDay;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const tint=(h,a)=>`rgba(${rgb(h).join(',')},${a})`;
 const hexA=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,'0');
 const lerp=(a,b,m)=>{const x=rgb(a),y=rgb(b);return`rgb(${x.map((v,i)=>v+(y[i]-v)*m|0).join(',')})`};
-{const v={bg:P.ground,bark:P.bark,deep:P.deep,skin:P.skin,skin2:P.skinLight,shed:P.shed,ink:P.ink,mute:P.mute,line:P.line,'line-hi':P.lineHi,hint:P.hint,'on-skin':P.onSkin,tip:hexA(P.tip,.95),scrim:hexA(P.dusk,.85),pressed:hexA(P.skin,.08)};
+{const v={bg:P.ground,bark:P.bark,deep:P.deep,skin:P.skin,skin2:P.skinLight,shed:P.shed,ink:P.ink,mute:P.mute,line:P.line,'line-hi':P.lineHi,hint:P.hint,'on-skin':P.onSkin,red:P.red,'red-hi':P.redHi,pale:P.pale,tip:hexA(P.tip,.95),scrim:hexA(P.dusk,.85),pressed:hexA(P.skin,.08)};
  for(const k in v)document.documentElement.style.setProperty('--'+k,v[k])}
 </script>
 <style>
@@ -66,7 +61,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .word span:nth-child(4){font-size:.5em;font-stretch:58%;font-weight:280}
 .lede{margin:0;max-width:44ch;color:var(--mute);font-size:17px}
 .stat{margin:0;font-family:Anybody,sans-serif;font-weight:500;font-stretch:90%;font-size:clamp(22px,2.5vw,34px);line-height:1.18;text-wrap:balance;max-width:32ch;font-variant-numeric:tabular-nums}
-.stage{position:relative;height:clamp(600px,calc(100vh - 56px),1080px);height:clamp(600px,calc(100svh - 56px),1080px);border-radius:16px;overflow:hidden;background:var(--bark)}
+.stage{position:relative;height:clamp(600px,calc(100vh - 62px),1080px);height:clamp(600px,calc(100svh - 62px),1080px);border-radius:16px;overflow:hidden;background:var(--bark)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 .tip{position:absolute;z-index:2;pointer-events:none;width:max-content;max-width:min(320px,80vw);background:var(--tip);border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.35;transform:translate(-50%,calc(-100% - 16px))}
 .controls{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center}
@@ -95,7 +90,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .v{display:grid;justify-items:end;line-height:1.1}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 .lp .v small{font-size:13px;white-space:nowrap}
-.src{display:flex;justify-content:flex-end;padding:2px 0 0}
+.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .attr{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px;text-decoration:none}
@@ -140,7 +135,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  </div>
  <figure class="scene">
   <section class="stage" id="stage"><canvas id="cv" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana token"></canvas><div class="tip" id="tip" hidden></div></section>
-  <figcaption class="src"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
+  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading <i class="sw p"></i>Pale: stopped trading</p><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
 </main>
 <section class="band wallet">
@@ -222,24 +217,34 @@ const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' 
 const status=t=>t.D<=T?`Dropped off after ${ageStr(t.age)}.`:`Still attached, ${ageStr(T-t.L)} old.`;
 
 /* ---------- gecko geometry ---------- */
-/* the gecko clings head-up to the tree: the first 7 control points are the body (snout to vent), the rest the hanging tail with a hook */
-const GEO={w:520,h:1060,ground:1044,base:6,ctrl:[[252,36],[255,102],[259,172],[261,240],[260,338],[255,432],[248,506],[239,590],[228,672],[234,752],[258,822],[282,868],[284,902],[264,916]]};
+/* The gecko clings head-up to the tree. The body runs from the snout to the vent through BODYCTRL; the tail hangs straight
+   down from the vent, then curls to the visitor's right and up (docs/specs/hourglass.md, "Proportions"). Tail shape parameters
+   are shares of the body length (snout to vent), so a new tail is an edit here. */
+const BODYCTRL=[[252,36],[255,102],[259,172],[261,240],[260,338],[255,432],[248,506]];
+const TAILP={straight:.57,r0:.155,b:.22,sweep:5.6};
+// tail width from the vent (0) to the tip (1), as a share of the hip width; it only gets thinner
+const TAILW=[[0,1],[.12,.9],[.4,.66],[.62,.44],[.85,.2],[1,.06]];
+const GEO={w:520,h:1000,ground:986,base:6,ctrl:[]};
 const BODY=[[0,0],[.004,26],[.012,42],[.03,57],[.06,71],[.09,82],[.125,90],[.155,94],[.19,82],[.235,60],[.265,58],[.31,68],[.37,78],[.48,96],[.62,102],[.74,98],[.82,88],[.89,88],[1,88]];
-/* fleshy tail base: over the first 150 units of tail the skin swells by this much and fades into the band;
-   scales are drawn on top, so none moves or hides, and empty slots there show as faint imprints */
-const SLV=[[0,15],[30,20],[70,10],[110,3],[150,0]];
 const kf=(arr,t)=>{for(let i=1;i<arr.length;i++)if(t<=arr[i][0]){const a=arr[i-1],b=arr[i],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(f*Math.PI))/2}return arr[arr.length-1][1]};
-const tailW=f=>70*Math.pow(Math.max(0,1-f),.8)+3;
+const HIPW=kf(BODY,1),tailW=f=>HIPW*kf(TAILW,Math.max(0,Math.min(1,f)));
 function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
 function resample(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=c[c.length-1],x=[],y=[];let j=0;for(let s=0;s<=L;s+=STEP){while(j<c.length-2&&c[j+1]<s)j++;const f=(s-c[j])/((c[j+1]-c[j])||1);x.push(p[j][0]+(p[j+1][0]-p[j][0])*f);y.push(p[j][1]+(p[j+1][1]-p[j][1])*f)}return{x:Float32Array.from(x),y:Float32Array.from(y)}}
+// the tail's control points: straight down from the vent, then a log spiral turning right and up
+function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0*lb,o=[];for(const f of [.3,.65,1])o.push([vx,vy+L1*f]);
+ const cx=vx+r0,cy=vy+L1;for(let q=.25;q<=TAILP.sweep+1e-9;q+=.25){const r=r0*Math.exp(-TAILP.b*q),th=Math.PI-q;o.push([cx+r*Math.cos(th),cy+r*Math.sin(th)])}return o}
 
-/* per token: where it sits now (SX,SY), its body scale size and place across the back, its shade, and its schedule in playback seconds */
-let SX,SY,SA,CS,SZb,LAT,JIT,shade,VIS,pB,pD,pLo,pDet,pArr,cycOf,slotOf,PX,PY,PR;
-function alloc(){SX=new Float32Array(N);SY=new Float32Array(N);SA=new Float32Array(N);CS=new Float32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);PR=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);pArr=new Float64Array(N);SZb=new Float32Array(N);LAT=new Float32Array(N);JIT=new Float32Array(N);shade=new Uint8Array(N);VIS=new Uint8Array(N);[pB,pD,pLo,pDet]=Array.from({length:4},()=>new Float64Array(N))}
+/* per token: where it is drawn now and how big (SX,SY,CS; VIS 1 = clickable), its place across the back (Q), its pile position,
+   and its schedule in playback seconds */
+let SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
+function alloc(){SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
 alloc();
-const G=GEO;let BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,iS=0,ipv=0,iHip=0,iSh=0,iB=0,RW,BNX,BNY,bodySpots=[],tubs=[];
-/* the tail: CAP slots for the dead, filled from the tip; cycles of filling and dropping; the state of the tail now */
-let CAP=350,TSI=[],TSL=[],TSZ=[],CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='';
+const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,ipv=0,iHip=0,iSh=0,iB=0,RW,BNX,BNY;
+/* the skin: tiles (hexagonal scales) in the body's own coordinates. Per tile: spine index, offset across, radius, kind, shade.
+   Kinds: 0 head and body, 1 a row on the back that tokens use (hips to shoulders), 2 the tail. */
+let TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],PATCH=1,occ,tokTile;
+/* the tail: CAP dead per tail, filled tip first; cycles of filling and dropping; the tail now */
+let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='';
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0;
 let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
@@ -252,75 +257,110 @@ function clock(){HMAX=DAYS*24;V1=1/8;V2=Math.max(V1*2,Math.round((DAYS-2)/20*2)/
 // height from the hips (0) to the shoulders (1): log of age in hours (docs/specs/hourglass.md, rule 2)
 const ht=h=>Math.log1p(Math.max(0,h))/Math.log1p(HMAX);
 const BANDS=[[0,'At launch'],[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[168,'1 week'],[720,'1 month']];
+// which band a height is in; a token exactly on a band line belongs to the band above (47% of the dead stop at exactly 1 hour)
+const bandOf=h=>{let b=0;for(let q=1;q<BANDS.length;q++)if(BANDS[q][0]<HMAX&&h>=ht(BANDS[q][0])-1e-9)b=q;return b};
 const det=i=>pD[i]<=pX?pD[i]:pDet[i];
 const clamp01=v=>v<0?0:v>1?1:v,easeOut=v=>1-(1-v)*(1-v);
+const sHip=()=>iHip*STEP,sSh=()=>iSh*STEP,sAt=h=>sHip()+(sSh()-sHip())*h;
 function schedule(){
- clock();const Db=N<200?14:11;P_END=P_DAYS;
+ clock();P_END=P_DAYS;
  for(let i=0;i<N;i++){const t=toks[i];
-  shade[i]=rank[i]>=.5?1:2;SZb[i]=Db*(.6+.7*rank[i]);LAT[i]=(hsh(t.mint+'c')*2-1)*.85;JIT[i]=(hsh(t.mint+'d')-.5)*3;
   pB[i]=pOf(t.L);pD[i]=Number.isFinite(t.D)?pOf(t.D):Infinity;
   // pale from S; at least 0.4 s pale before falling, never more than 0.4 s after the drop-off
   pLo[i]=t.S==null||!Number.isFinite(pD[i])?pD[i]:Math.min(pD[i],Math.max(pB[i],pOf(t.S)));
   pDet[i]=Number.isFinite(pD[i])?Math.max(pD[i],pLo[i]+.4):Infinity;
   if(Number.isFinite(pDet[i]))P_END=Math.max(P_END,pDet[i])}
- // the tail holds CAP dead tokens (docs/specs/hourglass.md, rules 3 and 4)
+ // each token's place across the back: the first place not taken by a token launched in the 6 hours before it that is
+ // still trading when it launches, so tokens launched together climb together as one pattern
+ ORD=[...toks.keys()].sort((a,b)=>toks[a].L-toks[b].L);
+ {const live=[];for(const i of ORD){const t=toks[i];for(let q=live.length-1;q>=0;q--){const u=toks[live[q]];if(u.L<t.L-.25||u.D<=t.L)live.splice(q,1)}
+  const used=new Set(live.map(j=>Q[j]));let q=0;while(used.has(q))q++;Q[i]=q;live.push(i)}}
+ // the tail holds CAP dead tokens (docs/specs/hourglass.md, rules 3 and 4); the skin is laid out to match
  const dead=[];for(let i=0;i<N;i++){cycOf[i]=-1;if(Number.isFinite(pD[i]))dead.push(i)}
  CAP=MODE==='wallet'?Math.max(5,Math.ceil(N/3)):Math.max(100,Math.round(dead.length/6.5/50)*50);
- fitSlots();
+ tiles();
  dead.sort((a,b)=>toks[a].D-toks[b].D||pDet[a]-pDet[b]);
  CY=[{start:0,n:0,full:0}];cycList=[[]];
  for(const i of dead){const c=CY[CY.length-1],q=c.n,t=toks[i];
-  // falls from its height on the back to its slot; while a new tail grows, the next dead wait pale on the back
-  const nb=atH(ht((t.D-t.L)*24)),fd=Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TSI[q]]-BY[nb])/2200)));
+  // falls from its height on the back to its slot; while a new tail grows, the next dead wait (never more than 0.4 s after D)
+  const nb=Math.round(sAt(ht((t.D-t.L)*24))/STEP),fd=Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TI[TT[q*PATCH]]]-BY[nb])/2200)));
   let arr=pDet[i]+fd;const lo=Math.min(c.start+.004*q,pD[i]+.4+fd);if(arr<lo){arr=lo;pDet[i]=arr-fd}
   pArr[i]=arr;cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;c.full=Math.max(c.full,arr);c.eDrop=Math.max(c.eDrop||0,pD[i]);P_END=Math.max(P_END,arr+.5);
   if(c.n===CAP){c.drop=c.full+.4;c.grow=c.drop+.2;c.grown=c.grow+.8;c.settle=c.drop+3;P_END=Math.max(P_END,c.settle+.5);CY.push({start:c.grown,n:0,full:0});cycList.push([])}}
- // where each dropped tail comes to rest at the foot of the tree, and where its scales lie
- const drops=CY.filter(c=>c.drop!==undefined),off=Math.min(12,90/Math.max(1,drops.length));pileTop=G.ground;
- drops.forEach((c,ci)=>{c.th=ci%2?1.45:-1.45;c.tx=BX[iB];c.ty=BY[iB];c.dx=0;c.dy=0;let mnx=1e9,mxx=-1e9,mxy=-1e9;
-  for(let i=iB;i<M;i++)for(const sg of [1,-1]){const [x,y]=dropPt(c,i,RW[i]/2*sg,1,c.th,0);mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mxy=Math.max(mxy,y)}
-  c.dx=G.w/2-(mnx+mxx)/2+(ci%3-1)*24;c.dy=G.ground-ci*off-mxy;
-  for(let i=iB;i<M;i++)for(const sg of [1,-1])pileTop=Math.min(pileTop,dropPt(c,i,RW[i]/2*sg,1,c.th,0)[1]);
-  for(const i of cycList[CY.indexOf(c)]){const q=slotOf[i],n=TSI[q],[x,y]=dropPt(c,n,TSL[q],1,c.th,0),[x2,y2]=dropPt(c,Math.min(M-1,n+1),TSL[q],1,c.th,0);PX[i]=x;PY[i]=y;PR[i]=Math.atan2(y2-y,x2-x)}});
+ // dropped tails relax straight and lie at the foot of the tree in a neat fan: thick ends together on the right, each newer
+ // tail a little steeper, so their thin ends spread out to the left and each tail reads on its own
+ const drops=CY.filter(c=>c.drop!==undefined),n=M-iB,len=(n-1)*STEP,step=Math.min(.05,.25/Math.max(1,drops.length-1)),off=4;
+ // the ground sits low enough that the fan lies clear of the curl
+ G.ground=Math.round(gMaxY+16+HIPW+off*Math.max(0,drops.length-1)+len*.5*Math.sin(.02+step*Math.max(0,drops.length-1))*.55+6);G.h=G.ground+14;pileTop=G.ground;
+ drops.forEach((c,ci)=>{const dir=-1,ang=.02+ci*step,ca=Math.cos(ang),sa=Math.sin(ang),bx=G.w-14,by=G.ground-HIPW*.5-3-ci*off,cx=bx-len/2*ca,cy=by-len/2*sa;
+  c.fx=new Float32Array(n);c.fy=new Float32Array(n);
+  for(let q=0;q<n;q++){const s=q*STEP,lx=dir*(s-len/2),ly=-.04*len*Math.sin(Math.PI*s/len);c.fx[q]=cx+lx*ca-ly*sa;c.fy[q]=cy+lx*sa+ly*ca}
+  [c.fnx,c.fny]=normalsOf(c.fx,c.fy);
+  for(let q=0;q<n;q++)for(const sg of [1,-1])pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[iB+q]/2*sg);
+  for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[c.fx[m-iB]+c.fnx[m-iB]*lat,c.fy[m-iB]+c.fny[m-iB]*lat]);PX[i]=x;PY[i]=y}});
+ // check the fan against the gecko's outline and lower the ground until every tail lies clear of the curl
+ let dy=0;for(const c of drops)for(let q=0;q<n;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[iB+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[iB+q]/2*sg;
+  for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
+ if(dy>0){dy=Math.ceil(dy);G.ground+=dy;G.h+=dy;pileTop+=dy;for(const c of drops)for(let q=0;q<n;q++)c.fy[q]+=dy;for(const c of drops)for(const i of cycList[CY.indexOf(c)])PY[i]+=dy}
  pileKey=''}
-// CAP slots on the tail from the break point to the tip, as many rows as fit, filled tip first
-function fitSlots(){
- const TL=Ltot-Lb,s0=iB*STEP,rows=d=>{const o=[];let j=0;for(let s=s0+d*.6;s<Ltot-2;s+=d,j++)o.push([s,Math.max(1,Math.floor(tailW((s-Lb)/TL)*.9/d)),j]);return o};
- const cnt=d=>rows(d).reduce((a,q)=>a+q[1],0);let lo=1.5,hi=200;for(let it=0;it<30;it++){const m=(lo+hi)/2;if(cnt(m)>=CAP)lo=m;else hi=m}
- const sl=[];for(const [s,m,j] of rows(lo))for(let c=0;c<m;c++)sl.push([Math.min(M-1,Math.round(s/STEP)),(c-(m-1)/2)*lo+(m>1?(j%2?.25:-.25)*lo:0),Math.min(lo*.95,16,Math.max(2.5,tailW((s-Lb)/TL)*.9))]);
- sl.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);sl.length=Math.min(sl.length,CAP);TSI=sl.map(q=>q[0]);TSL=sl.map(q=>q[1]);TSZ=sl.map(q=>q[2])}
+function normalsOf(x,y){const n=x.length,nx=new Float32Array(n),ny=new Float32Array(n);for(let q=0;q<n;q++){const a=Math.max(0,q-1),b=Math.min(n-1,q+1),tx=x[b]-x[a],ty=y[b]-y[a],l=Math.hypot(tx,ty)||1;nx[q]=-ty/l;ny[q]=tx/l}return[nx,ny]}
+// the centre of a tail slot (one tile, or a patch of tiles in a wallet), given a mapping from (spine index, offset) to a point
+function patchCentre(q,f){let x=0,y=0;for(let j=0;j<PATCH;j++){const t=TT[q*PATCH+j],[a,b]=f(TI[t],TLT[t]);x+=a;y+=b}return[x/PATCH,y/PATCH]}
+/* Lay the skin out once per data set: rows across the body, each staggered by half a scale, scales shrinking where the skin
+   narrows. The tail's scale size is the largest that gives CAP tiles (a wallet keeps the full tail's size, and each of its dead
+   takes a patch of tiles); the back's scales are as big as the tail's at the base, but no bigger than 13 across the widest part
+   of the back, so every band has room for the most tokens alive at once in it. */
+function rowsOf(d,s0,s1){const o=[];let s=s0,j=0;while(s<s1){const i=Math.min(M-1,Math.round(s/STEP)),w=RW[i]*.94,m=Math.max(1,Math.round(w/d)),tw=w/m;o.push([s,i,m,tw,j]);s+=Math.max(1.6,tw*.866);j++}return o}
+function tiles(){
+ const s0=Lb+3,cnt=d=>rowsOf(d,s0,Ltot-1).reduce((a,r)=>a+r[2],0),want=MODE==='wallet'?Math.max(CAP,350):CAP;
+ let lo=1.5,hi=40;for(let it=0;it<30;it++){const m=(lo+hi)/2;if(cnt(m)>=want)lo=m;else hi=m}dTail=lo;
+ dBody=Math.min(dTail,96*.94/13.2);
+ const L=[];
+ for(const [s,i,m,tw,j] of rowsOf(dBody,1,Lb+1)){const kind=s>=sSh()-1e-6&&s<=sHip()+1e-6?1:0;for(let c=0;c<m;c++)L.push([i,(c-(m-1)/2)*tw+(m>1?(j%2?.25:-.25)*tw:0),tw/1.732,kind,s])}
+ const tl=[];for(const [s,i,m,tw,j] of rowsOf(dTail,s0,Ltot-1))for(let c=0;c<m;c++)tl.push([i,(c-(m-1)/2)*tw+(m>1?(j%2?.25:-.25)*tw:0),tw/1.732,2,s]);
+ tl.sort((a,b)=>b[4]-a[4]||a[1]-b[1]);
+ const all=L.concat(tl),R2=mul(91);tileN=all.length;
+ TI=new Int32Array(tileN);TLT=new Float32Array(tileN);TRD=new Float32Array(tileN);TKD=new Uint8Array(tileN);TSH=new Uint8Array(tileN);occ=new Int32Array(tileN);tokTile=new Int32Array(N);
+ all.forEach((a,q)=>{TI[q]=a[0];TLT[q]=a[1];TRD[q]=a[2];TKD[q]=a[3];TSH[q]=R2()*3|0});
+ // tail slots, tip first; a wallet's dead each take a patch of neighbouring tiles
+ TT=[];for(let q=L.length;q<tileN;q++)TT.push(q);PATCH=MODE==='wallet'?Math.max(1,Math.floor(TT.length/CAP)):1;
+ // rows on the back, each with its tiles in the order they fill: from the spine outward, alternating sides
+ ROWS=[];let cur=null;
+ L.forEach((a,q)=>{if(a[3]!==1)return;if(!cur||cur.s!==a[4]){cur={s:a[4],h:(sHip()-a[4])/(sHip()-sSh()),t:[]};ROWS.push(cur)}cur.t.push(q)});
+ for(const r of ROWS){r.b=bandOf(r.h);r.t.sort((a,b)=>Math.abs(TLT[a])-Math.abs(TLT[b])||TLT[b]-TLT[a])}}
+// the row on the back for a height: the nearest row in the token's own band, so heights never cross a band line
+function rowFor(h){const b=bandOf(h),s=sAt(h);let best=-1,bd=1e9;for(let r=0;r<ROWS.length;r++){if(ROWS[r].b!==b)continue;const d=Math.abs(ROWS[r].s-s);if(d<bd){bd=d;best=r}}return best<0?0:best}
 // in exact mode (after scrubbing, and with reduced motion) a tail drops and lies still the moment its last token stops trading
 const dropT=c=>c.eDrop<=pX?c.eDrop:c.drop,settleT=c=>c.eDrop<=pX?c.eDrop:c.settle,arrT=i=>pD[i]<=pX?pD[i]:pArr[i];
-// a point on a dropped tail: rotate about the break point by th, move by (dx,dy)*mv, wriggle by wig
-function dropPt(c,i,lat,mv,th,wig){const x=BX[i]+BNX[i]*(lat+wig)-c.tx,y=BY[i]+BNY[i]*(lat+wig)-c.ty,co=Math.cos(th),si=Math.sin(th);return[c.tx+x*co-y*si+c.dx*mv,c.ty+x*si+y*co+c.dy*mv]}
 // the tail now: which cycle is on the gecko, how far it has grown back, and whether it is cracking
 function tailNow(){curCyc=0;for(let q=0;q<CY.length;q++)if(CY[q].drop!==undefined&&p>=dropT(CY[q]))curCyc=q+1;
  tailEnd=M-1;if(curCyc>0&&!(CY[curCyc-1].eDrop<=pX)){const c=CY[curCyc-1];tailEnd=p<c.grow?iB:p<c.grown?Math.round(iB+(M-1-iB)*easeOut((p-c.grow)/(c.grown-c.grow))):M-1}
  const c=CY[curCyc];crack=c&&c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.full?clamp01((p-c.full)/(c.drop-c.full)):-1}
 
 function build(){
- const R2=mul(77);
+ const bp=sampleCR(BODYCTRL,24);let lb=0;for(let i=1;i<bp.length;i++)lb+=Math.hypot(bp[i][0]-bp[i-1][0],bp[i][1]-bp[i-1][1]);
+ G.ctrl=BODYCTRL.concat(tailCtrl(lb));
  const pts=sampleCR(G.ctrl,24);
- let lb=0;for(let i=1;i<=G.base*24;i++)lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
- const r=resample(pts);BX=r.x;BY=r.y;M=BX.length;Ltot=(M-1)*STEP;Lb=lb;ib=Math.round(Lb/STEP);ipv=Math.round(.27*Lb/STEP);iS=Math.min(M-1,ib+Math.round(150/STEP));
+ lb=0;for(let i=1;i<=G.base*24;i++)lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+ const r=resample(pts);BX=r.x;BY=r.y;M=BX.length;Ltot=(M-1)*STEP;Lb=lb;ib=Math.round(Lb/STEP);ipv=Math.round(.27*Lb/STEP);
  [X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO]=Array.from({length:10},()=>new Float32Array(M));
- iHip=Math.round(.92*Lb/STEP);iSh=Math.round(.38*Lb/STEP);iB=Math.min(M-1,ib+5);
- // rest pose: normals and full widths (body, swollen tail base, tail), used for the tail slots and the dropped tails
+ iHip=Math.round(.92*Lb/STEP);iSh=Math.round(.38*Lb/STEP);iB=Math.min(M-1,ib+3);
+ // rest pose: normals and widths, used for the skin and the dropped tails
  BNX=new Float32Array(M);BNY=new Float32Array(M);RW=new Float32Array(M);
- for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=BX[b]-BX[a],ty=BY[b]-BY[a],l=Math.hypot(tx,ty)||1;BNX[i]=-ty/l;BNY[i]=tx/l;const s=i*STEP;RW[i]=i<=ib?kf(BODY,s/Lb):tailW((s-Lb)/(Ltot-Lb))+(i<=iS?kf(SLV,s-Lb):0)}
- bodySpots=[];for(let n=0;n<40;n++)bodySpots.push([.3+R2()*.66,(R2()<.5?-1:1)*(.78+R2()*.3),2.2+R2()*2.8]);for(let n=0;n<12;n++)bodySpots.push([.03+R2()*.18,(R2()-.5)*1.2,1.6+R2()*1.8]);
- tubs=[];for(let t=.3;t<.97;t+=.024)for(const lf of [.62,-.62])tubs.push([t+(R2()-.5)*.01,lf+(R2()-.5)*.08,1.6+R2()*.6]);
+ for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=BX[b]-BX[a],ty=BY[b]-BY[a],l=Math.hypot(tx,ty)||1;BNX[i]=-ty/l;BNY[i]=tx/l;const s=i*STEP;RW[i]=i<=ib?kf(BODY,s/Lb):tailW((s-Lb)/(Ltot-Lb))}
+ // frame the scene around the gecko: the pile lies below the curl
+ gMaxY=0;for(let i=0;i<M;i++)gMaxY=Math.max(gMaxY,BY[i]+RW[i]/2);G.ground=Math.round(gMaxY+16+HIPW+6);G.h=G.ground+14;
 }
 
 /* ---------- canvases ---------- */
 const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),bgc=bg.getContext('2d'),pile=document.createElement('canvas'),pc=pile.getContext('2d');
 function leaf(c,x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(l*.3,-w,l*.72,-w*.8,l,0);c.bezierCurveTo(l*.72,w*.8,l*.3,w,0,0);c.fillStyle=col;c.fill();c.strokeStyle=tint(P.vein,.08);c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.lineTo(l*.96,0);for(let i=1;i<7;i++){const p=l*i/7,v=w*.55*Math.sin(Math.PI*i/7);c.moveTo(p,0);c.lineTo(p+l*.08,-v);c.moveTo(p,0);c.lineTo(p+l*.08,v)}c.stroke();c.restore()}
 function paintBg(){const c=bgc,r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=P.bark;c.fillRect(0,0,W,H);
- // bark: wavy vertical grain and a few dark fissures, a soft light at the shoulders, leaves at the edges, leaf litter at the foot
- for(let n=0;n<72;n++){const fis=n>=60,x=r()*W,amp=4+r()*12,ph=r()*TAU;c.strokeStyle=fis?tint(P.barkFissure,.3):tint(P.barkGrain,.04+r()*.04);c.lineWidth=fis?1.5+r()*2.5:.8+r()*2;c.beginPath();for(let y=-10;y<=H+10;y+=12){const xx=x+Math.sin(y/90+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
- const sx=ox+250*k,sy=oy+230*k,g=c.createRadialGradient(sx,sy,10,sx,sy,Math.max(W,H)*.7);g.addColorStop(0,tint(P.glow,.1));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,W,H);
- const Z=Math.min(H,W*1.2);for(const [x,y,l,w,a,col] of [[-.04,.18,.42,.12,.35,P.leaves[0]],[1.04,.62,.4,.11,2.75,P.leaves[1]]])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
- const gy=oy+(G.ground-70)*k,gr=c.createLinearGradient(0,gy,0,H);gr.addColorStop(0,tint(P.dusk,0));gr.addColorStop(1,tint(P.dusk,.55));c.fillStyle=gr;c.fillRect(0,gy,W,H-gy)}
+ // bark: bands of the three bark browns, fine wavy grain with a few highlights, dark fissures, leaves at the edges, litter at the foot
+ for(let n=0;n<26;n++){const x=r()*W,w=8+r()*40,ph=r()*TAU;c.fillStyle=tint([P.barkMid,P.barkLight][n%2],.5+r()*.5);c.beginPath();for(let y=-10;y<=H+10;y+=16){const xx=x+Math.sin(y/110+ph)*10;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}for(let y=H+10;y>=-10;y-=16)c.lineTo(x+w+Math.sin(y/110+ph+.6)*10,y);c.fill()}
+ for(let n=0;n<110;n++){const fis=n>=96,hi=n>=80&&!fis,x=r()*W,amp=3+r()*10,ph=r()*TAU;c.strokeStyle=fis?tint(P.barkFissure,.45):hi?tint(P.barkGrain,.25+r()*.2):tint(P.barkFissure,.12+r()*.12);c.lineWidth=fis?1.5+r()*2:.6+r()*1.4;c.beginPath();for(let y=-10;y<=H+10;y+=12){const xx=x+Math.sin(y/90+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
+ const Z=Math.min(H,W*1.2);for(const [x,y,l,w,a,col] of [[-.04,.16,.4,.11,.35,P.leaves[0]],[1.04,.58,.38,.1,2.75,P.leaves[1]]])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
+ const gy=oy+(G.ground-70)*k,gr=c.createLinearGradient(0,gy,0,H);gr.addColorStop(0,tint(P.dusk,0));gr.addColorStop(1,tint(P.dusk,.6));c.fillStyle=gr;c.fillRect(0,gy,W,H-gy)}
 
 function resize(){
  W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);
@@ -333,12 +373,11 @@ function resize(){
 function pose(){
  const px=BX[ipv],py=BY[ipv];
  for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*Math.min(1,(ipv-i)/(ipv*.6)),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}X[i]=x;Y[i]=y}
+ // the tail sways by turning slightly about the vent (a sideways push point by point would bend the curl out of shape); it shivers as it cracks
+ if(!RM){const a0=.022*Math.sin(time*.9)+(crack>=0?.012*Math.sin(time*22*TAU):0),vx=X[ib],vy=Y[ib];for(let i=ib+1;i<M;i++){const a=a0*Math.min(1,(i-ib)/24),c=Math.cos(a),s=Math.sin(a),dx=X[i]-vx,dy=Y[i]-vy;X[i]=vx+dx*c-dy*s;Y[i]=vy+dx*s+dy*c}}
  for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}
- if(!RM){const TL=Ltot-Lb;for(let i=ib;i<M;i++){const u=Math.max(0,(i*STEP-Lb)/TL),d=3.5*Math.pow(u,1.5)*Math.sin(time*.9-u*1.2);X[i]+=NX[i]*d;Y[i]+=NY[i]*d}
-  if(crack>=0)for(let i=iB;i<M;i++){const d=1.5*Math.sin(time*22*TAU);X[i]+=NX[i]*d;Y[i]+=NY[i]*d}}
 }
 /* ---------- drawing ---------- */
-const mix=m=>lerp(P.skin,P.shed,m);
 function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=b;i>=a;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.closePath()}
 function legs(){
  ctx.lineCap='round';ctx.lineJoin='round';const pads=[];
@@ -359,117 +398,146 @@ function legs(){
    ctx.lineWidth=3.8+e*.55;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}}
  // toe pads: broad flattened tips, with lamellae when they are big enough to see
  ctx.beginPath();for(const [px,py,a] of pads){ctx.moveTo(px+5*Math.cos(a),py+5*Math.sin(a));ctx.ellipse(px,py,5,4.2,a,0,TAU)}
- ctx.fillStyle=P.skinLight;ctx.fill();ctx.strokeStyle=tint(P.limbEdge,.8);ctx.lineWidth=1.1;ctx.stroke();
+ ctx.fillStyle=P.pad;ctx.fill();ctx.strokeStyle=tint(P.limbEdge,.8);ctx.lineWidth=1.1;ctx.stroke();
  if(k*dpr>=1.2){ctx.beginPath();for(const [px,py,a] of pads){const c=Math.cos(a),s=Math.sin(a);for(const o of [-1.6,.6]){const cx=px+c*o,cy=py+s*o;ctx.moveTo(cx+s*3.2,cy-c*3.2);ctx.lineTo(cx-s*3.2,cy+c*3.2)}}ctx.strokeStyle=tint(P.limbEdge,.2);ctx.lineWidth=.8;ctx.stroke()}}
-// the gecko's outline over its full width, the swollen tail base included, from the snout to index b
+// the gecko's outline from the snout to index b
 function skin(b){ctx.beginPath();for(let i=0;i<=b;i++){const h=WO[i]/2;ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=b;i>=0;i--){const h=WO[i]/2;ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.closePath()}
-const sHip=()=>iHip*STEP,sSh=()=>iSh*STEP,atH=h=>Math.max(0,Math.min(ib,Math.round((sHip()+(sSh()-sHip())*h)/STEP)));
-function ell(c,x,y,rx,ry,a){c.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));c.ellipse(x,y,rx,ry,a,0,TAU)}
+// a hexagonal scale, pointed along the spine: centre (x,y), spine direction (tx,ty), radius r
+const HX=[0,1,2,3,4,5].map(q=>Math.cos(q*Math.PI/3)),HY=[0,1,2,3,4,5].map(q=>Math.sin(q*Math.PI/3));
+function hex(c,x,y,tx,ty,r){const nx=-ty,ny=tx;c.moveTo(x+tx*r,y+ty*r);for(let q=1;q<6;q++)c.lineTo(x+(tx*HX[q]+nx*HY[q])*r,y+(ty*HX[q]+ny*HY[q])*r);c.closePath()}
+// the live position of a tile: (x, y, spine direction)
+function at(n,lat){const sc=RW[n]?WA[n]/RW[n]:1,l=lat*sc;return[X[n]+NX[n]*l,Y[n]+NY[n]*l,NY[n],-NX[n]]}
 function draw(){
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);
- ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  ctx.setTransform(1,0,0,1,0,0);paintPile();ctx.drawImage(pile,0,0);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ for(let i=0;i<N;i++)VIS[i]=0;
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
- const TL=Ltot-Lb,br=RM?0:Math.sin(time*2.1)*.035,end=tailEnd;
- for(let i=0;i<M;i++){const s=i*STEP;let w;if(i<=ib){const t=s/Lb;w=kf(BODY,t);if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}else w=tailW((s-Lb)/TL);const h=w/2;WA[i]=w;WO[i]=i>ib&&i<=iS?w+kf(SLV,s-Lb):w;if(end<M-1&&i<=end&&end-i<8)WO[i]*=Math.max(.3,(end-i)/8);LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
+ const br=RM?0:Math.sin(time*2.1)*.035,end=tailEnd;
+ for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i<=end&&end-i<8)WO[i]*=Math.max(.3,(end-i)/8);LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
  ctx.save();ctx.translate(4,9);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();ctx.restore();
  legs();
- skin(end);ctx.fillStyle=P.body;ctx.fill();
- const sw=i=>{const t=i*STEP/Lb;return WA[i]*.21*Math.max(0,Math.min(1,(t-.24)/.14,(1-t)/.1))},i0=Math.round(.24*Lb/STEP);
- ctx.beginPath();for(let i=i0;i<=ib;i++){const h=sw(i);ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=ib;i>=i0;i--){const h=sw(i);ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.fillStyle=tint(P.stripe,.25);ctx.fill();
- ctx.save();path(0,ib);ctx.clip();ctx.fillStyle=P.spot;ctx.beginPath();
- for(const [t,lf,r] of bodySpots){const i=Math.round(t*Lb/STEP),h=WA[i]/2*lf,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h,a=Math.atan2(-NX[i],NY[i]);ctx.moveTo(x+r*1.3*Math.cos(a),y+r*1.3*Math.sin(a));ctx.ellipse(x,y,r*1.3,r,a,0,TAU)}ctx.fill();
- ctx.fillStyle=tint(P.tubercle,.35);ctx.beginPath();for(const [t,lf,r] of tubs){const i=Math.min(ib,Math.round(t*Lb/STEP)),h=WA[i]/2*lf,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h;ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU)}ctx.fill();ctx.restore();
- skin(end);ctx.strokeStyle=tint(P.outline,.7);ctx.lineWidth=1.4;ctx.stroke();
- const ino=Math.max(1,Math.round(.022*Lb/STEP)),iea=Math.round(.205*Lb/STEP),eaa=Math.atan2(-NX[iea],NY[iea]);ctx.fillStyle=P.nostril;ctx.beginPath();
+ // the skin: the line between scales underneath, then every scale, coloured by what it holds
+ skin(end);ctx.fillStyle=P.tileLine;ctx.fill();
+ placeTokens();
+ skinTiles(end);
+ skin(end);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
+ head();
+ bands();
+ falling();
+ for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))for(const i of cycList[CY.indexOf(c)]){SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[TT[slotOf[i]*PATCH]]*1.7*Math.sqrt(PATCH);VIS[i]=1}
+ if(crack>=0){const i=iB,w=WO[i]/2+1;ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8;ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?2.5:-2.5,x=X[i]+NX[i]*off+NY[i]*z,y=Y[i]+NY[i]*off-NX[i]*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+ if(hover>=0&&VIS[hover]===1){ctx.beginPath();ctx.arc(SX[hover],SY[hover],Math.max(CS[hover]*.75,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}
+ labels();
+}
+/* Every token on the back takes a scale in the row at its height: its own place across (Q) if free, else the nearest free
+   scale in that row, else in the nearest row of the same band. Oldest first, so the patterns stay put from frame to frame.
+   A token holds its scale from launch until it stops trading; the pale beat after that is a flake lifted off the back. */
+function placeTokens(){
+ occ.fill(-1);
+ for(const i of ORD){tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
+  let r=rowFor(h),tile=-1;const b=ROWS[r].b;
+  for(let dr=0;dr<ROWS.length&&tile<0;dr++)for(const rr of dr?[r+dr,r-dr]:[r]){if(rr<0||rr>=ROWS.length||ROWS[rr].b!==b)continue;const L=ROWS[rr].t,q0=Math.min(Q[i],L.length-1);
+   for(let d=0;d<L.length&&tile<0;d++)for(const q of d?[q0+d,q0-d]:[q0])if(q>=0&&q<L.length&&occ[L[q]]<0){tile=L[q];break}
+   if(tile>=0)break}
+  if(tile<0)tile=ROWS[r].t[Math.min(Q[i],ROWS[r].t.length-1)];
+  occ[tile]=i;tokTile[i]=tile}}
+function skinTiles(end){
+ const green=[new Path2D(),new Path2D(),new Path2D()],red=new Path2D(),redHi=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),mixed=[];
+ const filled=new Int32Array(TT.length).fill(-1);
+ for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<PATCH;j++)filled[slotOf[i]*PATCH+j]=i;
+ const tq=new Int32Array(tileN).fill(-1);TT.forEach((t,q)=>tq[t]=q);
+ for(let t=0;t<tileN;t++){const n=TI[t];if(n>end)continue;const [x,y,tx,ty]=at(n,TLT[t]),r=TRD[t]*.86;
+  const i=TKD[t]===2?(tq[t]>=0&&tq[t]<CAP*PATCH?filled[tq[t]]:-1):occ[t];
+  if(i<0){hex(green[TSH[t]],x,y,tx,ty,r);continue}
+  const off=filter&&toks[i].lp.id!==filter;
+  if(TKD[t]===2){hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,r);if(i>=0&&slotOf[i]*PATCH===tq[t]){[SX[i],SY[i]]=patchCentre(slotOf[i],(m,lat)=>at(m,lat));CS[i]=r*2*Math.sqrt(PATCH);VIS[i]=1}continue}
+  SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;
+  if(off){hex(dim,x,y,tx,ty,r);continue}
+  // living: deep red with a small bright highlight; loosening: turning pale in place
+  const f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0;
+  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else{hex(red,x,y,tx,ty,r);hex(redHi,x-tx*r*.3,y-ty*r*.3,tx,ty,r*.38)}}
+ green.forEach((g,j)=>{ctx.fillStyle=P.scales[j];ctx.fill(g)});
+ ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.paleShade;ctx.fill(pale[1]);
+ ctx.fillStyle=P.red;ctx.fill(red);ctx.fillStyle=P.redHi;ctx.fill(redHi);
+ for(const [x,y,tx,ty,r,f] of mixed){ctx.fillStyle=lerp(P.red,P.pale,f);ctx.beginPath();hex(ctx,x,y,tx,ty,r);ctx.fill()}
+ ctx.fillStyle=tint(P.red,.3);ctx.fill(dim);ctx.fillStyle=tint(P.pale,.35);ctx.fill(dimPale)}
+// the head keeps its own markings: nostrils, ear openings, a red stripe from each nostril to the eye, and the eyes
+function head(){
+ const ino=Math.max(1,Math.round(.022*Lb/STEP)),iea=Math.round(.205*Lb/STEP),eaa=Math.atan2(-NX[iea],NY[iea]),ie=Math.round(.105*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]);
+ ctx.strokeStyle=tint(P.redHi,.85);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();
+ for(const sg of [1,-1]){const a=WA[ino]*.3*sg,b=(WA[ie]/2-24)*sg,i1=ino+2,i2=ie-6;ctx.moveTo(X[i1]+NX[i1]*a,Y[i1]+NY[i1]*a);ctx.lineTo(X[i2]+NX[i2]*b,Y[i2]+NY[i2]*b)}ctx.stroke();
+ ctx.fillStyle=P.nostril;ctx.beginPath();
  for(const sg of [1,-1]){let h=WA[ino]*.3*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU);h=(WA[iea]/2-6)*sg;x=X[iea]+NX[iea]*h;y=Y[iea]+NY[iea]*h;ctx.moveTo(x+3.2*Math.cos(eaa),y+3.2*Math.sin(eaa));ctx.ellipse(x,y,3.2,2.2,eaa,0,TAU)}ctx.fill();
- tailScales(end);
- const ie=Math.round(.105*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]);let lid=0;
+ let lid=0;
  if(!RM){if(time>nextBlink){blinkT=time;nextBlink=time+2.5+Math.random()*4}const b=(time-blinkT)/.18;if(b<1)lid=Math.sin(b*Math.PI);if(crack>=0&&crack<.45)lid=Math.max(lid,Math.sin(crack/.45*Math.PI))}
  const cov=RM?.3:lidB+(1-lidB)*lid;
  for(const sg of [1,-1]){const ux=NX[ie]*sg,uy=NY[ie]*sg,h=WA[ie]/2-11,ex=X[ie]+ux*h,ey=Y[ie]+uy*h;
   // orbit (its inner half reads as the brow ridge), rim, iris, vertical slit pupil, glint, then the upper lid sliding outward
-  ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,0,TAU);ctx.fillStyle=P.body;ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,sg>0?-.35:Math.PI-.35,sg>0?Math.PI+.35:TAU+.35);ctx.strokeStyle=tint(P.outline,.7);ctx.lineWidth=1.4;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,0,TAU);ctx.fillStyle=P.scales[1];ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,sg>0?-.35:Math.PI-.35,sg>0?Math.PI+.35:TAU+.35);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
   ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
-  ctx.beginPath();ctx.ellipse(ex,ey,13.5,12,ea,0,TAU);ctx.fillStyle=P.iris;ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.45);ctx.lineWidth=1.6;ctx.stroke();
+  const g=ctx.createRadialGradient(ex,ey,2,ex,ey,13.5);g.addColorStop(0,P.iris);g.addColorStop(.75,P.iris);g.addColorStop(1,P.irisShade);
+  ctx.beginPath();ctx.ellipse(ex,ey,13.5,12,ea,0,TAU);ctx.fillStyle=g;ctx.fill();
   let px=0,py=0;if(ptr){const dx=ptr.x-ex,dy=ptr.y-ey,l=Math.hypot(dx,dy)||1;px=dx/l*2.6;py=dy/l*2.6}
   ctx.beginPath();ctx.ellipse(ex+px,ey+py,10.5,1.9+(RM?0:.8*Math.sin(time*.4)),ea,0,TAU);ctx.fillStyle=P.pupil;ctx.fill();
   ctx.beginPath();ctx.arc(ex+ux*4-NY[ie]*4,ey+uy*4+NX[ie]*4,2,0,TAU);ctx.fillStyle=tint(P.glint,.85);ctx.fill();
   ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.clip();const r=14,RR=1.9*r,d=RR+r*(1-2*cov);
-  ctx.beginPath();ctx.arc(ex-ux*d,ey-uy*d,RR,0,TAU);ctx.fillStyle=P.skin;ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.9);ctx.lineWidth=1.8;ctx.stroke();ctx.restore()}
- bands();
- bodyScales();
- falling();
- for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))for(const i of cycList[CY.indexOf(c)]){SX[i]=PX[i];SY[i]=PY[i];CS[i]=TSZ[slotOf[i]];VIS[i]=1}
- if(crack>=0){const i=iB,w=WO[i]/2+1;ctx.strokeStyle=tint(P.outline,.9);ctx.lineWidth=1.8;ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?2.5:-2.5,x=X[i]+NX[i]*off+NY[i]*z,y=Y[i]+NY[i]*off-NX[i]*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
- if(hover>=0&&VIS[hover]===1){ctx.beginPath();ctx.arc(SX[hover],SY[hover],Math.max(CS[hover]*.9,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.pale;ctx.stroke()}
- labels();
-}
-// the current tail: faint imprints of its empty slots, then the dead that have settled in it, from the tip up
-function tailScales(end){
- for(let i=0;i<N;i++)VIS[i]=0;
- const im=new Path2D(),grp=P.pile.map(()=>new Path2D()),dim=new Path2D();
- for(let q=0;q<TSI.length;q++){const n=TSI[q];if(n>end)continue;ell(im,X[n]+NX[n]*TSL[q],Y[n]+NY[n]*TSL[q],TSZ[q]*.5,TSZ[q]*.4,Math.atan2(-NX[n],NY[n]))}
- ctx.fillStyle=tint(P.outline,.14);ctx.fill(im);
- for(const i of cycList[curCyc]||[]){if(p<arrT(i))continue;const q=slotOf[i],n=TSI[q];if(n>end)continue;
-  const pulse=RM||pD[i]<=pX?1:1+.15*clamp01(1-(p-pArr[i])/.12);SX[i]=X[n]+NX[n]*TSL[q];SY[i]=Y[n]+NY[n]*TSL[q];CS[i]=TSZ[q];VIS[i]=1;
-  ell(filter&&toks[i].lp.id!==filter?dim:grp[toks[i].j*P.pile.length|0],SX[i],SY[i],TSZ[q]*.55*pulse,TSZ[q]*.43*pulse,Math.atan2(-NX[n],NY[n]))}
- grp.forEach((g,j)=>{ctx.fillStyle=P.pile[j];ctx.fill(g)});ctx.fillStyle=tint(P.shed,.2);ctx.fill(dim)}
-// scales falling from the back into the tail: pale, spinning, shrinking to the tail's scale size
+  ctx.beginPath();ctx.arc(ex-ux*d,ey-uy*d,RR,0,TAU);ctx.fillStyle=P.scales[0];ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.9);ctx.lineWidth=1.8;ctx.stroke();ctx.restore()}}
+// flakes: the pale beat after a token stops trading (lifted just off the back), then the fall into its scale in the tail,
+// changing from its own shape and size to the tail scale's as it lands
 function falling(){
- if(pX===Infinity)return;for(let i=0;i<N;i++){if(pD[i]<=pX||p<pDet[i]||p>=pArr[i])continue;const t=toks[i],q=slotOf[i],n=TSI[q],u=clamp01((p-pDet[i])/(pArr[i]-pDet[i]));
-  const h=ht((t.D-t.L)*24),nb=Math.max(0,Math.min(ib,Math.round((sHip()+(sSh()-sHip())*h+JIT[i])/STEP))),lat=LAT[i]*Math.max(0,WA[nb]/2-SZb[i]*.6);
-  const x0=X[nb]+NX[nb]*lat,y0=Y[nb]+NY[nb]*lat,x1=X[n]+NX[n]*TSL[q],y1=Y[n]+NY[n]*TSL[q],x=x0+(x1-x0)*u*u*(3-2*u),y=y0+(y1-y0)*u*u,sz=SZb[i]+(TSZ[q]-SZb[i])*u;
-  SX[i]=x;SY[i]=y;VIS[i]=3;ctx.fillStyle=filter&&t.lp.id!==filter?tint(P.shed,.25):lerp(P.loose,P.shed,u);ctx.beginPath();ell(ctx,x,y,sz*.56,sz*.44,Math.PI/2+u*3*Math.sign(LAT[i]||1));ctx.fill()}}
-// a dropped tail: falling and toppling (0 to 0.6 s), wriggling, then still; settled tails are drawn once into the pile canvas
+ if(pX===Infinity)return;const sh=new Path2D(),fl=[];
+ for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),r0=ROWS[rowFor(h)],L=r0.t,t0=L[Math.min(Q[i],L.length-1)];
+  const [x0,y0,tx0,ty0]=at(TI[t0],TLT[t0]),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[x1,y1,tx1,ty1]=at(TI[tt],TLT[tt]),R1=TRD[tt]*.86;
+  const u=p<pDet[i]?0:clamp01((p-pDet[i])/(pArr[i]-pDet[i])),lift=p<pDet[i]?1:1-u;
+  const x=x0+(x1-x0)*u*u*(3-2*u)-1.5*lift,y=y0+(y1-y0)*u*u-2.5*lift,a=Math.atan2(ty0,tx0)+(p<pDet[i]?(RM?0:.15*Math.sin(time*TAU*7+i)):u*3*(TLT[t0]<0?-1:1)),r=R0+(R1-R0)*u;
+  SX[i]=x;SY[i]=y;VIS[i]=3;ell(sh,x+2,y+3,r*.9,r*.8,0);fl.push([x,y,Math.cos(a),Math.sin(a),r,filter&&t.lp.id!==filter])}
+ ctx.fillStyle=tint(P.shadow,.3);ctx.fill(sh);
+ const a=new Path2D(),b=new Path2D();for(const [x,y,tx,ty,r,off] of fl)hex(off?b:a,x,y,tx,ty,r);ctx.fillStyle=P.pale;ctx.fill(a);ctx.fillStyle=tint(P.pale,.3);ctx.fill(b)}
+function ell(c,x,y,rx,ry,a){c.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));c.ellipse(x,y,rx,ry,a,0,TAU)}
+/* A dropped tail: as it falls (0 to 0.6 s) its curl relaxes into the nearly straight shape it will lie in; it wriggles, then
+   lies still. Its scales keep their shapes and colours. Settled tails are drawn once into the pile canvas. */
 function droppedTail(c2,c,still){
- const dt=still?99:p-c.drop,u=clamp01(dt/.6),mv=u*u,th=c.th*u*u,tl=Math.max(0,dt-.6),amp=RM||still||dt<.6?0:9*Math.exp(-1.5*tl),n=M-1-iB;
- const wig=i=>{const f=(i-iB)/n;return amp*f*Math.sin(f*14-tl*10)};
- c2.beginPath();for(let i=iB;i<M;i++){const [x,y]=dropPt(c,i,RW[i]/2,mv,th,wig(i));c2.lineTo(x,y)}for(let i=M-1;i>=iB;i--){const [x,y]=dropPt(c,i,-RW[i]/2,mv,th,wig(i));c2.lineTo(x,y)}c2.closePath();
- c2.fillStyle=P.deadFlesh;c2.fill();c2.strokeStyle=tint(P.deadEdge,.6);c2.lineWidth=1.2;c2.stroke();
- const grp=P.pile.map(()=>new Path2D()),dim=new Path2D();
- for(const i of cycList[CY.indexOf(c)]){const q=slotOf[i],m=TSI[q];let x,y,a;if(still){x=PX[i];y=PY[i];a=PR[i]}else{[x,y]=dropPt(c,m,TSL[q],mv,th,wig(m));const [x2,y2]=dropPt(c,Math.min(M-1,m+1),TSL[q],mv,th,wig(m));a=Math.atan2(y2-y,x2-x)}
-  ell(filter&&toks[i].lp.id!==filter?dim:grp[toks[i].j*P.pile.length|0],x,y,TSZ[q]*.5,TSZ[q]*.38,a);if(!still){SX[i]=x;SY[i]=y;VIS[i]=3}}
- grp.forEach((g,j)=>{c2.fillStyle=P.pile[j];c2.fill(g)});c2.fillStyle=tint(P.shed,.2);c2.fill(dim)}
+ const n=M-iB,dt=still?99:p-c.drop,u=clamp01(dt/.6),e=u*u,tl=Math.max(0,dt-.6),amp=RM||still||dt<.6?0:7*Math.exp(-1.5*tl);
+ let cx,cy,nx,ny;
+ if(still){cx=c.fx;cy=c.fy;nx=c.fnx;ny=c.fny}else{cx=new Float32Array(n);cy=new Float32Array(n);
+  for(let q=0;q<n;q++){const i=iB+q;cx[q]=BX[i]+(c.fx[q]-BX[i])*e;cy[q]=BY[i]+(c.fy[q]-BY[i])*e}
+  [nx,ny]=normalsOf(cx,cy);if(amp)for(let q=0;q<n;q++){const f=q/(n-1),w=amp*f*Math.sin(f*14-tl*10);cx[q]+=nx[q]*w;cy[q]+=ny[q]*w}}
+ c2.beginPath();for(let q=0;q<n;q++){const h=RW[iB+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=n-1;q>=0;q--){const h=RW[iB+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.closePath();
+ c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.tileLine;c2.fill();c2.strokeStyle=tint(P.outline,.9);c2.lineWidth=1.6;c2.stroke();
+ const own=new Int32Array(TT.length).fill(-1);for(const i of cycList[CY.indexOf(c)])for(let j=0;j<PATCH;j++)own[slotOf[i]*PATCH+j]=i;
+ const green=[new Path2D(),new Path2D(),new Path2D()],pale=[new Path2D(),new Path2D()],dim=new Path2D();
+ for(let q=0;q<TT.length;q++){const t=TT[q],m=TI[t]-iB;if(m<0||m>=n)continue;const x=cx[m]+nx[m]*TLT[t],y=cy[m]+ny[m]*TLT[t],r=TRD[t]*.86,i=own[q];
+  if(i<0)hex(green[TSH[t]],x,y,ny[m],-nx[m],r);else hex(filter&&toks[i].lp.id!==filter?dim:pale[toks[i].j*2|0],x,y,ny[m],-nx[m],r)}
+ green.forEach((g,j)=>{c2.fillStyle=P.scales[j];c2.fill(g)});c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.paleShade;c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
+ if(!still)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[cx[m-iB]+nx[m-iB]*lat,cy[m-iB]+ny[m-iB]*lat]);SX[i]=x;SY[i]=y;VIS[i]=3}}
 function paintPile(){let n=0;for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))n++;const key=n+'|'+filter+'|'+W+'x'+H;if(key===pileKey)return;pileKey=key;
  pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  let m=0;for(const c of CY){if(c.drop===undefined||m>=n)continue;droppedTail(pc,c,true);m++}}
-// growth bands across the back, like rings: one at each fixed age that fits in the window
+// growth bands across the back, like rings: a line between the rows on either side of each fixed age that fits in the window
+function bandS(q){let lo=1e9,hi=-1e9;for(const r of ROWS){if(r.b<q)lo=Math.min(lo,r.s);else hi=Math.max(hi,r.s)}return lo>1e8||hi<-1e8?sAt(ht(BANDS[q][0])):(lo+hi)/2}
 function bands(){
- ctx.lineWidth=1.2/k;ctx.strokeStyle=tint(P.band,.3);ctx.beginPath();
- for(const [hrs] of BANDS){if(!hrs||hrs>=HMAX)continue;const i=atH(ht(hrs)),h=WA[i]/2-2,tx=NY[i],ty=-NX[i];ctx.moveTo(X[i]+NX[i]*h,Y[i]+NY[i]*h);ctx.quadraticCurveTo(X[i]+tx*8,Y[i]+ty*8,X[i]-NX[i]*h,Y[i]-NY[i]*h)}
+ ctx.lineWidth=1.6/k;ctx.strokeStyle=tint(P.band,.75);ctx.beginPath();
+ for(let q=1;q<BANDS.length;q++){if(BANDS[q][0]>=HMAX)continue;const i=Math.round(bandS(q)/STEP),h=WA[i]/2-1.5;ctx.moveTo(X[i]+NX[i]*h,Y[i]+NY[i]*h);ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}
  ctx.stroke()}
-// every token on the body: it appears at the hips, climbs while it trades, goes pale (loosens) before it falls
-function bodyScales(){
- const groups=[[],[],[],[],[],[]],loose=[],outl=new Path2D(),sh=new Path2D();
- for(let i=0;i<N;i++){if(p<pB[i]||p>=det(i))continue;const t=toks[i],age=(Math.min(T,t.D)-t.L)*24,h=ht(age)*easeOut(clamp01((p-pB[i])/.3));
-  const n=Math.max(0,Math.min(ib,Math.round((sHip()+(sSh()-sHip())*h+JIT[i])/STEP))),lat=LAT[i]*Math.max(0,WA[n]/2-SZb[i]*.6);
-  SX[i]=X[n]+NX[n]*lat;SY[i]=Y[n]+NY[n]*lat;SA[i]=Math.atan2(-NX[n],NY[n]);CS[i]=SZb[i];VIS[i]=1;
-  if(p>=pLo[i])loose.push(i);else (filter&&t.lp.id!==filter?groups[5]:groups[shade[i]]).push(i);
-  ell(outl,SX[i],SY[i],SZb[i]*.56,SZb[i]*.46,SA[i])}
- for(let g=0;g<6;g++){if(!groups[g].length)continue;ctx.fillStyle=g<5?P.scales[g]:tint(P.skin,.25);ctx.beginPath();for(const i of groups[g])ell(ctx,SX[i],SY[i],SZb[i]*.56,SZb[i]*.46,SA[i]);ctx.fill()}
- ctx.strokeStyle=tint(P.outline,.6);ctx.lineWidth=1/k;ctx.stroke(outl);
- // loosening: pale, a little bigger, lifted off the skin with a shadow under it, and wobbling
- for(const i of loose)if(!filter||toks[i].lp.id===filter)ell(sh,SX[i]+2,SY[i]+3,SZb[i]*.62,SZb[i]*.5,SA[i]);
- ctx.fillStyle=tint(P.shadow,.35);ctx.fill(sh);
- for(const i of loose){const f=clamp01((p-pLo[i])/.25),w=RM?0:.12*Math.sin(time*TAU*9+i);ctx.fillStyle=filter&&toks[i].lp.id!==filter?tint(P.skin,.25):lerp(P.scales[shade[i]],P.loose,f);ctx.beginPath();ell(ctx,SX[i],SY[i],SZb[i]*.62,SZb[i]*.5,SA[i]+w);ctx.fill()}}
 function labels(){
  const fs=(W<640?12:13)/k,x0=250-128;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
- // the ruler on the left: what each band means
- let yl=-1e9;for(const [hrs,txt] of [...BANDS].reverse()){if(hrs>=HMAX)continue;const i=atH(ht(hrs)),xl=Math.min(LXa[i],RXa[i]),y=Y[i];if(y-yl<fs*1.35)continue;yl=y;
-  ctx.strokeStyle=tint(P.mute,.25);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(x0+6/k,y);ctx.lineTo(xl-3,y);ctx.stroke();
-  ctx.textAlign='right';ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x0,y);ctx.fillStyle=tint(P.mute,.95);ctx.fillText(txt,x0,y)}
- ctx.textAlign='left';const halo=(txt,x,y)=>{ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
- // how many dead each tail holds: arithmetic, stated so the drops are never read as a finding
- {const i=Math.min(M-1,iB+Math.round(130/STEP)),x=X[i]+70;ctx.fillStyle=tint(P.mute,.95);halo('Each tail holds',x,Y[i]);halo(`${fmt(CAP)} dead tokens`,x,Y[i]+fs*1.3)}
+ const halo=(txt,x,y)=>{ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
+ // the ruler on the left: what each band line means, read from the top down (on phones "At launch" gives way to "1 hour")
+ let yl=-1e9;for(let q=BANDS.length-1;q>=0;q--){const [hrs,txt]=BANDS[q];if(hrs>=HMAX)continue;const i=Math.round((q?bandS(q):sHip())/STEP),xl=Math.min(LXa[i],RXa[i]),y=Y[i];if(y-yl<fs*1.35)continue;yl=y;
+  ctx.strokeStyle=tint(P.mute,.3);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(x0+6/k,y);ctx.lineTo(xl-3,y);ctx.stroke();
+  ctx.textAlign='right';ctx.fillStyle=tint(P.mute,.95);halo(txt,x0,y)}
+ ctx.textAlign='right';
+ // how many dead each tail holds: arithmetic, stated so the drops are never read as a finding (left of the tail, clear of the curl)
+ {const i=Math.min(M-1,ib+Math.round(.3*(Ltot-Lb)/STEP)),x=Math.min(LXa[i],RXa[i])-14/k;ctx.fillStyle=tint(P.mute,.95);halo('Each tail holds',x,Y[i]);halo(`${fmt(CAP)} dead tokens`,x,Y[i]+fs*1.3)}
+ ctx.textAlign='left';
  // the end beat: still trading next to the shoulders, dropped off next to the pile
  const a=clamp01((p-(P_END-.5))/.5);if(a>0){ctx.globalAlpha=a;let n=0,al=0,y0=1e9,y1=-1e9;
   for(let i=0;i<N;i++){if(filter&&toks[i].lp.id!==filter)continue;n++;if(toks[i].D>DAYS){al++;if(VIS[i]){y0=Math.min(y0,SY[i]);y1=Math.max(y1,SY[i])}}}
   const big=(W<640?24:30)/k,small=(W<640?12:14)/k,xr=G.w/2+92;
-  if(al&&y1>=y0){ctx.strokeStyle=tint(P.skinLight,.6);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,y0);ctx.lineTo(xr-8,y0);ctx.lineTo(xr-8,y1);ctx.lineTo(xr-14,y1);ctx.stroke()}
-  const yt=al?y0:G.h*.25;ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.skinLight;halo(fmt(al),xr,yt+big*.35);
-  ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.ink;halo('still trading',xr,yt+big*.35+small*1.3);
-  ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.shed;halo(fmt(n-al),16,pileTop-30/k);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.ink;halo('dropped off',16,pileTop-12/k);
+  if(al&&y1>=y0){ctx.strokeStyle=tint(P.ink,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,y0);ctx.lineTo(xr-8,y0);ctx.lineTo(xr-8,y1);ctx.lineTo(xr-14,y1);ctx.stroke()}
+  const yt=al?y0:G.h*.25;ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xr,yt+big*.35);
+  ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('still trading',xr,yt+big*.35+small*1.3);
+  ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al),16,pileTop-30/k);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',16,pileTop-12/k);
   ctx.globalAlpha=1}
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
@@ -513,8 +581,8 @@ function drawCard(t){
  const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
  leaf(c,-40,690,520,150,-1.05,P.leaves[0]);leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
  c.fillStyle=tint(P.cardShadow,.35);c.beginPath();c.ellipse(250,dd?505:480,115,16,0,0,TAU);c.fill();
- c.save();c.translate(250,dd?330:290);c.rotate(dd?.42:-.1);hexPath(c,130);c.lineJoin='round';c.lineWidth=34;c.strokeStyle=dd?P.pile[3]:P.scales[4];c.stroke();c.fillStyle=dd?P.pile[1]:P.skin;c.fill();
- c.save();c.translate(-22,-26);hexPath(c,70);c.fillStyle=dd?tint(P.sheen,.32):tint(P.highlight,.55);c.fill();c.restore();
+ c.save();c.translate(250,dd?330:290);c.rotate(dd?.42:-.1);hexPath(c,130);c.lineJoin='round';c.lineWidth=34;c.strokeStyle=dd?P.paleShade:P.redHi;c.stroke();c.fillStyle=dd?P.pale:P.red;c.fill();
+ c.save();c.translate(-22,-26);hexPath(c,70);c.fillStyle=dd?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore();
  if(dd){c.strokeStyle=P.crack;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-20,-150);c.lineTo(6,-62);c.lineTo(-16,4);c.lineTo(22,72);c.lineTo(6,152);c.moveTo(6,-62);c.lineTo(62,-30);c.moveTo(-16,4);c.lineTo(-70,30);c.stroke()}
  else{c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[44,40,17],[-52,62,12],[58,-74,10],[-60,-40,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
  c.restore();
@@ -540,7 +608,7 @@ async function openCard(i){cur=i;try{await Promise.all([document.fonts.load('800
 function pickable(){const c=[];for(let i=0;i<N;i++)if(VIS[i]===1&&i!==cur)c.push(i);return c}
 
 /* ---------- input ---------- */
-function pick(x,y){let best=-1,bd=Infinity;for(let i=0;i<N;i++){if(!VIS[i])continue;const d=(SX[i]-x)**2+(SY[i]-y)**2;if(VIS[i]!==1)continue;if(d<bd&&d<Math.max(12/k,CS[i]*.7)**2){bd=d;best=i}}return best}
+function pick(x,y){let best=-1,bd=Infinity;for(let i=0;i<N;i++){if(!VIS[i])continue;const d=(SX[i]-x)**2+(SY[i]-y)**2;if(VIS[i]!==1)continue;if(d<bd&&d<Math.max(8/k,CS[i]*.5)**2){bd=d;best=i}}return best}
 const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};hover=pick(ptr.x,ptr.y);cv.style.cursor=hover>=0?'pointer':'';
  if(hover>=0){const t=toks[hover];tip.textContent=`$${t.tick} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true});
@@ -560,8 +628,8 @@ function timeline(){
  for(const t of toks){const d=Math.min(days-1,Math.max(0,Math.floor(t.L)));L[d]++;if(!(t.D<=DAYS))A[d]++}
  const mL=Math.max(1,...L),mA=Math.max(1,...A),w=1000/DAYS;let svg='';
  for(let d=0;d<days;d++){const x=(d*w).toFixed(1),bw=Math.max(1,w*.8).toFixed(1);if(L[d]){const h=(16*Math.sqrt(L[d]/mL)).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.lineHi}"/>`}
-  if(A[d]){const h=Math.max(2,16*Math.sqrt(L[d]/mL)*A[d]/L[d]).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.skin}"/>`}}
- $('#strip').innerHTML=svg;$('#k1').style.background=P.lineHi;$('#k2').style.background=P.skin;marks()}
+  if(A[d]){const h=Math.max(2,16*Math.sqrt(L[d]/mL)*A[d]/L[d]).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.redHi}"/>`}}
+ $('#strip').innerHTML=svg;$('#k1').style.background=P.lineHi;$('#k2').style.background=P.redHi;marks()}
 // dates under the slider: the window's ends and the first of each month between them, dropping any that would crowd
 function marks(){
  const wpx=Math.max(1,slider.clientWidth),out=[[0,dstr(0)]],st=new Date(T0);
