@@ -75,6 +75,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 - [ ] Wallet copy says "your launchpad tokens" for any pasted address. Say "this wallet's" unless the visitor connected the wallet
 - [x] Token card: a × in the top-right corner instead of the "Close" button (spec: "Token card", point 8; atomiquest, 2 Dec) (done 2 Dec)
 - [x] Token card: "Copy image" and "Save image" (on phones "Share image") for the 1,200 × 630 card, logo and attribution included (spec point 9; atomiquest, 2 Dec). Needs `api/logo.js`, a same-origin logo proxy limited to CoinGecko's and GeckoTerminal's image hosts, because both refuse cross-origin loading and a logo drawn straight from them blocks the export (done 2 Dec, with `api/logo.js`)
+- [ ] Token card: remove "Copy post text" and "Open another token" (spec point 10; atomiquest, 2 Dec: the text is already in the X post, and another random token from inside a card makes no sense). Keep "Open a random token" on the page, and the "Copied" message area for Copy image and Copy address
 - [ ] README (storyteller): the opening still describes the old scene (scales on the tail, a pile of shed skin). Rewrite it for the gecko as it is now, and keep the live link line at the top
 - [ ] Share flow: link preview image for the site (the saved and copied card image is now its own task above; "Share on X" is done)
 - [ ] Mobile performance with 4,000 scales
@@ -161,6 +162,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Token names shown exactly as the data has them, no masking (2 Dec) | atomiquest: it's the real long tail. Names are written by whoever launches a token |
 | Height on a log scale | 76% of dropped-off tokens die within 6 hours and 91% within a week, so a linear scale would pile everything at the hips |
 | Vercel for hosting | Static page plus a small server function, so the key stays hidden for wallet lookups |
+| Token card keeps three actions (2 Dec) | atomiquest: Share on X already carries the post text, and "Open another token" inside a card makes no sense. Share on X, Copy image (Share image on phones), Save image, plus the × and the contract address |
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
 ## Open questions for you
