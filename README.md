@@ -41,16 +41,26 @@ The key never reaches the browser.
 | Step | Endpoint | What it gives SHED |
 |---|---|---|
 | Check launchpads | `/onchain/networks/solana/dexes` | Confirms each launchpad's dex id exists before sampling it |
-| Sample launches | `/onchain/pools/megafilter` with `networks=solana`, `dexes=<launchpad>`, `sort=pool_created_at_desc` and pool-age windows | 20 new pools a day on each launchpad (Pump.fun, Raydium LaunchLab for LetsBonk, Meteora DBC), spread across 60 days |
+| Sample launches | `/onchain/pools/megafilter` with `networks=solana`, `dexes=<launchpad>`, `sort=pool_created_at_desc` and pool-age windows | 20 new pools a day on each launchpad (Pump.fun, Raydium LaunchLab, Meteora DBC), spread across 60 days |
 | Find where each token trades now | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Each token's main pool and its liquidity today, including the DEX pool a token moved to after leaving its bonding curve |
 | Trading history | `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4` | 4-hour candles across all of a token's pools, from launch to now, used to find when trading stopped and the token's peak |
 | Wallet lookups | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` and `/onchain/networks/solana/tokens/{address}/ohlcv/day` | For a connected wallet: which of its tokens came from a launchpad, where each trades now, and when it stopped |
 
 A token counts as still trading when its main pool holds at least $1,000 of liquidity and it traded at least $1,000 in a 4-hour window during the last 24 hours. The $1,000 trading bar filters out tokens kept barely alive by tiny bot trades. Otherwise it dropped off at its last active window. These thresholds live in `RULES` in `scripts/fetch-snapshot.mjs` and are shown on the page.
 
-**Following launches from birth.** Token listings drop dead pools over time, so a look-back sample over-represents survivors: in our first 60-day run, week-one survival rose from about 2% for launches one to two weeks old to 14–21% for launches five to eight weeks old, while the number of older LetsBonk and Meteora DBC pools returned shrank sharply. So every run also records launches from the previous 12 hours (`data/registry.json`) and keeps re-checking each one. Survival figures use only launches from the last 14 days plus every launch followed from birth; one-month survival appears once at least 50 followed launches are 30 days old.
+**Following launches from birth.** Token listings drop dead pools over time, so a look-back sample over-represents survivors: in our first 60-day run, week-one survival rose from about 2% for launches one to two weeks old to 14–21% for launches five to eight weeks old, while the number of older Raydium LaunchLab and Meteora DBC pools returned shrank sharply. So every run also records launches from the previous 12 hours (`data/registry.json`) and keeps re-checking each one. Survival figures use only launches from the last 14 days plus every launch followed from birth; one-month survival appears once at least 50 followed launches are 30 days old.
 
 Onchain data is credited as "On-chain data powered by" with the official GeckoTerminal lockup for dark backgrounds (`assets/GT-Lockup-1.svg`, unmodified, from CoinGecko's Brand Kit), linked to the CoinGecko API page, directly under the gecko and on every token card, following CoinGecko's attribution guide. The footer also credits "Data powered by CoinGecko API". Each section names the endpoints behind it.
+
+## Which launchpads
+
+SHED compares three Solana launch programs. Most branded launchpads put their name on one of them rather than running their own:
+
+- **Pump.fun**: its own program.
+- **Raydium LaunchLab**: StonkFun, Bonk.fun and other apps launch on it.
+- **Meteora DBC** (Dynamic Bonding Curve): Bags, Jupiter Studio and other apps launch on it.
+
+CoinGecko lists pools by DEX, and each of these is one DEX id, so the comparison is between launch programs, not the apps on top of them. Background and sources: `docs/research/launchpads.md`.
 
 ## How Solana is used
 
