@@ -28,7 +28,7 @@ The earlier relabel ("Raydium LaunchLab: StonkFun, Bonk.fun and other apps launc
 
 ## Prior work to know about
 
-Bitquery's study (10 Oct 2026) found that half of Pump.fun launches had their last trade within about 3 minutes, 79% never traded after their launch day, and about 1 in 58 graduated. Judges may know it. Our angle is different: a live picture rather than a report, launches followed from birth, a fair survival rule, a launchpad comparison, and your own wallet. The README can mention the study as context. Our figures come from a different method (CoinGecko pools, 4-hour candles, $1,000 rules), so don't compare them number for number.
+Bitquery's study (10 Oct 2026) found that half of Pump.fun launches had their last trade within about 3 minutes, 79% never traded after their launch day, and about 1 in 58 graduated. Judges may know it. Our angle is different: a live picture rather than a report, launches followed from birth, a fair survival rule, a launchpad comparison, and your own wallet. The README can mention the study as context. Our figures come from a different method (CoinGecko pools, 4-hour candles, a $5,000 liquidity and $5,000 24-hour volume rule), so don't compare them number for number.
 
 ## Our own counts (2 Dec 2026)
 
