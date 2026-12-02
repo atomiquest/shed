@@ -185,7 +185,7 @@ const NOUN=['Gecko','Cat','Frog','Dog','Tail','Lizard','Hamster','Moth','Toad','
 const CAUSE=['Liquidity pulled','Volume dried up','Price fell 99%','Holders sold out'];
 const hsh=s=>{let x=2166136261;for(const ch of String(s))x=Math.imul(x^ch.charCodeAt(0),16777619);return(x>>>0)/4294967296};
 /* loosening (docs/specs/hourglass.md, rule 1): S from the snapshot; for older snapshots, the spec's fallback from the volume series */
-function looseAt(x,L,D){if(!Number.isFinite(D))return null;if('S' in x)return x.S==null?null:+x.S;
+function looseAt(x,L,D){if(!Number.isFinite(D))return null;if('S' in x)return x.S==null?null:Math.min(D,Math.max(L,+x.S));
  const v=Array.isArray(x.v)?x.v.map(Number):[],fl=+(snap?.loosening?.min_candle_usd??snap?.rules?.active_volume_usd??1000),bar=Math.max(fl,.1*(+x.pk||0));let ia=-1,j=-1;v.forEach((a,i)=>{if(a>=fl)ia=i;if(a>=bar)j=i});
  if(ia<0)return L;if(j>=ia)return D;return v.length<48?Math.max(L,D-(ia-j)/6):Math.min(D,L+(j+1)*(D-L)/48)}
 // the API returns some names and symbols HTML-escaped (M&amp;F); show them as written

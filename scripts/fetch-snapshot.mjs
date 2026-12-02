@@ -178,6 +178,9 @@ async function main() {
   const hours = 24 / WINDOWS;
 
   // 1. Sample launches: newest pools on each launchpad, window by window, back to DAYS ago.
+  //    Only pools created by the run's start (now): every time in the snapshot is judged at now, so a launch made
+  //    while the run is going (it takes 15 to 30 minutes) would get L after D. The next run samples those hours.
+  const born = page => (page?.data || []).filter(p => Date.parse(p.attributes?.pool_created_at) <= now);
   const launches = new Map(); // mint -> launch info
   outer: for (const lp of LAUNCHPADS) {
     for (let d = 0; d < DAYS; d++) {
@@ -189,7 +192,7 @@ async function main() {
           include: 'base_token', page: 1,
         });
         const tokens = new Map((page?.included || []).filter(x => x.type === 'token').map(x => [x.id, x.attributes]));
-        for (const pool of evenly(page?.data || [], perWindow)) {
+        for (const pool of evenly(born(page), perWindow)) {
           const mint = addr(pool.relationships?.base_token?.data?.id);
           if (!mint || launches.has(mint)) continue;
           const t = tokens.get(pool.relationships.base_token.data.id) || {};
@@ -219,7 +222,7 @@ async function main() {
         pool_created_hour_min: h, pool_created_hour_max: h + 1, include: 'base_token', page: 1,
       });
       const tokens = new Map((page?.included || []).filter(x => x.type === 'token').map(x => [x.id, x.attributes]));
-      for (const pool of evenly(page?.data || [], FRESH_PER_HOUR)) {
+      for (const pool of evenly(born(page), FRESH_PER_HOUR)) {
         const mint = addr(pool.relationships?.base_token?.data?.id);
         if (!mint || registry.tokens[mint]) continue;
         const t = tokens.get(pool.relationships.base_token.data.id) || {};
@@ -267,6 +270,9 @@ async function main() {
       t.trades24 = trades; // trades in the last 24 hours, summed over the pools tokens/multi lists (NaN if none says)
       // Token-level 24-hour volume. NaN if the field is missing, and then the token is always refetched.
       t.vol24 = parseFloat(tok.attributes?.volume_usd?.h24);
+      // Diagnostics only, not used by RULES: token-level liquidity across all pools, and the launchpad record.
+      t.totalReserve = parseFloat(tok.attributes?.total_reserve_in_usd);
+      t.launchpadDetails = tok.attributes?.launchpad_details ?? null;
       t.img = imageUrl(tok.attributes?.image_url);
       const raw = tok.attributes?.image_url;
       if (t.img) { imgCount.url++; const h = t.img.split('/').slice(0, 4).join('/'); imgHosts.set(h, (imgHosts.get(h) || 0) + 1); }
@@ -436,6 +442,15 @@ async function main() {
   const imgBytes = snapshot.tokens.reduce((n, t) => n + (t.img ? t.img.length + 9 : 0), 0);
   console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens, ${alive} still trading, ${calls} API calls. ${Math.round(text.length / 1024)} KB (${Math.round(gzipSync(text).length / 1024)} KB gzipped), of which img ${Math.round(imgBytes / 1024)} KB.`);
   logRuleCheck(snapshot);
+  // Diagnostic for atomiquest's decision on near-zero liquidity (log only, no calls, RULES unchanged): tokens that
+  // fail rule B only on liquidity, and whether tokens/multi's token-level total_reserve_in_usd would pass them.
+  {
+    const R = RULES.alive_reserve_usd, liqOnly = scene.filter(t => !t.alive && t.reserve < R && Number.isFinite(t.v24) && t.v24 >= RULES.volume_24h_usd);
+    const by = f => Object.entries(liqOnly.reduce((m, t) => ((m[t.lp] = (m[t.lp] || 0) + (f(t) ? 1 : 0)), m), {})).map(([k, n]) => `${k} ${n}`).join(', ');
+    const lpd = liqOnly.map(t => t.launchpadDetails).filter(x => x && typeof x === 'object');
+    console.log(`Liquidity-only drop-offs: ${liqOnly.length} (${by(() => true)}). Main pool under $10: ${liqOnly.filter(t => t.reserve < 10).length}. total_reserve_in_usd present: ${liqOnly.filter(t => Number.isFinite(t.totalReserve)).length}, at least $${R}: ${liqOnly.filter(t => t.totalReserve >= R).length} (${by(t => t.totalReserve >= R)}), under $10: ${liqOnly.filter(t => t.totalReserve < 10).length}. Across the scene, total_reserve_in_usd at least $${R} where the main pool is under it: ${scene.filter(t => t.reserve < R && t.totalReserve >= R).length}.`);
+    console.log(`  launchpad_details on ${lpd.length} of them; keys: ${[...new Set(lpd.flatMap(x => Object.keys(x)))].join(', ') || 'none'}; first two: ${JSON.stringify(lpd.slice(0, 2))}`);
+  }
 
   // 5. One-off coverage check, after the snapshot is safely written. Skipped once data/coverage.json exists.
   const wantCoverage = args.coverage === 'true' || (!LIMIT && !existsSync(COVERAGE_OUT));
