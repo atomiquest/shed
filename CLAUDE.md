@@ -1,6 +1,6 @@
 # SHED
 
-Solana's long tail, drawn as a gecko. Every scale on the gecko's tail is a Solana launchpad token; when a token stops trading, its scale cracks off and falls into a pile of shed skin, the way a real gecko drops its tail. Visitors watch 60 days of launches play back, compare launchpads, check their own wallet, and share token cards.
+Solana's long tail, drawn as a gecko clinging head-up to a tree. Every scale is a Solana launchpad token: it appears at the hips, climbs the back while the token keeps trading, and falls into the tail when the token stops. When the tail is full of the dead, the gecko drops it at the foot of the tree and grows a new one. Visitors watch 60 days of launches play back, compare launchpads, check their own wallet, and share token cards. The scene's spec is `docs/specs/hourglass.md`.
 
 Entry for the **Long Tail hackathon** (CoinGecko API × Superteam), **Analytics, Data & Media** track. Submissions close **15 Dec 2026, 23:59 UTC**. Winners announced 22 Dec.
 

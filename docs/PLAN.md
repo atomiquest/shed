@@ -33,8 +33,12 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 - [x] Move every colour in index.html into one palette object, with no visual change, so the species decision is a one-line swap (`SPECIES` / `const P` in the head script)
 - [x] Gecko anatomy: broad blunt head with ear holes, big lidded eyes with slit pupils, tapered legs in a diagonal stride with toe pads, chunkier trunk, fleshy tail base that fades into the scale band. Tail scales untouched (same positions, pixel-identical past the base)
 - [ ] Richer skin and more life at rest. Done so far: lids hood the eyes at rest, blink fully and widen when the pointer comes near. Still to do (after the species is picked): skin texture and pattern; the pale dorsal stripe is the last salamander cue; maybe an occasional eye-lick
-- [ ] First screen: the hero moment, headline and gecko working as one composition. Designer notes (2 Dec): at 1440 about 150px of empty dark between the lede and the gecko, and the source note pushes Play and the scrubber to the bottom edge (move `#src1` below the controls, keep the attribution next to the stage); at 390 the 290px header pushes the pile and its label below the fold during playback, and the wordmark's D reads as a small box
-- [ ] Playback: scales crack before they fall, a better shed-skin pile, a clear ending beat
+- [ ] First screen for the tall scene: text and headline on the left, the gecko on the right on desktop; stacked on phones. Earlier notes for the horizontal layout: Designer notes (2 Dec): at 1440 about 150px of empty dark between the lede and the gecko, and the source note pushes Play and the scrubber to the bottom edge (move `#src1` below the controls, keep the attribution next to the stage); at 390 the 290px header pushes the pile and its label below the fold during playback, and the wordmark's D reads as a small box
+- [ ] The hourglass gecko (decided 2 Dec, spec: docs/specs/hourglass.md):
+  - [ ] data-analyst: set the loosening rule, the height scale and the tail size against the real data; record them in the spec
+  - [ ] Build the scene in index.html: head-up gecko on bark, launches at the hips, climbing on a log scale with labelled bands, loosening, falling into the tail, the drop, the pile, survivors at the shoulders; keep the anatomy work
+  - [ ] Scrubber as the launch timeline; every scale opens the token card
+  - [ ] Wallet view in the hourglass
 - [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
 - [ ] Judge review #1 (5 Dec)
 
@@ -74,12 +78,13 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Boop.fun left out | The API returned no pools for it |
 | The thick tail base is drawn over the tail, not made by moving scales | Scale positions are the data; the flesh fades into the band and empty slots there show as imprints, so every token keeps its place |
 | A green gecko (species to be picked) | atomiquest's call; the leopard-gecko orange is a placeholder until then |
+| The hourglass gecko (motion study C) | atomiquest's pick of three studies: one picture shows how long tokens last (height) and how many died (the tail and the pile); falling reads as dying; tall, so it suits phones and a vertical demo clip |
+| Height on a log scale | 76% of dropped-off tokens die within 6 hours and 91% within a week, so a linear scale would pile everything at the hips |
 | Vercel for hosting | Static page plus a small server function, so the key stays hidden for wallet lookups |
 
 ## Open questions for you
 
 - Which gecko species? (atomiquest researching; this sets the palette)
-- Which shedding behaviour? Three motion studies compared in docs/research/motion-study/ (open index.html): A. scales shed (tail as a timeline), B. dead weight (dead slide into the tail, it drops when full; atomiquest's idea), C. hourglass (head-up gecko; launches appear at the hips and climb while they trade; the dead fall into the tail, which drops to the foot of the tree when full; atomiquest's vertical idea). OG SHED recommends C, with A's loosening stage and A's timeline kept in the scrubber. Needs data-analyst rules (loosening, time scale for height, tail size) before building
 - Do you want a custom domain (for example shed.fun), or is a vercel.app link fine?
 - Do you post on X under your own account during the build?
 
