@@ -1,0 +1,34 @@
+name: Wallet endpoint probe
+# One-off probe for queue item 9 (docs/PLAN.md): CoinGecko's wallet PnL and trades endpoints against the Solana RPC
+# read in api/wallet.js. Run by hand only. Prints shapes, counts, timings and call counts; commits nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      wallets:
+        description: Extra wallet addresses to probe, comma-separated (printed shortened)
+        required: false
+        default: ''
+      handler:
+        description: Optional gzip+base64 copy of a candidate api/wallet.js, run end to end against each test wallet
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The secrets reach the script as environment variables only. SOLANA_RPC_URL holds a key in its URL: the script
+      # never prints it, and nothing here echoes either secret. Inputs go through env, never into the shell text.
+      - name: Probe the wallet endpoints
+        run: node scripts/probe-wallet.mjs
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          PROBE_WALLETS: ${{ inputs.wallets }}
+          PROBE_HANDLER_B64: ${{ inputs.handler }}
