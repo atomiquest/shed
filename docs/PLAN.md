@@ -39,6 +39,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - [x] Build the scene in index.html: head-up gecko on bark, launches at the hips, climbing on a log scale with labelled bands, loosening, falling into the tail, the drop, the pile, survivors at the shoulders; keep the anatomy work
   - [x] Scrubber as the launch timeline (month dates, launches per day, days that left survivors); every scale opens the token card
   - [x] Wallet view in the hourglass
+  - [ ] Proportions: turnip with a curl (spec: docs/specs/hourglass.md, "Proportions"): new tail shape and curl, a dropped tail relaxes straight as it falls, tighter framing
 - [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
 - [ ] Judge review #1 (5 Dec)
 
@@ -79,13 +80,13 @@ After submitting: keep the site and the data job running. Winners are announced 
 | The thick tail base is drawn over the tail, not made by moving scales | Scale positions are the data; the flesh fades into the band and empty slots there show as imprints, so every token keeps its place |
 | A green gecko (species to be picked) | atomiquest's call; the leopard-gecko orange is a placeholder until then |
 | The hourglass gecko (motion study C) | atomiquest's pick of three studies: one picture shows how long tokens last (height) and how many died (the tail and the pile); falling reads as dying; tall, so it suits phones and a vertical demo clip |
+| Proportions: "turnip with a curl" | atomiquest found the long thin tail too much for the head. The turnip-tailed gecko's build with a curled tip reads as one animal, the swollen tail looks like the bottom of an hourglass, the shorter gecko is drawn bigger in the tall frame, and a dropped tail relaxing straight is a new moment. Study: docs/research/proportion-study/ |
 | Height on a log scale | 76% of dropped-off tokens die within 6 hours and 91% within a week, so a linear scale would pile everything at the hips |
 | Vercel for hosting | Static page plus a small server function, so the key stays hidden for wallet lookups |
 
 ## Open questions for you
 
 - Which gecko species? (atomiquest researching; this sets the palette)
-- Gecko proportions: atomiquest finds the long thin tail too much for the small head. Five options in `docs/research/proportion-study/` (sheet: `heads-or-tails.png`): today, bigger head, turnip tail, the turnip-tailed gecko's build, curled tail; then two that combine the last two (sheet: `four-plus-five.png`). OG SHED's pick: "turnip with a curl", the turnip-tailed build (wide head, stout body, sturdy legs) with a swollen tail about as long as the body whose thin end curls; a dropped tail relaxes straight as it falls. Until it's decided, the coder keeps the tail's length and width profile as parameters
 - Do you want a custom domain (for example shed.fun), or is a vercel.app link fine?
 - Do you post on X under your own account during the build?
 

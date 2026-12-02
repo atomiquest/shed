@@ -69,6 +69,20 @@ Numbers are from the snapshot of 1 Dec (21:49 UTC), counted the way the page cou
 - Next to the shoulders: 77 still trading. Next to the pile: 2,258 dropped off. Both are counts of the tokens in the scene (`L` from 0 to `window_days`), so they always add up to the launches shown.
 - The headline keeps fair survival, a different subset: 7 of 346 fair launches old enough to judge lasted a week (2.0%, shown as "1 in 49"). The figures don't conflict, but the sentence should make clear that "1 in 49" comes from the fair subset, not from the 2,258.
 
+## Proportions: turnip with a curl (decided 2 Dec 2026)
+
+atomiquest found the long thin tail too much for the head. Picked from the proportion study: "Turnip with a curl", the build of the real turnip-tailed gecko (a tree-trunk gecko with a wide head, stout body and a swollen tail about as long as its body), with the thin end of the tail curled. Reference: `docs/research/proportion-study/index.html` (head `stout`, tail `turnipCurl`, `relax`) and `four-plus-five.png`. The study's numbers are in its own coordinates; below they are given as ratios so they carry over to `GEO`.
+
+1. **Head and trunk.** The live head and trunk (`BODY`) are already close to the study's stout build: keep them. Make the legs sturdier if they look thin beside the new tail (the study uses 1.3× length, thickness and toe pads).
+2. **Tail length.** About 1.0× the body (snout to vent), measured along the centre line, curl included.
+3. **Tail centre line.** Straight down from the vent for about 0.6× the body length, then a curl that turns toward the visitor's right and up: a log spiral starting at a radius of about 0.145× the body length, tightening by e^(−0.24) per radian, through about 310° (5.4 rad). The tip ends inside the curl, clear of the swollen part.
+4. **Tail width** (replaces `tailW` and the fleshy base `SLV`), from the vent (0) to the tip (1), as a share of the widest part of the trunk, with cosine easing between points: 0 → the hip width (no step at the vent), 0.10 → 0.92, 0.25 → 1.06, 0.42 → 0.94, 0.55 → 0.61, 0.66 → 0.41, 0.82 → 0.22, 1 → 0.05. The swelling sits in the straight part; the curl is the thin end.
+5. **Slots.** Unchanged rule: `CAP` slots fitted to the tail by `fitSlots`, filled tip first, so the curl fills first and then the swollen part, like the bottom of an hourglass. The tail is wider than before, so the same `CAP` gives bigger scales by itself. Check the wallet view with a small `CAP` (5 to 10): if the dead all land in the thin curl and are too small to click, start the wallet tail's slots at the swollen part instead.
+6. **The drop.** While a dropped tail falls, its curl relaxes: blend its centre line from the curled rest pose to a nearly straight line of the same length (the study bows it by about 4% of its length), keeping widths and slot positions along the length. Use the straight version for the pile, so `PX`/`PY` and the clickable scales in dropped tails come from it. Keep the pile inside the scene at 390px; tails may lie slightly diagonal or overlap.
+7. **Regrowth.** Growing back along the same path (as `tailEnd` does now) forms the curl last, which is what we want.
+8. **Idle sway.** A sideways sway applied point by point bends a curl out of shape. Rotate the whole tail slightly about the vent instead, or fade the sway out before the curl.
+9. **Framing.** The gecko is now shorter, so tighten `GEO` (move the ground up) and let the stage draw it bigger: in the study it gets about 1.27× bigger in the same tall frame. Keep the "Each tail holds" label clear of the curl; put it on the left if needed.
+
 ## Must hold
 
 - Every scale is a real token; counts on the page match the scene.
