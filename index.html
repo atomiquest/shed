@@ -190,7 +190,9 @@ const hsh=s=>{let x=2166136261;for(const ch of String(s))x=Math.imul(x^ch.charCo
 function looseAt(x,L,D){if(!Number.isFinite(D))return null;if('S' in x)return x.S==null?null:+x.S;
  const v=Array.isArray(x.v)?x.v.map(Number):[],bar=Math.max(1000,.1*(+x.pk||0));let ia=-1,j=-1;v.forEach((a,i)=>{if(a>=1000)ia=i;if(a>=bar)j=i});
  if(ia<0)return L;if(j>=ia)return D;return v.length<48?Math.max(L,D-(ia-j)/6):Math.min(D,L+(j+1)*(D-L)/48)}
-const mk=(x,L,D,S=null)=>({L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:String(x.n||x.s||'Unnamed'),tick:String(x.s||'?').replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
+// the API returns some names and symbols HTML-escaped (M&amp;F); show them as written
+const unesc=v=>String(v).replace(/&(amp|lt|gt|quot|#39);/g,(m,e)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[e]);
+const mk=(x,L,D,S=null)=>({L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed'),tick:unesc(x.s||'?').replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
 let toks=[];
 if(LIVE){
  const src=snap.tokens.filter(x=>LPM[x.lp]&&x.L>=0&&x.L<=DAYS),cap=4000,stp=Math.max(1,src.length/cap);
@@ -216,7 +218,7 @@ const fmt=n=>n.toLocaleString('en-US');
 const asOf=LIVE?new Date(snap.generated_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC':'';
 const money=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 const dstr=d=>new Date(T0+d*DAYMS).toLocaleDateString('en-GB',DAYS>300?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});
-const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.round(a);return d+(d===1?' day':' days')};
+const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d+(d===1?' day':' days')};
 const status=t=>t.D<=T?`Dropped off after ${ageStr(t.age)}.`:`Still attached, ${ageStr(T-t.L)} old.`;
 
 /* ---------- gecko geometry ---------- */
@@ -543,7 +545,7 @@ const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.cli
 stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};hover=pick(ptr.x,ptr.y);cv.style.cursor=hover>=0?'pointer':'';
  if(hover>=0){const t=toks[hover];tip.textContent=`$${t.tick} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true});
 stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
-cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
+cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
 play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=0;T=0;slider.value=0;pX=-Infinity}else if(pX===Infinity)pX=p;if(RM)pX=Infinity;playing=true}started=true;label()});
 slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;T=+slider.value;p=T>=DAYS?P_END:pOf(T);label()});
 lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;filter=filter===b.dataset.id?null:b.dataset.id;for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===filter));pileKey=''});
