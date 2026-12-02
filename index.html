@@ -600,7 +600,7 @@ const statEl=$('#stat'),dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#t
 const fair=t=>!LIVE||t.f||t.L>=DAYS-14,FAIR=toks.filter(fair),MONTH=LIVE&&FAIR.filter(t=>t.L<=DAYS-30).length>=50,AMAX=MONTH?30:7,STEPS=MONTH?[...Array(31).keys()]:Array.from({length:29},(_,i)=>i/4),S7={all:surv(FAIR,7)},S30={all:MONTH?surv(FAIR,30):null};
 const rowsH=LP.filter(l=>toks.some(t=>t.lp===l)).map(l=>{const list=FAIR.filter(t=>t.lp===l),c=STEPS.map(a=>[a,surv(list,a)]);S7[l.id]=surv(list,7);S30[l.id]=MONTH?surv(list,30):null;return{l,n:toks.filter(t=>t.lp===l).length,j:list.filter(t=>t.L<=DAYS-7).length,c,w:S7[l.id],m:S30[l.id]}}).sort((a,b)=>b.w-a.w);
 const spark=c=>{const X=a=>(2+a/AMAX*108).toFixed(1),Y=v=>(33-v*30).toFixed(1),p=c.map(([a,v])=>`${X(a)},${Y(v)}`);return `<svg viewBox="0 0 112 36" aria-hidden="true"><path d="M2,33 L${p.join(' L')} L110,33Z" fill="${tint(P.skin,.18)}"/><polyline points="${p.join(' ')}" fill="none" stroke="${P.skin}" stroke-width="2" stroke-linejoin="round"/>${c.filter(([a])=>a===7||a===30).map(([a,v])=>`<circle cx="${X(a)}" cy="${Y(v)}" r="3" fill="${P.skinLight}"/>`).join('')}</svg>`};
-lps.innerHTML=rowsH.map(r=>`<button class="lp" type="button" data-id="${r.l.id}" aria-pressed="false"><span><b>${r.l.name}</b>${r.l.apps?`<small class="apps">${r.l.apps}</small>`:''}<small>${fmt(r.n)} ${LIVE?`sampled, ${fmt(r.j)} judged`:'launched'}</small></span>${spark(r.c)}<span class="vals"><span class="v"><b>${Math.round(r.w*100)}%</b><small>1 week</small></span>${MONTH?`<span class="v"><b>${Math.round(r.m*100)}%</b><small>1 month</small></span>`:''}</span></button>`).join('');
+lps.innerHTML=rowsH.map(r=>`<button class="lp" type="button" data-id="${r.l.id}" aria-pressed="false"><span><b>${r.l.name}</b>${r.l.apps?`<small class="apps">${r.l.apps}</small>`:''}<small>${fmt(r.n)} ${LIVE?`${SAMPLED>N?'shown':'sampled'}, ${fmt(r.j)} judged`:'launched'}</small></span>${spark(r.c)}<span class="vals"><span class="v"><b>${Math.round(r.w*100)}%</b><small>1 week</small></span>${MONTH?`<span class="v"><b>${Math.round(r.m*100)}%</b><small>1 month</small></span>`:''}</span></button>`).join('');
 let MODE='solana',WSAMPLE=false,SOL=null;
 const isSample=()=>MODE==='wallet'?WSAMPLE:!LIVE;
 const nowStr=()=>new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
@@ -647,7 +647,10 @@ function drawCard(t,logo){
  c.restore();
  let x=500;c.fillStyle=P.skin;c.textBaseline='middle';for(const [ch,w,s] of [['S',900,50],['H',700,41],['E',500,33],['D',300,26]]){c.font=`${w} ${s}px Anybody, sans-serif`;c.fillText(ch,x,84);x+=c.measureText(ch).width+3}
  c.textBaseline='alphabetic';c.fillStyle=P.ink;fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
- {const nk=tickCount(t.tick),nm=nk>1?`${t.name} · one of ${fmt(nk)} launches called ${t.tick} in ${MODE==='wallet'?'this wallet':'our sample'}`:t.name;c.fillStyle=P.mute;fitFont(c,nm,640,28,500,'Figtree');c.fillText(nm,500,248)}
+ {const nk=tickCount(t.tick),tail=nk>1?` · one of ${fmt(nk)} launches called ${t.tick} ${MODE==='wallet'?'in this wallet':SAMPLED>N?'among the launches shown':'in our sample'}`:'';let name=t.name;
+  // a long name is shortened with an ellipsis so the whole line fits at a readable size
+  c.font='500 20px Figtree, sans-serif';while(name.length>4&&c.measureText(name+tail).width>640)name=name.slice(0,-2).trimEnd()+'…',name=name.replace(/……$/,'…');
+  const nm=name+tail;c.fillStyle=P.mute;fitFont(c,nm,640,28,500,'Figtree');c.fillText(nm,500,248)}
  let pts=[],pk=0,pa=0,l2,now;
  if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;now=!dd?(t.v24!=null?`Last 24 hours: ${money(t.reserve)} liquidity, ${money(t.v24)} traded`:`Liquidity now: ${money(t.reserve)}`):''}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
