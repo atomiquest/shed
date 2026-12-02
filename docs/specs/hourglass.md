@@ -116,6 +116,17 @@ Sampled by code from the picked picture (median-cut clusters per region), so the
 
 The page's ground moves from the dark teal placeholder to the bark browns. The designer derives ink, muted text and lines from the bark and the pale. Checks: the skin green is hue 80°, saturation 0.85, value 0.62; CoinGecko's greens in the Brand Kit (`#4BCC00`, `#35AF00`) are hue 98° to 102°, fully saturated, so ours stays clearly a different, olive leaf green. Skin against bark: 4.6:1.
 
+## Wallet gecko: every wallet gets its own pattern (atomiquest, 2 Dec)
+
+When someone checks a wallet, they get a gecko with a pattern of its own, like the colour morphs real day geckos come in. The main scene keeps the standard giant day gecko.
+
+1. **The same wallet always gets the same gecko.** Seed the pattern from the wallet address (for example a hash of it), never from the clock or `Math.random`, so a visitor can come back, compare with friends and share "my gecko". Different wallets look clearly different.
+2. **The pattern never uses red or pale.** Red means still trading and pale means dead, on every gecko. The pattern lives in the green skin itself: other greens (from moss to lime), darker green markings, yellows and golds, blue around the eyes, darker or lighter toe pads. Check that red and pale scales still stand out on every morph, in greyscale too.
+3. **Built from a few parts, so the combinations are many:** base green (5 or 6 shades), marking type (speckles, bands across the back, a stripe down each side, a net of darker scales, plain), marking density, an accent (gold flecks on the neck and shoulders, blue eye rings, a pale throat), and the tail curl's direction (left or right).
+4. **A name for each gecko**, built from its parts in plain words, for example "Mossy banded gecko, gold-dusted". It goes on the wallet card and in the share text. Optional: one or two rare parts (say 1 in 50 wallets) to give people something to show off; rarity comes from the address only, never from holdings or money.
+5. **The wallet card** shows the wallet's gecko with its name, the counts (launchpad tokens found, still trading, dropped off) and the share buttons from "Token card".
+6. **Sample wallet:** the "Try a sample wallet" button shows a sample morph, labelled as sample.
+
 ## Token card (changes 2 Dec, atomiquest)
 
 1. **The token's logo inside the scale.** The hexagon on the card shows the token's own image, clipped to the hexagon, with a red rim if the token is still trading and a pale rim if it stopped (and pale-tinted). The image URL comes from CoinGecko's onchain token data (`image_url` on `/onchain/networks/solana/tokens/multi`, which the script already calls): store it in the snapshot, and in the wallet lookup's reply. If there's no image, the API returns a `missing.png` placeholder, or the image fails to load, show the plain scale.

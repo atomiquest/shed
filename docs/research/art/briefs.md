@@ -26,3 +26,10 @@ Our gecko three times side by side, in the colours of the giant day gecko, the g
 - **For:** atomiquest's X profile during the build
 - **Aspect:** very wide, 3:1
 - **Brief:** dark bark across the whole width, our gecko small on the right, and three dropped pale tails lying at the bottom edge. Calm and spare, lots of empty bark. No text.
+
+## 5. Wallet morphs: open
+
+- **For:** the wallet gecko (spec: "Wallet gecko" in `docs/specs/hourglass.md`): every wallet gets its own pattern, the way real day geckos come in colour morphs
+- **Aspect:** wide, 3:2, six geckos side by side
+- **Brief:** our gecko six times, same pose and proportions as `reference/gecko-proportions.png`, covered in small tiled scales, each with a different pattern: different greens from moss to lime, darker green speckles, bands or side stripes, gold flecks on the neck and shoulders, blue eye rings. Each also has the same few red scales on its back and pale scales in its tail, so we can check the data still stands out on every pattern. No red or pale in the patterns themselves. No text in the image; name each pattern in your reply.
+
