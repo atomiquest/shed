@@ -109,7 +109,8 @@ dialog{width:min(820px,94vw);padding:16px;border:1px solid var(--line);border-ra
 dialog::backdrop{background:var(--scrim)}
 dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
-.dact output{font-size:14px;color:var(--mute)}
+.dact output{font-size:14px;color:var(--mute)}.btn.share{display:inline-flex;align-items:center;text-decoration:none}
+.caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
 @media(max-width:640px){.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.word span:nth-child(4){font-size:.62em;font-weight:440;font-stretch:72%}.lede{font-size:15px}.lp{grid-template-columns:minmax(0,1fr) 64px auto}.lp .vals{gap:10px}}
@@ -161,7 +162,8 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 <dialog id="dlg" aria-label="Token card">
  <canvas id="cc" width="1200" height="630"></canvas>
  <p class="sr" id="cardtxt"></p>
- <div class="dact"><button class="btn" id="copy" type="button">Copy post text</button><button class="btn ghost" id="another" type="button">Open another token</button><button class="btn ghost" id="close" type="button">Close</button><output id="copied"></output></div>
+ <div class="dact"><a class="btn share" id="share" target="_blank" rel="noopener">Share on X</a><button class="btn ghost" id="copy" type="button">Copy post text</button><button class="btn ghost" id="another" type="button">Open another token</button><button class="btn ghost" id="close" type="button">Close</button><output id="copied"></output></div>
+ <p class="caddr" id="caddr" hidden><span>Contract address</span><code id="mint"></code><button class="btn ghost" id="copyaddr" type="button">Copy address</button><output id="addrout"></output></p>
 </dialog>
 <script>
 (async()=>{
@@ -187,7 +189,8 @@ function looseAt(x,L,D){if(!Number.isFinite(D))return null;if('S' in x)return x.
  if(ia<0)return L;if(j>=ia)return D;return v.length<48?Math.max(L,D-(ia-j)/6):Math.min(D,L+(j+1)*(D-L)/48)}
 // the API returns some names and symbols HTML-escaped (M&amp;F); show them as written
 const unesc=v=>String(v).replace(/&(amp|lt|gt|quot|#39);/g,(m,e)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[e]);
-const mk=(x,L,D,S=null)=>({L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed'),tick:unesc(x.s||'?').replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
+const logoUrl=v=>typeof v==='string'&&/^https:\/\//.test(v)&&!/missing\.png/.test(v)?v:null;
+const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed'),tick:unesc(x.s||'?').replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
 let toks=[];
 if(LIVE){
  const src=snap.tokens.filter(x=>LPM[x.lp]&&x.L>=0&&x.L<=DAYS),cap=4000,stp=Math.max(1,src.length/cap);
@@ -280,35 +283,68 @@ function schedule(){
  CAP=MODE==='wallet'?Math.max(5,Math.ceil(N/3)):Math.max(100,Math.round(dead.length/6.5/50)*50);
  tiles();
  dead.sort((a,b)=>toks[a].D-toks[b].D||pDet[a]-pDet[b]);
- CY=[{start:0,n:0,full:0}];cycList=[[]];
- for(const i of dead){const c=CY[CY.length-1],q=c.n,t=toks[i];
+ const freeSlots=()=>[...Array(CAP).keys()];
+ CY=[{start:0,n:0,full:0,free:freeSlots()}];cycList=[[]];
+ for(const i of dead){const c=CY[CY.length-1],t=toks[i],q=c.free.splice(Math.floor(hsh(t.mint+'|slot|'+(CY.length-1))*c.free.length),1)[0];
   // falls from its height on the back to its slot; while a new tail grows, the next dead wait (never more than 0.4 s after D)
   const nb=Math.round(sAt(ht((t.D-t.L)*24))/STEP),fd=Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TI[TT[q*PATCH]]]-BY[nb])/2200)));
-  let arr=pDet[i]+fd;const lo=Math.min(c.start+.004*q,pD[i]+.4+fd);if(arr<lo){arr=lo;pDet[i]=arr-fd}
+  let arr=pDet[i]+fd;const lo=Math.min(c.start+.004*c.n,pD[i]+.4+fd);if(arr<lo){arr=lo;pDet[i]=arr-fd}
   pArr[i]=arr;cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;c.full=Math.max(c.full,arr);c.eDrop=Math.max(c.eDrop||0,pD[i]);P_END=Math.max(P_END,arr+.5);
-  if(c.n===CAP){c.drop=c.full+.4;c.grow=c.drop+.2;c.grown=c.grow+.8;c.settle=c.drop+3;P_END=Math.max(P_END,c.settle+.5);CY.push({start:c.grown,n:0,full:0});cycList.push([])}}
- // dropped tails relax straight and lie at the foot of the tree in a neat fan: thick ends together on the right, each newer
- // tail a little steeper, so their thin ends spread out to the left and each tail reads on its own
- const drops=CY.filter(c=>c.drop!==undefined),n=M-iB,len=(n-1)*STEP,step=Math.min(.05,.25/Math.max(1,drops.length-1)),off=4;
- // the ground sits low enough that the fan lies clear of the curl
- G.ground=Math.round(gMaxY+16+HIPW+off*Math.max(0,drops.length-1)+len*.5*Math.sin(.02+step*Math.max(0,drops.length-1))*.55+6);G.h=G.ground+14;pileTop=G.ground;
- drops.forEach((c,ci)=>{const dir=-1,ang=.02+ci*step,ca=Math.cos(ang),sa=Math.sin(ang),bx=G.w-14,by=G.ground-HIPW*.5-3-ci*off,cx=bx-len/2*ca,cy=by-len/2*sa;
-  c.fx=new Float32Array(n);c.fy=new Float32Array(n);
-  for(let q=0;q<n;q++){const s=q*STEP,lx=dir*(s-len/2),ly=-.04*len*Math.sin(Math.PI*s/len);c.fx[q]=cx+lx*ca-ly*sa;c.fy[q]=cy+lx*sa+ly*ca}
-  [c.fnx,c.fny]=normalsOf(c.fx,c.fy);
-  for(let q=0;q<n;q++)for(const sg of [1,-1])pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[iB+q]/2*sg);
-  for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[c.fx[m-iB]+c.fnx[m-iB]*lat,c.fy[m-iB]+c.fny[m-iB]*lat]);PX[i]=x;PY[i]=y}});
- // check the fan against the gecko's outline and lower the ground until every tail lies clear of the curl
- let dy=0;for(const c of drops)for(let q=0;q<n;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[iB+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[iB+q]/2*sg;
-  for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
+  if(c.n===CAP){c.drop=c.full+.4;c.grow=c.drop+.2;c.grown=c.grow+.8;c.settle=c.drop+3;CY.push({start:c.grown,n:0,full:0,free:freeSlots()});cycList.push([])}}
+ // dropped tails fall under gravity with a random spin and push, bounce, slide and settle across each other (precomputed, seeded);
+ // the ground sits low enough that the heap lies clear of the curl
+ const drops=CY.filter(c=>c.drop!==undefined),n=M-iB;
+ let ground=Math.round(gMaxY+16+HIPW*1.2);
+ for(let pass=0;pass<4;pass++){G.ground=ground;simulateDrops(drops);
+  let dy=0;for(const c of drops)for(let q=0;q<n;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[iB+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[iB+q]/2*sg;for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
+  if(dy<=0)break;ground+=Math.ceil(dy)}
+ G.h=G.ground+14;pileTop=G.ground;
+ for(const c of drops){c.settle=c.drop+Math.max(1.5,c.T);P_END=Math.max(P_END,c.settle+.5);for(let q=0;q<n;q++)for(const sg of [1,-1])pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[iB+q]/2*sg);
+  for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[c.fx[m-iB]+c.fnx[m-iB]*lat,c.fy[m-iB]+c.fny[m-iB]*lat]);PX[i]=x;PY[i]=y}}
  // which pile scales are hidden under a newer tail
  const outl=drops.map(c=>{const o=[];for(let q=0;q<n;q++)o.push([c.fx[q]+c.fnx[q]*(RW[iB+q]/2+.6),c.fy[q]+c.fny[q]*(RW[iB+q]/2+.6)]);for(let q=n-1;q>=0;q--)o.push([c.fx[q]-c.fnx[q]*(RW[iB+q]/2+.6),c.fy[q]-c.fny[q]*(RW[iB+q]/2+.6)]);return o});
  const inside=(x,y,o)=>{let a=false;for(let u=0,v=o.length-1;u<o.length;v=u++){const [xu,yu]=o[u],[xv,yv]=o[v];if((yu>y)!==(yv>y)&&x<(xv-xu)*(y-yu)/(yv-yu)+xu)a=!a}return a};
  HID=new Uint8Array(N);drops.forEach((c,ci)=>{for(const i of cycList[CY.indexOf(c)])for(let cj=ci+1;cj<drops.length;cj++)if(inside(PX[i],PY[i],outl[cj])){HID[i]=1;break}});
- if(dy>0){dy=Math.ceil(dy);G.ground+=dy;G.h+=dy;pileTop+=dy;for(const c of drops)for(let q=0;q<n;q++)c.fy[q]+=dy;for(const c of drops)for(const i of cycList[CY.indexOf(c)])PY[i]+=dy}
  pileKey=''}
 // the direction of a line at each point, unwrapped so a curl's turning adds up
 function angles(x,y){const n=x.length,a=new Float64Array(n);for(let q=0;q<n;q++){const u=Math.min(n-1,q+1),v=Math.max(0,u-1);let t=Math.atan2(y[u]-y[v],x[u]-x[v]);if(q){while(t-a[q-1]>Math.PI)t-=TAU;while(t-a[q-1]<-Math.PI)t+=TAU}a[q]=t}return a}
+/* A small rigid-body fall for each dropped tail, in order, against the ground and the tails already lying there. Seen from the
+   front, tails at the foot of the tree lie in front of and behind each other, so each lands on its own ground line (seeded) and a
+   settled tail raises the heap by under half its thickness: the heap stays low, with tails crossing at random angles. The tail is a
+   rod of circles along its relaxed (nearly straight) shape; each tail gets a seeded spin and sideways push. Stored: its path
+   (centre and angle, 60 a second), its relaxed shape about its centre, and where it ends up (fx, fy and their normals). */
+function simulateDrops(drops){
+ const n=M-iB,len=(n-1)*STEP,wq=q=>RW[iB+q];let sw=0,ss=0;for(let q=0;q<n;q++){sw+=wq(q);ss+=q*STEP*wq(q)}const sc=ss/sw;
+ // relaxed shape about its centre (x along the tail from base to tip, bowed by 4% of its length), and the curled rest shape
+ const lx=new Float32Array(n),ly=new Float32Array(n);let by=0;for(let q=0;q<n;q++){const s=q*STEP;lx[q]=s-sc;ly[q]=-.04*len*Math.sin(Math.PI*s/len);by+=ly[q]*wq(q)}by/=sw;for(let q=0;q<n;q++)ly[q]-=by;
+ let rx=0,ry=0;for(let q=0;q<n;q++){rx+=BX[iB+q]*wq(q);ry+=BY[iB+q]*wq(q)}rx/=sw;ry/=sw;
+ const th0=Math.atan2(ry-BY[iB],rx-BX[iB]);const c0=Math.cos(-th0),s0=Math.sin(-th0);
+ const cxl=new Float32Array(n),cyl=new Float32Array(n);for(let q=0;q<n;q++){const dx=BX[iB+q]-rx,dy=BY[iB+q]-ry;cxl[q]=dx*c0-dy*s0;cyl[q]=dx*s0+dy*c0}
+ const thc=angles(cxl,cyl),ths=angles(lx,ly),k2=Math.round((thc[0]-ths[0])/TAU);for(let q=0;q<n;q++)ths[q]+=k2*TAU;
+ const ball=[];for(let q=0;q<n;q+=4)ball.push([lx[q],ly[q],Math.max(2,wq(q)/2)]);
+ const I=len*len/12,BIN=2,nb=Math.ceil(G.w/BIN)+1,hm=new Float32Array(nb).fill(G.ground),floor=x=>hm[Math.max(0,Math.min(nb-1,Math.round(x/BIN)))];
+ drops.forEach((c,ci)=>{const r=mul(4242+ci*97);let x=rx,y=ry,th=th0,vx=(r()-.5)*160,vy=-40*r(),w=(r()<.5?-1:1)*(1.8+r()*2.6),still=0;const path=[],gT=G.ground-r()*28,fl=px=>Math.min(floor(px),gT);
+  Object.assign(c,{lx,ly,cxl,cyl,thc,ths,sc});
+  for(let st=0;st<240*5;st++){const dt=1/240;vy+=2200*dt;x+=vx*dt;y+=vy*dt;th+=w*dt;const ca=Math.cos(th),sa=Math.sin(th);let pen=0,touch=false;
+   for(const [bx,by2,br] of ball){const ox2=bx*ca-by2*sa,oy2=bx*sa+by2*ca,px=x+ox2,py=y+oy2;
+    if(px<br+4){x+=br+4-px;vx=Math.abs(vx)*.3}else if(px>G.w-br-4){x-=px-(G.w-br-4);vx=-Math.abs(vx)*.3}
+    const d=py+br-fl(px);if(d>0){touch=true;pen=Math.max(pen,d);const vrel=vy+w*ox2;if(vrel>0){const j=1.35*vrel/(1+ox2*ox2/I);vy-=j;w-=ox2*j/I}}}
+   if(touch){y-=pen*.8;vx*=.985;w*=.985}
+   if(st%4===0)path.push(x,y,th);
+   still=touch&&Math.abs(vx)<6&&Math.abs(vy)<6&&Math.abs(w)<.04?still+1:0;if(still>60&&st>240*.8)break}
+  c.path=Float32Array.from(path);c.T=path.length/3/60;
+  // where it lies, and the heap it leaves for the next tail
+  const ca=Math.cos(th),sa=Math.sin(th);c.fx=new Float32Array(n);c.fy=new Float32Array(n);for(let q=0;q<n;q++){c.fx[q]=x+lx[q]*ca-ly[q]*sa;c.fy[q]=y+lx[q]*sa+ly[q]*ca}
+  [c.fnx,c.fny]=normalsOf(c.fx,c.fy);
+  for(let q=0;q<n;q++)for(let u=-1;u<=1;u+=.25){const px=c.fx[q]+c.fnx[q]*wq(q)/2*u,py=c.fy[q]+c.fny[q]*wq(q)/2*u,b=Math.round(px/BIN);if(b>=0&&b<nb)hm[b]=Math.min(hm[b],G.ground-(G.ground-py)*.45)}});
+}
+// a falling tail at time dt after it breaks off: its path's centre and angle, and its shape unrolling from the curl to the relaxed line
+function fallPose(c,dt){const f=Math.min(c.path.length/3-1,dt*60),a=Math.floor(f),b=Math.min(c.path.length/3-1,a+1),u=f-a,P=c.path;
+ const x=P[a*3]+(P[b*3]-P[a*3])*u,y=P[a*3+1]+(P[b*3+1]-P[a*3+1])*u,th=P[a*3+2]+(P[b*3+2]-P[a*3+2])*u,e=easeOut(clamp01(dt/.7)),n=c.lx.length;
+ const lx=new Float32Array(n),ly=new Float32Array(n);lx[0]=c.cxl[0]+(c.lx[0]-c.cxl[0])*e;ly[0]=c.cyl[0]+(c.ly[0]-c.cyl[0])*e;
+ for(let q=1;q<n;q++){const t=c.thc[q-1]+(c.ths[q-1]-c.thc[q-1])*e;lx[q]=lx[q-1]+STEP*Math.cos(t);ly[q]=ly[q-1]+STEP*Math.sin(t)}
+ let mx=0,my=0,sw=0;for(let q=0;q<n;q++){const w=RW[iB+q];mx+=lx[q]*w;my+=ly[q]*w;sw+=w}mx/=sw;my/=sw;
+ const ca=Math.cos(th),sa=Math.sin(th),cx=new Float32Array(n),cy=new Float32Array(n);for(let q=0;q<n;q++){const ax=lx[q]-mx,ay=ly[q]-my;cx[q]=x+ax*ca-ay*sa;cy[q]=y+ax*sa+ay*ca}return[cx,cy]}
 function normalsOf(x,y){const n=x.length,nx=new Float32Array(n),ny=new Float32Array(n);for(let q=0;q<n;q++){const a=Math.max(0,q-1),b=Math.min(n-1,q+1),tx=x[b]-x[a],ty=y[b]-y[a],l=Math.hypot(tx,ty)||1;nx[q]=-ty/l;ny[q]=tx/l}return[nx,ny]}
 // the centre of a tail slot (one tile, or a patch of tiles in a wallet), given a mapping from (spine index, offset) to a point
 function patchCentre(q,f){let x=0,y=0;for(let j=0;j<PATCH;j++){const t=TT[q*PATCH+j],[a,b]=f(TI[t],TLT[t]);x+=a;y+=b}return[x/PATCH,y/PATCH]}
@@ -394,18 +430,18 @@ function legs(){
   const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
   const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55;
   // diagonal stride: same-side front and hind legs are posed opposite; widths taper from upper limb to wrist
-  const [u,l,hd,L1,L2,TLn,W1,W2,ang,len]=front?[dir(.35+.25*sg+wob,tx,ty),dir(1.15-.15*sg-wob,-tx,-ty),dir(.75,-tx,-ty),30,26,17,18,12,[-1.2,-.6,0,.6,1.15],[.62,.92,1,.95,.7]]
-   :[dir(.3+.25*sg+wob,-tx,-ty),dir(1.2+.15*sg-wob,tx,ty),dir(.7,tx,ty),38,32,20,24,14,[-1.1,-.5,.05,.55,1.05],[.6,.88,1,1.05,.72]];
+  const [u,l,hd,L1,L2,TLn,W1,W2,ang,len]=front?[dir(.35+.25*sg+wob,tx,ty),dir(1.15-.15*sg-wob,-tx,-ty),dir(.75,-tx,-ty),36,31,21,26,16,[-1.2,-.6,0,.6,1.15],[.62,.92,1,.95,.7]]
+   :[dir(.3+.25*sg+wob,-tx,-ty),dir(1.2+.15*sg-wob,tx,ty),dir(.7,tx,ty),42,35,23,26,16,[-1.1,-.5,.05,.55,1.05],[.6,.88,1,1.05,.72]];
   const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
   for(let q=0;q<5;q++){const a=ang[q]*sg,c=Math.cos(a),s=Math.sin(a),dx=hd[0]*c-hd[1]*s,dy=hd[0]*s+hd[1]*c,ln=TLn*len[q];toes.push([wx+dx*ln*.9,wy+dy*ln*.9,Math.atan2(dy,dx)]);pads.push(toes[q])}
   for(const [col,e] of [[P.limbEdge,4],[P.limb,0]]){ctx.strokeStyle=col;ctx.fillStyle=col;
    ctx.lineWidth=W1+e;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
-   if(!front){ctx.beginPath();ctx.ellipse((sx+ex)/2,(sy+ey)/2,L1*.55+e/2,14+e/2,Math.atan2(u[1],u[0]),0,TAU);ctx.fill()}
+   ctx.beginPath();ctx.ellipse((sx+ex)/2,(sy+ey)/2,L1*.55+e/2,15+e/2,Math.atan2(u[1],u[0]),0,TAU);ctx.fill()
    ctx.lineWidth=W2+e;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();
-   ctx.beginPath();ctx.arc(wx,wy,6+e/2,0,TAU);ctx.fill();
-   ctx.lineWidth=3.8+e*.55;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}}
+   ctx.beginPath();ctx.arc(wx,wy,7.5+e/2,0,TAU);ctx.fill();
+   ctx.lineWidth=4.6+e*.55;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}}
  // toe pads: broad flattened tips, with lamellae when they are big enough to see
- ctx.beginPath();for(const [px,py,a] of pads){ctx.moveTo(px+5*Math.cos(a),py+5*Math.sin(a));ctx.ellipse(px,py,5,4.2,a,0,TAU)}
+ ctx.beginPath();for(const [px,py,a] of pads){ctx.moveTo(px+6.2*Math.cos(a),py+6.2*Math.sin(a));ctx.ellipse(px,py,6.2,5.2,a,0,TAU)}
  ctx.fillStyle=P.pad;ctx.fill();ctx.strokeStyle=tint(P.limbEdge,.8);ctx.lineWidth=1.1;ctx.stroke();
  if(k*dpr>=1.2){ctx.beginPath();for(const [px,py,a] of pads){const c=Math.cos(a),s=Math.sin(a);for(const o of [-1.6,.6]){const cx=px+c*o,cy=py+s*o;ctx.moveTo(cx+s*3.2,cy-c*3.2);ctx.lineTo(cx-s*3.2,cy+c*3.2)}}ctx.strokeStyle=tint(P.limbEdge,.2);ctx.lineWidth=.8;ctx.stroke()}}
 // the gecko's outline from the snout to index b
@@ -465,10 +501,10 @@ function skinTiles(end){
   if(off){hex(dim,x,y,tx,ty,r);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place
   const f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0;
-  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else{hex(red,x,y,tx,ty,r/.86*.97);hex(redHi,x-tx*r*.3,y-ty*r*.3,tx,ty,r*.42)}}
+  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else{const R0=r/.86*.97;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
  green.forEach((g,j)=>{ctx.fillStyle=P.scales[j];ctx.fill(g)});
  ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.pile[1];ctx.fill(pale[1]);
- ctx.fillStyle=P.red;ctx.fill(red);ctx.fillStyle=P.redHi;ctx.fill(redHi);
+ ctx.fillStyle=P.redHi;ctx.fill(redHi);ctx.fillStyle=P.red;ctx.fill(red);
  for(const [x,y,tx,ty,r,f] of mixed){ctx.fillStyle=lerp(P.red,P.pale,f);ctx.beginPath();hex(ctx,x,y,tx,ty,r);ctx.fill()}
  ctx.fillStyle=tint(P.red,.3);ctx.fill(dim);ctx.fillStyle=tint(P.pale,.35);ctx.fill(dimPale)}
 // the head keeps its own markings: nostrils, ear openings, a red stripe from each nostril to the eye, and the eyes
@@ -507,12 +543,8 @@ function ell(c,x,y,rx,ry,a){c.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));c.ellips
 /* A dropped tail: as it falls (0 to 0.6 s) its curl relaxes into the nearly straight shape it will lie in; it wriggles, then
    lies still. Its scales keep their shapes and colours. Settled tails are drawn once into the pile canvas. */
 function droppedTail(c2,c,still){
- const n=M-iB,dt=still?99:p-c.drop,u=clamp01(dt/.6),e=u*u,tl=Math.max(0,dt-.6),amp=RM||still||dt<.6?0:7*Math.exp(-1.5*tl);
- let cx,cy,nx,ny;
- if(still){cx=c.fx;cy=c.fy;nx=c.fnx;ny=c.fny}else{cx=new Float32Array(n);cy=new Float32Array(n);
-  if(!c.thf){c.thr=angles(BX.subarray(iB),BY.subarray(iB));c.thf=angles(c.fx,c.fy);const k2=Math.round((c.thr[0]-c.thf[0])/TAU);for(let q=0;q<n;q++)c.thf[q]+=k2*TAU}
-  cx[0]=BX[iB]+(c.fx[0]-BX[iB])*e;cy[0]=BY[iB]+(c.fy[0]-BY[iB])*e;for(let q=1;q<n;q++){const a=c.thr[q-1]+(c.thf[q-1]-c.thr[q-1])*e;cx[q]=cx[q-1]+STEP*Math.cos(a);cy[q]=cy[q-1]+STEP*Math.sin(a)}
-  [nx,ny]=normalsOf(cx,cy);if(amp)for(let q=0;q<n;q++){const f=q/(n-1),w=amp*f*Math.sin(f*14-tl*10);cx[q]+=nx[q]*w;cy[q]+=ny[q]*w}}
+ const n=M-iB;let cx,cy,nx,ny;
+ if(still){cx=c.fx;cy=c.fy;nx=c.fnx;ny=c.fny}else{[cx,cy]=fallPose(c,p-c.drop);[nx,ny]=normalsOf(cx,cy)}
  c2.beginPath();for(let q=0;q<n;q++){const h=RW[iB+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=n-1;q>=0;q--){const h=RW[iB+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.closePath();
  c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.tileLine;c2.fill();c2.strokeStyle=tint(P.outline,.9);c2.lineWidth=1.6;c2.stroke();
  const own=new Int32Array(TT.length).fill(-1);for(const i of cycList[CY.indexOf(c)])for(let j=0;j<PATCH;j++)own[slotOf[i]*PATCH+j]=i;
@@ -586,36 +618,45 @@ const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
 const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/GT-Lockup-1.svg';
 function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=Math.PI/6+q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r*1.12)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
-function drawCard(t){
+function drawCard(t,logo){
  const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L;
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
  leaf(c,-40,690,520,150,-1.05,P.leaves[0]);leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
  c.fillStyle=tint(P.cardShadow,.35);c.beginPath();c.ellipse(250,dd?505:480,115,16,0,0,TAU);c.fill();
  c.save();c.translate(250,dd?330:290);c.rotate(dd?.42:-.1);hexPath(c,130);c.lineJoin='round';c.lineWidth=34;c.strokeStyle=dd?P.paleShade:P.redHi;c.stroke();c.fillStyle=dd?P.pale:P.red;c.fill();
- c.save();c.translate(-22,-26);hexPath(c,70);c.fillStyle=dd?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore();
+ if(logo){c.save();hexPath(c,128);c.clip();c.rotate(dd?-.42:.1);const w=logo.naturalWidth,h=logo.naturalHeight,sc=300/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
+  hexPath(c,130);c.lineWidth=dd?30:34;c.strokeStyle=dd?P.pale:P.red;c.stroke();hexPath(c,113);c.lineWidth=3;c.strokeStyle=dd?P.paleShade:P.redHi;c.stroke()}
+ else{c.save();c.translate(-22,-26);hexPath(c,70);c.fillStyle=dd?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
  if(dd){c.strokeStyle=P.crack;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-20,-150);c.lineTo(6,-62);c.lineTo(-16,4);c.lineTo(22,72);c.lineTo(6,152);c.moveTo(6,-62);c.lineTo(62,-30);c.moveTo(-16,4);c.lineTo(-70,30);c.stroke()}
- else{c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[44,40,17],[-52,62,12],[58,-74,10],[-60,-40,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
+ else if(!logo){c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[44,40,17],[-52,62,12],[58,-74,10],[-60,-40,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
  c.restore();
  let x=500;c.fillStyle=P.skin;c.textBaseline='middle';for(const [ch,w,s] of [['S',900,50],['H',700,41],['E',500,33],['D',300,26]]){c.font=`${w} ${s}px Anybody, sans-serif`;c.fillText(ch,x,84);x+=c.measureText(ch).width+3}
  c.textBaseline='alphabetic';c.fillStyle=P.ink;fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
  c.fillStyle=P.mute;c.font='500 28px Figtree, sans-serif';c.fillText(t.name,500,248);
  let pts=[],pk=0,pa=0,l2,now;
- if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;now=!dd?`${money(t.reserve)} liquidity`:''}
+ if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;now=!dd?(t.v24!=null?`Last 24 hours: ${money(t.reserve)} liquidity, ${money(t.v24)} traded`:`Liquidity now: ${money(t.reserve)}`):''}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
- const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?`Dropped off after ${ageStr(t.age)}. ${t.cause}.`:now?`Still attached after ${ageStr(a)}, with ${now}.`:`Still attached after ${ageStr(a)}.`;
+ const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?`Dropped off after ${ageStr(t.age)}. ${t.cause}.`:`Still trading after ${ageStr(a)}.`,l4=t.series?now:!dd?`${now} now`:'';
  c.fillStyle=P.ink;fitFont(c,l1,640,30,500,'Figtree');c.fillText(l1,500,318);fitFont(c,l2,640,30,500,'Figtree');c.fillText(l2,500,362);
  c.fillStyle=dd?P.shed:P.skinLight;fitFont(c,l3,640,30,600,'Figtree');c.fillText(l3,500,406);
- const x0=500,x1=1140,y0=530,hh=80,px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
+ if(l4){c.fillStyle=P.ink;fitFont(c,l4,640,26,500,'Figtree');c.fillText(l4,500,446)}
+ const x0=500,x1=1140,y0=540,hh=64,px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=dd?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=dd?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
  c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
  c.font='500 19px Figtree, sans-serif';c.fillText(isSample()?'Sample data, not real figures':`CoinGecko data as of ${MODE==='wallet'?nowStr():asOf}`,x1,600);c.textAlign='left';{const lbl='On-chain data powered by';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,60,600);c.drawImage(cgImg,60+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',60,600)}
  cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?`dropped off Solana's long tail after ${ageStr(t.age)}`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
- $('#cardtxt').textContent=cardTxt}
-async function openCard(i){cur=i;try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}drawCard(toks[i]);$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
+ $('#cardtxt').textContent=cardTxt;
+ // share on X: the composer gets the post text and the page's link (X can't take an attached image; the link preview does that later)
+ $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(location.origin+location.pathname);
+ const ca=$('#caddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?mint.slice(0,4)+'…'+mint.slice(-4):'';$('#mint').title=mint;$('#addrout').textContent=''}
+const postText=()=>cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(isSample()?' (sample data preview).':'.');
+const logos=new Map();
+function loadLogo(url){if(!url)return Promise.resolve(null);if(!logos.has(url))logos.set(url,new Promise(res=>{const im=new Image(),to=setTimeout(()=>res(null),2000);im.referrerPolicy='no-referrer';im.onload=()=>{clearTimeout(to);res(im.naturalWidth>1?im:null)};im.onerror=()=>{clearTimeout(to);res(null)};im.src=url}));return logos.get(url)}
+async function openCard(i){cur=i;let lg=null;try{[,,lg]=await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree'),loadLogo(toks[i].img)])}catch(e){}if(cur!==i)return;drawCard(toks[i],lg);$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
 function pickable(){const c=[];for(let i=0;i<N;i++)if(VIS[i]===1&&i!==cur)c.push(i);return c}
 
 /* ---------- input ---------- */
@@ -631,7 +672,8 @@ lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;fi
 $('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#another').addEventListener('click',()=>{const c=pickable();if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
-$('#copy').addEventListener('click',async()=>{const o=$('#copied'),txt=cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(isSample()?' (sample data preview).':'.');try{await navigator.clipboard.writeText(txt);o.textContent='Post text copied.'}catch(e){o.textContent='Copying is blocked here. The text: '+txt}});
+$('#copyaddr').addEventListener('click',async()=>{const o=$('#addrout'),m=toks[cur]?.mint;try{await navigator.clipboard.writeText(String(m));o.textContent='Copied'}catch(e){o.textContent='Copying is blocked here: '+m}});
+$('#copy').addEventListener('click',async()=>{const o=$('#copied'),txt=postText();try{await navigator.clipboard.writeText(txt);o.textContent='Post text copied.'}catch(e){o.textContent='Copying is blocked here. The text: '+txt}});
 
 /* ---------- the scrubber is the launch timeline: dates, launches per day, and the days that left survivors ---------- */
 function timeline(){
