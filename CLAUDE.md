@@ -1,6 +1,6 @@
 # SHED
 
-Solana's long tail, drawn as a gecko clinging head-up to a tree. Every scale is a Solana launchpad token: it appears at the hips, climbs the back while the token keeps trading, and falls into the tail when the token stops. When the tail is full of the dead, the gecko drops it at the foot of the tree and grows a new one. Visitors watch 60 days of launches play back, compare launchpads, check their own wallet, and share token cards. The scene's spec is `docs/specs/hourglass.md`.
+Solana's long tail, drawn as a gecko clinging head-up to a tree. Every scale is a Solana launchpad token: it appears at the hips, climbs the back while the token keeps trading, and falls into the tail when the token stops. When the tail is full of the dead, the gecko drops it at the foot of the tree and grows a new one. Visitors watch every launch we've followed since it was born (since 1 Dec) play back, compare launchpads, check their own wallet, and share token cards. The scene's spec is `docs/specs/hourglass.md`.
 
 Entry for the **Long Tail hackathon** (CoinGecko API × Superteam), **Analytics, Data & Media** track. Submissions close **15 Dec 2026, 23:59 UTC**. Winners announced 22 Dec.
 
@@ -44,7 +44,7 @@ python3 -m http.server 8000                           # view the page; wallet lo
 
 - **Keys.** The CoinGecko key lives only in `.env` (gitignored), the GitHub secret and the Vercel env var. Never print it, log it, commit it, put it in the front end, or paste it into chat. Before every commit, check the diff for anything key-like.
 - **Accuracy.** Every number on the page must come from `data/snapshot.json` or a live API call, computed in code. Never type a figure by hand. Sample data must always be labelled as sample.
-- **Fair survival.** Listings drop dead pools over time, so a look-back sample flatters old launches. Survival figures use only launches from the last 14 days plus launches followed from birth (`f: 1`). Don't remove this without re-running the bias check in `docs/PLAN.md`.
+- **Fair survival.** CoinGecko's launch listings start dropping dead pools after about 7 days, and old dead launches can't be found afterwards (dead-pool test, 2 Dec). So the scene and every survival figure use only launches followed from birth (`f: 1`, since 1 Dec) plus launches under 7 days old when first sampled (backfilled into the registry). 30-day survival needs 30 days of following: not before 31 Dec, and the page says so. Don't widen this without re-running the bias check in `docs/PLAN.md`.
 - **"Still trading"** means the main pool holds at least $5,000 and at least $5,000 traded in the last 24 hours (rule B, picked 2 Dec, applied in `RULES` in the script and `api/wallet.js`). Change it only with a data-analyst review, and update the page note and README.
 - **Attribution.** Onchain data shows "On-chain data powered by" + `assets/GT-Lockup-1.svg`, linked to `https://www.coingecko.com/en/api?utm_source=shed&utm_medium=referral`, next to the data and on every card. Never modify CoinGecko or GeckoTerminal logos. Never imply partnership or endorsement.
 - **Our gecko is original.** Never draw, trace or animate CoinGecko's mascot.

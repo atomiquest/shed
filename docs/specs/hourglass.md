@@ -20,7 +20,7 @@ Decided 2 Dec 2026 by atomiquest: study C from `docs/research/motion-study/`. Th
 
 - Launch: `L`; drop-off: `D` (`null` means still trading). Age at playback time `T`: `T - L`.
 - Height: a log scale of age in hours from the hips (0) to the shoulders (the oldest possible age in the window), with the bands above drawn at fixed ages.
-- Playback: the whole window (60 days) in about 30 seconds. The first day should run slower so climbing is visible; the designer decides the curve and labels the speed change.
+- Playback: the whole window (every launch followed from birth since 1 Dec, plus the backfill; decided 2 Dec, was 60 days) in about 30 seconds. The first day should run slower so climbing is visible; the designer decides the curve and labels the speed change.
 - The headline, launchpad rows and fair-survival rule are unchanged.
 
 What the real data looks like (snapshot of 1 Dec, counted the way the page counts: 2,335 launches with `L` from 0 to 60): 2,258 dropped off and 77 were still trading. Of those that dropped off, 48% did so within an hour, 76% within 6 hours, 82% within a day and 90% within a week. The hour figure is mostly a rule, not a measurement: candles are 4 hours wide, and a token that never traded, or traded only in its launch candle, is given a drop-off one hour after launch (1,055 tokens, 47%). Don't quote it as a finding. So most scales fall from the lowest bands, and the few above "1 week" stand out.

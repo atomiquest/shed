@@ -81,6 +81,12 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
     - The scene's window stays as it is until atomiquest decides
   - Wallet view: try CoinGecko's Solana wallet trades endpoint, so a wallet's gecko includes launchpad tokens it bought and sold, not only those it still holds; keep the RPC read
   - Card labels from CoinGecko's own quality signals (GT Score, mint and freeze authority, community reports), never to drop launches
+- [ ] atomiquest's decisions after the dead-pool test (2 Dec, "all your picks"):
+  1. Fair set = launches under 7 days old when first sampled, plus everything followed from birth (was 14 days). Update the script, the page note, the README and CLAUDE.md (done in CLAUDE.md)
+  2. Backfill: add look-back launches under 6 days old to the registry as followed, so fair week-one figures start about 4 Dec
+  3. Meteora DBC near-zero liquidity: use the token's total liquidity across its pools (`total_reserve_in_usd`, option D) for every token if the next run shows it's real; where that's missing too, a third state, "liquidity unknown", judged by trading only and labelled as such (option C). Never quietly relax the rule, never let the glitch kill a token
+  4. 30-day survival: not before 31 Dec; the page says "30-day figures from 31 Dec" and keeps the month mark
+  5. The scene shows the fair set only: every launch followed from birth since 1 Dec plus the backfill (about two weeks by judging). Copy changes from "60 days" to following launches from birth, everywhere (page, README, spec, demo)
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2
 
@@ -106,7 +112,8 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Analytics, Data & Media track | People mainly watch and share what SHED shows; it's the track's first suggested idea (launchpad survival study) |
 | An original gecko, not CoinGecko's mascot | Their mascot is their trademark; ours makes the entry clearly our own |
 | "Still trading" = main pool ≥ $5,000 and ≥ $5,000 traded in the last 24 hours (rule B, 2 Dec) | The $1,000 rule let zombies count as alive: CLAUDIA AI passed with $2,106 in its pool and one $1,836 window; 84 of 114 survivors held under $5,000. Liquidity is only known now, so the pool bar changes who is alive today, and the $5,000-a-day activity bar also applies to the past. Earlier, $100 had let bot dust keep dead tokens alive |
-| Survival only from the last 14 days plus launches followed from birth | Listings drop dead pools, so older launches look healthier than they were (week-one survival read 2% for 1–2 week old launches vs 14–21% for 5–8 week old ones) |
+| Fair set: launches under 7 days old plus followed from birth; the scene shows only these (2 Dec) | The dead-pool test: listings thin from about 7 days, and old dead launches can't be found afterwards. Following from birth is the only honest method, and it's the story |
+| Survival only from the last 14 days plus launches followed from birth (superseded 2 Dec) | Listings drop dead pools, so older launches look healthier than they were (week-one survival read 2% for 1–2 week old launches vs 14–21% for 5–8 week old ones) |
 | No 30-day survival before judging | It needs followed launches that are 30 days old (about 31 Dec); the page says so |
 | Solana only; five launchpads as CoinGecko lists them (Pump.fun, Bonk.fun, StonkFun, Raydium LaunchLab, Meteora DBC; decided 2 Dec after the coverage check, docs/research/launchpads.md) | A Solana hackathon. Branded launchpads (Bonk.fun, StonkFun, Bags, Jupiter Studio) run on these three programs, which made about 92% of 11.5 million new Solana tokens in Bitquery's study (Nov 2025 to Oct 2026). docs/research/launchpads.md |
 | Boop.fun left out | The API returned no pools for it |
