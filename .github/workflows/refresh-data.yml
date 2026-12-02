@@ -31,6 +31,8 @@ jobs:
           git config user.name "shed-bot"
           git config user.email "shed-bot@users.noreply.github.com"
           git add data/snapshot.json data/registry.json
+          # one-off launchpad coverage check: the script writes it once, then skips it while the file exists
+          if [ -f data/coverage.json ]; then git add data/coverage.json; fi
           git diff --cached --quiet && exit 0
           git commit -m "Refresh launch snapshot"
           # main often moves during the 15-minute run: rebase the data commit onto it before pushing
