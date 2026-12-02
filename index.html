@@ -133,7 +133,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
    <p class="when"><output class="day" id="day">1 Nov</output><span class="speed" id="speed"></span></p>
    <button class="btn ghost" id="rand" type="button">Open a random token</button>
    <div class="scrub"><svg class="strip" id="strip" viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true"></svg><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
-    <p class="key" id="key"><i id="k1"></i><span>launches each day</span><i id="k2"></i><span>launches still trading</span></p></div>
+    <p class="key" id="key"><i id="k1"></i><span>launches sampled each day</span><i id="k2"></i><span>of those, still trading</span></p></div>
   </div>
   <p class="srcnote" id="src1"></p>
  </div>
@@ -209,7 +209,8 @@ let N=toks.length,rank;const peakOf=t=>t.peak;
 function ranks(){rank=new Float32Array(N);[...toks.keys()].sort((x,y)=>peakOf(toks[x])-peakOf(toks[y])).forEach((q,p)=>rank[q]=p/N)}
 ranks();
 function liq(t,a){if(a<0||a>=t.age)return 0;const life=Number.isFinite(t.age)?t.age:24;let v=t.peak*(1-Math.exp(-a/(t.pd*.35+.03)));if(a>t.pd)v*=Math.exp(-(a-t.pd)/Math.max(.25,life*.45));if(Number.isFinite(t.age))v*=Math.min(1,(t.age-a)/(t.age*.12+.02));return v}
-function surv(list,a){let n=0,s=0;for(const t of list)if(t.L<=DAYS-a){n++;if(t.age>a)s++}return n?s/n:0}
+function survN(list,a){let n=0,s=0;for(const t of list)if(t.L<=DAYS-a){n++;if(t.age>a)s++}return[s,n]}
+function surv(list,a){const [s,n]=survN(list,a);return n?s/n:0}
 const fmt=n=>n.toLocaleString('en-US');
 const asOf=LIVE?new Date(snap.generated_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC':'';
 const money=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
@@ -268,7 +269,7 @@ function schedule(){
  for(const i of dead){const c=CY[CY.length-1],q=c.n,t=toks[i];
   // falls from its height on the back to its slot; while a new tail grows, the next dead wait pale on the back
   const nb=atH(ht((t.D-t.L)*24)),fd=Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TSI[q]]-BY[nb])/2200)));
-  let arr=pDet[i]+fd;const lo=c.start+.004*q;if(arr<lo){arr=lo;pDet[i]=arr-fd}
+  let arr=pDet[i]+fd;const lo=Math.min(c.start+.004*q,pD[i]+.4+fd);if(arr<lo){arr=lo;pDet[i]=arr-fd}
   pArr[i]=arr;cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;c.full=Math.max(c.full,arr);c.eDrop=Math.max(c.eDrop||0,pD[i]);P_END=Math.max(P_END,arr+.5);
   if(c.n===CAP){c.drop=c.full+.4;c.grow=c.drop+.2;c.grown=c.grow+.8;c.settle=c.drop+3;P_END=Math.max(P_END,c.settle+.5);CY.push({start:c.grown,n:0,full:0});cycList.push([])}}
  // where each dropped tail comes to rest at the foot of the tree, and where its scales lie
@@ -460,7 +461,7 @@ function labels(){
  {const i=Math.min(M-1,iB+Math.round(130/STEP)),x=X[i]+70;ctx.fillStyle=tint(P.mute,.95);halo('Each tail holds',x,Y[i]);halo(`${fmt(CAP)} dead tokens`,x,Y[i]+fs*1.3)}
  // the end beat: still trading next to the shoulders, dropped off next to the pile
  const a=clamp01((p-(P_END-.5))/.5);if(a>0){ctx.globalAlpha=a;let n=0,al=0,y0=1e9,y1=-1e9;
-  for(let i=0;i<N;i++){n++;if(toks[i].D>DAYS){al++;if(VIS[i]){y0=Math.min(y0,SY[i]);y1=Math.max(y1,SY[i])}}}
+  for(let i=0;i<N;i++){if(filter&&toks[i].lp.id!==filter)continue;n++;if(toks[i].D>DAYS){al++;if(VIS[i]){y0=Math.min(y0,SY[i]);y1=Math.max(y1,SY[i])}}}
   const big=(W<640?24:30)/k,small=(W<640?12:14)/k,xr=G.w/2+92;
   if(al&&y1>=y0){ctx.strokeStyle=tint(P.skinLight,.6);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,y0);ctx.lineTo(xr-8,y0);ctx.lineTo(xr-8,y1);ctx.lineTo(xr-14,y1);ctx.stroke()}
   const yt=al?y0:G.h*.25;ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.skinLight;halo(fmt(al),xr,yt+big*.35);
@@ -472,9 +473,9 @@ function labels(){
 /* ---------- words ---------- */
 const statEl=$('#stat'),dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#tip'),lps=$('#lps');
 const fair=t=>!LIVE||t.f||t.L>=DAYS-14,FAIR=toks.filter(fair),MONTH=LIVE&&FAIR.filter(t=>t.L<=DAYS-30).length>=50,AMAX=MONTH?30:7,STEPS=MONTH?[...Array(31).keys()]:Array.from({length:29},(_,i)=>i/4),S7={all:surv(FAIR,7)},S30={all:MONTH?surv(FAIR,30):null};
-const rowsH=LP.filter(l=>toks.some(t=>t.lp===l)).map(l=>{const list=FAIR.filter(t=>t.lp===l),c=STEPS.map(a=>[a,surv(list,a)]);S7[l.id]=surv(list,7);S30[l.id]=MONTH?surv(list,30):null;return{l,n:toks.filter(t=>t.lp===l).length,c,w:S7[l.id],m:S30[l.id]}}).sort((a,b)=>b.w-a.w);
+const rowsH=LP.filter(l=>toks.some(t=>t.lp===l)).map(l=>{const list=FAIR.filter(t=>t.lp===l),c=STEPS.map(a=>[a,surv(list,a)]);S7[l.id]=surv(list,7);S30[l.id]=MONTH?surv(list,30):null;return{l,n:toks.filter(t=>t.lp===l).length,j:list.filter(t=>t.L<=DAYS-7).length,c,w:S7[l.id],m:S30[l.id]}}).sort((a,b)=>b.w-a.w);
 const spark=c=>{const X=a=>(2+a/AMAX*108).toFixed(1),Y=v=>(33-v*30).toFixed(1),p=c.map(([a,v])=>`${X(a)},${Y(v)}`);return `<svg viewBox="0 0 112 36" aria-hidden="true"><path d="M2,33 L${p.join(' L')} L110,33Z" fill="${tint(P.skin,.18)}"/><polyline points="${p.join(' ')}" fill="none" stroke="${P.skin}" stroke-width="2" stroke-linejoin="round"/>${c.filter(([a])=>a===7||a===30).map(([a,v])=>`<circle cx="${X(a)}" cy="${Y(v)}" r="3" fill="${P.skinLight}"/>`).join('')}</svg>`};
-lps.innerHTML=rowsH.map(r=>`<button class="lp" type="button" data-id="${r.l.id}" aria-pressed="false"><span><b>${r.l.name}</b><small>${fmt(r.n)} ${LIVE?'sampled':'launched'}</small></span>${spark(r.c)}<span class="vals"><span class="v"><b>${Math.round(r.w*100)}%</b><small>1 week</small></span>${MONTH?`<span class="v"><b>${Math.round(r.m*100)}%</b><small>1 month</small></span>`:''}</span></button>`).join('');
+lps.innerHTML=rowsH.map(r=>`<button class="lp" type="button" data-id="${r.l.id}" aria-pressed="false"><span><b>${r.l.name}</b><small>${fmt(r.n)} ${LIVE?`sampled, ${fmt(r.j)} judged`:'launched'}</small></span>${spark(r.c)}<span class="vals"><span class="v"><b>${Math.round(r.w*100)}%</b><small>1 week</small></span>${MONTH?`<span class="v"><b>${Math.round(r.m*100)}%</b><small>1 month</small></span>`:''}</span></button>`).join('');
 let MODE='solana',WSAMPLE=false,SOL=null;
 const isSample=()=>MODE==='wallet'?WSAMPLE:!LIVE;
 const nowStr=()=>new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
@@ -487,8 +488,9 @@ function statText(){
  const list=filter?toks.filter(t=>t.lp.id===filter):toks,nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0;
  for(const t of list)if(t.L<=T){n++;if(t.D>T)al++}
  const what=n===1?(LIVE?'launch we sampled':'token launched'):(LIVE?'launches we sampled':'tokens launched');
- const lasted=(s,w)=>s>=.5?`${Math.round(s*100)}% lasted ${w}`:s>0?`1 in ${Math.round(1/s)} lasted ${w}`:`none lasted ${w}`;
- if(T>=DAYS){const k=filter||'all';if(filter&&S7[k]===undefined)S7[k]=surv(FAIR.filter(t=>t.lp.id===filter),7);const w=lasted(S7[k],'a week')+(MONTH?` and ${lasted(S30[k],'a month')}`:'');return `Of ${fmt(n)} ${what} on ${nm} in the last ${Math.round(DAYS)} days, ${fmt(al)} ${al===1?'is':'are'} still trading and ${fmt(n-al)} ${n-al===1?'has':'have'} dropped off. Of the launches we can judge fairly, ${w}.`}
+ if(T>=DAYS){const fl=filter?FAIR.filter(t=>t.lp.id===filter):FAIR,[s7,n7]=survN(fl,7),[s30,n30]=MONTH?survN(fl,30):[0,0];
+  const w=n7?`Of the ${fmt(n7)} ${n7===1?'launch':'launches'} we can judge fairly, ${s7?fmt(s7):'none'} lasted a week${MONTH&&n30?`, and ${s30?fmt(s30):'none'} of ${fmt(n30)} lasted a month`:''}.`:'None of these launches is old enough to judge fairly yet.';
+  return `Of ${fmt(n)} ${what} on ${nm} in the last ${Math.round(DAYS)} days, ${fmt(al)} ${al===1?'is':'are'} still trading and ${fmt(n-al)} ${n-al===1?'has':'have'} dropped off. ${w}`}
  if(!n)return `${dstr(T)}. The tail is about to grow.`;
  return `${dstr(T)}. Of ${fmt(n)} ${what} on ${nm} so far, ${fmt(al)} ${al===1?'is':'are'} still trading.`}
 let lastS='',lastD='',lastV='';
@@ -503,7 +505,7 @@ const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.s
 function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=Math.PI/6+q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r*1.12)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
 function drawCard(t){
- const c=c2,dd=t.D<=T,a=dd?t.age:T-t.L;
+ const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L;
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
  leaf(c,-40,690,520,150,-1.05,P.leaves[0]);leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
@@ -517,7 +519,7 @@ function drawCard(t){
  c.textBaseline='alphabetic';c.fillStyle=P.ink;fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
  c.fillStyle=P.mute;c.font='500 28px Figtree, sans-serif';c.fillText(t.name,500,248);
  let pts=[],pk=0,pa=0,l2,now;
- if(t.series){pts=t.series.length>1?t.series:[0,0];pts.forEach(v=>{if(v>pk)pk=v});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;now=T>=DAYS&&!Number.isFinite(t.D)?`${money(t.reserve)} liquidity`:''}
+ if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;now=!dd?`${money(t.reserve)} liquidity`:''}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
  const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?`Dropped off after ${ageStr(t.age)}. ${t.cause}.`:now?`Still attached after ${ageStr(a)}, with ${now}.`:`Still attached after ${ageStr(a)}.`;
@@ -527,7 +529,7 @@ function drawCard(t){
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=dd?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=dd?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
- c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?`Trading volume from launch to ${fin?'drop-off':'now'}`:`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
+ c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
  c.font='500 19px Figtree, sans-serif';c.fillText(isSample()?'Sample data, not real figures':`CoinGecko data as of ${MODE==='wallet'?nowStr():asOf}`,x1,600);c.textAlign='left';{const lbl='On-chain data powered by';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,60,600);c.drawImage(cgImg,60+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',60,600)}
  cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?`dropped off Solana's long tail after ${ageStr(t.age)}`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
  $('#cardtxt').textContent=cardTxt}
@@ -555,7 +557,7 @@ function timeline(){
  for(const t of toks){const d=Math.min(days-1,Math.max(0,Math.floor(t.L)));L[d]++;if(!(t.D<=DAYS))A[d]++}
  const mL=Math.max(1,...L),mA=Math.max(1,...A),w=1000/DAYS;let svg='';
  for(let d=0;d<days;d++){const x=(d*w).toFixed(1),bw=Math.max(1,w*.8).toFixed(1);if(L[d]){const h=(16*Math.sqrt(L[d]/mL)).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.lineHi}"/>`}
-  if(A[d]){const h=Math.max(4,16*Math.sqrt(A[d]/mA)).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.skin}"/>`}}
+  if(A[d]){const h=Math.max(2,16*Math.sqrt(L[d]/mL)*A[d]/L[d]).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.skin}"/>`}}
  $('#strip').innerHTML=svg;$('#k1').style.background=P.lineHi;$('#k2').style.background=P.skin;marks()}
 // dates under the slider: the window's ends and the first of each month between them, dropping any that would crowd
 function marks(){
@@ -574,7 +576,7 @@ function useData(list,days,t0){
  alloc();ranks();build();schedule();filter=null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
  slider.max=DAYS;timeline();
- $('#lede').textContent=MODE==='wallet'?"Each scale on this gecko is a launchpad token from this wallet. Launches appear at its hips and climb its back while they keep trading, higher the longer they last. When a token stops trading, its scale goes pale and falls into the tail.":`Each scale on this gecko is a Solana launchpad token from the last ${Math.round(DAYS)} days. New launches appear at its hips and climb its back while they keep trading, higher the longer they last. When a token stops trading, its scale goes pale and falls into the tail.`;
+ $('#lede').textContent=MODE==='wallet'?"Each scale on this gecko is a launchpad token from this wallet. Launches appear at its hips and climb its back while they keep trading, higher the longer they last. Shortly before a token stops trading its scale goes pale; when it stops, the scale falls into the tail.":`Each scale on this gecko is a Solana launchpad token from the last ${Math.round(DAYS)} days. New launches appear at its hips and climb its back while they keep trading, higher the longer they last. Shortly before a token stops trading its scale goes pale; when it stops, the scale falls into the tail.`;
  T=RM?DAYS:0;p=RM?P_END:0;EX=RM;slider.value=T;resize();playing=!RM;lastS='';lastD='';lastV='';label()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
@@ -625,7 +627,7 @@ function frame(now){
  requestAnimationFrame(frame)}
 T=RM?DAYS:0;slider.max=DAYS;slider.value=T;
 timeline();
-$('#lede').textContent=`Each scale on this gecko is a Solana launchpad token from the last ${Math.round(DAYS)} days. New launches appear at its hips and climb its back while they keep trading, higher the longer they last. When a token stops trading, its scale goes pale and falls into the tail.`;
+$('#lede').textContent=`Each scale on this gecko is a Solana launchpad token from the last ${Math.round(DAYS)} days. New launches appear at its hips and climb its back while they keep trading, higher the longer they last. Shortly before a token stops trading its scale goes pale; when it stops, the scale falls into the tail.`;
 $('#ptext').textContent=`Share of tokens still trading ${MONTH?'one week and one month':'one week'} after launch, and how fast they fall in the first week. Pick a launchpad to light up its scales on the gecko.`;
 {const src=$('#src1'),ep=['/onchain/pools/megafilter','/onchain/networks/solana/tokens/multi','/onchain/networks/solana/tokens/{address}/ohlcv'],parts=[LIVE?'Launches from ':'This preview uses sample data. Live, launches come from ',ep[0],' on each launchpad, sorted by pool creation time. Where each token trades now from ',ep[1],'. When trading stopped from 4-hour candles at ',ep[2],'.'];
  src.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
