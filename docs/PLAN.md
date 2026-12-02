@@ -68,6 +68,11 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 - [ ] Mobile performance with 4,000 scales
 - [ ] Relabel launchpads by launch program (docs/research/launchpads.md): "LetsBonk" → "Raydium LaunchLab" (StonkFun, Bonk.fun and others launch on it; none of our 577 LaunchLab tokens is a Bonk.fun token); "Meteora DBC" gets a note (Bags, Jupiter Studio and others). Page, token cards, README, the snapshot's launchpad names
 - [ ] data-analyst: one-off coverage check in the data job: a day of new pools on each of our three DEX ids, plus any other Solana DEX id in CoinGecko that looks like a launchpad. Add a launchpad if it makes a real share; otherwise the README says why these three, with the counts
+- [ ] From the hackathon check (docs/research/hackathon-check-2-dec.md):
+  - One line by the scene and on the card: "still trading", "dropped off" and the other labels are SHED's, computed from CoinGecko data, not CoinGecko fields (a rule in the kit)
+  - data-analyst: test `include_inactive_source=true` and `last_trade_timestamp`, and whether megafilter returns dead pools for an old window (with `reserve_in_usd_max` or `tx_count_max`). If dead launches can be found, the 60-day scene can be fair at the source and 30-day survival becomes possible before judging. Do this before atomiquest decides on the scene's window
+  - Wallet view: try CoinGecko's Solana wallet trades endpoint, so a wallet's gecko includes launchpad tokens it bought and sold, not only those it still holds; keep the RPC read
+  - Card labels from CoinGecko's own quality signals (GT Score, mint and freeze authority, community reports), never to drop launches
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2
 
@@ -75,7 +80,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 - [ ] Accessibility and edge cases (empty wallet, API errors, slow networks)
 - [ ] README: 2 to 4 screenshots or GIFs, final numbers checked by the data-analyst
-- [ ] Build in public: one or two posts on X tagging @coingecko_api and @superteam (you, drafted by the storyteller)
+- [ ] Build in public: one or two posts on X tagging @coingecko_api and @superteam (you, drafted by the storyteller). It's on the kit's "Before you submit" checklist, so post at least once before 14 Dec
 
 ## Phase 4: ship (12 to 14 Dec)
 

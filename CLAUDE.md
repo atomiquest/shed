@@ -49,6 +49,7 @@ python3 -m http.server 8000                           # view the page; wallet lo
 - **Attribution.** Onchain data shows "On-chain data powered by" + `assets/GT-Lockup-1.svg`, linked to `https://www.coingecko.com/en/api?utm_source=shed&utm_medium=referral`, next to the data and on every card. Never modify CoinGecko or GeckoTerminal logos. Never imply partnership or endorsement.
 - **Our gecko is original.** Never draw, trace or animate CoinGecko's mascot.
 - **No financial advice.** Describe what happened; never tell anyone to buy, sell or hold.
+- **Our labels are ours.** "Still trading", "dropped off", loosening, copycat notes and any score we compute are SHED's labels from CoinGecko data, not CoinGecko fields, and the UI says so (hackathon rule, KIT.md).
 
 ## Design system
 
@@ -88,4 +89,7 @@ Setup steps, kickoff prompt and the rules for working together: `docs/TEAM.md`.
 ```bash
 npx skills add coingecko/skills -g -y
 claude mcp add --transport http coingecko https://mcp.pro-api.coingecko.com/mcp
+npx skills add https://github.com/solana-foundation/solana-dev-skill   # Solana APIs and conventions (the kit recommends it)
 ```
+
+`.mcp.json` also adds the Solana MCP server (Solana and Anchor docs).
