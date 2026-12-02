@@ -67,8 +67,12 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 ## Phase 2: live (5 to 9 Dec)
 
-- [ ] Deploy on Vercel with `COINGECKO_API_KEY` (you)
-- [ ] Test wallet lookups against the real API with a few real wallets
+- [x] Deploy on Vercel with `COINGECKO_API_KEY` (you) (done 2 Dec: live at https://shed-zeta.vercel.app, Hobby plan, project `shed` on atomiquest's account, preset Other, no build step; env vars `COINGECKO_API_KEY` and `SOLANA_RPC_URL` (Helius) for Production and Preview, marked sensitive. Every push to `main` redeploys, including the data refresh)
+- [ ] Test wallet lookups against the real API with a few real wallets (first check 2 Dec, OG SHED: one busy public wallet, `/api/wallet` answered 200 in 3.6 s with rule B, 3 launchpad tokens found, cards drawn, zero console errors. Still to try: atomiquest's own wallet, a fresh wallet with no tokens, an invalid address)
+- [ ] Token logos sometimes missing on cards (found 2 Dec on the live site): `loadLogo` gives up after 2 s and caches the miss, so the logo never comes back until a reload. The first logo from `coin-images.coingecko.com` took 3.9 s (GeckoTerminal's assets took under 0.7 s); $TOUCHGRASS's card showed an empty hexagon though its image loads. Fix: draw the card at once, redraw it when the logo arrives if it's still open, don't cache failures, and allow about 8 s
+- [ ] Wallet lookups check only the first 120 token accounts (`MAX_MINTS`), in RPC order, but the page says "3 launchpad tokens found" with no hint of that. Return the wallet's total and say "checked 120 of N token accounts" when capped; check mints ending in `pump` or `bonk` first so the cap keeps the likely launchpad tokens
+- [ ] Wallet timeline: the first two date labels overlap ("5 Jun 25" runs into "1 Sept 25") when a wallet spans more than a year. Drop a label that would collide
+- [ ] Wallet copy says "your launchpad tokens" for any pasted address. Say "this wallet's" unless the visitor connected the wallet
 - [ ] Share flow: save card image, "Post on X" link, link preview image for the site
 - [ ] Mobile performance with 4,000 scales
 - [x] Relabel launchpads by launch program (done 2 Dec; after the coverage check, five launchpads as CoinGecko lists them) (docs/research/launchpads.md): "LetsBonk" → "Raydium LaunchLab" (StonkFun, Bonk.fun and others launch on it; none of our 577 LaunchLab tokens is a Bonk.fun token); "Meteora DBC" gets a note (Bags, Jupiter Studio and others). Page, token cards, README, the snapshot's launchpad names
@@ -157,7 +161,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
-- Do you want a custom domain (for example shed.fun), or is a vercel.app link fine?
+- Do you want a custom domain (for example shed.fun), or is the current link fine? It's https://shed-zeta.vercel.app; you can rename the project in Vercel to get a nicer free one such as shed-gecko.vercel.app, if it's free
 - Do you post on X under your own account during the build?
 
 ## Bias check (data-analyst)
