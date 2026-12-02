@@ -1,0 +1,517 @@
+{
+ "about": "Copied from data/sample-30day.json by scripts/summarize-sample.mjs for the page; see that file for the method and every sampled token.",
+ "generated_at": "2026-12-02T17:42:07.193Z",
+ "window": {
+  "from": "2026-10-25T00:00:00.000Z",
+  "to": "2026-11-01T00:00:00.000Z"
+ },
+ "rules": {
+  "alive_reserve_usd": 5000,
+  "volume_24h_usd": 5000,
+  "liquidity_unknown_below_usd": 10,
+  "drop_off": "end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; now if only liquidity fails (fetch-snapshot.mjs)"
+ },
+ "calibration": {
+  "window": {
+   "from": "2026-12-01T09:00:00.000Z",
+   "to": "2026-12-01T16:00:00.000Z"
+  },
+  "pass": false,
+  "reasons": [
+   "letsbonk-fun: no launch followed from birth checked for coverage; too few for a day-one comparison (December sample 36, followed 0; at least 10 each)",
+   "stonkfun: no launch followed from birth checked for coverage; too few for a day-one comparison (December sample 163, followed 0; at least 10 each)"
+  ]
+ },
+ "judging": {
+  "self_check": {
+   "checked": 5996,
+   "disagree": 0,
+   "rules_match": true,
+   "error": null
+  },
+  "h24_check": {
+   "tokens": 5971,
+   "with_h24": 5571,
+   "tested": 5552,
+   "contradictions": 1,
+   "candles_at_bar": 16,
+   "h24_under_90pct": 1,
+   "v24_source": "token"
+  }
+ },
+ "launchpads": {
+  "pump-fun": {
+   "fit_for_page": true,
+   "sampled": 1000,
+   "found": 1000,
+   "unfound": 0,
+   "other_dex": 0,
+   "judged": 1000,
+   "not_judged": 0,
+   "found_share": {
+    "k": 1000,
+    "n": 1000,
+    "pct": 100,
+    "ci95": [
+     0.9962,
+     1
+    ]
+   },
+   "other_dex_ids": {},
+   "lasted": {
+    "1": {
+     "unfound_left_out": {
+      "k": 7,
+      "n": 1000,
+      "pct": 0.7,
+      "ci95": [
+       0.0034,
+       0.0144
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 7,
+      "n": 1000,
+      "pct": 0.7,
+      "ci95": [
+       0.0034,
+       0.0144
+      ]
+     }
+    },
+    "7": {
+     "unfound_left_out": {
+      "k": 2,
+      "n": 1000,
+      "pct": 0.2,
+      "ci95": [
+       0.0005,
+       0.0073
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 2,
+      "n": 1000,
+      "pct": 0.2,
+      "ci95": [
+       0.0005,
+       0.0073
+      ]
+     }
+    },
+    "30": {
+     "unfound_left_out": {
+      "k": 1,
+      "n": 1000,
+      "pct": 0.1,
+      "ci95": [
+       0.0002,
+       0.0056
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 1,
+      "n": 1000,
+      "pct": 0.1,
+      "ci95": [
+       0.0002,
+       0.0056
+      ]
+     }
+    }
+   },
+   "listed": 309214,
+   "estimated_period_total": 308289,
+   "census": false,
+   "windows": null,
+   "coverage": {
+    "checked": 12,
+    "in_list": 12,
+    "missing": 0,
+    "label_mismatch": 0
+   },
+   "source_attribution": "Launch list: Pump.fun creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+  },
+  "raydium-launchlab": {
+   "fit_for_page": true,
+   "sampled": 1000,
+   "found": 863,
+   "unfound": 137,
+   "other_dex": 0,
+   "judged": 862,
+   "not_judged": 1,
+   "found_share": {
+    "k": 863,
+    "n": 1000,
+    "pct": 86.3,
+    "ci95": [
+     0.8403,
+     0.8829
+    ]
+   },
+   "other_dex_ids": {},
+   "lasted": {
+    "1": {
+     "unfound_left_out": {
+      "k": 46,
+      "n": 862,
+      "pct": 5.34,
+      "ci95": [
+       0.0402,
+       0.0704
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 46,
+      "n": 999,
+      "pct": 4.6,
+      "ci95": [
+       0.0347,
+       0.0609
+      ]
+     }
+    },
+    "7": {
+     "unfound_left_out": {
+      "k": 17,
+      "n": 862,
+      "pct": 1.97,
+      "ci95": [
+       0.0123,
+       0.0314
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 17,
+      "n": 999,
+      "pct": 1.7,
+      "ci95": [
+       0.0107,
+       0.0271
+      ]
+     }
+    },
+    "30": {
+     "unfound_left_out": {
+      "k": 2,
+      "n": 862,
+      "pct": 0.23,
+      "ci95": [
+       0.0006,
+       0.0084
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 2,
+      "n": 999,
+      "pct": 0.2,
+      "ci95": [
+       0.0005,
+       0.0073
+      ]
+     }
+    }
+   },
+   "listed": 4835,
+   "estimated_period_total": 4835,
+   "census": true,
+   "windows": {
+    "done": 1008,
+    "total": 1008,
+    "minutes": 10,
+    "stopped": "all windows done"
+   },
+   "coverage": {
+    "checked": 13,
+    "in_list": 13,
+    "missing": 0,
+    "label_mismatch": 0
+   },
+   "source_attribution": "Launch list: Raydium LaunchLab creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+  },
+  "meteora-dbc": {
+   "fit_for_page": true,
+   "sampled": 1000,
+   "found": 908,
+   "unfound": 35,
+   "other_dex": 57,
+   "judged": 908,
+   "not_judged": 0,
+   "found_share": {
+    "k": 908,
+    "n": 943,
+    "pct": 96.29,
+    "ci95": [
+     0.9488,
+     0.9732
+    ]
+   },
+   "other_dex_ids": {
+    "bags-fm": 52,
+    "moonshot": 5
+   },
+   "lasted": {
+    "1": {
+     "unfound_left_out": {
+      "k": 10,
+      "n": 908,
+      "pct": 1.1,
+      "ci95": [
+       0.006,
+       0.0202
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 10,
+      "n": 943,
+      "pct": 1.06,
+      "ci95": [
+       0.0058,
+       0.0194
+      ]
+     }
+    },
+    "7": {
+     "unfound_left_out": {
+      "k": 1,
+      "n": 908,
+      "pct": 0.11,
+      "ci95": [
+       0.0002,
+       0.0062
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 1,
+      "n": 943,
+      "pct": 0.11,
+      "ci95": [
+       0.0002,
+       0.006
+      ]
+     }
+    },
+    "30": {
+     "unfound_left_out": {
+      "k": 0,
+      "n": 908,
+      "pct": 0,
+      "ci95": [
+       0,
+       0.0042
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 0,
+      "n": 943,
+      "pct": 0,
+      "ci95": [
+       0,
+       0.0041
+      ]
+     }
+    }
+   },
+   "listed": 1054,
+   "estimated_period_total": 18972,
+   "census": false,
+   "windows": {
+    "done": 56,
+    "total": 1008,
+    "minutes": 10,
+    "stopped": "every launchpad reached its target"
+   },
+   "coverage": {
+    "checked": 12,
+    "in_list": 12,
+    "missing": 0,
+    "label_mismatch": 0
+   },
+   "source_attribution": "Launch list: Meteora DBC creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+  },
+  "letsbonk-fun": {
+   "fit_for_page": false,
+   "sampled": 444,
+   "found": 439,
+   "unfound": 5,
+   "other_dex": 0,
+   "judged": 439,
+   "not_judged": 0,
+   "found_share": {
+    "k": 439,
+    "n": 444,
+    "pct": 98.87,
+    "ci95": [
+     0.9739,
+     0.9952
+    ]
+   },
+   "other_dex_ids": {},
+   "lasted": {
+    "1": {
+     "unfound_left_out": {
+      "k": 1,
+      "n": 439,
+      "pct": 0.23,
+      "ci95": [
+       0.0004,
+       0.0128
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 1,
+      "n": 444,
+      "pct": 0.23,
+      "ci95": [
+       0.0004,
+       0.0126
+      ]
+     }
+    },
+    "7": {
+     "unfound_left_out": {
+      "k": 1,
+      "n": 439,
+      "pct": 0.23,
+      "ci95": [
+       0.0004,
+       0.0128
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 1,
+      "n": 444,
+      "pct": 0.23,
+      "ci95": [
+       0.0004,
+       0.0126
+      ]
+     }
+    },
+    "30": {
+     "unfound_left_out": {
+      "k": 1,
+      "n": 439,
+      "pct": 0.23,
+      "ci95": [
+       0.0004,
+       0.0128
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 1,
+      "n": 444,
+      "pct": 0.23,
+      "ci95": [
+       0.0004,
+       0.0126
+      ]
+     }
+    }
+   },
+   "listed": 444,
+   "estimated_period_total": 444,
+   "census": true,
+   "windows": {
+    "done": 1008,
+    "total": 1008,
+    "minutes": 10,
+    "stopped": "all windows done"
+   },
+   "coverage": null,
+   "source_attribution": "Launch list: Bonk.fun creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+  },
+  "stonkfun": {
+   "fit_for_page": false,
+   "sampled": 1000,
+   "found": 805,
+   "unfound": 195,
+   "other_dex": 0,
+   "judged": 805,
+   "not_judged": 0,
+   "found_share": {
+    "k": 805,
+    "n": 1000,
+    "pct": 80.5,
+    "ci95": [
+     0.7793,
+     0.8284
+    ]
+   },
+   "other_dex_ids": {},
+   "lasted": {
+    "1": {
+     "unfound_left_out": {
+      "k": 19,
+      "n": 805,
+      "pct": 2.36,
+      "ci95": [
+       0.0152,
+       0.0366
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 19,
+      "n": 1000,
+      "pct": 1.9,
+      "ci95": [
+       0.0122,
+       0.0295
+      ]
+     }
+    },
+    "7": {
+     "unfound_left_out": {
+      "k": 3,
+      "n": 805,
+      "pct": 0.37,
+      "ci95": [
+       0.0013,
+       0.0109
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 3,
+      "n": 1000,
+      "pct": 0.3,
+      "ci95": [
+       0.001,
+       0.0088
+      ]
+     }
+    },
+    "30": {
+     "unfound_left_out": {
+      "k": 1,
+      "n": 805,
+      "pct": 0.12,
+      "ci95": [
+       0.0002,
+       0.007
+      ]
+     },
+     "unfound_as_dead": {
+      "k": 1,
+      "n": 1000,
+      "pct": 0.1,
+      "ci95": [
+       0.0002,
+       0.0056
+      ]
+     }
+    }
+   },
+   "listed": 8392,
+   "estimated_period_total": 8392,
+   "census": true,
+   "windows": {
+    "done": 1008,
+    "total": 1008,
+    "minutes": 10,
+    "stopped": "all windows done"
+   },
+   "coverage": null,
+   "source_attribution": "Launch list: StonkFun creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+  }
+ }
+}

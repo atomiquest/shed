@@ -12,6 +12,7 @@ Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Dat
 - Hover or tap a scale to see the token and whether it is still trading.
 - Open a token's card: when it launched, its peak trading, and how long it lasted.
 - Compare launchpads: the share of tokens still trading one week after launch, with a survival curve for each (one month after launch once the launches SHED follows are 30 days old, in late December).
+- See what happened a month later: 1-, 7- and 30-day survival for each launchpad from a random sample of one past week's launches (25 to 31 Oct), each with its sample size and 95% range.
 - Check your own wallet: connect a Solana wallet or paste any address, and your launchpad tokens become the gecko's tail.
 
 ## Run it locally
@@ -44,6 +45,7 @@ The key never reaches the browser.
 | Sample launches | `/onchain/pools/megafilter` with `networks=solana`, `dexes=<launchpad>`, `sort=pool_created_at_desc` and pool-age windows | 2 new launches an hour on each launchpad (Pump.fun, Bonk.fun, StonkFun, Raydium LaunchLab, Meteora DBC), for every UTC hour since SHED started following them |
 | Find where each token trades now | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Each token's main pool and its liquidity today, including the DEX pool a token moved to after leaving its bonding curve; the token's image and its USD volume in the last 24 hours, for the token card |
 | Trading history | `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4` | 4-hour candles across all of a token's pools, from launch to now, used to find when trading stopped and the token's peak |
+| 30-day sample | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` (with `include_inactive_source=true` for addresses it doesn't return), `/onchain/networks/solana/pools/multi/{addresses}` and `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4` | Judges each launch in the onchain sample by its mint address: whether CoinGecko knows it, which launchpad CoinGecko files its launch pool under, and when its trading stopped, with the same rule as the main snapshot |
 | Wallet lookups | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` and `/onchain/networks/solana/tokens/{address}/ohlcv/day` | For a connected wallet: which of its tokens came from a launchpad, where each trades now, and when it stopped |
 
 A token counts as still trading when its main pool (its pool with the most liquidity on CoinGecko) holds at least $5,000 and at least $5,000 of the token traded in the last 24 hours (its 24-hour volume across all its pools from `tokens/multi`, or the sum of its 4-hour candles where that figure is missing or fails the run's check). The bars leave out tokens kept barely alive by tiny bot trades and pools with almost nothing in them. Otherwise it dropped off at the end of the last 4-hour candle that closed 24 hours with $5,000 of trading (one hour after launch if none did), or at the snapshot time if only its liquidity falls short. The wallet lookup uses the same bars, with daily candles for the drop-off day.
@@ -85,6 +87,7 @@ Background, the counting method and sources: `docs/research/launchpads.md`.
 ## How Solana is used
 
 - **Solana onchain data.** Everything SHED shows is about Solana: tokens launched on Solana launchpads, their pools on Solana DEXes, and their trading history there.
+- **Onchain launch list for 30-day survival.** CoinGecko's launch listings drop dead pools after about a week, so a month-old launch that died can't be found in them. SHED's "A month later" figures therefore start from Solana itself: `scripts/sample-30day.mjs` reads every launch on the five launchpads between 25 and 31 Oct from Solana mainnet creation transactions, through Helius RPC (`SOLANA_RPC_URL`, a repository secret). For Pump.fun it pages `getSignaturesForAddress` on the Pump.fun mint authority and reads a seeded random 1,000 creations with `getTransaction`. For Meteora DBC and Raydium LaunchLab (which also runs Bonk.fun and StonkFun, told apart by the platform config in each creation) it reads all program transactions in randomly ordered 10-minute windows with Helius's `getTransactionsForAddress` and keeps the creations. Each launch is then judged with CoinGecko by its mint address. Before the November sample, the same code draws a sample for hours SHED followed from birth in December and checks that every followed launch is in the onchain list with the same launchpad; launchpads without enough followed launches are shown with a note. The full sample, with every sampled mint and its creation signature, is in `data/sample-30day.json`; the page reads the copy of its figures in `data/sample-30day-summary.json` (`scripts/summarize-sample.mjs`). The job runs in GitHub Actions (`.github/workflows/sample-30day.yml`, by hand or when the script changes) and never prints the RPC URL, which holds a key.
 - **Wallet connect.** Visitors connect a Solana wallet (Phantom, Solflare or Backpack) or paste an address. The server reads the wallet's token accounts from Solana RPC (`getTokenAccountsByOwner`, for both the Token and Token-2022 programs), including tokens sold down to zero, then checks each one with CoinGecko. The gecko's tail becomes that wallet's launchpad tokens.
 
 ## Project layout
@@ -94,8 +97,11 @@ assets/GT-Lockup-1.svg         official GeckoTerminal lockup (Brand Kit), used f
 index.html                     the page: gecko, timeline, launchpad survival, token cards, wallet view
 api/wallet.js                  serverless wallet lookup (Solana RPC + CoinGecko)
 scripts/fetch-snapshot.mjs     builds data/snapshot.json from the CoinGecko API
+scripts/sample-30day.mjs       the 30-day sample: launches listed from Solana mainnet (Helius RPC), judged with the CoinGecko API
+scripts/summarize-sample.mjs   copies the sample's figures into data/sample-30day-summary.json for the page
 data/snapshot.json             latest data (written by the script or the scheduled Action)
 data/registry.json             every launch SHED follows (from birth or backfilled), added to on every run
+data/sample-30day.json         the 30-day sample: every sampled launch, the calibration and the results
 .github/workflows/             scheduled data refresh
 .env.example                   where your API key goes (copy to .env)
 ```

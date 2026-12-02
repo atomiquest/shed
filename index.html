@@ -103,6 +103,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .wact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .linkbtn{min-height:44px;padding:0;border:0;background:none;color:var(--skin2);font:inherit;text-decoration:underline;cursor:pointer}
 .note{margin:20px 0 0;max-width:90ch;font-size:13px;color:var(--mute)}
+.month{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}.month[hidden]{display:none}
+.month h3{margin:0 0 8px;font:600 clamp(20px,2vw,26px)/1.15 Anybody,sans-serif}.month>p{margin:0;max-width:72ch;color:var(--mute)}
+.mtab{width:100%;max-width:980px;margin-top:18px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.mtab th,.mtab td{padding:10px 12px 10px 0;text-align:start;vertical-align:top;border-top:1px solid var(--line)}
+.mtab thead th{font-size:13px;font-weight:600;color:var(--mute);border-top:0;padding-bottom:4px}
+.mtab tbody th{font-weight:400;width:38%}.mtab tbody th b{display:block;font-weight:600}
+.mtab small{display:block;font-size:13px;line-height:1.35;color:var(--mute)}.mtab small.hint{color:var(--hint)}
+.mtab td b{display:block;font:600 20px/1.2 Anybody,sans-serif;font-variant-numeric:tabular-nums}
+.mtab tr.unfit td b,.mtab tr.unfit th b{color:var(--mute)}
+.month>p.msrc{max-width:none}.msrc{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin:8px 0 0;font-size:13px;color:var(--mute)}
+@media(max-width:640px){.mtab thead tr,.mtab tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}.mtab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mtab td::before{content:attr(data-h);display:block;font-size:13px;color:var(--hint)}.mtab tbody th{grid-column:1/-1;width:auto;padding-bottom:2px}.mtab tbody td{border-top:0;padding-top:2px}.mtab td b{font-size:18px}}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;max-width:1400px;margin:0 auto;font-size:14px;color:var(--mute)}
 .foot a{color:var(--skin2);display:inline-flex;align-items:center;min-height:44px}
 dialog{width:min(820px,94vw);padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--deep);color:var(--ink)}
@@ -157,6 +168,13 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  <p id="ptext">Share of tokens still trading one week after launch. Pick a launchpad to light up its scales on the gecko.</p>
  <div class="lps" id="lps"></div>
  <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
+ <div class="month" id="month" hidden>
+  <h3 id="mhead">A month later</h3>
+  <p id="mtext"></p>
+  <table class="mtab" aria-labelledby="mhead"><thead><tr><th scope="col">Launchpad</th><th scope="col">1 day</th><th scope="col">7 days</th><th scope="col">30 days</th></tr></thead><tbody id="mrows"></tbody></table>
+  <p class="note" id="mnote"></p>
+  <p class="msrc"><span id="msrc"></span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+ </div>
 </section>
 <footer class="band foot"><a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">Data powered by CoinGecko API</a><span>Built for the Long Tail hackathon on Solana</span></footer>
 <dialog id="dlg" aria-label="Token card">
@@ -174,6 +192,7 @@ const R=mul(20261201);
 const gauss=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
 const snap=await fetch('data/snapshot.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 const LIVE=!!(snap&&Array.isArray(snap.tokens)&&snap.tokens.length);
+const SS30=await fetch('data/sample-30day-summary.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 const STEP=2,TAU=Math.PI*2,DAYMS=864e5;let DAYS=LIVE?(+snap.window_days||30):30,T0=LIVE?Date.parse(snap.window_start):Date.UTC(2026,10,1);
 
 /* ---------- data: CoinGecko snapshot when present, otherwise sample data ---------- */
@@ -787,11 +806,39 @@ function frame(now){
 T=RM?DAYS:0;slider.max=DAYS;slider.value=T;
 timeline();
 $('#lede').textContent=`${ledeHead()} New launches appear at its hips and climb its back while they keep trading, higher the longer they last. Shortly before a token stops trading its scale goes pale; when it stops, the scale falls into the tail.`;
-$('#ptext').textContent=`Share of tokens still trading ${H1?'one day':MONTH?'one week and one month':'one week'} after launch, and how fast they fall in the first ${H1?'days':'week'}.${H1&&WEEK_FROM?` Week-one figures start on ${dayOf(WEEK_FROM)}.`:''}${!MONTH&&MONTH_FROM?` 30-day figures start on ${dayOf(MONTH_FROM)}, when the first launches followed from birth are 30 days old.`:''} Each row is a launchpad as CoinGecko lists it, sampled at the same rate, so rows compare fairly; the all-launchpads figure counts each one equally, though Pump.fun makes most launches. Pick one to light up its scales on the gecko.`;
+try{monthView()}catch(e){$('#month').hidden=true}
+$('#ptext').textContent=`Share of tokens still trading ${H1?'one day':MONTH?'one week and one month':'one week'} after launch, and how fast they fall in the first ${H1?'days':'week'}.${H1&&WEEK_FROM?` Week-one figures start on ${dayOf(WEEK_FROM)}.`:''}${!MONTH&&MONTH_FROM?` 30-day figures for these launches start on ${dayOf(MONTH_FROM)}, when the first ones followed from birth are 30 days old${!$('#month').hidden?'; until then, see "A month later" below for an earlier week':''}.`:''} Each row is a launchpad as CoinGecko lists it, sampled at the same rate, so rows compare fairly; the all-launchpads figure counts each one equally, though Pump.fun makes most launches. Pick one to light up its scales on the gecko.`;
 // the method note next to the controls: how the data shown was collected (the snapshot, or a wallet lookup)
 function srcNote(){const src=$('#src1'),ep=['/onchain/pools/megafilter','/onchain/networks/solana/tokens/multi','/onchain/networks/solana/tokens/{address}/ohlcv'],parts=MODE==='wallet'?[WSAMPLE?'This sample wallet is made up for the preview. For a real wallet, its token accounts come from Solana RPC ':'Token accounts from Solana RPC ','getTokenAccountsByOwner','. Where each token trades from ',ep[1],'. When trading stopped from its daily chart at ',ep[2],'.']:[LIVE?'Launches from ':'This preview uses sample data. Live, launches come from ',ep[0],' on each launchpad, sorted by pool creation time. Where each token trades now from ',ep[1],'. When trading stopped from 4-hour candles at ',ep[2],'.'];
  src.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
 srcNote();
+// "A month later": 1-, 7- and 30-day survival from the onchain sample of one past week (scripts/sample-30day.mjs). Every
+// figure is read from the summary file; the launchpads the calibration hasn't checked yet come last, with a note
+function monthView(){
+ const box=$('#month'),L=SS30&&SS30.launchpads;if(!L||!Object.keys(L).length){box.hidden=true;return}
+ const DEXN={'bags-fm':'Bags.fm','moonshot':'Moonshot'},pc=v=>{const x=v*100;return x===0?'0':x<.05?'under 0.1':x.toFixed(1)},
+  dn=v=>Math.floor(v*1000+1e-9)/10,up=v=>Math.ceil(v*1000-1e-9)/10,
+  rng=(lo,hi)=>dn(lo)===0?`95%: up to ${up(hi).toFixed(1)}%`:`95%: ${dn(lo).toFixed(1)}–${up(hi).toFixed(1)}%`,
+  about=v=>{const p=Math.pow(10,Math.max(0,String(Math.round(v)).length-3));return Math.round(v/p)*p};
+ const ids=Object.keys(L).sort((a,b)=>(L[b].fit_for_page-L[a].fit_for_page));
+ const cell=(r,a)=>{const h=a==='1'?'1 day':`${a} days`;const lo=r.lasted[a].unfound_as_dead,hi=r.lasted[a].unfound_left_out,same=pc(lo.k/lo.n)===pc(hi.k/hi.n);
+  return same?`<td data-h="${h}"><b>${pc(hi.k/hi.n)}%</b><small>${fmt(hi.k)} of ${fmt(hi.n)}</small><small>${rng(lo.ci95[0],hi.ci95[1])}</small></td>`
+   :`<td data-h="${h}"><b>${pc(lo.k/lo.n)}–${pc(hi.k/hi.n)}%</b><small>${fmt(lo.k)} of ${fmt(lo.n)}, or of ${fmt(hi.n)} ${hi.n===r.found?'found':'judged'}</small><small>${rng(lo.ci95[0],hi.ci95[1])}</small></td>`};
+ $('#mrows').innerHTML=ids.map(id=>{const r=L[id],l=LPM[id],nm=id==='raydium-launchlab'?'Raydium LaunchLab, other apps':l?l.name:id,bits=[];
+  bits.push(r.census&&r.sampled===r.estimated_period_total?`All ${fmt(r.sampled)} launched that week`:`${fmt(r.sampled)} sampled of ${r.census?'':'about '}${fmt(r.census?r.estimated_period_total:about(r.estimated_period_total))} launched that week${r.other_dex?` on the ${nm} program`:''}`);
+  if(r.unfound)bits.push(`${fmt(r.unfound)} not found by CoinGecko${['1','7','30'].some(a=>pc(r.lasted[a].unfound_as_dead.k/r.lasted[a].unfound_as_dead.n)!==pc(r.lasted[a].unfound_left_out.k/r.lasted[a].unfound_left_out.n))?': the lower figure counts them as dropped off':', which changes no figure here'}`);
+  if(r.not_judged)bits.push(`${fmt(r.not_judged)} found but not judged: CoinGecko's candles didn't load`);
+  if(r.other_dex){const o=Object.entries(r.other_dex_ids||{}).sort((a,b)=>b[1]-a[1]).map(([d,c])=>`${DEXN[d]||d} (${fmt(c)})`);bits.push(`Leaves out ${fmt(r.other_dex)} that CoinGecko lists under ${o.length?o.join(' or '):'another launchpad'}`)}
+  return `<tr${r.fit_for_page?'':' class="unfit"'}><th scope="row"><b>${nm}</b>${bits.map(b=>`<small>${b}</small>`).join('')}${r.fit_for_page?'':'<small class="hint">Not yet checked against launches SHED followed from birth, so read with care</small>'}</th>${cell(r,'1')}${cell(r,'7')}${cell(r,'30')}</tr>`}).join('');
+ const cv=ids.map(id=>L[id].coverage).filter(Boolean),ck=cv.reduce((a,c)=>a+c.checked,0),il=cv.reduce((a,c)=>a+c.in_list,0),mm=cv.reduce((a,c)=>a+(c.label_mismatch||0),0),cw=SS30.calibration&&SS30.calibration.window,
+  hm=v=>new Date(v).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'}),
+  cal=ck&&cw?` The method was checked against the ${fmt(ck)} launches SHED followed from birth on ${dayOf(cw.from)}, ${hm(cw.from)}–${hm(cw.to)} UTC: ${il===ck?`all ${fmt(ck)} were`:`${fmt(il)} of ${fmt(ck)} were`} in the onchain list${mm?`, ${fmt(mm)} under another launchpad`:', under the same launchpad'}.`:'';
+ const tot=ids.reduce((a,id)=>a+(+L[id].estimated_period_total||0),0),top=ids.map(id=>({name:LPM[id]?LPM[id].name:id,n:+L[id].estimated_period_total||0})).sort((a,b)=>b.n-a.n)[0];
+ const w=SS30.window,ru=SS30.rules||{},unfit=ids.filter(id=>!L[id].fit_for_page).map(id=>LPM[id]?LPM[id].name:id);
+ $('#mtext').textContent=`Launches from ${dayOf(w.from)} to ${dayOf(Date.parse(w.to)-1)}, picked at random from every creation on ${ids.length>1&&ids.length<10?['','','two','three','four','five','six','seven','eight','nine'][ids.length]:fmt(ids.length)} Solana launchpads (read from Solana mainnet) and judged with CoinGecko data on ${dayOf(SS30.generated_at)}, so each had at least 30 days. Each figure is the share still trading 1, 7 and 30 days after launch, with how many that is and its 95% range, where the true share very likely falls. Launchpads are sampled separately, up to ${fmt(Math.max(...ids.map(id=>L[id].sampled)))} each, so there is no total${top&&top.n>tot/2?`: ${top.name} made most of that week's launches`:''}.`;
+ $('#mnote').textContent=`A launch lasted a day, a week or 30 days if its last 24 hours with at least $${fmt(ru.volume_24h_usd??5000)} traded ended that long or more after launch, or it is still trading (SHED's rule B, read from CoinGecko's 4-hour candles, so times are good to about 4 hours). For days past only trading can be checked, not liquidity.${cal}${unfit.length?` ${unfit.join(' and ')} had no launches followed from birth in those hours, so ${unfit.length>1?'they are':'it is'} shown with a note until that check is run.`:''} "Still trading" and "lasting" are SHED's labels, not CoinGecko fields.`;
+ $('#msrc').textContent='Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API.';
+ box.hidden=false}
 $('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));
 if(LIVE)$('#note').textContent=FS?noteFair():`"Still trading", "dropped off", loosening and copycat notes are SHED's own labels, worked out from CoinGecko data; they are not CoinGecko fields. Live CoinGecko API data as of ${asOf}: ${fmt(SAMPLED)} launches sampled across ${rowsH.length} launchpads${SAMPLED>N?`; the scene and the figures on this page use an even ${fmt(N)} of them, spread across launch dates`:''}. ${snap.rules?.volume_24h_usd!=null?`A token counts as still trading if its main pool holds at least $${fmt(snap.rules.alive_reserve_usd)} and at least $${fmt(snap.rules.volume_24h_usd)} of the token traded, across all its pools, in the last 24 hours. Otherwise it dropped off at the end of the last 4-hour candle that closed 24 hours with that much trading (one hour after launch if none did), or at the snapshot time if only its liquidity fell short.`:`A token counts as still trading if its main pool holds at least $${fmt(snap.rules?.alive_reserve_usd??1000)} and it traded at least $${fmt(snap.rules?.active_volume_usd??1000)} in a 4-hour window during the last 24 hours.`} Survival uses only launches from the last 14 days plus every launch SHED has followed from birth since ${new Date(snap.followed_since||snap.generated_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}: older launches are left out because dead pools drop out of the listings, which would flatter the numbers.`;
 build();schedule();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();

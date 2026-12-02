@@ -1,7 +1,7 @@
 name: 30-day sample
 # One-off job (docs/PLAN.md, "30-day sample"): draws a seeded random sample of launchpad creations from 25 Oct to
 # 1 Nov from Solana mainnet, calibrates the method on December, and judges the sample with CoinGecko by address.
-# Writes data/sample-30day.json only. Runs when the script or this file changes on main, or by hand.
+# Writes data/sample-30day.json and, once complete, data/sample-30day-summary.json for the page. Runs when the script or this file changes on main, or by hand.
 on:
   workflow_dispatch:
   push:
@@ -38,9 +38,10 @@ jobs:
           [ -f data/sample-30day.json ] || exit 0
           git config user.name "shed-bot"
           git config user.email "shed-bot@users.noreply.github.com"
-          git add data/sample-30day.json
+          node scripts/summarize-sample.mjs || echo "No summary: the sample is not complete"
+          git add data/sample-30day.json data/sample-30day-summary.json 2>/dev/null || git add data/sample-30day.json
           git diff --cached --quiet && exit 0
-          git commit -m "30-day sample: listing and judging"
+          git commit -m "30-day sample: listing, judging and the page summary"
           # main can move during the run (the twice-daily refresh): rebase the data commit onto it before pushing
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
           exit 1

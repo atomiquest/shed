@@ -93,20 +93,22 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - The other four launchpads: Helius free plan (1M credits a month, no card; the pricing page only shows upgrades). atomiquest created the account and added the GitHub secret `SOLANA_RPC_URL` on 2 Dec. Never print it: the URL holds the key. First call checks whether the free plan reads late-October history; if not, 30-day figures are Pump.fun only, labelled so
   - Wallet lookups: the same URL as the Vercel env var `SOLANA_RPC_URL` when atomiquest deploys (10 requests a second instead of the public RPC's 10 per 10 seconds)
   - Page: 30-day figures with their n and interval, "Pump.fun only" if that's all we have; attribution: launch list from Solana mainnet creation transactions, trading and liquidity from CoinGecko API
-- [ ] 30-day sample results (data/sample-30day.json, run finished 2 Dec 20:27 UTC; OG SHED's reading, data-analyst to confirm). Launches 25 Oct to 1 Nov, judged 2 Dec under rule B, unfound left out:
-  - Pump.fun (309,214 launches that week, 1,000 sampled, all found): lasted a day 7 (0.7%), a week 2 (0.2%), 30 days 1 (0.1%)
-  - Raydium LaunchLab other apps (4,835; 1,000 sampled, 863 found): 46 (5.3%), 17 (2.0%), 2 (0.2%)
-  - Meteora DBC (1,000 sampled, 908 found): 10 (1.1%), 1 (0.1%), 0
+- [x] 30-day sample results (data/sample-30day.json, run finished 2 Dec 20:27 UTC; OG SHED's reading, confirmed and corrected by the data-analyst 2 Dec). Launches 25 to 31 Oct (UTC), judged 2 Dec under rule B, unfound left out (unfound counted as dead in brackets where it differs):
+  - Pump.fun (about 308,000 launches that week; 1,000 sampled, all found): lasted a day 7 (0.7%), a week 2 (0.2%), 30 days 1 (0.1%)
+  - Raydium LaunchLab other apps (4,835; 1,000 sampled, 863 found, 862 judged, 137 unfound): 46 (5.3%; 4.6% counting unfound as dead), 17 (2.0%; 1.7%), 2 (0.2%; 0.2%)
+  - Meteora DBC (about 19,000 creations on the program, an estimate from 56 ten-minute windows; 1,000 sampled; 57 that CoinGecko lists under Bags.fm (52) or Moonshot (5) left out; 908 of the other 943 found): 10 (1.1%), 1 (0.1%), 0 (0%, up to 0.4%)
   - StonkFun (8,392; 1,000 sampled, 805 found, 195 unfound): 19 (2.4%), 3 (0.4%), 1 (0.1%)
-  - Bonk.fun (all 444 that week, 439 found): 1, 1, 1 (the same token)
-  - Calibration: coverage 37 of 37 followed launches found; pooled day-one p = 0.46. Fit for the page: Pump.fun, Raydium LaunchLab, Meteora DBC. Not yet: Bonk.fun and StonkFun (no launches followed from birth in the calibration hours)
-  - Helius free plan: about 205,000 of 1,000,000 monthly credits; CoinGecko 10,250 calls
+  - Bonk.fun (all 444 that week, 439 found): 1, 1, 1 (the same token; 0.2%, 1 of 439)
+  - Calibration: all 37 launches followed from birth in 1 Dec 09:00–16:00 are in the onchain list with the same label (12 to 13 per launchpad). The day-one comparison has little power at that n (pooled p = 0.46), so it shows coverage, not equal survival. Fit for the page: Pump.fun, Raydium LaunchLab, Meteora DBC. Not yet: Bonk.fun and StonkFun (no launches followed from birth in the calibration hours)
+  - Helius free plan: about 205,000 credits by the script's own estimate (check the Helius dashboard; earlier test runs are not included) of 1,000,000 a month; CoinGecko 10,250 calls
+  - Unfound tokens are mostly not old dead tokens CoinGecko dropped (all 1,000 Pump.fun were found): most of StonkFun's are one bot-like burst on 25 Oct 18:20–19:00, and LaunchLab's peak on 27–28 Oct. A token above $5,000 a day for 30 days traded at least $150,000, so it would be known; the 30-day bounds differ by about 0.03 points at most (LaunchLab 0.232% against 0.200%). Meteora DBC's remaining gap (3.7% unfound in November against 0.4% in December) is unexplained; it changes no DBC figure once rounded
 - [ ] Next for the 30-day figures:
-  - Page: 30-day (and 1- and 7-day) survival by launchpad from this sample, each with its n and 95% interval, for the three launchpads fit for the page; Bonk.fun and StonkFun with a note until their calibration passes; StonkFun's unfound share shown as bounds (unfound left out and counted as dead)
-  - Never show the pooled "all" row as all launches: the sample takes up to 1,000 per launchpad, while Pump.fun made about 95% of launches that week. A total must be weighted by each launchpad's launches that week, or left out
-  - Credit: "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." README "How Solana is used" gets the onchain listing
+  - [x] Page: 30-day (and 1- and 7-day) survival by launchpad from this sample, each with its n and 95% interval, for the three launchpads fit for the page; Bonk.fun and StonkFun with a note until their calibration passes; unfound shown as bounds (unfound left out and counted as dead) wherever they differ at one decimal: StonkFun and Raydium LaunchLab. "A month later" on the survival panel, from data/sample-30day-summary.json (scripts/summarize-sample.mjs copies the figures, so the page doesn't load the 2 MB sample)
+  - [x] Never show the pooled "all" row as all launches: the sample takes up to 1,000 per launchpad, while Pump.fun made about 90% of launches on these five launchpads that week. A total must be weighted by each launchpad's launches that week, or left out (left out)
+  - [x] Credit: "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." README "How Solana is used" gets the onchain listing
   - Calibrate Bonk.fun and StonkFun with their launches followed from birth once there are 10 or more of each, then re-run the check
   - Optional re-run on 12 Dec for 5 to 12 Nov
+- [ ] Snapshot 24-hour volume too high (data-analyst, 2 Dec): 16 of the 47 tokens the snapshot marks still trading (15 Meteora DBC, 1 Pump.fun, all liquidity unknown) have CoinGecko 24-hour volume of $5,000 or more but under $5,000 in all their 4-hour candles; the script's check only catches a 24-hour figure that's too low. Inflates DBC "still trading" and DBC day-one on the page; fix in the script with a data-analyst review
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2
 
