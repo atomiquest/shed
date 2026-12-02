@@ -1,0 +1,3248 @@
+{
+ "generated_at": "2026-12-02T10:50:14.886Z",
+ "purpose": "One-off: new pools in one full day on each launchpad-like Solana dex id (docs/research/launchpads.md).",
+ "day_measured": {
+  "from": "2026-12-01T09:50:14.886Z",
+  "to": "2026-12-02T09:50:14.886Z",
+  "hours_ago": [
+   1,
+   25
+  ]
+ },
+ "method": [
+  "Endpoint: /onchain/pools/megafilter with networks=solana, dexes=<id>, sort=pool_created_at_desc and pool_created_hour_min/max, paged newest first.",
+  "Every dex id is first tried as one 24-hour window (ours first). Where the pages do not run out within day_pages, the day is then split into 24 one-hour windows, each paged up to hour_pages, ours first, until budget_calls or budget_minutes runs out.",
+  "A window is exact when the API returned a short or empty page. Otherwise its estimate scales the pools seen by the share of the hour the pages reached back over (minutes_covered), assuming launches were spread evenly within that hour.",
+  "Pools, not tokens: on a bonding-curve dex each launch makes one pool, so pools are close to launches. On an AMM such as PumpSwap, new pools are mostly graduations or direct listings, not launches.",
+  "Counts are what CoinGecko lists. The megafilter applies its default filters (include_unknown_honeypot_tokens not set, same as the sampler); section honeypot_flag_probe shows whether that hides pools.",
+  "Ids were picked from /onchain/networks/solana/dexes by id and name (pattern in launchpad_pattern). all_solana_sample is a check for launchpads the pattern missed: the newest page of all Solana pools in each hour, tallied by dex id; it is the last minutes of each hour, so treat it as a rough mix, not a count."
+ ],
+ "settings": {
+  "hours_ago": [
+   1,
+   25
+  ],
+  "day_pages": 10,
+  "hour_pages": 80,
+  "budget_calls": 3000,
+  "budget_minutes": 25,
+  "max_dexes": 80
+ },
+ "launchpad_pattern": "pump|bonk|launch|lab\\b|pad\\b|dbc|bond|curve|boop|moon|believe|bags|heaven|jup|studio|virtual|daos|vertigo|sugar|mill|printr|wave|meme|fair|anon|stonk|time|candle|trend|fun\\b|\\.fun|degen|ape\\b|zora|creator|ignition|dynamic|social|coin|mint",
+ "api": {
+  "calls": 2001,
+  "minutes": 8,
+  "page_size_seen": 20,
+  "pages_before_a_suspected_api_cap": null,
+  "windows_that_stopped_early_at_page": [
+   6,
+   24,
+   7,
+   5
+  ],
+  "response_shape": {
+   "top_level_keys": [
+    "data"
+   ],
+   "meta": null,
+   "links": null,
+   "row_keys": [
+    "id",
+    "type",
+    "attributes",
+    "relationships"
+   ],
+   "row_attribute_keys": [
+    "base_token_price_usd",
+    "base_token_price_native_currency",
+    "quote_token_price_usd",
+    "quote_token_price_native_currency",
+    "base_token_price_quote_token",
+    "quote_token_price_base_token",
+    "address",
+    "name",
+    "pool_created_at",
+    "fdv_usd",
+    "market_cap_usd",
+    "price_change_percentage",
+    "transactions",
+    "volume_usd",
+    "reserve_in_usd"
+   ],
+   "row_relationship_keys": [
+    "base_token",
+    "quote_token",
+    "network",
+    "dex"
+   ]
+  }
+ },
+ "dex_list": {
+  "ids": 40,
+  "complete": true,
+  "measured": [
+   "pump-fun",
+   "raydium-launchlab",
+   "meteora-dbc",
+   "boop-fun",
+   "bags-fm",
+   "daos-fun",
+   "dexlab",
+   "heaven",
+   "jup-lend-amm",
+   "letsbonk-fun",
+   "memefun",
+   "moonit",
+   "moonshot",
+   "printr-v2",
+   "pumpswap",
+   "stonkfun",
+   "token-mill",
+   "virtuals-solana",
+   "wavebreak",
+   "zora"
+  ],
+  "not_measured": []
+ },
+ "counts": [
+  {
+   "dex": "pump-fun",
+   "name": "Pump.fun",
+   "sampled_by_shed": true,
+   "core": true,
+   "in_dex_list": true,
+   "method": "hour by hour (the whole-day window did not finish)",
+   "whole_day_try": {
+    "hours_ago": [
+     1,
+     25
+    ],
+    "pages": 10,
+    "pools": 200,
+    "ended": "our page limit",
+    "newest": "2026-12-02T09:50:00.000Z",
+    "oldest": "2026-12-02T09:37:50.000Z",
+    "exact": false,
+    "minutes_covered": 12,
+    "estimate": 23198
+   },
+   "pools_seen": 28188,
+   "estimate": 51523,
+   "exact": false,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      2
+     ],
+     "pages": 52,
+     "pools": 1032,
+     "ended": "short page",
+     "newest": "2026-12-02T09:50:00.000Z",
+     "oldest": "2026-12-02T08:50:01.000Z",
+     "exact": true,
+     "minutes_covered": 60,
+     "estimate": 1032
+    },
+    {
+     "hours_ago": [
+      2,
+      3
+     ],
+     "pages": 50,
+     "pools": 984,
+     "ended": "short page",
+     "newest": "2026-12-02T08:49:59.000Z",
+     "oldest": "2026-12-02T07:51:02.000Z",
+     "exact": true,
+     "minutes_covered": 59,
+     "estimate": 984
+    },
+    {
+     "hours_ago": [
+      3,
+      4
+     ],
+     "pages": 53,
+     "pools": 1049,
+     "ended": "short page",
+     "newest": "2026-12-02T07:50:48.000Z",
+     "oldest": "2026-12-02T06:51:00.000Z",
+     "exact": true,
+     "minutes_covered": 59,
+     "estimate": 1049
+    },
+    {
+     "hours_ago": [
+      4,
+      5
+     ],
+     "pages": 52,
+     "pools": 1035,
+     "ended": "short page",
+     "newest": "2026-12-02T06:51:00.000Z",
+     "oldest": "2026-12-02T05:51:03.000Z",
+     "exact": true,
+     "minutes_covered": 59,
+     "estimate": 1035
+    },
+    {
+     "hours_ago": [
+      5,
+      6
+     ],
+     "pages": 56,
+     "pools": 1107,
+     "ended": "short page",
+     "newest": "2026-12-02T05:50:58.000Z",
+     "oldest": "2026-12-02T04:51:04.000Z",
+     "exact": true,
+     "minutes_covered": 59,
+     "estimate": 1107
+    },
+    {
+     "hours_ago": [
+      6,
+      7
+     ],
+     "pages": 58,
+     "pools": 1142,
+     "ended": "short page",
+     "newest": "2026-12-02T04:50:59.000Z",
+     "oldest": "2026-12-02T03:51:03.000Z",
+     "exact": true,
+     "minutes_covered": 59,
+     "estimate": 1142
+    },
+    {
+     "hours_ago": [
+      7,
+      8
+     ],
+     "pages": 7,
+     "pools": 119,
+     "ended": "page repeated earlier rows",
+     "newest": "2026-12-02T03:50:59.000Z",
+     "oldest": "2026-12-02T03:45:29.000Z",
+     "exact": false,
+     "minutes_covered": 5,
+     "estimate": 1498
+    },
+    {
+     "hours_ago": [
+      8,
+      9
+     ],
+     "pages": 66,
+     "pools": 1309,
+     "ended": "short page",
+     "newest": "2026-12-02T02:51:59.000Z",
+     "oldest": "2026-12-02T01:52:02.000Z",
+     "exact": true,
+     "minutes_covered": 58,
+     "estimate": 1309
+    },
+    {
+     "hours_ago": [
+      9,
+      10
+     ],
+     "pages": 73,
+     "pools": 1451,
+     "ended": "short page",
+     "newest": "2026-12-02T01:51:51.000Z",
+     "oldest": "2026-12-02T00:52:02.000Z",
+     "exact": true,
+     "minutes_covered": 58,
+     "estimate": 1451
+    },
+    {
+     "hours_ago": [
+      10,
+      11
+     ],
+     "pages": 80,
+     "pools": 1590,
+     "ended": "our page limit",
+     "newest": "2026-12-02T00:51:57.000Z",
+     "oldest": "2026-12-02T00:05:29.000Z",
+     "exact": false,
+     "minutes_covered": 45,
+     "estimate": 2131
+    },
+    {
+     "hours_ago": [
+      11,
+      12
+     ],
+     "pages": 25,
+     "pools": 475,
+     "ended": "page repeated earlier rows",
+     "newest": "2026-12-01T23:52:00.000Z",
+     "oldest": "2026-12-01T23:40:38.000Z",
+     "exact": false,
+     "minutes_covered": 10,
+     "estimate": 2964
+    },
+    {
+     "hours_ago": [
+      12,
+      13
+     ],
+     "pages": 80,
+     "pools": 1592,
+     "ended": "our page limit",
+     "newest": "2026-12-01T22:52:58.000Z",
+     "oldest": "2026-12-01T22:01:18.000Z",
+     "exact": false,
+     "minutes_covered": 49,
+     "estimate": 1951
+    },
+    {
+     "hours_ago": [
+      13,
+      14
+     ],
+     "pages": 80,
+     "pools": 1595,
+     "ended": "our page limit",
+     "newest": "2026-12-01T21:53:00.000Z",
+     "oldest": "2026-12-01T21:00:10.000Z",
+     "exact": false,
+     "minutes_covered": 50,
+     "estimate": 1911
+    },
+    {
+     "hours_ago": [
+      14,
+      15
+     ],
+     "pages": 80,
+     "pools": 1593,
+     "ended": "our page limit",
+     "newest": "2026-12-01T20:53:00.000Z",
+     "oldest": "2026-12-01T19:57:38.000Z",
+     "exact": false,
+     "minutes_covered": 53,
+     "estimate": 1817
+    },
+    {
+     "hours_ago": [
+      15,
+      16
+     ],
+     "pages": 80,
+     "pools": 1576,
+     "ended": "our page limit",
+     "newest": "2026-12-01T19:53:06.000Z",
+     "oldest": "2026-12-01T19:01:31.000Z",
+     "exact": false,
+     "minutes_covered": 49,
+     "estimate": 1940
+    },
+    {
+     "hours_ago": [
+      16,
+      17
+     ],
+     "pages": 80,
+     "pools": 1585,
+     "ended": "our page limit",
+     "newest": "2026-12-01T18:54:00.000Z",
+     "oldest": "2026-12-01T18:13:28.000Z",
+     "exact": false,
+     "minutes_covered": 37,
+     "estimate": 2586
+    },
+    {
+     "hours_ago": [
+      17,
+      18
+     ],
+     "pages": 80,
+     "pools": 1594,
+     "ended": "our page limit",
+     "newest": "2026-12-01T17:53:59.000Z",
+     "oldest": "2026-12-01T17:06:58.000Z",
+     "exact": false,
+     "minutes_covered": 43,
+     "estimate": 2210
+    },
+    {
+     "hours_ago": [
+      18,
+      19
+     ],
+     "pages": 8,
+     "pools": 139,
+     "ended": "page repeated earlier rows",
+     "newest": "2026-12-01T16:54:00.000Z",
+     "oldest": "2026-12-01T16:49:17.000Z",
+     "exact": false,
+     "minutes_covered": 1,
+     "estimate": 8340
+    },
+    {
+     "hours_ago": [
+      19,
+      20
+     ],
+     "pages": 80,
+     "pools": 1596,
+     "ended": "our page limit",
+     "newest": "2026-12-01T15:55:00.000Z",
+     "oldest": "2026-12-01T15:03:15.000Z",
+     "exact": false,
+     "minutes_covered": 47,
+     "estimate": 2038
+    },
+    {
+     "hours_ago": [
+      20,
+      21
+     ],
+     "pages": 80,
+     "pools": 1586,
+     "ended": "our page limit",
+     "newest": "2026-12-01T14:54:57.000Z",
+     "oldest": "2026-12-01T14:19:25.000Z",
+     "exact": false,
+     "minutes_covered": 31,
+     "estimate": 3086
+    },
+    {
+     "hours_ago": [
+      21,
+      22
+     ],
+     "pages": 80,
+     "pools": 1588,
+     "ended": "short page",
+     "newest": "2026-12-01T13:54:57.000Z",
+     "oldest": "2026-12-01T12:55:01.000Z",
+     "exact": true,
+     "minutes_covered": 55,
+     "estimate": 1588
+    },
+    {
+     "hours_ago": [
+      22,
+      23
+     ],
+     "pages": 6,
+     "pools": 100,
+     "ended": "page repeated earlier rows",
+     "newest": "2026-12-01T12:54:59.000Z",
+     "oldest": "2026-12-01T12:53:16.000Z",
+     "exact": false,
+     "minutes_covered": 1,
+     "estimate": 6000
+    },
+    {
+     "hours_ago": [
+      23,
+      24
+     ],
+     "pages": 59,
+     "pools": 1159,
+     "ended": "short page",
+     "newest": "2026-12-01T11:56:00.000Z",
+     "oldest": "2026-12-01T10:56:00.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 1159
+    },
+    {
+     "hours_ago": [
+      24,
+      25
+     ],
+     "pages": 60,
+     "pools": 1195,
+     "ended": "short page",
+     "newest": "2026-12-01T10:56:00.000Z",
+     "oldest": "2026-12-01T09:56:02.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 1195
+    }
+   ],
+   "limits_hit": [
+    "page repeated earlier rows",
+    "our page limit"
+   ]
+  },
+  {
+   "dex": "raydium-launchlab",
+   "name": "Raydium Launchlab",
+   "sampled_by_shed": true,
+   "core": true,
+   "in_dex_list": true,
+   "method": "hour by hour (the whole-day window did not finish)",
+   "whole_day_try": {
+    "hours_ago": [
+     1,
+     25
+    ],
+    "pages": 10,
+    "pools": 200,
+    "ended": "our page limit",
+    "newest": "2026-12-02T09:44:33.000Z",
+    "oldest": "2026-12-01T20:07:09.000Z",
+    "exact": false,
+    "minutes_covered": 823,
+    "estimate": 350
+   },
+   "pools_seen": 431,
+   "estimate": 431,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      2
+     ],
+     "pages": 1,
+     "pools": 6,
+     "ended": "short page",
+     "newest": "2026-12-02T09:44:33.000Z",
+     "oldest": "2026-12-02T08:56:46.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 6
+    },
+    {
+     "hours_ago": [
+      2,
+      3
+     ],
+     "pages": 1,
+     "pools": 2,
+     "ended": "short page",
+     "newest": "2026-12-02T08:53:23.000Z",
+     "oldest": "2026-12-02T08:46:15.000Z",
+     "exact": true,
+     "minutes_covered": 4,
+     "estimate": 2
+    },
+    {
+     "hours_ago": [
+      3,
+      4
+     ],
+     "pages": 1,
+     "pools": 1,
+     "ended": "short page",
+     "newest": "2026-12-02T07:32:30.000Z",
+     "oldest": "2026-12-02T07:32:30.000Z",
+     "exact": true,
+     "minutes_covered": 18,
+     "estimate": 1
+    },
+    {
+     "hours_ago": [
+      4,
+      5
+     ],
+     "pages": 1,
+     "pools": 3,
+     "ended": "short page",
+     "newest": "2026-12-02T06:36:02.000Z",
+     "oldest": "2026-12-02T05:57:01.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 3
+    },
+    {
+     "hours_ago": [
+      5,
+      6
+     ],
+     "pages": 1,
+     "pools": 4,
+     "ended": "short page",
+     "newest": "2026-12-02T05:50:47.000Z",
+     "oldest": "2026-12-02T05:24:09.000Z",
+     "exact": true,
+     "minutes_covered": 26,
+     "estimate": 4
+    },
+    {
+     "hours_ago": [
+      6,
+      7
+     ],
+     "pages": 1,
+     "pools": 12,
+     "ended": "short page",
+     "newest": "2026-12-02T04:52:59.000Z",
+     "oldest": "2026-12-02T04:20:46.000Z",
+     "exact": true,
+     "minutes_covered": 29,
+     "estimate": 12
+    },
+    {
+     "hours_ago": [
+      7,
+      8
+     ],
+     "pages": 1,
+     "pools": 6,
+     "ended": "short page",
+     "newest": "2026-12-02T03:45:44.000Z",
+     "oldest": "2026-12-02T03:01:02.000Z",
+     "exact": true,
+     "minutes_covered": 49,
+     "estimate": 6
+    },
+    {
+     "hours_ago": [
+      8,
+      9
+     ],
+     "pages": 1,
+     "pools": 16,
+     "ended": "short page",
+     "newest": "2026-12-02T02:46:48.000Z",
+     "oldest": "2026-12-02T01:59:56.000Z",
+     "exact": true,
+     "minutes_covered": 50,
+     "estimate": 16
+    },
+    {
+     "hours_ago": [
+      9,
+      10
+     ],
+     "pages": 1,
+     "pools": 9,
+     "ended": "short page",
+     "newest": "2026-12-02T01:39:06.000Z",
+     "oldest": "2026-12-02T01:02:11.000Z",
+     "exact": true,
+     "minutes_covered": 48,
+     "estimate": 9
+    },
+    {
+     "hours_ago": [
+      10,
+      11
+     ],
+     "pages": 1,
+     "pools": 12,
+     "ended": "short page",
+     "newest": "2026-12-02T00:55:21.000Z",
+     "oldest": "2026-12-01T23:59:44.000Z",
+     "exact": true,
+     "minutes_covered": 51,
+     "estimate": 12
+    },
+    {
+     "hours_ago": [
+      11,
+      12
+     ],
+     "pages": 2,
+     "pools": 28,
+     "ended": "short page",
+     "newest": "2026-12-01T23:54:35.000Z",
+     "oldest": "2026-12-01T22:56:07.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 28
+    },
+    {
+     "hours_ago": [
+      12,
+      13
+     ],
+     "pages": 2,
+     "pools": 38,
+     "ended": "short page",
+     "newest": "2026-12-01T22:52:47.000Z",
+     "oldest": "2026-12-01T21:56:44.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 38
+    },
+    {
+     "hours_ago": [
+      13,
+      14
+     ],
+     "pages": 3,
+     "pools": 46,
+     "ended": "short page",
+     "newest": "2026-12-01T21:54:54.000Z",
+     "oldest": "2026-12-01T20:58:37.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 46
+    },
+    {
+     "hours_ago": [
+      14,
+      15
+     ],
+     "pages": 2,
+     "pools": 20,
+     "ended": "empty page after a full page",
+     "newest": "2026-12-01T20:53:13.000Z",
+     "oldest": "2026-12-01T19:58:27.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 20
+    },
+    {
+     "hours_ago": [
+      15,
+      16
+     ],
+     "pages": 3,
+     "pools": 43,
+     "ended": "short page",
+     "newest": "2026-12-01T19:53:01.000Z",
+     "oldest": "2026-12-01T18:58:43.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 43
+    },
+    {
+     "hours_ago": [
+      16,
+      17
+     ],
+     "pages": 2,
+     "pools": 38,
+     "ended": "short page",
+     "newest": "2026-12-01T18:55:26.000Z",
+     "oldest": "2026-12-01T18:00:38.000Z",
+     "exact": true,
+     "minutes_covered": 50,
+     "estimate": 38
+    },
+    {
+     "hours_ago": [
+      17,
+      18
+     ],
+     "pages": 1,
+     "pools": 15,
+     "ended": "short page",
+     "newest": "2026-12-01T17:50:35.000Z",
+     "oldest": "2026-12-01T16:56:10.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 15
+    },
+    {
+     "hours_ago": [
+      18,
+      19
+     ],
+     "pages": 2,
+     "pools": 28,
+     "ended": "short page",
+     "newest": "2026-12-01T16:50:27.000Z",
+     "oldest": "2026-12-01T15:58:18.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 28
+    },
+    {
+     "hours_ago": [
+      19,
+      20
+     ],
+     "pages": 2,
+     "pools": 39,
+     "ended": "short page",
+     "newest": "2026-12-01T15:53:25.000Z",
+     "oldest": "2026-12-01T14:57:58.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 39
+    },
+    {
+     "hours_ago": [
+      20,
+      21
+     ],
+     "pages": 2,
+     "pools": 25,
+     "ended": "short page",
+     "newest": "2026-12-01T14:55:14.000Z",
+     "oldest": "2026-12-01T14:10:27.000Z",
+     "exact": true,
+     "minutes_covered": 40,
+     "estimate": 25
+    },
+    {
+     "hours_ago": [
+      21,
+      22
+     ],
+     "pages": 1,
+     "pools": 14,
+     "ended": "short page",
+     "newest": "2026-12-01T13:54:23.000Z",
+     "oldest": "2026-12-01T12:56:08.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 14
+    },
+    {
+     "hours_ago": [
+      22,
+      23
+     ],
+     "pages": 1,
+     "pools": 14,
+     "ended": "short page",
+     "newest": "2026-12-01T12:31:28.000Z",
+     "oldest": "2026-12-01T11:56:15.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 14
+    },
+    {
+     "hours_ago": [
+      23,
+      24
+     ],
+     "pages": 1,
+     "pools": 5,
+     "ended": "short page",
+     "newest": "2026-12-01T11:53:39.000Z",
+     "oldest": "2026-12-01T10:57:18.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 5
+    },
+    {
+     "hours_ago": [
+      24,
+      25
+     ],
+     "pages": 1,
+     "pools": 7,
+     "ended": "short page",
+     "newest": "2026-12-01T10:47:19.000Z",
+     "oldest": "2026-12-01T10:00:14.000Z",
+     "exact": true,
+     "minutes_covered": 50,
+     "estimate": 7
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "meteora-dbc",
+   "name": "Meteora DBC",
+   "sampled_by_shed": true,
+   "core": true,
+   "in_dex_list": true,
+   "method": "hour by hour (the whole-day window did not finish)",
+   "whole_day_try": {
+    "hours_ago": [
+     1,
+     25
+    ],
+    "pages": 10,
+    "pools": 200,
+    "ended": "our page limit",
+    "newest": "2026-12-02T09:49:36.000Z",
+    "oldest": "2026-12-02T07:10:18.000Z",
+    "exact": false,
+    "minutes_covered": 160,
+    "estimate": 1801
+   },
+   "pools_seen": 2208,
+   "estimate": 2208,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      2
+     ],
+     "pages": 5,
+     "pools": 84,
+     "ended": "short page",
+     "newest": "2026-12-02T09:55:52.000Z",
+     "oldest": "2026-12-02T08:56:24.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 84
+    },
+    {
+     "hours_ago": [
+      2,
+      3
+     ],
+     "pages": 5,
+     "pools": 81,
+     "ended": "short page",
+     "newest": "2026-12-02T08:55:36.000Z",
+     "oldest": "2026-12-02T07:56:35.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 81
+    },
+    {
+     "hours_ago": [
+      3,
+      4
+     ],
+     "pages": 3,
+     "pools": 59,
+     "ended": "short page",
+     "newest": "2026-12-02T07:53:15.000Z",
+     "oldest": "2026-12-02T06:56:33.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 59
+    },
+    {
+     "hours_ago": [
+      4,
+      5
+     ],
+     "pages": 3,
+     "pools": 56,
+     "ended": "short page",
+     "newest": "2026-12-02T06:55:29.000Z",
+     "oldest": "2026-12-02T05:56:53.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 56
+    },
+    {
+     "hours_ago": [
+      5,
+      6
+     ],
+     "pages": 5,
+     "pools": 82,
+     "ended": "short page",
+     "newest": "2026-12-02T05:55:37.000Z",
+     "oldest": "2026-12-02T04:56:09.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 82
+    },
+    {
+     "hours_ago": [
+      6,
+      7
+     ],
+     "pages": 5,
+     "pools": 80,
+     "ended": "empty page after a full page",
+     "newest": "2026-12-02T04:55:49.000Z",
+     "oldest": "2026-12-02T03:56:05.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 80
+    },
+    {
+     "hours_ago": [
+      7,
+      8
+     ],
+     "pages": 4,
+     "pools": 79,
+     "ended": "short page",
+     "newest": "2026-12-02T03:55:56.000Z",
+     "oldest": "2026-12-02T02:56:44.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 79
+    },
+    {
+     "hours_ago": [
+      8,
+      9
+     ],
+     "pages": 6,
+     "pools": 118,
+     "ended": "short page",
+     "newest": "2026-12-02T02:54:58.000Z",
+     "oldest": "2026-12-02T01:56:10.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 118
+    },
+    {
+     "hours_ago": [
+      9,
+      10
+     ],
+     "pages": 6,
+     "pools": 106,
+     "ended": "short page",
+     "newest": "2026-12-02T01:54:59.000Z",
+     "oldest": "2026-12-02T00:56:01.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 106
+    },
+    {
+     "hours_ago": [
+      10,
+      11
+     ],
+     "pages": 5,
+     "pools": 87,
+     "ended": "short page",
+     "newest": "2026-12-02T00:55:53.000Z",
+     "oldest": "2026-12-01T23:56:17.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 87
+    },
+    {
+     "hours_ago": [
+      11,
+      12
+     ],
+     "pages": 7,
+     "pools": 124,
+     "ended": "short page",
+     "newest": "2026-12-01T23:53:28.000Z",
+     "oldest": "2026-12-01T22:56:08.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 124
+    },
+    {
+     "hours_ago": [
+      12,
+      13
+     ],
+     "pages": 7,
+     "pools": 133,
+     "ended": "short page",
+     "newest": "2026-12-01T22:55:44.000Z",
+     "oldest": "2026-12-01T21:56:22.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 133
+    },
+    {
+     "hours_ago": [
+      13,
+      14
+     ],
+     "pages": 7,
+     "pools": 129,
+     "ended": "short page",
+     "newest": "2026-12-01T21:55:28.000Z",
+     "oldest": "2026-12-01T20:56:10.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 129
+    },
+    {
+     "hours_ago": [
+      14,
+      15
+     ],
+     "pages": 7,
+     "pools": 127,
+     "ended": "short page",
+     "newest": "2026-12-01T20:55:47.000Z",
+     "oldest": "2026-12-01T19:57:24.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 127
+    },
+    {
+     "hours_ago": [
+      15,
+      16
+     ],
+     "pages": 6,
+     "pools": 106,
+     "ended": "short page",
+     "newest": "2026-12-01T19:55:57.000Z",
+     "oldest": "2026-12-01T18:57:14.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 106
+    },
+    {
+     "hours_ago": [
+      16,
+      17
+     ],
+     "pages": 5,
+     "pools": 92,
+     "ended": "short page",
+     "newest": "2026-12-01T18:55:59.000Z",
+     "oldest": "2026-12-01T17:56:49.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 92
+    },
+    {
+     "hours_ago": [
+      17,
+      18
+     ],
+     "pages": 6,
+     "pools": 102,
+     "ended": "short page",
+     "newest": "2026-12-01T17:55:56.000Z",
+     "oldest": "2026-12-01T16:56:03.000Z",
+     "exact": true,
+     "minutes_covered": 54,
+     "estimate": 102
+    },
+    {
+     "hours_ago": [
+      18,
+      19
+     ],
+     "pages": 4,
+     "pools": 69,
+     "ended": "short page",
+     "newest": "2026-12-01T16:54:21.000Z",
+     "oldest": "2026-12-01T15:57:00.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 69
+    },
+    {
+     "hours_ago": [
+      19,
+      20
+     ],
+     "pages": 6,
+     "pools": 105,
+     "ended": "short page",
+     "newest": "2026-12-01T15:54:53.000Z",
+     "oldest": "2026-12-01T14:57:38.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 105
+    },
+    {
+     "hours_ago": [
+      20,
+      21
+     ],
+     "pages": 5,
+     "pools": 98,
+     "ended": "short page",
+     "newest": "2026-12-01T14:55:07.000Z",
+     "oldest": "2026-12-01T13:58:38.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 98
+    },
+    {
+     "hours_ago": [
+      21,
+      22
+     ],
+     "pages": 5,
+     "pools": 89,
+     "ended": "short page",
+     "newest": "2026-12-01T13:56:11.000Z",
+     "oldest": "2026-12-01T12:57:09.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 89
+    },
+    {
+     "hours_ago": [
+      22,
+      23
+     ],
+     "pages": 4,
+     "pools": 72,
+     "ended": "short page",
+     "newest": "2026-12-01T12:55:25.000Z",
+     "oldest": "2026-12-01T11:57:40.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 72
+    },
+    {
+     "hours_ago": [
+      23,
+      24
+     ],
+     "pages": 4,
+     "pools": 61,
+     "ended": "short page",
+     "newest": "2026-12-01T11:56:30.000Z",
+     "oldest": "2026-12-01T10:57:20.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 61
+    },
+    {
+     "hours_ago": [
+      24,
+      25
+     ],
+     "pages": 4,
+     "pools": 69,
+     "ended": "short page",
+     "newest": "2026-12-01T10:54:25.000Z",
+     "oldest": "2026-12-01T09:57:09.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 69
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "boop-fun",
+   "name": "Boop.fun",
+   "sampled_by_shed": true,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "bags-fm",
+   "name": "Bags.fm",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 38,
+   "estimate": 38,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 2,
+     "pools": 38,
+     "ended": "short page",
+     "newest": "2026-12-02T07:13:57.000Z",
+     "oldest": "2026-12-01T10:01:57.000Z",
+     "exact": true,
+     "minutes_covered": 1428,
+     "estimate": 38
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "daos-fun",
+   "name": "Daos.fun",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "dexlab",
+   "name": "Dexlab",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "heaven",
+   "name": "Heaven",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "jup-lend-amm",
+   "name": "Jup Lend AMM",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "letsbonk-fun",
+   "name": "letsbonk.fun",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "hour by hour (the whole-day window did not finish)",
+   "whole_day_try": {
+    "hours_ago": [
+     1,
+     25
+    ],
+    "pages": 10,
+    "pools": 200,
+    "ended": "our page limit",
+    "newest": "2026-12-02T09:40:01.000Z",
+    "oldest": "2026-12-02T04:42:22.000Z",
+    "exact": false,
+    "minutes_covered": 308,
+    "estimate": 935
+   },
+   "pools_seen": 1032,
+   "estimate": 1032,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      2
+     ],
+     "pages": 1,
+     "pools": 5,
+     "ended": "short page",
+     "newest": "2026-12-02T09:40:01.000Z",
+     "oldest": "2026-12-02T09:22:40.000Z",
+     "exact": true,
+     "minutes_covered": 28,
+     "estimate": 5
+    },
+    {
+     "hours_ago": [
+      2,
+      3
+     ],
+     "pages": 1,
+     "pools": 8,
+     "ended": "short page",
+     "newest": "2026-12-02T08:52:28.000Z",
+     "oldest": "2026-12-02T08:03:10.000Z",
+     "exact": true,
+     "minutes_covered": 47,
+     "estimate": 8
+    },
+    {
+     "hours_ago": [
+      3,
+      4
+     ],
+     "pages": 1,
+     "pools": 8,
+     "ended": "short page",
+     "newest": "2026-12-02T07:32:23.000Z",
+     "oldest": "2026-12-02T06:57:05.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 8
+    },
+    {
+     "hours_ago": [
+      4,
+      5
+     ],
+     "pages": 2,
+     "pools": 31,
+     "ended": "short page",
+     "newest": "2026-12-02T06:56:56.000Z",
+     "oldest": "2026-12-02T05:57:58.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 31
+    },
+    {
+     "hours_ago": [
+      5,
+      6
+     ],
+     "pages": 6,
+     "pools": 103,
+     "ended": "short page",
+     "newest": "2026-12-02T05:55:04.000Z",
+     "oldest": "2026-12-02T04:57:30.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 103
+    },
+    {
+     "hours_ago": [
+      6,
+      7
+     ],
+     "pages": 12,
+     "pools": 239,
+     "ended": "short page",
+     "newest": "2026-12-02T04:55:54.000Z",
+     "oldest": "2026-12-02T03:57:17.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 239
+    },
+    {
+     "hours_ago": [
+      7,
+      8
+     ],
+     "pages": 18,
+     "pools": 350,
+     "ended": "short page",
+     "newest": "2026-12-02T03:56:56.000Z",
+     "oldest": "2026-12-02T02:57:12.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 350
+    },
+    {
+     "hours_ago": [
+      8,
+      9
+     ],
+     "pages": 6,
+     "pools": 108,
+     "ended": "short page",
+     "newest": "2026-12-02T02:56:48.000Z",
+     "oldest": "2026-12-02T02:03:18.000Z",
+     "exact": true,
+     "minutes_covered": 47,
+     "estimate": 108
+    },
+    {
+     "hours_ago": [
+      9,
+      10
+     ],
+     "pages": 2,
+     "pools": 28,
+     "ended": "short page",
+     "newest": "2026-12-02T01:39:56.000Z",
+     "oldest": "2026-12-02T00:57:32.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 28
+    },
+    {
+     "hours_ago": [
+      10,
+      11
+     ],
+     "pages": 5,
+     "pools": 88,
+     "ended": "short page",
+     "newest": "2026-12-02T00:56:43.000Z",
+     "oldest": "2026-12-02T00:01:28.000Z",
+     "exact": true,
+     "minutes_covered": 49,
+     "estimate": 88
+    },
+    {
+     "hours_ago": [
+      11,
+      12
+     ],
+     "pages": 1,
+     "pools": 17,
+     "ended": "short page",
+     "newest": "2026-12-01T23:55:28.000Z",
+     "oldest": "2026-12-01T23:17:17.000Z",
+     "exact": true,
+     "minutes_covered": 33,
+     "estimate": 17
+    },
+    {
+     "hours_ago": [
+      12,
+      13
+     ],
+     "pages": 1,
+     "pools": 1,
+     "ended": "short page",
+     "newest": "2026-12-01T22:49:08.000Z",
+     "oldest": "2026-12-01T22:49:08.000Z",
+     "exact": true,
+     "minutes_covered": 1,
+     "estimate": 1
+    },
+    {
+     "hours_ago": [
+      13,
+      14
+     ],
+     "pages": 1,
+     "pools": 2,
+     "ended": "short page",
+     "newest": "2026-12-01T21:16:48.000Z",
+     "oldest": "2026-12-01T21:13:41.000Z",
+     "exact": true,
+     "minutes_covered": 37,
+     "estimate": 2
+    },
+    {
+     "hours_ago": [
+      14,
+      15
+     ],
+     "pages": 1,
+     "pools": 1,
+     "ended": "short page",
+     "newest": "2026-12-01T20:20:35.000Z",
+     "oldest": "2026-12-01T20:20:35.000Z",
+     "exact": true,
+     "minutes_covered": 30,
+     "estimate": 1
+    },
+    {
+     "hours_ago": [
+      15,
+      16
+     ],
+     "pages": 1,
+     "pools": 1,
+     "ended": "short page",
+     "newest": "2026-12-01T19:53:54.000Z",
+     "oldest": "2026-12-01T19:53:54.000Z",
+     "exact": true,
+     "minutes_covered": 1,
+     "estimate": 1
+    },
+    {
+     "hours_ago": [
+      16,
+      17
+     ],
+     "pages": 1,
+     "pools": 1,
+     "ended": "short page",
+     "newest": "2026-12-01T17:57:25.000Z",
+     "oldest": "2026-12-01T17:57:25.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 1
+    },
+    {
+     "hours_ago": [
+      17,
+      18
+     ],
+     "pages": 1,
+     "pools": 4,
+     "ended": "short page",
+     "newest": "2026-12-01T17:12:05.000Z",
+     "oldest": "2026-12-01T17:04:46.000Z",
+     "exact": true,
+     "minutes_covered": 45,
+     "estimate": 4
+    },
+    {
+     "hours_ago": [
+      18,
+      19
+     ],
+     "pages": 1,
+     "pools": 1,
+     "ended": "short page",
+     "newest": "2026-12-01T16:14:55.000Z",
+     "oldest": "2026-12-01T16:14:55.000Z",
+     "exact": true,
+     "minutes_covered": 35,
+     "estimate": 1
+    },
+    {
+     "hours_ago": [
+      19,
+      20
+     ],
+     "pages": 2,
+     "pools": 29,
+     "ended": "short page",
+     "newest": "2026-12-01T15:54:05.000Z",
+     "oldest": "2026-12-01T14:57:44.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 29
+    },
+    {
+     "hours_ago": [
+      20,
+      21
+     ],
+     "pages": 1,
+     "pools": 4,
+     "ended": "short page",
+     "newest": "2026-12-01T14:56:47.000Z",
+     "oldest": "2026-12-01T14:54:30.000Z",
+     "exact": true,
+     "minutes_covered": 1,
+     "estimate": 4
+    },
+    {
+     "hours_ago": [
+      21,
+      22
+     ],
+     "pages": 1,
+     "pools": 1,
+     "ended": "short page",
+     "newest": "2026-12-01T13:01:12.000Z",
+     "oldest": "2026-12-01T13:01:12.000Z",
+     "exact": true,
+     "minutes_covered": 49,
+     "estimate": 1
+    },
+    {
+     "hours_ago": [
+      22,
+      23
+     ],
+     "pages": 1,
+     "pools": 2,
+     "ended": "short page",
+     "newest": "2026-12-01T12:41:31.000Z",
+     "oldest": "2026-12-01T12:40:47.000Z",
+     "exact": true,
+     "minutes_covered": 9,
+     "estimate": 2
+    },
+    {
+     "hours_ago": [
+      23,
+      24
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    },
+    {
+     "hours_ago": [
+      24,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "memefun",
+   "name": "Meme.fun",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "moonit",
+   "name": "Moonit",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 4,
+   "estimate": 4,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 4,
+     "ended": "short page",
+     "newest": "2026-12-02T01:50:08.000Z",
+     "oldest": "2026-12-01T13:34:58.000Z",
+     "exact": true,
+     "minutes_covered": 1215,
+     "estimate": 4
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "moonshot",
+   "name": "Moonshot",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 13,
+   "estimate": 13,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 13,
+     "ended": "short page",
+     "newest": "2026-12-02T07:15:49.000Z",
+     "oldest": "2026-12-01T14:53:52.000Z",
+     "exact": true,
+     "minutes_covered": 1136,
+     "estimate": 13
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "printr-v2",
+   "name": "Printr V2",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "pumpswap",
+   "name": "PumpSwap",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "hour by hour (the whole-day window did not finish)",
+   "whole_day_try": {
+    "hours_ago": [
+     1,
+     25
+    ],
+    "pages": 10,
+    "pools": 200,
+    "ended": "our page limit",
+    "newest": "2026-12-02T09:49:46.000Z",
+    "oldest": "2026-12-02T08:20:30.000Z",
+    "exact": false,
+    "minutes_covered": 90,
+    "estimate": 3209
+   },
+   "pools_seen": 3221,
+   "estimate": 3222,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      2
+     ],
+     "pages": 7,
+     "pools": 138,
+     "ended": "short page",
+     "newest": "2026-12-02T09:56:15.000Z",
+     "oldest": "2026-12-02T08:57:36.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 138
+    },
+    {
+     "hours_ago": [
+      2,
+      3
+     ],
+     "pages": 7,
+     "pools": 122,
+     "ended": "short page",
+     "newest": "2026-12-02T08:56:53.000Z",
+     "oldest": "2026-12-02T07:57:44.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 122
+    },
+    {
+     "hours_ago": [
+      3,
+      4
+     ],
+     "pages": 8,
+     "pools": 154,
+     "ended": "short page",
+     "newest": "2026-12-02T07:56:51.000Z",
+     "oldest": "2026-12-02T06:57:09.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 154
+    },
+    {
+     "hours_ago": [
+      4,
+      5
+     ],
+     "pages": 6,
+     "pools": 108,
+     "ended": "short page",
+     "newest": "2026-12-02T06:55:46.000Z",
+     "oldest": "2026-12-02T05:57:30.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 108
+    },
+    {
+     "hours_ago": [
+      5,
+      6
+     ],
+     "pages": 7,
+     "pools": 127,
+     "ended": "short page",
+     "newest": "2026-12-02T05:56:43.000Z",
+     "oldest": "2026-12-02T04:57:11.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 127
+    },
+    {
+     "hours_ago": [
+      6,
+      7
+     ],
+     "pages": 8,
+     "pools": 142,
+     "ended": "short page",
+     "newest": "2026-12-02T04:56:56.000Z",
+     "oldest": "2026-12-02T03:57:20.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 142
+    },
+    {
+     "hours_ago": [
+      7,
+      8
+     ],
+     "pages": 6,
+     "pools": 109,
+     "ended": "short page",
+     "newest": "2026-12-02T03:55:45.000Z",
+     "oldest": "2026-12-02T02:57:07.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 109
+    },
+    {
+     "hours_ago": [
+      8,
+      9
+     ],
+     "pages": 7,
+     "pools": 139,
+     "ended": "short page",
+     "newest": "2026-12-02T02:55:45.000Z",
+     "oldest": "2026-12-02T01:57:51.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 139
+    },
+    {
+     "hours_ago": [
+      9,
+      10
+     ],
+     "pages": 7,
+     "pools": 126,
+     "ended": "short page",
+     "newest": "2026-12-02T01:56:41.000Z",
+     "oldest": "2026-12-02T00:57:59.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 126
+    },
+    {
+     "hours_ago": [
+      10,
+      11
+     ],
+     "pages": 8,
+     "pools": 142,
+     "ended": "short page",
+     "newest": "2026-12-02T00:56:01.000Z",
+     "oldest": "2026-12-01T23:57:36.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 142
+    },
+    {
+     "hours_ago": [
+      11,
+      12
+     ],
+     "pages": 8,
+     "pools": 152,
+     "ended": "short page",
+     "newest": "2026-12-01T23:56:25.000Z",
+     "oldest": "2026-12-01T22:57:55.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 152
+    },
+    {
+     "hours_ago": [
+      12,
+      13
+     ],
+     "pages": 7,
+     "pools": 138,
+     "ended": "short page",
+     "newest": "2026-12-01T22:56:53.000Z",
+     "oldest": "2026-12-01T21:58:02.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 138
+    },
+    {
+     "hours_ago": [
+      13,
+      14
+     ],
+     "pages": 7,
+     "pools": 120,
+     "ended": "empty page after a full page",
+     "newest": "2026-12-01T21:56:18.000Z",
+     "oldest": "2026-12-01T20:57:04.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 120
+    },
+    {
+     "hours_ago": [
+      14,
+      15
+     ],
+     "pages": 8,
+     "pools": 140,
+     "ended": "empty page after a full page",
+     "newest": "2026-12-01T20:56:41.000Z",
+     "oldest": "2026-12-01T19:57:10.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 140
+    },
+    {
+     "hours_ago": [
+      15,
+      16
+     ],
+     "pages": 8,
+     "pools": 141,
+     "ended": "short page",
+     "newest": "2026-12-01T19:56:51.000Z",
+     "oldest": "2026-12-01T18:57:25.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 141
+    },
+    {
+     "hours_ago": [
+      16,
+      17
+     ],
+     "pages": 7,
+     "pools": 133,
+     "ended": "short page",
+     "newest": "2026-12-01T18:56:08.000Z",
+     "oldest": "2026-12-01T17:57:01.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 133
+    },
+    {
+     "hours_ago": [
+      17,
+      18
+     ],
+     "pages": 9,
+     "pools": 161,
+     "ended": "short page",
+     "newest": "2026-12-01T17:56:49.000Z",
+     "oldest": "2026-12-01T16:58:02.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 161
+    },
+    {
+     "hours_ago": [
+      18,
+      19
+     ],
+     "pages": 8,
+     "pools": 148,
+     "ended": "short page",
+     "newest": "2026-12-01T16:56:56.000Z",
+     "oldest": "2026-12-01T15:57:00.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 148
+    },
+    {
+     "hours_ago": [
+      19,
+      20
+     ],
+     "pages": 9,
+     "pools": 166,
+     "ended": "short page",
+     "newest": "2026-12-01T15:57:00.000Z",
+     "oldest": "2026-12-01T14:57:10.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 166
+    },
+    {
+     "hours_ago": [
+      20,
+      21
+     ],
+     "pages": 7,
+     "pools": 134,
+     "ended": "short page",
+     "newest": "2026-12-01T14:56:48.000Z",
+     "oldest": "2026-12-01T13:57:05.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 134
+    },
+    {
+     "hours_ago": [
+      21,
+      22
+     ],
+     "pages": 10,
+     "pools": 182,
+     "ended": "short page",
+     "newest": "2026-12-01T13:56:48.000Z",
+     "oldest": "2026-12-01T12:57:17.000Z",
+     "exact": true,
+     "minutes_covered": 53,
+     "estimate": 182
+    },
+    {
+     "hours_ago": [
+      22,
+      23
+     ],
+     "pages": 7,
+     "pools": 120,
+     "ended": "empty page after a full page",
+     "newest": "2026-12-01T12:55:43.000Z",
+     "oldest": "2026-12-01T11:57:50.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 120
+    },
+    {
+     "hours_ago": [
+      23,
+      24
+     ],
+     "pages": 5,
+     "pools": 94,
+     "ended": "short page",
+     "newest": "2026-12-01T11:56:30.000Z",
+     "oldest": "2026-12-01T10:58:25.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 94
+    },
+    {
+     "hours_ago": [
+      24,
+      25
+     ],
+     "pages": 5,
+     "pools": 86,
+     "ended": "short page",
+     "newest": "2026-12-01T10:57:12.000Z",
+     "oldest": "2026-12-01T09:58:15.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 86
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "stonkfun",
+   "name": "StonkFun",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "hour by hour (the whole-day window did not finish)",
+   "whole_day_try": {
+    "hours_ago": [
+     1,
+     25
+    ],
+    "pages": 10,
+    "pools": 200,
+    "ended": "our page limit",
+    "newest": "2026-12-02T09:36:08.000Z",
+    "oldest": "2026-12-01T23:22:52.000Z",
+    "exact": false,
+    "minutes_covered": 627,
+    "estimate": 459
+   },
+   "pools_seen": 988,
+   "estimate": 988,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      2
+     ],
+     "pages": 1,
+     "pools": 2,
+     "ended": "short page",
+     "newest": "2026-12-02T09:36:08.000Z",
+     "oldest": "2026-12-02T09:33:29.000Z",
+     "exact": true,
+     "minutes_covered": 17,
+     "estimate": 2
+    },
+    {
+     "hours_ago": [
+      2,
+      3
+     ],
+     "pages": 1,
+     "pools": 7,
+     "ended": "short page",
+     "newest": "2026-12-02T08:44:09.000Z",
+     "oldest": "2026-12-02T08:17:12.000Z",
+     "exact": true,
+     "minutes_covered": 33,
+     "estimate": 7
+    },
+    {
+     "hours_ago": [
+      3,
+      4
+     ],
+     "pages": 1,
+     "pools": 3,
+     "ended": "short page",
+     "newest": "2026-12-02T07:52:15.000Z",
+     "oldest": "2026-12-02T07:07:34.000Z",
+     "exact": true,
+     "minutes_covered": 43,
+     "estimate": 3
+    },
+    {
+     "hours_ago": [
+      4,
+      5
+     ],
+     "pages": 1,
+     "pools": 7,
+     "ended": "short page",
+     "newest": "2026-12-02T06:57:17.000Z",
+     "oldest": "2026-12-02T06:00:47.000Z",
+     "exact": true,
+     "minutes_covered": 49,
+     "estimate": 7
+    },
+    {
+     "hours_ago": [
+      5,
+      6
+     ],
+     "pages": 1,
+     "pools": 7,
+     "ended": "short page",
+     "newest": "2026-12-02T05:37:31.000Z",
+     "oldest": "2026-12-02T05:09:40.000Z",
+     "exact": true,
+     "minutes_covered": 41,
+     "estimate": 7
+    },
+    {
+     "hours_ago": [
+      6,
+      7
+     ],
+     "pages": 1,
+     "pools": 6,
+     "ended": "short page",
+     "newest": "2026-12-02T04:28:13.000Z",
+     "oldest": "2026-12-02T04:10:29.000Z",
+     "exact": true,
+     "minutes_covered": 40,
+     "estimate": 6
+    },
+    {
+     "hours_ago": [
+      7,
+      8
+     ],
+     "pages": 1,
+     "pools": 5,
+     "ended": "short page",
+     "newest": "2026-12-02T03:46:39.000Z",
+     "oldest": "2026-12-02T02:59:04.000Z",
+     "exact": true,
+     "minutes_covered": 51,
+     "estimate": 5
+    },
+    {
+     "hours_ago": [
+      8,
+      9
+     ],
+     "pages": 1,
+     "pools": 8,
+     "ended": "short page",
+     "newest": "2026-12-02T02:53:13.000Z",
+     "oldest": "2026-12-02T02:14:46.000Z",
+     "exact": true,
+     "minutes_covered": 35,
+     "estimate": 8
+    },
+    {
+     "hours_ago": [
+      9,
+      10
+     ],
+     "pages": 1,
+     "pools": 16,
+     "ended": "short page",
+     "newest": "2026-12-02T01:51:46.000Z",
+     "oldest": "2026-12-02T01:02:53.000Z",
+     "exact": true,
+     "minutes_covered": 47,
+     "estimate": 16
+    },
+    {
+     "hours_ago": [
+      10,
+      11
+     ],
+     "pages": 3,
+     "pools": 42,
+     "ended": "short page",
+     "newest": "2026-12-02T00:56:38.000Z",
+     "oldest": "2026-12-01T23:59:07.000Z",
+     "exact": true,
+     "minutes_covered": 51,
+     "estimate": 42
+    },
+    {
+     "hours_ago": [
+      11,
+      12
+     ],
+     "pages": 10,
+     "pools": 181,
+     "ended": "short page",
+     "newest": "2026-12-01T23:57:01.000Z",
+     "oldest": "2026-12-01T23:01:09.000Z",
+     "exact": true,
+     "minutes_covered": 49,
+     "estimate": 181
+    },
+    {
+     "hours_ago": [
+      12,
+      13
+     ],
+     "pages": 4,
+     "pools": 74,
+     "ended": "short page",
+     "newest": "2026-12-01T22:57:44.000Z",
+     "oldest": "2026-12-01T21:58:19.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 74
+    },
+    {
+     "hours_ago": [
+      13,
+      14
+     ],
+     "pages": 11,
+     "pools": 211,
+     "ended": "short page",
+     "newest": "2026-12-01T21:56:53.000Z",
+     "oldest": "2026-12-01T20:58:18.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 211
+    },
+    {
+     "hours_ago": [
+      14,
+      15
+     ],
+     "pages": 7,
+     "pools": 138,
+     "ended": "short page",
+     "newest": "2026-12-01T20:57:53.000Z",
+     "oldest": "2026-12-01T19:59:09.000Z",
+     "exact": true,
+     "minutes_covered": 51,
+     "estimate": 138
+    },
+    {
+     "hours_ago": [
+      15,
+      16
+     ],
+     "pages": 2,
+     "pools": 24,
+     "ended": "short page",
+     "newest": "2026-12-01T19:57:55.000Z",
+     "oldest": "2026-12-01T18:59:33.000Z",
+     "exact": true,
+     "minutes_covered": 51,
+     "estimate": 24
+    },
+    {
+     "hours_ago": [
+      16,
+      17
+     ],
+     "pages": 2,
+     "pools": 28,
+     "ended": "short page",
+     "newest": "2026-12-01T18:55:22.000Z",
+     "oldest": "2026-12-01T17:58:16.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 28
+    },
+    {
+     "hours_ago": [
+      17,
+      18
+     ],
+     "pages": 2,
+     "pools": 36,
+     "ended": "short page",
+     "newest": "2026-12-01T17:56:05.000Z",
+     "oldest": "2026-12-01T16:58:06.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 36
+    },
+    {
+     "hours_ago": [
+      18,
+      19
+     ],
+     "pages": 2,
+     "pools": 36,
+     "ended": "short page",
+     "newest": "2026-12-01T16:57:53.000Z",
+     "oldest": "2026-12-01T15:58:21.000Z",
+     "exact": true,
+     "minutes_covered": 52,
+     "estimate": 36
+    },
+    {
+     "hours_ago": [
+      19,
+      20
+     ],
+     "pages": 8,
+     "pools": 150,
+     "ended": "short page",
+     "newest": "2026-12-01T15:57:46.000Z",
+     "oldest": "2026-12-01T15:01:38.000Z",
+     "exact": true,
+     "minutes_covered": 49,
+     "estimate": 150
+    },
+    {
+     "hours_ago": [
+      20,
+      21
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    },
+    {
+     "hours_ago": [
+      21,
+      22
+     ],
+     "pages": 1,
+     "pools": 1,
+     "ended": "short page",
+     "newest": "2026-12-01T13:37:30.000Z",
+     "oldest": "2026-12-01T13:37:30.000Z",
+     "exact": true,
+     "minutes_covered": 13,
+     "estimate": 1
+    },
+    {
+     "hours_ago": [
+      22,
+      23
+     ],
+     "pages": 1,
+     "pools": 2,
+     "ended": "short page",
+     "newest": "2026-12-01T12:44:48.000Z",
+     "oldest": "2026-12-01T12:39:53.000Z",
+     "exact": true,
+     "minutes_covered": 10,
+     "estimate": 2
+    },
+    {
+     "hours_ago": [
+      23,
+      24
+     ],
+     "pages": 1,
+     "pools": 1,
+     "ended": "short page",
+     "newest": "2026-12-01T11:44:13.000Z",
+     "oldest": "2026-12-01T11:44:13.000Z",
+     "exact": true,
+     "minutes_covered": 6,
+     "estimate": 1
+    },
+    {
+     "hours_ago": [
+      24,
+      25
+     ],
+     "pages": 1,
+     "pools": 3,
+     "ended": "short page",
+     "newest": "2026-12-01T10:35:13.000Z",
+     "oldest": "2026-12-01T09:59:28.000Z",
+     "exact": true,
+     "minutes_covered": 51,
+     "estimate": 3
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "token-mill",
+   "name": "Token Mill",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "virtuals-solana",
+   "name": "Virtuals (Solana)",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "wavebreak",
+   "name": "Wavebreak",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  },
+  {
+   "dex": "zora",
+   "name": "Zora",
+   "sampled_by_shed": false,
+   "core": false,
+   "in_dex_list": true,
+   "method": "whole day in one window",
+   "pools_seen": 0,
+   "estimate": 0,
+   "exact": true,
+   "windows": [
+    {
+     "hours_ago": [
+      1,
+      25
+     ],
+     "pages": 1,
+     "pools": 0,
+     "ended": "no pools",
+     "newest": null,
+     "oldest": null,
+     "exact": true,
+     "minutes_covered": 0,
+     "estimate": 0
+    }
+   ],
+   "limits_hit": []
+  }
+ ],
+ "all_solana_sample": {
+  "pools": 480,
+  "by_dex": [
+   {
+    "dex": "pump-fun",
+    "name": "Pump.fun",
+    "pools": 367,
+    "measured": true
+   },
+   {
+    "dex": "meteora-damm-v2",
+    "name": "Meteora DAMM V2",
+    "pools": 33,
+    "measured": false
+   },
+   {
+    "dex": "pumpswap",
+    "name": "PumpSwap",
+    "pools": 32,
+    "measured": true
+   },
+   {
+    "dex": "meteora-dbc",
+    "name": "Meteora DBC",
+    "pools": 25,
+    "measured": true
+   },
+   {
+    "dex": "letsbonk-fun",
+    "name": "letsbonk.fun",
+    "pools": 8,
+    "measured": true
+   },
+   {
+    "dex": "stonkfun",
+    "name": "StonkFun",
+    "pools": 6,
+    "measured": true
+   },
+   {
+    "dex": "raydium-launchlab",
+    "name": "Raydium Launchlab",
+    "pools": 4,
+    "measured": true
+   },
+   {
+    "dex": "raydium",
+    "name": "Raydium",
+    "pools": 2,
+    "measured": false
+   },
+   {
+    "dex": "meteora",
+    "name": "Meteora",
+    "pools": 1,
+    "measured": false
+   },
+   {
+    "dex": "orca",
+    "name": "Orca",
+    "pools": 1,
+    "measured": false
+   },
+   {
+    "dex": "fluxbeam",
+    "name": "FluxBeam",
+    "pools": 1,
+    "measured": false
+   }
+  ]
+ },
+ "honeypot_flag_probe": [
+  {
+   "dex": "pump-fun",
+   "default": {
+    "pools": 20,
+    "newest": "2026-12-02T09:57:59.000Z",
+    "oldest": "2026-12-02T09:56:51.000Z",
+    "minutes_covered": 1,
+    "ended": "our page limit"
+   },
+   "with_flag": {
+    "pools": 0,
+    "newest": null,
+    "oldest": null,
+    "minutes_covered": 0,
+    "ended": "error",
+    "error": "400 on /onchain/pools/megafilter: {\"status\":{\"timestamp\":\"2026-12-02T10:58:15.358+00:00\",\"error_code\":400,\"error_message\":\"To use 'include_unknown_honeypot_tokens' parameter, please include this parameter 'checks=no_honeypot'\"}}"
+   },
+   "only_with_flag": 0
+  },
+  {
+   "dex": "raydium-launchlab",
+   "default": {
+    "pools": 6,
+    "newest": "2026-12-02T09:56:04.000Z",
+    "oldest": "2026-12-02T09:02:07.000Z",
+    "minutes_covered": 48,
+    "ended": "short page"
+   },
+   "with_flag": {
+    "pools": 0,
+    "newest": null,
+    "oldest": null,
+    "minutes_covered": 0,
+    "ended": "error",
+    "error": "400 on /onchain/pools/megafilter: {\"status\":{\"timestamp\":\"2026-12-02T10:58:15.632+00:00\",\"error_code\":400,\"error_message\":\"To use 'include_unknown_honeypot_tokens' parameter, please include this parameter 'checks=no_honeypot'\"}}"
+   },
+   "only_with_flag": 0
+  },
+  {
+   "dex": "meteora-dbc",
+   "default": {
+    "pools": 20,
+    "newest": "2026-12-02T09:57:50.000Z",
+    "oldest": "2026-12-02T09:42:51.000Z",
+    "minutes_covered": 7,
+    "ended": "our page limit"
+   },
+   "with_flag": {
+    "pools": 0,
+    "newest": null,
+    "oldest": null,
+    "minutes_covered": 0,
+    "ended": "error",
+    "error": "400 on /onchain/pools/megafilter: {\"status\":{\"timestamp\":\"2026-12-02T10:58:16.010+00:00\",\"error_code\":400,\"error_message\":\"To use 'include_unknown_honeypot_tokens' parameter, please include this parameter 'checks=no_honeypot'\"}}"
+   },
+   "only_with_flag": 0
+  }
+ ],
+ "fractional_hours_probe": {
+  "pools": 20,
+  "newest": "2026-12-02T09:57:59.000Z",
+  "oldest": "2026-12-02T09:56:51.000Z",
+  "minutes_covered": 1,
+  "ended": "our page limit",
+  "asked": [
+   1,
+   1.25
+  ],
+  "oldest_inside_quarter_hour": true
+ },
+ "top_pools_probe": [
+  {
+   "lp": "pump-fun",
+   "mint": "aCuqe8TJAftnS4qi8RJbXvg1gaZYepoSLfeToSJpump",
+   "launch_pool": "2w8H8woqkiGg4oyYBRUd9kcEL5Gnb7Fodv5JkxSwTwnq",
+   "main_pool": "FdAdebwbHn6vH39LxHJWeYb8mGVtqE63rifsKFa7L79D",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "FdAdebwbHn6vH39LxHJWeYb8mGVtqE63rifsKFa7L79D",
+     "dex": "pumpswap",
+     "reserve_usd": 301432,
+     "created": "2026-12-02T01:03:33Z"
+    }
+   ]
+  },
+  {
+   "lp": "pump-fun",
+   "mint": "3LxAanRx5DLwLTNuAsquANu3wp4Ck2tjbdqGjdgTpump",
+   "launch_pool": "CbhXmqFSef55aQbtJMVC6wchfeYsT86rTP7pvf3Zkzfa",
+   "main_pool": "8hQ9PwG5qNFYiHUZWziGMx7rkES62KzAyWN8VaV8zCJd",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "8hQ9PwG5qNFYiHUZWziGMx7rkES62KzAyWN8VaV8zCJd",
+     "dex": "pumpswap",
+     "reserve_usd": 4953,
+     "created": "2026-11-29T15:46:50Z"
+    }
+   ]
+  },
+  {
+   "lp": "pump-fun",
+   "mint": "8Uk9f5WfJndkC9VkFRLDwEpHgD2KD8BcFbqh5zuBpump",
+   "launch_pool": "Ee3iKwnaexKR1ghtDhxJhx7Yo34c9rwogKZhyMurVM6s",
+   "main_pool": "AgjJiqAPnaYcQeZDbHNzM3xLiZgy9x7de4HX7Yp9mcJB",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "AgjJiqAPnaYcQeZDbHNzM3xLiZgy9x7de4HX7Yp9mcJB",
+     "dex": "pumpswap",
+     "reserve_usd": 2557,
+     "created": "2026-11-25T18:42:36Z"
+    }
+   ]
+  },
+  {
+   "lp": "pump-fun",
+   "mint": "CrmpMndb38sZmsYdqSAJDsVS5MJACs2nfJNFhkiopump",
+   "launch_pool": "9bU6gVTrjksTQYsb6xSFmN7QsrAREhnveDr51YhAErb7",
+   "main_pool": "HoXuxZ84N6BNbNgnS9htmhLruEXsrKVpdTQgu6XvmKE1",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "HoXuxZ84N6BNbNgnS9htmhLruEXsrKVpdTQgu6XvmKE1",
+     "dex": "pumpswap",
+     "reserve_usd": 1696,
+     "created": "2026-11-26T22:35:02Z"
+    }
+   ]
+  },
+  {
+   "lp": "pump-fun",
+   "mint": "3A15NqreH6cJjoeUHP5DaJWNbHdKJAHzqkEJS8rXpump",
+   "launch_pool": "3MXmXACf8wP1RvayeUpXcWzyDMhz6jVpicDt65u5jzWb",
+   "main_pool": "H7HNLdwaoGsu8bsMHnBxJkBfmmkymCUpxmWkkgPg8xt3",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "H7HNLdwaoGsu8bsMHnBxJkBfmmkymCUpxmWkkgPg8xt3",
+     "dex": "pumpswap",
+     "reserve_usd": 1598,
+     "created": "2026-11-30T16:43:44Z"
+    }
+   ]
+  },
+  {
+   "lp": "pump-fun",
+   "mint": "21YkAgeYBjvgXvN4uj6Pw3qkUBzBeRiDemfFHUuDpump",
+   "launch_pool": "FpTmNcPfehhh1wqQmrmFmNXPLTGF1bWoLHEDSCNni53J",
+   "main_pool": "57GduTHdnh8NMpiy7N7HShNHLnv6PpdjVwGKSMxQYo4v",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "57GduTHdnh8NMpiy7N7HShNHLnv6PpdjVwGKSMxQYo4v",
+     "dex": "pumpswap",
+     "reserve_usd": 35,
+     "created": "2026-12-01T15:08:59Z"
+    }
+   ]
+  },
+  {
+   "lp": "pump-fun",
+   "mint": "tHeDA4aSm27EgaWNToveqWKyaTE3H1qWSigcFCYpump",
+   "launch_pool": "AUSYYnSJGczxof5436ctsK9JUnp8KyxooFTwHtK2ekEY",
+   "main_pool": "Cboc2uRcPziNyQbGoBA2vKGrCjhhb3wTq7T6GEXCqnxN",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "Cboc2uRcPziNyQbGoBA2vKGrCjhhb3wTq7T6GEXCqnxN",
+     "dex": "pumpswap",
+     "reserve_usd": 5,
+     "created": "2026-11-28T06:08:29Z"
+    }
+   ]
+  },
+  {
+   "lp": "pump-fun",
+   "mint": "GyPh27hr22nmvCTZjkKtYP8fp4St4BwaqrvkJCEQpump",
+   "launch_pool": "7UfAR4H396suJqsofivudkDHdmMqnu2XeYqFGyqMVZtG",
+   "main_pool": "63jPL7wxd1y7kit1Fb2tXZhVUYmaPrbJPc7gZ42ovdbe",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "63jPL7wxd1y7kit1Fb2tXZhVUYmaPrbJPc7gZ42ovdbe",
+     "dex": "pumpswap",
+     "reserve_usd": 5,
+     "created": "2026-11-25T13:53:13Z"
+    }
+   ]
+  },
+  {
+   "lp": "pump-fun",
+   "mint": "BzoekKKRACV88NaY8vEDdaLxYyf9XXjUiD41qRUwpump",
+   "launch_pool": "GXFoYCWPtwt5X6YAsUHhvwe8rRyoRLnynfN1CarRBfS7",
+   "main_pool": "HJSqjfZWDzjKUrsGV9R9L7JcSPXbb5Q8khbunDySxJMX",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "HJSqjfZWDzjKUrsGV9R9L7JcSPXbb5Q8khbunDySxJMX",
+     "dex": "pumpswap",
+     "reserve_usd": 5,
+     "created": "2026-12-02T07:40:33Z"
+    }
+   ]
+  },
+  {
+   "lp": "pump-fun",
+   "mint": "DXFjCxVHmkgcruH7xV8SwePEybouYDznu8tX1gdtpump",
+   "launch_pool": "BfrC4vSNJxQ8uVGwsDaioSAV56xbTQbA8QaaXMAyCpNv",
+   "main_pool": "BBSqASaF4eDQcCBuRr1aUB2HU5T7U8fAhgKvVX7pGN57",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "BBSqASaF4eDQcCBuRr1aUB2HU5T7U8fAhgKvVX7pGN57",
+     "dex": "pumpswap",
+     "reserve_usd": 5,
+     "created": "2026-11-28T04:38:32Z"
+    }
+   ]
+  },
+  {
+   "lp": "raydium-launchlab",
+   "mint": "5ho36ViqfXpnf1wDRbruKrwhoL8xejKaznKN96EGAray",
+   "launch_pool": "7JZobv2UbPHg1esE5xKdjatwD76LCkTgb7JBNgfkUGK4",
+   "main_pool": "9r6Vu5NBC57QgZpAhWYor68aGmkskimS4AbaiDmKpxN7",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "9r6Vu5NBC57QgZpAhWYor68aGmkskimS4AbaiDmKpxN7",
+     "dex": "raydium-clmm",
+     "reserve_usd": 23437,
+     "created": "2026-11-30T21:29:37Z"
+    }
+   ]
+  },
+  {
+   "lp": "raydium-launchlab",
+   "mint": "AQ1VAV8JM1UuwCtgH6GPMDeDdujudfh697KP5XeV8vdY",
+   "launch_pool": "GZfP1zbDNyHQ4UE3DHP9VT6rF7gTAdBQbqTy95YVdzMZ",
+   "main_pool": "5Pndchoa6yUGsi9xsdXtCoWqivUx2K7itqVRvQuPr9dk",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "5Pndchoa6yUGsi9xsdXtCoWqivUx2K7itqVRvQuPr9dk",
+     "dex": "raydium",
+     "reserve_usd": 11279,
+     "created": "2026-11-27T22:27:33Z"
+    }
+   ]
+  },
+  {
+   "lp": "raydium-launchlab",
+   "mint": "JsZzPnKpc9JnAy7YrGPm4RurqyzMcGG9aZpt7UKoSmo",
+   "launch_pool": "8EbxhghC9jtujiuQPvgR2UrRpd93PNS3EMGHSm9roNbU",
+   "main_pool": "EgeWjZEo4Kt4QC53t6ceUfizxk15jkaxPqsxAJNyvkWj",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "EgeWjZEo4Kt4QC53t6ceUfizxk15jkaxPqsxAJNyvkWj",
+     "dex": "raydium",
+     "reserve_usd": 11144,
+     "created": "2026-11-27T19:22:59Z"
+    }
+   ]
+  },
+  {
+   "lp": "raydium-launchlab",
+   "mint": "EbvHpaFEp1yDbXogrYYEGvHj6ZVaRCYvBNj7KB1H39mq",
+   "launch_pool": "DaXcSqWCt6Yy7BsMZbpeMh3JJUXhVeBAfu7Srwd9ZTVX",
+   "main_pool": "2tdJQtBHuaVpCrUhnkdi9DGwwiRdx36kT6Jk3keBYmjf",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "2tdJQtBHuaVpCrUhnkdi9DGwwiRdx36kT6Jk3keBYmjf",
+     "dex": "raydium",
+     "reserve_usd": 2966,
+     "created": "2026-12-02T04:29:02Z"
+    }
+   ]
+  },
+  {
+   "lp": "raydium-launchlab",
+   "mint": "DUqf15tTmZ2wvdpg2pqqfrgKRG9ymcc84MjHpHtNo2a2",
+   "launch_pool": "BXsk3G5BpXQ7qjmjBrJjhnuy5CeS6nJoFQexfhv6z6Jk",
+   "main_pool": "24u3yVqiPGoVmJsEmDho45y9Q7ptMNZPPZwYwNsFVhCC",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "24u3yVqiPGoVmJsEmDho45y9Q7ptMNZPPZwYwNsFVhCC",
+     "dex": "raydium",
+     "reserve_usd": 2575,
+     "created": "2026-11-29T10:12:19Z"
+    }
+   ]
+  },
+  {
+   "lp": "raydium-launchlab",
+   "mint": "4SsM2mR4r6oXuSSfqFwb3JVZp3bQW3TWEoT9EdLREray",
+   "launch_pool": "Hn9Qy1rtJgv3TumgusVbyUrs3N19zDd8cnYWVtN9X5aM",
+   "main_pool": "8tQ7DuEPq5oPeg1z8c2D4Tn1LW7AY5TRkGgyrb3QqY5D",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "8tQ7DuEPq5oPeg1z8c2D4Tn1LW7AY5TRkGgyrb3QqY5D",
+     "dex": "raydium",
+     "reserve_usd": 9,
+     "created": "2026-10-20T12:53:02Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "8x6Q6sU21YBLNsJoq3JZTEsneNnN1aHStTR4whVTw1oo",
+   "launch_pool": "5xD7VQMaCSPaMKnobsPAEhkXdd82WvH1qmNsJCAZBPZF",
+   "main_pool": "HJATTtFshvtgKzg7JXwmfbQSg54LLnGYK82kDZirvW9r",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "HJATTtFshvtgKzg7JXwmfbQSg54LLnGYK82kDZirvW9r",
+     "dex": "meteora",
+     "reserve_usd": 13910889,
+     "created": "2026-11-03T22:35:55Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "7mkVdpHgDQNrMvmSWrt2CWGcPK2res9MbWAkys8yDjF7",
+   "launch_pool": "7HcFUmZArZnLWFd1pg8BTkCE37fHVwvMxWRhu1wR4o7H",
+   "main_pool": "3Dd9mChfPK48gqYCt3TFn4Diz58JAnt2bVnKkvpkiMt3",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "3Dd9mChfPK48gqYCt3TFn4Diz58JAnt2bVnKkvpkiMt3",
+     "dex": "meteora",
+     "reserve_usd": 509419,
+     "created": "2026-10-24T13:39:50Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "5z1qh31onHXuLnBbtm5S4ZCsgPeC22xJkt6YjaFEPUHp",
+   "launch_pool": "DeQBGU7v7Aw9rr5AKoyzTPytqqHuhyx5AHajBf6yWxCv",
+   "main_pool": "86hHBbjATZbZUFSsypXLuZjAyeZ2tLC6HspvNJc2nRQh",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "86hHBbjATZbZUFSsypXLuZjAyeZ2tLC6HspvNJc2nRQh",
+     "dex": "pumpswap",
+     "reserve_usd": 31458,
+     "created": "2026-11-28T04:31:22Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "EBzuoR3CHH1nEQFiUssbU7JQYFgrs3FnNpCLXGU6Mi6P",
+   "launch_pool": "ETLFCU2r5rfPCJnVoGQPWZdEdTyQsS4XmvM8qrWcKSG",
+   "main_pool": "2LhYBSe3bmAP2zya1it8eZctzHJtfBjS53X5sGXm3FqF",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "2LhYBSe3bmAP2zya1it8eZctzHJtfBjS53X5sGXm3FqF",
+     "dex": "pumpswap",
+     "reserve_usd": 23117,
+     "created": "2026-12-01T15:53:02Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "8d5zxXPnwieN5DX3wHCZGZdZ5XPJDtaZJWkpwCgDSrsK",
+   "launch_pool": "DT8fYaF436bbUrTiEckMq8q662SAjD1pWdLuFAASszNF",
+   "main_pool": "3N6MU5fBEWMfCQtVQ5oNEX4Em8nuCCEatKDC9ZECXkT1",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "3N6MU5fBEWMfCQtVQ5oNEX4Em8nuCCEatKDC9ZECXkT1",
+     "dex": "pumpswap",
+     "reserve_usd": 22712,
+     "created": "2026-12-02T00:38:44Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "BysgXrLurvjQ7aju9vGb3j1uXFftV9ytJxkKRsu4bdPk",
+   "launch_pool": "GJTUTJxDwy2UD9pCfEzA8nabv5i6wi8tY4VLEycSP8Lk",
+   "main_pool": "9XzurpsVhTZoavZjgTaZ6qX1bDXrMN3GmRBeyMUgwMG4",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "9XzurpsVhTZoavZjgTaZ6qX1bDXrMN3GmRBeyMUgwMG4",
+     "dex": "pumpswap",
+     "reserve_usd": 22149,
+     "created": "2026-12-01T16:50:49Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "8qj57U6qzkEqTBNPD5AXMoTMTV9NfeSzfZiEeqZXWp8U",
+   "launch_pool": "EaSXNPMxZS4Bg7e1dFFCuTXPo7WEN5qLDk6sHSoXsPTZ",
+   "main_pool": "64UYpmmxgysnB8fiqKZrMNYVd4k4RXKpV7zBHbLL3FqW",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "64UYpmmxgysnB8fiqKZrMNYVd4k4RXKpV7zBHbLL3FqW",
+     "dex": "pumpswap",
+     "reserve_usd": 7348,
+     "created": "2026-12-02T10:27:33Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "CmamKLeiDhc8DySZR4bqkKQWER3HhAeLXpFXPArfjkQu",
+   "launch_pool": "3YugmyC5Wodgzno7MVWhTsRec5ymA1tu1APRXEf681Z4",
+   "main_pool": "Fk7UHZvAYBEhqCNs8eYo54w6KguzTj78Cu8CF7WjmDtL",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "Fk7UHZvAYBEhqCNs8eYo54w6KguzTj78Cu8CF7WjmDtL",
+     "dex": "meteora",
+     "reserve_usd": 1047,
+     "created": "2026-10-04T09:44:36Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "BjHjraaR82vknyFhKG1oVNMLSc1FUs4kZjeAx9pzQCi9",
+   "launch_pool": "7AjVXXqSZVVDnKCZveW4HEwQR5wRLCxvJnzNFsa4683D",
+   "main_pool": "EQE3VM6HzJytM8vCCsY7wprET3VqntPTDy43iP2p4GmX",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "EQE3VM6HzJytM8vCCsY7wprET3VqntPTDy43iP2p4GmX",
+     "dex": "meteora",
+     "reserve_usd": 1043,
+     "created": "2026-10-08T13:12:49Z"
+    }
+   ]
+  },
+  {
+   "lp": "meteora-dbc",
+   "mint": "5EzmQRkiLanDKc5TETywLiSJRfKopqXW733bn9DKZzDk",
+   "launch_pool": "2nFWfWqmwv9XVgK1Jd6EeaJeopRvajazfsdjcjqf3Sae",
+   "main_pool": "2gc7BgE3WJ9P8A7hKDjYEDzSXw4Ux2DxyPrr9YijvkLL",
+   "launch_pool_listed": false,
+   "launchpad_dex_listed": false,
+   "top_pools": [
+    {
+     "address": "2gc7BgE3WJ9P8A7hKDjYEDzSXw4Ux2DxyPrr9YijvkLL",
+     "dex": "meteora-dlmm-pro",
+     "reserve_usd": 360,
+     "created": "2026-11-17T22:05:03Z"
+    }
+   ]
+  }
+ ]
+}
