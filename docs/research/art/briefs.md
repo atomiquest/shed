@@ -35,7 +35,7 @@ The first brief, for reference:
 - **Aspect:** very wide, 3:1
 - **Brief:** dark bark across the whole width, our gecko small on the right, and three dropped pale tails lying at the bottom edge. Calm and spare, lots of empty bark. No text.
 
-## 5. Wallet morphs: open
+## 5. Wallet morphs: done (3 Dec; calm and bold sheets kept as reference, `2026-12-03-wallet-morphs-calm.png` and `-bold.png`; what we took from them is in the spec, "Wallet gecko" point 7)
 
 - **For:** the wallet gecko (spec: "Wallet gecko" in `docs/specs/hourglass.md`): every wallet gets its own pattern, the way real day geckos come in colour morphs
 - **Aspect:** wide, 3:2, six geckos side by side
