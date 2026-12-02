@@ -29,6 +29,11 @@ const RULES = {
   quiet_hours: 24,          // no trading for this long means the token has dropped off
 };
 
+// Loosening (the pale phase before a scale falls): from the end of the last 4-hour candle in which the
+// token traded at least active_volume_usd and at least this share of its own peak candle, until it
+// dropped off. Only for tokens that dropped off; still-trading tokens are never loose. Display only.
+const LOOSE = { share_of_peak: 0.1 };
+
 const LAUNCHPADS = [
   { id: 'pump-fun', name: 'Pump.fun' },
   { id: 'raydium-launchlab', name: 'LetsBonk (Raydium LaunchLab)' },
@@ -218,6 +223,14 @@ async function main() {
     const graduated = t.mainPool && t.mainPool !== t.launchPool;
     t.alive = alive; t.death = death;
     t.peak = Math.max(0, ...life.map(([, x]) => x.v));
+    // Loose from the end of the last candle at or above the bar; the launch if no candle reached it;
+    // the drop-off itself if that candle was its last trading candle (no measurable pale phase).
+    const bar = Math.max(RULES.active_volume_usd, LOOSE.share_of_peak * t.peak);
+    const lastStrong = life.filter(([, x]) => x.v >= bar).pop();
+    t.loose = alive ? null
+      : !lastStrong ? Math.min(death, t.created)
+      : lastStrong[0] >= lastActive ? death
+      : Math.min(death, Math.max(t.created, lastStrong[0] + 4 * HOUR));
     t.series = downsample(life.map(([, x]) => x.v), 48);
     t.cause = alive ? null
       : !active.length ? 'Never really traded'
@@ -238,11 +251,12 @@ async function main() {
     source: 'CoinGecko API (onchain megafilter, tokens multi, token OHLCV)',
     method: { per_launchpad_per_day: PER_DAY, windows_per_day: WINDOWS },
     rules: RULES,
+    loosening: LOOSE,
     followed_since: registry.started_at,
     launchpads: LAUNCHPADS.map(lp => ({ ...lp, sampled: list.filter(t => t.lp === lp.id).length })),
     tokens: list.filter(t => t.created >= windowStart).sort((a, b) => a.created - b.created).map(t => ({
       s: t.symbol, n: t.name, m: t.mint, lp: t.lp, p: t.mainPool,
-      L: day(t.created), D: t.death === null ? null : day(t.death),
+      L: day(t.created), D: t.death === null ? null : day(t.death), S: t.loose === null ? null : day(t.loose),
       c: t.cause, pk: Math.round(t.peak), r: Math.round(t.reserve), v: t.series.map(Math.round),
       ...(t.followed ? { f: 1 } : {}),
     })),

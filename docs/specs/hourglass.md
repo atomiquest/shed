@@ -23,14 +23,51 @@ Decided 2 Dec 2026 by atomiquest: study C from `docs/research/motion-study/`. Th
 - Playback: the whole window (60 days) in about 30 seconds. The first day should run slower so climbing is visible; the designer decides the curve and labels the speed change.
 - The headline, launchpad rows and fair-survival rule are unchanged.
 
-What the real data looks like (snapshot of 1 Dec, 2,345 sampled launches): of the tokens that dropped off, 17% did so within 1 hour, 76% within 6 hours, 82% within a day and 91% within a week; 80 were still trading. So most scales fall from the lowest bands, and the few above "1 week" stand out.
+What the real data looks like (snapshot of 1 Dec, counted the way the page counts: 2,335 launches with `L` from 0 to 60): 2,258 dropped off and 77 were still trading. Of those that dropped off, 48% did so within an hour, 76% within 6 hours, 82% within a day and 90% within a week. The hour figure is mostly a rule, not a measurement: candles are 4 hours wide, and a token that never traded, or traded only in its launch candle, is given a drop-off one hour after launch (1,055 tokens, 47%). Don't quote it as a finding. So most scales fall from the lowest bands, and the few above "1 week" stand out.
 
-## Rules for the data-analyst to set (proposals; confirm or replace, then record here)
+## Rules (set by the data-analyst, 2 Dec 2026)
 
-1. **Loosening.** Proposal: from the moment a token's 4-hour volume falls below 10% of its own peak for good, until it drops off. Needs a new per-token field from the script (for example `S`, in the same day units as `L` and `D`). Check it gives most dying tokens a visible pale phase without making living tokens look dead.
-2. **Height scale.** Log of age in hours; check the band positions leave room for the survivors to be told apart.
-3. **Tail size.** A fixed number of dead tokens per tail, stated on the page ("each tail holds 400 dead tokens"), tuned so a full playback has roughly 5 to 8 drops. The number of tails is arithmetic, never presented as a finding.
-4. **Wallet tail size.** Proposal: a third of the wallet's launchpad tokens, at least 5, so a mostly-dead wallet drops its tail.
+Numbers are from the snapshot of 1 Dec (21:49 UTC), counted the way the page counts: 2,335 launches with `L` from 0 to 60, of which 2,258 dropped off and 77 are still trading.
+
+### 1. Loosening
+
+- **New field `S`** on every token, in days from `window_start` with 4 decimals, like `L` and `D`. The bar is in the snapshot as `loosening.share_of_peak` (0.1).
+- **Dropped off:** `S` is the end of the last 4-hour candle in which the token traded at least $1,000 and at least 10% of its own peak 4-hour volume. After it, volume stayed under that bar until drop-off. If no candle reached $1,000, `S = L` (loose from launch). If that candle was its last trading candle, `S = D` (no measurable pale phase).
+- **Still trading:** `S = null`. Survivors are never drawn loose. "For good" can't be known while a token trades; at 10%, 15 to 22 of the 77 survivors would otherwise look like they were dying.
+- **What it gives** (estimated from `v`, see the fallback): of 2,258 dropped off, 845 are loose from launch (37%), 1,119 have no measurable phase (50%: they traded in one 4-hour candle or collapsed in their last one), and 294 have a measured phase (13%), 143 of them a day or longer. Median measured phase 20 hours. 4-hour candles set the limit: no phase can be measured shorter than 4 hours.
+- **Why 10%:** a higher bar adds few tokens (50% gives 21% instead of 13%) but stretches the measured phase to a median of 65% of those tokens' lives (48% at 10%), which is no longer "shortly before". 5% drops the share to 8%.
+- **On screen:** a scale is pale from `S`. It stays pale for at least 0.4 s of real time before it falls; if `S` is too close to `D`, the fall waits, never more than 0.4 s after `D`. Its height stops at its age at `D` while it waits. After the first day of playback 0.4 s is about one day of data (about 1.6 hours during the slow first day), so only the phases of a day or more read as pale on their own; for the rest, the 0.4 s beat is the loosening. Counters count at `D`; show the end beat once the last scale has landed. When scrubbing, and with reduced motion, there is no beat; use data time only.
+- **Fallback when `S` is missing** (snapshots made before this field). For a token that dropped off, with bar = max(1000, 0.1 × `pk`): `ia` = last index of `v` at or above 1,000; `j` = last index at or above the bar.
+  - `ia` < 0: `S = L`.
+  - `j` ≥ `ia`: `S = D`.
+  - `v` has fewer than 48 entries (one per candle): `S = max(L, D − (ia − j) / 6)`.
+  - `v` has 48 entries (summed buckets): `S = min(D, L + (j + 1) × (D − L) / 48)`.
+  - Still trading: `null`.
+  This matches the script exactly on the 1,893 dropped tokens whose candles have no gaps. On the other 365 it gives a shorter pale phase, never a longer one.
+
+### 2. Height
+
+- `y = ln(1 + h) / ln(1 + H)`, from 0 at the hips to 1 at the shoulders. `h` is age in hours at playback time, `(min(T, D) − L) × 24`; `H = window_days × 24` (1,440).
+- Bands as fractions of hips to shoulders: 1 hour 0.095, 6 hours 0.268, 1 day 0.443, 1 week 0.705, 1 month 0.905. The closest pair is 17 points apart, so no labels collide. The 1-month band sits 9.5 points under the shoulders; keep the "still trading" label clear of it.
+- Deaths: 1,855 of 2,258 (82%) fall from the 1-day band or lower, 215 from above 1 week, 52 from above 1 month. 1,055 fall from exactly the 1-hour band: that is the one-hour rule above, so that stripe is a rule, not a measured time.
+- Survivors at the end (77): 56 are under a day old (7 under an hour, 27 at 1 to 6 hours, 22 at 6 to 24 hours; 42 of the 77 are launches followed from birth in the last 12 hours). 2 sit between a day and a week, 9 between a week and a month (heights 0.75 to 0.89), and 10 above a month (0.91 to 0.98).
+- Why `1 + h`: it spreads the bands evenly. A smaller offset lifts the hour band but squeezes the top; a larger one pushes the hour band down to the hips.
+
+### 3. Tail size
+
+- Computed, then stated on the page: tail = max(100, round(dropped / 6.5 / 50) × 50), where dropped counts the dead tokens in the scene. Today: 2,258 → **350**, so 6 drops and 158 tokens left in the last, partly filled tail.
+- Why not a fixed number: launches followed from birth add up to 144 a run, two runs a day. By 15 Dec the snapshot may hold about 6,000 tokens (the page keeps at most 4,000), and a fixed 350 would give over 10 drops. The formula gives 5 to 8 drops for anything from 500 to 8,000 dead tokens.
+
+### 4. Wallet tail size
+
+- Tail = max(5, ceil(n / 3)), where `n` is the wallet's launchpad tokens in the scene. Drops = floor(dead / tail).
+- From 15 tokens up that is about floor(3 × share dead): a third dead drops the tail once, two thirds twice, all of them three times. A wallet more than half dead drops at least once from 8 tokens up; smaller wallets need 5 dead.
+- A 30-token wallet with 78% dead (23 tokens): tail 10, 2 drops, 3 left in the tail. The sample wallet (24 to 37 tokens, about 78% dead) gives 2 drops.
+
+### End beat
+
+- Next to the shoulders: 77 still trading. Next to the pile: 2,258 dropped off. Both are counts of the tokens in the scene (`L` from 0 to `window_days`), so they always add up to the launches shown.
+- The headline keeps fair survival, a different subset: 7 of 346 fair launches old enough to judge lasted a week (2.0%, shown as "1 in 49"). The figures don't conflict, but the sentence should make clear that "1 in 49" comes from the fair subset, not from the 2,258.
 
 ## Must hold
 
