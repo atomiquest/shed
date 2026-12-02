@@ -46,6 +46,11 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - Survivors between the 6-hour and 1-day bands overlap into a knot; spread them across the back so each stays visible and clickable
   - The pile of dropped tails reads as a heap of grey rags; lay the relaxed tails in a neat, slightly overlapping stack
   - Tail scales are much smaller than body scales, and the thinner tail shrinks them a little more; check they still read and click at 390
+- [ ] OG SHED review #2 (2 Dec, giant day gecko build, real snapshot, 1440 and 390, zero console errors). Works: tiled skin, curl fills first, red bars form, legend, LaunchLab labels.
+  - **Accuracy, needs a decision (atomiquest + data-analyst):** the scene plays all 60 days, but listings drop dead pools, so older launches survive far too well in the picture. Week-one survival by launch week in the 2 Dec snapshot: 18 to 23% for launches 5 to 8 weeks old, 14 to 16% at 3 to 5 weeks, 9% at 2 to 3 weeks, 3% at 1 to 2 weeks (computed from data/snapshot.json). The fair rule fixes the headline, but the playback shows a big red block in October (24 Oct: "108 of 561 still trading") and a false collapse in survival over the last two weeks. Also, launches followed from birth are sampled about 6× denser than earlier days (274 of the last day's 328), so the newest launches look like the biggest group. Options: the scene shows only launches we can judge fairly (OG SHED's pick), or it keeps 60 days but marks the look-back period on the timeline and shows no survival numbers for it; either way, sample the scene at one daily rate
+  - Survivors are drawn as red dots on the scales; fill the whole scale in red, as in the picture
+  - The pile reads as a stack of planks with spikes; alternate the tails' directions, offset them, and keep the pile lower than the gecko is wide
+  - The front legs look thin next to the stout body
 - [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
 - [ ] Judge review #1 (5 Dec)
 
