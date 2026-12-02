@@ -28,7 +28,7 @@ Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploy
 3. ~~Data-analyst: check the registry grows as expected, and say whether hourly sampling of fresh launches is worth its calls (Phase 2). Don't switch it on without atomiquest.~~ (done 3 Dec: grows as expected; hourly not recommended; two questions for atomiquest below)
 
 **2. Sharing**
-4. Link preview for the site: `og:title`, `og:description`, `og:image` and `twitter:card` = `summary_large_image`, with a 1,200 × 630 image of the coded gecko and the SHED wordmark. No figures in it, so it never goes stale.
+4. ~~Link preview for the site: `og:title`, `og:description`, `og:image` and `twitter:card` = `summary_large_image`, with a 1,200 × 630 image of the coded gecko and the SHED wordmark. No figures in it, so it never goes stale.~~ (done 3 Dec: designer drew `assets/og-image.png` from the page's own gecko and wordmark with `scripts/og-image.mjs`; plain green gecko, no token scales, so no figures, no stale data and no attribution needed; tags checked live)
 5. ~~A link to one token: `?t=<mint>` opens that token's card on load, and Share on X shares that link instead of the bare site, so whoever clicks lands on the same card. (OG SHED's proposal; atomiquest can veto.)~~ (done 3 Dec: works for every token in the Solana scene; a wallet token that isn't in it, and sample data, share the bare page; closing the card drops `?t` so a reload doesn't reopen it)
 
 **3. Wallet**
@@ -110,7 +110,7 @@ Not now: closing stopped tokens' accounts (after review) and minting the gecko a
 - [x] Token card: "Copy image" and "Save image" (on phones "Share image") for the 1,200 × 630 card, logo and attribution included (spec point 9; atomiquest, 2 Dec). Needs `api/logo.js`, a same-origin logo proxy limited to CoinGecko's and GeckoTerminal's image hosts, because both refuse cross-origin loading and a logo drawn straight from them blocks the export (done 2 Dec, with `api/logo.js`)
 - [x] Token card: remove "Copy post text" and "Open another token" (spec point 10; atomiquest, 2 Dec: the text is already in the X post, and another random token from inside a card makes no sense). Keep "Open a random token" on the page, and the "Copied" message area for Copy image and Copy address (done 2 Dec)
 - [ ] README (storyteller): the opening still describes the old scene (scales on the tail, a pile of shed skin). Rewrite it for the gecko as it is now, and keep the live link line at the top
-- [ ] Share flow: link preview image for the site (the saved and copied card image is now its own task above; "Share on X" is done)
+- [x] Share flow: link preview image for the site (the saved and copied card image is now its own task above; "Share on X" is done)
 - [ ] Mobile performance with 4,000 scales
 - [x] Relabel launchpads by launch program (done 2 Dec; after the coverage check, five launchpads as CoinGecko lists them) (docs/research/launchpads.md): "LetsBonk" → "Raydium LaunchLab" (StonkFun, Bonk.fun and others launch on it; none of our 577 LaunchLab tokens is a Bonk.fun token); "Meteora DBC" gets a note (Bags, Jupiter Studio and others). Page, token cards, README, the snapshot's launchpad names
 - [x] data-analyst: one-off coverage check in the data job (done 2 Dec: data/coverage.json; Bonk.fun and StonkFun added with a call budget, atomiquest's pick): a day of new pools on each of our three DEX ids, plus any other Solana DEX id in CoinGecko that looks like a launchpad. Add a launchpad if it makes a real share; otherwise the README says why these three, with the counts
