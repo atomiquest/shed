@@ -31,5 +31,8 @@ jobs:
           git config user.name "shed-bot"
           git config user.email "shed-bot@users.noreply.github.com"
           git add data/snapshot.json data/registry.json
-          git diff --cached --quiet || git commit -m "Refresh launch snapshot"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh launch snapshot"
+          # main often moves during the 15-minute run: rebase the data commit onto it before pushing
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          exit 1
