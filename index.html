@@ -28,7 +28,9 @@ const SPECIES={
   // shed skin: a falling scale fades from `skin` to `shed`, then lands as one of the `pile` tones
   shed:'#CFDDD4',pile:['#D6E3DB','#C4D5CB','#B2C6BB','#9FB5A9'],
   // the token card: highlight on a live scale, sheen and crack on a dead one
-  highlight:'#FFD7AA',sheen:'#FFFFFF',crack:'#5F7A6E'
+  highlight:'#FFD7AA',sheen:'#FFFFFF',crack:'#5F7A6E',
+  // the hourglass: a loosening scale goes pale before it falls; growth bands across the back
+  loose:'#D3DCD3',band:'#321206'
  }
 };
 const P=SPECIES.placeholder;
@@ -71,7 +73,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .scrub{grid-column:1/-1}
 .scrub input{width:100%;height:44px;margin:0;accent-color:var(--skin);cursor:pointer}
 .ends{display:flex;justify-content:space-between;margin-top:-10px;font-size:13px;color:var(--mute)}
-.day{min-width:4.5em;font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}
+.when{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.day{font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}.speed{font-size:14px;color:var(--mute);transition:color .6s}.speed.flash{color:var(--skin2)}
 :focus-visible{outline:3px solid var(--skin2);outline-offset:3px}
 .wallet,.panel{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
 .wallet>p{margin:0;max-width:62ch;color:var(--mute)}
@@ -124,7 +126,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
   <p class="stat" id="stat">The gecko is waking up.</p>
   <div class="controls">
    <button class="btn" id="play" type="button">Play</button>
-   <output class="day" id="day">1 Nov</output>
+   <p class="when"><output class="day" id="day">1 Nov</output><span class="speed" id="speed"></span></p>
    <button class="btn ghost" id="rand" type="button">Open a random token</button>
    <div class="scrub"><label class="sr" for="t">Day of the month</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" aria-hidden="true"><span id="e0">1 Nov</span><span id="e1">1 Dec</span></div></div>
   </div>
@@ -137,7 +139,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 </main>
 <section class="band wallet">
  <h2>Check your own wallet</h2>
- <p>Connect a Solana wallet or paste any address. Your launchpad tokens become the gecko's tail, and the ones that stopped trading drop off.</p>
+ <p>Connect a Solana wallet or paste any address. Your launchpad tokens become the gecko's scales, and the ones that stopped trading fall into its tail.</p>
  <form class="wform" id="wform">
   <button class="btn" id="connect" type="button">Connect wallet</button>
   <label class="sr" for="addr">Solana wallet address</label>
@@ -150,7 +152,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 </section>
 <section class="band panel">
  <h2>Survival by launchpad</h2>
- <p id="ptext">Share of tokens still trading one week after launch. Pick a launchpad to light up its scales on the tail.</p>
+ <p id="ptext">Share of tokens still trading one week after launch. Pick a launchpad to light up its scales on the gecko.</p>
  <div class="lps" id="lps"></div>
  <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
 </section>
@@ -178,11 +180,15 @@ const ADJ=['Sticky','Turbo','Sleepy','Golden','Cosmic','Feral','Smol','Giga','Li
 const NOUN=['Gecko','Cat','Frog','Dog','Tail','Lizard','Hamster','Moth','Toad','Fish','Duck','Worm','Penguin','Goat','Cricket','Newt','Snail','Otter'];
 const CAUSE=['Liquidity pulled','Volume dried up','Price fell 99%','Holders sold out'];
 const hsh=s=>{let x=2166136261;for(const ch of String(s))x=Math.imul(x^ch.charCodeAt(0),16777619);return(x>>>0)/4294967296};
-const mk=(x,L,D)=>({L,age:Math.max(.02,D-L),D,lp:LPM[x.lp],name:String(x.n||x.s||'Unnamed'),tick:String(x.s||'?').toUpperCase().slice(0,12),cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
+/* loosening (docs/specs/hourglass.md, rule 1): S from the snapshot; for older snapshots, the spec's fallback from the volume series */
+function looseAt(x,L,D){if(!Number.isFinite(D))return null;if('S' in x)return x.S==null?null:+x.S;
+ const v=Array.isArray(x.v)?x.v.map(Number):[],bar=Math.max(1000,.1*(+x.pk||0));let ia=-1,j=-1;v.forEach((a,i)=>{if(a>=1000)ia=i;if(a>=bar)j=i});
+ if(ia<0)return L;if(j>=ia)return D;return v.length<48?Math.max(L,D-(ia-j)/6):Math.min(D,L+(j+1)*(D-L)/48)}
+const mk=(x,L,D,S=null)=>({L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:String(x.n||x.s||'Unnamed'),tick:String(x.s||'?').toUpperCase().slice(0,12),cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
 let toks=[];
 if(LIVE){
  const src=snap.tokens.filter(x=>LPM[x.lp]&&x.L>=0&&x.L<=DAYS),cap=4000,stp=Math.max(1,src.length/cap);
- for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)];toks.push(mk(x,+x.L,x.D==null?Infinity:+x.D))}
+ for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)];const D=x.D==null?Infinity:+x.D;toks.push(mk(x,+x.L,D,looseAt(x,+x.L,D)))}
 }else{
  for(let n=0;n<900;n++){
   let u=R(),lp=LP[LP.length-1];
@@ -218,12 +224,34 @@ const tailW=f=>70*Math.pow(Math.max(0,1-f),.8)+3;
 function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
 function resample(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=c[c.length-1],x=[],y=[];let j=0;for(let s=0;s<=L;s+=STEP){while(j<c.length-2&&c[j+1]<s)j++;const f=(s-c[j])/((c[j+1]-c[j])||1);x.push(p[j][0]+(p[j+1][0]-p[j][0])*f);y.push(p[j][1]+(p[j+1][1]-p[j][1])*f)}return{x:Float32Array.from(x),y:Float32Array.from(y)}}
 
-let born,dead,onPile,bt,SX,SY,PX,PY,PR,SI,SL,SZ,shade;
-function alloc(){born=new Uint8Array(N);dead=new Uint8Array(N);onPile=new Uint8Array(N);bt=new Float32Array(N);SX=new Float32Array(N);SY=new Float32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);PR=new Float32Array(N);SI=new Int32Array(N);SL=new Float32Array(N);SZ=new Float32Array(N);shade=new Uint8Array(N)}
+/* per token: where it sits now (SX,SY), its body scale size and place across the back, its shade, and its schedule in playback seconds */
+let SX,SY,SA,SZb,LAT,JIT,shade,VIS,pB,pD,pLo,pDet;
+function alloc(){SX=new Float32Array(N);SY=new Float32Array(N);SA=new Float32Array(N);SZb=new Float32Array(N);LAT=new Float32Array(N);JIT=new Float32Array(N);shade=new Uint8Array(N);VIS=new Uint8Array(N);[pB,pD,pLo,pDet]=Array.from({length:4},()=>new Float64Array(N))}
 alloc();
-const G=GEO;let BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,iS=0,ipv=0,D=6,bodySpots=[],tubs=[];
-let W=0,H=0,dpr=1,k=1,ox=0,oy=0,FY=0,X0=0,nb=3,BW=7,heap=new Float32Array(3),inc=1;
-let T=0,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,parts=[],pileList=[],blinkT=-9,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
+const G=GEO;let BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,iS=0,ipv=0,iHip=0,iSh=0,bodySpots=[],tubs=[];
+let W=0,H=0,dpr=1,k=1,ox=0,oy=0;
+let T=0,p=0,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
+
+/* ---------- hourglass time: playback seconds p and window days, height on the back ---------- */
+// The first day plays at V1 days a second so climbing is visible, then speeds up over day 2 to V2 days a second.
+let HMAX=1440,V1=1/8,V2=3,p1=8,p2=9,P_DAYS=0,P_END=0;
+const pOf=d=>d<=1?d/V1:d<=2?p1+Math.log((V1+(V2-V1)*(d-1))/V1)/(V2-V1):p2+(d-2)/V2;
+const dOf=q=>q<=p1?q*V1:q<=p2?1+V1*(Math.exp((q-p1)*(V2-V1))-1)/(V2-V1):Math.min(DAYS,2+(q-p2)*V2);
+function clock(){HMAX=DAYS*24;V1=1/8;V2=Math.max(V1*2,Math.round((DAYS-2)/20*2)/2);p1=1/V1;p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS)}
+// height from the hips (0) to the shoulders (1): log of age in hours (docs/specs/hourglass.md, rule 2)
+const ht=h=>Math.log1p(Math.max(0,h))/Math.log1p(HMAX);
+const BANDS=[[0,'At launch'],[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[168,'1 week'],[720,'1 month']];
+const clamp01=v=>v<0?0:v>1?1:v,easeOut=v=>1-(1-v)*(1-v);
+function schedule(){
+ clock();const Db=N<200?14:11;P_END=P_DAYS;
+ for(let i=0;i<N;i++){const t=toks[i];
+  shade[i]=rank[i]>=.5?0:1;SZb[i]=Db*(.6+.7*rank[i]);LAT[i]=(hsh(t.mint+'c')*2-1)*.85;JIT[i]=(hsh(t.mint+'d')-.5)*3;
+  pB[i]=pOf(t.L);pD[i]=Number.isFinite(t.D)?pOf(t.D):Infinity;
+  // pale from S; at least 0.4 s pale before falling, never more than 0.4 s after the drop-off
+  pLo[i]=t.S==null||!Number.isFinite(pD[i])?pD[i]:Math.min(pD[i],Math.max(pB[i],pOf(t.S)));
+  pDet[i]=Number.isFinite(pD[i])?Math.max(pD[i],pLo[i]+.4):Infinity;
+  if(Number.isFinite(pDet[i]))P_END=Math.max(P_END,pDet[i])}
+ P_END+=.5}
 
 function build(){
  const R2=mul(77);
@@ -231,15 +259,9 @@ function build(){
  let lb=0;for(let i=1;i<=G.base*24;i++)lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
  const r=resample(pts);BX=r.x;BY=r.y;M=BX.length;Ltot=(M-1)*STEP;Lb=lb;ib=Math.round(Lb/STEP);ipv=Math.round(.27*Lb/STEP);iS=Math.min(M-1,ib+Math.round(150/STEP));
  [X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO]=Array.from({length:10},()=>new Float32Array(M));
- const TL=Ltot-Lb,rows=d=>{const o=[];let j=0;for(let s=Lb+d*.6;s<Ltot-2;s+=d,j++)o.push([s,Math.max(1,Math.floor(tailW((s-Lb)/TL)*.9/d)),j]);return o};
- const cnt=d=>rows(d).reduce((a,q)=>a+q[1],0);
- let lo=1.5,hi=400;for(let it=0;it<28;it++){const m=(lo+hi)/2;if(cnt(m)>=N)lo=m;else hi=m}
- D=lo;let q=0;
- for(const [s,m,j] of rows(D)){for(let c=0;c<m&&q<N;c++,q++){SI[q]=Math.min(M-1,Math.round(s/STEP));SL[q]=(c-(m-1)/2)*D+(m>1?(j%2?.25:-.25)*D:0);SZ[q]=Math.min(D,Math.max(2.5,tailW((s-Lb)/TL)*.95))}if(q>=N)break}
- const sp=[];for(let s=Lb+14;s<Ltot;s+=30+R2()*18){const w=tailW((s-Lb)/TL);sp.push([s,(R2()-.5)*w*.6,(4+R2()*6)*Math.max(.35,w/70)])}
- for(let i=0;i<N;i++){const s=SI[i]*STEP,l=SL[i];let spot=false;for(const [a,b,rr] of sp)if(Math.abs(a-s)<rr&&Math.hypot(a-s,b-l)<rr){spot=true;break}shade[i]=spot?5:Math.min(4,Math.floor((1-rank[i])*5))}
- bodySpots=[];for(let n=0;n<46;n++)bodySpots.push([.3+R2()*.66,(R2()-.5)*1.3,2.6+R2()*3.4]);for(let n=0;n<12;n++)bodySpots.push([.03+R2()*.18,(R2()-.5)*1.2,1.6+R2()*1.8]);
- tubs=[];for(let t=.3;t<.97;t+=.024)for(const lf of [.22,.5,-.22,-.5])tubs.push([t+(R2()-.5)*.01,lf+(R2()-.5)*.08,1.6+R2()*.6]);
+ iHip=Math.round(.92*Lb/STEP);iSh=Math.round(.38*Lb/STEP);
+ bodySpots=[];for(let n=0;n<40;n++)bodySpots.push([.3+R2()*.66,(R2()<.5?-1:1)*(.78+R2()*.3),2.2+R2()*2.8]);for(let n=0;n<12;n++)bodySpots.push([.03+R2()*.18,(R2()-.5)*1.2,1.6+R2()*1.8]);
+ tubs=[];for(let t=.3;t<.97;t+=.024)for(const lf of [.62,-.62])tubs.push([t+(R2()-.5)*.01,lf+(R2()-.5)*.08,1.6+R2()*.6]);
 }
 
 /* ---------- canvases ---------- */
@@ -256,8 +278,7 @@ function resize(){
  W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
  k=Math.min(W/G.w,H/G.h);ox=(W-G.w*k)/2;oy=(H-G.h*k)/2;
- FY=(H-oy)/k-6-D*.4;X0=-ox/k;BW=Math.max(7,D*1.2);nb=Math.ceil(W/k/BW)+3;heap=new Float32Array(nb);inc=D*D*.62/BW;
- paintBg();pose();rebuildPile();
+ paintBg();pose();
 }
 
 /* ---------- motion ---------- */
@@ -266,29 +287,8 @@ function pose(){
  for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*Math.min(1,(ipv-i)/(ipv*.6)),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}X[i]=x;Y[i]=y}
  for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}
  if(!RM){const TL=Ltot-Lb;for(let i=ib;i<M;i++){const u=Math.max(0,(i*STEP-Lb)/TL),d=3.5*Math.pow(u,1.5)*Math.sin(time*.9-u*1.2);X[i]+=NX[i]*d;Y[i]+=NY[i]*d}}
- for(let q=0;q<N;q++){const i=SI[q];SX[q]=X[i]+NX[i]*SL[q];SY[q]=Y[i]+NY[i]*SL[q]}
 }
-function paintOne(i){const t=toks[i];pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);pc.globalAlpha=filter&&t.lp.id!==filter?.16:.92;pc.fillStyle=P.pile[t.j*P.pile.length|0];pc.beginPath();pc.ellipse(PX[i],PY[i],SZ[i]*.52,SZ[i]*.38,PR[i],0,TAU);pc.fill();pc.globalAlpha=1}
-function repaintPile(){pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);for(const i of pileList)paintOne(i)}
-function land(i,x,r){
- const t=toks[i];if(x===undefined){x=SX[i]+(t.j-.5)*G.w*.22;r=t.r2*TAU}
- x=Math.max(X0+4,Math.min(X0+W/k-4,x));const b=Math.max(1,Math.min(nb-2,Math.round((x-X0)/BW)));
- PX[i]=x;const ic=SZ[i]*SZ[i]*.62/BW;PY[i]=FY-heap[b]+SZ[i]*.2;PR[i]=r;heap[b-1]+=ic*.25;heap[b]+=ic*.5;heap[b+1]+=ic*.25;
- onPile[i]=1;pileList.push(i);paintOne(i)}
-function rebuildPile(){
- heap.fill(0);pileList=[];onPile.fill(0);pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);
- parts=parts.filter(p=>dead[p.i]);const falling=new Set(parts.map(p=>p.i)),ds=[];
- for(let i=0;i<N;i++)if(dead[i]&&!falling.has(i))ds.push(i);
- ds.sort((a,b)=>toks[a].D-toks[b].D);for(const i of ds)land(i)}
-function spawn(i){const t=toks[i],n=SI[i];parts.push({i,x:SX[i],y:SY[i],vx:(t.j-.5)*G.w*.19+NX[n]*20,vy:-30-t.r2*50,r:Math.atan2(-NX[n],NY[n]),vr:(t.r2-.5)*12,a:0})}
-function update(instant){let rb=false;
- for(let i=0;i<N;i++){const t=toks[i],b=t.L<=T,d=t.D<=T;
-  if(b&&!born[i]){born[i]=1;bt[i]=instant?-9:time}else if(!b&&born[i])born[i]=0;
-  if(d&&!dead[i]){dead[i]=1;if(instant||RM)land(i);else spawn(i)}else if(!d&&dead[i]){dead[i]=0;rb=true}}
- if(rb)rebuildPile()}
-
 /* ---------- drawing ---------- */
-const SH6=[...P.scales,P.spot],grp=[[],[],[],[],[],[],[]];
 const mix=m=>lerp(P.skin,P.shed,m);
 function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=b;i>=a;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.closePath()}
 function legs(){
@@ -312,27 +312,24 @@ function legs(){
  ctx.beginPath();for(const [px,py,a] of pads){ctx.moveTo(px+5*Math.cos(a),py+5*Math.sin(a));ctx.ellipse(px,py,5,4.2,a,0,TAU)}
  ctx.fillStyle=P.skinLight;ctx.fill();ctx.strokeStyle=tint(P.limbEdge,.8);ctx.lineWidth=1.1;ctx.stroke();
  if(k*dpr>=1.2){ctx.beginPath();for(const [px,py,a] of pads){const c=Math.cos(a),s=Math.sin(a);for(const o of [-1.6,.6]){const cx=px+c*o,cy=py+s*o;ctx.moveTo(cx+s*3.2,cy-c*3.2);ctx.lineTo(cx-s*3.2,cy+c*3.2)}}ctx.strokeStyle=tint(P.limbEdge,.2);ctx.lineWidth=.8;ctx.stroke()}}
-// the fleshy tail base: one shape over the swollen width, faded along the tail by a gradient (no strips, so no seams)
-function sleeve(a){ctx.beginPath();for(let i=a;i<=iS;i++){const h=WO[i]/2;ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=iS;i>=a;i--){const h=WO[i]/2;ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.closePath()}
-function sleeveEdges(){ctx.beginPath();for(const sg of [1,-1])for(let i=ib;i<=iS;i++){const h=WO[i]/2*sg,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h;i===ib?ctx.moveTo(x,y):ctx.lineTo(x,y)}}
-function fadeAlong(col,a){const g=ctx.createLinearGradient(X[ib],Y[ib],X[iS],Y[iS]);for(let n=0;n<=8;n++){const f=n/8;g.addColorStop(f,tint(col,a*(1-f)*(1-f)))}return g}
+// the gecko's outline over its full width, the swollen tail base included, from the snout to index b
+function skin(b){ctx.beginPath();for(let i=0;i<=b;i++){const h=WO[i]/2;ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=b;i>=0;i--){const h=WO[i]/2;ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.closePath()}
+const sHip=()=>iHip*STEP,sSh=()=>iSh*STEP,atH=h=>Math.max(0,Math.min(ib,Math.round((sHip()+(sSh()-sHip())*h)/STEP)));
+function ell(c,x,y,rx,ry,a){c.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));c.ellipse(x,y,rx,ry,a,0,TAU)}
 function draw(){
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);
  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
- const TL=Ltot-Lb,br=RM?0:Math.sin(time*2.1)*.035;
+ const TL=Ltot-Lb,br=RM?0:Math.sin(time*2.1)*.035,end=M-1;
  for(let i=0;i<M;i++){const s=i*STEP;let w;if(i<=ib){const t=s/Lb;w=kf(BODY,t);if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}else w=tailW((s-Lb)/TL);const h=w/2;WA[i]=w;WO[i]=i>ib&&i<=iS?w+kf(SLV,s-Lb):w;LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
- ctx.save();ctx.translate(4,9);ctx.fillStyle=tint(P.shadow,.38);path(0,ib);ctx.fill();sleeve(ib);ctx.fillStyle=fadeAlong(P.shadow,.38);ctx.fill();ctx.restore();
- path(ib,M-1);ctx.fillStyle=tint(P.skin,.07);ctx.fill();ctx.lineWidth=1/k;ctx.strokeStyle=tint(P.skinLight,.24);ctx.stroke();
+ ctx.save();ctx.translate(4,9);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();ctx.restore();
  legs();
- path(0,ib);ctx.fillStyle=P.body;ctx.fill();
- sleeve(Math.max(0,ib-2));ctx.fillStyle=fadeAlong(P.body,1);ctx.fill();
+ skin(end);ctx.fillStyle=P.body;ctx.fill();
  const sw=i=>{const t=i*STEP/Lb;return WA[i]*.21*Math.max(0,Math.min(1,(t-.24)/.14,(1-t)/.1))},i0=Math.round(.24*Lb/STEP);
  ctx.beginPath();for(let i=i0;i<=ib;i++){const h=sw(i);ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=ib;i>=i0;i--){const h=sw(i);ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.fillStyle=tint(P.stripe,.25);ctx.fill();
  ctx.save();path(0,ib);ctx.clip();ctx.fillStyle=P.spot;ctx.beginPath();
  for(const [t,lf,r] of bodySpots){const i=Math.round(t*Lb/STEP),h=WA[i]/2*lf,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h,a=Math.atan2(-NX[i],NY[i]);ctx.moveTo(x+r*1.3*Math.cos(a),y+r*1.3*Math.sin(a));ctx.ellipse(x,y,r*1.3,r,a,0,TAU)}ctx.fill();
  ctx.fillStyle=tint(P.tubercle,.35);ctx.beginPath();for(const [t,lf,r] of tubs){const i=Math.min(ib,Math.round(t*Lb/STEP)),h=WA[i]/2*lf,x=X[i]+NX[i]*h,y=Y[i]+NY[i]*h;ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU)}ctx.fill();ctx.restore();
- ctx.beginPath();for(let i=ib;i>=0;i--)ctx.lineTo(LXa[i],LYa[i]);for(let i=0;i<=ib;i++)ctx.lineTo(RXa[i],RYa[i]);ctx.strokeStyle=tint(P.outline,.7);ctx.lineWidth=1.4;ctx.stroke();
- sleeveEdges();ctx.strokeStyle=fadeAlong(P.outline,.7);ctx.stroke();
+ skin(end);ctx.strokeStyle=tint(P.outline,.7);ctx.lineWidth=1.4;ctx.stroke();
  const ino=Math.max(1,Math.round(.022*Lb/STEP)),iea=Math.round(.205*Lb/STEP),eaa=Math.atan2(-NX[iea],NY[iea]);ctx.fillStyle=P.nostril;ctx.beginPath();
  for(const sg of [1,-1]){let h=WA[ino]*.3*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU);h=(WA[iea]/2-6)*sg;x=X[iea]+NX[iea]*h;y=Y[iea]+NY[iea]*h;ctx.moveTo(x+3.2*Math.cos(eaa),y+3.2*Math.sin(eaa));ctx.ellipse(x,y,3.2,2.2,eaa,0,TAU)}ctx.fill();
  const ie=Math.round(.105*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]);let lid=0;
@@ -348,29 +345,37 @@ function draw(){
   ctx.beginPath();ctx.arc(ex+ux*4-NY[ie]*4,ey+uy*4+NX[ie]*4,2,0,TAU);ctx.fillStyle=tint(P.glint,.85);ctx.fill();
   ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.clip();const r=14,RR=1.9*r,d=RR+r*(1-2*cov);
   ctx.beginPath();ctx.arc(ex-ux*d,ey-uy*d,RR,0,TAU);ctx.fillStyle=P.skin;ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.9);ctx.lineWidth=1.8;ctx.stroke();ctx.restore()}
- const gp=new Path2D(),gb=new Path2D();for(let i=0;i<N;i++){if(born[i]&&!dead[i])continue;const a=Math.atan2(-NX[SI[i]],NY[SI[i]]),rx=SZ[i]*.5,q=SI[i]<iS?gb:gp;q.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));q.ellipse(SX[i],SY[i],rx,SZ[i]*.4,a,0,TAU)}
- ctx.fillStyle=tint(P.skinLight,.07);ctx.fill(gp);ctx.fill(gb);ctx.fillStyle=tint(P.outline,.14);ctx.fill(gb);
- for(const g of grp)g.length=0;
- for(let i=0;i<N;i++){if(!born[i]||dead[i])continue;(filter&&toks[i].lp.id!==filter?grp[6]:grp[shade[i]]).push(i)}
- for(let g=0;g<7;g++){if(!grp[g].length)continue;ctx.fillStyle=g<6?SH6[g]:tint(P.skin,.15);ctx.beginPath();
-  for(const i of grp[g]){let e=1;if(!RM){const p=Math.min(1,(time-bt[i])/.35),q=p-1;e=1+2.70158*q*q*q+1.70158*q*q}const rx=SZ[i]*.56*e;if(rx<=0)continue;const ry=SZ[i]*.46*e,a=Math.atan2(-NX[SI[i]],NY[SI[i]]);ctx.moveTo(SX[i]+rx*Math.cos(a),SY[i]+rx*Math.sin(a));ctx.ellipse(SX[i],SY[i],rx,ry,a,0,TAU)}ctx.fill()}
- if(D*k>26){ctx.textAlign='center';ctx.textBaseline='middle';for(let i=0;i<N;i++){if(!born[i]||dead[i]||(filter&&toks[i].lp.id!==filter)||SZ[i]*k<26)continue;ctx.font=`700 ${Math.min(SZ[i]*.22,13/k)}px Figtree, sans-serif`;ctx.fillStyle=shade[i]>=4?P.pale:P.onSkin;ctx.fillText(toks[i].tick.slice(0,6),SX[i],SY[i])}ctx.textBaseline='alphabetic';ctx.textAlign='left'}
- ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(pile,0,0);
- ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
- for(const p of parts){ctx.fillStyle=p.a<.06?P.pale:mix(Math.min(1,p.a/.7));ctx.beginPath();ctx.ellipse(p.x,p.y,SZ[p.i]*.52,SZ[p.i]*.38,p.r,0,TAU);ctx.fill()}
- if(hover>=0&&born[hover]&&(!dead[hover]||onPile[hover])){const x=dead[hover]?PX[hover]:SX[hover],y=dead[hover]?PY[hover]:SY[hover];ctx.beginPath();ctx.arc(x,y,Math.max(SZ[hover]*1.15,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.pale;ctx.stroke()}
+ bands();
+ bodyScales();
+ if(hover>=0&&VIS[hover]){ctx.beginPath();ctx.arc(SX[hover],SY[hover],Math.max(SZb[hover]*.9,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.pale;ctx.stroke()}
  labels();
 }
+// growth bands across the back, like rings: one at each fixed age that fits in the window
+function bands(){
+ ctx.lineWidth=1.2/k;ctx.strokeStyle=tint(P.band,.3);ctx.beginPath();
+ for(const [hrs] of BANDS){if(!hrs||hrs>=HMAX)continue;const i=atH(ht(hrs)),h=WA[i]/2-2,tx=NY[i],ty=-NX[i];ctx.moveTo(X[i]+NX[i]*h,Y[i]+NY[i]*h);ctx.quadraticCurveTo(X[i]+tx*8,Y[i]+ty*8,X[i]-NX[i]*h,Y[i]-NY[i]*h)}
+ ctx.stroke()}
+// every token on the body: it appears at the hips, climbs while it trades, goes pale (loosens) before it falls
+function bodyScales(){
+ const groups=[[],[],[],[],[],[]],loose=[],outl=new Path2D(),sh=new Path2D();
+ for(let i=0;i<N;i++){VIS[i]=0;if(p<pB[i]||p>=pDet[i])continue;const t=toks[i],age=(Math.min(T,t.D)-t.L)*24,h=ht(age)*easeOut(clamp01((p-pB[i])/.3));
+  const n=Math.max(0,Math.min(ib,Math.round((sHip()+(sSh()-sHip())*h+JIT[i])/STEP))),lat=LAT[i]*Math.max(0,WA[n]/2-SZb[i]*.6);
+  SX[i]=X[n]+NX[n]*lat;SY[i]=Y[n]+NY[n]*lat;SA[i]=Math.atan2(-NX[n],NY[n]);VIS[i]=1;
+  if(p>=pLo[i])loose.push(i);else (filter&&t.lp.id!==filter?groups[5]:groups[shade[i]]).push(i);
+  ell(outl,SX[i],SY[i],SZb[i]*.56,SZb[i]*.46,SA[i])}
+ for(let g=0;g<6;g++){if(!groups[g].length)continue;ctx.fillStyle=g<5?P.scales[g]:tint(P.skin,.25);ctx.beginPath();for(const i of groups[g])ell(ctx,SX[i],SY[i],SZb[i]*.56,SZb[i]*.46,SA[i]);ctx.fill()}
+ ctx.strokeStyle=tint(P.outline,.45);ctx.lineWidth=1/k;ctx.stroke(outl);
+ // loosening: pale, a little bigger, lifted off the skin with a shadow under it, and wobbling
+ for(const i of loose)ell(sh,SX[i]+2,SY[i]+3,SZb[i]*.62,SZb[i]*.5,SA[i]);
+ ctx.fillStyle=tint(P.shadow,.35);ctx.fill(sh);
+ for(const i of loose){const f=clamp01((p-pLo[i])/.25),w=RM?0:.12*Math.sin(time*TAU*9+i);ctx.fillStyle=filter&&toks[i].lp.id!==filter?tint(P.loose,.3):lerp(P.scales[shade[i]],P.loose,f);ctx.beginPath();ell(ctx,SX[i],SY[i],SZb[i]*.62,SZb[i]*.5,SA[i]+w);ctx.fill()}}
 function labels(){
- const fs=13/k;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.fillStyle=tint(P.mute,.95);ctx.textBaseline='middle';
- const i=Math.min(M-1,ib+Math.round(40/STEP)),h=WO[i]/2+12/k;
- ctx.textAlign='right';ctx.fillText(`Launched ${dstr(0)}`,X[i]-Math.abs(NX[i])*h,Y[i]);
- const j=M-1;ctx.textAlign='left';ctx.fillText('Newest',X[j]+20/k,Y[j]+6/k);
- let bL=-1,bR=-1,hm=0;for(let b=0;b<nb;b++){if(heap[b]>inc*.4){if(bL<0)bL=b;bR=b}if(heap[b]>hm)hm=heap[b]}
- if(bL>=0&&pileList.length){const txt=`${fmt(pileList.length)} dropped off`,tw=ctx.measureText(txt).width,gl=bL*BW,gr=(nb-1-bR)*BW,pad=12/k;ctx.textBaseline='alphabetic';ctx.fillStyle=tint(P.shed,.95);
-  if(Math.max(gl,gr)>tw+pad*2){if(gl>=gr){ctx.textAlign='right';ctx.fillText(txt,X0+gl-pad,FY)}else{ctx.textAlign='left';ctx.fillText(txt,X0+(bR+1)*BW+pad,FY)}}
-  else{ctx.textAlign='left';ctx.fillText(txt,X0+pad,FY-hm-pad)}}
- ctx.textBaseline='alphabetic'}
+ const fs=(W<640?12:13)/k,x0=250-128;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
+ // the ruler on the left: what each band means
+ for(const [hrs,txt] of BANDS){if(hrs>=HMAX)continue;const i=atH(ht(hrs)),xl=Math.min(LXa[i],RXa[i]),y=Y[i];
+  ctx.strokeStyle=tint(P.mute,.25);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(x0+6/k,y);ctx.lineTo(xl-3,y);ctx.stroke();
+  ctx.textAlign='right';ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x0,y);ctx.fillStyle=tint(P.mute,.95);ctx.fillText(txt,x0,y)}
+ ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
 /* ---------- words ---------- */
 const statEl=$('#stat'),dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#tip'),lps=$('#lps');
@@ -391,12 +396,15 @@ function statText(){
  for(const t of list)if(t.L<=T){n++;if(t.D>T)al++}
  const what=LIVE?'launches we sampled':'tokens launched';
  const lasted=(s,w)=>s>=.5?`${Math.round(s*100)}% lasted ${w}`:s>0?`1 in ${Math.round(1/s)} lasted ${w}`:`none lasted ${w}`;
- if(T>=DAYS){const k=filter||'all';if(filter&&S7[k]===undefined)S7[k]=surv(FAIR.filter(t=>t.lp.id===filter),7);const w=lasted(S7[k],'a week')+(MONTH?` and ${lasted(S30[k],'a month')}`:'');return `Of ${fmt(n)} ${what} on ${nm} in the last ${Math.round(DAYS)} days, ${fmt(al)} are still trading. The other ${fmt(n-al)} are on the floor: ${w}.`}
+ if(T>=DAYS){const k=filter||'all';if(filter&&S7[k]===undefined)S7[k]=surv(FAIR.filter(t=>t.lp.id===filter),7);const w=lasted(S7[k],'a week')+(MONTH?` and ${lasted(S30[k],'a month')}`:'');return `Of ${fmt(n)} ${what} on ${nm} in the last ${Math.round(DAYS)} days, ${fmt(al)} ${al===1?'is':'are'} still trading and ${fmt(n-al)} ${n-al===1?'has':'have'} dropped off. Of the launches we can judge fairly, ${w}.`}
  if(!n)return `${dstr(T)}. The tail is about to grow.`;
- return `${dstr(T)}. Of ${fmt(n)} ${what} on ${nm} so far, ${fmt(al)} are still trading.`}
-let lastS='',lastD='';
-function texts(){const s=statText();if(s!==lastS){statEl.textContent=s;cv.setAttribute('aria-label','A gecko whose tail is made of Solana tokens. '+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}}
-const label=()=>{play.textContent=playing?'Pause':T>=DAYS?'Replay':'Play'};
+ return `${dstr(T)}. Of ${fmt(n)} ${what} on ${nm} so far, ${fmt(al)} ${al===1?'is':'are'} still trading.`}
+let lastS='',lastD='',lastV='';
+const rate=v=>v<1?`${Math.round(v*24)} hours a second`:`${+v.toFixed(1)} ${v===1?'day':'days'} a second`;
+function texts(){const s=statText();if(s!==lastS){statEl.textContent=s;cv.setAttribute('aria-label','A gecko clinging head-up to a tree; each scale is a Solana token. '+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
+ // how fast the playback runs: slow through the first day, then faster; the change is labelled and briefly highlighted
+ const v=p<p1?rate(V1):p<p2?'speeding up':rate(V2);if(v!==lastV){const el=$('#speed');el.textContent=v;if(lastV&&!RM&&playing){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),600)}lastV=v}}
+const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
 
 /* ---------- shed card ---------- */
 const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/GT-Lockup-1.svg';
@@ -432,19 +440,19 @@ function drawCard(t){
  cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?`dropped off Solana's long tail after ${ageStr(t.age)}`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
  $('#cardtxt').textContent=cardTxt}
 async function openCard(i){cur=i;try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}drawCard(toks[i]);$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
-function pickable(){const c=[];for(let i=0;i<N;i++)if(born[i]&&(!dead[i]||onPile[i])&&i!==cur)c.push(i);return c}
+function pickable(){const c=[];for(let i=0;i<N;i++)if(VIS[i]&&i!==cur)c.push(i);return c}
 
 /* ---------- input ---------- */
-function pick(x,y){let best=-1,bd=Math.max(D*1.2,12/k)**2;for(let i=0;i<N;i++){if(!born[i])continue;let px,py;if(dead[i]){if(!onPile[i])continue;px=PX[i];py=PY[i]}else{px=SX[i];py=SY[i]}const d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;best=i}}return best}
+function pick(x,y){let best=-1,bd=Infinity;for(let i=0;i<N;i++){if(!VIS[i])continue;const d=(SX[i]-x)**2+(SY[i]-y)**2;if(d<bd&&d<Math.max(12/k,SZb[i]*.6)**2){bd=d;best=i}}return best}
 const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};hover=pick(ptr.x,ptr.y);cv.style.cursor=hover>=0?'pointer':'';
- if(hover>=0){const t=toks[hover],d=dead[hover];tip.textContent=`$${t.tick} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,(d?PX[hover]:SX[hover])*k+ox))+'px';tip.style.top=((d?PY[hover]:SY[hover])*k+oy)+'px'}else tip.hidden=true});
+ if(hover>=0){const t=toks[hover];tip.textContent=`$${t.tick} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true});
 stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
 cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
-play.addEventListener('click',()=>{if(playing)playing=false;else{if(T>=DAYS){T=0;slider.value=0;update(true)}playing=true}label()});
-slider.addEventListener('input',()=>{playing=false;T=+slider.value;update(true);label()});
-lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;filter=filter===b.dataset.id?null:b.dataset.id;for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===filter));repaintPile()});
-$('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;T=DAYS;slider.value=T;update(true);label();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
+play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=0;T=0;slider.value=0}playing=true}started=true;label()});
+slider.addEventListener('input',()=>{playing=false;started=true;T=+slider.value;p=T>=DAYS?P_END:pOf(T);label()});
+lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;filter=filter===b.dataset.id?null:b.dataset.id;for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===filter))});
+$('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;T=DAYS;p=P_END;slider.value=T;label();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#another').addEventListener('click',()=>{const c=pickable();if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
 $('#copy').addEventListener('click',async()=>{const o=$('#copied'),txt=cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(isSample()?' (sample data preview).':'.');try{await navigator.clipboard.writeText(txt);o.textContent='Post text copied.'}catch(e){o.textContent='Copying is blocked here. The text: '+txt}});
@@ -455,11 +463,11 @@ const short=a=>a.slice(0,4)+'…'+a.slice(-4);
 const OFFLINE='Wallet lookups run on the live site, which checks each token with CoinGecko on its server. Try the sample wallet to see how it looks.';
 function useData(list,days,t0){
  toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
- alloc();ranks();build();parts=[];pileList=[];filter=null;hover=-1;cur=-1;tip.hidden=true;
+ alloc();ranks();build();schedule();filter=null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
  slider.max=DAYS;$('#e0').textContent=dstr(0);$('#e1').textContent=dstr(DAYS);
- $('#lede').textContent=MODE==='wallet'?"Each scale on this gecko's tail is a launchpad token from this wallet, oldest near the body. When a token stops trading, its scale drops off, the way a gecko drops its tail.":`Each scale on this gecko's tail is a Solana token launched in the last ${Math.round(DAYS)} days. When a token stops trading, its scale drops off, the way a gecko drops its tail.`;
- T=RM?DAYS:0;slider.value=T;resize();update(true);playing=!RM;lastS='';lastD='';label()}
+ $('#lede').textContent=MODE==='wallet'?"Each scale on this gecko is a launchpad token from this wallet. Launches appear at its hips and climb its back while they keep trading, higher the longer they last. When a token stops trading, its scale goes pale and falls into the tail.":`Each scale on this gecko is a Solana launchpad token from the last ${Math.round(DAYS)} days. New launches appear at its hips and climb its back while they keep trading, higher the longer they last. When a token stops trading, its scale goes pale and falls into the tail.`;
+ T=RM?DAYS:0;p=RM?P_END:0;slider.value=T;resize();playing=!RM;lastS='';lastD='';lastV='';label()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
   const D=dd?Math.max(L+.05*DAYMS,Math.min(now-.1*DAYMS,L+Math.max(.1,Math.pow(r(),3)*40)*DAYMS)):null;
@@ -471,7 +479,7 @@ function showWallet(addr,list,sample){
  const t0=Math.min(...ok.map(x=>+x.L))-DAYMS*.5;
  if(!SOL)SOL={toks,DAYS,T0};
  MODE='wallet';WSAMPLE=sample;
- useData(ok.map(x=>mk(x,(x.L-t0)/DAYMS,x.D==null?Infinity:(x.D-t0)/DAYMS)),Math.max(7,(now-t0)/DAYMS),t0);
+ useData(ok.map(x=>{const D=x.D==null?Infinity:(x.D-t0)/DAYMS;return mk(x,(x.L-t0)/DAYMS,D,Number.isFinite(D)?D:null)}),Math.max(7,(now-t0)/DAYMS),t0);
  wact.hidden=false;
  wst.textContent=sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad tokens found.`;
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
@@ -498,23 +506,22 @@ function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(G){
   if(!RM)time+=dt;
-  if(playing){T=Math.min(DAYS,T+dt*DAYS/14);slider.value=T;if(T>=DAYS){playing=false;label()}}
+  if(playing){p=Math.min(P_END,p+dt);T=Math.min(DAYS,dOf(p));slider.value=T;if(p>=P_END){playing=false;label()}}
   let tg=RM?0:.12*Math.sin(time*.5);
   if(ptr){const fx=BX[0]-BX[ipv],fy=BY[0]-BY[ipv],px=ptr.x-BX[ipv],py=ptr.y-BY[ipv],d=Math.atan2(fx*py-fy*px,fx*px+fy*py);if(Math.abs(d)<2)tg=Math.max(-.4,Math.min(.4,d))}
   headA+=(tg-headA)*Math.min(1,dt*3);
   if(!RM){const e=Math.round(.105*Lb/STEP),lt=ptr&&Math.hypot(ptr.x-X[e],ptr.y-Y[e])<220?.18:.32;lidB+=(lt-lidB)*Math.min(1,dt*4)}
-  pose();update(false);
-  for(let n=parts.length-1;n>=0;n--){const p=parts[n];p.a+=dt;p.vy+=900*dt;p.vx*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;const b=Math.max(1,Math.min(nb-2,Math.round((p.x-X0)/BW)));if(p.y>=FY-heap[b]){parts.splice(n,1);land(p.i,p.x,p.r)}}
+  pose();
   draw();texts()}
  requestAnimationFrame(frame)}
 T=RM?DAYS:0;slider.max=DAYS;slider.value=T;
 $('#e0').textContent=dstr(0);$('#e1').textContent=dstr(DAYS);
-$('#lede').textContent=`Each scale on this gecko's tail is a Solana token launched in the last ${Math.round(DAYS)} days. When a token stops trading, its scale drops off, the way a gecko drops its tail.`;
-$('#ptext').textContent=`Share of tokens still trading ${MONTH?'one week and one month':'one week'} after launch, and how fast they fall in the first week. Pick a launchpad to light up its scales on the tail.`;
+$('#lede').textContent=`Each scale on this gecko is a Solana launchpad token from the last ${Math.round(DAYS)} days. New launches appear at its hips and climb its back while they keep trading, higher the longer they last. When a token stops trading, its scale goes pale and falls into the tail.`;
+$('#ptext').textContent=`Share of tokens still trading ${MONTH?'one week and one month':'one week'} after launch, and how fast they fall in the first week. Pick a launchpad to light up its scales on the gecko.`;
 {const src=$('#src1'),ep=['/onchain/pools/megafilter','/onchain/networks/solana/tokens/multi','/onchain/networks/solana/tokens/{address}/ohlcv'],parts=[LIVE?'Launches from ':'This preview uses sample data. Live, launches come from ',ep[0],' on each launchpad, sorted by pool creation time. Where each token trades now from ',ep[1],'. When trading stopped from 4-hour candles at ',ep[2],'.'];
  src.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
 if(LIVE)$('#note').textContent=`Live CoinGecko API data as of ${asOf}: ${fmt(N)} launches sampled across ${rowsH.length} launchpads. A token counts as still trading if its main pool holds at least $${fmt(snap.rules?.alive_reserve_usd??1000)} and it traded at least $${fmt(snap.rules?.active_volume_usd??1000)} in a 4-hour window during the last 24 hours. Survival uses only launches from the last 14 days plus every launch SHED has followed from birth since ${new Date(snap.followed_since||snap.generated_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}: older launches are left out because dead pools drop out of the listings, which would flatter the numbers.`;
-build();resize();update(true);label();
+build();schedule();p=RM?P_END:0;T=RM?DAYS:0;slider.value=T;resize();label();
 const ro=new ResizeObserver(()=>resize());ro.observe(stage);
 requestAnimationFrame(frame);
 // start playing once the scene is mostly on screen
