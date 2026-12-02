@@ -172,7 +172,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 </main>
 <section class="band wallet">
  <h2>Check your own wallet</h2>
- <p>Connect a Solana wallet or paste any address. Your launchpad tokens become the gecko's scales, and the ones that stopped trading fall into its tail.</p>
+ <p>Connect a Solana wallet or paste any address. Its launchpad tokens become the gecko's scales, and the ones that stopped trading fall into its tail.</p>
  <form class="wform" id="wform">
   <button class="btn" id="connect" type="button">Connect wallet</button>
   <label class="sr" for="addr">Solana wallet address</label>
@@ -650,13 +650,13 @@ const H1=LIVE&&!FAIR.some(t=>t.L<=DAYS-7),HZ=H1?1:7;
 const rowsH=LP.filter(l=>toks.some(t=>t.lp===l)).map(l=>{const list=FAIR.filter(t=>t.lp===l),c=STEPS.map(a=>[a,surv(list,a)]);S7[l.id]=surv(list,HZ);S30[l.id]=MONTH?surv(list,30):null;return{l,n:toks.filter(t=>t.lp===l).length,j:list.filter(t=>t.L<=DAYS-HZ).length,c,w:S7[l.id],m:S30[l.id]}}).sort((a,b)=>b.w-a.w);
 const spark=c=>{const X=a=>(2+a/AMAX*108).toFixed(1),Y=v=>(33-v*30).toFixed(1),p=c.map(([a,v])=>`${X(a)},${Y(v)}`);return `<svg viewBox="0 0 112 36" aria-hidden="true"><path d="M2,33 L${p.join(' L')} L110,33Z" fill="${tint(P.skin,.18)}"/><polyline points="${p.join(' ')}" fill="none" stroke="${P.skin}" stroke-width="2" stroke-linejoin="round"/>${c.filter(([a])=>a===7||a===30).map(([a,v])=>`<circle cx="${X(a)}" cy="${Y(v)}" r="3" fill="${P.skinLight}"/>`).join('')}</svg>`};
 lps.innerHTML=rowsH.map(r=>`<button class="lp" type="button" data-id="${r.l.id}" aria-pressed="false"><span><b>${r.l.name}</b>${r.l.apps?`<small class="apps">${r.l.apps}</small>`:''}<small>${fmt(r.n)} ${LIVE?`${SAMPLED>N?'shown':'sampled'}, ${fmt(r.j)} judged`:'launched'}</small></span>${spark(r.c)}<span class="vals"><span class="v"><b>${Math.round(r.w*100)}%</b><small>${H1?'1 day':'1 week'}</small></span>${MONTH?`<span class="v"><b>${Math.round(r.m*100)}%</b><small>1 month</small></span>`:''}</span></button>`).join('');
-let MODE='solana',WSAMPLE=false,SOL=null;
+let MODE='solana',WSAMPLE=false,WOWN=false,SOL=null;
 const isSample=()=>MODE==='wallet'?WSAMPLE:!LIVE;
 const nowStr=()=>new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
 function statText(){
- if(MODE==='wallet'){const list=filter?toks.filter(t=>t.lp.id===filter):toks,who=WSAMPLE?"this sample wallet's":'your';let n=0,al=0,best=null;
+ if(MODE==='wallet'){const list=filter?toks.filter(t=>t.lp.id===filter):toks,who=WSAMPLE?"this sample wallet's":WOWN?'your':"this wallet's";let n=0,al=0,best=null;
   for(const t of list)if(t.L<=T){n++;if(t.D>T){al++;if(!best||t.L<best.L)best=t}}
-  if(T>=DAYS)return `The gecko dropped ${fmt(n-al)} of ${who} ${fmt(n)} launchpad tokens. ${fmt(al)} ${al===1?'is':'are'} still trading${best?`, and $${best.tick} has held on for ${ageStr(T-best.L)}`:''}.`;
+  if(T>=DAYS)return `The gecko dropped ${fmt(n-al)} of ${who} ${fmt(n)} launchpad ${n===1?'token':'tokens'}. ${fmt(al)} ${al===1?'is':'are'} still trading${best?`, and $${best.tick} has held on for ${ageStr(T-best.L)}`:''}.`;
   if(!n)return `${dstr(T)}. Waiting for the first launch.`;
   return `${dstr(T)}. ${fmt(n)} of ${who} launchpad tokens launched so far, ${fmt(al)} still trading.`}
  const list=filter?toks.filter(t=>t.lp.id===filter):toks,nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0;
@@ -793,12 +793,21 @@ function timeline(){
   if(A[d]){const h=Math.max(2,16*Math.sqrt(L[d]/mL)*A[d]/L[d]).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.highlight}"/>`}}
  $('#strip').innerHTML=svg;$('#k1').style.background=P.line;$('#k2').style.background=P.highlight;marks()}
 // dates under the slider: the window's ends and the first of each month between them, dropping any that would crowd
+// months at an even step (every 1, 2, 3, 6 or 12, on the calendar) chosen as the smallest that fits, measured as drawn
 function marks(){
- const wpx=Math.max(1,slider.clientWidth),out=[[0,dstr(0)]],st=new Date(T0);
- for(let m=new Date(Date.UTC(st.getUTCFullYear(),st.getUTCMonth()+1,1));(m-T0)/DAYMS<DAYS;m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,1)))out.push([(m-T0)/DAYMS,dstr((m-T0)/DAYMS)]);
- out.push([DAYS,dstr(DAYS)]);const keep=[];
- for(const q of out){const x=q[0]/DAYS*wpx;if(q===out[out.length-1])while(keep.length>1&&x-keep[keep.length-1][0]/DAYS*wpx<70)keep.pop();if(!keep.length||x-keep[keep.length-1][0]/DAYS*wpx>=70||q===out[out.length-1])keep.push(q)}
- $('#ends').innerHTML=keep.map(([d,t])=>`<span style="left:${(d/DAYS*100).toFixed(2)}%">${t}</span>`).join('')}
+ const st=new Date(T0),ends=$('#ends'),GAP=12,mo=[];
+ for(let m=new Date(Date.UTC(st.getUTCFullYear(),st.getUTCMonth()+1,1));(m-T0)/DAYMS<DAYS;m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,1)))mo.push(m);
+ const put=k=>{const out=[[0,dstr(0)]];for(const m of mo)if((m.getUTCFullYear()*12+m.getUTCMonth())%k===0)out.push([(m-T0)/DAYMS,dstr((m-T0)/DAYMS)]);out.push([DAYS,dstr(DAYS)]);
+  ends.innerHTML=out.map(([d,t])=>`<span style="left:${(d/DAYS*100).toFixed(2)}%">${t}</span>`).join('');return [...ends.children].map(s=>s.getBoundingClientRect())};
+ const clash=(a,b)=>a.width&&b.width&&b.left<a.right+GAP;
+ // a month that would touch the first or last date goes; the rest must clear each other at that step
+ for(const k of [1,2,3,6,12]){const r=put(k),sp=[...ends.children],n=r.length,keep=[];
+  for(let i=1;i<n-1;i++)if(clash(r[0],r[i])||clash(r[i],r[n-1]))sp[i].remove();else keep.push(r[i]);
+  if(keep.every((x,i)=>!i||!clash(keep[i-1],x))&&!(keep.length===0&&n>2&&k<12))return}
+ // still crowded at a year: drop any label that touches its neighbour or the end date
+ const sp=[...ends.children],last=sp[sp.length-1].getBoundingClientRect();let prev=sp[0].getBoundingClientRect();
+ for(const s of sp.slice(1,-1)){const r=s.getBoundingClientRect();if(clash(prev,r)||clash(r,last))s.remove();else prev=r}
+ if(sp.length>1&&clash(sp[0].getBoundingClientRect(),last))sp[0].remove()}
 
 // who the scales are: launches followed from birth, plus the backfill (snapshot fields; the old look-back for older snapshots)
 const snapF=t=>t.fk;
@@ -826,28 +835,30 @@ function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r(
   const D=dd?Math.max(L+.05*DAYMS,Math.min(now-.1*DAYMS,L+Math.max(.1,Math.pow(r(),3)*40)*DAYMS)):null;
   out.push({s:(a+b).length<=9?a+b:b,n:a+' '+b,m:'sample'+i+'_'+(r()*1e9|0),lp:lp.id,L,D,c:dd?CAUSE[r()*CAUSE.length|0]:null,pk:Math.round(5e3+r()*2e5),r:dd?0:Math.round(1e3+r()*4e4),v:Array.from({length:24},(_,q)=>Math.round(Math.exp(-q/4)*(5e3+r()*3e4)))})}
  return out}
-function showWallet(addr,list,sample){
+function showWallet(addr,list,sample,own=false,cnt=null){
  const now=Date.now(),ok=list.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L));
- if(!ok.length){wst.textContent=`No launchpad tokens found in ${short(addr)}. Try another wallet.`;return}
+ const capped=cnt&&cnt.total>cnt.checked?` (checked ${fmt(cnt.checked)} of its ${fmt(cnt.total)} token accounts, those ending in pump or bonk first)`:'';
+ if(!ok.length){wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}. Try another wallet.`;return}
  const t0=Math.min(...ok.map(x=>+x.L))-DAYMS/24;
  if(!SOL)SOL={toks,DAYS,T0};
- MODE='wallet';WSAMPLE=sample;
+ MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;
  useData(ok.map(x=>{const D=x.D==null?Infinity:(x.D-t0)/DAYMS;return mk(x,(x.L-t0)/DAYMS,D,Number.isFinite(D)?D:null)}),Math.max(7,(now-t0)/DAYMS),t0);
  wact.hidden=false;
- wst.textContent=sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad tokens found.`;
+ wst.textContent=sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`;
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
-async function lookup(raw){
+async function lookup(raw,own=false){
  const addr=String(raw||'').trim();
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)){wst.textContent="That doesn't look like a Solana address. Check it and try again.";return}
  wst.textContent='Reading the wallet and checking each token with CoinGecko. This can take up to 30 seconds.';
  try{const r=await fetch('/api/wallet?address='+encodeURIComponent(addr));let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok||!j){wst.textContent=j&&j.error?String(j.error):OFFLINE;demo.hidden=false;return}
-  showWallet(addr,Array.isArray(j.tokens)?j.tokens:[],false)}
+  const cnt=Number.isFinite(j.checked)&&Number.isFinite(j.total)?{checked:j.checked,total:j.total}:null;
+  showWallet(addr,Array.isArray(j.tokens)?j.tokens:[],false,own,cnt)}
  catch(e){wst.textContent=OFFLINE;demo.hidden=false}}
 $('#connect').addEventListener('click',async()=>{
  const p=window.phantom?.solana||window.solflare||window.backpack||window.solana;
  if(!p||!p.connect){wst.textContent='No Solana wallet found in this browser. Paste an address instead.';return}
- try{const r=await p.connect();const pk=((r&&r.publicKey)||p.publicKey)?.toString();if(!pk)throw 0;addrEl.value=pk;lookup(pk)}
+ try{const r=await p.connect();const pk=((r&&r.publicKey)||p.publicKey)?.toString();if(!pk)throw 0;addrEl.value=pk;lookup(pk,true)}
  catch(e){wst.textContent="The wallet didn't connect. Try again, or paste the address instead."}});
 $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value)});
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));

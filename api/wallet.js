@@ -38,8 +38,11 @@ export default async function handler(req, res) {
 
   try {
     const mints = await walletMints(address);
-    const tokens = await launchpadTokens(mints.slice(0, MAX_MINTS), key);
-    const body = { address, checked: Math.min(mints.length, MAX_MINTS), tokens, rules: RULES, generated_at: new Date().toISOString() };
+    // the cap keeps the likely launchpad tokens: mints ending in pump or bonk (the launchpads' vanity suffixes) go first
+    const likely = m => /(pump|bonk)$/.test(m) ? 0 : 1;
+    const order = mints.map((m, i) => [likely(m), i, m]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+    const tokens = await launchpadTokens(order.slice(0, MAX_MINTS), key);
+    const body = { address, checked: Math.min(mints.length, MAX_MINTS), total: mints.length, tokens, rules: RULES, generated_at: new Date().toISOString() };
     cache.set(address, { at: Date.now(), body });
     send(res, 200, body);
   } catch (e) {
