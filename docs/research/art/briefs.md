@@ -8,7 +8,7 @@ Since 2 Dec the gecko is a giant day gecko covered in small tiled scales: see `2
 
 Our gecko three times side by side, in the colours of the giant day gecko, the gold dust day gecko and the lined day gecko. For the species decision. Picked: the giant day gecko, with small tiled scales (`2026-12-02-colour-study-giant-day-gecko.png`).
 
-## 2. The whole scene: open
+## 2. The whole scene: done (v1 kept, `2026-12-02-scene-v1.png`; notes for a v2 in its .md)
 
 - **For:** the look of the site and the README's first image
 - **Aspect:** tall, 2:3
