@@ -109,12 +109,10 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - [x] Credit: "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." README "How Solana is used" gets the onchain listing
   - Calibrate Bonk.fun and StonkFun with their launches followed from birth once there are 10 or more of each, then re-run the check
   - Optional re-run on 12 Dec for 5 to 12 Nov
-- [ ] **Top priority, before the deploy: a display filter for token names and tickers** (OG SHED, 2 Dec). The 2 Dec snapshot holds 2 tokens whose name and ticker are a racial slur and 5 named with an ableist slur; the page would show them in tooltips, token cards, "Open a random token", wallet views and the X share text. Also 6 names carry invisible direction-control characters that scramble text (for example U+202E)
-  - Strip invisible and direction-control characters from names and tickers everywhere they're shown (U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, U+FEFF)
-  - Mask slurs (racial, ethnic, homophobic, ableist) with a small maintained word list: show "Name hidden", hide the logo, leave the token in the data and in every count, and never put it in share text. The card says "Name hidden: offensive name"
-  - The same filter on wallet lookups (api/wallet.js or the page)
-  - Crude but non-slur names (profanity, sexual jokes): keep them as they are (atomiquest, 2 Dec: "it's the real long tail"). Only slurs are masked
-  - The artifact preview published on 2 Dec masks those 7 names in a copy of the snapshot; the repo is unchanged
+- [ ] Token names: show every name and ticker exactly as the data has it, no masking (atomiquest, 2 Dec: "nothing mask, we display as it is"). Still do:
+  - Strip invisible direction-control characters (U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, U+FEFF) from names and tickers where they're shown: they change nothing visible, but U+202E reverses the text and scrambles the card. Pending atomiquest's OK
+  - Open, for atomiquest: leave slur names out of the "Share on X" text only (the post goes out from atomiquest's account and tags @coingecko_api). The 2 Dec snapshot has 2 tokens named with a racial slur and 5 with an ableist slur
+  - The artifact preview published on 2 Dec masks those 7 names in a copy of the snapshot; the next preview shows them as they are
 - [ ] Snapshot 24-hour volume too high (data-analyst, 2 Dec): 16 of the 47 tokens the snapshot marks still trading (15 Meteora DBC, 1 Pump.fun, all liquidity unknown) have CoinGecko 24-hour volume of $5,000 or more but under $5,000 in all their 4-hour candles; the script's check only catches a 24-hour figure that's too low. Inflates DBC "still trading" and DBC day-one on the page; fix in the script with a data-analyst review
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2
@@ -152,7 +150,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Proportions: tapered tail with a curl | atomiquest found the long thin tail too much for the head and ruled out a swollen turnip tail (not every gecko has one). An ordinary tapered tail about as long as the body reads as a real gecko; the curl keeps a flourish, saves height so the gecko is drawn bigger, and a dropped tail relaxing straight is a new moment. Study: docs/research/proportion-study/ |
 | Giant day gecko, tiled scales | atomiquest's pick from the illustrator's colour studies: small detailed scales read as a real gecko. Its olive leaf green is clearly not CoinGecko's brand green |
 | Red scales = tokens still trading; the dead take the tail's exact scales | atomiquest's ideas: the gecko's red pattern is drawn by the data, and the tail turns pale scale by scale like an hourglass. No decorative red on the body; survivors use a deep red so red-green colour-blind visitors can see them |
-| Token names: slurs masked, crude names kept (2 Dec) | Names are written by whoever launches a token. Slurs (racial, ethnic, homophobic, ableist) show as "Name hidden" and still count; crude names stay as they are, because they are the real long tail (atomiquest) |
+| Token names shown exactly as the data has them, no masking (2 Dec) | atomiquest: it's the real long tail. Names are written by whoever launches a token |
 | Height on a log scale | 76% of dropped-off tokens die within 6 hours and 91% within a week, so a linear scale would pile everything at the hips |
 | Vercel for hosting | Static page plus a small server function, so the key stays hidden for wallet lookups |
 
