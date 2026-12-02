@@ -55,6 +55,8 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 - [ ] Test wallet lookups against the real API with a few real wallets
 - [ ] Share flow: save card image, "Post on X" link, link preview image for the site
 - [ ] Mobile performance with 4,000 scales
+- [ ] Relabel launchpads by launch program (docs/research/launchpads.md): "LetsBonk" → "Raydium LaunchLab" (StonkFun, Bonk.fun and others launch on it; none of our 577 LaunchLab tokens is a Bonk.fun token); "Meteora DBC" gets a note (Bags, Jupiter Studio and others). Page, token cards, README, the snapshot's launchpad names
+- [ ] data-analyst: one-off coverage check in the data job: a day of new pools on each of our three DEX ids, plus any other Solana DEX id in CoinGecko that looks like a launchpad. Add a launchpad if it makes a real share; otherwise the README says why these three, with the counts
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2
 
@@ -82,6 +84,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 | "Still trading" = main pool ≥ $1,000 and ≥ $1,000 traded in a 4-hour window in the last 24 hours | $100 let bot dust keep dead tokens looking alive |
 | Survival only from the last 14 days plus launches followed from birth | Listings drop dead pools, so older launches look healthier than they were (week-one survival read 2% for 1–2 week old launches vs 14–21% for 5–8 week old ones) |
 | No 30-day survival before judging | It needs followed launches that are 30 days old (about 31 Dec); the page says so |
+| Solana only; three launch programs (Pump.fun, Raydium LaunchLab, Meteora DBC) | A Solana hackathon. Branded launchpads (Bonk.fun, StonkFun, Bags, Jupiter Studio) run on these three programs, which made about 92% of 11.5 million new Solana tokens in Bitquery's study (Nov 2025 to Oct 2026). docs/research/launchpads.md |
 | Boop.fun left out | The API returned no pools for it |
 | The thick tail base is drawn over the tail, not made by moving scales | Scale positions are the data; the flesh fades into the band and empty slots there show as imprints, so every token keeps its place |
 | The hourglass gecko (motion study C) | atomiquest's pick of three studies: one picture shows how long tokens last (height) and how many died (the tail and the pile); falling reads as dying; tall, so it suits phones and a vertical demo clip |
