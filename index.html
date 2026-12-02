@@ -118,9 +118,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .foot a{color:var(--skin2);display:inline-flex;align-items:center;min-height:44px}
 dialog{width:min(820px,94vw);padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--deep);color:var(--ink)}
 dialog::backdrop{background:var(--scrim)}
+.x{position:absolute;top:6px;right:6px;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--bark);cursor:pointer}
+.x svg{width:20px;height:20px;fill:none;stroke:var(--shed);stroke-width:2.6;stroke-linecap:round}.x:hover{background:var(--line)}
+.dmsg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;min-height:1.5em;font-size:14px;color:var(--mute)}.dmsg [hidden]{display:none}#dhint{color:var(--hint)}
 dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
-.dact output{font-size:14px;color:var(--mute)}.btn.share{display:inline-flex;align-items:center;text-decoration:none}
+.dmsg output{color:var(--ink)}.btn.share{display:inline-flex;align-items:center;text-decoration:none}
+[hidden]{display:none!important}
 .caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
@@ -178,9 +182,11 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 </section>
 <footer class="band foot"><a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">Data powered by CoinGecko API</a><span>Built for the Long Tail hackathon on Solana</span></footer>
 <dialog id="dlg" aria-label="Token card">
+ <button class="x" id="close" type="button" aria-label="Close card"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <canvas id="cc" width="1200" height="630"></canvas>
  <p class="sr" id="cardtxt"></p>
- <div class="dact"><a class="btn share" id="share" target="_blank" rel="noopener">Share on X</a><button class="btn ghost" id="copy" type="button">Copy post text</button><button class="btn ghost" id="another" type="button">Open another token</button><button class="btn ghost" id="close" type="button">Close</button><output id="copied"></output></div>
+ <div class="dact"><a class="btn share" id="share" target="_blank" rel="noopener">Share on X</a><button class="btn ghost" id="cpimg" type="button" hidden>Copy image</button><button class="btn ghost" id="shimg" type="button" hidden>Share image</button><button class="btn ghost" id="svimg" type="button">Save image</button><button class="btn ghost" id="copy" type="button">Copy post text</button><button class="btn ghost" id="another" type="button">Open another token</button></div>
+ <p class="dmsg"><output id="copied"></output><span id="dhint" hidden>To post with the picture: Copy image, Share on X, then paste.</span></p>
  <p class="caddr" id="caddr" hidden><span>Contract address</span><code id="mint"></code><button class="btn ghost" id="copyaddr" type="button">Copy address</button><output id="addrout"></output></p>
 </dialog>
 <script>
@@ -699,8 +705,25 @@ function drawCard(t,logo){
  const ca=$('#caddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?mint.slice(0,4)+'…'+mint.slice(-4):'';$('#mint').title=mint;$('#addrout').textContent=''}
 const postText=()=>cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(isSample()?' (sample data preview).':'.');
 const logos=new Map();
-function loadLogo(url){if(!url)return Promise.resolve(null);if(!logos.has(url))logos.set(url,new Promise(res=>{const im=new Image(),to=setTimeout(()=>res(null),2000);im.referrerPolicy='no-referrer';im.onload=()=>{clearTimeout(to);res(im.naturalWidth>1?im:null)};im.onerror=()=>{clearTimeout(to);res(null)};im.src=url}));return logos.get(url)}
-async function openCard(i){cur=i;let lg=null;try{[,,lg]=await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree'),loadLogo(toks[i].img)])}catch(e){}if(cur!==i)return;drawCard(toks[i],lg);$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
+// Logos come through api/logo.js, a same-origin copy limited to CoinGecko's and GeckoTerminal's image hosts, so the
+// card canvas can still be saved as a picture with the logo on it. A slow or failed logo is not remembered: the next
+// card that needs it tries again.
+function loadLogo(url){if(!url)return Promise.resolve(null);
+ if(!logos.has(url)){const p=new Promise(res=>{const im=new Image(),to=setTimeout(()=>{im.onload=im.onerror=null;res(null)},8000);im.onload=()=>{clearTimeout(to);res(im.naturalWidth>1?im:null)};im.onerror=()=>{clearTimeout(to);res(null)};im.src='/api/logo?u='+encodeURIComponent(url)}).then(im=>{if(!im&&logos.get(url)===p)logos.delete(url);return im});logos.set(url,p)}
+ return logos.get(url)}
+// The card is drawn at once; if its logo arrives later, the card is drawn again while it's still open. Each drawing
+// also makes the PNG for Copy image, Save image and Share image, so the picture is the card exactly as shown.
+let cardPng={p:Promise.resolve(null),file:null,done:true},opener=null;
+const cardFile=()=>{const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
+function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
+function showCard(i,lg){drawCard(toks[i],lg);makePng()}
+async function openCard(i){cur=i;const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const lp=loadLogo(t.img);
+ try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
+ if(!same())return;
+ // a logo that is already loaded (or arrives within a moment) is drawn straight away, without a flash of the plain scale
+ const lg=await Promise.race([lp,new Promise(r=>setTimeout(()=>r(undefined),150))]);if(!same())return;
+ showCard(i,lg||null);$('#copied').textContent='';if(!dlg.open)dlg.showModal();
+ if(lg===undefined)lp.then(im=>{if(im&&same()&&dlg.open)showCard(i,im)})}
 function pickable(){const c=[];for(let i=0;i<N;i++)if(VIS[i]===1&&i!==cur)c.push(i);return c}
 
 /* ---------- input ---------- */
@@ -716,6 +739,22 @@ lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;fi
 $('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#another').addEventListener('click',()=>{const c=pickable();if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
+{let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+ dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(e.target===dlg&&downOut&&out(e))dlg.close();downOut=false})}
+dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus()});
+{const NOIMG="Couldn't make the image. Try Save image again.",msg=t=>{$('#copied').textContent=t};
+ const CLIP=typeof ClipboardItem==='function'&&!!navigator.clipboard?.write;
+ let SHARE=false;try{SHARE=typeof navigator.share==='function'&&!!navigator.canShare?.({files:[new File([new Uint8Array(8)],'shed.png',{type:'image/png'})]})}catch(e){}
+ // phones share the picture through the share sheet; computers copy it and paste it into the post
+ const PHONE=SHARE&&matchMedia('(pointer: coarse)').matches;
+ $('#cpimg').hidden=PHONE||!CLIP;$('#shimg').hidden=!PHONE;$('#dhint').hidden=PHONE||!CLIP;
+ $('#cpimg').addEventListener('click',()=>{const pr=cardPng.p,png=pr.then(b=>{if(!b)throw new Error('no image');return b});
+  // the promise goes straight into ClipboardItem, so Safari keeps the click
+  navigator.clipboard.write([new ClipboardItem({'image/png':png})]).then(()=>msg('Copied. Paste it into your post.'),async()=>{msg(await pr?'Copying pictures is blocked here. Use Save image instead.':NOIMG);if(!await pr)makePng()})});
+ $('#svimg').addEventListener('click',async()=>{const b=await cardPng.p;if(!b){msg(NOIMG);makePng();return}
+  const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=cardFile();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);msg(`Saved as ${a.download}.`)});
+ $('#shimg').addEventListener('click',()=>{const c=cardPng;if(!c.file){if(c.done){msg(NOIMG);makePng()}else msg('Making the picture. Try again in a moment.');return}
+  navigator.share({files:[c.file],text:postText()+' '+location.origin+location.pathname}).then(()=>msg(''),e=>{if(e?.name==='AbortError')return;msg(e?.name==='NotAllowedError'?'Sharing is blocked here. Use Save image instead.':NOIMG)})})}
 $('#copyaddr').addEventListener('click',async()=>{const o=$('#addrout'),m=toks[cur]?.mint;try{await navigator.clipboard.writeText(String(m));o.textContent='Copied'}catch(e){o.textContent='Copying is blocked here: '+m}});
 $('#copy').addEventListener('click',async()=>{const o=$('#copied'),txt=postText();try{await navigator.clipboard.writeText(txt);o.textContent='Post text copied.'}catch(e){o.textContent='Copying is blocked here. The text: '+txt}});
 

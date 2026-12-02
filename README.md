@@ -12,7 +12,7 @@ Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Dat
 
 - Watch the launches play back, or drag the timeline to any day.
 - Hover or tap a scale to see the token and whether it is still trading.
-- Open a token's card: when it launched, its peak trading, and how long it lasted.
+- Open a token's card: when it launched, its peak trading, and how long it lasted. Share it on X, or copy or save it as a picture (on phones, share the picture straight from the share sheet).
 - Compare launchpads: the share of tokens still trading one week after launch, with a survival curve for each (one month after launch once the launches SHED follows are 30 days old, in late December).
 - See what happened a month later: 1-, 7- and 30-day survival for each launchpad from a random sample of one past week's launches (25 to 31 Oct), each with its sample size and 95% range.
 - Check your own wallet: connect a Solana wallet or paste any address, and your launchpad tokens become the gecko's tail.
@@ -98,6 +98,7 @@ Background, the counting method and sources: `docs/research/launchpads.md`.
 assets/GT-Lockup-1.svg         official GeckoTerminal lockup (Brand Kit), used for attribution
 index.html                     the page: gecko, timeline, launchpad survival, token cards, wallet view
 api/wallet.js                  serverless wallet lookup (Solana RPC + CoinGecko)
+api/logo.js                    same-origin copy of a token's logo (CoinGecko and GeckoTerminal image hosts only), so the token card can be saved as a picture
 scripts/fetch-snapshot.mjs     builds data/snapshot.json from the CoinGecko API
 scripts/sample-30day.mjs       the 30-day sample: launches listed from Solana mainnet (Helius RPC), judged with the CoinGecko API
 scripts/summarize-sample.mjs   copies the sample's figures into data/sample-30day-summary.json for the page
