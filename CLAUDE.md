@@ -77,6 +77,8 @@ The main Claude Code session is the coder. Specialists live in `.claude/agents/`
 | `judge` | independent scoring against the hackathon rules and criteria |
 | `storyteller` | README copy, demo script, X thread, submission text |
 
+Outside the repo, an illustrator in a ChatGPT project makes concept art and promo stills (brief: `docs/illustrator.md`). Its images live in `docs/research/art/` with their prompts and never replace the coded gecko.
+
 Setup steps, kickoff prompt and the rules for working together: `docs/TEAM.md`.
 
 ## Setup for CoinGecko tools in Claude Code

@@ -26,6 +26,10 @@ Only start one when you want to think something through with a specialist yourse
 
 Not needed for design research: OG SHED covers that.
 
+### 4. The illustrator: a ChatGPT project
+
+Makes still images: concept art, colour studies for the species decision, and promo images (demo thumbnail, X images, the submission cover). Never the gecko on the site, logos or figures. Setup, the instructions to paste and the first prompts: `docs/illustrator.md`. Keepers go in `docs/research/art/` with their prompts.
+
 ## Kickoff prompt for Claude Code (Phase 1)
 
 > Read CLAUDE.md, docs/PLAN.md and docs/TEAM.md. We're starting Phase 1 (design). The gecko's species and colours are not decided yet, so don't change the palette. First, move every colour in index.html (CSS variables, canvas fills, the token card, the particle colour mix) into one palette object at the top of the script, with no visual change, so a new species is a one-line swap. Then use the designer agent to screenshot the page at 1440px and 390px, critique the gecko and the first screen, and redesign the gecko's anatomy so it reads unmistakably as a gecko: broad flat head, lidded eyes, toe pads, a thick tail base. Keep it original, never CoinGecko's mascot. Run the qa-tester before each commit, and tick what you finish in docs/PLAN.md.

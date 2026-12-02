@@ -13,6 +13,7 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 | qa-tester agent | Browser checks before visual changes ship |
 | judge agent | Independent review at the end of each phase |
 | storyteller agent | README, demo script, X thread, submission text |
+| Illustrator (ChatGPT project) | Concept art, colour studies and promo stills; never the gecko on the site, logos or figures. Brief: `docs/illustrator.md` |
 | OG SHED (claude.ai chat) | Coordinator and research designer: gecko research and references, browser checks in your Chrome, reviews, keeping this plan current |
 
 How to set each one up, and the rules for working together: `docs/TEAM.md`.
@@ -29,7 +30,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 ## Phase 1: design (2 to 5 Dec)
 
-- [ ] Pick the gecko species and palette (atomiquest is researching species). Direction so far: a green gecko, original, never CoinGecko's mascot. Previews tried: green day gecko on dark bark (OG SHED's pick) and on plum night. Red markings only on the body, never on tail scales; a natural leaf green, not CoinGecko's brand green
+- [ ] Pick the gecko species and palette (atomiquest is researching species; the illustrator's first job is colour studies of three green day geckos to help). Direction so far: a green gecko, original, never CoinGecko's mascot. Previews tried: green day gecko on dark bark (OG SHED's pick) and on plum night. Red markings only on the body, never on tail scales; a natural leaf green, not CoinGecko's brand green
 - [x] Move every colour in index.html into one palette object, with no visual change, so the species decision is a one-line swap (`SPECIES` / `const P` in the head script)
 - [x] Gecko anatomy: broad blunt head with ear holes, big lidded eyes with slit pupils, tapered legs in a diagonal stride with toe pads, chunkier trunk, fleshy tail base that fades into the scale band. Tail scales untouched (same positions, pixel-identical past the base)
 - [ ] Richer skin and more life at rest. Done so far: lids hood the eyes at rest, blink fully and widen when the pointer comes near. Still to do (after the species is picked): skin texture and pattern; the pale dorsal stripe is the last salamander cue; maybe an occasional eye-lick
@@ -60,7 +61,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 ## Phase 4: ship (12 to 14 Dec)
 
-- [ ] Demo script, up to 3 minutes (storyteller)
+- [ ] Demo script, up to 3 minutes (storyteller); thumbnail from the illustrator, title added by us
 - [ ] Record the demo (you, 13 Dec); upload to YouTube or Loom, viewable with the link
 - [ ] Final judge review and fixes
 - [ ] Submit on Superteam Earn, Analytics track (you, 14 Dec)
