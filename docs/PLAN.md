@@ -130,7 +130,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 - [ ] Accessibility and edge cases (empty wallet, API errors, slow networks)
 - [ ] README: 2 to 4 screenshots or GIFs, final numbers checked by the data-analyst
-- [ ] Build in public: one or two posts on X tagging @coingecko_api and @superteam (you, drafted by the storyteller). It's on the kit's "Before you submit" checklist, so post at least once before 14 Dec
+- [ ] Post on X tagging @coingecko_api and @superteam (you, drafted by the storyteller), once the product is ready to show (atomiquest, 3 Dec). It's on the kit's "Before you submit" checklist, so before 14 Dec; aim for about 12 Dec, after the link preview image and the final checks, with a card picture or a short clip of the gecko
 
 ## Phase 4: ship (12 to 14 Dec)
 
@@ -163,11 +163,11 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Height on a log scale | 76% of dropped-off tokens die within 6 hours and 91% within a week, so a linear scale would pile everything at the hips |
 | Vercel for hosting | Static page plus a small server function, so the key stays hidden for wallet lookups |
 | Token card keeps three actions (2 Dec) | atomiquest: Share on X already carries the post text, and "Open another token" inside a card makes no sense. Share on X, Copy image (Share image on phones), Save image, plus the × and the contract address |
+| One X post when the product is ready (3 Dec) | atomiquest: post once there's a working product worth showing, not during the build. It still goes up before submitting, as the kit asks |
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
 ## Open questions for you
 
-- Do you post on X under your own account during the build?
 
 ## Bias check (data-analyst)
 
