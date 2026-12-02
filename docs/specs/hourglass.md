@@ -20,14 +20,16 @@ Decided 2 Dec 2026 by atomiquest: study C from `docs/research/motion-study/`. Th
 
 - Launch: `L`; drop-off: `D` (`null` means still trading). Age at playback time `T`: `T - L`.
 - Height: a log scale of age in hours from the hips (0) to the shoulders (the oldest possible age in the window), with the bands above drawn at fixed ages.
-- Playback: the whole window (every launch followed from birth since 1 Dec, plus the backfill; decided 2 Dec, was 60 days) in about 30 seconds. The first day should run slower so climbing is visible; the designer decides the curve and labels the speed change.
-- The headline, launchpad rows and fair-survival rule are unchanged.
+- Playback: the whole window (decided 2 Dec, was 60 days) in about 30 seconds. The first day should run slower so climbing is visible; the designer decides the curve and labels the speed change.
+- The window is the fair set, and the snapshot holds nothing else: every launch followed from birth since 1 Dec (`f: 1`, first sampled within a day of launch) plus a one-off backfill of the launches from the days before, sampled when 1 to 6 days old while every pool was still listed (`f: 2`). `window_start` is the backfill's first hour; `window_days` is a fraction (just under 6 on the first run with this method, about 18 on 15 Dec) and grows by one a day. `backfill_from`, `backfill_to` and `backfill_days` give the backfill's span, `week_from` and `month_from` the dates week-one and one-month figures can start. Both kinds are sampled at the same rate: 2 launches per launchpad per UTC hour (about 240 a day across five launchpads).
+- The headline and launchpad rows use every token in the snapshot; the page needs no age cut for fairness any more.
+- Liquidity can be unknown (`lq: 'unknown'`): CoinGecko reports about $0 for Meteora DBC pools and most DAMM v2 pools they move to. Such a token is judged by trading alone; when it is trading (`D` null), the page shows it apart from "still trading" and says why.
 
-What the real data looks like (snapshot of 1 Dec, counted the way the page counts: 2,335 launches with `L` from 0 to 60): 2,258 dropped off and 77 were still trading. Of those that dropped off, 48% did so within an hour, 76% within 6 hours, 82% within a day and 90% within a week. The hour figure is mostly a rule, not a measurement: candles are 4 hours wide, and a token that never traded, or traded only in its launch candle, is given a drop-off one hour after launch (1,055 tokens, 47%). Don't quote it as a finding. So most scales fall from the lowest bands, and the few above "1 week" stand out.
+What the real data looked like in the old 60-day look-back snapshot (superseded on 2 Dec by the fair set; kept as the design's background; snapshot of 1 Dec, counted the way the page counts: 2,335 launches with `L` from 0 to 60): 2,258 dropped off and 77 were still trading. Of those that dropped off, 48% did so within an hour, 76% within 6 hours, 82% within a day and 90% within a week. The hour figure is mostly a rule, not a measurement: candles are 4 hours wide, and a token that never traded, or traded only in its launch candle, is given a drop-off one hour after launch (1,055 tokens, 47%). Don't quote it as a finding. So most scales fall from the lowest bands, and the few above "1 week" stand out.
 
 ## Rules (set by the data-analyst, 2 Dec 2026)
 
-Numbers are from the snapshot of 1 Dec (21:49 UTC), counted the way the page counts: 2,335 launches with `L` from 0 to 60, of which 2,258 dropped off and 77 are still trading.
+Numbers are from the snapshot of 1 Dec (21:49 UTC), the old 60-day look-back, counted the way the page counts: 2,335 launches with `L` from 0 to 60, of which 2,258 dropped off and 77 are still trading. The rules hold for the fair set; its numbers will differ.
 
 ### 1. Loosening
 
@@ -47,7 +49,7 @@ Numbers are from the snapshot of 1 Dec (21:49 UTC), counted the way the page cou
 
 ### 2. Height
 
-- `y = ln(1 + h) / ln(1 + H)`, from 0 at the hips to 1 at the shoulders. `h` is age in hours at playback time, `(min(T, D) − L) × 24`; `H = window_days × 24` (1,440).
+- `y = ln(1 + h) / ln(1 + H)`, from 0 at the hips to 1 at the shoulders. `h` is age in hours at playback time, `(min(T, D) − L) × 24`; `H = window_days × 24` (1,440 in the old 60-day window; about 140 on the first fair-set run, about 440 on 15 Dec). While the window is shorter than 7 days, the 1-week band lies above the shoulders, and the 1-month band until it is 30 days: the page must leave out or cap bands beyond `H` (designer's call).
 - Bands as fractions of hips to shoulders: 1 hour 0.095, 6 hours 0.268, 1 day 0.443, 1 week 0.705, 1 month 0.905. The closest pair is 17 points apart, so no labels collide. The 1-month band sits 9.5 points under the shoulders; keep the "still trading" label clear of it.
 - Deaths: 1,855 of 2,258 (82%) fall from the 1-day band or lower, 215 from above 1 week, 52 from above 1 month. 1,055 fall from exactly the 1-hour band: that is the one-hour rule above, so that stripe is a rule, not a measured time.
 - Survivors at the end (77): 56 are under a day old (7 under an hour, 27 at 1 to 6 hours, 22 at 6 to 24 hours; 42 of the 77 are launches followed from birth in the last 12 hours). 2 sit between a day and a week, 9 between a week and a month (heights 0.75 to 0.89), and 10 above a month (0.91 to 0.98).
@@ -56,7 +58,7 @@ Numbers are from the snapshot of 1 Dec (21:49 UTC), counted the way the page cou
 ### 3. Tail size
 
 - Computed, then stated on the page: tail = max(100, round(dropped / 6.5 / 50) × 50), where dropped counts the dead tokens in the scene. Today: 2,258 → **350**, so 6 drops and 158 tokens left in the last, partly filled tail.
-- Why not a fixed number: launches followed from birth add up to 144 a run, two runs a day. By 15 Dec the snapshot may hold about 6,000 tokens (the page keeps at most 4,000), and a fixed 350 would give over 10 drops. The formula gives 5 to 8 drops for anything from 500 to 8,000 dead tokens.
+- Why not a fixed number: the fair set grows by about 240 launches a day (2 per launchpad per hour). It starts at about 1,100 to 1,450 and may hold about 4,500 tokens by 15 Dec (the page keeps at most 4,000), and a fixed 350 would give over 10 drops. The formula gives 5 to 8 drops for anything from 500 to 8,000 dead tokens.
 
 ### 4. Wallet tail size
 
@@ -68,6 +70,7 @@ Numbers are from the snapshot of 1 Dec (21:49 UTC), counted the way the page cou
 
 - Next to the shoulders: 77 still trading. Next to the pile: 2,258 dropped off. Both are counts of the tokens in the scene (`L` from 0 to `window_days`), so they always add up to the launches shown.
 - The headline keeps fair survival, a different subset: 7 of 346 fair launches old enough to judge lasted a week (2.0%, shown as "1 in 49"). The figures don't conflict, but the sentence should make clear that "1 in 49" comes from the fair subset, not from the 2,258.
+- Since the fair set (2 Dec) the scene is the fair set, so both counts and the headline come from the same launches; the headline's week-one figure needs launches at least 7 days old (from `week_from`). Tokens trading with liquidity unknown are neither of the two counts above: show them as their own number.
 
 ## Proportions: tapered tail with a curl (decided 2 Dec 2026)
 

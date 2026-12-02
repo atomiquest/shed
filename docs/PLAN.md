@@ -133,12 +133,16 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Bias check (data-analyst)
 
+On the fair-set snapshot (2 Dec on): day-one and week-one survival by launch day, all launchpads and each launchpad (day-one), and for launches followed from birth (`f: 1`) against backfilled ones (`f: 2`). Pass a snapshot path to check another file.
+
 ```bash
 node -e '
-const s=JSON.parse(require("fs").readFileSync("data/snapshot.json","utf8")),T=s.tokens,W=s.window_days;
-for(let w=0;w<9;w++){const lo=W-(w+1)*7,hi=W-w*7;const row=[];for(const id of [...new Set(T.map(t=>t.lp))]){
-const l=T.filter(t=>t.lp===id&&t.L>=lo&&t.L<hi),el=l.filter(t=>t.L<=W-7),k=el.filter(t=>t.D===null||t.D-t.L>7).length;
-row.push(`${id.slice(0,8)} n=${l.length} 7d=${el.length?Math.round(k/el.length*100)+"%":"-"}`)}console.log(`${w*7}-${(w+1)*7}d ago: `+row.join(" | "))}'
+const s=JSON.parse(require("fs").readFileSync(process.argv[1]||"data/snapshot.json","utf8")),T=s.tokens,W=s.window_days;
+const lps=[...new Set(T.map(t=>t.lp))],kept=(t,n)=>t.D===null||t.D-t.L>n;
+const cell=(a,n)=>{const e=a.filter(t=>t.L<=W-n),k=e.filter(t=>kept(t,n)).length;return e.length?`${k}/${e.length}`:"-"};
+for(let d=0;d<Math.ceil(W);d++){const a=T.filter(t=>W-t.L>=d&&W-t.L<d+1);if(!a.length)continue;
+console.log(`launched ${d}-${d+1}d ago (f1 ${a.filter(t=>t.f===1).length}, f2 ${a.filter(t=>t.f===2).length}): lasted a day ${cell(a,1)}, a week ${cell(a,7)} | `+lps.map(lp=>`${lp.slice(0,8)} ${cell(a.filter(t=>t.lp===lp),1)}`).join(" "))}
+for(const f of [1,2]){const a=T.filter(t=>t.f===f);console.log(`f${f}: lasted a day ${cell(a,1)}, a week ${cell(a,7)}`)}' "$@"
 ```
 
-If older launch weeks show much higher week-one survival than recent ones, the look-back sample is biased toward survivors.
+If older launch days show clearly higher survival than recent ones, or backfilled launches (`f: 2`) clearly beat those followed from birth (`f: 1`) at the same age, the sample is biased toward survivors. Last run 2 Dec on the 14:36 UTC look-back snapshot (the backfill's range checked before the backfill ran): launches still trading a day after launch, look-back 1 to 6 days old 1 of 477, 6 to 7 days 0 of 94, 7 to 14 days 44 of 434 (10%), 14 to 60 days 419 of 1,682 (25%); followed from birth 1 of 50. The jump starts at 7 days, so the backfill stops at 6.
