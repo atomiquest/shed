@@ -18,7 +18,11 @@ const SUFFIX = [['pump', 'pump-fun'], ['bonk', 'letsbonk-fun'], ['boop', 'boop-f
 // the page labels it. The drop-off day comes from daily candles: the end of the last UTC day in which the token
 // traded volume_24h_usd (the scene uses rolling 24 hours on 4-hour candles; daily candles reach back further for
 // older wallet tokens).
-const RULES = { alive_reserve_usd: 5000, volume_24h_usd: 5000, liquidity_unknown_below_usd: 10 };
+// volume_usd.h24 is believed only when the candles back it, as in the script (rules.h24_backed): at volume_24h_usd
+// or more it may be at most h24_max_over_candles times the daily candles since the start of yesterday (UTC), which
+// hold all of the last 24 hours. The token chart reads only the most liquid pool, so the main pool's candles are
+// added where they differ; still over, the token is judged on today's candle (the hours since 00:00 UTC) instead.
+const RULES = { alive_reserve_usd: 5000, volume_24h_usd: 5000, liquidity_unknown_below_usd: 10, h24_max_over_candles: 1.5 };
 const MAX_MINTS = 120, MAX_TOKENS = 40, DAY = 864e5;
 
 const cache = new Map(); // address -> { at, body }, lives as long as the server instance
@@ -86,6 +90,18 @@ const addr = id => String(id || '').replace(/^solana_/, '');
 const coinId = v => (typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(v) ? v : null);
 const imageUrl = v => (typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 300 && !/missing\.png/i.test(v) ? v : null);
 
+// Daily candles as { ts ms, h, c, v } by time, or null if the chart is unavailable.
+const toDays = r => {
+  const rows = r?.data?.attributes?.ohlcv_list;
+  return rows ? rows.map(([ts, , h, , c, v]) => ({ ts: ts * 1000, h: +h, c: +c, v: +v })).sort((x, y) => x.ts - y.ts) : null;
+};
+// Two charts of the same pool: totals within 2% and the same busiest day (as samePool in the script).
+function samePool(a, b) {
+  const sum = s => s.reduce((n, d) => n + d.v, 0), top = s => s.reduce((m, d) => (d.v > (m?.v ?? -1) ? d : m), null)?.ts;
+  const sa = sum(a), sb = sum(b);
+  return Math.abs(sa - sb) <= 0.02 * Math.max(sa, sb) + 1 && top(a) === top(b);
+}
+
 async function launchpadTokens(mints, key) {
   const found = [];
   for (let i = 0; i < mints.length; i += 30) {
@@ -109,14 +125,28 @@ async function launchpadTokens(mints, key) {
   const now = Date.now(), out = [];
   for (const t of found.slice(0, MAX_TOKENS)) {
     const a = t.main.attributes;
-    const ohlcv = await cg(`/onchain/networks/solana/tokens/${t.mint}/ohlcv/day`, { limit: 1000, currency: 'usd' }, key)
-      || await cg(`/onchain/networks/solana/pools/${a.address}/ohlcv/day`, { limit: 1000, currency: 'usd' }, key);
-    const days = (ohlcv?.data?.attributes?.ohlcv_list || []).map(([ts, , h, , c, v]) => ({ ts: ts * 1000, h: +h, c: +c, v: +v })).sort((x, y) => x.ts - y.ts);
-    const active = days.filter(d => d.v >= RULES.volume_24h_usd); // days that held the volume bar
-    const lastActive = active.length ? active[active.length - 1].ts : null;
+    const poolDays = async () => toDays(await cg(`/onchain/networks/solana/pools/${a.address}/ohlcv/day`, { limit: 1000, currency: 'usd' }, key));
+    let days = toDays(await cg(`/onchain/networks/solana/tokens/${t.mint}/ohlcv/day`, { limit: 1000, currency: 'usd' }, key));
+    const fromPool = !days; // the token chart was unavailable: the main pool's own candles
+    if (fromPool) days = (await poolDays()) || [];
     const liq = +a.reserve_in_usd || 0;
     const lq = liq >= RULES.liquidity_unknown_below_usd ? 'pool' : 'unknown';
-    const vol24 = Number.isFinite(t.vol24) ? t.vol24 : +(a.volume_usd?.h24 || 0);
+    let vol24 = Number.isFinite(t.vol24) ? t.vol24 : +(a.volume_usd?.h24 || 0);
+    // Not backed by the candles (see RULES): add the main pool's candles where they differ, then judge again.
+    const since = from => days.filter(d => d.ts >= from).reduce((n, d) => n + d.v, 0);
+    const yesterday = Math.floor((now - DAY) / DAY) * DAY;
+    const high = () => vol24 >= RULES.volume_24h_usd && vol24 > RULES.h24_max_over_candles * since(yesterday);
+    if (high() && !fromPool) {
+      const pd = await poolDays();
+      if (pd?.length && !samePool(pd, days)) {
+        const by = new Map(days.map(d => [d.ts, { ...d }]));
+        for (const d of pd) { const cur = by.get(d.ts); if (cur) { cur.v += d.v; cur.h = Math.max(cur.h, d.h); } else by.set(d.ts, { ...d }); }
+        days = [...by.values()].sort((x, y) => x.ts - y.ts);
+      }
+    }
+    if (high()) vol24 = since(now - DAY);
+    const active = days.filter(d => d.v >= RULES.volume_24h_usd); // days that held the volume bar
+    const lastActive = active.length ? active[active.length - 1].ts : null;
     const alive = (lq === 'unknown' || liq >= RULES.alive_reserve_usd) && vol24 >= RULES.volume_24h_usd;
     const death = alive ? null : Math.min(now, Math.max(t.created + 3600e3, lastActive !== null ? lastActive + DAY : t.created + 3600e3));
     const life = days.filter(d => d.ts >= t.created - DAY && (death === null || d.ts <= death));

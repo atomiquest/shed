@@ -52,6 +52,11 @@ const FROM_BIRTH_HOURS = 24;                           // first sampled within t
 // the figure the token card prints as "traded in the last 24 hours", and the wallet lookup uses the same one. Where
 // it is missing, or the run's check below finds it undercounting the candles, the 4-hour candles that started in
 // the last 24 hours are summed instead (20 to 24 hours of trading); snapshot.v24_source says which.
+// It must also be backed by candles (2 Dec 23:01 run: 14 of 43 tokens trading on volume_usd.h24, all Meteora DBC
+// with liquidity unknown, had under $5,000 in all their 4-hour candles, one $1,787,216 against $1). A token whose
+// volume_usd.h24 is at the bar but more than h24_max_over_candles times its candles of the last 28 hours (which
+// hold all of the last 24) has its other pools' candles read and added, since the token chart reads only its most
+// liquid pool; if volume_usd.h24 is still over that, the candles are believed instead (step 3, run.h24_high).
 // Dropped off (D): the end of the last 4-hour candle at which the 24 hours of candles ending there (that candle
 // and the five before it) held volume_24h_usd. After it the trailing 24 hours never reached the bar again, as far
 // as the candles show. One hour after launch if they never did. Liquidity is known only now, so it decides who is
@@ -63,7 +68,9 @@ const RULES = {
   liquidity_from: 'the main pool reserve_in_usd (tokens/multi top_pools: the token\'s pool with the most liquidity now); lq on each token: pool or unknown',
   liquidity_unknown_below_usd: 10,
   liquidity_unknown: 'reported liquidity under liquidity_unknown_below_usd is not a measurement (lq: unknown): the token is judged by volume_24h_usd alone',
-  volume_24h_from: 'tokens/multi volume_usd.h24 (token, all pools); the 4-hour candles that started in the last 24 hours where it is missing or fails the run check (v24_source)',
+  volume_24h_from: 'tokens/multi volume_usd.h24 (token, all pools); the 4-hour candles that started in the last 24 hours where it is missing, fails the run check (v24_source), or is not backed by the candles (h24_max_over_candles)',
+  h24_max_over_candles: 1.5,
+  h24_backed: 'volume_usd.h24 at volume_24h_usd or more is believed only up to h24_max_over_candles times the 4-hour candles of the last 28 hours, read from the token chart (its most liquid pool) plus its launch pool and top pools where they differ; otherwise the candles are used',
   drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; the snapshot time if only liquidity fails',
 };
 const CANDLE = 4 * 3600e3, WINDOW = 24 * 3600e3; // candle width; the trailing window the volume bar is judged over
@@ -286,7 +293,7 @@ async function main() {
   // 2. Find each token's main pool today. A graduated token moves to a new DEX pool. The same call gives
   //    the token's image, its 24-hour volume and its pools' trade counts, at no extra cost.
   const list = [...launches.values()];
-  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.totalReserve = NaN; t.launchpadDetails = null; t.vol24 = NaN; t.img = null; t.cg = null; t.trades24 = NaN; t.inMulti = false; }
+  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.totalReserve = NaN; t.launchpadDetails = null; t.vol24 = NaN; t.img = null; t.cg = null; t.trades24 = NaN; t.inMulti = false; t.topPools = []; }
   let shapeLogged = false;
   const imgCount = { url: 0, placeholder: 0, none: 0 }, imgHosts = new Map();
   for (const group of chunk(list, 30)) {
@@ -308,6 +315,7 @@ async function main() {
         const p = pools.get(ref.id);
         if (!p) continue;
         if (!best || +p.reserve_in_usd > +best.reserve_in_usd) best = p;
+        if (p.address) t.topPools.push({ address: p.address, vol24: parseFloat(p.volume_usd?.h24) || 0 }); // h24High reads their candles
         const tx = p.transactions?.h24;
         if (tx && Number.isFinite(+tx.buys) && Number.isFinite(+tx.sells)) trades = (Number.isFinite(trades) ? trades : 0) + +tx.buys + +tx.sells;
       }
@@ -345,38 +353,56 @@ async function main() {
     return `${lp.id}: ${top ? `"${top[0]}" ${top[1]}/${ms.length}` : 'none'}`;
   }).join('; ')}`);
 
-  // 3. Trading history: 4-hour token candles from launch to now, across all of the token's pools.
+  // 3. Trading history: 4-hour token candles from launch to now. The token chart reads only the token's most
+  //    liquid pool (CoinGecko docs), so where volume_usd.h24 is not backed by it, other pools are added (h24High).
   const limit = Math.min(1000, Math.ceil((now - windowStart) / CANDLE) + 12); // back to the oldest launch in the fair set
+  const poolRows = async pool => (await cg(`/onchain/networks/solana/pools/${pool}/ohlcv/hour`, { aggregate: 4, limit, currency: 'usd' }))?.data?.attributes?.ohlcv_list || [];
   const candles = async t => {
     const res = await cg(`/onchain/networks/solana/tokens/${t.mint}/ohlcv/hour`, { aggregate: 4, limit, currency: 'usd' });
     let rows = res?.data?.attributes?.ohlcv_list;
+    t.candlePools = []; // pools already summed into the candles (the fallback below), never added twice
     if (!rows) { // fall back to the pools if the token chart is unavailable
       rows = [];
-      for (const pool of new Set([t.launchPool, t.mainPool].filter(Boolean))) {
-        const r = await cg(`/onchain/networks/solana/pools/${pool}/ohlcv/hour`, { aggregate: 4, limit, currency: 'usd' });
-        rows.push(...(r?.data?.attributes?.ohlcv_list || []));
-      }
+      for (const pool of new Set([t.launchPool, t.mainPool].filter(Boolean))) { rows.push(...await poolRows(pool)); t.candlePools.push(pool); }
     }
     return rows; // [timestamp, open, high, low, close, volume]
   };
   const recent = now - WINDOW; // candles starting at or after this lie inside the last 24 hours
+  const recent28 = now - WINDOW - CANDLE; // candles starting at or after this hold all of the last 24 hours (24 to 28 hours)
   const V = RULES.volume_24h_usd;
-  // Candles only: the series, the 24-hour candle sum and the last candle at which the trailing 24 hours held the
-  // volume bar. Status, drop-off and loosening wait for finalize(), once the run has decided which 24-hour figure to use.
-  const history = async t => {
-    const rows = await candles(t);
-    const byTs = new Map();
+  // [timestamp s, open, high, low, close, volume] rows to [[start ms, { v, h, c }], ...] by start, from the candle before launch.
+  const toSeries = (rows, t, into = new Map()) => {
     for (const [ts, , h, , c, v] of rows) {
       const k = ts * 1000; if (k < t.created - CANDLE) continue;
-      const cur = byTs.get(k) || { v: 0, h: 0, c };
-      cur.v += +v; cur.h = Math.max(cur.h, +h); cur.c = +c; byTs.set(k, cur);
+      const cur = into.get(k) || { v: 0, h: 0, c };
+      cur.v += +v; cur.h = Math.max(cur.h, +h); cur.c = +c; into.set(k, cur);
     }
-    t.candles = [...byTs.entries()].sort((a, b) => a[0] - b[0]); // in memory only, never written
-    t.fetched = true;
+    return [...into.entries()].sort((a, b) => a[0] - b[0]);
+  };
+  // The figures read from the candles: the 24-hour and 28-hour sums and the last candle at which the trailing 24 hours held the bar.
+  const measure = t => {
     t.candle24 = t.candles.filter(([ts]) => ts >= recent).reduce((s, [, x]) => s + x.v, 0); // 20 to 24 hours of candles
+    t.candle28 = t.candles.filter(([ts]) => ts >= recent28).reduce((s, [, x]) => s + x.v, 0); // 24 to 28 hours: an upper bound
     t.qualified = lastQualified(t.candles, now); // start of that candle, or null if the 24 hours never held the bar
     const traded = t.candles.filter(([, x]) => x.v > 0).pop();
     t.lastTradeCandle = traded ? traded[0] : null; // start of the last candle with any trade (dead-pool test)
+  };
+  // Candles only: the series and the figures above. Status, drop-off and loosening wait for finalize(), once the
+  // run has decided which 24-hour figure to use.
+  const history = async t => {
+    t.candles = toSeries(await candles(t), t); // in memory only, never written
+    t.fetched = true;
+    measure(t);
+  };
+  // volume_usd.h24 is not backed by the candles: at the bar, and more than h24_max_over_candles times what the
+  // candles show for the last 28 hours. Under that factor, the token's other pools and the moment between the two
+  // reads can explain the gap; over it, the figure is not believed on its own.
+  const h24High = t => Number.isFinite(t.vol24) && t.vol24 >= V && t.vol24 > RULES.h24_max_over_candles * t.candle28;
+  // Two series from the same pool (the token chart read it already): totals within 2% and the same busiest candle.
+  const samePool = (a, b) => {
+    const sum = s => s.reduce((n, [, x]) => n + x.v, 0), top = s => s.reduce((m, c) => (c[1].v > (m?.[1].v ?? -1) ? c : m), null)?.[0];
+    const sa = sum(a), sb = sum(b);
+    return Math.abs(sa - sb) <= 0.02 * Math.max(sa, sb) + 1 && top(a) === top(b);
   };
   // The drop-off rule B gives a token that is not still trading (see RULES).
   const deathOf = t => Math.min(now, Math.max(t.created + HOUR, t.qualified !== null ? t.qualified + CANDLE : t.created + HOUR));
@@ -420,6 +446,29 @@ async function main() {
   let done = 0;
   const tick = () => { if (++done % 50 === 0) process.stdout.write(`\rHistories: ${done}/${list.length}, ${calls} calls`); };
   for (const t of first) { await history(t); tick(); }
+  // volume_usd.h24 too high (data-analyst, 2 Dec): for each fetched token whose volume_usd.h24 the candles don't
+  // back, read its launch pool, main pool and other top pools (busiest first, 3 at most) and add each one whose
+  // candles differ from the token chart's. Still not backed: the token is judged on its candles (t.h24Unbacked).
+  const high = first.filter(h24High), h24HighRun = { flagged: high.length, pools_read: 0, pools_added: 0, backed: 0, not_backed: 0, not_backed_by_launchpad: {}, no_longer_trading: 0, no_longer_trading_by_launchpad: {} };
+  for (const t of high) {
+    const tops = [...t.topPools].sort((a, b) => b.vol24 - a.vol24).map(p => p.address);
+    for (const pool of [...new Set([t.launchPool, t.mainPool, ...tops].filter(Boolean))].filter(p => !t.candlePools.includes(p)).slice(0, 3)) {
+      const series = toSeries(await poolRows(pool), t); h24HighRun.pools_read++;
+      if (!series.length || samePool(series, t.candles)) continue;
+      const into = new Map(t.candles.map(([k, x]) => [k, { ...x }]));
+      for (const [k, x] of series) { const cur = into.get(k) || { v: 0, h: 0, c: x.c }; cur.v += x.v; cur.h = Math.max(cur.h, x.h); into.set(k, cur); }
+      t.candles = [...into.entries()].sort((a, b) => a[0] - b[0]); t.candlePools.push(pool); h24HighRun.pools_added++;
+    }
+    measure(t);
+    if (!h24High(t)) { h24HighRun.backed++; continue; }
+    t.h24Unbacked = true; h24HighRun.not_backed++;
+    h24HighRun.not_backed_by_launchpad[t.lp] = (h24HighRun.not_backed_by_launchpad[t.lp] || 0) + 1;
+    if (liqOk(t) && t.candle24 < V) { // still trading on volume_usd.h24, not on its candles
+      h24HighRun.no_longer_trading++;
+      h24HighRun.no_longer_trading_by_launchpad[t.lp] = (h24HighRun.no_longer_trading_by_launchpad[t.lp] || 0) + 1;
+    }
+  }
+  console.log(`\nvolume_usd.h24 not backed by candles: ${high.length} fetched tokens had volume_usd.h24 of $${V} or more and over ${RULES.h24_max_over_candles} times their 4-hour candles of the last 28 hours. Read ${h24HighRun.pools_read} of their pools' candles and added ${h24HighRun.pools_added}; then ${h24HighRun.backed} backed, ${h24HighRun.not_backed} judged on their candles (${Object.entries(h24HighRun.not_backed_by_launchpad).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}), of which ${h24HighRun.no_longer_trading} would have been still trading on volume_usd.h24 (${Object.entries(h24HighRun.no_longer_trading_by_launchpad).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}). ${calls} calls`);
   // The check behind the reuse, on tokens fetched anyway: of those whose volume_usd.h24 was under the bar, how
   // many had candles summing to the bar in the last 24 hours? Those candles lie inside the 24 hours volume_usd.h24
   // covers, so the answer should be 0. If the field is missing or the check fails, nothing is reused.
@@ -450,11 +499,12 @@ async function main() {
   // trusts it (it covers exactly 24 hours and exists for every token, reused or not); otherwise the sum of the
   // 4-hour candles that started in the last 24 hours, which covers 20 to 24 hours and so can come out a little low.
   // It must also not undercount: the candles it is compared with lie inside its 24 hours, so it should rarely
-  // come out under them (allowing 10% for the two being read a moment apart).
+  // come out under them (allowing 10% for the two being read a moment apart). Nor overcount: a token whose
+  // volume_usd.h24 the candles don't back (h24Unbacked, above) always uses its candles.
   const v24Ok = h24Ok && (both.length < 20 || below <= 0.05 * both.length);
   let fromH24 = 0, fromCandles = 0;
   for (const t of list) {
-    if (v24Ok && Number.isFinite(t.vol24)) { t.v24 = t.vol24; fromH24++; }
+    if (v24Ok && Number.isFinite(t.vol24) && !t.h24Unbacked) { t.v24 = t.vol24; fromH24++; }
     else if (t.fetched) { t.v24 = t.candle24; fromCandles++; }
     else if (Number.isFinite(t.vol24)) { t.v24 = t.vol24; fromH24++; } // reused, so under the bar either way
     else t.v24 = null;
@@ -493,9 +543,10 @@ async function main() {
     loosening: LOOSE,
     launchpads: LAUNCHPADS.map(lp => ({ id: lp.id, name: lp.name, sampled: scene.filter(t => t.lp === lp.id).length })),
     // v24 on each token: 'token' = tokens/multi volume_usd.h24 (exactly 24 hours), 'candles' = 4-hour candles
-    // that started in the last 24 hours (20 to 24 hours). reused = dropped-off tokens carried over without a history call.
+    // that started in the last 24 hours (20 to 24 hours); with 'token', the run.h24_high.not_backed tokens still
+    // use their candles (rules.h24_backed). reused = dropped-off tokens carried over without a history call.
     v24_source: v24Ok ? 'token' : 'candles',
-    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added },
+    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added },
     rule_check: ruleCheck(scene, { day, W }),
     // r: liquidity in USD as rule B used it (lq 'pool': the main pool); with lq 'unknown', the
     // figure CoinGecko reported (under rules.liquidity_unknown_below_usd, or 0 if none), which the rule does not use.
