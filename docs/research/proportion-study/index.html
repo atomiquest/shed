@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heads or tails: a SHED proportion study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* A static sheet: the same hourglass gecko with five sets of proportions, each framed the way the site's tall stage would frame it. */
+:root{color-scheme:dark;--bg:#2A2018;--ink:#F3EDE4;--mute:#C9BBA8;--line:#4A3B2E;--leaf:#5CC85A;--leaf2:#BDF0A8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:1800px;margin:0 auto;padding:clamp(18px,3vw,40px) max(3vw,16px) 40px}
+h1{margin:0 0 6px;font:700 clamp(32px,4vw,52px)/1.05 Anybody,sans-serif;font-stretch:120%;color:var(--leaf)}
+.sub{margin:0 0 24px;color:var(--mute);max-width:70ch}
+.sheet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+figure{margin:0}
+canvas{display:block;width:100%;aspect-ratio:800/1150;border-radius:6px}
+figcaption{padding-top:10px}
+figcaption b{display:block;font:600 21px/1.15 Anybody,sans-serif;font-stretch:96%}
+figcaption p{margin:4px 0 0;color:var(--mute);font-size:15px}
+figcaption .n{color:var(--ink);font-variant-numeric:tabular-nums}
+h2{margin:36px 0 6px;font:600 clamp(24px,2.6vw,34px)/1.1 Anybody,sans-serif;font-stretch:110%}
+.sheet.four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1460px}
+.foot{margin-top:22px;color:var(--mute);font-size:14px;max-width:80ch}
+@media(max-width:1000px){.sheet,.sheet.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<h1>Heads or tails</h1>
+<p class="sub">The same hourglass gecko with five sets of proportions. Each one is framed the way the site's tall stage would frame it, so a shorter gecko is drawn bigger. Sample scales, not live data.</p>
+<div class="sheet" id="sheet"></div>
+<h2>Four and five together</h2>
+<p class="sub">The turnip-tailed build with the curled tip. The dead still fill the tail from the tip, so the curl fills first, then the swollen part. When a tail drops, its curl relaxes as it falls, so it lies nearly straight at the foot of the tree.</p>
+<div class="sheet four" id="sheet2"></div>
+<p class="foot">Shape reference for the turnip tail: the turnip-tailed gecko (Thecadactylus rapicauda), a big tree-trunk gecko with a wide head and a thick tail about as long as its body. Colours stay the green placeholder until the species is picked.</p>
+</main>
+<script>
+{
+const TAU=Math.PI*2,SW=800,SH=1150,STEP=2,D=11,DT=15;
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const C={bg:'#2A2018',skin:'#6BDC6E',deadFlesh:'#7FA571',scale:['#3FAE4A','#45B24E','#379C42','#4FBF55','#2F8F3D'],red:'#D9452F',pale:'rgb(212,226,198)',fall:'rgb(232,240,222)',leg:'#3A9C44',legDark:'#173A1A',pad:'#BDF0A8',eye:'#EBCB62',line:'rgba(10,40,14,.75)'};
+const cosI=(K,t)=>{if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<=K[i][0]){const a=K[i-1],b=K[i],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(f*Math.PI))/2}return K[K.length-1][1]};
+function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
+
+/* heads: width keyframes along the body (0 = snout, 1 = hips), eye place and size */
+const HEADS={
+ small:{K:[[0,0],[.006,19],[.02,32],[.05,44],[.1,53],[.15,52],[.21,40],[.27,34],[.33,44],[.45,68],[.62,76],[.8,70],[.92,63],[1,60]],eyeT:.095,eyeR:10.5,legF:.36,legS:1},
+ big:{K:[[0,0],[.006,28],[.03,58],[.07,84],[.13,100],[.19,96],[.26,62],[.32,48],[.38,56],[.49,74],[.63,80],[.8,73],[.92,64],[1,62]],eyeT:.115,eyeR:19,legF:.41,legS:1},
+ stout:{K:[[0,0],[.006,28],[.03,58],[.07,84],[.13,100],[.19,96],[.26,66],[.32,58],[.38,68],[.5,90],[.66,98],[.82,88],[.94,74],[1,68]],eyeT:.115,eyeR:19,legF:.41,legS:1.3}
+};
+/* tails: centre line after the hips, and a width profile from base (0) to tip (1) */
+const BODY=[[300,70],[302,120],[305,175],[306,232],[304,312],[300,402],[298,472]];
+function spiral(y1,r0,b,sweep){const o=[[300,540],[303,600],[301,y1]],cx=301+r0,cy=y1+50;for(let p=0;p<=sweep;p+=.2){const r=r0*Math.exp(-b*p),th=Math.PI-p;o.push([cx+r*Math.cos(th),cy+r*Math.sin(th)])}return o}
+const longW=f=>56*Math.pow(Math.max(0,1-f),.75)+4;
+const TAILS={
+ long:{ctrl:[[305,560],[318,660],[310,760],[292,855],[286,935],[296,985],[318,1003],[336,990]],w:longW},
+ turnip:{ctrl:[[300,540],[303,610],[302,680],[297,745],[293,800],[294,836]],w:(f,hip)=>cosI([[0,hip],[.14,hip+24],[.34,hip+38],[.56,hip+26],[.78,hip-6],[.92,24],[1,6]],f)},
+ turnipCurl:{ctrl:spiral(660,58,.24,5.4),w:(f,hip)=>cosI([[0,hip],[.1,hip+22],[.25,hip+36],[.42,hip+24],[.55,hip-8],[.66,40],[.82,22],[1,5]],f)},
+ turnipCoil:{ctrl:spiral(640,74,.2,7.3),w:(f,hip)=>cosI([[0,hip],[.08,hip+22],[.2,hip+36],[.34,hip+24],[.45,hip-8],[.55,42],[.78,22],[1,5]],f)},
+ curl:{ctrl:(()=>{const o=[[299,560],[299,650]],r0=84,cx=299+r0,cy=720,b=.19;for(let p=0;p<=7.6;p+=.22){const r=r0*Math.exp(-b*p),th=Math.PI-p;o.push([cx+r*Math.cos(th),cy+r*Math.sin(th)])}return o})(),w:longW}
+};
+
+function build(o){
+ const H=HEADS[o.head],T=TAILS[o.tail];
+ const pts=sampleCR(BODY.concat(T.ctrl),24);
+ let Lb=0;for(let i=1;i<=6*24;i++)Lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+ const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+ const X=[],Y=[];{let j=0;for(let s=0;s<=cum[cum.length-1];s+=STEP){while(j<cum.length-2&&cum[j+1]<s)j++;const f=(s-cum[j])/((cum[j+1]-cum[j])||1);X.push(pts[j][0]+(pts[j+1][0]-pts[j][0])*f);Y.push(pts[j][1]+(pts[j+1][1]-pts[j][1])*f)}}
+ const M=X.length,ib=Math.round(Lb/STEP),TL=(M-1)*STEP-Lb,iB=Math.round((Lb+12)/STEP);
+ const NX=[],NY=[];for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}
+ const WA=[];for(let i=0;i<M;i++)WA[i]=i<=ib?cosI(H.K,i*STEP/Lb):T.w((i*STEP-Lb)/TL,H.K[H.K.length-1][1]);
+ const LX=[],LY=[],RX=[],RY=[];for(let i=0;i<M;i++){const h=WA[i]/2;LX[i]=X[i]+NX[i]*h;LY[i]=Y[i]+NY[i]*h;RX[i]=X[i]-NX[i]*h;RY[i]=Y[i]-NY[i]*h}
+ /* tail slots, tip first, the same rule as the hourglass study */
+ const TS=[];for(let s=(M-1)*STEP-6,j=0;s>Lb+DT*.8;s-=DT*.9,j++){const i=Math.round(s/STEP),w=WA[i],m=Math.max(1,Math.floor(w*.85/DT));for(let c=0;c<m;c++)TS.push({i,lat:(c-(m-1)/2)*DT+(m>1?(j%2?.25:-.25)*DT:0),sz:Math.min(DT,Math.max(5,w*.95))})}
+ let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;for(let i=0;i<M;i++)for(const [x,y] of [[LX[i],LY[i]],[RX[i],RY[i]]]){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+ return {o,H,X,Y,NX,NY,WA,LX,LY,RX,RY,M,ib,iB,Lb,TL,TS,box:{minX:minX-70,maxX:maxX+70,minY:minY-20,maxY}};
+}
+
+function path(c,g,a,b,tf){tf=tf||((x,y)=>[x,y]);c.beginPath();let p=tf(g.LX[a],g.LY[a]);c.moveTo(p[0],p[1]);for(let i=a+1;i<=b;i++){p=tf(g.LX[i],g.LY[i]);c.lineTo(p[0],p[1])}for(let i=b;i>=a;i--){p=tf(g.RX[i],g.RY[i]);c.lineTo(p[0],p[1])}c.closePath()}
+const ell=(c,x,y,a,rx,ry)=>{c.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));c.ellipse(x,y,rx,ry,a,0,TAU)};
+
+function legs(c,g){const {X,Y,NX,NY,WA,Lb}=g;c.lineCap='round';c.lineJoin='round';
+ for(const [tf,front] of [[g.H.legF,1],[.84,0]])for(const sg of [1,-1]){
+  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2;
+  const dir=(a,bx,by)=>{const cc=Math.cos(a),s=Math.sin(a);return[ux*cc+bx*s,uy*cc+by*s]};
+  const sx=X[i]+ux*w*.5,sy=Y[i]+uy*w*.5;
+  const S=g.H.legS,[u,l,hd,L1,L2,TLn]=front?[dir(.2,tx,ty),dir(1.0,-tx,-ty),dir(.7,-tx,-ty),32*S,26*S,14*S]:[dir(.15,-tx,-ty),dir(1.1,tx,ty),dir(.75,tx,ty),38*S,30*S,16*S];
+  const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
+  for(let q=-2;q<=2;q++){const a=q*.5,cc=Math.cos(a),s=Math.sin(a),len=TLn*(q===0?1.05:q*q===1?1:.78);toes.push([wx+(hd[0]*cc-hd[1]*s)*len,wy+(hd[0]*s+hd[1]*cc)*len])}
+  for(const [col,w1,w2] of [[C.legDark,18*S,7*S],[C.leg,14*S,4.4*S]]){c.strokeStyle=col;c.lineWidth=w1;c.beginPath();c.moveTo(sx,sy);c.lineTo(ex,ey);c.lineTo(wx,wy);c.stroke();c.lineWidth=w2;c.beginPath();for(const [px,py] of toes){c.moveTo(wx,wy);c.lineTo(px,py)}c.stroke()}
+  c.fillStyle=C.pad;c.beginPath();for(const [px,py] of toes){c.moveTo(px+4.6*S,py);c.arc(px,py,4.6*S,0,TAU)}c.fill()}}
+
+function bark(c,w,h,seed){const r=mul(seed);c.fillStyle=C.bg;c.fillRect(0,0,w,h);
+ for(let n=0;n<40;n++){const x=r()*w,amp=4+r()*10,ph=r()*TAU;c.strokeStyle=r()<.8?`rgba(255,225,190,${.02+r()*.04})`:`rgba(0,0,0,${.12+r()*.12})`;c.lineWidth=.8+r()*2.2;c.beginPath();for(let y=-10;y<=h+10;y+=10){const xx=x+Math.sin(y/70+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
+ const g=c.createRadialGradient(w*.45,h*.35,10,w*.45,h*.35,Math.max(w,h)*.7);g.addColorStop(0,'rgba(255,214,160,.10)');g.addColorStop(1,'rgba(255,214,160,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}
+
+function draw(cv,g){
+ const c=cv.getContext('2d'),dpr=2;cv.width=SW*dpr;cv.height=SH*dpr;c.scale(dpr,dpr);bark(c,SW,SH,7);
+ const {X,Y,NX,NY,WA,M,TS,iB,Lb}=g,at=(i,lat)=>[X[i]+NX[i]*lat,Y[i]+NY[i]*lat,Math.atan2(-NX[i],NY[i])];
+ /* frame: the gecko plus a strip of ground below its tail for dropped tails */
+ const b=g.box,ground=b.maxY+120,fw=Math.max(b.maxX-b.minX,g.TL*(g.o.relax?1:.9)+80)+40,fh=ground-b.minY+50;
+ const k=Math.min(SW/fw,SH/fh),ox=SW/2-((b.minX+b.maxX)/2)*k,oy=(SH-fh*k)/2-(b.minY-20)*k;g.k=k;
+ const gy=oy+ground*k,gr=c.createLinearGradient(0,gy-40*k,0,SH);gr.addColorStop(0,'rgba(14,9,6,0)');gr.addColorStop(1,'rgba(14,9,6,.7)');c.fillStyle=gr;c.fillRect(0,gy-40*k,SW,SH);
+ c.save();c.translate(ox,oy);c.scale(k,k);
+ /* one dropped tail lying at the foot of the tree */
+ if(g.o.relax){const n=M-iB,len=(n-1)*STEP,PX=[],PY=[],NXs=[],NYs=[],x0=(b.minX+b.maxX)/2-len/2;
+  for(let q=0;q<n;q++){const u=q/(n-1);PX.push(x0+q*STEP);PY.push(-16*Math.sin(Math.PI*u))}
+  for(let q=0;q<n;q++){const a=Math.max(0,q-1),z=Math.min(n-1,q+1),tx=PX[z]-PX[a],ty=PY[z]-PY[a],l=Math.hypot(tx,ty);NXs.push(-ty/l);NYs.push(tx/l)}
+  let mxy=-1e9;for(let q=0;q<n;q++)mxy=Math.max(mxy,PY[q]+g.WA[iB+q]/2);const dy=ground-mxy;
+  c.beginPath();for(let q=0;q<n;q++){const h=g.WA[iB+q]/2;c[q?'lineTo':'moveTo'](PX[q]+NXs[q]*h,PY[q]+NYs[q]*h+dy)}for(let q=n-1;q>=0;q--){const h=g.WA[iB+q]/2;c.lineTo(PX[q]-NXs[q]*h,PY[q]-NYs[q]*h+dy)}c.closePath();c.fillStyle=C.deadFlesh;c.fill();c.strokeStyle=C.line;c.lineWidth=1.2;c.stroke();
+  c.fillStyle=C.pale;c.beginPath();for(const sl of TS){const q=sl.i-iB;if(q<0||q>=n)continue;ell(c,PX[q]+NXs[q]*sl.lat,PY[q]+NYs[q]*sl.lat+dy,Math.atan2(-NXs[q],NYs[q]),sl.sz*.5,sl.sz*.4)}c.fill()}
+ else {const th=-1.5,cs=Math.cos(th),sn=Math.sin(th),tx=X[iB],ty=Y[iB];let mnx=1e9,mxx=-1e9,mxy=-1e9;const rot=(x,y)=>{const dx=x-tx,dy=y-ty;return[tx+dx*cs-dy*sn,ty+dx*sn+dy*cs]};
+  for(let i=iB;i<M;i++)for(const [x,y] of [[g.LX[i],g.LY[i]],[g.RX[i],g.RY[i]]]){const p=rot(x,y);mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0]);mxy=Math.max(mxy,p[1])}
+  const dx=(b.minX+b.maxX)/2-(mnx+mxx)/2,dy=ground-mxy,tf=(x,y)=>{const p=rot(x,y);return[p[0]+dx,p[1]+dy]};
+  path(c,g,iB,M-1,tf);c.fillStyle=C.deadFlesh;c.fill();c.strokeStyle=C.line;c.lineWidth=1.2;c.stroke();
+  c.fillStyle=C.pale;c.beginPath();for(const sl of TS){const [x,y,a]=at(sl.i,sl.lat),p=tf(x,y);ell(c,p[0],p[1],a+th,sl.sz*.5,sl.sz*.4)}c.fill()}
+ /* the gecko */
+ c.save();c.translate(5,7);path(c,g,0,M-1);c.fillStyle='rgba(8,5,3,.35)';c.fill();c.restore();
+ legs(c,g);path(c,g,0,M-1);c.fillStyle=C.skin;c.fill();
+ c.strokeStyle='rgba(20,70,24,.35)';c.lineWidth=.8;c.beginPath();for(const sl of TS){const [x,y,a]=at(sl.i,sl.lat);ell(c,x,y,a,sl.sz*.5,sl.sz*.4)}c.stroke();
+ /* the tail a little over half full of the dead, tip first */
+ const fill=Math.floor(TS.length*.55);c.fillStyle=C.pale;c.beginPath();for(let q=0;q<fill;q++){const sl=TS[q],[x,y,a]=at(sl.i,sl.lat);ell(c,x,y,a,sl.sz*.5,sl.sz*.4)}c.fill();
+ /* living scales on the back: most near the hips, a few survivors high up */
+ const r=mul(11),groups=C.scale.map(()=>[]);for(let n=0;n<64;n++){const u=r(),s=Lb*(.93-.62*u*u),lf=(r()*2-1)*.72;groups[r()*5|0].push([s,lf])}
+ groups.forEach((gp,gi)=>{c.fillStyle=C.scale[gi];c.beginPath();for(const [s,lf] of gp){const i=Math.round(s/STEP),[x,y,a]=at(i,lf*WA[i]/2);ell(c,x,y,a,D*.56,D*.46)}c.fill()});
+ /* three dead scales on their way down */
+ c.fillStyle=C.fall;c.beginPath();const top=TS[Math.min(TS.length-1,fill)];for(const [u,lf] of [[.25,.5],[.55,-.4],[.8,.2]]){const i0=Math.round(.88*Lb/STEP),x0=X[i0]+NX[i0]*lf*WA[i0]/2,y0=Y[i0],[x1,y1]=at(top.i,top.lat*.5);ell(c,x0+(x1-x0)*u+lf*30*Math.sin(u*3),y0+(y1-y0)*u*u,Math.PI/2+u*3*lf,D*.56,D*.44)}c.fill();
+ path(c,g,0,M-1);c.strokeStyle=C.line;c.lineWidth=1.3;c.stroke();
+ /* head: red stripe, three red dots, eyes */
+ {const H=g.H,a=Math.round(.015*Lb/STEP),bb=Math.round((H.eyeT-.01)*Lb/STEP);c.strokeStyle=C.red;c.lineWidth=H.eyeR>12?4:3;c.lineCap='round';c.beginPath();c.moveTo(X[a],Y[a]);c.lineTo(X[bb],Y[bb]);c.stroke();
+  c.fillStyle=C.red;c.beginPath();const d0=H.eyeT+.065;for(const [tt,lf,rr] of [[d0,.3,2.4],[d0+.03,-.35,2.2],[d0+.08,.1,2]]){const i=Math.round(tt*Lb/STEP),h=WA[i]/2*lf;c.moveTo(X[i]+NX[i]*h+rr,Y[i]+NY[i]*h);c.arc(X[i]+NX[i]*h,Y[i]+NY[i]*h,rr,0,TAU)}c.fill();
+  const ie=Math.round(H.eyeT*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]),R=H.eyeR;
+  for(const sg of [1,-1]){const h=(WA[ie]/2-R*.24)*sg,ex=X[ie]+NX[ie]*h,ey=Y[ie]+NY[ie]*h;c.beginPath();c.ellipse(ex,ey,R,R,ea,0,TAU);c.fillStyle='#173A1A';c.fill();c.beginPath();c.ellipse(ex,ey,R*.86,R*.86,ea,0,TAU);c.fillStyle=C.eye;c.fill();c.beginPath();c.ellipse(ex,ey,R*.62,R*.2,ea,0,TAU);c.fillStyle='#120804';c.fill();c.beginPath();c.arc(ex-R*.3,ey-R*.32,R*.15,0,TAU);c.fillStyle='rgba(255,255,240,.85)';c.fill()}}
+ c.restore();
+}
+
+const OPTS=[
+ {name:'Today',head:'small',tail:'long',note:'Small head, long thin tail.'},
+ {name:'Bigger head',head:'big',tail:'long',note:'Same long tail; a wide head with big eyes to balance it.'},
+ {name:'Turnip tail',head:'small',tail:'turnip',note:'Same head; a short, swollen tail that stores the dead like fat.'},
+ {name:'Turnip-tailed gecko',head:'stout',tail:'turnip',note:'The real species\'s build: wide head, stout body, sturdy legs, turnip tail.'},
+ {name:'Curled tail',head:'small',tail:'curl',note:'Same head; the long tail coils at the tip like a watch spring.'}
+];
+const OPTS2=[
+ OPTS[3],OPTS[4],
+ {name:'Turnip with a curl',head:'stout',tail:'turnipCurl',relax:1,note:'The turnip-tailed build; the thin end of the tail turns up in a small curl.'},
+ {name:'Turnip with a coil',head:'stout',tail:'turnipCoil',relax:1,note:'The same, with a fuller coil of more than a turn.'}
+];
+const out=[];let k0=0;
+function render(list,el){for(const o of list){const g=build(o),f=document.createElement('figure'),cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',o.name+': '+o.note);f.append(cv);draw(cv,g);if(!k0)k0=g.k;
+ const cap=document.createElement('figcaption');cap.innerHTML=`<b>${o.name}</b><p>${o.note}</p><p class="n">Tail ${(g.TL/g.Lb).toFixed(1)}× the body. Holds ${g.TS.length} dead. Drawn ${(g.k/k0).toFixed(2)}× today's size.</p>`;f.append(cap);el.append(f);
+ out.push({name:o.name,tailToBody:+(g.TL/g.Lb).toFixed(2),holds:g.TS.length,size:+(g.k/k0).toFixed(2)})}}
+render(OPTS,document.getElementById('sheet'));render(OPTS2,document.getElementById('sheet2'));
+window.__study=out;
+}
+</script>
+</body>
+</html>
