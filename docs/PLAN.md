@@ -93,6 +93,20 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - The other four launchpads: Helius free plan (1M credits a month, no card; the pricing page only shows upgrades). atomiquest created the account and added the GitHub secret `SOLANA_RPC_URL` on 2 Dec. Never print it: the URL holds the key. First call checks whether the free plan reads late-October history; if not, 30-day figures are Pump.fun only, labelled so
   - Wallet lookups: the same URL as the Vercel env var `SOLANA_RPC_URL` when atomiquest deploys (10 requests a second instead of the public RPC's 10 per 10 seconds)
   - Page: 30-day figures with their n and interval, "Pump.fun only" if that's all we have; attribution: launch list from Solana mainnet creation transactions, trading and liquidity from CoinGecko API
+- [ ] 30-day sample results (data/sample-30day.json, run finished 2 Dec 20:27 UTC; OG SHED's reading, data-analyst to confirm). Launches 25 Oct to 1 Nov, judged 2 Dec under rule B, unfound left out:
+  - Pump.fun (309,214 launches that week, 1,000 sampled, all found): lasted a day 7 (0.7%), a week 2 (0.2%), 30 days 1 (0.1%)
+  - Raydium LaunchLab other apps (4,835; 1,000 sampled, 863 found): 46 (5.3%), 17 (2.0%), 2 (0.2%)
+  - Meteora DBC (1,000 sampled, 908 found): 10 (1.1%), 1 (0.1%), 0
+  - StonkFun (8,392; 1,000 sampled, 805 found, 195 unfound): 19 (2.4%), 3 (0.4%), 1 (0.1%)
+  - Bonk.fun (all 444 that week, 439 found): 1, 1, 1 (the same token)
+  - Calibration: coverage 37 of 37 followed launches found; pooled day-one p = 0.46. Fit for the page: Pump.fun, Raydium LaunchLab, Meteora DBC. Not yet: Bonk.fun and StonkFun (no launches followed from birth in the calibration hours)
+  - Helius free plan: about 205,000 of 1,000,000 monthly credits; CoinGecko 10,250 calls
+- [ ] Next for the 30-day figures:
+  - Page: 30-day (and 1- and 7-day) survival by launchpad from this sample, each with its n and 95% interval, for the three launchpads fit for the page; Bonk.fun and StonkFun with a note until their calibration passes; StonkFun's unfound share shown as bounds (unfound left out and counted as dead)
+  - Never show the pooled "all" row as all launches: the sample takes up to 1,000 per launchpad, while Pump.fun made about 95% of launches that week. A total must be weighted by each launchpad's launches that week, or left out
+  - Credit: "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." README "How Solana is used" gets the onchain listing
+  - Calibrate Bonk.fun and StonkFun with their launches followed from birth once there are 10 or more of each, then re-run the check
+  - Optional re-run on 12 Dec for 5 to 12 Nov
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2
 
