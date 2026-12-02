@@ -123,7 +123,7 @@ dialog::backdrop{background:var(--scrim)}
 .dmsg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;min-height:1.5em;font-size:14px;color:var(--mute)}.dmsg [hidden]{display:none}#dhint{color:var(--hint)}
 dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
-.dmsg output{color:var(--ink)}.btn.share{display:inline-flex;align-items:center;text-decoration:none}
+.dmsg output{color:var(--ink)}.btn.share,.btn.view{display:inline-flex;align-items:center;text-decoration:none}
 [hidden]{display:none!important}
 .caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -185,7 +185,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  <button class="x" id="close" type="button" aria-label="Close card"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <canvas id="cc" width="1200" height="630"></canvas>
  <p class="sr" id="cardtxt"></p>
- <div class="dact"><a class="btn share" id="share" target="_blank" rel="noopener">Share on X</a><button class="btn ghost" id="cpimg" type="button" hidden>Copy image</button><button class="btn ghost" id="shimg" type="button" hidden>Share image</button><button class="btn ghost" id="svimg" type="button">Save image</button><button class="btn ghost" id="copy" type="button">Copy post text</button><button class="btn ghost" id="another" type="button">Open another token</button></div>
+ <div class="dact"><a class="btn share" id="share" target="_blank" rel="noopener">Share on X</a><button class="btn ghost" id="cpimg" type="button" hidden>Copy image</button><button class="btn ghost" id="shimg" type="button" hidden>Share image</button><button class="btn ghost" id="svimg" type="button">Save image</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a></div>
  <p class="dmsg"><output id="copied"></output><span id="dhint" hidden>To post with the picture: Copy image, Share on X, then paste.</span></p>
  <p class="caddr" id="caddr" hidden><span>Contract address</span><code id="mint"></code><button class="btn ghost" id="copyaddr" type="button">Copy address</button><output id="addrout"></output></p>
 </dialog>
@@ -216,7 +216,8 @@ function looseAt(x,L,D){if(!Number.isFinite(D))return null;if('S' in x)return x.
 // the API returns some names and symbols HTML-escaped (M&amp;F); show them as written
 const unesc=v=>String(v).replace(/&(amp|lt|gt|quot|#39);/g,(m,e)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[e]);
 const logoUrl=v=>typeof v==='string'&&/^https:\/\//.test(v)&&!/missing\.png/.test(v)?v:null;
-const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed'),tick:unesc(x.s||'?').replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,lq:x.lq||null,unk:x.lq==='unknown',j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
+const coinId=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9-]{0,99}$/.test(v)?v:null,poolId=v=>typeof v==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)?v:null;
+const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed'),tick:unesc(x.s||'?').replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,lq:x.lq||null,unk:x.lq==='unknown',j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
 let toks=[],SAMPLED=0;
 if(LIVE){
  // the scene shows at most 4,000 launches: an even sample of the snapshot's, in launch order; the page says so when it thins them
@@ -702,7 +703,12 @@ function drawCard(t,logo){
  $('#cardtxt').textContent=cardTxt;
  // share on X: the composer gets the post text and the page's link (X can't take an attached image; the link preview does that later)
  $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(location.origin+location.pathname);
- const ca=$('#caddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?mint.slice(0,4)+'…'+mint.slice(-4):'';$('#mint').title=mint;$('#addrout').textContent=''}
+ const ca=$('#caddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?mint.slice(0,4)+'…'+mint.slice(-4):'';$('#mint').title=mint;$('#addrout').textContent='';
+ // the token on CoinGecko: its coin page if it has one, otherwise its main pool on GeckoTerminal (not in the picture)
+ const vw=$('#view'),utm='?utm_source=shed&utm_medium=referral',live=!isSample();
+ if(live&&t.cg){vw.href=`https://www.coingecko.com/en/coins/${t.cg}${utm}`;vw.textContent='View on CoinGecko';vw.hidden=false}
+ else if(live&&t.pool){vw.href=`https://www.geckoterminal.com/solana/pools/${t.pool}${utm}`;vw.textContent='View on GeckoTerminal';vw.hidden=false}
+ else{vw.removeAttribute('href');vw.hidden=true}}
 const postText=()=>cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(isSample()?' (sample data preview).':'.');
 const logos=new Map();
 // Logos come through api/logo.js, a same-origin copy limited to CoinGecko's and GeckoTerminal's image hosts, so the
@@ -737,7 +743,6 @@ play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=
 slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
 lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;filter=filter===b.dataset.id?null:b.dataset.id;for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===filter));pileKey=''});
 $('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
-$('#another').addEventListener('click',()=>{const c=pickable();if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
  dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(e.target===dlg&&downOut&&out(e))dlg.close();downOut=false})}
@@ -756,7 +761,7 @@ dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.
  $('#shimg').addEventListener('click',()=>{const c=cardPng;if(!c.file){if(c.done){msg(NOIMG);makePng()}else msg('Making the picture. Try again in a moment.');return}
   navigator.share({files:[c.file],text:postText()+' '+location.origin+location.pathname}).then(()=>msg(''),e=>{if(e?.name==='AbortError')return;msg(e?.name==='NotAllowedError'?'Sharing is blocked here. Use Save image instead.':NOIMG)})})}
 $('#copyaddr').addEventListener('click',async()=>{const o=$('#addrout'),m=toks[cur]?.mint;try{await navigator.clipboard.writeText(String(m));o.textContent='Copied'}catch(e){o.textContent='Copying is blocked here: '+m}});
-$('#copy').addEventListener('click',async()=>{const o=$('#copied'),txt=postText();try{await navigator.clipboard.writeText(txt);o.textContent='Post text copied.'}catch(e){o.textContent='Copying is blocked here. The text: '+txt}});
+
 
 /* ---------- the scrubber is the launch timeline: dates, launches per day, and the days that left survivors ---------- */
 function timeline(){

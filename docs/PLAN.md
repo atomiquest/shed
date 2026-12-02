@@ -75,7 +75,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 - [ ] Wallet copy says "your launchpad tokens" for any pasted address. Say "this wallet's" unless the visitor connected the wallet
 - [x] Token card: a × in the top-right corner instead of the "Close" button (spec: "Token card", point 8; atomiquest, 2 Dec) (done 2 Dec)
 - [x] Token card: "Copy image" and "Save image" (on phones "Share image") for the 1,200 × 630 card, logo and attribution included (spec point 9; atomiquest, 2 Dec). Needs `api/logo.js`, a same-origin logo proxy limited to CoinGecko's and GeckoTerminal's image hosts, because both refuse cross-origin loading and a logo drawn straight from them blocks the export (done 2 Dec, with `api/logo.js`)
-- [ ] Token card: remove "Copy post text" and "Open another token" (spec point 10; atomiquest, 2 Dec: the text is already in the X post, and another random token from inside a card makes no sense). Keep "Open a random token" on the page, and the "Copied" message area for Copy image and Copy address
+- [x] Token card: remove "Copy post text" and "Open another token" (spec point 10; atomiquest, 2 Dec: the text is already in the X post, and another random token from inside a card makes no sense). Keep "Open a random token" on the page, and the "Copied" message area for Copy image and Copy address (done 2 Dec)
 - [ ] README (storyteller): the opening still describes the old scene (scales on the tail, a pile of shed skin). Rewrite it for the gecko as it is now, and keep the live link line at the top
 - [ ] Share flow: link preview image for the site (the saved and copied card image is now its own task above; "Share on X" is done)
 - [ ] Mobile performance with 4,000 scales
@@ -121,7 +121,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - Strip invisible direction-control characters (U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, U+FEFF) from names and tickers where they're shown: they change nothing visible, but U+202E reverses the text and scrambles the card (a display fix, not masking; atomiquest can veto)
   - Share text keeps the name as it is too (atomiquest, 2 Dec: visitors decide what they post)
   - The artifact preview published on 2 Dec masks those 7 names in a copy of the snapshot; the next preview shows them as they are
-- [ ] Token card: a link to the token on CoinGecko (its coin page if it has one, otherwise its main pool on GeckoTerminal), with our UTM (spec: "Token card", point 6; atomiquest, 2 Dec)
+- [x] Token card: a link to the token on CoinGecko (its coin page if it has one, otherwise its main pool on GeckoTerminal), with our UTM (spec: "Token card", point 6; atomiquest, 2 Dec) (done 2 Dec: `cg` from tokens/multi in the snapshot and the wallet reply; "View on GeckoTerminal" to the main pool otherwise; hidden on sample data)
 - [ ] Snapshot 24-hour volume too high (data-analyst, 2 Dec): 16 of the 47 tokens the snapshot marks still trading (15 Meteora DBC, 1 Pump.fun, all liquidity unknown) have CoinGecko 24-hour volume of $5,000 or more but under $5,000 in all their 4-hour candles; the script's check only catches a 24-hour figure that's too low. Inflates DBC "still trading" and DBC day-one on the page; fix in the script with a data-analyst review
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2

@@ -82,6 +82,8 @@ async function cg(path, params, key) {
 
 const addr = id => String(id || '').replace(/^solana_/, '');
 // The token's own image, or null for CoinGecko's missing.png placeholder or anything odd (same test as the data script).
+// a CoinGecko coin id as the API gives it (lowercase letters, digits and hyphens), or null
+const coinId = v => (typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(v) ? v : null);
 const imageUrl = v => (typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 300 && !/missing\.png/i.test(v) ? v : null);
 
 async function launchpadTokens(mints, key) {
@@ -99,7 +101,7 @@ async function launchpadTokens(mints, key) {
       const created = Math.min(...mine.map(p => Date.parse(p.attributes.pool_created_at)).filter(Number.isFinite));
       // Token-level 24-hour volume (all its pools); NaN if missing, then the main pool's own figure is used.
       const vol24 = parseFloat(tok.attributes?.volume_usd?.h24);
-      found.push({ mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, main, created, img: imageUrl(tok.attributes?.image_url), vol24 });
+      found.push({ mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, main, created, img: imageUrl(tok.attributes?.image_url), cg: coinId(tok.attributes?.coingecko_coin_id), vol24 });
     }
   }
   found.sort((a, b) => b.created - a.created);
@@ -131,6 +133,7 @@ async function launchpadTokens(mints, key) {
       v: life.slice(-48).map(d => Math.round(d.v)),
       v24: Math.round(vol24),
       ...(t.img ? { img: t.img } : {}),
+      ...(t.cg ? { cg: t.cg } : {}),
     });
   }
   return out;

@@ -286,7 +286,7 @@ async function main() {
   // 2. Find each token's main pool today. A graduated token moves to a new DEX pool. The same call gives
   //    the token's image, its 24-hour volume and its pools' trade counts, at no extra cost.
   const list = [...launches.values()];
-  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.totalReserve = NaN; t.launchpadDetails = null; t.vol24 = NaN; t.img = null; t.trades24 = NaN; t.inMulti = false; }
+  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.totalReserve = NaN; t.launchpadDetails = null; t.vol24 = NaN; t.img = null; t.cg = null; t.trades24 = NaN; t.inMulti = false; }
   let shapeLogged = false;
   const imgCount = { url: 0, placeholder: 0, none: 0 }, imgHosts = new Map();
   for (const group of chunk(list, 30)) {
@@ -320,6 +320,8 @@ async function main() {
       t.totalReserve = parseFloat(tok.attributes?.total_reserve_in_usd);
       t.launchpadDetails = tok.attributes?.launchpad_details ?? null;
       t.img = imageUrl(tok.attributes?.image_url);
+      // the token's CoinGecko coin page id, if it has one (most launchpad tokens don't); the card links to it
+      t.cg = coinId(tok.attributes?.coingecko_coin_id);
       const raw = tok.attributes?.image_url;
       if (t.img) { imgCount.url++; const h = t.img.split('/').slice(0, 4).join('/'); imgHosts.set(h, (imgHosts.get(h) || 0) + 1); }
       else if (typeof raw === 'string' && /missing\.png/.test(raw)) imgCount.placeholder++;
@@ -503,6 +505,7 @@ async function main() {
       c: t.cause, pk: Math.round(t.peak), r: Math.round(Number.isFinite(t.liq) ? t.liq : 0), lq: t.lq, v: t.series.map(Math.round),
       ...(Number.isFinite(t.v24) ? { v24: Math.round(t.v24) } : {}),
       ...(t.img ? { img: t.img } : {}),
+      ...(t.cg ? { cg: t.cg } : {}),
       f: t.f,
     })),
     api_calls: calls,
@@ -787,6 +790,8 @@ function shapeOf(res) {
 }
 
 // The token's own image from tokens/multi, or null for CoinGecko's missing.png placeholder or anything odd.
+// a CoinGecko coin id as the API gives it (lowercase letters, digits and hyphens), or null
+function coinId(v) { return typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(v) ? v : null; }
 function imageUrl(v) {
   return typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 300 && !/missing\.png/i.test(v) ? v : null;
 }
