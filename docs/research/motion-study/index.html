@@ -3,206 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How the gecko sheds</title>
+<title>Two ways to shed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Figtree:wght@400;500;600&display=swap">
 <style>
-/* VOICE: a naturalist's field sketch, one behaviour at a time.
-   IDEA: a motion study plate, like a nature documentary's slow-motion sequence.
-   PICTURE: one green day gecko on night bark acting out loosening, patch shedding, tear-away and a tail drop.
-   COLOUR and TYPE: bark-brown ground, leaf-green gecko with a few red markings, pale shed skin. Anybody and Figtree.
-   LAYOUT: title and the current moment, the gecko band, scene controls, then what each moment would mean in the data. */
+/* VOICE: a design review between two studies, plain and decisive.
+   IDEA: a side-by-side plate from a field notebook, with the reviewer's verdict under it.
+   PICTURE: both live motion studies running next to each other.
+   COLOUR and TYPE: the studies' bark-brown ground and leaf green; Anybody headings, Figtree text.
+   LAYOUT: title, the two studies side by side (stacked on narrow screens), a comparison table, then the recommendation. */
 :root{color-scheme:dark;--bg:#2A2018;--deep:#1E1611;--ink:#F3EDE4;--mute:#C9BBA8;--line:#4A3B2E;--leaf:#5CC85A;--leaf2:#BDF0A8}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 48px;align-items:end;max-width:1400px;margin:0 auto;padding-bottom:6px}
-h1{margin:0 0 8px;font:700 clamp(32px,4.4vw,52px)/1.05 Anybody,sans-serif;font-stretch:120%;color:var(--leaf);text-wrap:balance}
-.sub{margin:0;color:var(--mute);max-width:46ch}
-.cap{margin:0;font:500 clamp(20px,2.2vw,28px)/1.25 Anybody,sans-serif;font-stretch:92%;text-wrap:balance;max-width:34ch;min-height:2.5em}
-.stage{position:relative;height:clamp(300px,46vw,620px)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:1400px;margin:0 auto}
-.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.btn[aria-pressed=true],.btn.main{background:var(--leaf);border-color:var(--leaf);color:#0D260F}
-.scrub{flex:1 1 220px}
-.scrub input{width:100%;height:44px;margin:0;accent-color:var(--leaf);cursor:pointer}
-:focus-visible{outline:3px solid var(--leaf2);outline-offset:3px}
-.notes{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
-.notes h2{margin:0 0 14px;font:600 clamp(22px,2.2vw,30px)/1.1 Anybody,sans-serif}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px 32px}
-.grid h3{margin:0 0 4px;font:600 17px Figtree,sans-serif;color:var(--leaf2)}
-.grid p{margin:0;color:var(--mute);max-width:52ch}
-.foot{max-width:1400px;margin:0 auto;color:var(--mute);font-size:14px}
-@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1500px;margin:0 auto}
+h1{margin:0 0 8px;font:700 clamp(32px,4.4vw,52px)/1.05 Anybody,sans-serif;font-stretch:120%;color:var(--leaf)}
+h2{margin:0 0 12px;font:600 clamp(22px,2.2vw,30px)/1.1 Anybody,sans-serif}
+.lede{margin:0;color:var(--mute);max-width:64ch}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.study{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--deep)}
+.study header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;padding:12px 16px}
+.study h3{margin:0;font:600 20px Anybody,sans-serif}
+.study p{margin:0;font-size:14px;color:var(--mute)}
+.study a{color:var(--leaf2);font-size:14px}
+.study iframe{display:block;width:100%;height:clamp(420px,52vw,640px);border:0;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;vertical-align:top;padding:12px 14px;border-top:1px solid var(--line)}
+thead th{font:600 15px Figtree,sans-serif;color:var(--leaf2);border-top:0}
+tbody th{font-weight:600;color:var(--ink);width:15%;white-space:nowrap}
+td{color:var(--mute)}
+.rec{border-top:1px solid var(--line)}
+.rec ol{margin:0;padding-inline-start:1.3em;max-width:72ch}
+.rec li{margin:0 0 10px;color:var(--mute)}
+.rec li b{color:var(--ink)}
+@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}tbody th{white-space:normal}}
 </style>
 </head>
 <body>
-<header class="band top">
- <div>
-  <h1>How the gecko sheds</h1>
-  <p class="sub">A motion study for SHED: what the gecko does as tokens fade, die and drop. Sample shapes, not live data.</p>
- </div>
- <p class="cap" id="cap" aria-live="polite"></p>
+<header class="band">
+ <h1>Two ways to shed</h1>
+ <p class="lede">Two motion studies for SHED, side by side. Both use the same green gecko and sample motion, not live data. Underneath: how they compare, and which to build.</p>
 </header>
-<section class="stage" id="stage"><canvas id="cv" role="img" aria-label="Animated green gecko demonstrating how its scales loosen, shed and drop"></canvas></section>
-<div class="band controls">
- <button class="btn main" id="play" type="button">Pause</button>
- <button class="btn" type="button" data-t="1" data-rm="3.6">Loosening</button>
- <button class="btn" type="button" data-t="4" data-rm="7.2">Patches</button>
- <button class="btn" type="button" data-t="8" data-rm="10.6">Tear-away</button>
- <button class="btn" type="button" data-t="11.5" data-rm="14.6">Tail drop</button>
- <div class="scrub"><label for="t" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Time in the study</label><input id="t" type="range" min="0" max="21" step="0.01" value="0"></div>
-</div>
-<section class="band notes">
- <h2>What each moment would mean in the data</h2>
- <div class="grid">
-  <div><h3>Loosening</h3><p>Real geckos grow new skin underneath, and the old layer lifts and goes pale before it comes off. Proposal: a token still listed and trading a little, but under the $1,000 bar in every 4-hour window of the last day, turns pale. Needs a rule from the data-analyst.</p></div>
-  <div><h3>Patches</h3><p>Geckos shed across the whole body in patches, with bright new skin underneath. Proposal: tokens that drop off in the same 4-hour window peel away together, so busy hours read as patches.</p></div>
-  <div><h3>Tear-away</h3><p>Fish-scale geckos lose single scales at a touch. This is today's behaviour: one token stops trading, one scale snaps off.</p></div>
-  <div><h3>Tail drop</h3><p>Real geckos drop their tail only in an emergency, at a fracture plane, and the tail keeps wriggling. Proposal: on a day when drop-offs among new launches spike far above normal (for example twice the median day), the newest stretch of tail drops. The tail then regrows plainer with the next launches, leaving a visible mark of the bad day. Rare by design.</p></div>
+<section class="band pair" aria-label="The two motion studies">
+ <article class="study">
+  <header><h3>A. Scales shed</h3><a href="scales.html">Open on its own</a><p>The tail is a timeline of launches. Dead tokens loosen and drop one by one or in patches; a rare bad day drops the newest stretch of tail.</p></header>
+  <iframe src="scales.html" title="Motion study A: scales shed" loading="lazy"></iframe>
+ </article>
+ <article class="study">
+  <header><h3>B. Dead weight</h3><a href="deadweight.html">Open on its own</a><p>The body holds recent launches; dead tokens slide into the tail; the tail sags as it fills and drops when it's full.</p></header>
+  <iframe src="deadweight.html" title="Motion study B: dead weight" loading="lazy"></iframe>
+ </article>
+</section>
+<section class="band" aria-label="Comparison">
+ <h2>How they compare</h2>
+ <div class="scroll">
+ <table>
+  <thead><tr><th scope="col"></th><th scope="col">A. Scales shed</th><th scope="col">B. Dead weight</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">What you see at a glance</th><td>Which launch days left survivors: lit scales sit where they launched.</td><td>Alive versus dead, and how fast tokens die: the tail fills, sags and drops faster on bad days.</td></tr>
+   <tr><th scope="row">The joke</th><td>The long tail sheds. Works, but the tail drop is a rare extra.</td><td>The long tail drops its tail, again and again. The joke is the main event.</td></tr>
+   <tr><th scope="row">Honesty</th><td>Every scale maps to one token in its place in time. The bad-day drop needs a threshold rule.</td><td>Every pale scale is a real dead token, but how many tails drop depends on how big we make the tail, so it can never be quoted as a finding.</td></tr>
+   <tr><th scope="row">With real data</th><td>About 2,300 of 2,345 sampled tokens die, so most scales end up on the floor and the tail looks bare except the newest tip.</td><td>The same deaths give about 15 drops in 60 days with a tail of 150; we'd tune the tail size or playback length so drops stay dramatic, not constant.</td></tr>
+   <tr><th scope="row">Demo moment</th><td>A slow crumble, with one rare drop as the climax.</td><td>A loop people will clip and share: fill, sag, crack, drop, regrow, with tails piling up on the floor.</td></tr>
+   <tr><th scope="row">Wallet view</th><td>Fits as is: your tokens in launch order, your dead ones fall.</td><td>Needs the tail size set to your wallet; then "your tail dropped" means most of your tokens died.</td></tr>
+   <tr><th scope="row">Biology</th><td>Close to real: geckos shed scales and skin in patches; fish-scale geckos drop scales.</td><td>Invented: real geckos drop tails to escape predators, not to dump the dead. Fine as a metaphor, and the page can say so.</td></tr>
+   <tr><th scope="row">Build effort</th><td>Small: extends the live page.</td><td>Medium: new layout, scales travelling down the body, repeating drops.</td></tr>
+  </tbody>
+ </table>
  </div>
 </section>
-<footer class="band foot">Shown as a green day gecko on dark bark; species and palette not decided yet. Biology from docs/research/gecko-shedding.md.</footer>
-<script>
-{
-const $=s=>document.querySelector(s),TAU=Math.PI*2;
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const R=mul(11);
-const SW=1200,SH=560,FLOOR=540,STEP=2,D=6.6,G=900;
-const C={bg:'#2A2018',skin:'#6BDC6E',regrow:'#A4DD92',regrowLine:'rgba(60,120,55,.35)',deadFlesh:'#7FA571',
- scale:['#3FAE4A','#45B24E','#379C42','#4FBF55','#2F8F3D'],red:'#D9452F',pale:[220,233,206],
- shed:['#EEE6D9','#E0D6C6','#D1C5B3','#BFB19D'],leg:'#3A9C44',legDark:'#173A1A',pad:'#BDF0A8',eye:'#EBCB62',line:'rgba(10,40,14,.75)'};
-const T={loose:1,patch:4,tear:8,spike:11.5,crack:12.5,drop:13.3,regrow:15,regrowEnd:18.6,end:21};
-
-/* ---------- geometry (same construction as the live page) ---------- */
-const ctrl=[[105,225],[154,219],[206,212],[259,211],[334,219],[409,235],[469,250],[551,279],[656,297],[754,286],[821,251]];
-const BODY=[[0,0],[.006,19],[.02,32],[.05,44],[.1,53],[.15,52],[.21,40],[.27,34],[.33,44],[.45,68],[.62,76],[.8,70],[.92,63],[1,62]];
-const kf=t=>{for(let i=1;i<BODY.length;i++)if(t<=BODY[i][0]){const a=BODY[i-1],b=BODY[i],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(f*Math.PI))/2}return 62};
-const tailW=f=>59*Math.pow(Math.max(0,1-f),.8)+3;
-function spiral(){const o=[],Q=1.6*TAU,b=Math.log(112/10)/Q;for(let q=0;q<=Q;q+=.28){const th=Math.PI+q,r=112*Math.exp(-b*q);o.push([975+r*Math.cos(th),214+r*Math.sin(th)])}return o}
-function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
-const pts=sampleCR(ctrl.concat(spiral()),24);
-let Lb=0;for(let i=1;i<=6*24;i++)Lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
-const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
-const BX=[],BY=[];{let j=0;for(let s=0;s<=cum[cum.length-1];s+=STEP){while(j<cum.length-2&&cum[j+1]<s)j++;const f=(s-cum[j])/((cum[j+1]-cum[j])||1);BX.push(pts[j][0]+(pts[j+1][0]-pts[j][0])*f);BY.push(pts[j][1]+(pts[j+1][1]-pts[j][1])*f)}}
-const M=BX.length,ib=Math.round(Lb/STEP),Ltot=(M-1)*STEP,TL=Ltot-Lb,iF=Math.round((Lb+.36*TL)/STEP),sF=iF*STEP,ipv=Math.round(.27*Lb/STEP);
-const normals=(X,Y,NX,NY)=>{for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}};
-const BNX=new Float32Array(M),BNY=new Float32Array(M);normals(BX,BY,BNX,BNY);
-const width=i=>i<=ib?kf(i*STEP/Lb):tailW((i*STEP-Lb)/TL);
-
-/* ---------- scales and their scripted lives ---------- */
-const S=[];
-for(let s=.3*Lb,j=0;s<Ltot-2;s+=D,j++){const i=Math.round(s/STEP),w=width(i),m=Math.max(1,Math.floor(w*.9/D));
- for(let c=0;c<m;c++){const lat=(c-(m-1)/2)*D+(m>1?(j%2?.25:-.25)*D:0);
-  S.push({i,s,lat,body:i<=ib,seg:i>=iF,shade:R()*5|0,r2:R(),pile:R()*10,vx:(R()-.5)*90,vy:-20-R()*40,vr:(R()-.5)*10,x0:BX[i]+BNX[i]*lat,y0:BY[i]+BNY[i]*lat,a0:Math.atan2(-BNX[i],BNY[i])})}}
-for(const sc of S)if(sc.body)for(const [t,lf] of [[.42,.3],[.5,-.35],[.58,.1],[.68,-.22],[.76,.38],[.86,-.05],[.94,.3]]){const ii=Math.round(t*Lb/STEP);if(Math.hypot(sc.s-t*Lb,sc.lat-lf*width(ii)/2)<5.5)sc.red=1}
-for(const [ps,lf,r] of [[.5*Lb,-.2,25],[.72*Lb,.3,27],[.92*Lb,-.15,21],[Lb+70,0,19]])for(const sc of S){if(sc.seg||sc.shedAt)continue;const dd=Math.hypot(sc.s-ps,sc.lat-lf*width(sc.i)/2);if(dd<r){sc.loose=T.loose+dd/r*1.4+R()*.4;sc.shedAt=T.patch+dd/r*2.6+R()*.5}}
-{const cand=S.filter(sc=>!sc.body&&!sc.seg&&!sc.shedAt&&sc.s>Lb+120&&sc.s<sF-20);for(let k=0;k<14&&cand.length;k++){const sc=cand.splice(R()*cand.length|0,1)[0];sc.loose=T.loose+.6+R()*2.4;sc.tearAt=T.tear+k*.24;sc.vx=(R()-.5)*170;sc.vy=-110-R()*70;sc.vr=(R()-.5)*16}}
-for(const sc of S)if(sc.seg)sc.spike=T.spike+R()*.8;
-const NEW=[];for(let s=sF+D;s<Ltot-6;s+=D*1.5)if(R()<.4){const i=Math.round(s/STEP);NEW.push({i,lat:(R()-.5)*width(i)*.6,pop:T.regrow+(s-sF)/(Ltot-sF)*(T.regrowEnd-T.regrow)+.25,shade:R()*5|0})}
-
-/* ---------- pose at time t ---------- */
-const X=new Float32Array(M),Y=new Float32Array(M),NX=new Float32Array(M),NY=new Float32Array(M),WA=new Float32Array(M),LX=new Float32Array(M),LY=new Float32Array(M),RX=new Float32Array(M),RY=new Float32Array(M);
-const clamp=v=>v<0?0:v>1?1:v,ease=v=>1-Math.pow(1-clamp(v),2);
-const tailEnd=t=>t<T.drop?M-1:t<T.regrow?iF:Math.round(iF+(M-1-iF)*ease((t-T.regrow)/(T.regrowEnd-T.regrow)));
-function pose(t,end){
- const headA=.1*Math.sin(t*.6),px=BX[ipv],py=BY[ipv];
- for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*Math.min(1,(ipv-i)/(ipv*.6)),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}X[i]=x;Y[i]=y}
- normals(X,Y,NX,NY);
- const calm=t>T.spike-.3&&t<T.regrow?.25:1;
- if(!RM)for(let i=ib;i<=end;i++){const s=i*STEP,f=(s-Lb)/TL,d=calm*4*Math.min(1,f*3)*(1-f*.6)*Math.sin(s/42-t*1.7);X[i]+=NX[i]*d;Y[i]+=NY[i]*d}
- const br=RM?0:Math.sin(t*2.1)*.03;
- for(let i=0;i<=end;i++){let w=width(i);const tt=i*STEP/Lb;if(i<=ib&&tt>.35&&tt<.95)w*=1+br*Math.sin(Math.PI*(tt-.35)/.6);if(t>=T.drop&&i>iF)w*=.9;if(end<M-1&&end-i<8)w*=Math.max(.3,(end-i)/8);const h=w/2;WA[i]=w;LX[i]=X[i]+NX[i]*h;LY[i]=Y[i]+NY[i]*h;RX[i]=X[i]-NX[i]*h;RY[i]=Y[i]-NY[i]*h}
-}
-function path(c,a,b){c.beginPath();c.moveTo(LX[a],LY[a]);for(let i=a+1;i<=b;i++)c.lineTo(LX[i],LY[i]);for(let i=b;i>=a;i--)c.lineTo(RX[i],RY[i]);c.closePath()}
-
-/* ---------- the dropped tail, as a pure function of time ---------- */
-const DROP=(()=>{pose(T.drop,M-1);const n=M-iF,o={cx:[],cy:[],nx:[],ny:[],w:[]};let low=0,sx=0,sy=0;
- for(let i=iF;i<M;i++){o.cx.push(X[i]);o.cy.push(Y[i]);o.nx.push(NX[i]);o.ny.push(NY[i]);o.w.push(WA[i]);low=Math.max(low,Y[i]+WA[i]/2);sx+=X[i];sy+=Y[i]}
- o.n=n;o.mx=sx/n;o.my=sy/n;o.fall=FLOOR-low-2;o.tFall=Math.sqrt(2*o.fall/G);return o})();
-function dropped(t){const dt=t-T.drop,u=Math.min(dt,DROP.tFall),ty=.5*G*u*u,rot=-.12*clamp(dt/DROP.tFall),c=Math.cos(rot),s=Math.sin(rot),tl=Math.max(0,dt-DROP.tFall),amp=RM?0:13*Math.exp(-tl*1.1)*(dt>DROP.tFall?1:0);
- return(k,off)=>{const q=k/(DROP.n-1),wig=amp*q*Math.sin(q*14-tl*10),x=DROP.cx[k]+DROP.nx[k]*(off+wig)-DROP.mx,y=DROP.cy[k]+DROP.ny[k]*(off+wig)-DROP.my;return[DROP.mx+x*c-y*s,DROP.my+x*s+y*c+ty]}}
-
-/* ---------- drawing ---------- */
-const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),bgc=bg.getContext('2d');
-let W=0,H=0,dpr=1,k=1,ox=0,oy=0;
-function leaf(c,x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(l*.3,-w,l*.72,-w*.8,l,0);c.bezierCurveTo(l*.72,w*.8,l*.3,w,0,0);c.fillStyle=col;c.fill();c.restore()}
-function paintBg(){const c=bgc,r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=C.bg;c.fillRect(0,0,W,H);
- for(let n=0;n<90;n++){const x=r()*W,amp=6+r()*14,ph=r()*TAU;c.strokeStyle=r()<.8?`rgba(255,225,190,${.02+r()*.04})`:`rgba(0,0,0,${.12+r()*.12})`;c.lineWidth=.8+r()*2.4;c.beginPath();for(let y=-10;y<=H+10;y+=12){const xx=x+Math.sin(y/90+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
- const g=c.createRadialGradient(W*.45,H*.4,10,W*.45,H*.4,Math.max(W,H)*.7);g.addColorStop(0,'rgba(255,214,160,.10)');g.addColorStop(1,'rgba(255,214,160,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
- const Z=Math.min(H,W*.9);for(const [x,y,l,w,a,col] of [[0,1.05,.6,.17,-1.05,'#1F2A17'],[1,-.02,.55,.16,2.25,'#1F2A17'],[1.03,.92,.48,.14,-2.6,'#26331C']])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
- const gr=c.createLinearGradient(0,H-80,0,H);gr.addColorStop(0,'rgba(14,9,6,0)');gr.addColorStop(1,'rgba(14,9,6,.6)');c.fillStyle=gr;c.fillRect(0,H-80,W,80)}
-function resize(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);for(const c of [cv,bg]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}k=Math.min(W/SW,H/SH);ox=(W-SW*k)/2;oy=(H-SH*k)/2;paintBg()}
-const mixRGB=(a,b,f)=>`rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`;
-const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-const SCALE=C.scale.map(hex),RED=hex(C.red),SHED=C.shed.map(hex);
-function scaleShape(x,y,a,rx,ry){ctx.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));ctx.ellipse(x,y,rx,ry,a,0,TAU)}
-function legs(t){ctx.lineCap='round';ctx.lineJoin='round';
- for(const [tf,front] of [[.36,1],[.84,0]])for(const sg of [1,-1]){
-  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.06*Math.sin(t*1.3+tf*9+sg);
-  const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
-  const sx=X[i]+ux*w*.5,sy=Y[i]+uy*w*.5;
-  const [u,l,hd,L1,L2,TLn]=front?[dir(.35+wob,tx,ty),dir(1.15-wob,-tx,-ty),dir(.75,-tx,-ty),30,25,13]:[dir(.3+wob,-tx,-ty),dir(1.2-wob,tx,ty),dir(.7,tx,ty),37,30,15];
-  const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
-  for(let q=-2;q<=2;q++){const a=q*.5,c=Math.cos(a),s=Math.sin(a),len=TLn*(q===0?1.05:q*q===1?1:.78);toes.push([wx+(hd[0]*c-hd[1]*s)*len,wy+(hd[0]*s+hd[1]*c)*len])}
-  for(const [col,w1,w2] of [[C.legDark,18,7],[C.leg,14,4.4]]){ctx.strokeStyle=col;ctx.lineWidth=w1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();ctx.lineWidth=w2;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}
-  ctx.fillStyle=C.pad;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(px+4.2,py);ctx.arc(px,py,4.2,0,TAU)}ctx.fill()}}
-function fallPos(sc,t0,t){const dt=t-t0,fl=FLOOR-sc.pile-3,tl=(-sc.vy+Math.sqrt(sc.vy*sc.vy+2*G*Math.max(0,fl-sc.y0)))/G,u=Math.min(dt,tl);return[sc.x0+sc.vx*u,Math.min(fl,sc.y0+sc.vy*u+.5*G*u*u),sc.a0+sc.vr*u,dt]}
-
-function draw(t){
- const end=tailEnd(t);pose(t,end);
- ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
- ctx.save();ctx.translate(4,9);path(ctx,0,Math.min(end,M-1));ctx.fillStyle='rgba(8,5,3,.35)';ctx.fill();ctx.restore();
- legs(t);
- const orig=Math.min(end,t>=T.drop?iF:M-1);
- path(ctx,0,orig);ctx.fillStyle=C.skin;ctx.fill();
- if(t>=T.drop&&end>iF){path(ctx,iF,end);ctx.fillStyle=C.regrow;ctx.fill();ctx.strokeStyle=C.regrowLine;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(X[iF],Y[iF]);for(let i=iF+1;i<=end;i++)ctx.lineTo(X[i],Y[i]);ctx.stroke()}
- /* attached scales */
- const groups=C.scale.map(()=>[]),reds=[],single=[];
- for(const sc of S){
-  if(sc.i>end)continue;if(sc.shedAt&&t>=sc.shedAt)continue;if(sc.tearAt&&t>=sc.tearAt)continue;if(sc.seg&&t>=T.drop)continue;
-  let p=0;if(sc.loose&&t>sc.loose)p=clamp((t-sc.loose)/1.2);if(sc.spike&&t>sc.spike)p=Math.max(p,clamp((t-sc.spike)/.5));
-  if(p===0){(sc.red?reds:groups[sc.shade]).push(sc);continue}single.push([sc,p])}
- const at=(sc,lift)=>{const i=sc.i,off=sc.lat+lift;return[X[i]+NX[i]*off,Y[i]+NY[i]*off,Math.atan2(-NX[i],NY[i])]};
- groups.forEach((g,gi)=>{ctx.fillStyle=C.scale[gi];ctx.beginPath();for(const sc of g){const [x,y,a]=at(sc,0);scaleShape(x,y,a,D*.56,D*.46)}ctx.fill()});
- ctx.fillStyle=C.red;ctx.beginPath();for(const sc of reds){const [x,y,a]=at(sc,0);scaleShape(x,y,a,D*.56,D*.46)}ctx.fill();
- for(const [sc,p] of single){let [x,y,a]=at(sc,p*1.6);a+=p*.35*(sc.r2-.5);if(!RM&&sc.tearAt&&t>sc.tearAt-.18)x+=Math.sin(t*90)*1.3;
-  ctx.fillStyle=mixRGB(sc.red?RED:SCALE[sc.shade],C.pale,p);ctx.beginPath();scaleShape(x,y,a,D*.58,D*.48);ctx.fill();ctx.lineWidth=.7;ctx.strokeStyle=`rgba(255,255,240,${.45*p})`;ctx.stroke()}
- /* regrown scales: the next launches */
- if(t>=T.drop){ctx.fillStyle='#4FBF55';ctx.beginPath();for(const n of NEW){if(n.i>end||t<n.pop)continue;const e=clamp((t-n.pop)/.3),i=n.i;scaleShape(X[i]+NX[i]*n.lat,Y[i]+NY[i]*n.lat,Math.atan2(-NX[i],NY[i]),D*.5*e,D*.42*e)}ctx.fill()}
- /* head details: red snout stripe, dots, nostrils, eyes */
- path(ctx,0,orig);ctx.strokeStyle=C.line;ctx.lineWidth=1.3;ctx.stroke();
- {const a=Math.round(.015*Lb/STEP),b=Math.round(.085*Lb/STEP);ctx.strokeStyle=C.red;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X[a],Y[a]);ctx.lineTo(X[b],Y[b]);ctx.stroke();
-  ctx.fillStyle=C.red;ctx.beginPath();for(const [tt,lf,r] of [[.16,.3,2.4],[.19,-.35,2.2],[.24,.1,2]]){const i=Math.round(tt*Lb/STEP),h=WA[i]/2*lf;ctx.moveTo(X[i]+NX[i]*h+r,Y[i]+NY[i]*h);ctx.arc(X[i]+NX[i]*h,Y[i]+NY[i]*h,r,0,TAU)}ctx.fill();
-  const ino=Math.max(1,Math.round(.02*Lb/STEP));ctx.fillStyle='#123516';ctx.beginPath();for(const sg of [1,-1]){const h=WA[ino]*.22*sg;ctx.moveTo(X[ino]+NX[ino]*h+1.6,Y[ino]+NY[ino]*h);ctx.arc(X[ino]+NX[ino]*h,Y[ino]+NY[ino]*h,1.6,0,TAU)}ctx.fill();
-  const ie=Math.round(.095*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]),bl=RM?0:Math.max(0,Math.sin((t%4.3)/.18*Math.PI))*((t%4.3)<.18?1:0);
-  for(const sg of [1,-1]){const h=(WA[ie]/2-2.5)*sg,ex=X[ie]+NX[ie]*h,ey=Y[ie]+NY[ie]*h;ctx.beginPath();ctx.ellipse(ex,ey,10.5,10.5,ea,0,TAU);ctx.fillStyle='#173A1A';ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,9,Math.max(.3,9*(1-bl*.94)),ea,0,TAU);ctx.fillStyle=C.eye;ctx.fill();if(bl<.5){ctx.beginPath();ctx.ellipse(ex,ey,4.2,3.6,ea,0,TAU);ctx.fillStyle='#120804';ctx.fill();ctx.beginPath();ctx.arc(ex-2.6,ey-2.8,1.5,0,TAU);ctx.fillStyle='rgba(255,255,240,.85)';ctx.fill()}}}
- /* crack at the fracture plane */
- if(t>=T.crack&&t<T.drop+.05){const p=clamp((t-T.crack)/(T.drop-T.crack-.1)),i=iF,w=WA[i];ctx.strokeStyle='rgba(20,12,6,.9)';ctx.lineWidth=1.6;ctx.beginPath();for(let q=0;q<=6*p;q++){const off=-w/2+w*(q/6),zz=(q%2?2.5:-2.5),x=X[i]+NX[i]*off+NY[i]*zz,y=Y[i]+NY[i]*off-NX[i]*zz;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
- /* the dropped tail */
- if(t>=T.drop){const f=dropped(t),n=DROP.n;ctx.beginPath();for(let q=0;q<n;q++){const [x,y]=f(q,DROP.w[q]/2);q?ctx.lineTo(x,y):ctx.moveTo(x,y)}for(let q=n-1;q>=0;q--){const [x,y]=f(q,-DROP.w[q]/2);ctx.lineTo(x,y)}ctx.closePath();ctx.fillStyle=C.deadFlesh;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.2;ctx.stroke();
-  ctx.fillStyle=mixRGB(C.pale,[200,214,186],.4);ctx.beginPath();for(const sc of S){if(!sc.seg)continue;const q=sc.i-iF;if(q<0||q>=n)continue;const [x,y]=f(q,sc.lat),[x2,y2]=f(Math.min(n-1,q+1),sc.lat);scaleShape(x,y,Math.atan2(y2-y,x2-x),D*.56,D*.46)}ctx.fill()}
- /* shed and torn scales: falling, then the pile */
- for(const sc of S){const t0=sc.shedAt&&t>=sc.shedAt?sc.shedAt:sc.tearAt&&t>=sc.tearAt?sc.tearAt:null;if(t0===null)continue;const [x,y,a,dt]=fallPos(sc,t0,t);
-  ctx.fillStyle=dt<.06?'#F6FFF0':mixRGB(C.pale,SHED[sc.shade%4],clamp(dt/.6));ctx.beginPath();scaleShape(x,y,a,D*.56,D*.42);ctx.fill()}
-}
-const CAPS=[[0,'A healthy tail. Every scale is a token that is still trading.'],[T.loose,'Loosening. A token still listed but barely trading goes pale and lifts, like old skin before a shed.'],[T.patch,'Shedding in patches. Geckos shed across the whole body; bright new skin shows underneath.'],[T.tear,'Tear-away. Like a fish-scale gecko, a single token can snap off on its own.'],[T.spike,'A bad day. When drop-offs spike far above normal, a whole stretch of tail dies at once,'],[T.drop,'and the gecko drops its tail at a fracture plane. The dropped tail keeps wriggling.'],[T.regrow,'Regrowth. The tail grows back plainer, carrying the next launches, and the mark stays.'],[19.6,'One loop of the study. Sample shapes, not live data.']];
-let lastCap='';function caption(t){let c=CAPS[0][1];for(const [s,txt] of CAPS)if(t>=s)c=txt;if(c!==lastCap){$('#cap').textContent=c;cv.setAttribute('aria-label','Gecko motion study. '+c);lastCap=c}}
-
-/* ---------- controls ---------- */
-let t=RM?14.6:0,playing=!RM,last=performance.now();
-const play=$('#play'),slider=$('#t');
-const label=()=>{play.textContent=playing?'Pause':'Play';play.setAttribute('aria-pressed',String(playing))};
-play.addEventListener('click',()=>{playing=!playing;label()});
-slider.addEventListener('input',()=>{playing=false;t=+slider.value;label()});
-for(const b of document.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{t=RM?+b.dataset.rm:+b.dataset.t;slider.value=t;if(RM){playing=false;label()}});
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing){t+=dt;if(t>=T.end)t=0;slider.value=t}if(W)draw(t);caption(t);requestAnimationFrame(frame)}
-resize();new ResizeObserver(()=>resize()).observe(stage);label();slider.value=t;requestAnimationFrame(frame);
-}
-</script>
+<section class="band rec" aria-label="Recommendation">
+ <h2>Recommendation: B's story with A's honesty</h2>
+ <ol>
+  <li><b>The tail stays a timeline.</b> Newest launches at the tip, as in A, so you can still see when things launched and which days left survivors.</li>
+  <li><b>Dead scales stay on as dead weight.</b> Instead of falling one by one, dead tokens turn pale and the tail sags as the dead share grows, as in B.</li>
+  <li><b>The tail drops when it's mostly dead</b>, for example when 9 in 10 of its scales are dead. A fresh tail grows from the stump with the next launches. Drops come faster when tokens die faster, which is B's rhythm with a rule anyone can check.</li>
+  <li><b>Survivors climb onto the body.</b> When a tail drops, the few tokens on it that are still trading move up onto the gecko's back. Over the 60 days the body slowly fills with survivors, and the floor fills with dropped tails: the two numbers that matter, drawn as a creature.</li>
+  <li><b>Loosening from A stays.</b> Tokens barely trading go pale first, so dying reads as a process, not a switch.</li>
+ </ol>
+ <p class="lede">Next step if you agree: the data-analyst sets the drop threshold and the loosening rule against the real data, then the coder builds it into the live page.</p>
+</section>
 </body>
 </html>

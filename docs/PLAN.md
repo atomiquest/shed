@@ -79,7 +79,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 ## Open questions for you
 
 - Which gecko species? (atomiquest researching; this sets the palette)
-- Switch the core metaphor from tail-dropping to shedding scales, with a rare tail drop on bad days? Motion study: docs/research/motion-study/ (open index.html; keyframes.png for a quick look). See also docs/research/gecko-shedding.md (whole-body shedding, the fish-scale gecko's tear-away scales, a "loosening" state for tokens barely trading)
+- Which shedding behaviour? Two motion studies compared in docs/research/motion-study/ (open index.html): A. scales shed (tail as a timeline, rare bad-day tail drop) vs B. dead weight (dead slide into the tail, it sags and drops when full). OG SHED recommends B's story with A's honesty: timeline tail, dead stay on as pale dead weight, tail drops when about 9 in 10 of its scales are dead, survivors climb onto the body, loosening first. Needs data-analyst rules before building
 - Do you want a custom domain (for example shed.fun), or is a vercel.app link fine?
 - Do you post on X under your own account during the build?
 

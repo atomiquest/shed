@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead weight: a SHED motion study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a naturalist's field sketch of one invented behaviour.
+   IDEA: a motion study plate, like a nature documentary's slow-motion sequence.
+   PICTURE: one green day gecko on night bark acting out loosening, patch shedding, tear-away and a tail drop.
+   COLOUR and TYPE: bark-brown ground, leaf-green gecko with a few red markings, pale shed skin. Anybody and Figtree.
+   LAYOUT: title and the current moment, the gecko band, scene controls, then what each moment would mean in the data. */
+:root{color-scheme:dark;--bg:#2A2018;--deep:#1E1611;--ink:#F3EDE4;--mute:#C9BBA8;--line:#4A3B2E;--leaf:#5CC85A;--leaf2:#BDF0A8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 48px;align-items:end;max-width:1400px;margin:0 auto;padding-bottom:6px}
+h1{margin:0 0 8px;font:700 clamp(32px,4.4vw,52px)/1.05 Anybody,sans-serif;font-stretch:120%;color:var(--leaf);text-wrap:balance}
+.sub{margin:0;color:var(--mute);max-width:46ch}
+.cap{margin:0;font:500 clamp(20px,2.2vw,28px)/1.25 Anybody,sans-serif;font-stretch:92%;text-wrap:balance;max-width:34ch;min-height:2.5em}
+.stage{position:relative;height:clamp(300px,46vw,620px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:1400px;margin:0 auto}
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn[aria-pressed=true],.btn.main{background:var(--leaf);border-color:var(--leaf);color:#0D260F}
+.scrub{flex:1 1 220px}
+.scrub input{width:100%;height:44px;margin:0;accent-color:var(--leaf);cursor:pointer}
+:focus-visible{outline:3px solid var(--leaf2);outline-offset:3px}
+.notes{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
+.notes h2{margin:0 0 14px;font:600 clamp(22px,2.2vw,30px)/1.1 Anybody,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px 32px}
+.grid h3{margin:0 0 4px;font:600 17px Figtree,sans-serif;color:var(--leaf2)}
+.grid p{margin:0;color:var(--mute);max-width:52ch}
+.foot{max-width:1400px;margin:0 auto;color:var(--mute);font-size:14px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div>
+  <h1>Dead weight</h1>
+  <p class="sub">A second motion study for SHED: the body holds recent launches, the tail collects the dead, and when it's full the gecko lets it go. Sample motion, not live data.</p>
+ </div>
+ <p class="cap" id="cap" aria-live="polite"></p>
+</header>
+<section class="stage" id="stage"><canvas id="cv" role="img" aria-label="Animated green gecko whose tail fills with dead tokens and drops"></canvas></section>
+<div class="band controls">
+ <button class="btn main" id="play" type="button">Pause</button>
+ <button class="btn" type="button" data-t="0.8" data-rm="6.5">Calm days</button>
+ <button class="btn" type="button" data-t="8.6" data-rm="9.7">The drop</button>
+ <button class="btn" type="button" data-t="11.4" data-rm="18.2">Brutal days</button>
+ <div class="scrub"><label for="t" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Time in the study</label><input id="t" type="range" min="0" max="22.5" step="0.01" value="0"></div>
+</div>
+<section class="band notes">
+ <h2>What each moment would mean in the data</h2>
+ <div class="grid">
+  <div><h3>The body</h3><p>Recently launched tokens. When one stops trading, its scale goes pale and a new launch takes its place.</p></div>
+  <div><h3>The tail</h3><p>Where the dead collect. Each pale scale sliding down is one token that stopped trading. The fuller the tail, the more it sags.</p></div>
+  <div><h3>The drop</h3><p>When the tail is full, the gecko drops it at the base and grows a fresh one. How often it drops shows how fast tokens are dying. How many tails it drops depends on how big we make the tail, so it is never stated as a statistic.</p></div>
+  <div><h3>On the floor</h3><p>Every dropped tail stays on the ground. At the end of playback the floor is the graveyard, with the real count of dead tokens beside it.</p></div>
+ </div>
+</section>
+<footer class="band foot">Not how real geckos behave: they drop their tails to escape predators, not to dump dead skin. Here the "predator" is the dead weight. Biology in docs/research/gecko-shedding.md.</footer>
+<script>
+{
+const $=s=>document.querySelector(s),TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=mul(11);
+const SW=1200,SH=560,FLOOR=540,STEP=2,D=6.6,G=900;
+const C={bg:'#2A2018',skin:'#6BDC6E',regrow:'#A4DD92',regrowLine:'rgba(60,120,55,.35)',deadFlesh:'#7FA571',
+ scale:['#3FAE4A','#45B24E','#379C42','#4FBF55','#2F8F3D'],red:'#D9452F',pale:[220,233,206],
+ shed:['#EEE6D9','#E0D6C6','#D1C5B3','#BFB19D'],leg:'#3A9C44',legDark:'#173A1A',pad:'#BDF0A8',eye:'#EBCB62',line:'rgba(10,40,14,.75)'};
+const T={end:22.5};
+const CYC=[{start:.8,full:8.6,label:'calm'},{start:11.4,full:13.9,label:'brutal'},{start:16.1,full:18.4,label:'brutal'}];
+for(const c of CYC){c.drop=c.full+.7;c.grow=c.drop+.25;c.grown=c.drop+1.75}
+
+/* ---------- geometry (same construction as the live page) ---------- */
+const ctrl=[[105,225],[154,219],[206,212],[259,211],[334,219],[409,235],[469,250],[551,279],[656,297],[754,286],[821,251]];
+const BODY=[[0,0],[.006,19],[.02,32],[.05,44],[.1,53],[.15,52],[.21,40],[.27,34],[.33,44],[.45,68],[.62,76],[.8,70],[.92,63],[1,62]];
+const kf=t=>{for(let i=1;i<BODY.length;i++)if(t<=BODY[i][0]){const a=BODY[i-1],b=BODY[i],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(f*Math.PI))/2}return 62};
+const tailW=f=>59*Math.pow(Math.max(0,1-f),.8)+3;
+function spiral(){const o=[],Q=1.6*TAU,b=Math.log(112/10)/Q;for(let q=0;q<=Q;q+=.28){const th=Math.PI+q,r=112*Math.exp(-b*q);o.push([975+r*Math.cos(th),214+r*Math.sin(th)])}return o}
+function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
+const pts=sampleCR(ctrl.concat(spiral()),24);
+let Lb=0;for(let i=1;i<=6*24;i++)Lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+const BX=[],BY=[];{let j=0;for(let s=0;s<=cum[cum.length-1];s+=STEP){while(j<cum.length-2&&cum[j+1]<s)j++;const f=(s-cum[j])/((cum[j+1]-cum[j])||1);BX.push(pts[j][0]+(pts[j+1][0]-pts[j][0])*f);BY.push(pts[j][1]+(pts[j+1][1]-pts[j][1])*f)}}
+const M=BX.length,ib=Math.round(Lb/STEP),Ltot=(M-1)*STEP,TL=Ltot-Lb,iF=Math.round((Lb+.36*TL)/STEP),sF=iF*STEP,ipv=Math.round(.27*Lb/STEP);
+const normals=(X,Y,NX,NY)=>{for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}};
+const BNX=new Float32Array(M),BNY=new Float32Array(M);normals(BX,BY,BNX,BNY);
+const width=i=>i<=ib?kf(i*STEP/Lb):tailW((i*STEP-Lb)/TL);
+
+const clamp=v=>v<0?0:v>1?1:v,ease=v=>1-Math.pow(1-clamp(v),2);
+/* ---------- body slots, tail slots and the deaths that link them ---------- */
+const iB=Math.round((Lb+16)/STEP); // fracture plane at the base of the tail
+const BODYS=[],TAILS=[],DT=9.4;
+for(let s=.3*Lb,j=0;s<Lb-4;s+=D,j++){const i=Math.round(s/STEP),w=width(i),m=Math.max(1,Math.floor(w*.9/D));for(let c=0;c<m;c++)BODYS.push({i,lat:(c-(m-1)/2)*D+(m>1?(j%2?.25:-.25)*D:0),shade:R()*5|0})}
+for(let s=Ltot-6,j=0;s>iB*STEP+DT*.6;s-=DT,j++){const i=Math.round(s/STEP),w=width(i),m=Math.max(1,Math.floor(w*.86/DT));for(let c=0;c<m;c++)TAILS.push({i,lat:(c-(m-1)/2)*DT+(m>1?(j%2?.25:-.25)*DT:0)})}
+const N=TAILS.length,EV=[],busy=new Float32Array(BODYS.length).fill(-9);
+CYC.forEach((c,ci)=>{for(let q=0;q<N;q++){const arrive=c.start+(c.full-c.start)*(q+1)/N,die=Math.max(.02,arrive-1.25);let b=R()*BODYS.length|0;for(let tries=0;tries<40&&busy[b]>die-1.3;tries++)b=R()*BODYS.length|0;busy[b]=die;EV.push({ci,q,b,die,arrive})}});
+EV.sort((a,b)=>a.die-b.die);
+const cycAt=t=>{let c=-1;for(let k=0;k<CYC.length;k++)if(t>=CYC[k].drop)c=k;return c}; // last dropped cycle
+const fillAt=t=>{for(const c of CYC){if(t<c.drop)return t<c.start?0:clamp((t-c.start)/(c.full-c.start))}return 0};
+const tailEnd=t=>{const c=cycAt(t);if(c<0)return M-1;const C2=CYC[c],nxt=CYC[c+1];if(nxt&&t>=nxt.start)return M-1;return t<C2.grow?iB:Math.round(iB+(M-1-iB)*ease((t-C2.grow)/(C2.grown-C2.grow)))};
+
+/* ---------- pose at time t, with the tail sagging under its dead ---------- */
+const X=new Float32Array(M),Y=new Float32Array(M),NX=new Float32Array(M),NY=new Float32Array(M),WA=new Float32Array(M),LX=new Float32Array(M),LY=new Float32Array(M),RX=new Float32Array(M),RY=new Float32Array(M);
+function pose(t,end,sagF){
+ const headA=.1*Math.sin(t*.6),px=BX[ipv],py=BY[ipv];
+ for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*Math.min(1,(ipv-i)/(ipv*.6)),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}X[i]=x;Y[i]=y}
+ const sag=(sagF===undefined?fillAt(t):sagF)*70;
+ for(let i=ib;i<M;i++){const u=(i-ib)/(M-1-ib);Y[i]+=sag*Math.pow(u,1.6)}
+ normals(X,Y,NX,NY);
+ if(!RM)for(let i=ib;i<=end;i++){const s=i*STEP,f=(s-Lb)/TL,d=(1-fillAt(t)*.7)*4*Math.min(1,f*3)*(1-f*.6)*Math.sin(s/42-t*1.7);X[i]+=NX[i]*d;Y[i]+=NY[i]*d}
+ const br=RM?0:Math.sin(t*2.1)*.03;
+ for(let i=0;i<=end;i++){let w=width(i);const tt=i*STEP/Lb;if(i<=ib&&tt>.35&&tt<.95)w*=1+br*Math.sin(Math.PI*(tt-.35)/.6);if(end<M-1&&end-i<8)w*=Math.max(.3,(end-i)/8);const h=w/2;WA[i]=w;LX[i]=X[i]+NX[i]*h;LY[i]=Y[i]+NY[i]*h;RX[i]=X[i]-NX[i]*h;RY[i]=Y[i]-NY[i]*h}
+}
+function path(c,a,b){c.beginPath();c.moveTo(LX[a],LY[a]);for(let i=a+1;i<=b;i++)c.lineTo(LX[i],LY[i]);for(let i=b;i>=a;i--)c.lineTo(RX[i],RY[i]);c.closePath()}
+
+/* ---------- each dropped tail, frozen at its drop and moved as a pure function of time ---------- */
+const DROPS=CYC.map((c,ci)=>{pose(c.drop,M-1,1);const o={cx:[],cy:[],nx:[],ny:[],w:[],t0:c.drop,dx:-ci*210};let low=0,sx=0,sy=0;
+ for(let i=iB;i<M;i++){o.cx.push(X[i]);o.cy.push(Y[i]);o.nx.push(NX[i]);o.ny.push(NY[i]);o.w.push(WA[i]);low=Math.max(low,Y[i]+WA[i]/2);sx+=X[i];sy+=Y[i]}
+ o.n=M-iB;o.mx=sx/o.n;o.my=sy/o.n;o.fall=FLOOR-low-2-ci*3;o.tFall=Math.sqrt(2*Math.max(1,o.fall)/G);return o});
+function dropped(o,t){const dt=t-o.t0,u=Math.min(dt,o.tFall),ty=.5*G*u*u,mv=clamp(dt/o.tFall),rot=-.12*mv,c=Math.cos(rot),s=Math.sin(rot),tl=Math.max(0,dt-o.tFall),amp=RM?0:13*Math.exp(-tl*1.1)*(dt>o.tFall?1:0);
+ return(k,off)=>{const q=k/(o.n-1),wig=amp*q*Math.sin(q*14-tl*10),x=o.cx[k]+o.nx[k]*(off+wig)-o.mx,y=o.cy[k]+o.ny[k]*(off+wig)-o.my;return[o.mx+x*c-y*s+o.dx*mv,o.my+x*s+y*c+ty]}}
+/* ---------- drawing ---------- */
+const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),bgc=bg.getContext('2d');
+let W=0,H=0,dpr=1,k=1,ox=0,oy=0;
+function leaf(c,x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(l*.3,-w,l*.72,-w*.8,l,0);c.bezierCurveTo(l*.72,w*.8,l*.3,w,0,0);c.fillStyle=col;c.fill();c.restore()}
+function paintBg(){const c=bgc,r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=C.bg;c.fillRect(0,0,W,H);
+ for(let n=0;n<90;n++){const x=r()*W,amp=6+r()*14,ph=r()*TAU;c.strokeStyle=r()<.8?`rgba(255,225,190,${.02+r()*.04})`:`rgba(0,0,0,${.12+r()*.12})`;c.lineWidth=.8+r()*2.4;c.beginPath();for(let y=-10;y<=H+10;y+=12){const xx=x+Math.sin(y/90+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
+ const g=c.createRadialGradient(W*.45,H*.4,10,W*.45,H*.4,Math.max(W,H)*.7);g.addColorStop(0,'rgba(255,214,160,.10)');g.addColorStop(1,'rgba(255,214,160,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const Z=Math.min(H,W*.9);for(const [x,y,l,w,a,col] of [[0,1.05,.6,.17,-1.05,'#1F2A17'],[1,-.02,.55,.16,2.25,'#1F2A17'],[1.03,.92,.48,.14,-2.6,'#26331C']])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
+ const gr=c.createLinearGradient(0,H-80,0,H);gr.addColorStop(0,'rgba(14,9,6,0)');gr.addColorStop(1,'rgba(14,9,6,.6)');c.fillStyle=gr;c.fillRect(0,H-80,W,80)}
+function resize(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);for(const c of [cv,bg]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}k=Math.min(W/SW,H/SH);ox=(W-SW*k)/2;oy=(H-SH*k)/2;paintBg()}
+const mixRGB=(a,b,f)=>`rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`;
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const SCALE=C.scale.map(hex),RED=hex(C.red),SHED=C.shed.map(hex);
+function scaleShape(x,y,a,rx,ry){ctx.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));ctx.ellipse(x,y,rx,ry,a,0,TAU)}
+function legs(t){ctx.lineCap='round';ctx.lineJoin='round';
+ for(const [tf,front] of [[.36,1],[.84,0]])for(const sg of [1,-1]){
+  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.06*Math.sin(t*1.3+tf*9+sg);
+  const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
+  const sx=X[i]+ux*w*.5,sy=Y[i]+uy*w*.5;
+  const [u,l,hd,L1,L2,TLn]=front?[dir(.35+wob,tx,ty),dir(1.15-wob,-tx,-ty),dir(.75,-tx,-ty),30,25,13]:[dir(.3+wob,-tx,-ty),dir(1.2-wob,tx,ty),dir(.7,tx,ty),37,30,15];
+  const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
+  for(let q=-2;q<=2;q++){const a=q*.5,c=Math.cos(a),s=Math.sin(a),len=TLn*(q===0?1.05:q*q===1?1:.78);toes.push([wx+(hd[0]*c-hd[1]*s)*len,wy+(hd[0]*s+hd[1]*c)*len])}
+  for(const [col,w1,w2] of [[C.legDark,18,7],[C.leg,14,4.4]]){ctx.strokeStyle=col;ctx.lineWidth=w1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();ctx.lineWidth=w2;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}
+  ctx.fillStyle=C.pad;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(px+4.2,py);ctx.arc(px,py,4.2,0,TAU)}ctx.fill()}}
+function fallPos(sc,t0,t){const dt=t-t0,fl=FLOOR-sc.pile-3,tl=(-sc.vy+Math.sqrt(sc.vy*sc.vy+2*G*Math.max(0,fl-sc.y0)))/G,u=Math.min(dt,tl);return[sc.x0+sc.vx*u,Math.min(fl,sc.y0+sc.vy*u+.5*G*u*u),sc.a0+sc.vr*u,dt]}
+
+function draw(t){
+ const end=tailEnd(t);pose(t,end);
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ /* dropped tails already on the floor, behind the gecko */
+ const pale=mixRGB(C.pale,[200,214,186],.4);
+ DROPS.forEach((o,ci)=>{if(t<o.t0)return;const f=dropped(o,t),n=o.n;ctx.beginPath();for(let q=0;q<n;q++){const [x,y]=f(q,o.w[q]/2);q?ctx.lineTo(x,y):ctx.moveTo(x,y)}for(let q=n-1;q>=0;q--){const [x,y]=f(q,-o.w[q]/2);ctx.lineTo(x,y)}ctx.closePath();ctx.fillStyle=C.deadFlesh;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle=pale;ctx.beginPath();for(const sl of TAILS){const q=sl.i-iB;if(q<0||q>=n)continue;const [x,y]=f(q,sl.lat),[x2,y2]=f(Math.min(n-1,q+1),sl.lat);scaleShape(x,y,Math.atan2(y2-y,x2-x),DT*.5,DT*.4)}ctx.fill()});
+ ctx.save();ctx.translate(4,9);path(ctx,0,end);ctx.fillStyle='rgba(8,5,3,.35)';ctx.fill();ctx.restore();
+ legs(t);
+ path(ctx,0,end);ctx.fillStyle=C.skin;ctx.fill();
+ /* empty sockets on the tail */
+ ctx.strokeStyle='rgba(20,70,24,.35)';ctx.lineWidth=.8;ctx.beginPath();for(const sl of TAILS){if(sl.i>end)continue;const i=sl.i,x=X[i]+NX[i]*sl.lat,y=Y[i]+NY[i]*sl.lat,a=Math.atan2(-NX[i],NY[i]);scaleShape(x,y,a,DT*.5,DT*.4)}ctx.stroke();
+ /* body slots: healthy, dying (pale), empty, or a new launch popping in */
+ const st=new Float32Array(BODYS.length);for(const e of EV){if(e.die>t)break;const a=t-e.die;st[e.b]=a<.35?1+a/.35:a<.9?-1:a<1.2?3+(a-.9)/.3:0}
+ const groups=C.scale.map(()=>[]);BODYS.forEach((b,bi)=>{if(st[bi]===0)groups[b.shade].push(bi)});
+ const at=(i,lat)=>[X[i]+NX[i]*lat,Y[i]+NY[i]*lat,Math.atan2(-NX[i],NY[i])];
+ groups.forEach((g,gi)=>{ctx.fillStyle=C.scale[gi];ctx.beginPath();for(const bi of g){const b=BODYS[bi],[x,y,a]=at(b.i,b.lat);scaleShape(x,y,a,D*.56,D*.46)}ctx.fill()});
+ BODYS.forEach((b,bi)=>{const s=st[bi];if(s===0||s===-1)return;const [x,y,a]=at(b.i,b.lat);ctx.beginPath();if(s<3){const p=s-1;ctx.fillStyle=mixRGB(SCALE[b.shade],C.pale,p);scaleShape(x,y,a,D*.58,D*.48)}else{const e=s-3;ctx.fillStyle='#4FBF55';scaleShape(x,y,a,D*.56*e,D*.46*e)}ctx.fill()});
+ /* dead scales sliding down into the tail, and the ones already docked there */
+ const cur=cycAt(t)+1;
+ for(const e of EV){if(e.die+.35>t)break;if(e.ci!==cur)continue;const sl=TAILS[e.q];if(sl.i>end)continue;let i,lat,lift=0;
+  if(t<e.arrive){const u=clamp((t-e.die-.35)/(e.arrive-e.die-.35)),v=u*u*(3-2*u),b=BODYS[e.b];i=Math.round(b.i+(sl.i-b.i)*v);lat=b.lat+(sl.lat-b.lat)*v;lift=Math.sin(Math.PI*u)*3}else{i=sl.i;lat=sl.lat}
+  const [x,y,a]=at(i,lat+lift);ctx.fillStyle=t<e.arrive?mixRGB(C.pale,[255,255,245],.3):pale;ctx.beginPath();scaleShape(x,y,a,DT*.5,DT*.4);ctx.fill()}
+ path(ctx,0,end);ctx.strokeStyle=C.line;ctx.lineWidth=1.3;ctx.stroke();
+ /* head */
+ {const a=Math.round(.015*Lb/STEP),b=Math.round(.085*Lb/STEP);ctx.strokeStyle=C.red;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X[a],Y[a]);ctx.lineTo(X[b],Y[b]);ctx.stroke();
+  ctx.fillStyle=C.red;ctx.beginPath();for(const [tt,lf,r] of [[.16,.3,2.4],[.19,-.35,2.2],[.24,.1,2]]){const i=Math.round(tt*Lb/STEP),h=WA[i]/2*lf;ctx.moveTo(X[i]+NX[i]*h+r,Y[i]+NY[i]*h);ctx.arc(X[i]+NX[i]*h,Y[i]+NY[i]*h,r,0,TAU)}ctx.fill();
+  const ie=Math.round(.095*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]),bl=RM?0:((t%4.3)<.18?Math.sin((t%4.3)/.18*Math.PI):0);
+  for(const sg of [1,-1]){const h=(WA[ie]/2-2.5)*sg,ex=X[ie]+NX[ie]*h,ey=Y[ie]+NY[ie]*h;ctx.beginPath();ctx.ellipse(ex,ey,10.5,10.5,ea,0,TAU);ctx.fillStyle='#173A1A';ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,9,Math.max(.3,9*(1-bl*.94)),ea,0,TAU);ctx.fillStyle=C.eye;ctx.fill();if(bl<.5){ctx.beginPath();ctx.ellipse(ex,ey,4.2,3.6,ea,0,TAU);ctx.fillStyle='#120804';ctx.fill();ctx.beginPath();ctx.arc(ex-2.6,ey-2.8,1.5,0,TAU);ctx.fillStyle='rgba(255,255,240,.85)';ctx.fill()}}}
+ /* the crack at the base of the tail */
+ for(const c of CYC)if(t>=c.full&&t<c.drop+.05){const p=clamp((t-c.full)/(c.drop-c.full-.1)),i=iB,w=WA[i];ctx.strokeStyle='rgba(20,12,6,.9)';ctx.lineWidth=1.8;ctx.beginPath();for(let q=0;q<=6*p;q++){const off=-w/2+w*(q/6),zz=(q%2?2.5:-2.5),x=X[i]+NX[i]*off+NY[i]*zz,y=Y[i]+NY[i]*off-NX[i]*zz;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+}
+const CAPS=[[0,'Dead weight. The body holds recent launches; the tail collects the dead.'],[1.4,'Calm days. A token stops trading, its scale goes pale and slides down into the tail.'],[5.5,'The fuller the tail, the more it sags.'],[CYC[0].full,'Full. The gecko lets go of its dead weight at the base of the tail.'],[CYC[0].drop+.4,'The old tail wriggles on the floor while a fresh one grows.'],[CYC[1].start,'Brutal days. Tokens die faster, so the tail fills faster,'],[CYC[1].drop,'and the gecko drops tail after tail.'],[CYC[2].grown+.3,'How often the tail drops shows how fast tokens are dying. Sample motion, not live data.']];
+let lastCap='';function caption(t){let c=CAPS[0][1];for(const [s,txt] of CAPS)if(t>=s)c=txt;if(c!==lastCap){$('#cap').textContent=c;cv.setAttribute('aria-label','Dead weight motion study. '+c);lastCap=c}}
+
+/* ---------- controls ---------- */
+let t=RM?18.2:0,playing=!RM,last=performance.now();
+const play=$('#play'),slider=$('#t');
+const label=()=>{play.textContent=playing?'Pause':'Play';play.setAttribute('aria-pressed',String(playing))};
+play.addEventListener('click',()=>{playing=!playing;label()});
+slider.addEventListener('input',()=>{playing=false;t=+slider.value;label()});
+for(const b of document.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{t=RM?+b.dataset.rm:+b.dataset.t;slider.value=t;if(RM){playing=false;label()}});
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing){t+=dt;if(t>=T.end)t=0;slider.value=t}if(W)draw(t);caption(t);requestAnimationFrame(frame)}
+resize();new ResizeObserver(()=>resize()).observe(stage);label();slider.value=t;requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
