@@ -62,6 +62,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 - [ ] Later, after review: closing stopped tokens' accounts, picked and signed by the visitor, irreversible and said so
 - [ ] Stretch, only if all else is done by 12 Dec: mint your gecko as a compressed NFT
 - [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
+- [ ] OG SHED review #3 (2 Dec evening, 1440, zero console errors): the page is getting wordy. The survival section opens with a 7-line paragraph and the notes under it run longer; the wallet section prints endpoint names to visitors. Storyteller: cut each section's intro to one or two plain sentences and move method details into a "How we count" note or the README. Designer: the launchpad rows are identical bordered cards (on our avoid list); try a plain list or a small chart. The all-launchpads figure counts each launchpad equally with a disclosure; the plan said weighted by launches or left out, so data-analyst decides which
 - [ ] Judge review #1 (5 Dec)
 
 ## Phase 2: live (5 to 9 Dec)
