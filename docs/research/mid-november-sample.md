@@ -23,6 +23,7 @@ The other launchpads (Raydium LaunchLab, Bonk.fun, StonkFun, Meteora DBC) have n
   - LaunchLab platform config `EUyfy75…`: buys and sells.
   - Bonk.fun platform config `FfYek5…`: swaps.
   - StonkFun-side accounts `2qmiL7…` and `AZizBj…`: mostly swaps.
+  - Correction (2 Dec, later probe): neither `2qmiL7…` nor `AZizBj…` is a platform config. A LaunchLab creation's platform config is account 3: StonkFun uses `6BwHHDg3u1854jC8PDLXvR4spTcLNaoBxLJNGC4nTESt` and `4E876qZTE9FJMrBzgVtBrSrzz2TLivB5Y5QXPjB4gZL7`, Bonk.fun `FfYek5…` and `BuM6KDpWiTcxvrpXywWFiw45R2RNH8WURdvqoTDV1BW4` (names stored in the accounts). scripts/sample-30day.mjs uses these
   - DBC config `RwcYmE…`: swaps, fee claims and migration.
   - Programs and event authorities are the busiest accounts: LaunchLab about 12,000 transactions an hour, DBC about 8,600.
 

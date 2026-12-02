@@ -1,0 +1,46 @@
+name: 30-day sample
+# One-off job (docs/PLAN.md, "30-day sample"): draws a seeded random sample of launchpad creations from 25 Oct to
+# 1 Nov from Solana mainnet, calibrates the method on December, and judges the sample with CoinGecko by address.
+# Writes data/sample-30day.json only. Runs when the script or this file changes on main, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/sample-30day.mjs
+      - .github/workflows/sample-30day.yml
+permissions:
+  contents: write
+concurrency:
+  group: sample-30day
+  cancel-in-progress: false
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Both secrets reach the script as environment variables only. SOLANA_RPC_URL holds a key in its URL: the script
+      # never prints it, and nothing here echoes either secret.
+      - name: Draw, calibrate and judge the 30-day sample
+        run: node scripts/sample-30day.mjs --max-minutes 280
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+      # Runs even if the script failed after writing its listing (status "listed" in the file), so the log and the
+      # partial file can be read. Commits the data file only.
+      - name: Commit the sample
+        if: always()
+        run: |
+          [ -f data/sample-30day.json ] || exit 0
+          git config user.name "shed-bot"
+          git config user.email "shed-bot@users.noreply.github.com"
+          git add data/sample-30day.json
+          git diff --cached --quiet && exit 0
+          git commit -m "30-day sample: listing and judging"
+          # main can move during the run (the twice-daily refresh): rebase the data commit onto it before pushing
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          exit 1
