@@ -74,7 +74,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .btn:hover{filter:brightness(1.08)}
 .scrub{grid-column:1/-1}
 .scrub input{width:100%;height:44px;margin:0;accent-color:var(--skin);cursor:pointer}
-.ends{display:flex;justify-content:space-between;margin-top:-10px;font-size:13px;color:var(--mute)}
+.strip{display:block;width:100%;height:16px;margin:0 0 -8px}
+.ends{position:relative;height:1.5em;margin-top:-8px;font-size:13px;color:var(--mute)}.ends span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.ends span:first-child{transform:none}.ends span:last-child{transform:translateX(-100%)}
+.key{margin:2px 0 0;font-size:13px;color:var(--mute)}.key i{display:inline-block;width:10px;height:10px;margin:0 6px 0 0;border-radius:2px;vertical-align:-1px}.key i+span{margin-right:14px}
 .when{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.day,.speed{white-space:nowrap}.day{font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}.speed{font-size:14px;color:var(--mute);transition:color .6s}.speed.flash{color:var(--skin2)}
 :focus-visible{outline:3px solid var(--skin2);outline-offset:3px}
 .wallet,.panel{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
@@ -130,7 +132,8 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
    <button class="btn" id="play" type="button">Play</button>
    <p class="when"><output class="day" id="day">1 Nov</output><span class="speed" id="speed"></span></p>
    <button class="btn ghost" id="rand" type="button">Open a random token</button>
-   <div class="scrub"><label class="sr" for="t">Day of the month</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" aria-hidden="true"><span id="e0">1 Nov</span><span id="e1">1 Dec</span></div></div>
+   <div class="scrub"><svg class="strip" id="strip" viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true"></svg><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
+    <p class="key" id="key"><i id="k1"></i><span>launches each day</span><i id="k2"></i><span>launches still trading</span></p></div>
   </div>
   <p class="srcnote" id="src1"></p>
  </div>
@@ -319,7 +322,7 @@ function resize(){
  W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
  k=Math.min(W/G.w,H/G.h);ox=(W-G.w*k)/2;oy=(H-G.h*k)/2;pileKey='';
- paintBg();tailNow();pose();
+ paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();
 }
 
 /* ---------- motion ---------- */
@@ -514,17 +517,17 @@ function drawCard(t){
  c.textBaseline='alphabetic';c.fillStyle=P.ink;fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
  c.fillStyle=P.mute;c.font='500 28px Figtree, sans-serif';c.fillText(t.name,500,248);
  let pts=[],pk=0,pa=0,l2,now;
- if(t.series){pts=t.series.length>1?t.series:[0,0];pts.forEach((v,q)=>{if(v>pk){pk=v;pa=q/(pts.length-1)*a}});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}, around day ${Math.floor(pa)+1}`;now=`${money(t.reserve)} liquidity`}
+ if(t.series){pts=t.series.length>1?t.series:[0,0];pts.forEach(v=>{if(v>pk)pk=v});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;now=T>=DAYS&&!Number.isFinite(t.D)?`${money(t.reserve)} liquidity`:''}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
- const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?`Dropped off after ${ageStr(t.age)}. ${t.cause}.`:`Still attached after ${ageStr(a)}, with ${now}.`;
+ const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?`Dropped off after ${ageStr(t.age)}. ${t.cause}.`:now?`Still attached after ${ageStr(a)}, with ${now}.`:`Still attached after ${ageStr(a)}.`;
  c.fillStyle=P.ink;fitFont(c,l1,640,30,500,'Figtree');c.fillText(l1,500,318);fitFont(c,l2,640,30,500,'Figtree');c.fillText(l2,500,362);
  c.fillStyle=dd?P.shed:P.skinLight;fitFont(c,l3,640,30,600,'Figtree');c.fillText(l3,500,406);
  const x0=500,x1=1140,y0=530,hh=80,px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=dd?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=dd?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
- c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;c.fillText(`${t.series?'Trading volume':'Liquidity'} from launch to ${dd?'drop-off':'now'}`,x0,y0+30);c.textAlign='right';c.fillText(dstr(dd?t.D:T),x1,y0+30);
+ c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?`Trading volume from launch to ${fin?'drop-off':'now'}`:`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
  c.font='500 19px Figtree, sans-serif';c.fillText(isSample()?'Sample data, not real figures':`CoinGecko data as of ${MODE==='wallet'?nowStr():asOf}`,x1,600);c.textAlign='left';{const lbl='On-chain data powered by';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,60,600);c.drawImage(cgImg,60+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',60,600)}
  cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?`dropped off Solana's long tail after ${ageStr(t.age)}`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
  $('#cardtxt').textContent=cardTxt}
@@ -546,6 +549,22 @@ $('#another').addEventListener('click',()=>{const c=pickable();if(c.length)openC
 $('#close').addEventListener('click',()=>dlg.close());
 $('#copy').addEventListener('click',async()=>{const o=$('#copied'),txt=cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(isSample()?' (sample data preview).':'.');try{await navigator.clipboard.writeText(txt);o.textContent='Post text copied.'}catch(e){o.textContent='Copying is blocked here. The text: '+txt}});
 
+/* ---------- the scrubber is the launch timeline: dates, launches per day, and the days that left survivors ---------- */
+function timeline(){
+ const days=Math.ceil(DAYS),L=new Array(days).fill(0),A=new Array(days).fill(0);
+ for(const t of toks){const d=Math.min(days-1,Math.max(0,Math.floor(t.L)));L[d]++;if(!(t.D<=DAYS))A[d]++}
+ const mL=Math.max(1,...L),mA=Math.max(1,...A),w=1000/DAYS;let svg='';
+ for(let d=0;d<days;d++){const x=(d*w).toFixed(1),bw=Math.max(1,w*.8).toFixed(1);if(L[d]){const h=(16*Math.sqrt(L[d]/mL)).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.lineHi}"/>`}
+  if(A[d]){const h=Math.max(4,16*Math.sqrt(A[d]/mA)).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.skin}"/>`}}
+ $('#strip').innerHTML=svg;$('#k1').style.background=P.lineHi;$('#k2').style.background=P.skin;marks()}
+// dates under the slider: the window's ends and the first of each month between them, dropping any that would crowd
+function marks(){
+ const wpx=Math.max(1,slider.clientWidth),out=[[0,dstr(0)]],st=new Date(T0);
+ for(let m=new Date(Date.UTC(st.getUTCFullYear(),st.getUTCMonth()+1,1));(m-T0)/DAYMS<DAYS;m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,1)))out.push([(m-T0)/DAYMS,dstr((m-T0)/DAYMS)]);
+ out.push([DAYS,dstr(DAYS)]);const keep=[];
+ for(const q of out){const x=q[0]/DAYS*wpx;if(q===out[out.length-1])while(keep.length>1&&x-keep[keep.length-1][0]/DAYS*wpx<70)keep.pop();if(!keep.length||x-keep[keep.length-1][0]/DAYS*wpx>=70||q===out[out.length-1])keep.push(q)}
+ $('#ends').innerHTML=keep.map(([d,t])=>`<span style="left:${(d/DAYS*100).toFixed(2)}%">${t}</span>`).join('')}
+
 /* ---------- your wallet ---------- */
 const wst=$('#wstatus'),wact=$('#wact'),demo=$('#demo'),addrEl=$('#addr');
 const short=a=>a.slice(0,4)+'…'+a.slice(-4);
@@ -554,7 +573,7 @@ function useData(list,days,t0){
  toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
  alloc();ranks();build();schedule();filter=null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
- slider.max=DAYS;$('#e0').textContent=dstr(0);$('#e1').textContent=dstr(DAYS);
+ slider.max=DAYS;timeline();
  $('#lede').textContent=MODE==='wallet'?"Each scale on this gecko is a launchpad token from this wallet. Launches appear at its hips and climb its back while they keep trading, higher the longer they last. When a token stops trading, its scale goes pale and falls into the tail.":`Each scale on this gecko is a Solana launchpad token from the last ${Math.round(DAYS)} days. New launches appear at its hips and climb its back while they keep trading, higher the longer they last. When a token stops trading, its scale goes pale and falls into the tail.`;
  T=RM?DAYS:0;p=RM?P_END:0;EX=RM;slider.value=T;resize();playing=!RM;lastS='';lastD='';lastV='';label()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
@@ -605,7 +624,7 @@ function frame(now){
   draw();texts()}
  requestAnimationFrame(frame)}
 T=RM?DAYS:0;slider.max=DAYS;slider.value=T;
-$('#e0').textContent=dstr(0);$('#e1').textContent=dstr(DAYS);
+timeline();
 $('#lede').textContent=`Each scale on this gecko is a Solana launchpad token from the last ${Math.round(DAYS)} days. New launches appear at its hips and climb its back while they keep trading, higher the longer they last. When a token stops trading, its scale goes pale and falls into the tail.`;
 $('#ptext').textContent=`Share of tokens still trading ${MONTH?'one week and one month':'one week'} after launch, and how fast they fall in the first week. Pick a launchpad to light up its scales on the gecko.`;
 {const src=$('#src1'),ep=['/onchain/pools/megafilter','/onchain/networks/solana/tokens/multi','/onchain/networks/solana/tokens/{address}/ohlcv'],parts=[LIVE?'Launches from ':'This preview uses sample data. Live, launches come from ',ep[0],' on each launchpad, sorted by pool creation time. Where each token trades now from ',ep[1],'. When trading stopped from 4-hour candles at ',ep[2],'.'];
