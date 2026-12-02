@@ -33,12 +33,12 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 - [x] Move every colour in index.html into one palette object, with no visual change, so the species decision is a one-line swap (`SPECIES` / `const P` in the head script)
 - [x] Gecko anatomy: broad blunt head with ear holes, big lidded eyes with slit pupils, tapered legs in a diagonal stride with toe pads, chunkier trunk, fleshy tail base that fades into the scale band. Tail scales untouched (same positions, pixel-identical past the base)
 - [ ] Richer skin and more life at rest. Done so far: lids hood the eyes at rest, blink fully and widen when the pointer comes near. Still to do (after the species is picked): skin texture and pattern; the pale dorsal stripe is the last salamander cue; maybe an occasional eye-lick
-- [ ] First screen for the tall scene: text and headline on the left, the gecko on the right on desktop; stacked on phones. Earlier notes for the horizontal layout: Designer notes (2 Dec): at 1440 about 150px of empty dark between the lede and the gecko, and the source note pushes Play and the scrubber to the bottom edge (move `#src1` below the controls, keep the attribution next to the stage); at 390 the 290px header pushes the pile and its label below the fold during playback, and the wordmark's D reads as a small box
+- [ ] First screen for the tall scene: text and headline on the left, the gecko on the right on desktop; stacked on phones. Done (2 Dec): the layout, the source note under the controls, the attribution under the scene. Still to do: on phones the lede and headline push the scene below the fold; the lede and the stat need the storyteller (shorter on phones). Earlier notes for the horizontal layout: Designer notes (2 Dec): at 1440 about 150px of empty dark between the lede and the gecko, and the source note pushes Play and the scrubber to the bottom edge (move `#src1` below the controls, keep the attribution next to the stage); at 390 the 290px header pushes the pile and its label below the fold during playback, and the wordmark's D reads as a small box
 - [ ] The hourglass gecko (decided 2 Dec, spec: docs/specs/hourglass.md):
-  - [ ] data-analyst: set the loosening rule, the height scale and the tail size against the real data; record them in the spec
-  - [ ] Build the scene in index.html: head-up gecko on bark, launches at the hips, climbing on a log scale with labelled bands, loosening, falling into the tail, the drop, the pile, survivors at the shoulders; keep the anatomy work
-  - [ ] Scrubber as the launch timeline; every scale opens the token card
-  - [ ] Wallet view in the hourglass
+  - [x] data-analyst: set the loosening rule, the height scale and the tail size against the real data; record them in the spec (new `S` field in the script; the page uses the spec's fallback until the snapshot has it)
+  - [x] Build the scene in index.html: head-up gecko on bark, launches at the hips, climbing on a log scale with labelled bands, loosening, falling into the tail, the drop, the pile, survivors at the shoulders; keep the anatomy work
+  - [x] Scrubber as the launch timeline (month dates, launches per day, days that left survivors); every scale opens the token card
+  - [x] Wallet view in the hourglass
 - [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
 - [ ] Judge review #1 (5 Dec)
 
