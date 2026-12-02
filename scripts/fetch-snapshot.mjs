@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Builds data/snapshot.json for SHED from the CoinGecko API (Analyst plan or above).
 //
-//   node scripts/fetch-snapshot.mjs                 full run, 60 days, five launchpads: about 4,000 to 6,000 calls when
-//                                                   the previous snapshot is under 20 hours old (quiet dropped-off
-//                                                   tokens are reused); about 5,500 plus one per followed launch if not
+//   node scripts/fetch-snapshot.mjs                 full run, 60 days, five launchpads: about 4,000 to 5,000 calls when
+//                                                   the previous snapshot is under 20 hours old and used the same rules
+//                                                   (quiet dropped-off tokens are reused); about 5,000 plus one per
+//                                                   followed launch if not (the first run after a rule change)
 //   node scripts/fetch-snapshot.mjs --limit 40      quick test run
 //
 // Options: --days 60  --per-day 20  --windows 4  --limit 0  --out data/snapshot.json
 //          --coverage (force the one-off coverage check)  --coverage-out data/coverage.json
+//          --deadpool (force the one-off dead-pool test)  --deadpool-out data/deadpool-test.json
 // The API key comes from COINGECKO_API_KEY in the environment or in .env. It is never written to the snapshot.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -27,35 +29,32 @@ const REGISTRY = args.registry ?? 'data/registry.json'; // launches followed fro
 const FRESH_HOURS = +(args['fresh-hours'] ?? 12);        // each run records launches from this many recent hours
 const FRESH_PER_HOUR = +(args['fresh-per-hour'] ?? 2);   // per launchpad; 2 keeps registry growth inside the call budget with five launchpads
 
+// "Still trading", rule B (atomiquest, 2 Dec): the token's main pool (its pool with the most liquidity now) holds
+// at least alive_reserve_usd, and at least volume_24h_usd of the token traded, across all its pools, in the last
+// 24 hours. That 24-hour figure is the token's volume_usd.h24 from tokens/multi: it covers exactly 24 hours, it is
+// the figure the token card prints as "traded in the last 24 hours", and the wallet lookup uses the same one. Where
+// it is missing, or the run's check below finds it undercounting the candles, the 4-hour candles that started in
+// the last 24 hours are summed instead (20 to 24 hours of trading); snapshot.v24_source says which.
+// Dropped off (D): the end of the last 4-hour candle at which the 24 hours of candles ending there (that candle
+// and the five before it) held volume_24h_usd. After it the trailing 24 hours never reached the bar again, as far
+// as the candles show. One hour after launch if they never did. Liquidity is known only now, so it decides who is
+// still trading, not when past drop-offs happened: a token that fails only on liquidity drops off at the snapshot.
+// The strings are part of RULES so a change of wording or method also forces a fresh run (loadPrevious).
 const RULES = {
-  alive_reserve_usd: 1000,  // main pool must hold at least this much liquidity
-  active_volume_usd: 1000,  // a 4-hour candle with at least this volume counts as trading (filters out bot dust)
-  quiet_hours: 24,          // no trading for this long means the token has dropped off
+  alive_reserve_usd: 5000,
+  volume_24h_usd: 5000,
+  volume_24h_from: 'tokens/multi volume_usd.h24 (token, all pools); the 4-hour candles that started in the last 24 hours where it is missing or fails the run check (v24_source)',
+  drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; the snapshot time if only liquidity fails',
 };
+const CANDLE = 4 * 3600e3, WINDOW = 24 * 3600e3; // candle width; the trailing window the volume bar is judged over
 
-// Loosening (the pale phase before a scale falls): from the end of the last 4-hour candle in which the
-// token traded at least active_volume_usd and at least this share of its own peak candle, until it
-// dropped off. Only for tokens that dropped off; still-trading tokens are never loose. Display only.
-const LOOSE = { share_of_peak: 0.1 };
+// Loosening (the pale phase before a scale falls): from the end of the last 4-hour candle in which the token
+// traded at least min_candle_usd and at least share_of_peak of its own peak candle, until it dropped off. Under
+// rule B a token stays "still trading" for up to 20 hours after its last strong candle (the 24-hour window takes
+// that long to empty), so that lag shows as loosening. Loose from launch if no candle reached the bar. Never after
+// D. Only for tokens that dropped off; still-trading tokens are never loose. Display only.
+const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
 
-// Candidate stricter "still trading" rules, measured on every run and written to snapshot.rule_test.
-// Nothing here changes RULES or the scene; atomiquest picks one (docs/PLAN.md). Every option keeps the
-// current rule and adds to it, so it can only turn tokens that trade under RULES into dropped-off ones,
-// never drop a launch. Activity is judged from the 4-hour token candles, the same way as RULES: a window
-// is "active" when it traded at least RULES.active_volume_usd. Trade counts exist only for the last
-// 24 hours (main pools' transactions.h24), so trade options change the status now, not past drop-offs.
-const RULE_TEST = {
-  liquidity_usd: [1000, 2500, 5000, 10000, 25000],
-  activity: {
-    w1: { windows: 1, label: 'at least 1 active 4-hour window in 24 hours (current rule)' },
-    w2: { windows: 2, label: 'at least 2 active 4-hour windows in 24 hours' },
-    w3: { windows: 3, label: 'at least 3 active 4-hour windows in 24 hours' },
-    v5k: { windows: 1, volume: 5000, label: 'at least 1 active window and $5,000 traded in 24 hours' },
-    v10k: { windows: 1, volume: 10000, label: 'at least 1 active window and $10,000 traded in 24 hours' },
-    t100: { windows: 1, trades: 100, label: 'at least 1 active window, and 100 trades in the last 24 hours (now only)' },
-    w2t100: { windows: 2, trades: 100, label: 'at least 2 active windows, and 100 trades in the last 24 hours (now only)' },
-  },
-};
 // The reuse of quiet dead tokens trusts tokens/multi's volume_usd.h24. It is switched off for the run when
 // more than this share of the tokens it would have trusted turn out, from their candles, to have traded.
 const REUSE_MAX_CONTRADICTIONS = 0.005;
@@ -153,15 +152,17 @@ function loadPrevious(now) {
   try {
     const s = JSON.parse(readFileSync(OUT, 'utf8'));
     const at = Date.parse(s.generated_at), ws = Date.parse(s.window_start);
-    // Only reuse a snapshot from the last 20 hours: then any 4-hour candle it could not see in full
-    // started within the last 24 hours, so it is inside the token's 24-hour volume checked below.
+    // Only reuse a snapshot from the last 20 hours made under the same rules (a rule change forces a fresh run).
+    // Within 20 hours, every 24-hour window the previous run could not see in full lies inside the previous run's
+    // 24 hours plus this run's 24 hours, so its volume is at most the two runs' v24 added up (canReuse, step 3).
     if (!(now - at <= 20 * HOUR) || JSON.stringify(s.rules) !== JSON.stringify(RULES)) return prev;
     const abs = d => (d === null || d === undefined ? null : ws + d * DAY);
     for (const t of s.tokens || []) {
       if (t.D === null) continue;
-      // A drop-off at the previous run's own time was capped there (a launch under an hour old): not final, so not reused.
+      // A drop-off at the previous run's own time was capped there (a launch under an hour old, or a token that
+      // failed only on liquidity): not final, so not reused.
       if (abs(t.D) >= at - 60e3) continue;
-      prev.set(t.m, { death: abs(t.D), loose: abs(t.S), cause: t.c, peak: t.pk, series: t.v || [] });
+      prev.set(t.m, { death: abs(t.D), loose: abs(t.S), cause: t.c, peak: t.pk, series: t.v || [], v24: Number.isFinite(t.v24) ? t.v24 : NaN });
     }
   } catch (e) { console.log(`Previous snapshot not reused: ${redact(e.message)}`); }
   return prev;
@@ -236,7 +237,7 @@ async function main() {
   // 2. Find each token's main pool today. A graduated token moves to a new DEX pool. The same call gives
   //    the token's image, its 24-hour volume and its pools' trade counts, at no extra cost.
   const list = [...launches.values()];
-  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.vol24 = NaN; t.img = null; t.trades24 = NaN; }
+  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.vol24 = NaN; t.img = null; t.trades24 = NaN; t.inMulti = false; }
   let shapeLogged = false;
   const imgCount = { url: 0, placeholder: 0, none: 0 }, imgHosts = new Map();
   for (const group of chunk(list, 30)) {
@@ -252,6 +253,7 @@ async function main() {
     for (const tok of res?.data || []) {
       const t = launches.get(tok.attributes?.address || addr(tok.id));
       if (!t) continue;
+      t.inMulti = true; // tokens/multi returned it (the dead-pool test asks which dead tokens it leaves out)
       let best = null, trades = NaN;
       for (const ref of tok.relationships?.top_pools?.data || []) {
         const p = pools.get(ref.id);
@@ -295,52 +297,56 @@ async function main() {
     }
     return rows; // [timestamp, open, high, low, close, volume]
   };
-  const recent = now - RULES.quiet_hours * HOUR; // candles starting at or after this lie inside the last 24 hours
+  const recent = now - WINDOW; // candles starting at or after this lie inside the last 24 hours
+  const V = RULES.volume_24h_usd;
+  // Candles only: the series, the 24-hour candle sum and the last candle at which the trailing 24 hours held the
+  // volume bar. Status, drop-off and loosening wait for finalize(), once the run has decided which 24-hour figure to use.
   const history = async t => {
     const rows = await candles(t);
     const byTs = new Map();
     for (const [ts, , h, , c, v] of rows) {
-      const k = ts * 1000; if (k < t.created - 4 * HOUR) continue;
+      const k = ts * 1000; if (k < t.created - CANDLE) continue;
       const cur = byTs.get(k) || { v: 0, h: 0, c };
       cur.v += +v; cur.h = Math.max(cur.h, +h); cur.c = +c; byTs.set(k, cur);
     }
-    const series = [...byTs.entries()].sort((a, b) => a[0] - b[0]);
-    const active = series.filter(([, x]) => x.v >= RULES.active_volume_usd);
-    const lastActive = active.length ? active[active.length - 1][0] : null;
-    const alive = t.reserve >= RULES.alive_reserve_usd && lastActive !== null && lastActive >= recent;
-    const death = alive ? null : Math.min(now, Math.max(t.created + HOUR, lastActive !== null ? lastActive + 4 * HOUR : t.created + HOUR));
-    const life = series.filter(([ts]) => death === null || ts <= death);
+    t.candles = [...byTs.entries()].sort((a, b) => a[0] - b[0]); // in memory only, never written
+    t.fetched = true;
+    t.candle24 = t.candles.filter(([ts]) => ts >= recent).reduce((s, [, x]) => s + x.v, 0); // 20 to 24 hours of candles
+    t.qualified = lastQualified(t.candles, now); // start of that candle, or null if the 24 hours never held the bar
+    const traded = t.candles.filter(([, x]) => x.v > 0).pop();
+    t.lastTradeCandle = traded ? traded[0] : null; // start of the last candle with any trade (dead-pool test)
+  };
+  // The drop-off rule B gives a token that is not still trading (see RULES).
+  const deathOf = t => Math.min(now, Math.max(t.created + HOUR, t.qualified !== null ? t.qualified + CANDLE : t.created + HOUR));
+  const finalize = t => {
+    const alive = t.reserve >= RULES.alive_reserve_usd && Number.isFinite(t.v24) && t.v24 >= V;
+    const death = alive ? null : deathOf(t);
+    const life = t.candles.filter(([ts]) => death === null || ts < death);
     const maxHigh = Math.max(0, ...life.map(([, x]) => x.h));
     const lastClose = life.length ? life[life.length - 1][1].c : 0;
     const graduated = t.mainPool && t.mainPool !== t.launchPool;
-    t.alive = alive; t.death = death; t.fetched = true;
-    t.lastActive = lastActive;
-    t.candle24 = series.filter(([ts]) => ts >= recent).reduce((s, [, x]) => s + x.v, 0); // 20 to 24 hours of candles
-    t.active24 = series.filter(([ts, x]) => ts >= recent && x.v >= RULES.active_volume_usd).length;
-    t.opt = ruleOptions(series, t, recent);
+    t.alive = alive; t.death = death;
     t.peak = Math.max(0, ...life.map(([, x]) => x.v));
-    // Loose from the end of the last candle at or above the bar; the launch if no candle reached it;
-    // the drop-off itself if that candle was its last trading candle (no measurable pale phase).
-    const bar = Math.max(RULES.active_volume_usd, LOOSE.share_of_peak * t.peak);
+    // Loose from the end of the last candle at or above the bar, never after the drop-off; the launch if no candle reached it.
+    const bar = Math.max(LOOSE.min_candle_usd, LOOSE.share_of_peak * t.peak);
     const lastStrong = life.filter(([, x]) => x.v >= bar).pop();
-    t.loose = alive ? null
-      : !lastStrong ? Math.min(death, t.created)
-      : lastStrong[0] >= lastActive ? death
-      : Math.min(death, Math.max(t.created, lastStrong[0] + 4 * HOUR));
+    t.loose = alive ? null : !lastStrong ? t.created : Math.min(death, Math.max(t.created, lastStrong[0] + CANDLE));
     t.series = downsample(life.map(([, x]) => x.v), 48);
     t.cause = alive ? null
-      : !active.length ? 'Never really traded'
+      : Number.isFinite(t.v24) && t.v24 >= V ? `Main pool under $${RULES.alive_reserve_usd.toLocaleString('en-US')} of liquidity` // only liquidity fails
+      : t.qualified === null ? 'Never really traded'
       : !graduated ? 'Stalled on the bonding curve'
       : maxHigh > 0 && lastClose / maxHigh < 0.05 ? 'Price fell over 95%'
       : 'Trading dried up';
   };
-  // A token can reuse last run's result when it had dropped off and its 24-hour volume is under the bar (no
-  // 4-hour candle can have reached the bar since). Fair tokens that lasted over a week are always refetched,
-  // because rule_test needs their candles to tell whether a stricter rule would have ended them sooner.
+  // A token can reuse last run's result when it had dropped off (finally, see loadPrevious) and the previous run's
+  // v24 plus this run's volume_usd.h24 is under the bar: every 24-hour window that has changed since lies inside
+  // those two 24-hour spans, so none can have reached the bar, and this run's figure keeps it from trading now.
+  // So reuse never turns a token that is still trading under rule B into a dropped-off one, nor moves its D.
   const fair = t => t.followed || t.created >= now - 14 * DAY;
   const canReuse = t => {
     const p = prev.get(t.mint);
-    return !!p && Number.isFinite(t.vol24) && t.vol24 < RULES.active_volume_usd && !(fair(t) && p.death - t.created > 7 * DAY);
+    return !!p && Number.isFinite(t.vol24) && Number.isFinite(p.v24) && p.v24 + 1 + t.vol24 < V; // +1: v24 is stored rounded
   };
   // An audit slice of the candidates (5%, at least 50) is fetched anyway, so the check below always tests
   // the very tokens being reused, even on a run where few others are fetched.
@@ -350,31 +356,35 @@ async function main() {
   let done = 0;
   const tick = () => { if (++done % 50 === 0) process.stdout.write(`\rHistories: ${done}/${list.length}, ${calls} calls`); };
   for (const t of first) { await history(t); tick(); }
-  // The check behind the reuse, on tokens fetched anyway: of those whose volume_usd.h24 was under the bar,
-  // how many had a 4-hour candle at or above it in the last 24 hours? That candle lies inside the 24 hours
-  // volume_usd.h24 covers, so the answer should be 0. If the field is missing or the check fails, nothing is reused.
+  // The check behind the reuse, on tokens fetched anyway: of those whose volume_usd.h24 was under the bar, how
+  // many had candles summing to the bar in the last 24 hours? Those candles lie inside the 24 hours volume_usd.h24
+  // covers, so the answer should be 0. If the field is missing or the check fails, nothing is reused.
+  // Audit: a candidate fetched anyway comes out different if its candles would make it still trading (liquidity
+  // and candle sum at the bars) or give another drop-off time than last run's.
   const withH24 = list.filter(t => Number.isFinite(t.vol24)).length;
-  const tested = first.filter(t => Number.isFinite(t.vol24) && t.vol24 < RULES.active_volume_usd);
-  const contradicts = tested.filter(t => t.lastActive !== null && t.lastActive >= recent).length;
-  const auditWrong = [...audit].filter(t => t.alive || Math.abs((t.death ?? 0) - prev.get(t.mint).death) > 60e3).length;
+  const tested = first.filter(t => Number.isFinite(t.vol24) && t.vol24 < V);
+  const contradicts = tested.filter(t => t.candle24 >= V).length;
+  const auditWrong = [...audit].filter(t => (t.reserve >= RULES.alive_reserve_usd && t.candle24 >= V) || Math.abs(deathOf(t) - prev.get(t.mint).death) > 60e3).length;
   const h24Ok = withH24 >= 0.5 * list.length && tested.length >= 30 && contradicts <= REUSE_MAX_CONTRADICTIONS * tested.length
     && auditWrong <= REUSE_AUDIT.max_changed * audit.size;
   // How the two 24-hour figures compare where both exist and the candles traded at least the bar.
-  const both = first.filter(t => Number.isFinite(t.vol24) && t.candle24 >= RULES.active_volume_usd);
+  const both = first.filter(t => Number.isFinite(t.vol24) && t.candle24 >= V);
   const ratios = both.map(t => t.vol24 / t.candle24).sort((a, b) => a - b);
   const below = both.filter(t => t.vol24 < 0.9 * t.candle24).length;
-  console.log(`\nvolume_usd.h24 present for ${withH24}/${list.length} tokens. Check: ${contradicts} of ${tested.length} fetched tokens with volume_usd.h24 under $${RULES.active_volume_usd} had a 4-hour candle at or above it in the last 24 hours (should be 0; allowed ${Math.floor(REUSE_MAX_CONTRADICTIONS * tested.length)}). Where candles traded $${RULES.active_volume_usd}+ in the last 24 hours (${both.length} tokens): volume_usd.h24 / candle sum median ${ratios.length ? ratios[Math.floor(ratios.length / 2)].toFixed(2) : '-'}, ${below} under 0.9. ${h24Ok ? 'Trusted: reusing' : 'Not trusted: refetching'} ${later.length} quiet dropped-off tokens. Audit: ${audit.size} candidates fetched anyway, ${auditWrong} came out different from last run (should be 0).`);
+  console.log(`\nvolume_usd.h24 present for ${withH24}/${list.length} tokens. Check: ${contradicts} of ${tested.length} fetched tokens with volume_usd.h24 under $${V} had 4-hour candles summing to $${V} or more in the last 24 hours (should be 0; allowed ${Math.floor(REUSE_MAX_CONTRADICTIONS * tested.length)}). Where candles traded $${V}+ in the last 24 hours (${both.length} tokens): volume_usd.h24 / candle sum median ${ratios.length ? ratios[Math.floor(ratios.length / 2)].toFixed(2) : '-'}, ${below} under 0.9. ${h24Ok ? 'Trusted: reusing' : 'Not trusted: refetching'} ${later.length} quiet dropped-off tokens. Audit: ${audit.size} candidates fetched anyway, ${auditWrong} came out different from last run (should be 0).`);
   let reused = 0;
   for (const t of later) {
     if (h24Ok) {
       const p = prev.get(t.mint);
-      t.alive = false; t.death = p.death; t.loose = p.loose; t.cause = p.cause; t.peak = p.peak; t.series = p.series;
+      // Times come back from the previous snapshot rounded to 4 decimals of a day (about 9 seconds): keep L <= S <= D.
+      t.alive = false; t.death = Math.max(t.created, p.death); t.loose = Math.min(t.death, Math.max(t.created, p.loose ?? t.created));
+      t.cause = p.cause; t.peak = p.peak; t.series = p.series;
       reused++; tick();
     } else { await history(t); tick(); }
   }
-  // v24: USD traded in the 24 hours before now. volume_usd.h24 when the check above trusts it (it covers
-  // exactly 24 hours and exists for every token, reused or not); otherwise the sum of the 4-hour candles that
-  // started in the last 24 hours, which covers 20 to 24 hours and so can come out a little low.
+  // v24: USD traded in the 24 hours before now, the figure rule B judges. volume_usd.h24 when the check above
+  // trusts it (it covers exactly 24 hours and exists for every token, reused or not); otherwise the sum of the
+  // 4-hour candles that started in the last 24 hours, which covers 20 to 24 hours and so can come out a little low.
   // It must also not undercount: the candles it is compared with lie inside its 24 hours, so it should rarely
   // come out under them (allowing 10% for the two being read a moment apart).
   const v24Ok = h24Ok && (both.length < 20 || below <= 0.05 * both.length);
@@ -385,6 +395,8 @@ async function main() {
     else if (Number.isFinite(t.vol24)) { t.v24 = t.vol24; fromH24++; } // reused, so under the bar either way
     else t.v24 = null;
   }
+  // Status, drop-off and loosening for every fetched token, judged on the same v24 the snapshot writes.
+  for (const t of list) if (t.fetched) finalize(t);
   process.stdout.write('\n');
   console.log(`Reused ${reused} dropped-off tokens from the previous snapshot (no history call), fetched ${list.length - reused}. v24 from volume_usd.h24: ${fromH24}, from candles: ${fromCandles}. ${calls} calls`);
 
@@ -406,7 +418,7 @@ async function main() {
     // that started in the last 24 hours (20 to 24 hours). reused = dropped-off tokens carried over without a history call.
     v24_source: v24Ok ? 'token' : 'candles',
     run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, v24_from_token: fromH24, v24_from_candles: fromCandles },
-    rule_test: ruleTest(scene, { now, windowStart, fair }),
+    rule_check: ruleCheck(scene, { now, fair }),
     tokens: scene.map(t => ({
       s: t.symbol, n: t.name, m: t.mint, lp: t.lp, p: t.mainPool,
       L: day(t.created), D: t.death === null ? null : day(t.death), S: t.loose === null ? null : day(t.loose),
@@ -423,7 +435,7 @@ async function main() {
   const alive = snapshot.tokens.filter(t => t.D === null).length;
   const imgBytes = snapshot.tokens.reduce((n, t) => n + (t.img ? t.img.length + 9 : 0), 0);
   console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens, ${alive} still trading, ${calls} API calls. ${Math.round(text.length / 1024)} KB (${Math.round(gzipSync(text).length / 1024)} KB gzipped), of which img ${Math.round(imgBytes / 1024)} KB.`);
-  logRuleTest(snapshot);
+  logRuleCheck(snapshot);
 
   // 5. One-off coverage check, after the snapshot is safely written. Skipped once data/coverage.json exists.
   const wantCoverage = args.coverage === 'true' || (!LIMIT && !existsSync(COVERAGE_OUT));
@@ -433,6 +445,13 @@ async function main() {
       try { await coverageCheck(dexList, list); }
       catch (e) { console.log(`Coverage check failed, nothing written, will retry next run: ${redact(e.message)}`); }
     }
+  }
+
+  // 6. One-off dead-pool test, after the snapshot is safely written. Skipped once data/deadpool-test.json exists.
+  //    Nothing it finds changes the snapshot or the scene.
+  if (args.deadpool === 'true' || (!LIMIT && !existsSync(DEADPOOL_OUT))) {
+    try { await deadPoolTest(list, registry, now); }
+    catch (e) { console.log(`Dead-pool test failed, nothing written, will retry next run: ${redact(e.message)}`); }
   }
 }
 
@@ -686,87 +705,398 @@ function imageUrl(v) {
   return typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 300 && !/missing\.png/i.test(v) ? v : null;
 }
 
-// For each activity option in RULE_TEST: [the start of the last 4-hour candle at which it held, whether it
-// holds now]. It holds at a candle that traded the bar when the 24 hours ending with that candle (six candles)
-// have enough active windows and volume. "Now" uses the candles that started in the last 24 hours, as RULES does.
-// With one window and no volume this is exactly RULES: the last active candle, and an active candle in the last day.
-function ruleOptions(series, t, recent) {
-  const bar = RULES.active_volume_usd, out = {};
-  const nowRows = series.filter(([ts]) => ts >= recent);
-  const nowActive = nowRows.filter(([, x]) => x.v >= bar).length, nowVol = nowRows.reduce((s, [, x]) => s + x.v, 0);
-  for (const [key, a] of Object.entries(RULE_TEST.activity)) {
-    let lastQ = null;
-    for (let i = series.length - 1; i >= 0 && lastQ === null; i--) {
-      const [ts, x] = series[i];
-      if (x.v < bar) continue;
-      let n = 0, vol = 0;
-      for (let j = i; j >= 0 && series[j][0] >= ts - 20 * HOUR; j--) { vol += series[j][1].v; if (series[j][1].v >= bar) n++; }
-      if (n >= a.windows && vol >= (a.volume || 0)) lastQ = ts;
-    }
-    let nowOk = nowActive >= a.windows && nowVol >= (a.volume || 0);
-    if (a.trades) nowOk = Number.isFinite(t.trades24) ? nowOk && t.trades24 >= a.trades : null; // null: trade count unknown
-    out[key] = [lastQ, nowOk];
+// Rule B's drop-off point: the start of the last 4-hour candle g (g <= now) at which the 24 hours ending with that
+// candle, i.e. the candles that started in (g - 24 h, g], traded at least RULES.volume_24h_usd. That sum is the
+// token's trailing 24-hour volume at the end of candle g. It only falls between trading candles, so the points to
+// test are each trading candle and the five 4-hour steps after it (the window empties 20 hours after the candle).
+// Returns null if no 24 hours ever held the bar. series: [[start ms, { v }], ...] sorted by start.
+function lastQualified(series, now) {
+  const V = RULES.volume_24h_usd, points = new Set();
+  for (const [ts, x] of series) if (x.v > 0) for (let m = 0; m < 6; m++) if (ts + m * CANDLE <= now) points.add(ts + m * CANDLE);
+  for (const g of [...points].sort((a, b) => b - a)) {
+    let w = 0;
+    for (const [ts, x] of series) if (ts > g - WINDOW && ts <= g) w += x.v;
+    if (w >= V) return g;
   }
-  return out;
+  return null;
 }
 
-// A token's status under one option: still trading, or the time it dropped off. A token that dropped off under
-// RULES drops off under every option, never later. Reused tokens have no candles this run; they dropped off
-// under RULES and, if fair, within a week (canReuse), so the option cannot change what rule_test counts for them.
-function optionStatus(t, key, minReserve, now) {
-  if (!t.opt) return { alive: false, death: t.death };
-  const [lastQ, nowOk] = t.opt[key];
-  if (t.alive && t.reserve >= minReserve && nowOk === true) return { alive: true, death: null };
-  return { alive: false, death: Math.min(now, Math.max(t.created + HOUR, lastQ !== null ? lastQ + 4 * HOUR : t.created + HOUR)) };
-}
-
-// snapshot.rule_test: for each option (activity x liquidity), tokens in the scene still trading now, and fair
-// launches at least 7 days old that lasted a week (the page's week-one rule: alive, or dropped off more than
-// 7 days after launch). Arrays follow liquidity_usd. No option removes a launch: every count is out of the same tokens.
-function ruleTest(scene, { now, fair }) {
-  const bars = RULE_TEST.liquidity_usd, lps = [...new Set(scene.map(t => t.lp))];
+// snapshot.rule_check: the rule in use, counted by the script on its own (in milliseconds, before the snapshot rounds
+// times to days), so the log can check the snapshot's tokens reproduce it. Rule B was picked from the candidate
+// rules measured in rule_test (2 Dec 11:49 snapshot, docs/PLAN.md); that comparison is retired.
+function ruleCheck(scene, { now, fair }) {
+  const lps = [...new Set(scene.map(t => t.lp))], groups = ['all', ...lps], inG = g => t => g === 'all' || t.lp === g;
   const judged = scene.filter(t => fair(t) && t.created <= now - 7 * DAY);
-  const groups = ['all', ...lps], inG = g => t => g === 'all' || t.lp === g;
-  const still = {}, week = {};
-  for (const key of Object.keys(RULE_TEST.activity)) {
-    still[key] = {}; week[key] = {};
-    for (const g of groups) {
-      still[key][g] = bars.map(R => scene.filter(inG(g)).filter(t => optionStatus(t, key, R, now).alive).length);
-      week[key][g] = bars.map(R => judged.filter(inG(g)).filter(t => { const s = optionStatus(t, key, R, now); return s.alive || s.death - t.created > 7 * DAY; }).length);
-    }
-  }
-  const alive = scene.filter(t => t.alive);
+  const per = f => Object.fromEntries(groups.map(g => [g, f(scene.filter(inG(g)), judged.filter(inG(g)))]));
+  const R = RULES.alive_reserve_usd, V = RULES.volume_24h_usd, v = t => (Number.isFinite(t.v24) ? t.v24 : 0);
+  const alive = scene.filter(t => t.alive), dead = scene.filter(t => !t.alive);
   const q = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? [0.1, 0.25, 0.5, 0.75, 0.9].map(p => Math.round(s[Math.min(s.length - 1, Math.floor(p * s.length))])) : null; };
-  const windows = {};
-  alive.forEach(t => { windows[t.active24] = (windows[t.active24] || 0) + 1; });
+  const fromLaunch = t => t.loose - t.created < 60e3, noPhase = t => !fromLaunch(t) && t.death - t.loose < 60e3; // a minute of slack: reused times are rounded
+  const phase = dead.filter(t => !fromLaunch(t) && !noPhase(t)).map(t => (t.death - t.loose) / HOUR).sort((a, b) => a - b);
   return {
-    about: 'Candidate stricter still-trading rules, not in use. Each adds to rules (same $1,000 4-hour window bar). still_trading: tokens in the scene still trading now; lasted_week: of judged (fair launches at least 7 days old), how many lasted a week. Arrays follow liquidity_usd. Liquidity is known only now, so it changes who is still trading, not past drop-offs; trade counts likewise.',
-    liquidity_usd: bars,
-    activity: Object.fromEntries(Object.entries(RULE_TEST.activity).map(([k, a]) => [k, a.label])),
+    about: 'The still-trading rule in use (rules), counted by the script. still_trading: tokens in the scene still trading now. lasted_week: of judged (fair launches at least 7 days old: followed from birth or launched in the last 14 days), how many were still trading 7 days after launch. failing_now: tokens in the scene not trading now, by which bar they miss. drop_off: one_hour_after_launch = never held the volume bar (the one-hour rule, not a measured time); at_snapshot = dropped off at the snapshot time (mostly tokens that fail only on liquidity, whose candles still hold the volume bar). loosening: dropped-off tokens loose from launch, with no pale phase, or with a measured one.',
     scene: scene.length,
-    judged: Object.fromEntries(groups.map(g => [g, judged.filter(inG(g)).length])),
-    still_trading: still,
-    lasted_week: week,
-    // The tokens still trading under rules today, to judge where a bar falls: 10th, 25th, 50th, 75th, 90th percentiles.
+    judged: per((s, j) => j.length),
+    still_trading: per(s => s.filter(t => t.alive).length),
+    lasted_week: per((s, j) => j.filter(t => t.alive || t.death - t.created > 7 * DAY).length),
+    failing_now: {
+      liquidity_only: dead.filter(t => t.reserve < R && v(t) >= V).length,
+      volume_only: dead.filter(t => t.reserve >= R && v(t) < V).length,
+      both: dead.filter(t => t.reserve < R && v(t) < V).length,
+      by_launchpad_liquidity_only: Object.fromEntries(lps.map(lp => [lp, dead.filter(t => t.lp === lp && t.reserve < R && v(t) >= V).length])),
+    },
+    drop_off: {
+      one_hour_after_launch: dead.filter(t => Math.abs(t.death - (t.created + HOUR)) < 60e3).length,
+      at_snapshot: dead.filter(t => t.death >= now - 60e3).length,
+    },
+    loosening: {
+      from_launch: dead.filter(fromLaunch).length,
+      no_phase: dead.filter(noPhase).length,
+      measured: phase.length,
+      measured_median_hours: phase.length ? +phase[Math.floor(phase.length / 2)].toFixed(1) : null,
+      measured_a_day_or_more: phase.filter(h => h >= 24).length,
+    },
+    // The tokens still trading today: 10th, 25th, 50th, 75th, 90th percentiles.
     alive_now: {
       n: alive.length, percentiles: [10, 25, 50, 75, 90],
       reserve_usd: q(alive.map(t => t.reserve)), v24_usd: q(alive.map(t => t.v24)),
       trades24: q(alive.map(t => t.trades24)), trades_unknown: alive.filter(t => !Number.isFinite(t.trades24)).length,
-      active_windows_24h: windows,
     },
   };
 }
 
-// The log lines to check rule_test by, including that the current rule's row reproduces the scene's own counts.
-function logRuleTest(snapshot) {
-  const rt = snapshot.rule_test, W = snapshot.window_days;
+// The log lines to check rule_check by: the snapshot's tokens, counted the way the page counts (days, rounded),
+// must reproduce the script's counts; every token must have L <= S <= D <= window_days (S and D null together).
+function logRuleCheck(snapshot) {
+  const rc = snapshot.rule_check, W = snapshot.window_days, r = snapshot.rules;
   const T = snapshot.tokens, fairT = T.filter(t => t.f || t.L >= W - 14), el = fairT.filter(t => t.L <= W - 7);
   const alive = T.filter(t => t.D === null).length, lasted = el.filter(t => t.D === null || t.D - t.L > 7).length;
-  const ok = rt.still_trading.w1.all[0] === alive && rt.lasted_week.w1.all[0] === lasted && rt.judged.all === el.length;
-  console.log(`rule_test (liquidity bars ${rt.liquidity_usd.join(' / ')}; lasted a week out of ${rt.judged.all} judged fairly). Current rule row matches the snapshot: ${ok ? 'yes' : `NO (snapshot: ${alive} still trading, ${lasted} of ${el.length} lasted a week)`}`);
-  for (const k of Object.keys(rt.activity)) console.log(`  ${k.padEnd(7)} still trading ${rt.still_trading[k].all.join(' / ')}; lasted a week ${rt.lasted_week[k].all.join(' / ')}`);
-  const a = rt.alive_now;
-  console.log(`  still trading now (${a.n}), 10/25/50/75/90th percentiles: liquidity ${a.reserve_usd?.join(' / ')}; v24 ${a.v24_usd?.join(' / ')}; trades24 ${a.trades24?.join(' / ') ?? 'unknown'} (${a.trades_unknown} unknown); active windows in 24h ${JSON.stringify(a.active_windows_24h)}`);
+  const ok = rc.still_trading.all === alive && rc.lasted_week.all === lasted && rc.judged.all === el.length;
+  const bad = T.filter(t => (t.D === null) !== (t.S === null) || (t.D !== null && !(t.L <= t.S && t.S <= t.D && t.D <= W + 1e-4))).length;
+  console.log(`Rule B (main pool $${r.alive_reserve_usd}+, $${r.volume_24h_usd}+ traded in 24 hours): ${rc.still_trading.all} of ${rc.scene} still trading; ${rc.lasted_week.all} of ${rc.judged.all} fair launches at least 7 days old lasted a week. Snapshot reproduces these: ${ok ? 'yes' : `NO (snapshot: ${alive} still trading, ${lasted} of ${el.length} lasted a week)`}. Tokens breaking L <= S <= D: ${bad} (should be 0).`);
+  console.log(`  by launchpad, still trading: ${Object.entries(rc.still_trading).filter(([g]) => g !== 'all').map(([g, n]) => `${g} ${n}`).join(', ')}; lasted a week: ${Object.entries(rc.lasted_week).filter(([g]) => g !== 'all').map(([g, n]) => `${g} ${n}/${rc.judged[g]}`).join(', ')}`);
+  const f = rc.failing_now, d = rc.drop_off, l = rc.loosening, a = rc.alive_now;
+  console.log(`  not trading now: ${f.liquidity_only} fail only on liquidity (${Object.entries(f.by_launchpad_liquidity_only).map(([g, n]) => `${g} ${n}`).join(', ')}), ${f.volume_only} only on volume, ${f.both} on both. Drop-offs one hour after launch (never held the bar): ${d.one_hour_after_launch}; at the snapshot time: ${d.at_snapshot}.`);
+  console.log(`  loosening: ${l.from_launch} loose from launch, ${l.no_phase} with no pale phase, ${l.measured} measured (median ${l.measured_median_hours} hours, ${l.measured_a_day_or_more} a day or more).`);
+  console.log(`  still trading now (${a.n}), 10/25/50/75/90th percentiles: liquidity ${a.reserve_usd?.join(' / ')}; v24 ${a.v24_usd?.join(' / ')}; trades24 ${a.trades24?.join(' / ') ?? 'unknown'} (${a.trades_unknown} unknown)`);
+}
+
+// ---------------------------------------------------------------------------------------------
+// One-off dead-pool test (docs/PLAN.md, "From the hackathon check"; docs/research/hackathon-check-2-dec.md, item 3).
+// Can launches that already died be found straight from the API for an old window? If so, the 60-day scene could be
+// fair at the source and 30-day survival measurable. Tries, within budget_calls:
+//   a. include_inactive_source=true on tokens/multi, a single token, a single pool and pools/multi, for tokens we
+//      know dropped off (look-back sample and followed from birth), and whether last_trade_timestamp appears and
+//      matches our last trading candle;
+//   b. whether megafilter still lists the pools of launches we followed from birth that dropped off;
+//   c. megafilter on one hour 30 days ago: plain, reserve_in_usd_max, h24_volume_usd_max, tx_count_max, and
+//      include_inactive_source (which its docs do not list);
+//   d. exact counts of the pools megafilter lists in the same short window fresh, 15, 30 and 59 days ago (and a
+//      90-day probe), to see whether old windows hold the true launch volume or only a sliver;
+//   e. OHLCV for dead pools found in c, and a dead token's OHLCV with and without the flag;
+//   f. the raw pool record of a few Meteora DBC pools that trade $5,000+ a day but show almost no liquidity.
+// Every request is recorded with its HTTP status and (redacted) error, so a wrong parameter shows as a 4xx. Writes
+// data/deadpool-test.json once; later runs skip it while the file exists (force with --deadpool). Nothing here
+// changes the snapshot or the scene.
+// ---------------------------------------------------------------------------------------------
+const DEADPOOL_OUT = args['deadpool-out'] ?? 'data/deadpool-test.json';
+const DEADPOOL = {
+  budget_calls: 60,
+  filter_hours_ago: [720, 721],   // c: one full hour, 30 days ago
+  filters: {
+    plain: {},
+    reserve_max_1000: { reserve_in_usd_max: 1000 },
+    volume_24h_max_100: { h24_volume_usd_max: 100 },
+    no_trades_24h: { tx_count_max: 0, tx_count_duration: '24h' },
+    inactive: { include_inactive_source: true },
+    inactive_reserve_max_1000: { include_inactive_source: true, reserve_in_usd_max: 1000 },
+  },
+  // d: window length per launchpad, short enough that the fresh window fits in a few pages (Pump.fun lists about
+  // 1,000 new pools an hour when fresh, Meteora DBC about 80; data/coverage.json), the same at every age.
+  count: [{ dex: 'pump-fun', hours: 0.03 }, { dex: 'meteora-dbc', hours: 0.3 }],
+  count_ages_hours: [2, 360, 720, 1416],
+  count_max_pages: 3,
+  far_probe_hours: 2160,          // 90 days ago, page 1 only: does megafilter go back that far at all?
+};
+
+// One request that never throws: { status, body, error }. Retries 429 and 5xx like cg(). The key stays in the header.
+async function cgRaw(path, params = {}) {
+  const url = `${BASE}${path}${Object.keys(params).length ? '?' + new URLSearchParams(params) : ''}`;
+  let last = { status: 0, body: null, error: 'not sent' };
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const wait = lastCall + GAP_MS - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastCall = Date.now(); calls++;
+    try {
+      const res = await fetch(url, { headers: { 'x-cg-pro-api-key': KEY, accept: 'application/json' } });
+      const text = await res.text();
+      let body = null; try { body = JSON.parse(text); } catch { /* not JSON */ }
+      last = { status: res.status, body: res.ok ? body : null, error: res.ok ? null : redact(text.slice(0, 300)) };
+      if (res.status !== 429 && res.status < 500) return last;
+    } catch (e) { last = { status: 0, body: null, error: redact(e.message) }; }
+    await sleep(1000 * 2 ** attempt);
+  }
+  return last;
+}
+
+async function deadPoolTest(list, registry, now) {
+  const t0 = Date.now(), startCalls = calls;
+  const used = () => calls - startCalls, over = () => used() >= DEADPOOL.budget_calls;
+  const iso = ts => (Number.isFinite(ts) ? new Date(ts).toISOString() : null);
+  const num = x => (x === null || x === undefined || x === '' || !Number.isFinite(+x) ? null : Math.round(+x));
+  const requests = [], skipped = [];
+  console.log('Dead-pool test: can launches that already died be found from the API?');
+
+  // One recorded request. Returns the body (or null). The record holds no key: only the path, params and status.
+  async function ask(section, template, path, params = {}, addresses = []) {
+    if (over()) { skipped.push({ section, endpoint: template, params }); return null; }
+    const r = await cgRaw(path, params);
+    const rec = { section, endpoint: template, params, status: r.status, ...(r.error ? { error: r.error } : {}), ...(addresses.length ? { addresses } : {}) };
+    requests.push(rec);
+    return { body: r.body, rec };
+  }
+  const rowsOf = body => (Array.isArray(body?.data) ? body.data : body?.data ? [body.data] : []);
+  // Keys that could mark an inactive source or the last trade, on any record's attributes.
+  const markerKeys = attrs => Object.keys(attrs || {}).filter(k => /last_trade|inactive|active/i.test(k));
+  const lastTradeOf = attrs => {
+    const k = Object.keys(attrs || {}).find(x => /last_trade/i.test(x));
+    if (!k) return null;
+    const raw = attrs[k];
+    const ts = typeof raw === 'number' ? (raw < 1e12 ? raw * 1000 : raw) : /^\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(raw);
+    return { key: k, raw, at: iso(ts), ts };
+  };
+  const poolSummary = rows => {
+    const created = rows.map(p => Date.parse(p.attributes?.pool_created_at)).filter(Number.isFinite);
+    const res = rows.map(p => +p.attributes?.reserve_in_usd).filter(Number.isFinite);
+    const tx = p => { const h = p.attributes?.transactions?.h24; return h ? (+h.buys || 0) + (+h.sells || 0) : null; };
+    return {
+      count: rows.length,
+      created_earliest: iso(Math.min(...created)), created_latest: iso(Math.max(...created)),
+      reserve_usd_min: res.length ? Math.round(Math.min(...res)) : null, reserve_usd_max: res.length ? Math.round(Math.max(...res)) : null,
+      rows_reserve_under_1000: res.filter(x => x < 1000).length,
+      rows_no_trades_24h: rows.filter(p => tx(p) === 0).length,
+      marker_keys: markerKeys(rows[0]?.attributes),
+      samples: rows.slice(0, 5).map(p => ({
+        pool: p.attributes?.address, dex: p.relationships?.dex?.data?.id, created: p.attributes?.pool_created_at,
+        reserve_usd: num(p.attributes?.reserve_in_usd), volume_h24_usd: num(p.attributes?.volume_usd?.h24), tx_h24: tx(p),
+        ...(lastTradeOf(p.attributes) ? { last_trade: lastTradeOf(p.attributes).raw } : {}),
+      })),
+    };
+  };
+  // Our own view of a token, to compare with what the API says.
+  const ours = t => ({
+    mint: t.mint, lp: t.lp, launch_pool: t.launchPool, followed: !!t.followed, in_tokens_multi_this_run: !!t.inMulti,
+    created: iso(t.created), dropped_off: iso(t.death), cause: t.cause,
+    last_trading_candle: t.lastTradeCandle == null ? null : [iso(t.lastTradeCandle), iso(t.lastTradeCandle + CANDLE)],
+  });
+  // last_trade_timestamp matches when it falls inside our last trading candle (a minute's slack either side).
+  const matches = (lt, t) => (lt && Number.isFinite(lt.ts) && t.lastTradeCandle != null ? lt.ts >= t.lastTradeCandle - 60e3 && lt.ts <= t.lastTradeCandle + CANDLE + 60e3 : null);
+
+  // Tokens we know dropped off. Only tokens fetched this run have candles to compare with.
+  const dead = list.filter(t => t.fetched && t.alive === false);
+  const notInMulti = evenly(dead.filter(t => !t.inMulti).sort((a, b) => a.created - b.created), 10);
+  const oldDead = evenly(dead.filter(t => t.inMulti && t.death < now - 14 * DAY).sort((a, b) => a.lp.localeCompare(b.lp) || a.created - b.created), 10);
+  const followedDead = dead.filter(t => t.followed && t.created <= now - 6 * HOUR).sort((a, b) => a.created - b.created);
+  const probe = [...new Set([...notInMulti, ...oldDead, ...evenly(followedDead, 6)])].slice(0, 30);
+  const byMint = new Map(probe.map(t => [t.mint, t]));
+
+  // a. include_inactive_source on token and pool endpoints.
+  const flagOn = { include_inactive_source: true };
+  const multi = {};
+  for (const [label, extra] of [['plain', {}], ['inactive', flagOn]]) {
+    if (!probe.length) break;
+    const r = await ask('a_tokens_multi', '/onchain/networks/solana/tokens/multi/{addresses}', `/onchain/networks/solana/tokens/multi/${probe.map(t => t.mint).join(',')}`, extra, probe.map(t => t.mint));
+    const rows = rowsOf(r?.body);
+    const got = new Map(rows.map(x => [x.attributes?.address || addr(x.id), x.attributes || {}]));
+    multi[label] = got;
+    if (r) Object.assign(r.rec, { count: rows.length, asked: probe.length, marker_keys: markerKeys(rows[0]?.attributes), attribute_keys: Object.keys(rows[0]?.attributes || {}) });
+  }
+  const multiRows = probe.map(t => {
+    const p = multi.plain?.get(t.mint), f = multi.inactive?.get(t.mint), lt = lastTradeOf(f) || lastTradeOf(p);
+    return { ...ours(t), returned_plain: !!p, returned_with_flag: !!f, last_trade: lt ? { key: lt.key, raw: lt.raw, at: lt.at } : null, last_trade_in_our_last_candle: matches(lt, t) };
+  });
+
+  const singles = [];
+  for (const t of [notInMulti[0] || oldDead[0], oldDead[1] || followedDead[0]].filter(Boolean)) {
+    const row = ours(t);
+    for (const [label, extra] of [['plain', {}], ['inactive', flagOn]]) {
+      const r = await ask('a_token', '/onchain/networks/solana/tokens/{address}', `/onchain/networks/solana/tokens/${t.mint}`, extra, [t.mint]);
+      const a = rowsOf(r?.body)[0]?.attributes;
+      const lt = lastTradeOf(a);
+      if (r) Object.assign(r.rec, { returned: !!a, marker_keys: markerKeys(a), attribute_keys: Object.keys(a || {}) });
+      row[label] = { status: r?.rec.status ?? null, returned: !!a, last_trade: lt ? { key: lt.key, raw: lt.raw, at: lt.at } : null, last_trade_in_our_last_candle: matches(lt, t), volume_h24_usd: num(a?.volume_usd?.h24) };
+    }
+    singles.push(row);
+  }
+
+  const deadPools = [...new Set([...notInMulti, ...oldDead].map(t => t.launchPool).filter(Boolean))].slice(0, 10);
+  const poolTests = {};
+  if (deadPools.length) {
+    for (const [label, extra] of [['plain', {}], ['inactive', flagOn]]) {
+      const r = await ask('a_pool', '/onchain/networks/solana/pools/{address}', `/onchain/networks/solana/pools/${deadPools[0]}`, extra, [deadPools[0]]);
+      const rows = rowsOf(r?.body);
+      if (r) Object.assign(r.rec, poolSummary(rows), { attribute_keys: Object.keys(rows[0]?.attributes || {}) });
+      poolTests[`single_${label}`] = { status: r?.rec.status ?? null, returned: rows.length };
+    }
+    for (const [label, extra] of [['plain', {}], ['inactive', flagOn]]) {
+      const r = await ask('a_pools_multi', '/onchain/networks/solana/pools/multi/{addresses}', `/onchain/networks/solana/pools/multi/${deadPools.join(',')}`, extra, deadPools);
+      const rows = rowsOf(r?.body);
+      if (r) Object.assign(r.rec, poolSummary(rows), { asked: deadPools.length });
+      poolTests[`multi_${label}`] = { status: r?.rec.status ?? null, returned: rows.length, asked: deadPools.length };
+    }
+  }
+
+  // b. Does megafilter still list the pools of followed launches that dropped off? A window of 0.01 hours either side
+  //    of each pool's creation, page 1. Not found on a full page means the page could not hold them all: inconclusive.
+  const relist = [];
+  for (const t of followedDead.slice(0, 4)) {
+    const ago = (Date.now() - t.created) / HOUR;
+    const params = { networks: 'solana', dexes: t.lp, sort: 'pool_created_at_desc', pool_created_hour_min: +(ago - 0.01).toFixed(4), pool_created_hour_max: +(ago + 0.01).toFixed(4), page: 1 };
+    const r = await ask('b_followed_dead_in_megafilter', '/onchain/pools/megafilter', '/onchain/pools/megafilter', params);
+    const rows = rowsOf(r?.body), found = rows.some(p => p.attributes?.address === t.launchPool);
+    if (r) Object.assign(r.rec, poolSummary(rows));
+    relist.push({ ...ours(t), status: r?.rec.status ?? null, rows: rows.length, listed: r ? (found ? true : rows.length >= 20 ? 'inconclusive (page full)' : false) : null });
+  }
+
+  // c. Filters on one hour 30 days ago, page 1, for each launchpad in d.
+  const [F0, F1] = DEADPOOL.filter_hours_ago, filterRes = {}, deadFound = [];
+  for (const { dex } of DEADPOOL.count) {
+    filterRes[dex] = {};
+    let plainIds = null;
+    for (const [name, extra] of Object.entries(DEADPOOL.filters)) {
+      const params = { networks: 'solana', dexes: dex, sort: 'pool_created_at_desc', pool_created_hour_min: F0, pool_created_hour_max: F1, include: 'base_token', page: 1, ...extra };
+      const r = await ask('c_megafilter_filters', '/onchain/pools/megafilter', '/onchain/pools/megafilter', params);
+      if (!r) { filterRes[dex][name] = { skipped: 'budget' }; continue; }
+      const rows = rowsOf(r.body), ids = new Set(rows.map(p => p.id));
+      if (name === 'plain') plainIds = ids;
+      const sum = poolSummary(rows);
+      Object.assign(r.rec, sum);
+      const same = plainIds && name !== 'plain' && r.rec.status === 200 ? ids.size === plainIds.size && [...ids].every(i => plainIds.has(i)) : null;
+      filterRes[dex][name] = { status: r.rec.status, ...(r.rec.error ? { error: r.rec.error } : {}), count: rows.length, rows_reserve_under_1000: sum.rows_reserve_under_1000, rows_no_trades_24h: sum.rows_no_trades_24h, same_rows_as_plain: same, not_in_plain: plainIds ? [...ids].filter(i => !plainIds.has(i)).length : null };
+      for (const p of rows) {
+        const h = p.attributes?.transactions?.h24, tx = h ? (+h.buys || 0) + (+h.sells || 0) : null;
+        if (+p.attributes?.reserve_in_usd < 1000 || tx === 0) deadFound.push({ dex, pool: p.attributes?.address, mint: addr(p.relationships?.base_token?.data?.id), created: Date.parse(p.attributes?.pool_created_at), reserve: +p.attributes?.reserve_in_usd || 0, tx });
+      }
+    }
+  }
+
+  // d. Exact counts in a short window at each age, paged until a short page.
+  const counts = {};
+  for (const { dex, hours } of DEADPOOL.count) {
+    counts[dex] = { window_hours: hours, ages: [] };
+    for (const age of [...DEADPOOL.count_ages_hours, DEADPOOL.far_probe_hours]) {
+      const far = age === DEADPOOL.far_probe_hours, ids = new Set(), w = { hours_ago: [age, +(age + hours).toFixed(4)], pages: 0, pools: 0, ended: null };
+      let created = [], reserves = [];
+      for (let page = 1; ; page++) {
+        if (page > (far ? 1 : DEADPOOL.count_max_pages)) { w.ended = 'our page limit'; break; }
+        const r = await ask('d_megafilter_counts', '/onchain/pools/megafilter', '/onchain/pools/megafilter', { networks: 'solana', dexes: dex, sort: 'pool_created_at_desc', pool_created_hour_min: age, pool_created_hour_max: +(age + hours).toFixed(4), page });
+        if (!r) { w.ended = 'budget'; break; }
+        w.pages++;
+        if (r.rec.status !== 200) { w.ended = `HTTP ${r.rec.status}`; w.error = r.rec.error; break; }
+        const rows = rowsOf(r.body);
+        Object.assign(r.rec, { count: rows.length });
+        let fresh = 0;
+        for (const p of rows) if (!ids.has(p.id)) { ids.add(p.id); fresh++; created.push(Date.parse(p.attributes?.pool_created_at)); reserves.push(+p.attributes?.reserve_in_usd); }
+        if (rows.length < 20 || fresh === 0) { w.ended = rows.length === 0 ? (page === 1 ? 'no pools' : 'empty page') : fresh === 0 ? 'page repeated' : 'short page'; break; }
+      }
+      created = created.filter(Number.isFinite); reserves = reserves.filter(Number.isFinite).sort((a, b) => a - b);
+      Object.assign(w, {
+        pools: ids.size, exact: ['short page', 'no pools', 'empty page'].includes(w.ended),
+        created_earliest: iso(Math.min(...created)), created_latest: iso(Math.max(...created)),
+        reserve_usd_median: reserves.length ? Math.round(reserves[Math.floor(reserves.length / 2)]) : null,
+        rows_reserve_under_1000: reserves.filter(x => x < 1000).length,
+      });
+      counts[dex].ages.push(w);
+    }
+  }
+
+  // e. OHLCV for dead pools found in c (lowest liquidity first, one per launchpad), and for a dead token we know.
+  const ohlcvSummary = (rows, created) => {
+    const series = rows.map(([ts, , , , , v]) => [ts * 1000, { v: +v }]).sort((a, b) => a[0] - b[0]);
+    const traded = series.filter(([, x]) => x.v > 0);
+    const q = lastQualified(series, Date.now());
+    return {
+      candles: series.length, first: iso(series[0]?.[0]), last: iso(series.at(-1)?.[0]),
+      volume_usd: Math.round(series.reduce((s, [, x]) => s + x.v, 0)), last_trading_candle: iso(traded.at(-1)?.[0]),
+      rule_b_dropped_off: Number.isFinite(created) ? iso(Math.min(Date.now(), Math.max(created + HOUR, q !== null ? q + CANDLE : created + HOUR))) : null,
+    };
+  };
+  const ohlcv = [];
+  const picks = DEADPOOL.count.map(({ dex }) => deadFound.filter(p => p.dex === dex && p.pool).sort((a, b) => a.reserve - b.reserve)[0]).filter(Boolean);
+  for (const [i, p] of picks.entries()) {
+    for (const [label, extra] of i === 0 ? [['plain', {}], ['inactive', flagOn]] : [['plain', {}]]) {
+      const r = await ask('e_ohlcv_dead_pool', '/onchain/networks/solana/pools/{address}/ohlcv/hour', `/onchain/networks/solana/pools/${p.pool}/ohlcv/hour`, { aggregate: 4, limit: 1000, currency: 'usd', ...extra }, [p.pool]);
+      const rows = r?.body?.data?.attributes?.ohlcv_list || [];
+      const s = ohlcvSummary(rows, p.created);
+      if (r) Object.assign(r.rec, s);
+      ohlcv.push({ kind: 'pool found by megafilter', flag: label, dex: p.dex, pool: p.pool, mint: p.mint, created: iso(p.created), reserve_usd: Math.round(p.reserve), tx_h24: p.tx, status: r?.rec.status ?? null, ...s });
+    }
+  }
+  const known = notInMulti[0] || oldDead[0];
+  if (known) {
+    for (const [label, extra] of [['plain', {}], ['inactive', flagOn]]) {
+      const r = await ask('e_ohlcv_known_dead_token', '/onchain/networks/solana/tokens/{address}/ohlcv/hour', `/onchain/networks/solana/tokens/${known.mint}/ohlcv/hour`, { aggregate: 4, limit: 1000, currency: 'usd', ...extra }, [known.mint]);
+      const rows = r?.body?.data?.attributes?.ohlcv_list || [];
+      const s = ohlcvSummary(rows, known.created);
+      if (r) Object.assign(r.rec, s);
+      ohlcv.push({ kind: 'token we know dropped off', flag: label, ...ours(known), status: r?.rec.status ?? null, ...s });
+    }
+  }
+
+  // f. Meteora DBC pools that trade $5,000+ a day but show almost no liquidity: the raw record, logged once.
+  const dbc = list.filter(t => t.lp === 'meteora-dbc' && t.reserve < 10 && Number.isFinite(t.v24) && t.v24 >= RULES.volume_24h_usd && t.mainPool).slice(0, 6);
+  let dbcProbe = null;
+  if (dbc.length) {
+    const pools = dbc.map(t => t.mainPool);
+    const r = await ask('f_dbc_reserve', '/onchain/networks/solana/pools/multi/{addresses}', `/onchain/networks/solana/pools/multi/${pools.join(',')}`, {}, pools);
+    const rows = rowsOf(r?.body);
+    dbcProbe = {
+      status: r?.rec.status ?? null, asked: pools.length,
+      main_pool_is_launch_pool: dbc.filter(t => t.mainPool === t.launchPool).length,
+      first_raw_attributes: rows[0]?.attributes ?? null,
+      rows: rows.map(p => ({ pool: p.attributes?.address, dex: p.relationships?.dex?.data?.id, reserve_usd: p.attributes?.reserve_in_usd, volume_h24_usd: num(p.attributes?.volume_usd?.h24), tx_h24: p.attributes?.transactions?.h24 ?? null, locked_liquidity_percentage: p.attributes?.locked_liquidity_percentage ?? null })),
+    };
+  }
+
+  // Summary, computed from the results above.
+  const st = label => requests.filter(r => r.section === label).map(r => r.status);
+  const fr = (dex, k) => { const x = filterRes[dex]?.[k]; return !x ? 'not run' : x.skipped ? 'skipped' : x.status !== 200 ? `HTTP ${x.status}` : `${x.count} rows (${x.rows_reserve_under_1000} under $1,000 liquidity, ${x.rows_no_trades_24h} without trades in 24 h${x.same_rows_as_plain === true ? ', same rows as plain' : x.same_rows_as_plain === false ? `, ${x.not_in_plain} not in plain` : ''})`; };
+  const lts = [...multiRows.filter(r => r.last_trade), ...singles.flatMap(s => ['plain', 'inactive'].map(k => ({ ...s[k], mint: s.mint })).filter(x => x.last_trade))];
+  const summary = [
+    `a. tokens/multi, ${probe.length} tokens that dropped off (${notInMulti.length} the main run's tokens/multi left out, ${oldDead.length} older than 14 days, ${followedDead.length ? Math.min(6, followedDead.length) : 0} followed from birth): plain returned ${multiRows.filter(r => r.returned_plain).length} (HTTP ${st('a_tokens_multi')[0] ?? '-'}), with include_inactive_source ${multiRows.filter(r => r.returned_with_flag).length} (HTTP ${st('a_tokens_multi')[1] ?? '-'}); only with the flag: ${multiRows.filter(r => r.returned_with_flag && !r.returned_plain).length}.`,
+    `a. single token: ${singles.map(s => `${s.mint.slice(0, 6)}… plain ${s.plain?.status ?? '-'}${s.plain?.returned ? '' : ' (not returned)'}, flag ${s.inactive?.status ?? '-'}${s.inactive?.returned ? '' : ' (not returned)'}`).join('; ') || 'none'}. Pools: single plain ${poolTests.single_plain?.status ?? '-'} / flag ${poolTests.single_inactive?.status ?? '-'}; multi ${poolTests.multi_plain?.returned ?? '-'} of ${deadPools.length} plain, ${poolTests.multi_inactive?.returned ?? '-'} with the flag.`,
+    `a. last_trade_timestamp (or any last_trade key) seen on ${lts.length} records; inside our last trading 4-hour candle for ${lts.filter(x => x.last_trade_in_our_last_candle === true).length}, outside for ${lts.filter(x => x.last_trade_in_our_last_candle === false).length}.`,
+    `b. followed launches that dropped off, still listed by megafilter around their creation time: ${relist.filter(r => r.listed === true).length} of ${relist.length} (not listed ${relist.filter(r => r.listed === false).length}, inconclusive ${relist.filter(r => typeof r.listed === 'string').length}).`,
+    ...DEADPOOL.count.map(({ dex }) => `c. ${dex}, one hour ${F0 / 24} days ago, page 1: ${Object.keys(DEADPOOL.filters).map(k => `${k} ${fr(dex, k)}`).join('; ')}.`),
+    ...DEADPOOL.count.map(({ dex, hours }) => `d. ${dex}, pools listed in a ${Math.round(hours * 60)}-minute window: ${(counts[dex]?.ages || []).map(w => `${w.hours_ago[0] >= 48 ? `${Math.round(w.hours_ago[0] / 24)} days` : `${w.hours_ago[0]} hours`} ago ${w.ended?.startsWith('HTTP') ? w.ended : `${w.pools}${w.exact ? '' : '+'}`}`).join(', ')}.`),
+    `e. OHLCV: ${ohlcv.map(o => `${o.kind} (${o.flag}) HTTP ${o.status}, ${o.candles} candles${o.candles ? `, last trade candle ${o.last_trading_candle}` : ''}`).join('; ') || 'nothing to fetch'}.`,
+    `f. Meteora DBC pools trading $${RULES.volume_24h_usd}+ with under $10 liquidity: ${dbcProbe ? `${dbcProbe.rows.length} of ${dbcProbe.asked} returned (HTTP ${dbcProbe.status}); reserve_in_usd ${dbcProbe.rows.map(r => r.reserve_usd).join(', ')}` : 'none in this run'}.`,
+  ];
+  const out = {
+    generated_at: new Date(t0).toISOString(),
+    purpose: 'One-off: can launches that already died be found straight from the CoinGecko API for an old window (docs/PLAN.md, "From the hackathon check"; docs/research/hackathon-check-2-dec.md, item 3)? Nothing here changes the snapshot or the scene.',
+    method: [
+      'Every request is listed in requests with its endpoint, parameters (never the key), HTTP status and any error text (redacted).',
+      'Dead means dropped off under rules in this run (rule B), from this run\'s candles. last_trade_timestamp is compared with the 4-hour candle of the token\'s last trade.',
+      'd counts the pools megafilter lists in the same short window at each age, paged to a short page; exact is true when it got there. If old windows list far fewer pools than fresh ones, listings drop dead pools.',
+      'c records whether each filter changed the rows (same_rows_as_plain): a parameter megafilter ignores returns the plain rows rather than an error.',
+    ],
+    settings: DEADPOOL,
+    rules: RULES,
+    api: { calls: used(), minutes: +((Date.now() - t0) / 60e3).toFixed(1), skipped_for_budget: skipped },
+    summary,
+    a_tokens: { tokens_multi: multiRows, single_tokens: singles, pools: poolTests },
+    b_followed_dead_in_megafilter: relist,
+    c_megafilter_filters: { hours_ago: DEADPOOL.filter_hours_ago, results: filterRes },
+    d_megafilter_counts: counts,
+    e_ohlcv: ohlcv,
+    f_dbc_reserve: dbcProbe,
+    requests,
+  };
+  mkdirSync(dirname(DEADPOOL_OUT), { recursive: true });
+  writeFileSync(DEADPOOL_OUT, JSON.stringify(out, null, 1));
+  summary.forEach(s => console.log(`  ${s}`));
+  console.log(`Wrote ${DEADPOOL_OUT}: ${requests.length} requests, ${used()} API calls for the test.`);
 }
 
 function downsample(a, n) {
