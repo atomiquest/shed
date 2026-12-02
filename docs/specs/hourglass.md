@@ -69,7 +69,9 @@ Numbers are from the snapshot of 1 Dec (21:49 UTC), counted the way the page cou
 - Next to the shoulders: 77 still trading. Next to the pile: 2,258 dropped off. Both are counts of the tokens in the scene (`L` from 0 to `window_days`), so they always add up to the launches shown.
 - The headline keeps fair survival, a different subset: 7 of 346 fair launches old enough to judge lasted a week (2.0%, shown as "1 in 49"). The figures don't conflict, but the sentence should make clear that "1 in 49" comes from the fair subset, not from the 2,258.
 
-## Proportions: turnip with a curl (decided 2 Dec 2026)
+## Proportions: turnip with a curl (ON HOLD, don't build)
+
+**On hold since 2 Dec, 10:00:** atomiquest dropped the swollen turnip tail (not every gecko has one). A new pick with an ordinary tapered tail is coming; this section will be rewritten. Don't build it.
 
 atomiquest found the long thin tail too much for the head. Picked from the proportion study: "Turnip with a curl", the build of the real turnip-tailed gecko (a tree-trunk gecko with a wide head, stout body and a swollen tail about as long as its body), with the thin end of the tail curled. Reference: `docs/research/proportion-study/index.html` (head `stout`, tail `turnipCurl`, `relax`) and `four-plus-five.png`. The study's numbers are in its own coordinates; below they are given as ratios so they carry over to `GEO`.
 

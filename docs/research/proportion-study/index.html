@@ -23,9 +23,10 @@ figcaption b{display:block;font:600 21px/1.15 Anybody,sans-serif;font-stretch:96
 figcaption p{margin:4px 0 0;color:var(--mute);font-size:15px}
 figcaption .n{color:var(--ink);font-variant-numeric:tabular-nums}
 h2{margin:36px 0 6px;font:600 clamp(24px,2.6vw,34px)/1.1 Anybody,sans-serif;font-stretch:110%}
+.sheet.three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1100px}
 .sheet.four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1460px}
 .foot{margin-top:22px;color:var(--mute);font-size:14px;max-width:80ch}
-@media(max-width:1000px){.sheet,.sheet.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.sheet,.sheet.four,.sheet.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -36,6 +37,9 @@ h2{margin:36px 0 6px;font:600 clamp(24px,2.6vw,34px)/1.1 Anybody,sans-serif;font
 <h2>Four and five together</h2>
 <p class="sub">The turnip-tailed build with the curled tip. The dead still fill the tail from the tip, so the curl fills first, then the swollen part. When a tail drops, its curl relaxes as it falls, so it lies nearly straight at the foot of the tree.</p>
 <div class="sheet four" id="sheet2"></div>
+<h2>An ordinary gecko tail</h2>
+<p class="sub">No turnip: a tail that is thick at the base and tapers to a point, as most geckos' tails do, about as long as the body. The head and trunk are the stout build in all three.</p>
+<div class="sheet three" id="sheet3"></div>
 <p class="foot">Shape reference for the turnip tail: the turnip-tailed gecko (Thecadactylus rapicauda), a big tree-trunk gecko with a wide head and a thick tail about as long as its body. Colours stay the green placeholder until the species is picked.</p>
 </main>
 <script>
@@ -61,7 +65,9 @@ const TAILS={
  turnip:{ctrl:[[300,540],[303,610],[302,680],[297,745],[293,800],[294,836]],w:(f,hip)=>cosI([[0,hip],[.14,hip+24],[.34,hip+38],[.56,hip+26],[.78,hip-6],[.92,24],[1,6]],f)},
  turnipCurl:{ctrl:spiral(660,58,.24,5.4),w:(f,hip)=>cosI([[0,hip],[.1,hip+22],[.25,hip+36],[.42,hip+24],[.55,hip-8],[.66,40],[.82,22],[1,5]],f)},
  turnipCoil:{ctrl:spiral(640,74,.2,7.3),w:(f,hip)=>cosI([[0,hip],[.08,hip+22],[.2,hip+36],[.34,hip+24],[.45,hip-8],[.55,42],[.78,22],[1,5]],f)},
- curl:{ctrl:(()=>{const o=[[299,560],[299,650]],r0=84,cx=299+r0,cy=720,b=.19;for(let p=0;p<=7.6;p+=.22){const r=r0*Math.exp(-b*p),th=Math.PI-p;o.push([cx+r*Math.cos(th),cy+r*Math.sin(th)])}return o})(),w:longW}
+ taper:{ctrl:[[305,540],[314,620],[312,700],[302,780],[297,840],[303,874]],w:(f,hip)=>cosI([[0,hip],[.12,hip*.9],[.4,hip*.66],[.7,hip*.38],[.9,hip*.15],[1,4]],f)},
+ taperCurl:{ctrl:spiral(650,62,.22,5.6),w:(f,hip)=>cosI([[0,hip],[.12,hip*.9],[.4,hip*.66],[.62,hip*.44],[.85,hip*.2],[1,4]],f)},
+ curl:{ctrl:(()=>{const o=[[299,560],[299,650]],r0=84,cx=299+r0,cy=720,b=.19;for(let p=0;p<=7.6;p+=.22){const r=r0*Math.exp(-b*p),th=Math.PI-p;o.push([cx+r*Math.cos(th),cy+r*Math.sin(th)])}return o})(),w:(f,hip)=>longW(f)*hip/60}
 };
 
 function build(o){
@@ -154,7 +160,12 @@ const out=[];let k0=0;
 function render(list,el){for(const o of list){const g=build(o),f=document.createElement('figure'),cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',o.name+': '+o.note);f.append(cv);draw(cv,g);if(!k0)k0=g.k;
  const cap=document.createElement('figcaption');cap.innerHTML=`<b>${o.name}</b><p>${o.note}</p><p class="n">Tail ${(g.TL/g.Lb).toFixed(1)}× the body. Holds ${g.TS.length} dead. Drawn ${(g.k/k0).toFixed(2)}× today's size.</p>`;f.append(cap);el.append(f);
  out.push({name:o.name,tailToBody:+(g.TL/g.Lb).toFixed(2),holds:g.TS.length,size:+(g.k/k0).toFixed(2)})}}
-render(OPTS,document.getElementById('sheet'));render(OPTS2,document.getElementById('sheet2'));
+const OPTS3=[
+ {name:'Tapered tail',head:'stout',tail:'taper',note:'A plain gecko tail, about as long as the body, hanging with a slight bend.'},
+ {name:'Tapered tail with a curl',head:'stout',tail:'taperCurl',relax:1,note:'The same tail, a little longer, with the thin end curled up.'},
+ {name:'Long tail with a curl',head:'stout',tail:'curl',relax:1,note:'Option five\'s long curled tail on the stout build.'}
+];
+render(OPTS,document.getElementById('sheet'));render(OPTS2,document.getElementById('sheet2'));render(OPTS3,document.getElementById('sheet3'));
 window.__study=out;
 }
 </script>

@@ -54,7 +54,7 @@ python3 -m http.server 8000                           # view the page; wallet lo
 
 - Voice: a naturalist's field note about one strange creature, told with real numbers. Plain words, sentence case, no hype.
 - Palette: **the gecko is becoming green; the species (and so the palette) is not decided yet, so don't redesign colours until docs/PLAN.md says it's picked.** Current placeholder (one night palette in light and dark mode): ground `#0F2B27`, deep `#0A201C`, gecko skin `#FF9A52` / `#E5763A`, light skin `#FFC48A`, spots `#8E3A1C`, shed skin `#CFDDD4`, ink `#E8F1EA`, muted `#A3C2B7`, lines `#2A5249`.
-- Proportions: the turnip-tailed gecko's build (wide head, stout body) with a swollen tail about as long as the body whose thin end curls. Details in the spec's "Proportions" section.
+- Proportions: being re-decided (see docs/PLAN.md); keep the current shape until the spec says otherwise.
 - Type: Anybody (display; the wordmark tapers by width and weight like a tail) and Figtree (reading). Tabular numbers for figures.
 - Motion: one orchestrated moment (the month playing back). Everything else answers a visitor's action. Respect `prefers-reduced-motion`.
 - Avoid: neon-on-black crypto look, purple gradients, card grids with identical shadows, all-caps eyebrow labels, emoji icons.
