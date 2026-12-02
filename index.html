@@ -627,6 +627,9 @@ const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
 const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/GT-Lockup-1.svg';
 function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=Math.PI/6+q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r*1.12)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
+// how many launches in the data shown share a ticker (copycats are launches too; the card names them, the address tells them apart)
+let tickFor=null,tickN=new Map();
+function tickCount(tk){if(tickFor!==toks){tickFor=toks;tickN=new Map();for(const x of toks)tickN.set(x.tick,(tickN.get(x.tick)||0)+1)}return tickN.get(tk)||1}
 function drawCard(t,logo){
  const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L;
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
@@ -642,7 +645,7 @@ function drawCard(t,logo){
  c.restore();
  let x=500;c.fillStyle=P.skin;c.textBaseline='middle';for(const [ch,w,s] of [['S',900,50],['H',700,41],['E',500,33],['D',300,26]]){c.font=`${w} ${s}px Anybody, sans-serif`;c.fillText(ch,x,84);x+=c.measureText(ch).width+3}
  c.textBaseline='alphabetic';c.fillStyle=P.ink;fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
- c.fillStyle=P.mute;c.font='500 28px Figtree, sans-serif';c.fillText(t.name,500,248);
+ {const nk=tickCount(t.tick),nm=nk>1?`${t.name} · one of ${fmt(nk)} launches called ${t.tick} in ${MODE==='wallet'?'this wallet':'our sample'}`:t.name;c.fillStyle=P.mute;fitFont(c,nm,640,28,500,'Figtree');c.fillText(nm,500,248)}
  let pts=[],pk=0,pa=0,l2,now;
  if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});l2=`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;now=!dd?(t.v24!=null?`Last 24 hours: ${money(t.reserve)} liquidity, ${money(t.v24)} traded`:`Liquidity now: ${money(t.reserve)}`):''}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
@@ -766,7 +769,7 @@ $('#ptext').textContent=`Share of tokens still trading ${MONTH?'one week and one
 function srcNote(){const src=$('#src1'),ep=['/onchain/pools/megafilter','/onchain/networks/solana/tokens/multi','/onchain/networks/solana/tokens/{address}/ohlcv'],parts=MODE==='wallet'?[WSAMPLE?'This sample wallet is made up for the preview. For a real wallet, its token accounts come from Solana RPC ':'Token accounts from Solana RPC ','getTokenAccountsByOwner','. Where each token trades from ',ep[1],'. When trading stopped from its daily chart at ',ep[2],'.']:[LIVE?'Launches from ':'This preview uses sample data. Live, launches come from ',ep[0],' on each launchpad, sorted by pool creation time. Where each token trades now from ',ep[1],'. When trading stopped from 4-hour candles at ',ep[2],'.'];
  src.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
 srcNote();
-if(LIVE)$('#note').textContent=`Live CoinGecko API data as of ${asOf}: ${fmt(N)} launches sampled across ${rowsH.length} launchpads. A token counts as still trading if its main pool holds at least $${fmt(snap.rules?.alive_reserve_usd??1000)} and it traded at least $${fmt(snap.rules?.active_volume_usd??1000)} in a 4-hour window during the last 24 hours. Survival uses only launches from the last 14 days plus every launch SHED has followed from birth since ${new Date(snap.followed_since||snap.generated_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}: older launches are left out because dead pools drop out of the listings, which would flatter the numbers.`;
+if(LIVE)$('#note').textContent=`"Still trading", "dropped off", loosening and copycat notes are SHED's own labels, worked out from CoinGecko data; they are not CoinGecko fields. Live CoinGecko API data as of ${asOf}: ${fmt(N)} launches sampled across ${rowsH.length} launchpads. A token counts as still trading if its main pool holds at least $${fmt(snap.rules?.alive_reserve_usd??1000)} and it traded at least $${fmt(snap.rules?.active_volume_usd??1000)} in a 4-hour window during the last 24 hours. Survival uses only launches from the last 14 days plus every launch SHED has followed from birth since ${new Date(snap.followed_since||snap.generated_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}: older launches are left out because dead pools drop out of the listings, which would flatter the numbers.`;
 build();schedule();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
 const ro=new ResizeObserver(()=>resize());ro.observe(stage);
 requestAnimationFrame(frame);
