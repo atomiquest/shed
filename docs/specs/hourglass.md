@@ -149,6 +149,9 @@ Checking a wallet should be worth doing more than once. Four parts, in this orde
 4. **The contract address, with a copy button:** shown shortened (first 4 and last 4 characters) next to a "Copy address" button that copies the full mint and says "Copied".
 5. **Say how alive "still trading" is.** CLAUDIA AI (2 Dec snapshot) reads "Still attached after 55 days, with $2.1K liquidity", but it passed the old $1,000 rule with one 4-hour window of $1,836 in the last day and $13 to $80 in the others. Rule B (2 Dec) no longer counts it as still trading; the card still states the last day plainly: liquidity and how much traded in the last 24 hours.
 
+6. **A link to the token on CoinGecko** (atomiquest, 2 Dec): a "View on CoinGecko" link on the card when the token has a CoinGecko coin page (`coingecko_coin_id` from tokens/multi, which the script already calls; store it in the snapshot and the wallet reply), to `https://www.coingecko.com/en/coins/{id}`. Most launchpad tokens have none, so otherwise "View on GeckoTerminal", to its main pool: `https://www.geckoterminal.com/solana/pools/{pool}` (the snapshot's `p`). Both with `?utm_source=shed&utm_medium=referral`, opening in a new tab. Not in the saved card image.
+7. **Names as the data has them** (atomiquest, 2 Dec): every name and ticker is shown unmasked, in the card, tooltips and the share text. Only invisible direction-control characters are removed (they change nothing visible; U+202E would reverse the text).
+
 ## Must hold
 
 - Every scale is a real token; counts on the page match the scene.

@@ -110,9 +110,10 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - Calibrate Bonk.fun and StonkFun with their launches followed from birth once there are 10 or more of each, then re-run the check
   - Optional re-run on 12 Dec for 5 to 12 Nov
 - [ ] Token names: show every name and ticker exactly as the data has it, no masking (atomiquest, 2 Dec: "nothing mask, we display as it is"). Still do:
-  - Strip invisible direction-control characters (U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, U+FEFF) from names and tickers where they're shown: they change nothing visible, but U+202E reverses the text and scrambles the card. Pending atomiquest's OK
-  - Open, for atomiquest: leave slur names out of the "Share on X" text only (the post goes out from atomiquest's account and tags @coingecko_api). The 2 Dec snapshot has 2 tokens named with a racial slur and 5 with an ableist slur
+  - Strip invisible direction-control characters (U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, U+FEFF) from names and tickers where they're shown: they change nothing visible, but U+202E reverses the text and scrambles the card (a display fix, not masking; atomiquest can veto)
+  - Share text keeps the name as it is too (atomiquest, 2 Dec: visitors decide what they post)
   - The artifact preview published on 2 Dec masks those 7 names in a copy of the snapshot; the next preview shows them as they are
+- [ ] Token card: a link to the token on CoinGecko (its coin page if it has one, otherwise its main pool on GeckoTerminal), with our UTM (spec: "Token card", point 6; atomiquest, 2 Dec)
 - [ ] Snapshot 24-hour volume too high (data-analyst, 2 Dec): 16 of the 47 tokens the snapshot marks still trading (15 Meteora DBC, 1 Pump.fun, all liquidity unknown) have CoinGecko 24-hour volume of $5,000 or more but under $5,000 in all their 4-hour candles; the script's check only catches a 24-hour figure that's too low. Inflates DBC "still trading" and DBC day-one on the page; fix in the script with a data-analyst review
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2
