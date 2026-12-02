@@ -8,6 +8,7 @@ ChatGPT makes still images for SHED: concept art, colour studies and promo image
 2. Open the project's instructions and paste everything in the box under "Project instructions" below.
 3. Add one file to the project: `docs/research/art/reference/gecko-proportions.png` (the gecko's pose and proportions).
 4. Start a chat inside the project and send the first prompt from "First jobs".
+5. Optional, so you don't have to copy prompts: in ChatGPT, open **Settings → Plugins → GitHub**, connect, and allow only `atomiquest/shed`. Then add the paragraph under "Reading briefs from the repo" to the project instructions. ChatGPT can read the repo but not write to it, so its images still come back through you.
 
 ## Project instructions
 
@@ -33,6 +34,16 @@ Style: a naturalist's field illustration of one strange creature. Flat, clean sh
 
 How to work: before generating, restate the brief in one line. When exploring, make 2 or 3 variations. Under each image, give the exact prompt you used, the aspect ratio, and one idea for what to try next. If a request breaks a rule above, say so and offer the closest version that doesn't.
 ```
+
+## Reading briefs from the repo
+
+Add this paragraph at the end of the project instructions once GitHub is connected:
+
+```
+Briefs from the team: when atomiquest says "next brief", open docs/research/art/briefs.md in the GitHub repo atomiquest/shed, take the first brief marked open, and follow it under these instructions. Read CLAUDE.md in that repo if you need more context about the project. You can't write to the repo: atomiquest brings your images back to the team, so end each reply with the brief's number and the exact prompt you used.
+```
+
+New briefs from OG SHED go in `docs/research/art/briefs.md`. The jobs below are the first four, also in that file.
 
 ## First jobs
 

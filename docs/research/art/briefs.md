@@ -1,0 +1,28 @@
+# Briefs for the illustrator
+
+OG SHED writes briefs here; the illustrator (a ChatGPT project with read access to this repo) takes the first brief marked **open** when atomiquest says "next brief". It can't write to the repo, so atomiquest brings the images back to OG SHED, who files the keepers in this folder and marks the brief **done**.
+
+Every brief follows the project instructions in `docs/illustrator.md`. The pose and proportions are in `reference/gecko-proportions.png` (uploaded to the ChatGPT project).
+
+## 1. Colour studies: done (sent 2 Dec)
+
+Our gecko three times side by side, in the colours of the giant day gecko, the gold dust day gecko and the lined day gecko. For the species decision.
+
+## 2. The whole scene: open
+
+- **For:** the look of the site and the README's first image
+- **Aspect:** tall, 2:3
+- **Brief:** our gecko clinging head-up to a dark tree trunk at night. A few pale scales are falling from its hips into its curled tail, which is about half full of pale scales from the tip up. At the foot of the tree, two dropped pale tails lie nearly straight on the ground. Keep the top quarter plain bark, as space for a title. No text.
+- **Colours:** the placeholder green unless atomiquest has picked a species by then; if so, use that species' colours.
+
+## 3. Demo video thumbnail: open
+
+- **For:** the 3-minute demo video (YouTube or Loom)
+- **Aspect:** wide, 16:9
+- **Brief:** our gecko on the right third, close enough that its curled tail and pale scales read at small size; plain dark bark across the left two thirds for a title we'll add. Strong contrast so it reads as a small thumbnail. No text.
+
+## 4. X header: waiting for the species
+
+- **For:** atomiquest's X profile during the build
+- **Aspect:** very wide, 3:1
+- **Brief:** dark bark across the whole width, our gecko small on the right, and three dropped pale tails lying at the bottom edge. Calm and spare, lots of empty bark. No text.
