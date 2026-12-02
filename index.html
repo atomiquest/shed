@@ -302,7 +302,7 @@ function schedule(){
  let dy=0;for(const c of drops)for(let q=0;q<n;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[iB+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[iB+q]/2*sg;
   for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
  // which pile scales are hidden under a newer tail
- const outl=drops.map(c=>{const o=[];for(let q=0;q<n;q+=2)o.push([c.fx[q]+c.fnx[q]*RW[iB+q]/2,c.fy[q]+c.fny[q]*RW[iB+q]/2]);for(let q=n-1;q>=0;q-=2)o.push([c.fx[q]-c.fnx[q]*RW[iB+q]/2,c.fy[q]-c.fny[q]*RW[iB+q]/2]);return o});
+ const outl=drops.map(c=>{const o=[];for(let q=0;q<n;q++)o.push([c.fx[q]+c.fnx[q]*(RW[iB+q]/2+.6),c.fy[q]+c.fny[q]*(RW[iB+q]/2+.6)]);for(let q=n-1;q>=0;q--)o.push([c.fx[q]-c.fnx[q]*(RW[iB+q]/2+.6),c.fy[q]-c.fny[q]*(RW[iB+q]/2+.6)]);return o});
  const inside=(x,y,o)=>{let a=false;for(let u=0,v=o.length-1;u<o.length;v=u++){const [xu,yu]=o[u],[xv,yv]=o[v];if((yu>y)!==(yv>y)&&x<(xv-xu)*(y-yu)/(yv-yu)+xu)a=!a}return a};
  HID=new Uint8Array(N);drops.forEach((c,ci)=>{for(const i of cycList[CY.indexOf(c)])for(let cj=ci+1;cj<drops.length;cj++)if(inside(PX[i],PY[i],outl[cj])){HID[i]=1;break}});
  if(dy>0){dy=Math.ceil(dy);G.ground+=dy;G.h+=dy;pileTop+=dy;for(const c of drops)for(let q=0;q<n;q++)c.fy[q]+=dy;for(const c of drops)for(const i of cycList[CY.indexOf(c)])PY[i]+=dy}
