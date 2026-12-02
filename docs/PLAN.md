@@ -57,6 +57,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - Token card: the token's logo inside the hexagon (red rim alive, pale dead), a "Share on X" button, the contract address with a copy button, and the last day stated plainly
 - [ ] data-analyst: a stricter "still trading" rule (atomiquest, 2 Dec: "real data without trash"). Remove fake life, never launches: junk launches stay in the scene as dead, because they are the long tail, and dropping them would raise the survival share. Evidence (2 Dec snapshot, 2,477 launches in the scene): CLAUDIA AI passes today's rule with $2,106 liquidity and one 4-hour window of $1,836 in the last day ($13 to $80 in the others). Still trading at each liquidity bar: $1,000 → 111, $2,500 → 49, $5,000 → 29, $10,000 → 25, $25,000 → 4, a natural break between $5,000 and $10,000. Test in the data job, with the raw candles: liquidity of at least $5,000 or $10,000, plus trading of at least $1,000 in at least 2 (or 3) of the last six 4-hour windows. Report survivors and the fair figures under each, propose one; atomiquest picks. Then update RULES, the page note, the README and every figure
 - [ ] Copycats stay in the data (they're launches too) but are named as such: 412 launches (17%) reuse a ticker an earlier launch in the sample already had (one ticker 18 times). The token card says "One of 3 launches called CLAUDIA in our sample", and the contract address tells them apart. Maybe a line for the story later
+- [ ] Wallet gecko: every wallet gets its own pattern, seeded by its address (atomiquest's idea; spec: "Wallet gecko"). The pattern never uses red or pale; a plain-words name for each gecko goes on the wallet card and in the share text. Concept sketches: illustrator brief 5
 - [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
 - [ ] Judge review #1 (5 Dec)
 
@@ -68,6 +69,11 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 - [ ] Mobile performance with 4,000 scales
 - [ ] Relabel launchpads by launch program (docs/research/launchpads.md): "LetsBonk" → "Raydium LaunchLab" (StonkFun, Bonk.fun and others launch on it; none of our 577 LaunchLab tokens is a Bonk.fun token); "Meteora DBC" gets a note (Bags, Jupiter Studio and others). Page, token cards, README, the snapshot's launchpad names
 - [ ] data-analyst: one-off coverage check in the data job: a day of new pools on each of our three DEX ids, plus any other Solana DEX id in CoinGecko that looks like a launchpad. Add a launchpad if it makes a real share; otherwise the README says why these three, with the counts
+- [ ] From the hackathon check (docs/research/hackathon-check-2-dec.md):
+  - One line by the scene and on the card: "still trading", "dropped off" and the other labels are SHED's, computed from CoinGecko data, not CoinGecko fields (a rule in the kit)
+  - data-analyst: test `include_inactive_source=true` and `last_trade_timestamp`, and whether megafilter returns dead pools for an old window (with `reserve_in_usd_max` or `tx_count_max`). If dead launches can be found, the 60-day scene can be fair at the source and 30-day survival becomes possible before judging. Do this before atomiquest decides on the scene's window
+  - Wallet view: try CoinGecko's Solana wallet trades endpoint, so a wallet's gecko includes launchpad tokens it bought and sold, not only those it still holds; keep the RPC read
+  - Card labels from CoinGecko's own quality signals (GT Score, mint and freeze authority, community reports), never to drop launches
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2
 
@@ -75,7 +81,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 - [ ] Accessibility and edge cases (empty wallet, API errors, slow networks)
 - [ ] README: 2 to 4 screenshots or GIFs, final numbers checked by the data-analyst
-- [ ] Build in public: one or two posts on X tagging @coingecko_api and @superteam (you, drafted by the storyteller)
+- [ ] Build in public: one or two posts on X tagging @coingecko_api and @superteam (you, drafted by the storyteller). It's on the kit's "Before you submit" checklist, so post at least once before 14 Dec
 
 ## Phase 4: ship (12 to 14 Dec)
 
