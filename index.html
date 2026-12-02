@@ -315,21 +315,25 @@ function angles(x,y){const n=x.length,a=new Float64Array(n);for(let q=0;q<n;q++)
    (centre and angle, 60 a second), its relaxed shape about its centre, and where it ends up (fx, fy and their normals). */
 function simulateDrops(drops){
  const n=M-iB,len=(n-1)*STEP,wq=q=>RW[iB+q];let sw=0,ss=0;for(let q=0;q<n;q++){sw+=wq(q);ss+=q*STEP*wq(q)}const sc=ss/sw;
- // relaxed shape about its centre (x along the tail from base to tip, bowed by 4% of its length), and the curled rest shape
- const lx=new Float32Array(n),ly=new Float32Array(n);let by=0;for(let q=0;q<n;q++){const s=q*STEP;lx[q]=s-sc;ly[q]=-.04*len*Math.sin(Math.PI*s/len);by+=ly[q]*wq(q)}by/=sw;for(let q=0;q<n;q++)ly[q]-=by;
+ // the curled rest shape about its centre
  let rx=0,ry=0;for(let q=0;q<n;q++){rx+=BX[iB+q]*wq(q);ry+=BY[iB+q]*wq(q)}rx/=sw;ry/=sw;
  const th0=Math.atan2(ry-BY[iB],rx-BX[iB]);const c0=Math.cos(-th0),s0=Math.sin(-th0);
  const cxl=new Float32Array(n),cyl=new Float32Array(n);for(let q=0;q<n;q++){const dx=BX[iB+q]-rx,dy=BY[iB+q]-ry;cxl[q]=dx*c0-dy*s0;cyl[q]=dx*s0+dy*c0}
- const thc=angles(cxl,cyl),ths=angles(lx,ly),k2=Math.round((thc[0]-ths[0])/TAU);for(let q=0;q<n;q++)ths[q]+=k2*TAU;
- const ball=[];for(let q=0;q<n;q+=4)ball.push([lx[q],ly[q],Math.max(2,wq(q)/2)]);
+ const thc=angles(cxl,cyl);
  const I=len*len/12,BIN=2,nb=Math.ceil(G.w/BIN)+1,hm=new Float32Array(nb).fill(G.ground),floor=x=>hm[Math.max(0,Math.min(nb-1,Math.round(x/BIN)))];
- drops.forEach((c,ci)=>{const r=mul(4242+ci*97);let x=rx,y=ry,th=th0,vx=(r()-.5)*160,vy=-40*r(),w=(r()<.5?-1:1)*(1.8+r()*2.6),still=0;const path=[],gT=G.ground-r()*28,fl=px=>Math.min(floor(px),gT);
+ drops.forEach((c,ci)=>{const r=mul(4242+ci*97);
+  // each tail relaxes into its own gentle bend (5 to 14% of its length, either way), so tails in the heap cross rather than stack
+  const bow=(r()<.5?-1:1)*(.05+r()*.09)*len,lx=new Float32Array(n),ly=new Float32Array(n);let by=0;for(let q=0;q<n;q++){const s=q*STEP;lx[q]=s-sc;ly[q]=-bow*Math.sin(Math.PI*s/len);by+=ly[q]*wq(q)}by/=sw;for(let q=0;q<n;q++)ly[q]-=by;
+  const ths=angles(lx,ly),k2=Math.round((thc[0]-ths[0])/TAU);for(let q=0;q<n;q++)ths[q]+=k2*TAU;
+  const ball=[];for(let q=0;q<n;q+=4)ball.push([lx[q],ly[q],Math.max(2,wq(q)/2)]);
+  // the spin alternates in direction from tail to tail, so they topple both ways and their thick ends land on both sides
+  let x=rx,y=ry,th=th0,vx=(r()-.5)*160,vy=-40*r(),w=(ci%2?-1:1)*(2.4+r()*2.4),still=0;const path=[],gT=G.ground-r()*28,fl=px=>Math.min(floor(px),gT);
   Object.assign(c,{lx,ly,cxl,cyl,thc,ths,sc});
-  for(let st=0;st<240*5;st++){const dt=1/240;vy+=2200*dt;x+=vx*dt;y+=vy*dt;th+=w*dt;const ca=Math.cos(th),sa=Math.sin(th);let pen=0,touch=false;
+  for(let st=0;st<240*4.5;st++){const dt=1/240;vy+=2200*dt;x+=vx*dt;y+=vy*dt;th+=w*dt;const ca=Math.cos(th),sa=Math.sin(th);let pen=0,touch=false;
    for(const [bx,by2,br] of ball){const ox2=bx*ca-by2*sa,oy2=bx*sa+by2*ca,px=x+ox2,py=y+oy2;
     if(px<br+4){x+=br+4-px;vx=Math.abs(vx)*.3}else if(px>G.w-br-4){x-=px-(G.w-br-4);vx=-Math.abs(vx)*.3}
     const d=py+br-fl(px);if(d>0){touch=true;pen=Math.max(pen,d);const vrel=vy+w*ox2;if(vrel>0){const j=1.35*vrel/(1+ox2*ox2/I);vy-=j;w-=ox2*j/I}}}
-   if(touch){y-=pen*.8;vx*=.985;w*=.985}
+   if(touch){y-=pen*.8;vx*=.975;w*=.97}
    if(st%4===0)path.push(x,y,th);
    still=touch&&Math.abs(vx)<6&&Math.abs(vy)<6&&Math.abs(w)<.04?still+1:0;if(still>60&&st>240*.8)break}
   c.path=Float32Array.from(path);c.T=path.length/3/60;
@@ -356,7 +360,11 @@ function rowsOf(d,s0,s1){const o=[];let s=s0,j=0;while(s<s1){const i=Math.min(M-
 function tiles(){
  const s0=iB*STEP+1,cnt=d=>rowsOf(d,s0,Ltot-1).reduce((a,r)=>a+r[2],0),want=MODE==='wallet'?Math.max(CAP,350):CAP;
  let lo=1.5,hi=40;for(let it=0;it<30;it++){const m=(lo+hi)/2;if(cnt(m)>=want)lo=m;else hi=m}dTail=lo;
- dBody=Math.min(dTail,96*.94/13.2);
+ // the back's scales: as big as the tail's, but small enough that every band has room for the most tokens ever alive in it at once
+ // (sampled through the playback, with 8% to spare), so no token ever lacks a scale
+ const peak=new Array(BANDS.length).fill(0);{const k=new Array(BANDS.length);for(let st=0;st<=1600;st++){const T1=DAYS*st/1600;k.fill(0);for(const t of toks)if(t.L<=T1&&t.D>T1)k[bandOf(ht((T1-t.L)*24))]++;for(let b=0;b<k.length;b++)peak[b]=Math.max(peak[b],k[b])}}
+ const capOf=d=>{const c=new Array(BANDS.length).fill(0);for(const [s,i,m] of rowsOf(d,1,Lb+1))if(s>=sSh()-1e-6&&s<=sHip()+1e-6)c[bandOf((sHip()-s)/(sHip()-sSh()))]+=m;return c};
+ dBody=Math.min(dTail,96*.94/13.2);for(let it=0;it<20;it++){const c=capOf(dBody);if(c.every((v,b)=>v>=Math.ceil(peak[b]*1.08)))break;dBody*=.96}
  const L=[];
  for(const [s,i,m,tw,j] of rowsOf(dBody,1,Lb+1)){const kind=s>=sSh()-1e-6&&s<=sHip()+1e-6?1:0;for(let c=0;c<m;c++)L.push([i,(c-(m-1)/2)*tw+(m>1?(j%2?.25:-.25)*tw:0),tw/1.732,kind,s])}
  const tl=[];for(const [s,i,m,tw,j] of rowsOf(dTail,s0,Ltot-1))for(let c=0;c<m;c++)tl.push([i,(c-(m-1)/2)*tw+(m>1?(j%2?.25:-.25)*tw:0),tw/1.732,2,s]);
@@ -484,7 +492,8 @@ function placeTokens(){
   for(let dr=0;dr<ROWS.length&&tile<0;dr++)for(const rr of dr?[r+dr,r-dr]:[r]){if(rr<0||rr>=ROWS.length||ROWS[rr].b!==b)continue;const L=ROWS[rr].t,q0=ROWS[rr].pref[Q[i]],sd=Q[i]%2?1:-1;
    for(let d=0;d<L.length&&tile<0;d++)for(const q of d?[q0+sd*d,q0-sd*d]:[q0])if(q>=0&&q<L.length&&occ[L[q]]<0){tile=L[q];break}
    if(tile>=0)break}
-  if(tile<0)tile=ROWS[r].t[ROWS[r].pref[Q[i]]];
+  if(tile<0){let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd)continue;for(const t of ROWS[rr].t)if(occ[t]<0){tile=t;bd=d;break}}}
+  if(tile<0)continue;
   occ[tile]=i;tokTile[i]=tile}}
 function skinTiles(end){
  const green=[new Path2D(),new Path2D(),new Path2D()],red=new Path2D(),redHi=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),mixed=[];
