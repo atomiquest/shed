@@ -109,6 +109,12 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
   - [x] Credit: "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." README "How Solana is used" gets the onchain listing
   - Calibrate Bonk.fun and StonkFun with their launches followed from birth once there are 10 or more of each, then re-run the check
   - Optional re-run on 12 Dec for 5 to 12 Nov
+- [ ] **Top priority, before the deploy: a display filter for token names and tickers** (OG SHED, 2 Dec). The 2 Dec snapshot holds 2 tokens whose name and ticker are a racial slur and 5 named with an ableist slur; the page would show them in tooltips, token cards, "Open a random token", wallet views and the X share text. Also 6 names carry invisible direction-control characters that scramble text (for example U+202E)
+  - Strip invisible and direction-control characters from names and tickers everywhere they're shown (U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, U+FEFF)
+  - Mask slurs (racial, ethnic, homophobic, ableist) with a small maintained word list: show "Name hidden", hide the logo, leave the token in the data and in every count, and never put it in share text. The card says "Name hidden: offensive name"
+  - The same filter on wallet lookups (api/wallet.js or the page)
+  - Crude but non-slur names (profanity, sexual jokes) are common in memecoins: atomiquest decides whether to keep, soften (f***) or hide them
+  - The artifact preview published on 2 Dec masks those 7 names in a copy of the snapshot; the repo is unchanged
 - [ ] Snapshot 24-hour volume too high (data-analyst, 2 Dec): 16 of the 47 tokens the snapshot marks still trading (15 Meteora DBC, 1 Pump.fun, all liquidity unknown) have CoinGecko 24-hour volume of $5,000 or more but under $5,000 in all their 4-hour candles; the script's check only catches a 24-hour figure that's too low. Inflates DBC "still trading" and DBC day-one on the page; fix in the script with a data-analyst review
 - [ ] Data: check the registry grows as expected; decide whether to sample fresh launches hourly
 - [ ] Judge review #2
