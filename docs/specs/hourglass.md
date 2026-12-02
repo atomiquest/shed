@@ -83,9 +83,40 @@ atomiquest found the long thin tail too much for the head, then ruled out a swol
 8. **Idle sway.** A sideways sway applied point by point bends a curl out of shape. Rotate the whole tail slightly about the vent instead, or fade the sway out before the curl.
 9. **Framing.** The gecko is now shorter, so tighten `GEO` (move the ground up) and let the stage draw it bigger: in the study it gets about 1.28× bigger in the same tall frame. Keep the "Each tail holds" label clear of the curl; put it on the left if needed.
 
+## Skin: tiled scales, red for the living, pale for the dead (decided 2 Dec 2026)
+
+atomiquest's pick from the illustrator's colour studies: the giant day gecko (`docs/research/art/2026-12-02-colour-study-giant-day-gecko.png`), covered in small, detailed tiled scales. Two ideas from atomiquest come with it: the dead take the exact place and shape of a scale in the tail, and the red markings on the back are the tokens still trading.
+
+1. **The whole gecko is a tiled skin.** Body and tail are covered in small scales laid in rows across the body, each row staggered by half a scale, shaped as rounded hexagons with a thin darker line between them. Lay them out in the body's own coordinates (along × across) so they bend with the body and the curl and shrink where the tail narrows. Vary each scale's green slightly (seeded) between the three skin greens below, so it reads as texture. The head keeps its own decoration (the red stripe from nostril to eye); it is not on the height scale.
+2. **A token still trading is one red scale on the back.** At its height (the log scale above), it takes a free scale in the row at that height, filling outward from the spine and alternating sides, so tokens of the same age line up across the back like the bars in the picture. If the row is full, it takes the nearest free scale in the rows just above or below, but never across a band line, so heights stay honest. As the token ages, its red moves up row by row. This replaces the oval body scales and fixes the knot of survivors from the review.
+3. **No decorative red on the body or tail.** Every red scale is a token still trading, so the pattern is drawn by the data: plain green at the start of the playback, marked with red bars by the end.
+4. **Loosening:** from `S`, the token's scale turns pale in place, same shape.
+5. **Falling:** when the token stops trading, its pale scale lifts off as a flake, and the scale on the back turns green again. The flake falls and settles into the next empty scale of the tail (tip first), changing from its own shape into that scale's exact shape as it lands, so that tail scale turns pale. No oval drawn on top.
+6. **The tail is a tiled skin of `CAP` scales**, fitted as `fitSlots` does now, and filled tip first. Aim for exactly `CAP`; any extra scales sit at the base and stay green. A full tail is pale all over; then it drops. Dropped tails keep their pale scales, shapes and all, as they relax straight into the pile.
+7. **Wallet view:** a wallet tail has a small `CAP`, and 5 to 10 scales would be huge. Keep the scales small and let each dead token fill a patch of neighbouring scales (scales ÷ `CAP`), patches tip first.
+8. **Clicks:** the nearest scale centre within 8 CSS px opens that token's card, on the back, in the tail and in the pile.
+9. **Sizes:** body scales about the size of the tail scales at the tail base; the tail's scale size follows from `CAP`. Before choosing the size, the data-analyst reports the most tokens alive at once during the playback and the most in any one band, so every band has enough free scales.
+10. **Speed:** precompute each scale's outline once per layout in the body's own coordinates; fill by colour in batches; draw dropped tails once into the pile canvas. 60fps at 1440px with every token.
+11. **Red that everyone can see:** the picture's red is almost as light as the green, so people with red-green colour blindness would barely see the survivors. Fill survivor scales with the deep red and use the bright red only as a small highlight; check the scene in greyscale. One short line by the scene says what the colours mean: red still trading, pale stopped trading.
+
+### Palette (giant day gecko)
+
+Sampled by code from the picked picture (median-cut clusters per region), so they match it. They replace the placeholder palette in `SPECIES` / `const P`.
+
+| Part | Colours |
+|---|---|
+| Skin, three shades of scale | `#7AA820`, `#709D18`, `#669114` |
+| Red, survivors | fill `#8E2306` (lightness contrast 2.7:1 with the skin), highlight `#C13105` (the picture's red, 1.8:1 alone) |
+| Pale, the dead | `#CDD68F`, shade `#ABC05E` |
+| Bark, the ground | `#341F0F`, `#3B2311`, `#412612`, grain highlight `#5A471D` |
+| Eye | iris `#C2AE30`, iris shade `#877616` |
+| Toe pads | `#CDD490` |
+
+The page's ground moves from the dark teal placeholder to the bark browns. The designer derives ink, muted text and lines from the bark and the pale. Checks: the skin green is hue 80°, saturation 0.85, value 0.62; CoinGecko's greens in the Brand Kit (`#4BCC00`, `#35AF00`) are hue 98° to 102°, fully saturated, so ours stays clearly a different, olive leaf green. Skin against bark: 4.6:1.
+
 ## Must hold
 
 - Every scale is a real token; counts on the page match the scene.
 - 60fps at 1440px with every token; works at 390px; reduced motion shows the end state with the bands, survivors and pile.
 - Zero console errors; qa-tester before each push; judge review when done.
-- Colours stay in the palette object; the species is still open.
+- Colours stay in the palette object (the giant day gecko palette above).
