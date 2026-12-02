@@ -41,8 +41,8 @@ The key never reaches the browser.
 | Step | Endpoint | What it gives SHED |
 |---|---|---|
 | Check launchpads | `/onchain/networks/solana/dexes` | Confirms each launchpad's dex id exists before sampling it |
-| Sample launches | `/onchain/pools/megafilter` with `networks=solana`, `dexes=<launchpad>`, `sort=pool_created_at_desc` and pool-age windows | 20 new pools a day on each launchpad (Pump.fun, Raydium LaunchLab, Meteora DBC), spread across 60 days |
-| Find where each token trades now | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Each token's main pool and its liquidity today, including the DEX pool a token moved to after leaving its bonding curve |
+| Sample launches | `/onchain/pools/megafilter` with `networks=solana`, `dexes=<launchpad>`, `sort=pool_created_at_desc` and pool-age windows | 20 new pools a day on each launchpad (Pump.fun, Bonk.fun, StonkFun, Raydium LaunchLab, Meteora DBC), spread across 60 days |
+| Find where each token trades now | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Each token's main pool and its liquidity today, including the DEX pool a token moved to after leaving its bonding curve; the token's image and its USD volume in the last 24 hours, for the token card |
 | Trading history | `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4` | 4-hour candles across all of a token's pools, from launch to now, used to find when trading stopped and the token's peak |
 | Wallet lookups | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` and `/onchain/networks/solana/tokens/{address}/ohlcv/day` | For a connected wallet: which of its tokens came from a launchpad, where each trades now, and when it stopped |
 
@@ -54,13 +54,26 @@ Onchain data is credited as "On-chain data powered by" with the official GeckoTe
 
 ## Which launchpads
 
-SHED compares three Solana launch programs. Most branded launchpads put their name on one of them rather than running their own:
+SHED compares five Solana launchpads, named the way CoinGecko lists them. CoinGecko files every pool under a DEX id. Pump.fun is one launch program and one id. Bonk.fun and StonkFun are apps reported to launch their tokens on Raydium LaunchLab, and CoinGecko gives each its own id, so `raydium-launchlab` holds the LaunchLab launches it does not credit to an app. Meteora DBC works the same way: Bags, which launches on it, has its own id.
 
-- **Pump.fun**: its own program.
-- **Raydium LaunchLab**: StonkFun, Bonk.fun and other apps launch on it.
-- **Meteora DBC** (Dynamic Bonding Curve): Bags, Jupiter Studio and other apps launch on it.
+We counted one day of new pools on every launchpad-like Solana DEX id (1 Dec 09:50 to 2 Dec 09:50 UTC, with `/onchain/pools/megafilter`; results in `data/coverage.json`):
 
-CoinGecko lists pools by DEX, and each of these is one DEX id, so the comparison is between launch programs, not the apps on top of them. Background and sources: `docs/research/launchpads.md`.
+| Launchpad in SHED | CoinGecko DEX id | New pools that day |
+|---|---|---|
+| Pump.fun | `pump-fun` | about 39,000 (at least 28,188 counted) |
+| Meteora DBC | `meteora-dbc` | 2,208 |
+| Bonk.fun | `letsbonk-fun` | 1,032 |
+| StonkFun | `stonkfun` | 988 |
+| Raydium LaunchLab (launches not credited to an app) | `raydium-launchlab` | 431 |
+
+Together these five made 99.8 to 99.9% of that day's new launchpad pools. Left out: Bags.fm (38 pools), Moonshot (13), Moonit (4), and Boop.fun, for which the API returned no pools. PumpSwap (3,221) is where Pump.fun tokens trade after graduating, not a launchpad.
+
+Read the comparison with two limits in mind:
+
+- **Equal sampling.** Every launchpad is sampled at the same rate (20 launches a day looking back, and 2 an hour followed from birth), so launchpads compare fairly with each other. A figure for all launchpads together counts each one equally, though Pump.fun made close to nine in ten of the day's launches.
+- **One day.** The counts are a snapshot of the mix, not a trend. Bonk.fun made 68% of its day's pools in three hours.
+
+Background, the counting method and sources: `docs/research/launchpads.md`.
 
 ## How Solana is used
 

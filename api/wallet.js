@@ -5,9 +5,12 @@
 const CG = 'https://pro-api.coingecko.com/api/v3';
 const RPC = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
 const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
-const LAUNCHPADS = ['pump-fun', 'raydium-launchlab', 'meteora-dbc', 'boop-fun'];
-// Vanity mint suffixes, used when a graduated token no longer lists its launchpad pool.
-const SUFFIX = [['pump', 'pump-fun'], ['bonk', 'raydium-launchlab'], ['boop', 'boop-fun']];
+// CoinGecko DEX ids. Bonk.fun ('letsbonk-fun') and StonkFun ('stonkfun') have their own ids; 'raydium-launchlab'
+// holds the other LaunchLab pools (docs/research/launchpads.md).
+const LAUNCHPADS = ['pump-fun', 'letsbonk-fun', 'stonkfun', 'raydium-launchlab', 'meteora-dbc', 'boop-fun'];
+// Vanity mint suffixes. tokens/multi's top_pools does not list a graduated token's launch pool (0 of 26 checked,
+// data/coverage.json), so a graduated token is recognised only by its suffix; others are missed.
+const SUFFIX = [['pump', 'pump-fun'], ['bonk', 'letsbonk-fun'], ['boop', 'boop-fun']];
 const RULES = { alive_reserve_usd: 1000, active_volume_usd: 1000 };
 const MAX_MINTS = 120, MAX_TOKENS = 40, DAY = 864e5;
 
@@ -71,6 +74,8 @@ async function cg(path, params, key) {
 }
 
 const addr = id => String(id || '').replace(/^solana_/, '');
+// The token's own image, or null for CoinGecko's missing.png placeholder or anything odd (same test as the data script).
+const imageUrl = v => (typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 300 && !/missing\.png/i.test(v) ? v : null);
 
 async function launchpadTokens(mints, key) {
   const found = [];
@@ -85,7 +90,9 @@ async function launchpadTokens(mints, key) {
       if (!lp || !mine.length) continue;
       const main = mine.reduce((a, b) => (+b.attributes.reserve_in_usd > +a.attributes.reserve_in_usd ? b : a));
       const created = Math.min(...mine.map(p => Date.parse(p.attributes.pool_created_at)).filter(Number.isFinite));
-      found.push({ mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, main, created });
+      // Token-level 24-hour volume (all its pools); NaN if missing, then the main pool's own figure is used.
+      const vol24 = parseFloat(tok.attributes?.volume_usd?.h24);
+      found.push({ mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, main, created, img: imageUrl(tok.attributes?.image_url), vol24 });
     }
   }
   found.sort((a, b) => b.created - a.created);
@@ -99,7 +106,7 @@ async function launchpadTokens(mints, key) {
     const active = days.filter(d => d.v >= RULES.active_volume_usd);
     const lastActive = active.length ? active[active.length - 1].ts : null;
     const reserve = +a.reserve_in_usd || 0;
-    const vol24 = +(a.volume_usd?.h24 || 0);
+    const vol24 = Number.isFinite(t.vol24) ? t.vol24 : +(a.volume_usd?.h24 || 0);
     const alive = reserve >= RULES.alive_reserve_usd && vol24 >= RULES.active_volume_usd;
     const death = alive ? null : Math.min(now, Math.max(t.created + 3600e3, lastActive !== null ? lastActive + DAY : t.created + 3600e3));
     const life = days.filter(d => d.ts >= t.created - DAY && (death === null || d.ts <= death));
@@ -113,6 +120,8 @@ async function launchpadTokens(mints, key) {
         : maxHigh > 0 && lastClose / maxHigh < 0.05 ? 'Price fell over 95%' : 'Trading dried up',
       pk: Math.round(Math.max(0, ...life.map(d => d.v))), r: Math.round(reserve),
       v: life.slice(-48).map(d => Math.round(d.v)),
+      v24: Math.round(vol24),
+      ...(t.img ? { img: t.img } : {}),
     });
   }
   return out;
