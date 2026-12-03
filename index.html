@@ -123,7 +123,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 .src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
-.find{margin:10px 0 0;max-width:46ch;font-size:16px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;text-wrap:pretty}@media(min-width:861px){.stat+.find{margin-top:-10px}}.find a,.lede a{color:var(--skin2);white-space:nowrap;padding:12px 0}
+.find{margin:10px 0 0;max-width:46ch;font-size:16px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;text-wrap:pretty}.gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}@media(min-width:861px){.gshare+.find{margin-top:-10px}}.find a,.lede a{color:var(--skin2);white-space:nowrap;padding:12px 0}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .srcnote a{color:var(--skin2);display:inline-flex;align-items:center;min-height:44px}
@@ -174,7 +174,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .qual{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.qual h2{margin:0 0 4px;font:600 15px/1.3 Figtree,sans-serif;color:var(--ink)}.qual ul{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}.qual li{padding:2px 0}.qual li b{font-weight:600;color:var(--ink)}.qnote{margin:6px 0 0;font-size:13px}
 .caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
 @media(max-width:640px){.stat{font-size:20px;max-width:30ch;margin:6px 0 8px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.word span:nth-child(4){font-size:.62em;font-weight:440;font-stretch:72%}.lede{font-size:15px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
@@ -187,6 +187,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
    <p class="lede" id="lede">Each scale on this gecko is a Solana launchpad token. It climbs the back while the token keeps trading, turns pale shortly before it stops, and falls into the tail.</p>
   </header>
   <p class="stat" id="stat">The gecko is waking up.</p>
+  <p class="gshare" id="gshare"><button class="btn ghost" id="gcard" type="button">Share this gecko</button></p>
   <p class="find" id="find" hidden></p>
   <div class="controls">
    <button class="btn" id="play" type="button">Play</button>
@@ -901,13 +902,14 @@ function statText(){
   return `${filter?`${nm}: `:''}${fmt(dd)} of ${fmt(n)} ${lw} dropped off; ${fmt(al)} still trading.${sv}`}
  if(!n)return `${dstr(T)}. The tail is about to grow.`;
  return `${dstr(T)}. ${filter?`${nm}: `:''}${fmt(n)} ${FS?(n===1?'launch':'launches'):what} so far, ${fmt(al)} still trading${au?`, ${fmt(au)} liquidity unknown`:''}.`}
-let lastS='',lastD='',lastV='',lastU='',HOLD=false;
+let lastS='',lastD='',lastV='',lastU='',lastG='',HOLD=false;
 const unkTxt=()=>{let u=0;for(const t of toks)if((!filter||t.lp.id===filter)&&t.L<=T&&t.unk&&!Number.isFinite(t.D))u++;return u?`Red ring: ${fmt(u)} trading, liquidity unknown`:'Red ring: trading, liquidity unknown'};
 const rate=v=>v<1?`${Math.round(v*24)} hours a second`:`${+v.toFixed(1)} ${v===1?'day':'days'} a second`;
 function statMin(){const t0=T,h0=HOLD;T=DAYS;HOLD=false;const e=statText();T=t0;HOLD=h0;const keep=statEl.textContent;statEl.style.minHeight='';statEl.textContent=e;const h=statEl.offsetHeight;statEl.textContent=keep;statEl.style.minHeight=h+'px'}
 function texts(){
  // while playing, the sentence keeps its running form until the labels arrive, then the closing sentence fades in with them
  HOLD=playing&&!RM&&p<P_END-.5;const s=statText(),u=unkTxt();if(u!==lastU){$('#lgun').textContent=u;lastU=u}
+ {const gs=MODE==='wallet'?'w':T>=DAYS&&!HOLD?'on':'off';if(gs!==lastG){const el=$('#gshare');el.hidden=gs==='w';el.toggleAttribute('data-off',gs==='off');$('#gcard').disabled=gs!=='on';lastG=gs}}
  if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; each scale is one of ${WOWN?'your':'its'} launchpad tokens. `:'A gecko clinging head-up to a tree; each scale is a Solana token. ')+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
  // how fast the playback runs: slow through the first day, then faster; the change is labelled and briefly highlighted
  const v=p<p1?rate(V1):p<p2?'speeding up':rate(V2);if(v!==lastV){const el=$('#speed');el.textContent=v;if(lastV&&!RM&&playing){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),600)}lastV=v}}
@@ -966,7 +968,7 @@ function drawCard(t,logo){
 const MINT_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 function shareUrl(t){const base=location.origin+location.pathname,m=t&&!isSample()&&String(t.mint||'');
  const inScene=m&&MINT_RE.test(m)&&(MODE!=='wallet'||(SOL&&SOL.toks.some(x=>x.mint===m)));return inScene?`${base}?t=${m}`:base}
-const postText=()=>cardTxt+' Watch the gecko shed.'+(isSample()?' This sample wallet is made up.':' Data powered by @coingecko_api.');
+const postText=()=>cardTxt+(CARD==='gecko'?'':' Watch the gecko shed.')+(isSample()?' This sample wallet is made up.':' Data powered by @coingecko_api.');
 const logos=new Map();
 // Logos come through api/logo.js, a same-origin copy limited to CoinGecko's and GeckoTerminal's image hosts, so the
 // card canvas can still be saved as a picture with the logo on it. A slow or failed logo is not remembered: the next
@@ -977,7 +979,7 @@ function loadLogo(url){if(!url)return Promise.resolve(null);
 // The card is drawn at once; if its logo arrives later, the card is drawn again while it's still open. Each drawing
 // also makes the PNG for Copy image, Save image and Share image, so the picture is the card exactly as shown.
 let cardPng={p:Promise.resolve(null),file:null,done:true},opener=null;
-const cardFile=()=>{if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':String(WADDR).replace(/[^A-Za-z0-9]/g,'').slice(0,4)}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
+const cardFile=()=>{if(CARD==='gecko')return `shed-solana-${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':String(WADDR).replace(/[^A-Za-z0-9]/g,'').slice(0,4)}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
 function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
 function showCard(i,lg){drawCard(toks[i],lg);makePng()}
 async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Token card');const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const lp=loadLogo(t.img);
@@ -1058,6 +1060,49 @@ function drawWalletCard(shot){
  $('#cardtxt').textContent=cardTxt;
  $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(location.origin+location.pathname);
  $('#caddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
+/* ---------- the gecko card: all of Solana at the end of its playback, the closing sentence, October's finding and the
+   snapshot time (freeze part 2, item 6). Every figure is computed here from the snapshot and the 30-day summary. ---------- */
+function wrapLines(c,txt,w){const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
+function geckoFacts(){const f0=filter,h0=HOLD,t0=T;filter=null;HOLD=false;T=DAYS;const line=statText();filter=f0;HOLD=h0;T=t0;
+ const unk=toks.filter(t=>t.unk&&!Number.isFinite(t.D)).length,pads=LP.filter(l=>toks.some(t=>t.lp===l)).length;
+ const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],g=a=>r&&r.lasted&&r.lasted[a]&&r.lasted[a].unfound_left_out;
+ let oct=null;if(r&&r.fit_for_page===true&&[g('1'),g('7'),g('30')].every(x=>x&&x.n>0)&&SS30.window){
+  const a=Date.parse(SS30.window.from),b=Date.parse(SS30.window.to)-1,d1=dayOf(a),d2=dayOf(b),span=d1.split(' ')[1]===d2.split(' ')[1]?`${d1.split(' ')[0]} to ${d2}`:`${d1} to ${d2}`;
+  oct={span,n:g('30').n,k1:g('1').k,k7:g('7').k,k30:g('30').k}}
+ return {line,unk,pads,oct}}
+function drawGeckoCard(shot){
+ const c=c2,{line,unk,pads,oct}=geckoFacts(),sample=isSample();
+ c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
+ const g=c.createRadialGradient(880,315,10,880,315,460);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
+ leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
+ // the gecko, laid on the diagonal as on the wallet card
+ {const a=-.8,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),rx=575,ry=14,rw=612,rh=602,w=shot.width,h=shot.height,
+   s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca));
+  c.save();c.imageSmoothingQuality='high';c.translate(rx+rw/2,ry+rh/2);c.rotate(a);c.drawImage(shot,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
+ let x=40;c.fillStyle=P.skin;c.textBaseline='middle';for(const [ch,w,sz] of [['S',900,50],['H',700,41],['E',500,33],['D',300,26]]){c.font=`${w} ${sz}px Anybody, sans-serif`;c.fillText(ch,x,76);x+=c.measureText(ch).width+3}
+ c.textBaseline='alphabetic';
+ const W0=530;let y=158;
+ c.fillStyle=P.ink;fitFont(c,"Solana's long tail",W0,54,800,'Anybody');c.fillText("Solana's long tail",40,y);
+ {const sub=`Launches SHED followed on ${fmt(pads)} Solana ${pads===1?'launchpad':'launchpads'}, ${dstr(0)} to ${dstr(DAYS)}${sample?' (sample data)':''}`;c.fillStyle=P.mute;fitFont(c,sub,W0,22,500,'Figtree');c.fillText(sub,40,y+=38)}
+ // the closing sentence, as on the page
+ c.font='600 36px Anybody, sans-serif';c.fillStyle=P.ink;y+=18;for(const l of wrapLines(c,line,W0)){c.fillText(l,40,y+=42)}
+ if(unk){const u=`${fmt(unk)} more trading, liquidity unknown`;c.fillStyle=P.mute;fitFont(c,u,W0,20,500,'Figtree');c.fillText(u,40,y+=30)}
+ // October's finding: one earlier week, followed onchain for 30 days
+ if(oct){c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(40,y+24.5);c.lineTo(40+W0,y+24.5);c.stroke();
+  const hd=`In an earlier week, ${oct.span}, SHED picked ${fmt(oct.n)} Pump.fun launches at random. Still trading:`;
+  c.fillStyle=P.mute;c.font='500 20px Figtree, sans-serif';y+=30;for(const l of wrapLines(c,hd,W0))c.fillText(l,40,y+=26);
+  y+=64;[[oct.k1,'a day later'],[oct.k7,'a week later'],[oct.k30,'30 days later']].forEach(([v,l],q)=>{const cx=40+q*178;c.fillStyle=P.skinLight;fitFont(c,fmt(v),165,60,800,'Anybody');c.fillText(fmt(v),cx,y);c.fillStyle=P.mute;fitFont(c,l,165,20,500,'Figtree');c.fillText(l,cx,y+26)})}
+ {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, from CoinGecko data as of ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
+ {const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,604);c.drawImage(cgImg,40+c.measureText(lbl).width+10,585,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,604)}
+ cardTxt=`Solana's long tail: ${unk?line.replace(/\.$/,`, ${fmt(unk)} more with liquidity unknown.`):line}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
+ $('#cardtxt').textContent=cardTxt;
+ $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(location.origin+location.pathname);
+ $('#caddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
+async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';$('#qual').hidden=true;dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
+ try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('600 36px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
+ // the card is all of Solana, so a picked launchpad is set aside for the picture and put back after
+ const f0=filter;filter=null;pileKey='';let shot;try{shot=geckoShot()}finally{filter=f0;pileKey=''}
+ drawGeckoCard(shot);makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
 async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';$('#qual').hidden=true;dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  drawWalletCard(geckoShot());makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
@@ -1087,7 +1132,7 @@ lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;co
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'end':'center'});if(RM)fit();else afterScroll(fit)});
 $('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
-$('#wcard').addEventListener('click',openWalletCard);
+$('#wcard').addEventListener('click',openWalletCard);$('#gcard').addEventListener('click',openGeckoCard);
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
  dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(e.target===dlg&&downOut&&out(e))dlg.close();downOut=false})}
 dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus()});
