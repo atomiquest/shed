@@ -302,14 +302,15 @@ ranks();
 function liq(t,a){if(a<0||a>=t.age)return 0;const life=Number.isFinite(t.age)?t.age:24;let v=t.peak*(1-Math.exp(-a/(t.pd*.35+.03)));if(a>t.pd)v*=Math.exp(-(a-t.pd)/Math.max(.25,life*.45));if(Number.isFinite(t.age))v*=Math.min(1,(t.age-a)/(t.age*.12+.02));return v}
 function survN(list,a){let n=0,s=0;for(const t of list)if(t.L<=DAYS-a){n++;if(t.age>a)s++}return[s,n]}
 function surv(list,a){const [s,n]=survN(list,a);return n?s/n:0}
-const fmt=n=>n.toLocaleString('en-US');
+const NF=new Intl.NumberFormat('en-US'),fmt=n=>NF.format(n);
 const FS=LIVE&&snap.fair_set?snap.fair_set:null;
 const dayOf=v=>new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 // 30-day figures need 30 days of following from birth (CLAUDE.md, "Fair survival"); week-one figures need launches 7 days old
 const MONTH_FROM=LIVE&&snap.followed_since?Date.parse(snap.followed_since)+30*DAYMS:null,WEEK_FROM=FS&&snap.week_from?Date.parse(snap.week_from):null;
 const asOf=LIVE?new Date(snap.generated_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC':'';
 const money=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
-const dstr=d=>new Date(T0+d*DAYMS).toLocaleDateString('en-GB',DAYS>300?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});
+// formatters made once (toLocaleDateString builds one on every call, which shows in a phone's frame time)
+const DF={};const dstr=d=>{const y=DAYS>300?1:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(T0+d*DAYMS))};
 const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d+(d===1?' day':' days')};
 const status=t=>t.D<=T?`Dropped off after ${ageStr(t.age)}.`:t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.`:`Still attached, ${ageStr(T-t.L)} old.`;
 
@@ -344,7 +345,7 @@ let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],PATCH=1,occ,to
 let MORPH=null,SKC=P.scales;
 /* the tail: CAP dead per tail, filled tip first; cycles of filling and dropping; the tail now */
 let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='';
-let W=0,H=0,dpr=1,k=1,ox=0,oy=0;
+let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0;
 let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
 /* ---------- hourglass time: playback seconds p and window days, height on the back ---------- */
@@ -589,7 +590,7 @@ function paintBg(){const c=bgc,r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillSt
  const gy=oy+(G.ground-70)*k,gr=c.createLinearGradient(0,gy,0,H);gr.addColorStop(0,tint(P.dusk,0));gr.addColorStop(1,tint(P.dusk,.6));c.fillStyle=gr;c.fillRect(0,gy,W,H-gy)}
 
 function resize(){
- W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);
+ W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.max(1,Math.min(2,devicePixelRatio||1)*DQ);
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
  k=Math.min(W/G.w,H/G.h);ox=(W-G.w*k)/2;oy=(H-G.h*k)/2;pileKey='';
  paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();
@@ -625,12 +626,13 @@ function legs(){
  // toe pads: broad flattened tips, with lamellae when they are big enough to see
  ctx.beginPath();for(const [px,py,a] of pads){ctx.moveTo(px+6.2*Math.cos(a),py+6.2*Math.sin(a));ctx.ellipse(px,py,6.2,5.2,a,0,TAU)}
  ctx.fillStyle=lk.pad;ctx.fill();ctx.strokeStyle=tint(P.limbEdge,.8);ctx.lineWidth=1.1;ctx.stroke();
- if(k*dpr>=1.2){ctx.beginPath();for(const [px,py,a] of pads){const c=Math.cos(a),s=Math.sin(a);for(const o of [-1.6,.6]){const cx=px+c*o,cy=py+s*o;ctx.moveTo(cx+s*3.2,cy-c*3.2);ctx.lineTo(cx-s*3.2,cy+c*3.2)}}ctx.strokeStyle=tint(P.limbEdge,.2);ctx.lineWidth=.8;ctx.stroke()}}
+ if(k*Math.min(2,devicePixelRatio||1)>=1.2){ctx.beginPath();for(const [px,py,a] of pads){const c=Math.cos(a),s=Math.sin(a);for(const o of [-1.6,.6]){const cx=px+c*o,cy=py+s*o;ctx.moveTo(cx+s*3.2,cy-c*3.2);ctx.lineTo(cx-s*3.2,cy+c*3.2)}}ctx.strokeStyle=tint(P.limbEdge,.2);ctx.lineWidth=.8;ctx.stroke()}}
 // the gecko's outline from the snout to index b
 function skin(b){ctx.beginPath();for(let i=0;i<=b;i++){const h=WO[i]/2;ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=b;i>=0;i--){const h=WO[i]/2;ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.closePath()}
-// a hexagonal scale, pointed along the spine: centre (x,y), spine direction (tx,ty), radius r
+// a hexagonal scale, pointed along the spine: centre (x,y), spine direction (tx,ty), radius r; left open, as it is only
+// ever filled (a fill closes it), which saves a fifth of a phone's frame time during playback
 const HX=[0,1,2,3,4,5].map(q=>Math.cos(q*Math.PI/3)),HY=[0,1,2,3,4,5].map(q=>Math.sin(q*Math.PI/3));
-function hex(c,x,y,tx,ty,r){const nx=-ty,ny=tx;c.moveTo(x+tx*r,y+ty*r);for(let q=1;q<6;q++)c.lineTo(x+(tx*HX[q]+nx*HY[q])*r,y+(ty*HX[q]+ny*HY[q])*r);c.closePath()}
+function hex(c,x,y,tx,ty,r){const nx=-ty,ny=tx;c.moveTo(x+tx*r,y+ty*r);for(let q=1;q<6;q++)c.lineTo(x+(tx*HX[q]+nx*HY[q])*r,y+(ty*HX[q]+ny*HY[q])*r)}
 // the live position of a tile: (x, y, spine direction)
 function at(n,lat){const sc=RW[n]?WA[n]/RW[n]:1,l=lat*sc;return[X[n]+NX[n]*l,Y[n]+NY[n]*l,NY[n],-NX[n]]}
 let NOLAB=false,CARD='token',WADDR='';
@@ -891,7 +893,7 @@ async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Tok
    put back and redrawn. Eyes open, head straight. */
 const SHOT=1.15;
 function geckoShot(){
- playing=false;started=true;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();hover=-1;tip.hidden=true;
+ playing=false;if(DQ<1){DQ=1;slowN=0;resize()}started=true;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();hover=-1;tip.hidden=true;
  const keep={w:cv.width,h:cv.height,dpr,k,ox,oy,headA,blinkT};headA=0;blinkT=-9;tailNow();pose();
  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<M;i++){const h=(RW[i]||0)/2+110;x0=Math.min(x0,X[i]-h);x1=Math.max(x1,X[i]+h);y0=Math.min(y0,Y[i]-h);y1=Math.max(y1,Y[i]+h)}
  const o=document.createElement('canvas');
@@ -1130,7 +1132,11 @@ window.SHED={morphOf:k=>morphOf(String(k)),morphName};
 
 /* ---------- loop ---------- */
 function frame(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
+ const ms=now-last,dt=Math.min(.05,ms/1000);last=now;
+ // on a slow device, playback draws at a lower resolution (down to one canvas pixel per CSS pixel) after about 20 frames
+ // slower than 36 ms (so a phone held at 30 fps keeps full sharpness), and goes back to full sharpness when it stops, so the still gecko and the card pictures stay sharp
+ if(playing&&!document.hidden){slowN=ms>36&&ms<250?slowN+1:Math.max(0,slowN-1);const base=Math.min(2,devicePixelRatio||1);if(slowN>20&&base*DQ>1){DQ=Math.max(1/base,DQ-.25);slowN=0;resize()}}
+ else if(DQ<1){DQ=1;slowN=0;resize()}
  if(G){
   if(!RM)time+=dt;
   if(playing){p=Math.min(P_END,p+dt);T=Math.min(DAYS,dOf(p));slider.value=T;if(p>=P_END){playing=false;label()}}
