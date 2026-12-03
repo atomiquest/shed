@@ -354,7 +354,7 @@ let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],PATCH=1,occ,to
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
 let MORPH=null,SKC=P.scales;
 /* the tail: CAP dead per tail, filled tip first; cycles of filling and dropping; the tail now */
-let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='';
+let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WATCH=null,SINCE=Infinity;
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0;
 let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,blinkD=.18,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
@@ -444,7 +444,7 @@ function simulateDrops(drops){
    if(st%4===0)path.push(x,y,th);
    // calmer (designer, 3 Dec): it stops once nearly still for 0.2 s, or 1.5 s after it first touches
    still=touch&&Math.abs(vx)<15&&Math.abs(vy)<15&&Math.abs(w)<.12?still+1:0;if((still>48&&st>240*.5)||(t1>=0&&st-t1>240*1.5))break}
-  c.path=Float32Array.from(path);c.T=path.length/3/60;
+  c.path=Float32Array.from(path);c.T=path.length/3/60;c.tL=t1<0?c.T:t1/240;
   // where it lies, and the heap it leaves for the next tail
   const ca=Math.cos(th),sa=Math.sin(th);c.fx=new Float32Array(n);c.fy=new Float32Array(n);for(let q=0;q<n;q++){c.fx[q]=x+lx[q]*ca-ly[q]*sa;c.fy[q]=y+lx[q]*sa+ly[q]*ca}
   [c.fnx,c.fny]=normalsOf(c.fx,c.fy);
@@ -602,7 +602,11 @@ const dropT=c=>c.eDrop<=pX?c.eDrop:c.drop,settleT=c=>c.eDrop<=pX?c.eDrop:c.settl
 // the tail now: which cycle is on the gecko, how far it has grown back, and whether it is cracking
 function tailNow(){curCyc=0;for(let q=0;q<CY.length;q++)if(CY[q].drop!==undefined&&p>=dropT(CY[q]))curCyc=q+1;
  tailEnd=M-1;if(curCyc>0&&!(CY[curCyc-1].eDrop<=pX)){const c=CY[curCyc-1];tailEnd=p<c.grow?iB:p<c.grown?Math.round(iB+(M-1-iB)*smooth((p-c.grow)/(c.grown-c.grow))):M-1}
- const c=CY[curCyc];crack=c&&c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.full?clamp01((p-c.full)/(c.drop-c.full)):-1}
+ const c=CY[curCyc];crack=c&&c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.full?clamp01((p-c.full)/(c.drop-c.full)):-1;
+ // a gecko that watches (designer, 3 Dec): it looks at its tail from the crack until just after the tail lands, and takes one deep breath after the break
+ WATCH=null;SINCE=Infinity;if(RM)return;const d=curCyc>0&&!(CY[curCyc-1].eDrop<=pX)?CY[curCyc-1]:null;if(d)SINCE=p-d.drop;
+ if(crack>=0){const i=Math.round((iB+M-1)/2);WATCH=[BX[i],BY[i]]}
+ else if(d&&d.path&&SINCE<d.tL+.35){const P=d.path,a=Math.min(P.length/3-1,Math.floor(SINCE*60));WATCH=[P[a*3],P[a*3+1]]}}
 
 function build(){
  const bp=sampleCR(BODYCTRL,24);let lb=0;for(let i=1;i<bp.length;i++)lb+=Math.hypot(bp[i][0]-bp[i-1][0],bp[i][1]-bp[i-1][1]);
@@ -649,7 +653,7 @@ function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;
 function legs(){
  ctx.lineCap='round';ctx.lineJoin='round';const pads=[],lk=look();
  for(const [tf,front] of [[.37,1],[.86,0]])for(const sg of [1,-1]){
-  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.07*Math.sin(time*1.3+tf*9+sg);
+  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.025*Math.sin(time*1.3+tf*9+sg);
   const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
   const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55;
   // diagonal stride: same-side front and hind legs are posed opposite; widths taper from upper limb to wrist
@@ -682,7 +686,7 @@ function draw(){
  ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{ctx.drawImage(bg,0,0);paintPile();ctx.drawImage(pile,0,0)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(let i=0;i<N;i++)VIS[i]=0;
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
- const br=RM?0:Math.sin(time*2.1)*.035,end=tailEnd;
+ const br=RM?0:Math.sin(time*2.1)*.035*(1+(SINCE>=0&&SINCE<3?Math.sin(Math.PI*SINCE/3):0)),end=tailEnd;
  for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i<=end&&end-i<24)WO[i]*=Math.max(.06,(end-i)/24);LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
  ctx.save();ctx.translate(4,9);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();ctx.restore();
  legs();
@@ -756,7 +760,7 @@ function head(){
   ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
   const g=ctx.createRadialGradient(ex,ey,2,ex,ey,13.5);g.addColorStop(0,P.iris);g.addColorStop(.75,P.iris);g.addColorStop(1,P.irisShade);
   ctx.beginPath();ctx.ellipse(ex,ey,13.5,12,ea,0,TAU);ctx.fillStyle=g;ctx.fill();
-  let px=0,py=0;if(ptr){const dx=ptr.x-ex,dy=ptr.y-ey,l=Math.hypot(dx,dy)||1;px=dx/l*2.6;py=dy/l*2.6}
+  let px=0,py=0;const to=ptr||WATCH&&{x:WATCH[0],y:WATCH[1]};if(to){const dx=to.x-ex,dy=to.y-ey,l=Math.hypot(dx,dy)||1;px=dx/l*2.6;py=dy/l*2.6}
   ctx.beginPath();ctx.ellipse(ex+px,ey+py,10.5,1.9+(RM?0:.8*Math.sin(time*.4)),ea,0,TAU);ctx.fillStyle=P.pupil;ctx.fill();
   ctx.beginPath();ctx.arc(ex+ux*4-NY[ie]*4,ey+uy*4+NX[ie]*4,2,0,TAU);ctx.fillStyle=tint(P.glint,.85);ctx.fill();
   ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.clip();const r=14,RR=1.9*r,d=RR+r*(1-2*cov);
@@ -1244,7 +1248,7 @@ function frame(now){
   if(playing){if(!RM&&p<P_END-.1&&p+dt>=P_END-.1){blinkT=time;blinkD=.35;nextBlink=time+3}p=Math.min(P_END,p+dt);T=Math.min(DAYS,dOf(p));slider.value=T;if(p>=P_END){playing=false;label()}}
   let tg=RM?0:.12*Math.sin(time*.5);
   if(ptr){const fx=BX[0]-BX[ipv],fy=BY[0]-BY[ipv],px=ptr.x-BX[ipv],py=ptr.y-BY[ipv],d=Math.atan2(fx*py-fy*px,fx*px+fy*py);if(Math.abs(d)<2)tg=Math.max(-.4,Math.min(.4,d))}
-  tailNow();if(crack>=0)tg+=.15;
+  tailNow();if(WATCH&&!ptr)tg=.25*Math.max(-1,Math.min(1,(WATCH[0]-BX[ipv])/60));
   headA+=(tg-headA)*Math.min(1,dt*3);
   if(!RM){const e=Math.round(.105*Lb/STEP),lt=ptr&&Math.hypot(ptr.x-X[e],ptr.y-Y[e])<220?.18:.32;lidB+=(lt-lidB)*Math.min(1,dt*4)}
   pose();
