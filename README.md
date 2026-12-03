@@ -41,11 +41,11 @@ node scripts/fetch-snapshot.mjs              # full run: about 300 API calls now
 
 Open http://localhost:8000. After a quick test run, `git checkout data/snapshot.json` brings back the full data. Without `data/snapshot.json` the page runs on clearly labelled sample data.
 
-Wallet lookups and token logos on the card need the `api/` functions, so run `npx vercel dev` instead of a plain static server to try them locally. `SOLANA_RPC_URL` in `.env` is optional: set it to your own Solana RPC, or leave it empty to use the public mainnet RPC. Some RPC URLs hold a key; treat it like the CoinGecko key.
+Wallet lookups, token logos and CoinGecko's checks on the card need the `api/` functions, so run `npx vercel dev` instead of a plain static server to try them locally. `SOLANA_RPC_URL` in `.env` is optional: set it to your own Solana RPC, or leave it empty to use the public mainnet RPC. Some RPC URLs hold a key; treat it like the CoinGecko key.
 
 ## How it is deployed
 
-- **Site and functions on Vercel.** `index.html` is served as a static page. `api/wallet.js` (the wallet lookup, allowed up to 30 seconds in `vercel.json`) and `api/logo.js` (token logos for the card) run as serverless functions. `COINGECKO_API_KEY` and `SOLANA_RPC_URL` (Helius) are set as environment variables.
+- **Site and functions on Vercel.** `index.html` is served as a static page. `api/wallet.js` (the wallet lookup, allowed up to 30 seconds in `vercel.json`), `api/logo.js` (token logos for the card) and `api/info.js` (CoinGecko's checks on the card) run as serverless functions. `COINGECKO_API_KEY` and `SOLANA_RPC_URL` (Helius) are set as environment variables.
 - **Data refresh on GitHub Actions.** `.github/workflows/refresh-data.yml` runs when the fetch script changes or by hand, and is scheduled twice a day (05:17 and 17:17 UTC). As of 3 Dec GitHub had not yet started the scheduled runs, so every refresh so far came from a push or a manual run. It uses the key stored as the repository secret `COINGECKO_API_KEY` and commits the new `data/snapshot.json` and `data/registry.json`. Vercel redeploys on each commit.
 - **The 30-day sample on GitHub Actions.** `.github/workflows/sample-30day.yml` runs `scripts/sample-30day.mjs` by hand or when the script changes, with the secrets `COINGECKO_API_KEY` and `SOLANA_RPC_URL`.
 
@@ -90,6 +90,8 @@ The run made 10,250 CoinGecko calls (`data/sample-30day.json`).
 In the last wallet probe (3 Dec), six lookups made 2 to 50 CoinGecko calls each. A lookup checks at most the 40 newest launchpad tokens plus 20 older ones that may still be trading, so a big wallet answers in about 20 seconds. Whatever it couldn't cover is listed on the page under "Not complete".
 
 **Token logos** (`api/logo.js`). The card draws the token's logo from the `image_url` that `tokens/multi` gives. CoinGecko's and GeckoTerminal's image hosts refuse cross-origin loading, and a logo drawn straight from them would stop the card from being saved or copied as a picture. So the page asks SHED's own `/api/logo`, which fetches the image and passes it on from the same origin. It fetches only https URLs on `assets.geckoterminal.com`, `coin-images.coingecko.com` and `assets.coingecko.com`, follows redirects only to those hosts, passes on only PNG, JPEG, WebP or GIF (told by the file's first bytes, never SVG) up to 2 MB, and gives up after 8 seconds. Vercel's edge cache keeps each logo for a day. A logo it can't get comes back as a blank pixel, not cached, and the card shows its plain scale. It uses no API key.
+
+**CoinGecko's checks on a token card** (`api/info.js`, once per token when its card opens). `/onchain/networks/solana/tokens/{address}/info` gives the token's GT Score (GeckoTerminal's trust score, 0 to 100), whether a mint or freeze authority is still set, and its holder count (Beta in CoinGecko's docs). The function passes on only the GT Score and its parts, the two authorities, and the holder count with its top-10 share and time; Vercel's edge cache keeps each reply 10 minutes and an unknown token 5, so a token costs at most about one call per 10 minutes in each edge region, however many visitors open it. The card shows them as CoinGecko's fields with the time they were checked, never coloured, and SHED never uses them to decide whether a token is still trading. CoinGecko's holder count includes the launchpad's own bonding curve and pools, so a token that never really traded usually shows one holder, the curve, and the card says so. The top-10 holders' share is left off for the same reason.
 
 ### Still trading
 
@@ -153,6 +155,7 @@ Background, the counting method and sources: `docs/research/launchpads.md`.
 index.html                       the page: gecko, timeline, token cards, wallet view, launchpad survival, "A month later", "How we count"
 api/wallet.js                    serverless wallet lookup (Solana RPC + CoinGecko)
 api/logo.js                      same-origin copy of a token's logo (CoinGecko and GeckoTerminal image hosts only), so the card can be saved as a picture
+api/info.js                      CoinGecko's checks on one token for its card (GT Score, mint and freeze authority, holders)
 vercel.json                      gives the wallet function up to 30 seconds
 assets/GT-Lockup-1.svg           official GeckoTerminal lockup (Brand Kit), used for attribution; never modified
 assets/og-image.png              the link preview: the plain gecko and the wordmark, no figures
