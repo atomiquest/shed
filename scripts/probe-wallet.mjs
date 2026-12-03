@@ -317,7 +317,7 @@ async function handlerCheck(wallets) {
       never_held_bar: toks.filter(t => t.D !== null && t.D - t.L === 36e5).length,
       lasted_day: `${toks.filter(t => t.L <= Date.now() - DAY && (t.D === null || t.D - t.L > DAY)).length}/${toks.filter(t => t.L <= Date.now() - DAY).length}`,
       launched_since_window: toks.filter(t => t.L >= Date.parse(SNAP.window_start)).length,
-      history: j.history, accounts: j.accounts, sol_usd: typeof j.sol_usd, capped: j.capped, failed: j.failed, reported_ms: j.ms,
+      history: j.history, accounts: j.accounts, sol_usd: typeof j.sol_usd, capped: j.capped, failed: j.failed, reported_ms: j.ms, timing: j.timing,
       token_keys: keysOf(toks[0]),
     });
     else if (j) say('  error', j.error);
