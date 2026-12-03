@@ -1072,7 +1072,19 @@ stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
 cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
 play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=0;T=0;slider.value=0;pX=-Infinity}else if(pX===Infinity)pX=p;if(RM)pX=Infinity;playing=true}started=true;label()});
 slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
-lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;filter=filter===b.dataset.id?null:b.dataset.id;for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===filter));pileKey='';statMin()});
+let lpWant;const NARROW=matchMedia('(max-width:860px)');
+const afterScroll=f=>{let done=false,y=scrollY,n=0;const go=()=>{if(done)return;done=true;removeEventListener('scrollend',go);f()};addEventListener('scrollend',go);
+ const tick=()=>{if(done)return;if(Math.abs(scrollY-y)<.5){if(++n>8)return go()}else{n=0;y=scrollY}requestAnimationFrame(tick)};requestAnimationFrame(tick);setTimeout(go,1500)};
+lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;const w0=lpWant===undefined?filter:lpWant,id=w0===b.dataset.id?null:b.dataset.id;lpWant=id;
+ for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===id));
+ const light=()=>{if(lpWant!==id)return;lpWant=undefined;filter=id;pileKey='';statMin()};
+ const r=stage.getBoundingClientRect(),seen=(Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/Math.min(r.height,innerHeight);
+ if(!id||seen>.85)return light();
+ // on narrow screens the sentence above the scene shows too (it can run a line longer once lit); where the screen is too
+ // short for both, the sentence wins over the foot of the scene
+ const fit=()=>{light();if(!NARROW.matches)return;const lo=stage.getBoundingClientRect().bottom-innerHeight,hi=statEl.getBoundingClientRect().top-8,dy=lo<=hi?Math.min(hi,Math.max(lo,0)):hi;
+  if(Math.abs(dy)>.5)scrollBy({top:dy,behavior:RM?'auto':'smooth'})};
+ stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'end':'center'});if(RM)fit();else afterScroll(fit)});
 $('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
 $('#wcard').addEventListener('click',openWalletCard);
