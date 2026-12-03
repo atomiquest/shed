@@ -42,7 +42,13 @@ The first brief, for reference:
 - **Brief:** our gecko six times, same pose and proportions as `reference/gecko-proportions.png`, covered in small tiled scales, each with a different pattern: different greens from moss to lime, darker green speckles, bands or side stripes, gold flecks on the neck and shoulders, blue eye rings. Each also has the same few red scales on its back and pale scales in its tail, so we can check the data still stands out on every pattern. No red or pale in the patterns themselves. No text in the image; name each pattern in your reply.
 
 
-## 6. Logo: open (3 Dec)
+## 6. Logo: v1 in (3 Dec, not kept: atomiquest found it "meh"); v2 open if atomiquest wants it
+
+**Where it stands:** of everything so far atomiquest likes the **molting** idea best (OG SHED's "10. Molting" on the canvas "SHED logo options": a green gecko seen from above, walking out of its own pale, see-through old skin). OG SHED's round 3 on that canvas tries five takes on it: cleaner, half out (front half new and green, back half still in pale old skin), a peeling tail, stacked, and the word molting too.
+
+**v2 (only when atomiquest asks for it):** the molting idea only. A gecko seen from above, head up, in one bold flat silhouette of our olive green, coming out of its old skin, which is pale yellow-green (#CDD68F) and a little see-through, still around its hips and tail or lying just behind it. Make it feel alive and a little elegant: a wide head with two golden eyes, round toe pads, the old skin's edge torn where the gecko broke out. Flat shapes, no outlines on the green, no texture, no shading. Six variations on one sheet (how far out the gecko is, which way it leaves, how much skin shows), each beside the word SHED; then one large on its own.
+
+The first brief, for reference:
 
 - **For:** SHED's logo: the site's header, the browser tab icon, the X profile picture, the demo video and the README. atomiquest didn't like OG SHED's first two rounds (the canvas "SHED logo options", 13 options: a tapering wordmark, a dropped D, letters built from scales, a peeling skin, a gecko-eye D, a curled gecko, a cracked scale, a gecko footprint, a field-guide label, a gecko walking out of its skin, a dropped tail, an E made of a gecko foot, a tail swash under the word), so this is a fresh look from you. Don't copy those.
 - **What SHED is, in one breath:** Solana's newest tokens drawn as the scales of a gecko. A scale stays red while its token keeps trading, turns pale when it stops and drops into the tail; when the tail is full, the gecko drops it and grows a new one. Shedding is the whole idea: a gecko losing its tail to survive, skin coming off in flakes, scales falling.
