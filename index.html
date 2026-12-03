@@ -119,9 +119,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp small{display:block;font-size:13px;color:var(--mute)}.lp small.apps{color:var(--hint);line-height:1.3;margin:1px 0 2px}
 .lp svg{display:block;width:100%;height:auto}
 .lp .vals,.lph .vals{display:flex;gap:12px}
-.lp .v,.lph .v{display:grid;justify-items:end;width:64px;line-height:1.1;white-space:nowrap}
+.lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 .src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
+.find{margin:10px 0 0;max-width:46ch;font-size:16px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums}.find a,.lede a{color:var(--skin2);white-space:nowrap;padding:12px 0}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .srcnote a{color:var(--skin2);display:inline-flex;align-items:center;min-height:44px}
@@ -173,7 +174,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
-@media(max-width:640px){.stat{font-size:20px;max-width:none;margin:6px 0 8px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.word span:nth-child(4){font-size:.62em;font-weight:440;font-stretch:72%}.lede{font-size:15px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:56px}}
+@media(max-width:640px){.stat{font-size:20px;max-width:none;margin:6px 0 8px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.word span:nth-child(4){font-size:.62em;font-weight:440;font-stretch:72%}.lede{font-size:15px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(prefers-reduced-motion:reduce){.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
 </head>
@@ -183,6 +184,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
   <header class="intro">
    <h1 class="word" aria-label="Shed"><span aria-hidden="true">S</span><span aria-hidden="true">H</span><span aria-hidden="true">E</span><span aria-hidden="true">D</span></h1>
    <p class="lede" id="lede">Each scale on this gecko is a Solana launchpad token. It climbs the back while the token keeps trading, turns pale shortly before it stops, and falls into the tail.</p>
+   <p class="find" id="find" hidden></p>
   </header>
   <p class="stat" id="stat">The gecko is waking up.</p>
   <div class="controls">
@@ -776,9 +778,13 @@ function labels(){
 const statEl=$('#stat'),dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#tip'),lps=$('#lps');
 const fair=t=>!LIVE||!!FS||t.f||t.L>=DAYS-14,FAIR=toks.filter(fair),MONTH=LIVE&&FAIR.filter(t=>t.L<=DAYS-30).length>=50&&!(MONTH_FROM>Date.parse(snap.generated_at)),AMAX=MONTH?30:7,STEPS=MONTH?[...Array(31).keys()]:Array.from({length:29},(_,i)=>i/4),S7={},S30={};
 const H1=LIVE&&!FAIR.some(t=>t.L<=DAYS-7),HZ=H1?1:7;
-const rowsH=LP.filter(l=>toks.some(t=>t.lp===l)).map(l=>{const list=FAIR.filter(t=>t.lp===l),c=STEPS.filter(a=>survN(list,a)[1]>0).map(a=>[a,surv(list,a)]);S7[l.id]=surv(list,HZ);S30[l.id]=MONTH?surv(list,30):null;return{l,n:toks.filter(t=>t.lp===l).length,j:list.filter(t=>t.L<=DAYS-HZ).length,c,w:S7[l.id],m:S30[l.id]}}).sort((a,b)=>b.w-a.w);
+const RC=LIVE&&snap.rule_check,rcN=id=>{const k=RC&&RC[H1?'lasted_day':'lasted_week'],n=RC&&RC[H1?'judged_day':'judged_week'];return k&&n&&Number.isFinite(k[id])&&Number.isFinite(n[id])?[k[id],n[id]]:null};
+const wilson=(k,n)=>{const z=1.959964,p=k/n,z2=z*z,den=1+z2/n,c=(p+z2/(2*n))/den,h=z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/den;return[Math.max(0,c-h),Math.min(1,c+h)]},
+ pc1=v=>{const x=v*100;return x===0?'0':x<.05?'under 0.1':x.toFixed(1)},rng1=(k,n)=>{const [lo,hi]=wilson(k,n),dn=Math.floor(lo*1000+1e-9)/10,up=Math.ceil(hi*1000-1e-9)/10;return dn===0?`95%: up to ${up.toFixed(1)}%`:`95%: ${dn.toFixed(1)}–${up.toFixed(1)}%`};
+const rowsH=LP.filter(l=>toks.some(t=>t.lp===l)).map(l=>{const list=FAIR.filter(t=>t.lp===l),c=STEPS.filter(a=>survN(list,a)[1]>0).map(a=>[a,surv(list,a)]),kn=rcN(l.id)||survN(list,HZ),km=MONTH?survN(list,30):null;S7[l.id]=kn[1]?kn[0]/kn[1]:0;S30[l.id]=km?(km[1]?km[0]/km[1]:0):null;return{l,n:toks.filter(t=>t.lp===l).length,j:kn[1],c,w:S7[l.id],m:S30[l.id],kn,km}}).sort((a,b)=>b.w-a.w);
+const cellV=(v,kn,lab)=>`<span class="v"><b>${LIVE&&kn&&kn[1]?pc1(v):Math.round(v*100)}%</b>${LIVE&&kn&&kn[1]?`<small>${fmt(kn[0])} of ${fmt(kn[1])}</small><small>${rng1(kn[0],kn[1])}</small>`:''}<small class="sr">${lab}</small></span>`;
 const spark=c=>{const X=a=>(2+a/AMAX*236).toFixed(1),Y=v=>(37-v*34).toFixed(1),p=c.map(([a,v])=>`${X(a)},${Y(v)}`),mk=a=>a===HZ||(MONTH&&a===30);return `<svg viewBox="0 0 240 40" aria-hidden="true">${c.filter(([a])=>mk(a)).map(([a])=>`<line x1="${X(a)}" x2="${X(a)}" y1="3" y2="37" stroke="${P.lineHi}" stroke-dasharray="2 3"/>`).join('')}<path d="M2,37 L${p.join(' L')} L${c.length?X(c[c.length-1][0]):2},37Z" fill="${tint(P.skin,.18)}"/><polyline points="${p.join(' ')}" fill="none" stroke="${P.skin}" stroke-width="2" stroke-linejoin="round"/>${c.filter(([a])=>mk(a)).map(([a,v])=>`<circle cx="${X(a)}" cy="${Y(v)}" r="3" fill="${P.skinLight}"/>`).join('')}</svg>`};
-lps.innerHTML=`<div class="lph" aria-hidden="true"><span class="n">Launchpad</span><span class="ax"><span>Launch</span><span>${AMAX} days</span></span><span class="vals"><span class="v">${H1?'1 day':'1 week'}</span>${MONTH?'<span class="v">1 month</span>':''}</span></div>`+rowsH.map(r=>`<button class="lp" type="button" data-id="${r.l.id}" aria-pressed="false"><span><b>${r.l.name}</b>${r.l.apps?`<small class="apps">${r.l.apps}</small>`:''}<small>${fmt(r.n)} ${LIVE?`${SAMPLED>N?'shown':'sampled'}, ${fmt(r.j)} judged`:'launched'}</small></span>${spark(r.c)}<span class="vals"><span class="v"><b>${Math.round(r.w*100)}%</b><small class="sr">${H1?'1 day':'1 week'}</small></span>${MONTH?`<span class="v"><b>${Math.round(r.m*100)}%</b><small class="sr">1 month</small></span>`:''}</span></button>`).join('');
+lps.innerHTML=`<div class="lph" aria-hidden="true"><span class="n">Launchpad</span><span class="ax"><span>Launch</span><span>${AMAX} days</span></span><span class="vals"><span class="v">${H1?'1 day':'1 week'}</span>${MONTH?'<span class="v">1 month</span>':''}</span></div>`+rowsH.map(r=>`<button class="lp" type="button" data-id="${r.l.id}" aria-pressed="false"><span><b>${r.l.name}</b>${r.l.apps?`<small class="apps">${r.l.apps}</small>`:''}<small>${fmt(r.n)} ${LIVE?`${SAMPLED>N?'shown':'sampled'}, ${fmt(r.j)} judged`:'launched'}</small></span>${spark(r.c)}<span class="vals">${cellV(r.w,r.kn,H1?'1 day':'1 week')}${MONTH?cellV(r.m,r.km,'1 month'):''}</span></button>`).join('');
 let MODE='solana',WSAMPLE=false,WOWN=false,SOL=null;
 const isSample=()=>MODE==='wallet'?WSAMPLE:!LIVE;
 const nowStr=()=>new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
@@ -798,10 +804,11 @@ function statText(){
  let au=0;for(const t of list)if(t.L<=T){n++;if(t.D>T){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
  const thin=LIVE&&SAMPLED>N,what=n===1?(LIVE?(thin?'launch shown':'launch we sampled'):'token launched'):(LIVE?(thin?'launches shown':'launches we sampled'):'tokens launched');
  if(T>=DAYS){const fl=filter?FAIR.filter(t=>t.lp.id===filter):FAIR,[s7,n7]=survN(fl,7),[s30,n30]=MONTH?survN(fl,30):[0,0];
-  const [s1,n1]=survN(fl,1),w=!filter&&n1?'Survival is counted for each launchpad, not for Solana as a whole: see "Survival by launchpad" below.':n7?`Of the ${fmt(n7)} ${n7===1?'launch':'launches'} we can judge fairly, ${s7?fmt(s7):'none'} lasted a week${MONTH&&n30?`, and ${s30?fmt(s30):'none'} of ${fmt(n30)} lasted a month`:''}.`:n1?`Of the ${fmt(n1)} at least a day old, ${s1?fmt(s1):'none'} lasted a day${WEEK_FROM?`; week-one figures start on ${dayOf(WEEK_FROM)}`:''}.`:'None of these launches is old enough to judge fairly yet.';
+  const [s1,n1]=survN(fl,1),w=n7?`Of the ${fmt(n7)} ${n7===1?'launch':'launches'} we can judge fairly, ${s7?fmt(s7):'none'} lasted a week${MONTH&&n30?`, and ${s30?fmt(s30):'none'} of ${fmt(n30)} lasted a month`:''}.`:n1?`Of the ${fmt(n1)} at least a day old, ${s1?fmt(s1):'none'} lasted a day${WEEK_FROM?`; week-one figures start on ${dayOf(WEEK_FROM)}`:''}.`:'None of these launches is old enough to judge fairly yet.';
   const dd=n-al-au,unk=au?`, ${fmt(au)} more ${au===1?'is':'are'} trading with liquidity unknown,`:'';
   // phones: all of Solana leaves survival to the section below; a launchpad gets its own judged count ("judged" as in its row)
-  if(PH&&!filter)return `${FS?`SHED follows ${fmt(n)} ${n===1?'launch':'launches'}`:`${fmt(n)} ${what} in ${Math.round(DAYS)} days`}: ${fmt(al)} still trading${au?`, ${fmt(au)} trading with liquidity unknown`:''}, ${fmt(dd)} dropped off.`;
+  if(PH&&!filter)return `${FS?`${fmt(n)} followed`:`${fmt(n)} ${what}`}: ${fmt(al)} still trading${au?`, ${fmt(au)} liquidity unknown`:''}, ${fmt(dd)} dropped off.`;
+  if(!filter)return `${FS?`SHED follows ${fmt(n)} ${n===1?'launch':'launches'}`:`${fmt(n)} ${what} in ${Math.round(DAYS)} days`}: ${fmt(al)} still trading${au?`, ${fmt(au)} trading with liquidity unknown`:''}, ${fmt(dd)} dropped off.`;
   if(PH)return `${nm}: ${fmt(al)} of ${fmt(n)} still trading${au?`, ${fmt(au)} more trading with liquidity unknown`:''}; ${n7?`${s7?fmt(s7):'none'} of ${fmt(n7)} judged lasted a week${MONTH&&n30?`, ${s30?fmt(s30):'none'} of ${fmt(n30)} a month`:''}`:n1?`${s1?fmt(s1):'none'} of ${fmt(n1)} judged lasted a day`:'none is old enough to judge yet'}.`;
   return FS?`Of ${fmt(n)} ${n===1?'launch':'launches'} SHED follows on ${nm}, ${fmt(al)} ${al===1?'is':'are'} still trading${unk} and ${fmt(dd)} ${dd===1?'has':'have'} dropped off. ${w}`
    :`Of ${fmt(n)} ${what} on ${nm} in the last ${Math.round(DAYS)} days, ${fmt(al)} ${al===1?'is':'are'} still trading${unk} and ${fmt(dd)} ${dd===1?'has':'have'} dropped off. ${w}`}
@@ -1048,10 +1055,22 @@ function ledeWhen(){if(!FS)return `from the last ${Math.round(DAYS)} days`;
  return `since ${dayOf(nb?snap.backfill_from:snap.followed_since)}`}
 const LEDE_TAIL=' It climbs the back while the token keeps trading, turns pale shortly before it stops, and falls into the tail.';
 // phones (≤640 px) get one short sentence; also called on resize, so crossing 640 px switches it
-function setLede(){const w=MODE==='wallet',el=$('#lede');
+function setLede(){const w=MODE==='wallet',el=$('#lede'),f=findText();
  const s=PHQ.matches?`${w?"Scales are this wallet's launchpad tokens":`Scales are Solana launches ${ledeWhen()}`}; those that stop trading fall into the tail.`
   :(w?'Each scale on this gecko is a launchpad token from this wallet.':`Each scale on this gecko is a Solana launchpad token ${FS?'launched ':''}${ledeWhen()}.`)+LEDE_TAIL;
- if(el.textContent!==s)el.textContent=s}
+ if(PHQ.matches&&f){el.replaceChildren(`${s} ${f} `,howKnow());$('#find').hidden=true;return}
+ if(el.textContent!==s)el.textContent=s;setFind(f)}
+// the lede's finding: the onchain sample of one past week ("A month later"), Pump.fun only, and only when the summary
+// marks it fit for the page (data-analyst, 3 Dec). Every figure is read from the file; without it the lede stands alone
+function findText(){const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'];
+ const g=a=>r&&r.lasted&&r.lasted[a]&&r.lasted[a].unfound_left_out;
+ if(MODE==='wallet'||!r||r.fit_for_page!==true||![g('1'),g('7'),g('30')].every(x=>x&&x.n>0)||!SS30.window)return null;
+ const a=Date.parse(SS30.window.from),b=Date.parse(SS30.window.to)-1,d1=dayOf(a),d2=dayOf(b),
+  span=d1.split(' ')[1]===d2.split(' ')[1]?`${d1.split(' ')[0]} to ${d2}`:`${d1} to ${d2}`,n=g('30').n,k=a=>fmt(g(a).k),vb=a=>g(a).k===1?'was':'were';
+ return PHQ.matches?`In an earlier random sample, ${k('30')} of ${fmt(n)} Pump.fun launches ${vb('30')} still trading 30 days later.`
+  :`An earlier sample, not these scales: of ${fmt(n)} Pump.fun launches picked at random from ${span}, ${k('1')} ${vb('1')} still trading a day later, ${k('7')} a week later and ${k('30')} after 30 days.`}
+const howKnow=()=>{const a=document.createElement('a');a.href='#month';a.textContent='How we know';return a};
+function setFind(f){const el=$('#find');if(!f){el.hidden=true;return}el.replaceChildren(f+' ',howKnow());el.hidden=false}
 /* ---------- your wallet ---------- */
 const pct=(a,b)=>b?(100*a/b).toFixed(a/b<.1?1:0)+'%':'none';
 const T0s=()=>LIVE?Date.parse(snap.window_start):0;
@@ -1218,7 +1237,7 @@ function monthView(){
  box.hidden=false}
 $('#psrc').hidden=!LIVE;
 $('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));
-if(LIVE)$('#note').textContent=`A token is "still trading" while ${ruleShort()}. That label and "dropped off" are SHED's, from CoinGecko data, not CoinGecko fields; live data as of ${asOf}.`;
+if(LIVE)$('#note').textContent=`A token is "still trading" while ${ruleShort()}. That label and "dropped off" are SHED's, from CoinGecko data, not CoinGecko fields; live data as of ${asOf}.${H1&&!$('#month').hidden?' The day-one figures come from the newest launches of each hour and run high: when an hour ends on a 4-hour candle boundary, a launch\'s first-hour trading counts toward its first day. "A month later" picks launches at random across a whole week.':''}`;
 build();schedule();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
 document.fonts&&document.fonts.ready.then(()=>statMin());
 const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage);
