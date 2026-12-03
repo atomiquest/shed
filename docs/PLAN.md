@@ -86,6 +86,15 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - README: the new wordmark at the top.
    - Never CoinGecko's green or mascot; the GeckoTerminal credit stays where it is.
 
+6. **Warning signs: atomiquest's answers, and a lighter card** (3 Dec, "all your picks"; data-analyst first, then designer and qa-tester).
+   - (a) `low_gt` is no longer a warning sign (the weakest: the score's make-up is undocumented and every new launch scores 0 for creation). Four signs from here; the GT Score isn't shown on its own either (see the card below).
+   - (b) `vol_liq` stays at **50 times** (the empty gap between 29 and 81 in the readings of 2 and 3 Dec).
+   - (c) Tokens with warning signs **stay in "still trading"**: label, don't delete. Rule B and every survival figure unchanged.
+   - (d) `few_holders` is **not measured** where CoinGecko's own pool figures contradict its holder count (for example JEW: 2,222 buyers against 22 holders); the card says it couldn't be measured, and it counts neither as met nor as clear. The data-analyst writes the exact test into "How we count".
+   - **Lighter card** (atomiquest, with a screenshot: "get rid of this part on the card, that's a lot of info"): remove both blocks under the card's buttons, "Warning signs" and "CoinGecko's checks". The card picture keeps its short "Warning signs:" line (facts, up to two lines) and its "Labels are SHED's, from CoinGecko data as of …" foot; the full rule, thresholds and the "a fact, not a verdict" note live in "How we count". Nothing else on the card changes.
+   - **One way of counting:** the closing sentence says "3 with warning signs" (of the 5 with a known pool) while the legend says "10 of 27"; make the sentence, the legend, "Share this gecko" and "How we count" count the same way (designer and storyteller pick the wording; every figure read from `warning_signs`).
+   - **Remember a launch's pools** (the data-analyst's fix, approved): keep in the registry which pools a launch's candles were read from and read the same pools next time, so a history can't lose a pool from one run to the next (1 of 1,419 launches was hit on 3 Dec; no headline figure moved). Re-run the reuse audit after.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
@@ -391,6 +400,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Ants carry the old tails away (3 Dec) | atomiquest's pick over the gecko eating its tail or tails rotting: true to nature, memorable, and it stops the pile growing without end. Counts stay whole; ants are never red |
 | Logo direction: the eye (3 Dec) | atomiquest's designer picked option 5 from OG SHED's canvas "SHED logo options" (https://claude.ai/artifact/472ZQsKaJKmxkxVwvRsQuH): the D's counter is a giant day gecko's golden eye with a vertical slit pupil, and the D-eye alone is the icon. Developed there as 5a to 5f; the final version is still to pick, then it goes to the coder (logo, tab icon, link preview, share cards) |
 | Logo: the scale eye, version 6a (3 Dec, final) | The designer's sketch, final by atomiquest after trying a narrower D (6e), a tail on the S and legs on H and E: wide heavy SHE in Anybody (width 150, weight 900) and a D as wide as the H whose right side is half the icon's hexagon, the gecko eye at that hexagon's centre; crisp corners; the icon is the hexagon with the eye. Files in `docs/research/logo/` |
+| Warning signs, settled (3 Dec) | atomiquest took OG SHED's picks: GT Score not a sign, 50 times for volume against liquidity, signs label but never remove a token from "still trading", contradictory holder counts not measured; and the blocks under the card go, so the card stays light |
 | One X post when the product is ready (3 Dec) | atomiquest: post once there's a working product worth showing, not during the build. It still goes up before submitting, as the kit asks |
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
