@@ -46,7 +46,7 @@ Wallet lookups, token logos and CoinGecko's checks on the card need the `api/` f
 ## How it is deployed
 
 - **Site and functions on Vercel.** `index.html` is served as a static page. `api/wallet.js` (the wallet lookup, allowed up to 30 seconds in `vercel.json`), `api/logo.js` (token logos for the card) and `api/info.js` (CoinGecko's checks on the card) run as serverless functions. `COINGECKO_API_KEY` and `SOLANA_RPC_URL` (Helius) are set as environment variables.
-- **Data refresh on GitHub Actions.** `.github/workflows/refresh-data.yml` runs when the fetch script changes or by hand, and is scheduled twice a day (05:17 and 17:17 UTC). As of 3 Dec GitHub had not yet started the scheduled runs, so every refresh so far came from a push or a manual run. It uses the key stored as the repository secret `COINGECKO_API_KEY` and commits the new `data/snapshot.json` and `data/registry.json`. Vercel redeploys on each commit.
+- **Data refresh on GitHub Actions.** `.github/workflows/refresh-data.yml` runs when the fetch script changes or by hand, and is scheduled four times a day (00:17, 06:17, 12:17 and 18:17 UTC; GitHub often starts scheduled runs late). The first scheduled run came on 3 Dec; until then every refresh came from a push or a manual run. It uses the key stored as the repository secret `COINGECKO_API_KEY` and commits the new `data/snapshot.json` and `data/registry.json`. Vercel redeploys on each commit.
 - **The 30-day sample on GitHub Actions.** `.github/workflows/sample-30day.yml` runs `scripts/sample-30day.mjs` by hand or when the script changes, with the secrets `COINGECKO_API_KEY` and `SOLANA_RPC_URL`.
 
 No key ever reaches the browser, and no script prints one.

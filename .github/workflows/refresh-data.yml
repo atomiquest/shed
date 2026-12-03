@@ -1,7 +1,7 @@
 name: Refresh SHED data
 on:
   schedule:
-    - cron: '17 5,17 * * *'   # twice a day
+    - cron: '17 */6 * * *'   # four times a day (atomiquest, 3 Dec): one missed run still samples within 13 hours
   workflow_dispatch:
   push:
     branches: [main]
