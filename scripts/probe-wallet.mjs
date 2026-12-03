@@ -312,24 +312,43 @@ async function handlerCheck(wallets) {
     if (j && !j.error) say('  summary', {
       checked: j.checked, total: j.total, tokens: toks.length,
       source: toks.reduce((o, t) => ((o[t.source] = (o[t.source] || 0) + 1), o), {}),
+      by_launchpad: toks.reduce((o, t) => ((o[t.lp] = (o[t.lp] || 0) + 1), o), {}),
       trading: toks.filter(t => t.D === null).length, res: toks.reduce((o, t) => ((o[t.res] = (o[t.res] || 0) + 1), o), {}),
-      history: j.history, accounts: j.accounts, sol_usd: typeof j.sol_usd, capped: j.capped,
+      never_held_bar: toks.filter(t => t.D !== null && t.D - t.L === 36e5).length,
+      lasted_day: `${toks.filter(t => t.L <= Date.now() - DAY && (t.D === null || t.D - t.L > DAY)).length}/${toks.filter(t => t.L <= Date.now() - DAY).length}`,
+      launched_since_window: toks.filter(t => t.L >= Date.parse(SNAP.window_start)).length,
+      history: j.history, accounts: j.accounts, sol_usd: typeof j.sol_usd, capped: j.capped, failed: j.failed, reported_ms: j.ms,
       token_keys: keysOf(toks[0]),
     });
     else if (j) say('  error', j.error);
+    // Same rule as the scene? Tokens in both the reply and the snapshot: L and D against the snapshot's (days after
+    // window_start, 4 decimals). D can move on between the snapshot and now only if the token traded since.
+    const ws = Date.parse(SNAP.window_start), snapBy = new Map(SNAP.tokens.map(t => [t.m, t]));
+    const both = toks.filter(t => snapBy.has(t.m));
+    if (both.length) {
+      const dL = both.map(t => Math.abs(t.L - (ws + snapBy.get(t.m).L * DAY)) / 36e5);
+      const sameState = both.filter(t => (t.D === null) === (snapBy.get(t.m).D === null)).length;
+      const dD = both.filter(t => t.D !== null && snapBy.get(t.m).D !== null).map(t => Math.abs(t.D - (ws + snapBy.get(t.m).D * DAY)) / 36e5);
+      say('  against the snapshot', { in_both: both.length, L_hours_off_median: median(dL)?.toFixed(2), L_hours_off_max: Math.max(...dL).toFixed(2), same_state: `${sameState}/${both.length}`,
+        D_hours_off_median: dD.length ? median(dD).toFixed(2) : null, D_hours_off_max: dD.length ? Math.max(...dD).toFixed(2) : null, D_within_4h: `${dD.filter(x => x <= 4.01).length}/${dD.length}` });
+    }
   }
 }
 
 const t0 = Date.now();
+const SNAP = JSON.parse(readFileSync('data/snapshot.json', 'utf8'));
 const wallets = await pickWallets();
 say(`Test wallets: ${wallets.length}`, wallets.map(w => `${short(w.a)} (${w.why})`));
-const results = [];
-for (const [i, w] of wallets.entries()) {
-  try { results.push(await probeWallet(w, i)); } catch (e) { say(`W${i + 1} failed:`, e?.message || String(e)); }
+// With a candidate handler, only the handler runs: the endpoint survey below was done in run 46999081087.
+if (!process.env.PROBE_HANDLER_B64) {
+  const results = [];
+  for (const [i, w] of wallets.entries()) {
+    try { results.push(await probeWallet(w, i)); } catch (e) { say(`W${i + 1} failed:`, e?.message || String(e)); }
+  }
+  const price = await cg('simple/price', '/simple/price', { ids: 'solana', vs_currencies: 'usd' });
+  say('simple/price solana: status', price.status, 'ms', price.ms, 'shape', keysOf(price.body), keysOf(price.body?.solana), 'usd is a', typeof price.body?.solana?.usd);
+  await concurrency([...new Set(results.flatMap(r => r.lpSample || []))]);
 }
-const price = await cg('simple/price', '/simple/price', { ids: 'solana', vs_currencies: 'usd' });
-say('simple/price solana: status', price.status, 'ms', price.ms, 'shape', keysOf(price.body), keysOf(price.body?.solana), 'usd is a', typeof price.body?.solana?.usd);
-await concurrency([...new Set(results.flatMap(r => r.lpSample || []))]);
 await handlerCheck(wallets);
 
 say('\n=== Calls and latency by endpoint (ms: median, max)');
