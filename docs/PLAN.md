@@ -24,7 +24,7 @@ No new features. Everything below makes the main thing better: Solana's long tai
 
 **1. The finding is right (data-analyst)**
 1. Sample each hour at a random time (decision 3 Dec): a random sub-window of the hour through megafilter's pool-age filters, or the data-analyst's better way; same treatment checked for the October sample. Re-run the bias check and every figure on the page.
-2. Refresh four times a day: `cron: '17 */6 * * *'` in `refresh-data.yml`.
+2. ~~Refresh four times a day: `cron: '17 */6 * * *'` in `refresh-data.yml`.~~ (done 3 Dec; the first scheduled run came at 05:02 UTC on 3 Dec, so the schedule works; README updated)
 3. Backfill Bonk.fun and StonkFun for 1 Dec 10:00 to 23:00 as `f: 2`, before 7 Dec 10:00 UTC.
 4. The 30-day figure counts only launches followed from birth (`f: 1`); the page and README keep saying 31 Dec.
 
