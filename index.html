@@ -344,8 +344,8 @@ function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0
 
 /* per token: where it is drawn now and how big (SX,SY,CS; VIS 1 = clickable), its place across the back (Q), its pile position,
    and its schedule in playback seconds */
-let HID=new Uint8Array(0),LAST=new Int32Array(0),EM=new Float32Array(0),EL=new Float32Array(0),FDT=0,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
-function alloc(){LAST=new Int32Array(N).fill(-1);EM=new Float32Array(N).fill(NaN);EL=new Float32Array(N);SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
+let HID=new Uint8Array(0),LAST=new Int32Array(0),EM=new Float32Array(0),EL=new Float32Array(0),EMT=new Float32Array(0),FDT=0,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
+function alloc(){LAST=new Int32Array(N).fill(-1);EM=new Float32Array(N).fill(NaN);EL=new Float32Array(N);EMT=new Float32Array(N).fill(-9);SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
 alloc();
 const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,ipv=0,iHip=0,iSh=0,iB=0,RW,BNX,BNY;
 /* the skin: tiles (hexagonal scales) in the body's own coordinates. Per tile: spine index, offset across, radius, kind, shade.
@@ -355,7 +355,7 @@ let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],PATCH=1,occ,to
 let MORPH=null,SKC=P.scales;
 /* the tail: CAP dead per tail, filled tip first; cycles of filling and dropping; the tail now */
 let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WATCH=null,SINCE=Infinity;
-let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0,wasP=false;
+let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0,wasP=false,lastPlay=0;
 let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,blinkD=.18,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
 /* ---------- hourglass time: playback seconds p and window days, height on the back ---------- */
@@ -392,12 +392,15 @@ function schedule(){
  dead.sort((a,b)=>toks[a].D-toks[b].D||pDet[a]-pDet[b]);
  const freeSlots=()=>[...Array(CAP).keys()];
  CY=[{start:0,n:0,full:0,free:freeSlots()}];cycList=[[]];
- for(const i of dead){const c=CY[CY.length-1],t=toks[i],q=c.free.splice(Math.floor(hsh(t.mint+'|slot|'+(CY.length-1))*c.free.length),1)[0];
+ const grownAt=(c0,a)=>a<c0.grow?iB:a<c0.grown?iB+(M-1-iB)*smooth((a-c0.grow)/(c0.grown-c0.grow)):M-1;
+ for(const i of dead){const c=CY[CY.length-1],t=toks[i];let q=c.free.splice(Math.floor(hsh(t.mint+'|slot|'+(CY.length-1))*c.free.length),1)[0];
   // falls from its height on the back to its slot; while a new tail grows, the next dead wait (never more than 0.4 s after D)
   const nb=Math.round(sAt(ht((t.D-t.L)*24))/STEP),fd=Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TI[TT[q*PATCH]]]-BY[nb])/2200)));
   let arr=pDet[i]+fd;const lo=Math.min(c.start+.004*c.n,pD[i]+.4+fd);if(arr<lo){arr=lo;pDet[i]=arr-fd}
+  if(CY.length>1&&arr<c.start){const g0=grownAt(CY[CY.length-2],arr),g=g0<M-1?g0-Math.min(24,g0-iB)*.5:g0,si=z=>TI[TT[z*PATCH]];if(si(q)>g){let b=-1;for(let u=0;u<c.free.length;u++){const z=c.free[u];if(si(z)<=g){b=u;break}}
+   if(b<0){let bi=Infinity;for(let u=0;u<c.free.length;u++)if(si(c.free[u])<bi){bi=si(c.free[u]);b=u}}if(b>=0){const z=c.free[b];c.free[b]=q;q=z}}}
   pArr[i]=arr;cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;c.full=Math.max(c.full,arr);c.eDrop=Math.max(c.eDrop||0,pD[i]);P_END=Math.max(P_END,arr+.5);
-  if(c.n===CAP){c.drop=c.full+.5;c.grow=c.drop+.2;c.grown=c.grow+1.4;c.settle=c.drop+3;CY.push({start:c.grown,n:0,full:0,free:freeSlots()});cycList.push([])}}
+  if(c.n===CAP){c.drop=c.full+.5;c.grow=c.drop+.2;c.grown=c.grow+1;c.settle=c.drop+3;CY.push({start:c.grown,n:0,full:0,free:freeSlots()});cycList.push([])}}
  // dropped tails fall under gravity with a random spin and push, bounce, slide and settle across each other (precomputed, seeded);
  // the ground sits low enough that the heap lies clear of the curl
  const drops=CY.filter(c=>c.drop!==undefined),n=M-iB;
@@ -443,7 +446,7 @@ function simulateDrops(drops){
    if(touch){y-=pen*.8;vx*=.975;w*=.95;if(t1<0)t1=st}
    if(st%4===0)path.push(x,y,th);
    // calmer (designer, 3 Dec): it stops once nearly still for 0.2 s, or 1.5 s after it first touches
-   still=touch&&Math.abs(vx)<15&&Math.abs(vy)<15&&Math.abs(w)<.12?still+1:0;if((still>48&&st>240*.5)||(t1>=0&&st-t1>240*1.5))break}
+   still=touch&&Math.abs(vx)<15&&Math.abs(vy)<15&&Math.abs(w)<.12?still+1:0;if((still>48&&st>240*.5)||(t1>=0&&st-t1>240*1.5&&Math.abs(vx)<40&&Math.abs(vy)<40&&Math.abs(w)<.3))break}
   c.path=Float32Array.from(path);c.T=path.length/3/60;c.tL=t1<0?c.T:t1/240;
   // where it lies, and the heap it leaves for the next tail
   const ca=Math.cos(th),sa=Math.sin(th);c.fx=new Float32Array(n);c.fy=new Float32Array(n);for(let q=0;q<n;q++){c.fx[q]=x+lx[q]*ca-ly[q]*sa;c.fy[q]=y+lx[q]*sa+ly[q]*ca}
@@ -687,7 +690,7 @@ function draw(){
  for(let i=0;i<N;i++)VIS[i]=0;
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
  const br=RM?0:Math.sin(time*2.1)*.035*(1+(SINCE>=0&&SINCE<3?Math.sin(Math.PI*SINCE/3):0)),end=tailEnd;
- for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i<=end&&end-i<24)WO[i]*=Math.max(.06,(end-i)/24);LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
+ for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i>iB&&i<=end&&end-i<Math.min(24,end-iB))WO[i]*=Math.max(.06,(end-i)/Math.min(24,end-iB));LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
  ctx.save();ctx.translate(4,9);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();ctx.restore();
  legs();
  // the skin: the line between scales underneath, then every scale, coloured by what it holds
@@ -722,7 +725,7 @@ function skinTiles(end){
  const filled=new Int32Array(TT.length).fill(-1);
  for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<PATCH;j++)filled[slotOf[i]*PATCH+j]=i;
  const tq=new Int32Array(tileN).fill(-1);TT.forEach((t,q)=>tq[t]=q);
- for(let t=0;t<tileN;t++){const n=TI[t];if(n>end)continue;const [x,y,tx,ty]=at(n,TLT[t]),r=TRD[t]*.86;if(end<M-1&&end-n<24&&Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r*.6>WO[n]/2)continue;
+ for(let t=0;t<tileN;t++){const n=TI[t];if(n>end)continue;const [x,y,tx,ty]=at(n,TLT[t]),r=TRD[t]*.86;if(end<M-1&&n>iB&&end-n<Math.min(24,end-iB)&&Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r*.6>WO[n]/2)continue;
   const i=TKD[t]===2?(tq[t]>=0&&tq[t]<CAP*PATCH?filled[tq[t]]:-1):occ[t],RR0=r;
   if(i<0){hex(green[TSH[t]],x,y,tx,ty,r);continue}
   const off=filter&&toks[i].lp.id!==filter;
@@ -730,7 +733,7 @@ function skinTiles(end){
   if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,rr);if(i>=0&&slotOf[i]*PATCH===tq[t]){[SX[i],SY[i]]=patchCentre(slotOf[i],(m,lat)=>at(m,lat));CS[i]=r*2*Math.sqrt(PATCH);VIS[i]=1}continue}
   if(!off)hex(green[TSH[t]],x,y,tx,ty,r);
   let gx=x,gy=y,gtx=tx,gty=ty,gs=1;
-  if(!RM&&pX!==Infinity&&playing){if(!(Math.abs(EM[i]-n)*STEP<26)){EM[i]=n;EL[i]=TLT[t]}else{const e=1-Math.exp(-FDT/.06);EM[i]+=(n-EM[i])*e;EL[i]+=(TLT[t]-EL[i])*e}
+  EMT[i]=p;if(!RM&&pX!==Infinity&&playing){if(!(Math.abs(EM[i]-n)*STEP<26)){EM[i]=n;EL[i]=TLT[t]}else{const e=1-Math.exp(-FDT/.06);EM[i]+=(n-EM[i])*e;EL[i]+=(TLT[t]-EL[i])*e}
    if(Math.abs(EM[i]-n)>.02||Math.abs(EL[i]-TLT[t])>.05)[gx,gy,gtx,gty]=atF(EM[i],EL[i]);const ag=(p-pB[i])/.15;if(ag<1)gs=Math.max(0,easeOutBack(clamp01(ag),1.1))}
   else{EM[i]=n;EL[i]=TLT[t]}
   {const x=gx,y=gy,tx=gtx,ty=gty,r=RR0*gs;
@@ -770,7 +773,7 @@ function head(){
 function falling(){
  if(pX===Infinity)return;const sh=new Path2D(),fl=[];
  for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),ri=rowFor(h),r0=ROWS[ri],L=r0.t,t0=LAST[i]>=0&&TROW[LAST[i]]===ri?LAST[i]:L[r0.pref[Q[i]]];
-  const [x0,y0,tx0,ty0]=at(TI[t0],TLT[t0]),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[,,tx1,ty1]=at(TI[tt],TLT[tt]),[x1,y1]=PATCH>1?patchCentre(slotOf[i],at):at(TI[tt],TLT[tt]),R1=TRD[tt]*.86;
+  const [x0,y0,tx0,ty0]=EMT[i]<=p&&EMT[i]>=pD[i]-.1&&Number.isFinite(EM[i])?atF(EM[i],EL[i]):at(TI[t0],TLT[t0]),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[,,tx1,ty1]=at(TI[tt],TLT[tt]),[x1,y1]=PATCH>1?patchCentre(slotOf[i],at):at(TI[tt],TLT[tt]),R1=TRD[tt]*.86;
   // the beat: it rises 3 px and tilts 6 degrees once; the fall: an arc out to its side and up a little before it drops,
   // turning the short way (plus one sixth of a turn) so it lands with its corners matching the tail scale's
   const u=p<pDet[i]?0:clamp01((p-pDet[i])/(pArr[i]-pDet[i])),b=RM?1:easeOut(clamp01((p-pD[i])/.25)),sd=TLT[t0]<0?-1:1;
@@ -825,7 +828,7 @@ function labels(){
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
 /* ---------- words ---------- */
-const statEl=$('#stat'),dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#tip'),lps=$('#lps');
+const statEl=$('#stat');statEl.addEventListener('animationend',()=>statEl.classList.remove('arrive'));const dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#tip'),lps=$('#lps');
 const fair=t=>!LIVE||!!FS||t.f||t.L>=DAYS-14,FAIR=toks.filter(fair),MONTH=LIVE&&FAIR.filter(t=>F1(t)&&t.L<=DAYS-30).length>=50&&!(MONTH_FROM>Date.parse(snap.generated_at)),AMAX=MONTH?30:7,STEPS=MONTH?[...Array(31).keys()]:Array.from({length:29},(_,i)=>i/4),S7={},S30={};
 const H1=LIVE&&!FAIR.some(t=>t.L<=DAYS-7),HZ=H1?1:7;
 const RC=LIVE&&snap.rule_check,rcK=(a,b)=>id=>{const k=RC&&RC[a],n=RC&&RC[b];return k&&n&&Number.isFinite(k[id])&&Number.isFinite(n[id])?[k[id],n[id]]:null},
@@ -1242,9 +1245,10 @@ function frame(now){
  // on a slow device, playback draws at a lower resolution (down to one canvas pixel per CSS pixel) after about 20 frames
  // slower than 36 ms (so a phone held at 30 fps keeps full sharpness), and goes back to full sharpness when it stops, so the still gecko and the card pictures stay sharp
  // phones with dense screens start playing at 0.75 resolution rather than stepping down mid-story; no step in the last 3 s (designer, 3 Dec)
+ if(playing)lastPlay=now;
  if(playing&&!wasP&&DQ===1&&W<640&&(devicePixelRatio||1)>=2&&p<P_END-3){DQ=.75;slowN=0;resize()}wasP=playing;
  if(playing&&!document.hidden){slowN=ms>36&&ms<250?slowN+1:Math.max(0,slowN-1);const base=Math.min(2,devicePixelRatio||1);if(slowN>20&&base*DQ>1&&p<P_END-3){DQ=Math.max(1/base,DQ-.25);slowN=0;resize()}}
- else if(DQ<1){DQ=1;slowN=0;resize()}
+ else if(DQ<1&&now-lastPlay>1000){DQ=1;slowN=0;resize()}
  if(G){
   if(!RM)time+=dt;
   if(playing){if(!RM&&p<P_END-.1&&p+dt>=P_END-.1){blinkT=time;blinkD=.35;nextBlink=time+3}p=Math.min(P_END,p+dt);T=Math.min(DAYS,dOf(p));slider.value=T;if(p>=P_END){playing=false;label()}}
