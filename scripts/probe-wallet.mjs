@@ -317,6 +317,12 @@ async function handlerCheck(wallets) {
       never_held_bar: toks.filter(t => t.D !== null && t.D - t.L === 36e5).length,
       lasted_day: `${toks.filter(t => t.L <= Date.now() - DAY && (t.D === null || t.D - t.L > DAY)).length}/${toks.filter(t => t.L <= Date.now() - DAY).length}`,
       launched_since_window: toks.filter(t => t.L >= Date.parse(SNAP.window_start)).length,
+      // "you against everyone" on the launches since the fair set's window_start, the scene's definitions
+      since_window: (() => {
+        const w = toks.filter(t => t.L >= Date.parse(SNAP.window_start)), jd = w.filter(t => t.L <= Date.now() - DAY);
+        return { n: w.length, held_bar: w.filter(t => !(t.D !== null && t.D - t.L === 36e5)).length, judged_day: jd.length, lasted_day: jd.filter(t => t.D === null || t.D - t.L > DAY).length,
+          median_hours: w.length ? +median(w.map(t => ((t.D ?? Date.now()) - t.L) / 36e5)).toFixed(1) : null };
+      })(),
       history: j.history, accounts: j.accounts, sol_usd: typeof j.sol_usd, capped: j.capped, failed: j.failed, reported_ms: j.ms, timing: j.timing,
       token_keys: keysOf(toks[0]),
     });
