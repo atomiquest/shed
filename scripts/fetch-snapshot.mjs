@@ -15,7 +15,9 @@
 //                                                   and 1 per launch whose history is fetched (quiet dropped-off tokens
 //                                                   are reused from a previous snapshot under 20 hours old with the same
 //                                                   rules): about 700 to 1,500 calls from 3,000 to 8,000 launches; every
-//                                                   launch's history on the first run after a rule change
+//                                                   launch's history on the first run after a rule change; plus 1
+//                                                   call per token still trading for its warning signs (WARN; about
+//                                                   20 to 50 a run, never more than WARN.max_calls)
 //   node scripts/fetch-snapshot.mjs --limit 40      quick test run: at most 40 launches, registry not written
 //
 // Options: --per-hour 2  --backfill-days 6  --limit 0  --out data/snapshot.json  --registry data/registry.json
@@ -82,6 +84,61 @@ const CANDLE = 4 * 3600e3, WINDOW = 24 * 3600e3; // candle width; the trailing w
 // D. Only for tokens that dropped off; still-trading tokens are never loose. Display only.
 const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
 
+// Warning signs on the tokens still trading (docs/PLAN.md, design edit 4; data-analyst, 3 Dec). Plain facts from
+// CoinGecko's data, read by SHED: SHED's labels, not CoinGecko fields. They never change who is "still trading" (rule
+// B), a drop-off time or any survival figure: a token with signs stays in every count. A sign proves nothing on its
+// own (SIGNS.not_proof). A token "shows warning signs" when it meets at least one; the signs are never added up
+// into a score. Tokens that dropped off get none.
+// Source: one /onchain/networks/solana/tokens/{address}/info call per token still trading (GT Score, holders,
+// mint and freeze authority; the endpoint api/info.js reads for the card), plus figures this run already has:
+// v24 and the main pool's liquidity (rule B's own), and the 24-hour trade counts of the pools tokens/multi lists.
+// Thresholds, each set from the evidence of 3 Dec (the 22 tokens still trading in the 12:42 UTC snapshot, their
+// info read at 18:15 UTC; docs/PLAN.md has the table):
+//   vol_liq      v24 over vol_liq_over times the main pool's liquidity. Only where liquidity is known (lq pool).
+//                Of the 39 launches that ever met rule B with known liquidity in the snapshots of 2 and 3 Dec, 36
+//                peaked between 0.4 and 29 times and 3 between 81 and 91, with nothing in between: 50 sits in the gap.
+//                All 3 were Meteora launches, where CoinGecko's liquidity figure is the least sure (RULES, above).
+//   few_holders  CoinGecko counts holders_min to holders_under - 1 holders. The 22 split into 6 with 41 or fewer and
+//                16 with 116 or more. CoinGecko's count is Beta and counts the launchpad curve or pool account as a
+//                holder, so a count of 1 means either that only the curve holds the token or that CoinGecko has
+//                counted no buyer yet; one of the 22 showed 1 and the two can't be told apart from this data, so
+//                under holders_min the sign is not measured. Nor when the count is over holders_max_age_hours old
+//                (holders.last_updated; the trades it stands beside cover 24 hours).
+//   low_gt       GT Score, CoinGecko's own trust score, under gt_score_under. Its parts are undocumented and every
+//                new launch scores 0 on "creation", so 21 of the 22 scored under 57; 5 scored under 30, the next 35.
+//   authority    CoinGecko says a mint or freeze authority is still set. Met by none of the 22 (20 "no", 2 not said).
+// A sign that can't be measured for a token (liquidity unknown, no holder count, CoinGecko doesn't say) is listed in
+// the token's wu, never counted as met or as clear. A token whose info call failed has ws null: not checked.
+// Not in RULES on purpose: changing a threshold here must not force every history to be fetched again.
+const WARN = {
+  vol_liq_over: 50,
+  holders_under: 50, holders_min: 2, holders_max_age_hours: 24,
+  gt_score_under: 30,
+  max_calls: 150,          // most info calls a run may make; tokens beyond it are left not checked
+  stop_after_failures: 5,  // info calls failing in a row before the run stops asking (the rest: not checked)
+  max_minutes: 4,          // and the longest the step may take: a failing call retries for about a minute
+};
+// text: the card's line for a token that meets the sign; {keys} are the token's w facts, {v24} and {r} its own
+// snapshot fields. text_no_trades: when w.t24 is missing. The page rounds and formats; the figures are the token's.
+const SIGNS = [
+  { id: 'vol_liq', threshold: { vl_over: WARN.vol_liq_over },
+    rule: `24-hour volume (v24) over ${WARN.vol_liq_over} times the main pool's liquidity (r); only where lq is pool`,
+    text: "Traded {vl} times its main pool's liquidity in 24 hours ({v24} against {r})",
+    not_proof: 'Heavy turnover on a small pool also happens in a launch\'s first hours. v24 covers all the token\'s pools and r only its main one, so several pools overstate it. CoinGecko reports almost no liquidity for many Meteora pools that trade, so a figure it does report for one may be too low.' },
+  { id: 'few_holders', threshold: { hold_min: WARN.holders_min, hold_under: WARN.holders_under, ha_max_hours: WARN.holders_max_age_hours },
+    rule: `CoinGecko's holder count (hold) from ${WARN.holders_min} to ${WARN.holders_under - 1}, counted in the last ${WARN.holders_max_age_hours} hours (ha)`,
+    text: '{hold} holders behind {t24} trades in 24 hours', text_no_trades: '{hold} holders',
+    not_proof: 'CoinGecko\'s holder count is Beta, counts curve and pool accounts as holders and can lag by hours. A very new or very small token has few holders too; a token with many holders can still be traded by a few wallets.' },
+  { id: 'low_gt', threshold: { gt_under: WARN.gt_score_under },
+    rule: `GT Score (gt), CoinGecko's own trust score from 0 to 100, under ${WARN.gt_score_under}`,
+    text: "GT Score {gt} of 100 (CoinGecko's own trust score)",
+    not_proof: 'CoinGecko does not publish how the score is put together. Every new launch scores 0 for its age, so new tokens score low whatever they are.' },
+  { id: 'authority', threshold: { ma_or_fa: 'yes' },
+    rule: 'CoinGecko reports a mint authority (ma) or a freeze authority (fa) still set',
+    text: '{which} authority still set', which: { ma: 'Mint', fa: 'Freeze', both: 'Mint and freeze' },
+    not_proof: 'An authority that is set can mint more tokens or freeze accounts; it does not say anyone has.' },
+];
+
 // The reuse of quiet dead tokens trusts tokens/multi's volume_usd.h24. It is switched off for the run when
 // more than this share of the tokens it would have trusted turn out, from their candles, to have traded.
 const REUSE_MAX_CONTRADICTIONS = 0.005;
@@ -144,6 +201,8 @@ async function cg(path, params = {}) {
 const addr = id => String(id || '').replace(/^solana_/, '');
 const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 const evenly = (a, n) => a.length <= n ? a : Array.from({ length: n }, (_, i) => a[Math.floor(i * a.length / n)]);
+// A whole count CoinGecko sent as a number or a string of digits; anything else (null, '', a fraction) is NaN, never 0.
+const asCount = v => ((typeof v === 'number' || (typeof v === 'string' && /^\d+$/.test(v))) && Number.isSafeInteger(+v) && +v >= 0 ? +v : NaN);
 
 // Keep only launchpads whose dex id exists on Solana, and log the launchpad-like ids we see.
 // Returns the dex list (id -> name) so the one-off coverage check can reuse it without extra calls.
@@ -381,7 +440,7 @@ async function main() {
   // 2. Find each token's main pool today. A graduated token moves to a new DEX pool. The same call gives
   //    the token's image, its 24-hour volume and its pools' trade counts, at no extra cost.
   const list = [...launches.values()];
-  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.totalReserve = NaN; t.launchpadDetails = null; t.vol24 = NaN; t.img = null; t.cg = null; t.trades24 = NaN; t.inMulti = false; t.topPools = []; }
+  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.totalReserve = NaN; t.launchpadDetails = null; t.vol24 = NaN; t.img = null; t.cg = null; t.trades24 = NaN; t.busiest = null; t.inMulti = false; t.topPools = []; }
   let shapeLogged = false;
   const imgCount = { url: 0, placeholder: 0, none: 0 }, imgHosts = new Map();
   for (const group of chunk(list, 30)) {
@@ -398,18 +457,24 @@ async function main() {
       const t = launches.get(tok.attributes?.address || addr(tok.id));
       if (!t) continue;
       t.inMulti = true; // tokens/multi returned it (the dead-pool test asks which dead tokens it leaves out)
-      let best = null, trades = NaN;
+      let best = null, trades = NaN, busy = null;
       for (const ref of tok.relationships?.top_pools?.data || []) {
         const p = pools.get(ref.id);
         if (!p) continue;
         if (!best || +p.reserve_in_usd > +best.reserve_in_usd) best = p;
         if (p.address) t.topPools.push({ address: p.address, vol24: parseFloat(p.volume_usd?.h24) || 0 }); // h24High reads their candles
         const tx = p.transactions?.h24;
-        if (tx && Number.isFinite(+tx.buys) && Number.isFinite(+tx.sells)) trades = (Number.isFinite(trades) ? trades : 0) + +tx.buys + +tx.sells;
+        if (tx && Number.isFinite(+tx.buys) && Number.isFinite(+tx.sells)) {
+          const n = +tx.buys + +tx.sells;
+          trades = (Number.isFinite(trades) ? trades : 0) + n;
+          // distinct buyers and sellers can't be added across pools (one wallet may trade in two): the busiest pool's
+          if (!busy || n > busy.trades) busy = { trades: n, buyers: asCount(tx.buyers), sellers: asCount(tx.sellers) };
+        }
       }
       t.mainPool = best?.address || t.launchPool;
       t.reserve = +(best?.reserve_in_usd || 0);
       t.trades24 = trades; // trades in the last 24 hours, summed over the pools tokens/multi lists (NaN if none says)
+      t.busiest = busy;    // the listed pool with the most trades in 24 hours: its trades, buyers and sellers (warning signs)
       // Token-level 24-hour volume. NaN if the field is missing, and then the token is always refetched.
       t.vol24 = parseFloat(tok.attributes?.volume_usd?.h24);
       // Token-level liquidity across all its pools (RULES.liquidity_from), and the launchpad record (logged only).
@@ -608,6 +673,23 @@ async function main() {
   const day = ts => +((ts - windowStart) / DAY).toFixed(4);
   const iso = ts => (Number.isFinite(ts) ? new Date(ts).toISOString() : null);
   const scene = list.filter(t => t.created >= windowStart).sort((a, b) => a.created - b.created);
+  //    Warning signs for the tokens still trading (WARN, SIGNS): one info call each. Nothing here can stop the
+  //    snapshot being written: a call that fails leaves its token not checked, and so does anything unexpected.
+  //    run: asked = tokens an info call was made for; no_info = CoinGecko had no record (404) or none of the facts.
+  let warnRun = { asked: 0, calls: 0, checked: 0, no_info: 0, failed: 0, not_asked: 0, error: null };
+  try { warnRun = await warningSigns(scene.filter(t => t.alive), now); }
+  catch (e) {
+    for (const t of scene) if (t.alive && !(t.w && Array.isArray(t.ws))) { t.w = null; t.ws = null; t.wu = null; }
+    warnRun.error = redact(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 200);
+    console.log(`Warning signs stopped early, the tokens left are not checked: ${warnRun.error}`);
+  }
+  let warnBlock;
+  try { warnBlock = warningBlock(scene, warnRun); }
+  catch (e) { // never in the way of the snapshot: without the block, no token carries signs either
+    for (const t of scene) { t.w = null; t.ws = null; t.wu = null; }
+    warnBlock = { error: redact(e?.message || e).slice(0, 200), run: warnRun };
+    console.log(`Warning signs left out of this snapshot: ${warnBlock.error}`);
+  }
   const W = day(now), firstFollowed = Math.min(...scene.filter(t => t.f === 1).map(t => t.created));
   const snapshot = {
     generated_at: new Date(now).toISOString(),
@@ -639,6 +721,7 @@ async function main() {
     v24_source: v24Ok ? 'token' : 'candles',
     run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added, sampling_calls: samplingCalls, repicked, resample: resampleRun },
     rule_check: ruleCheck(scene, { day, W }),
+    warning_signs: warnBlock,
     // r: liquidity in USD as rule B used it (lq 'pool': the main pool); with lq 'unknown', the
     // figure CoinGecko reported (under rules.liquidity_unknown_below_usd, or 0 if none), which the rule does not use.
     tokens: scene.map(t => ({
@@ -650,6 +733,9 @@ async function main() {
       ...(t.cg ? { cg: t.cg } : {}),
       f: t.f,
       ...(t.rt ? { rt: 1 } : {}),
+      // Still trading only (warning_signs.fields): w the facts, ws the signs met, wu the signs that couldn't be
+      // measured; ws null = not checked (the info call failed). Dropped-off tokens carry none of the three.
+      ...(!t.alive ? {} : t.w && Array.isArray(t.ws) ? { w: t.w, ws: t.ws, ...(t.wu?.length ? { wu: t.wu } : {}) } : { ws: null }),
     })),
     api_calls: calls,
   };
@@ -660,6 +746,7 @@ async function main() {
   const imgBytes = snapshot.tokens.reduce((n, t) => n + (t.img ? t.img.length + 9 : 0), 0);
   console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens (window ${W} days from ${snapshot.window_start}), ${rc0.still_trading.all} still trading and ${rc0.trading_liquidity_unknown.all} trading with liquidity unknown, ${calls} API calls. ${Math.round(text.length / 1024)} KB (${Math.round(gzipSync(text).length / 1024)} KB gzipped), of which img ${Math.round(imgBytes / 1024)} KB.`);
   logRuleCheck(snapshot);
+  try { logWarningSigns(snapshot); } catch (e) { console.log(`Warning signs log check failed: ${redact(e?.message || e).slice(0, 200)}`); }
   // Liquidity check (log only): how often each source was used, how the token total compares with the main pool, and
   // what launchpad_details says about the tokens whose liquidity is unknown (still on the curve or not).
   {
@@ -944,6 +1031,139 @@ function imageUrl(v) {
 // token's trailing 24-hour volume at the end of candle g. It only falls between trading candles, so the points to
 // test are each trading candle and the five 4-hour steps after it (the window empties 20 hours after the candle).
 // Returns null if no 24 hours ever held the bar. series: [[start ms, { v }], ...] sorted by start.
+// ---------------------------------------------------------------------------------------------
+// Warning signs (WARN, SIGNS). For each token still trading: one tokens/{address}/info call, then the facts (t.w),
+// the signs it meets (t.ws) and the signs that couldn't be measured for it (t.wu). A token whose call fails, or
+// that CoinGecko has no info for, keeps t.ws null: not checked, never guessed, nothing carried over from a run before.
+// ---------------------------------------------------------------------------------------------
+// CoinGecko's authority status as 'no', 'yes' or null (it doesn't say), as api/info.js reads it. The docs' examples
+// show only "no" and null; every kind of value seen is counted in kinds and logged, never the value of an address.
+function authority(v, kinds) {
+  const tally = k => kinds.set(k, (kinds.get(k) || 0) + 1);
+  if (v === null || v === undefined) { tally('null'); return null; }
+  const raw = String(v).trim(), low = raw.toLowerCase();
+  if (low === 'no' || low === 'false' || low === 'none') { tally(low); return 'no'; }
+  if (low === 'yes' || low === 'true') { tally(low); return 'yes'; }
+  if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(raw)) { tally('an address'); return 'yes'; }
+  tally(`other: ${JSON.stringify(low.slice(0, 24).replace(/[^\x20-\x7e]/g, '?'))}`);
+  return null;
+}
+
+// The facts the signs and the card use, from one info reply's attributes and the token's own figures. Missing or
+// malformed fields are left out, never zero. Figures are rounded here, and the signs are judged on the rounded
+// figures, so the page reproduces every sign from the snapshot alone.
+function warningFacts(t, a, now, kinds) {
+  const w = {};
+  const g = typeof a.gt_score === 'string' ? parseFloat(a.gt_score) : a.gt_score;
+  if (typeof g === 'number' && Number.isFinite(g) && g >= 0 && g <= 100) w.gt = Math.round(g * 10) / 10;
+  const h = a.holders && typeof a.holders === 'object' ? a.holders : null;
+  const hold = asCount(h?.count);
+  if (Number.isFinite(hold)) {
+    w.hold = hold;
+    const at = typeof h.last_updated === 'string' ? Date.parse(h.last_updated) : NaN;
+    if (Number.isFinite(at)) w.ha = Math.max(0, Math.round((now - at) / HOUR * 10) / 10); // hours before the snapshot time
+  }
+  const ma = authority(a.mint_authority, kinds.mint), fa = authority(a.freeze_authority, kinds.freeze);
+  if (ma) w.ma = ma;
+  if (fa) w.fa = fa;
+  if (Number.isFinite(t.trades24)) w.t24 = t.trades24;
+  if (t.busiest) {
+    if (Number.isFinite(t.busiest.buyers)) w.b24 = t.busiest.buyers;
+    if (Number.isFinite(t.busiest.sellers)) w.s24 = t.busiest.sellers;
+    if (Number.isFinite(t.trades24) && t.busiest.trades !== t.trades24) w.tm24 = t.busiest.trades; // only with several pools
+  }
+  const r = Math.round(t.liq), v24 = Math.round(t.v24); // as the snapshot writes r and v24
+  if (t.lq === 'pool' && r > 0 && Number.isFinite(v24)) w.vl = Math.round(v24 / r * 10) / 10;
+  return w;
+}
+
+// Which signs the facts meet (ws) and which can't be measured for this token (wu).
+function warningSignsOf(w) {
+  const ws = [], wu = [];
+  if (!Number.isFinite(w.vl)) wu.push('vol_liq'); else if (w.vl > WARN.vol_liq_over) ws.push('vol_liq');
+  if (!(w.hold >= WARN.holders_min) || !(w.ha <= WARN.holders_max_age_hours)) wu.push('few_holders'); else if (w.hold < WARN.holders_under) ws.push('few_holders');
+  if (!Number.isFinite(w.gt)) wu.push('low_gt'); else if (w.gt < WARN.gt_score_under) ws.push('low_gt');
+  if (w.ma === 'yes' || w.fa === 'yes') ws.push('authority'); else if (!(w.ma === 'no' && w.fa === 'no')) wu.push('authority');
+  return { ws, wu };
+}
+
+async function warningSigns(alive, now) {
+  const run = { asked: 0, calls: 0, checked: 0, no_info: 0, failed: 0, not_asked: 0, error: null };
+  // kinds: every kind of value CoinGecko sent for the two authorities and for is_honeypot, counted for the log.
+  // is_honeypot is CoinGecko's field; its check is documented as not supported for Solana, so no sign reads it.
+  const kinds = { mint: new Map(), freeze: new Map(), hp: new Map() };
+  for (const t of alive) { t.w = null; t.ws = null; t.wu = null; }
+  const c0 = calls, t0 = Date.now(); let inARow = 0, shapeLogged = false;
+  for (const [i, t] of alive.entries()) {
+    if (i >= WARN.max_calls || inARow >= WARN.stop_after_failures || Date.now() - t0 > WARN.max_minutes * 60e3) { run.not_asked++; continue; }
+    run.asked++;
+    let a = null;
+    try {
+      const res = await cg(`/onchain/networks/solana/tokens/${encodeURIComponent(t.mint)}/info`);
+      if (res === null) { run.no_info++; inARow = 0; continue; } // 404: CoinGecko has no info for this token
+      a = res?.data?.attributes;
+      if (!a || typeof a !== 'object') throw new Error('reply had no attributes');
+      t.w = warningFacts(t, a, now, kinds);
+      const hp = a.is_honeypot === undefined ? 'absent' : a.is_honeypot === null ? 'null' : JSON.stringify(String(a.is_honeypot).slice(0, 16).replace(/[^\x20-\x7e]/g, '?'));
+      kinds.hp.set(hp, (kinds.hp.get(hp) || 0) + 1);
+    } catch (e) {
+      run.failed++; inARow++;
+      console.log(`Warning signs: info call ${run.asked} failed, token left not checked: ${redact(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 160)}`);
+      continue;
+    }
+    inARow = 0;
+    // A reply with none of CoinGecko's own facts in a usable form (a token it hasn't scored yet) is no check at all.
+    if (!['gt', 'hold', 'ma', 'fa'].some(k => k in t.w)) { t.w = null; run.no_info++; continue; }
+    if (!shapeLogged) { // field names checked, not guessed
+      console.log(`tokens/info attributes: ${Object.keys(a).join(', ')}; gt_score_details: ${JSON.stringify(Object.keys(a.gt_score_details || {}))}; holders: ${JSON.stringify(Object.keys(a.holders || {}))}`);
+      shapeLogged = true;
+    }
+    ({ ws: t.ws, wu: t.wu } = warningSignsOf(t.w));
+    run.checked++;
+  }
+  run.calls = calls - c0;
+  const said = m => [...m].map(([k, n]) => `${k} ${n}`).join(', ') || 'none';
+  console.log(`Warning signs: ${alive.length} still trading, ${run.checked} checked, ${run.no_info} with no info at CoinGecko, ${run.failed} failed, ${run.not_asked} not asked; ${run.calls} calls. mint_authority as sent: ${said(kinds.mint)}; freeze_authority: ${said(kinds.freeze)}; is_honeypot (not used): ${said(kinds.hp)}. ${calls} calls`);
+  return run;
+}
+
+// snapshot.warning_signs: the signs, their thresholds and wording, and the counts over the tokens still trading.
+function warningBlock(scene, run) {
+  const alive = scene.filter(t => t.alive), checked = alive.filter(t => Array.isArray(t.ws));
+  const lps = [...new Set(scene.map(t => t.lp))], per = f => Object.fromEntries(['all', ...lps].map(g => [g, f(g === 'all' ? alive : alive.filter(t => t.lp === g))]));
+  return {
+    about: 'Warning signs on the tokens still trading: plain facts from CoinGecko\'s data, read by SHED. They are SHED\'s labels, not CoinGecko fields, and prove nothing on their own (not_proof on each sign). A token shows warning signs when it meets at least one sign (ws on the token is not empty); signs are never added up into a score. They never change who is still trading (rule B), a drop-off or any survival figure. A sign that can\'t be measured for a token is in its wu, counted neither as met nor as clear. ws null on a token still trading: not checked (CoinGecko\'s info call failed or had nothing). Tokens that dropped off carry none.',
+    source: 'CoinGecko API: /onchain/networks/solana/tokens/{address}/info, once per token still trading (GT Score, holders, mint and freeze authority); tokens/multi with top_pools (24-hour trades, buyers and sellers per pool); v24 and r as rule B uses them',
+    shows_signs: 'at least one sign met',
+    thresholds: { vol_liq_over: WARN.vol_liq_over, holders_under: WARN.holders_under, holders_min: WARN.holders_min, holders_max_age_hours: WARN.holders_max_age_hours, gt_score_under: WARN.gt_score_under },
+    run_limits: { max_calls: WARN.max_calls, stop_after_failures: WARN.stop_after_failures, max_minutes: WARN.max_minutes },
+    signs: SIGNS.map(s => ({ ...s, met: checked.filter(t => t.ws.includes(s.id)).length, measured: checked.filter(t => !(t.wu || []).includes(s.id)).length })),
+    fields: {
+      w: 'facts for a token still trading; a key is left out when CoinGecko gave no usable value. gt: GT Score, 0 to 100 (CoinGecko\'s). hold: holders (CoinGecko, Beta; counts curve and pool accounts). ha: hours between CoinGecko\'s holder count and this snapshot. ma, fa: mint and freeze authority, yes (set) or no. t24: trades in 24 hours, added over the pools tokens/multi lists. b24, s24: distinct buyers and sellers in 24 hours in the busiest of those pools; tm24: that pool\'s trades, when the token has several. vl: v24 divided by r (rounded as written), only with lq pool.',
+      ws: 'ids of the signs met; [] = checked, none met; null = not checked',
+      wu: 'ids of the signs that could not be measured for this token (left out when none)',
+    },
+    still_trading: per(s => s.length),
+    checked: per(s => s.filter(t => Array.isArray(t.ws)).length),
+    not_checked: per(s => s.filter(t => !Array.isArray(t.ws)).length),
+    with_signs: per(s => s.filter(t => Array.isArray(t.ws) && t.ws.length > 0).length),
+    run,
+  };
+}
+
+// The log line to check warning_signs by: the signs recomputed from each token's written w must match its ws and wu,
+// and the block's counts must match the tokens.
+function logWarningSigns(snapshot) {
+  const b = snapshot.warning_signs, alive = snapshot.tokens.filter(t => t.D === null), checked = alive.filter(t => Array.isArray(t.ws));
+  const same = (x, y) => JSON.stringify(x || []) === JSON.stringify(y || []);
+  const wrong = checked.filter(t => { const r = warningSignsOf(t.w || {}); return !same(r.ws, t.ws) || !same(r.wu, t.wu); }).length;
+  const stray = snapshot.tokens.filter(t => t.D !== null && ('w' in t || 'ws' in t || 'wu' in t)).length;
+  const withSigns = checked.filter(t => t.ws.length).length;
+  const ok = b.still_trading.all === alive.length && b.checked.all === checked.length && b.with_signs.all === withSigns && b.signs.every(s => s.met === checked.filter(t => t.ws.includes(s.id)).length);
+  console.log(`Warning signs (SHED's reading of CoinGecko data): ${withSigns} of ${checked.length} checked tokens still trading meet at least one (${alive.length - checked.length} not checked): ${b.signs.map(s => `${s.id} ${s.met} of ${s.measured} measured`).join(', ')}. Snapshot reproduces these: ${ok && !wrong ? 'yes' : 'NO'}; signs not matching their facts: ${wrong}; dropped-off tokens carrying signs: ${stray} (both should be 0).`);
+  for (const t of checked.filter(x => x.ws.length).slice(0, 60)) console.log(`  ${t.m.slice(0, 6)} (${t.lp}): ${t.ws.join(', ')}; ${JSON.stringify(t.w)}`);
+}
+
 function lastQualified(series, now) {
   const V = RULES.volume_24h_usd, points = new Set();
   for (const [ts, x] of series) if (x.v > 0) for (let m = 0; m < 6; m++) if (ts + m * CANDLE <= now) points.add(ts + m * CANDLE);

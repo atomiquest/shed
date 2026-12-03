@@ -18,7 +18,9 @@
 // Left out: is_honeypot (CoinGecko's honeypot check is not supported for Solana), launchpad_details (tokens/multi
 // already gives it), developer fields, socials and descriptions (unvetted unless GT Verified).
 //
-// Cost: fetched only when a visitor opens a token card, never by the data job. Vercel's edge cache keeps each token's
+// The data job reads the same endpoint itself, once a run for each token still trading, for SHED's warning signs
+// (WARN in scripts/fetch-snapshot.mjs); those are SHED's labels and never go through this function.
+// Cost: this function is fetched only when a visitor opens a token card. Vercel's edge cache keeps each token's
 // reply 10 minutes (then serves it stale for up to an hour while one call refreshes it), and this instance keeps it 10
 // minutes too, so each token costs at most about one CoinGecko call per 10 minutes per edge region, whatever the
 // number of visitors: about 30,000 calls a month at 1,000 card opens a day, of the plan's 500,000. Failures and
