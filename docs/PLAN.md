@@ -49,6 +49,9 @@ Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploy
 **5. Then**
 17. ~~Judge review #1 (due 5 Dec): run the judge agent on the live site and the repo, write its scores and top fixes into this plan, and fix the top three.~~ (done 3 Dec: review and top three fixes, see Phase 1)
 
+**6. Found by OG SHED on the live site (3 Dec, 11:00)**
+18. Wallet tail: in wallet mode each dead token takes a run of consecutive tail scales (`PATCH`), so the dead show as pale bands across the tail, which read as a stripe pattern and clash with the banded morph (seen on a public wallet with 39 dropped off, 14 per tail). Make each patch a compact round cluster of neighbouring scales at a random free spot, as single scales do in the main scene.
+
 Not now: closing stopped tokens' accounts (after review) and minting the gecko as an NFT (stretch, only if everything else is done by 12 Dec).
 
 ## Phase 0: foundation (1 Dec) — done
