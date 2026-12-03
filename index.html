@@ -36,6 +36,9 @@ const SPECIES={
   ground:'#26170B',deep:'#1D1108',ink:'#F1EDD8',mute:'#C9C3A1',hint:'#9A9472',line:'#4A3320',lineHi:'#6B4D2D',
   tip:'#160D06',dusk:'#100904',glow:'#CDD68F',vein:'#7AA820',leaves:['#22300C','#2A3A10','#1D290A'],shadow:'#0C0703',cardShadow:'#080502',
   bark:'#341F0F',barkMid:'#3B2311',barkLight:'#412612',barkGrain:'#5A471D',barkFissure:'#140B05',
+  // the ants that carry old tails away (design edit 3): bark browns, the body in the darkest, the legs and a thin rim in a
+  // mid brown so an ant still reads on the dark foot of the tree; never red (still trading) and never pale (dead)
+  ant:'#140B05',antLeg:'#4A341C',antSheen:'#6B4F2C',
   // the gecko: three shades of scale, the line between scales, limbs, eyes, toe pads
   scales:['#7AA820','#709D18','#669114'],tileLine:'#3E5A0B',outline:'#2A3D07',limb:'#709D18',limbEdge:'#3E5A0B',
   nostril:'#24340A',eyeRim:'#3A3206',iris:'#C2AE30',irisShade:'#877616',pupil:'#120804',glint:'#FFFDE8',pad:'#CDD490',
@@ -440,19 +443,26 @@ function schedule(){
   pArr[i]=arr;cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;c.full=Math.max(c.full,arr);c.eDrop=Math.max(c.eDrop||0,pD[i]);P_END=Math.max(P_END,arr+.5);
   if(c.n===CAP){c.drop=c.full+.5;c.grow=c.drop+.2;c.grown=c.grow+1.4;c.settle=c.drop+3;CY.push({start:c.grown,n:0,full:0,free:freeSlots()});cycList.push([])}}
  // dropped tails fall under gravity with a random spin and push, bounce, slide and settle across each other (precomputed, seeded);
- // the ground sits low enough that the heap lies clear of the curl
+ // the ground sits low enough that a tail breaking off starts clear of it (simulateDrops says by how much), and that the
+ // tails lie clear of the curl: for that it moves down by at most half the hips' width a pass, so one odd landing can't push
+ // the foot of the tree far from the gecko (a heap of every tail ever dropped once pushed it 370 units down in one pass, and
+ // the next pass, with the tails lying flat again, left that much bare bark)
  const drops=CY.filter(c=>c.drop!==undefined),n=M-iB;
  let ground=Math.round(gMaxY+16+HIPW*1.2);
- for(let pass=0;pass<4;pass++){G.ground=ground;simulateDrops(drops);
-  let dy=0;for(const c of drops)for(let q=0;q<n;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[iB+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[iB+q]/2*sg;for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
-  if(dy<=0)break;ground+=Math.ceil(dy)}
+ for(let pass=0;pass<4;pass++){G.ground=ground;let dy=simulateDrops(drops);
+  if(dy){ground+=Math.ceil(dy);continue}
+  for(const c of drops)for(let q=0;q<n;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[iB+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[iB+q]/2*sg;for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
+  if(dy<=0)break;ground+=Math.ceil(Math.min(dy,HIPW/2))}
  G.h=G.ground+14;pileTop=G.ground;
- for(const c of drops){c.settle=c.drop+Math.max(1.5,c.T);P_END=Math.max(P_END,c.settle+.6);for(let q=0;q<n;q++)for(const sg of [1,-1])pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[iB+q]/2*sg);
+ for(const c of drops){c.settle=c.drop+Math.max(1.5,c.T);P_END=Math.max(P_END,c.settle+.6);if(drops.indexOf(c)>=drops.length-CARRY.keep)for(let q=0;q<n;q++)for(const sg of [1,-1])pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[iB+q]/2*sg);
   for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[c.fx[m-iB]+c.fnx[m-iB]*lat,c.fy[m-iB]+c.fny[m-iB]*lat]);PX[i]=x;PY[i]=y}}
- // which pile scales are hidden under a newer tail
+ // the ants' plan: which tail each landing sends them for, and when each of its scales leaves (design edit 3)
+ DROPS=drops;carryPlan();
+ // which pile scales are hidden under a newer tail: the first later tail that covers it (1 + its number). Every later tail
+ // counts, not just the next CARRY.keep: where tails drop close together one can land on a tail still being carried (qa, 3 Dec)
  const outl=drops.map(c=>{const o=[];for(let q=0;q<n;q++)o.push([c.fx[q]+c.fnx[q]*(RW[iB+q]/2+.6),c.fy[q]+c.fny[q]*(RW[iB+q]/2+.6)]);for(let q=n-1;q>=0;q--)o.push([c.fx[q]-c.fnx[q]*(RW[iB+q]/2+.6),c.fy[q]-c.fny[q]*(RW[iB+q]/2+.6)]);return o});
  const inside=(x,y,o)=>{let a=false;for(let u=0,v=o.length-1;u<o.length;v=u++){const [xu,yu]=o[u],[xv,yv]=o[v];if((yu>y)!==(yv>y)&&x<(xv-xu)*(y-yu)/(yv-yu)+xu)a=!a}return a};
- HID=new Uint8Array(N);drops.forEach((c,ci)=>{for(const i of cycList[CY.indexOf(c)])for(let cj=ci+1;cj<drops.length;cj++)if(inside(PX[i],PY[i],outl[cj])){HID[i]=1;break}});
+ HID=new Uint8Array(N);drops.forEach((c,ci)=>{for(const i of cycList[CY.indexOf(c)])for(let cj=ci+1;cj<drops.length;cj++)if(inside(PX[i],PY[i],outl[cj])){HID[i]=cj+1;break}});
  pileKey=''}
 // the direction of a line at each point, unwrapped so a curl's turning adds up
 function angles(x,y){const n=x.length,a=new Float64Array(n);for(let q=0;q<n;q++){const u=Math.min(n-1,q+1),v=Math.max(0,u-1);let t=Math.atan2(y[u]-y[v],x[u]-x[v]);if(q){while(t-a[q-1]>Math.PI)t-=TAU;while(t-a[q-1]<-Math.PI)t+=TAU}a[q]=t}return a}
@@ -469,7 +479,12 @@ function simulateDrops(drops){
  const cxl=new Float32Array(n),cyl=new Float32Array(n);for(let q=0;q<n;q++){const dx=BX[iB+q]-rx,dy=BY[iB+q]-ry;cxl[q]=dx*c0-dy*s0;cyl[q]=dx*s0+dy*c0}
  const thc=angles(cxl,cyl);
  const I=len*len/12,BIN=2,nb=Math.ceil(G.w/BIN)+1,hm=new Float32Array(nb).fill(G.ground),floor=x=>hm[Math.max(0,Math.min(nb-1,Math.round(x/BIN)))];
+ const heap=c=>{for(let q=0;q<n;q++)for(let u=-1;u<=1;u+=.25){const px=c.fx[q]+c.fnx[q]*wq(q)/2*u,b=Math.round(px/BIN);if(b>=0&&b<nb)hm[b]=Math.min(hm[b],G.ground-wq(q)*.45)}};
  drops.forEach((c,ci)=>{const r=mul(4242+ci*97);
+  // it lands on the tails that will lie beside it (the CARRY.keep - 1 before it): the ants take the older ones (design edit 3).
+  // Each of those raises the heap by under half its own thickness wherever it lies, however high it lies itself, so the
+  // heap never climbs from tail to tail
+  hm.fill(G.ground);for(let cj=Math.max(0,ci-CARRY.keep+1);cj<ci;cj++)heap(drops[cj]);
   // each tail relaxes into its own gentle bend (5 to 14% of its length, either way), so tails in the heap cross rather than stack
   const bow=(r()<.5?-1:1)*(.05+r()*.09)*len,lx=new Float32Array(n),ly=new Float32Array(n);let by=0;for(let q=0;q<n;q++){const s=q*STEP;lx[q]=s-sc;ly[q]=-bow*Math.sin(Math.PI*s/len);by+=ly[q]*wq(q)}by/=sw;for(let q=0;q<n;q++)ly[q]-=by;
   const ths=angles(lx,ly),k2=Math.round((thc[0]-ths[0])/TAU);for(let q=0;q<n;q++)ths[q]+=k2*TAU;
@@ -483,13 +498,15 @@ function simulateDrops(drops){
     const d=py+br-fl(px);if(d>0){touch=true;pen=Math.max(pen,d);const vrel=vy+w*ox2;if(vrel>0){const j=1.15*vrel/(1+ox2*ox2/I);vy-=j;w-=ox2*j/I}}}
    if(touch){y-=pen*.8;vx*=.975;w*=.95;if(t1<0)t1=st}
    if(st%4===0)path.push(x,y,th);
-   // calmer (designer, 3 Dec): it stops once nearly still for 0.2 s, or 1.5 s after it first touches
-   still=touch&&Math.abs(vx)<15&&Math.abs(vy)<15&&Math.abs(w)<.12?still+1:0;if((still>48&&st>240*.5)||(t1>=0&&st-t1>240*1.5&&Math.abs(vx)<40&&Math.abs(vy)<40&&Math.abs(w)<.3))break}
+   // calmer (designer, 3 Dec): it stops once nearly still for 0.2 s, or 1.5 s after it first touches; never while it stands on end
+   still=touch&&Math.abs(vx)<15&&Math.abs(vy)<15&&Math.abs(w)<.12?still+1:0;if(Math.abs(sa)<.5&&((still>48&&st>240*.5)||(t1>=0&&st-t1>240*1.5&&Math.abs(vx)<40&&Math.abs(vy)<40&&Math.abs(w)<.3)))break}
   c.path=Float32Array.from(path);c.T=path.length/3/60;c.tL=t1<0?c.T:t1/240;
-  // where it lies, and the heap it leaves for the next tail
+  // where it lies
   const ca=Math.cos(th),sa=Math.sin(th);c.fx=new Float32Array(n);c.fy=new Float32Array(n);for(let q=0;q<n;q++){c.fx[q]=x+lx[q]*ca-ly[q]*sa;c.fy[q]=y+lx[q]*sa+ly[q]*ca}
-  [c.fnx,c.fny]=normalsOf(c.fx,c.fy);
-  for(let q=0;q<n;q++)for(let u=-1;u<=1;u+=.25){const px=c.fx[q]+c.fnx[q]*wq(q)/2*u,py=c.fy[q]+c.fny[q]*wq(q)/2*u,b=Math.round(px/BIN);if(b>=0&&b<nb)hm[b]=Math.min(hm[b],G.ground-(G.ground-py)*.45)}});
+  [c.fnx,c.fny]=normalsOf(c.fx,c.fy)});
+ // how much lower the ground must be for a tail to break off clear of it: hanging straight, its tip must not start below any
+ // tail's own ground line (up to 28 above the ground), or the fall would begin with a jump upward
+ return Math.max(0,ry+(len-sc)*Math.sin(th0)+wq(n-1)/2+34-G.ground)
 }
 // a falling tail at time dt after it breaks off: its path's centre and angle, and its shape unrolling from the curl to the relaxed line
 function fallPose(c,dt){const f=Math.min(c.path.length/3-1,dt*60),a=Math.floor(f),b=Math.min(c.path.length/3-1,a+1),u=f-a,P=c.path;
@@ -727,6 +744,7 @@ let NOLAB=false,CARD='token',WADDR='';
 function draw(){
  ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{ctx.drawImage(bg,0,0);paintPile();ctx.drawImage(pile,0,0)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(let i=0;i<N;i++)VIS[i]=0;
+ ants();
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
  const br=RM?0:Math.sin(time*2.1)*.035*(1+(SINCE>=0&&SINCE<3?Math.sin(Math.PI*SINCE/3):0)),end=tailEnd;
  for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i>iB&&i<=end&&end-i<Math.min(24,end-iB))WO[i]*=Math.max(.06,(end-i)/Math.min(24,end-iB));LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
@@ -740,7 +758,11 @@ function draw(){
  head();
  if(!NOLAB)bands();
  falling();
- for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))for(const i of cycList[CY.indexOf(c)]){SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[TT[slotOf[i]*PATCH]]*1.7*Math.sqrt(PATCH);VIS[i]=HID[i]?0:1}
+ // scales in the tails on the ground. One the ants have carried off has no place on the scene any more (VIS 4): it can't be
+ // hovered or clicked where it lay, and "Open a random token" still finds it
+ for(const c of DROPS)if(p>=settleT(c)){const g=carried(c);for(const i of cycList[c.di]){
+  if(g>=1||g>0&&p+antOver>=pCar[i]){VIS[i]=4;if(i===hover){hover=-1;tip.hidden=true;cv.style.cursor=''}continue}
+  SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[TT[slotOf[i]*PATCH]]*1.7*Math.sqrt(PATCH);VIS[i]=HID[i]&&p>=settleT(DROPS[HID[i]-1])?0:1}}
  if(crack>=0){const i=iB,w=WO[i]/2+1;ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8+2.4*clamp01((crack-.7)/.3);ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?2.5:-2.5,x=X[i]+NX[i]*off+NY[i]*z,y=Y[i]+NY[i]*off-NX[i]*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
  if(hover>=0&&VIS[hover]===1){ctx.beginPath();ctx.arc(SX[hover],SY[hover],Math.max(CS[hover]*.75,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}
  if(!NOLAB)labels();
@@ -828,20 +850,91 @@ function falling(){
 function ell(c,x,y,rx,ry,a){c.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));c.ellipse(x,y,rx,ry,a,0,TAU)}
 /* A dropped tail: as it falls (0 to 0.6 s) its curl relaxes into the nearly straight shape it will lie in; it wriggles, then
    lies still. Its scales keep their shapes and colours. Settled tails are drawn once into the pile canvas. */
-function droppedTail(c2,c,still){
- const n=M-iB;let cx,cy,nx,ny;
+function droppedTail(c2,c,still,cut){
+ const n=M-iB,e=cut===undefined?n-1:Math.max(0,Math.min(n-1,Math.floor(cut)));let cx,cy,nx,ny;
  if(still){cx=c.fx;cy=c.fy;nx=c.fnx;ny=c.fny}else{[cx,cy]=fallPose(c,p-c.drop);[nx,ny]=normalsOf(cx,cy)}
- c2.beginPath();for(let q=0;q<n;q++){const h=RW[iB+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=n-1;q>=0;q--){const h=RW[iB+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.closePath();
+ c2.beginPath();for(let q=0;q<=e;q++){const h=RW[iB+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=e;q>=0;q--){const h=RW[iB+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.closePath();
  c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.tileLine;c2.fill();c2.strokeStyle=tint(P.outline,.9);c2.lineWidth=1.6;c2.stroke();
  const own=new Int32Array(TT.length).fill(-1);for(const i of cycList[CY.indexOf(c)])for(let j=0;j<PATCH;j++)own[slotOf[i]*PATCH+j]=i;
  const green=SKC.map(()=>new Path2D()),pale=[new Path2D(),new Path2D()],dim=new Path2D();
- for(let q=0;q<TT.length;q++){const t=TT[q],m=TI[t]-iB;if(m<0||m>=n)continue;const x=cx[m]+nx[m]*TLT[t],y=cy[m]+ny[m]*TLT[t],r=TRD[t]*.86,i=own[q];
+ for(let q=0;q<TT.length;q++){const t=TT[q],m=TI[t]-iB;if(m<0||m>e)continue;const x=cx[m]+nx[m]*TLT[t],y=cy[m]+ny[m]*TLT[t],r=TRD[t]*.86*(cut===undefined?1:Math.min(1,.3+(cut-m)/4)),i=own[q];
   if(i<0)hex(green[TSH[t]],x,y,ny[m],-nx[m],r);else if(filter&&toks[i].lp.id!==filter){hex(green[TSH[t]],x,y,ny[m],-nx[m],r);hex(dim,x,y,ny[m],-nx[m],r)}else hex(pale[toks[i].j*2|0],x,y,ny[m],-nx[m],r)}
  green.forEach((g,j)=>{c2.fillStyle=SKC[j];c2.fill(g)});c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.pile[1];c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
  if(!still)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[cx[m-iB]+nx[m-iB]*lat,cy[m-iB]+ny[m-iB]*lat]);SX[i]=x;SY[i]=y;VIS[i]=3}}
-function paintPile(){let n=0;for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))n++;const key=n+'|'+filter+'|'+W+'x'+H;if(key===pileKey)return;pileKey=key;
+/* The pile. Tails lying whole are drawn once into the pile canvas; a tail the ants are carrying off is the oldest there, so it is
+   drawn straight onto the scene first, under the others, cut short from its tip (design edit 3; called with no transform set). */
+function paintPile(){let key=filter+'|'+W+'x'+H;
+ // the ants' clock runs on past the end of the playback (the one exception in the ants' note below)
+ antOver=p>=P_END&&!RM&&pX!==Infinity?antOver+FDT:0;
+ for(const c of DROPS)if(p>=settleT(c)){const g=carried(c);key+=g>0?'|':'|'+c.di;
+  if(g>0&&g<1){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);droppedTail(ctx,c,true,(M-iB-1)*(1-g));ctx.setTransform(1,0,0,1,0,0)}}
+ if(key===pileKey)return;pileKey=key;
  pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
- let m=0;for(const c of CY){if(c.drop===undefined||m>=n)continue;droppedTail(pc,c,true);m++}}
+ for(const c of DROPS)if(p>=settleT(c)&&carried(c)===0)droppedTail(pc,c,true)}
+/* ---------- ants (design edit 3, atomiquest, 3 Dec): old tails are carried away ----------
+   The newest CARRY.keep dropped tails stay at the foot of the tree. When another lands, a thin trail of ants comes in along the
+   ground from the scene's edge and carries the oldest one off scale by scale, from its tip to its base: each ant walks in
+   along the foot of the scene, climbs to the cut end, takes a pale scale and walks out the way it came, holding it up in
+   front, and the tail shortens. On screen there are far fewer ants than scales, so the cut end moves at its own steady pace
+   and each ant stands for several scales. Every count stays whole: the number by the pile and every figure still count all
+   the tokens that dropped off. A token whose scale was carried off can't be hovered or clicked on the ground any more;
+   "Open a random token", its link and a wallet's lists still open its card.
+   Everything here is a function of the playback position p. carryPlan() (from schedule) gives each tail that will be carried
+   the times its carrying starts and ends (e0, e1) and each of its tokens the moment its scale leaves (pCar). After scrubbing
+   and with reduced motion (exact mode, as for the drops) there are no ants: a tail is gone the moment the tail that sends
+   them for it drops, so the pile is always the newest CARRY.keep tails dropped by p, the same as after playing through.
+   One exception, so the ants never make the playback longer: it ends when it always did (P_END), and a tail still being
+   carried then is finished on the idle clock (antOver, seconds since the end), a few seconds in which the closing numbers are
+   already up. Then the pile is the same as after jumping to the end.
+   keep: tails left lying; secs: how long a tail takes to go; speed: an ant's, in scene units a second (at least 1.6 times the
+   cut end's, or the ants would walk in as one clump); lead: the longest an ant takes from the stage's edge to the scene's
+   (it hurries on a wide stage); ants: per tail carried, fewer on phones. */
+const CARRY={keep:3,secs:3,speed:280,lead:.8,ants:20,antsPhone:10};
+let DROPS=[],pCar=new Float64Array(0),antOver=0;
+function carryPlan(){
+ const n=M-iB,len=(n-1)*STEP;pCar=new Float64Array(N).fill(Infinity);
+ DROPS.forEach((c,di)=>{c.di=di;c.e0=c.e1=Infinity;c.car=null;const t=DROPS[di+CARRY.keep];if(!t)return;
+  // the ants set out as the new tail comes down and start on the old one once the new one lies still
+  c.e0=t.settle;c.e1=c.e0+CARRY.secs;c.v=Math.max(CARRY.speed,1.6*len/CARRY.secs);
+  for(const i of cycList[di]){let m=0;for(let j=0;j<PATCH;j++)m+=TI[TT[slotOf[i]*PATCH+j]];pCar[i]=c.e0+CARRY.secs*(1-(m/PATCH-iB)/(n-1))}
+  c.car=cycList[di].slice().sort((a,b)=>pCar[a]-pCar[b])})}
+// how much of a dropped tail has been carried off at p (plus the ants' time after the end): 0 none, 1 all of it
+function carried(c){const t=DROPS[c.di+CARRY.keep];if(!t)return 0;if(t.eDrop<=pX)return p>=t.eDrop?1:0;return p+antOver<=c.e0?0:Math.min(1,(p+antOver-c.e0)/CARRY.secs)}
+/* The trail, drawn above the pile and under everything that falls. Ant a of a tail takes the scale at share u of the way from
+   the tip at time e0 + u * secs. Before that it is walking in: from the stage's edge on the tip's side along the bare strip
+   of bark under the pile, then up to the cut end. After it, the same way back with the scale, keeping to its right. A few
+   dozen ants at most, two strokes and four fills a frame. None with reduced motion, after scrubbing, or in the card pictures. */
+const ANT=new Float32Array(64*6);
+function ants(){
+ if(NOLAB||RM||pX===Infinity||DROPS.length<=CARRY.keep)return;
+ const tp=p+antOver,n=M-iB,na=PHQ.matches?CARRY.antsPhone:CARRY.ants,yg=G.ground+7;let m=0;
+ for(const c of DROPS){if(!DROPS[c.di+CARRY.keep]||DROPS[c.di+CARRY.keep].eDrop<=pX||tp<c.e0-3||tp>c.e1+5)continue;
+  const os=c.fx[n-1]<G.w/2?-1:1,xb=os<0?0:G.w,xe=os<0?-ox/k-14:(W-ox)/k+14,tm=Math.min(CARRY.lead,Math.abs(xe-xb)/c.v);
+  for(let a=0;a<na&&m<64;a++){const u=(a+.5)/na,dt=tp-(c.e0+u*CARRY.secs),d=Math.abs(dt),f=(n-1)*(1-u),q=Math.min(n-2,Math.floor(f)),
+    X=c.fx[q]+(c.fx[q+1]-c.fx[q])*(f-q),Y=c.fy[q]+(c.fy[q+1]-c.fy[q])*(f-q),tc=Math.abs(yg-Y)/c.v,ti=Math.abs(xb-X)/c.v;let x=X,y=yg,hx=os,hy=0;
+   if(d<tc){y=Y+(yg-Y)*d/tc;hx=0;hy=yg>Y?1:-1}else if(d<tc+ti)x=X+(xb-X)*(d-tc)/ti;else if(d<tc+ti+tm)x=xb+(xe-xb)*(d-tc-ti)/tm;else continue;
+   // walking in, it heads the other way; it keeps right, with a small wander; the gait runs with the distance walked
+   if(dt<0){hx=-hx;hy=-hy}
+   const side=1.8+1*Math.sin(tp*5+a*2.4),i=c.car[Math.min(c.car.length-1,Math.floor(u*c.car.length))];
+   ANT[m*6]=x-hy*side;ANT[m*6+1]=y+hx*side;ANT[m*6+2]=hx;ANT[m*6+3]=hy;ANT[m*6+4]=dt>0?(filter&&toks[i].lp.id!==filter?2:1):0;ANT[m*6+5]=tp*c.v/4.5+a*1.9;m++}}
+ if(!m)return;
+ // legs: three pairs from the thorax, swinging in two alternating sets
+ ctx.lineCap='round';ctx.lineWidth=.7;ctx.strokeStyle=P.antLeg;ctx.beginPath();
+ for(let j=0;j<m;j++){const x=ANT[j*6],y=ANT[j*6+1],hx=ANT[j*6+2],hy=ANT[j*6+3],sw=.9*Math.sin(ANT[j*6+5]);
+  for(let q=-1;q<=1;q++)for(const sg of [1,-1]){const f=q*1.5+(q?sw:-sw)*sg,bx=x+hx*q*.7,by=y+hy*q*.7;ctx.moveTo(bx,by);ctx.lineTo(bx+hx*f-hy*sg*3.2,by+hy*f+hx*sg*3.2)}}
+ ctx.stroke();
+ // body: gaster, thorax, head, with a thin rim and a small sheen on the gaster
+ ctx.beginPath();
+ for(let j=0;j<m;j++){const x=ANT[j*6],y=ANT[j*6+1],hx=ANT[j*6+2],hy=ANT[j*6+3],a=Math.atan2(hy,hx);
+  ctx.moveTo(x-hx*.7,y-hy*.7);ctx.ellipse(x-hx*3.3,y-hy*3.3,2.6,1.9,a,0,TAU);ctx.moveTo(x+1.2,y);ctx.arc(x,y,1.2,0,TAU);ctx.moveTo(x+hx*2.6+1.6,y+hy*2.6);ctx.arc(x+hx*2.6,y+hy*2.6,1.6,0,TAU)}
+ ctx.lineWidth=.9;ctx.strokeStyle=tint(P.antLeg,.75);ctx.stroke();ctx.fillStyle=P.ant;ctx.fill();
+ ctx.fillStyle=P.antSheen;ctx.beginPath();
+ for(let j=0;j<m;j++){const hx=ANT[j*6+2],hy=ANT[j*6+3],x=ANT[j*6]-hx*3.5-.5,y=ANT[j*6+1]-hy*3.5-.6;ctx.moveTo(x+hx*1.2,y+hy*1.2);ctx.ellipse(x,y,1.2,.55,Math.atan2(hy,hx),0,TAU)}
+ ctx.fill();
+ // the scale it carries, held up in front: pale, or dimmed like the rest when another launchpad is lit
+ for(const kind of [1,2]){ctx.fillStyle=kind===1?P.pale:tint(P.pale,.3);ctx.beginPath();
+  for(let j=0;j<m;j++)if(ANT[j*6+4]===kind)hex(ctx,ANT[j*6]+ANT[j*6+2]*3.4,ANT[j*6+1]+ANT[j*6+3]*3.4,ANT[j*6+2],ANT[j*6+3],3);
+  ctx.fill()}}
 // growth bands across the back, like rings: a line between the rows on either side of each fixed age that fits in the window
 function bandS(q){let lo=1e9,hi=-1e9;for(const r of ROWS){if(r.b<q)lo=Math.min(lo,r.s);else hi=Math.max(hi,r.s)}return lo>1e8||hi<-1e8?sAt(ht(BANDS[q][0])):(lo+hi)/2}
 function bands(){
@@ -1200,7 +1293,7 @@ async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CA
 async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';$('#qual').hidden=true;$('#warn').hidden=true;dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  drawWalletCard(geckoShot());makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
-function pickable(){const c=[];for(let i=0;i<N;i++)if(VIS[i]===1&&i!==cur)c.push(i);return c}
+function pickable(){const c=[];for(let i=0;i<N;i++)if((VIS[i]===1||VIS[i]===4)&&i!==cur)c.push(i);return c}
 
 /* ---------- input ---------- */
 function pick(x,y){let best=-1,bd=Infinity;for(let i=0;i<N;i++){if(!VIS[i])continue;const d=(SX[i]-x)**2+(SY[i]-y)**2;if(VIS[i]!==1)continue;if(d<bd&&d<Math.max(8/k,CS[i]*.5)**2){bd=d;best=i}}return best}
