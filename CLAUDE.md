@@ -64,6 +64,7 @@ python3 -m http.server 8000                           # view the page; wallet lo
 
 - **Feature freeze since 3 Dec (atomiquest).** No new features. Work only on the gecko's playback, the finding's accuracy and the story (queue at the top of `docs/PLAN.md`). A feature idea goes under "Open questions for you", not into the build.
 - Small, reviewable commits on `main` with clear messages. Run the qa-tester before pushing visual changes and the data-analyst before changing the script or any figure.
+- **Commit as atomiquest** (atomiquest, 3 Dec). Before the first commit in a session, run `git config user.name "atomiquest"` and `git config user.email "217944903+atomiquest@users.noreply.github.com"`, and keep the `Co-Authored-By: Claude` line in each message, so commits count on atomiquest's GitHub profile. The history was rewritten on 3 Dec 2026 to move Claude's earlier commits to this author: a clone from before then must run `git fetch origin` and `git reset --hard origin/<branch>` once (save any unpushed work first), not a plain `git pull`.
 - Test in a real browser at 1440px and 390px wide, with and without reduced motion, and with zero console errors.
 - Ask the judge agent for a review at the end of each phase in `docs/PLAN.md`.
 
