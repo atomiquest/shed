@@ -160,6 +160,14 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - Same in the wallet view and in every period; check at 1,440 and 390 and on a slow phone.
    - Storyteller, optional: the fish-scale gecko is a real animal that sheds its scales to survive, a naturalist line for the demo or "How we count" (sources: PBS NewsHour, NPR, National Geographic, Feb 2017).
 
+8. **Say the problem, plainly** (atomiquest, 3 Dec, after asking "what problem do we solve for users?"; copy only, inside the freeze; storyteller, then designer for placement). The judge's lowest score is usefulness (5 of 10), and the page never states the problem.
+   - **The problem, in SHED's words:** launchpads mint thousands of tokens a day; trending pages, screenshots and friends show only the winners, so nobody sees the base rate: almost every launch stops trading within hours. SHED shows the odds the trending page hides. It describes what happened and never says what to buy.
+   - **Who it's for, and the question each asks:** someone about to buy a new launch ("what are the real odds this still trades tomorrow?": the survival figures by launchpad, live for the last day and week); someone looking at a survivor ("is it really alive?": the warning signs from CoinGecko's data); someone with a wallet ("how did my picks do against everyone's?": their own gecko); people who explain crypto ("how do I show this in one picture?": the gecko and its share cards).
+   - **On the page:** one plain line on the first screen, near the headline, in the field-note voice (a direction, not final copy: "Trending pages show you the winners. This is everyone else."). By the period picker, a short note that the data refreshes four times a day, so "Last day" is worth checking tomorrow (true to the schedule in `refresh-data.yml`; reword if the schedule changes).
+   - **README and submission:** a short "Who it's for" section with the four questions above, and the problem line at the top of the README and the Superteam Earn submission text.
+   - **Demo:** `docs/demo.md` opens with the buyer's question before the gecko appears.
+   - No figures typed by hand: any number in the new copy is read from the data or the October sample summary, as everywhere else.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
