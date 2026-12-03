@@ -18,6 +18,12 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 
 How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
+## Design edits from atomiquest (from 3 Dec, 17:40)
+
+atomiquest is going over the design and overall look; OG SHED turns each edit into an item here. Designer first, qa-tester before each push. These change how things look, never what the figures say.
+
+1. **Spread the age bands over the whole back** (screenshot, 3 Dec: "we have so much space on the body left, so we can make the spread wider between at launch, one hour and so on, adding 7 days too"). Evenly spaced band lines: At launch at the hips, then 1 hour, 6 hours, 1 day and 1 week at equal steps up to near the shoulders; log of age within each band; the top band at least about half a step; "1 week" labelled; labels clear of both pairs of legs. Spec: "Height" in docs/specs/hourglass.md (changed 3 Dec). Re-run the back's scale sizing (`tiles()` sizes the body scales by each band's busiest moment): the launch-to-1-hour band, the busiest, gets more room, so the scales may grow. Same in the wallet view (with 1 month). Check at 1,440 and 390, early in playback (when launch to 1 hour is crowded) and at the end.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
