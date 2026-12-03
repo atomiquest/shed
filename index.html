@@ -910,9 +910,9 @@ async function qualFor(t){
  const rows=[li("CoinGecko's GT Score",Number.isFinite(j.gt_score)?`${j.gt_score} of 100`:'not given'),
   li('Mint authority',auth(j.mint_authority,'no one can mint more','more can be minted')),
   li('Freeze authority',auth(j.freeze_authority,"no one can freeze holders' tokens","holders' tokens can be frozen"))];
- const h=j.holders;if(h&&Number.isFinite(h.count)){const old=h.as_of&&j.as_of&&Date.parse(j.as_of)-Date.parse(h.as_of)>36e5;rows.push(li('Holders',`${fmt(h.count)} (CoinGecko, Beta${old?`; counted ${at(h.as_of)}`:''})`))}
+ const h=j.holders,hn=h&&Number.isFinite(h.count);if(hn){const old=h.as_of&&j.as_of&&Date.parse(j.as_of)-Date.parse(h.as_of)>36e5;rows.push(li('Holders',`${fmt(h.count)} (CoinGecko, Beta${old?`; counted ${at(h.as_of)}`:''})${h.count===1?", most likely the launchpad's own curve or pool, so no one else holds any":''}`))}
  ul.replaceChildren(...rows);
- note.textContent=`GT Score is GeckoTerminal's trust score, from the token's pools, trading, creation, info and holders. These are CoinGecko's fields, not SHED's labels, and SHED never uses them to decide whether a token is still trading. Checked ${at(j.as_of||Date.now())}.`}
+ note.textContent=`GT Score is GeckoTerminal's trust score, from the token's pool, transactions, creation, info and holders.${hn?` CoinGecko's holder count includes every kind of account, the launchpad's own curve and pools among them${h.count===1?'; reading a count of 1 as "no one else holds any" is SHED\'s':''}.`:''} These are CoinGecko's fields, not SHED's labels, and SHED never uses them to decide whether a token is still trading. Checked ${at(j.as_of||Date.now())}.`}
 /* ---------- the wallet card: the wallet's gecko at the end of its playback, its name and its counts ---------- */
 /* the gecko at the end of its playback, alone (no bark, pile, labels or band lines), drawn at SHOT px per scene unit on the
    stage canvas resized for the moment (as a window resize would), copied out trimmed to what was drawn, then the scene is
