@@ -129,6 +129,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .wform input::placeholder{color:var(--hint)}
 .wstatus{margin:12px 0 0;min-height:1.5em;color:var(--mute);max-width:70ch}
 .wact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#wact:not([hidden]){display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .linkbtn{min-height:44px;padding:0;border:0;background:none;color:var(--skin2);font:inherit;text-decoration:underline;cursor:pointer}
 .note{margin:20px 0 0;max-width:90ch;font-size:13px;color:var(--mute)}
 .month{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}.month[hidden]{display:none}
@@ -193,7 +194,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  </form>
  <p class="wstatus" id="wstatus" aria-live="polite"></p>
  <p class="srcnote">Wallet lookups read the token accounts from Solana RPC (<code>getTokenAccountsByOwner</code>), then check each token with <code>/onchain/networks/solana/tokens/multi</code> and its daily <code>/tokens/{address}/ohlcv</code> chart.</p>
- <div class="wact"><span id="wact" hidden><button class="btn ghost" id="back" type="button">Back to all of Solana</button></span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
+ <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to all of Solana</button></span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
 </section>
 <section class="band panel">
  <h2>Survival by launchpad</h2>
@@ -601,9 +602,9 @@ const HX=[0,1,2,3,4,5].map(q=>Math.cos(q*Math.PI/3)),HY=[0,1,2,3,4,5].map(q=>Mat
 function hex(c,x,y,tx,ty,r){const nx=-ty,ny=tx;c.moveTo(x+tx*r,y+ty*r);for(let q=1;q<6;q++)c.lineTo(x+(tx*HX[q]+nx*HY[q])*r,y+(ty*HX[q]+ny*HY[q])*r);c.closePath()}
 // the live position of a tile: (x, y, spine direction)
 function at(n,lat){const sc=RW[n]?WA[n]/RW[n]:1,l=lat*sc;return[X[n]+NX[n]*l,Y[n]+NY[n]*l,NY[n],-NX[n]]}
+let NOLAB=false,CARD='token',WADDR='';
 function draw(){
- ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);
- ctx.setTransform(1,0,0,1,0,0);paintPile();ctx.drawImage(pile,0,0);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{ctx.drawImage(bg,0,0);paintPile();ctx.drawImage(pile,0,0)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(let i=0;i<N;i++)VIS[i]=0;
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
  const br=RM?0:Math.sin(time*2.1)*.035,end=tailEnd;
@@ -616,12 +617,12 @@ function draw(){
  skinTiles(end);
  skin(end);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
  head();
- bands();
+ if(!NOLAB)bands();
  falling();
  for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))for(const i of cycList[CY.indexOf(c)]){SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[TT[slotOf[i]*PATCH]]*1.7*Math.sqrt(PATCH);VIS[i]=HID[i]?0:1}
  if(crack>=0){const i=iB,w=WO[i]/2+1;ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8;ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?2.5:-2.5,x=X[i]+NX[i]*off+NY[i]*z,y=Y[i]+NY[i]*off-NX[i]*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
  if(hover>=0&&VIS[hover]===1){ctx.beginPath();ctx.arc(SX[hover],SY[hover],Math.max(CS[hover]*.75,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}
- labels();
+ if(!NOLAB)labels();
 }
 /* Every token on the back takes a scale in the row at its height: its own place across (Q) if free, else the nearest free
    scale in that row, else in the nearest row of the same band. Oldest first, so the patterns stay put from frame to frame.
@@ -833,16 +834,66 @@ function loadLogo(url){if(!url)return Promise.resolve(null);
 // The card is drawn at once; if its logo arrives later, the card is drawn again while it's still open. Each drawing
 // also makes the PNG for Copy image, Save image and Share image, so the picture is the card exactly as shown.
 let cardPng={p:Promise.resolve(null),file:null,done:true},opener=null;
-const cardFile=()=>{const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
+const cardFile=()=>{if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':String(WADDR).replace(/[^A-Za-z0-9]/g,'').slice(0,4)}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
 function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
 function showCard(i,lg){drawCard(toks[i],lg);makePng()}
-async function openCard(i){cur=i;const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const lp=loadLogo(t.img);
+async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Token card');const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const lp=loadLogo(t.img);
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  if(!same())return;
  // a logo that is already loaded (or arrives within a moment) is drawn straight away, without a flash of the plain scale
  const lg=await Promise.race([lp,new Promise(r=>setTimeout(()=>r(undefined),150))]);if(!same())return;
  showCard(i,lg||null);$('#copied').textContent='';if(!dlg.open)dlg.showModal();
  if(lg===undefined)lp.then(im=>{if(im&&same()&&dlg.open)showCard(i,im)})}
+/* ---------- the wallet card: the wallet's gecko at the end of its playback, its name and its counts ---------- */
+/* the gecko at the end of its playback, alone (no bark, pile, labels or band lines), drawn at SHOT px per scene unit on the
+   stage canvas resized for the moment (as a window resize would), copied out trimmed to what was drawn, then the scene is
+   put back and redrawn. Eyes open, head straight. */
+const SHOT=1.15;
+function geckoShot(){
+ playing=false;started=true;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();hover=-1;tip.hidden=true;
+ const keep={w:cv.width,h:cv.height,dpr,k,ox,oy,headA,blinkT};headA=0;blinkT=-9;tailNow();pose();
+ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<M;i++){const h=(RW[i]||0)/2+110;x0=Math.min(x0,X[i]-h);x1=Math.max(x1,X[i]+h);y0=Math.min(y0,Y[i]-h);y1=Math.max(y1,Y[i]+h)}
+ const o=document.createElement('canvas');
+ try{cv.width=Math.ceil((x1-x0)*SHOT);cv.height=Math.ceil((y1-y0)*SHOT);dpr=1;k=SHOT;ox=-x0*SHOT;oy=-y0*SHOT;NOLAB=true;draw();
+  // trim to the drawn pixels
+  const d=ctx.getImageData(0,0,cv.width,cv.height).data;let a=cv.width,b=cv.height,c=-1,e=-1;
+  for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4+3]>8){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>e)e=y}
+  if(c<a){a=0;b=0;c=cv.width-1;e=cv.height-1}
+  o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height)}
+ finally{NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
+ return o}
+function drawWalletCard(shot){
+ const c=c2,now=Date.now(),n=toks.length,alive=toks.filter(t=>!(t.D<=DAYS)),unk=alive.filter(t=>t.unk).length,dead=n-alive.length,sample=WSAMPLE;
+ c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
+ const g=c.createRadialGradient(880,315,10,880,315,460);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
+ leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
+ // the gecko, as large as the right of the card allows, laid on the diagonal like the link preview: head up toward the words
+ {const a=-.8,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),rx=575,ry=14,rw=612,rh=602,w=shot.width,h=shot.height,
+   s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca));
+  c.save();c.imageSmoothingQuality='high';c.translate(rx+rw/2,ry+rh/2);c.rotate(a);c.drawImage(shot,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
+ let x=40;c.fillStyle=P.skin;c.textBaseline='middle';for(const [ch,w,sz] of [['S',900,50],['H',700,41],['E',500,33],['D',300,26]]){c.font=`${w} ${sz}px Anybody, sans-serif`;c.fillText(ch,x,76);x+=c.measureText(ch).width+3}
+ c.textBaseline='alphabetic';
+ // the name: the gecko on one line, its extras and rarity under it
+ const parts=MORPH?MORPH.plain.split(', '):['Giant day gecko'],extra=[...parts.slice(1),...(MORPH&&MORPH.rare.length?['rare']:[]),...(sample?['sample']:[])].join(' · ');
+ c.fillStyle=P.ink;fitFont(c,parts[0],520,60,800,'Anybody');c.fillText(parts[0],40,170);
+ if(extra){c.fillStyle=P.skinLight;fitFont(c,extra,520,28,600,'Figtree');c.fillText(extra,40,212)}
+ const who=sample?'A sample wallet, with made-up tokens':`Wallet ${short(WADDR)}`;c.fillStyle=P.mute;fitFont(c,who,520,24,500,'Figtree');c.fillText(who,40,extra?252:216);
+ // the counts
+ const cols=[[n,`launchpad ${n===1?'token':'tokens'}`,P.ink],[alive.length,unk?'trading now':'still trading',P.skinLight],[dead,'dropped off',P.shed]];
+ cols.forEach(([v,l,col],q)=>{const cx=40+q*178;c.fillStyle=col;fitFont(c,fmt(v),165,72,800,'Anybody');c.fillText(fmt(v),cx,352);c.fillStyle=P.mute;fitFont(c,l,165,21,500,'Figtree');c.fillText(l,cx,382)});
+ if(unk){const u=`${fmt(unk)} of those trading with liquidity unknown`;c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414)}
+ const L0=Math.min(...toks.map(t=>t.L)),L1=Math.max(...toks.map(t=>t.L)),span=n>1&&dstr(L0)!==dstr(L1)?`Launched between ${dstr(L0)} and ${dstr(L1)}`:`Launched ${dstr(L0)}`;
+ c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,unk?458:442);
+ {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, from CoinGecko data as of ${nowStr()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
+ {const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,600);c.drawImage(cgImg,40+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,600)}
+ const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
+ cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${fmt(alive.length)} ${alive.length===1?'is':'are'} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail.`;
+ $('#cardtxt').textContent=cardTxt;
+ $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(location.origin+location.pathname);
+ $('#caddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
+async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
+ try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
+ drawWalletCard(geckoShot());makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
 function pickable(){const c=[];for(let i=0;i<N;i++)if(VIS[i]===1&&i!==cur)c.push(i);return c}
 
 /* ---------- input ---------- */
@@ -857,6 +908,7 @@ slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;T=+s
 lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;filter=filter===b.dataset.id?null:b.dataset.id;for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===filter));pileKey=''});
 $('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
+$('#wcard').addEventListener('click',openWalletCard);
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
  dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(e.target===dlg&&downOut&&out(e))dlg.close();downOut=false})}
 dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus()});
@@ -933,7 +985,7 @@ function showWallet(addr,list,sample,own=false,cnt=null){
  if(!ok.length){wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}. Try another wallet.`;return}
  const t0=Math.min(...ok.map(x=>+x.L))-DAYMS/24;
  if(!SOL)SOL={toks,DAYS,T0};
- MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
+ MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;WADDR=sample?'':addr;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
  useData(ok.map(x=>{const D=x.D==null?Infinity:(x.D-t0)/DAYMS;return mk(x,(x.L-t0)/DAYMS,D,Number.isFinite(D)?D:null)}),Math.max(7,(now-t0)/DAYMS),t0);
  wact.hidden=false;
  wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
