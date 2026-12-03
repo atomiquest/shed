@@ -16,6 +16,8 @@
 //                                                   are reused from a previous snapshot under 20 hours old with the same
 //                                                   rules): about 700 to 1,500 calls from 3,000 to 8,000 launches; every
 //                                                   launch's history on the first run after a rule change; plus 1
+//                                                   call per pool of each fetched launch that has more than one pool
+//                                                   (POOLS: about 2 for a launch that left its launch pool); plus 1
 //                                                   call per token still trading for its warning signs (WARN; about
 //                                                   20 to 50 a run, never more than WARN.max_calls)
 //   node scripts/fetch-snapshot.mjs --limit 40      quick test run: at most 40 launches, registry not written
@@ -59,10 +61,17 @@ const FROM_BIRTH_HOURS = 24;                           // first sampled within t
 // volume_usd.h24 is at the bar but more than h24_max_over_candles times its candles of the last 28 hours (which
 // hold all of the last 24) has its other pools' candles read and added, since the token chart reads only its most
 // liquid pool; if volume_usd.h24 is still over that, the candles are believed instead (step 3, run.h24_high).
+// The candles (history_from; POOLS, step 3): the token chart, which CoinGecko reads from the token's "most liquid"
+// pool, plus every other pool the launch is known to have, read by pool address on every fetch. Until 3 Dec the other
+// pools were read only while volume_usd.h24 was high against the chart, so a launch whose trading sat in a pool the
+// chart didn't read lost that trading once it was a day old (docs/PLAN.md, design edit 6: 8 of the 20 Meteora DBC
+// launches with two pools that a run had counted as still trading were "Never really traded" afterwards).
 // Dropped off (D): the end of the last 4-hour candle at which the 24 hours of candles ending there (that candle
 // and the five before it) held volume_24h_usd. After it the trailing 24 hours never reached the bar again, as far
 // as the candles show. One hour after launch if they never did. Liquidity is known only now, so it decides who is
 // still trading, not when past drop-offs happened: a token that fails only on liquidity drops off at the snapshot.
+// Never before the last run that counted the launch as still trading (alive in the registry): the candles date a
+// drop-off up to 4 hours early, and a history can still lose a pool CoinGecko stops serving.
 // The strings are part of RULES so a change of wording or method also forces a fresh run (loadPrevious).
 const RULES = {
   alive_reserve_usd: 5000,
@@ -72,9 +81,14 @@ const RULES = {
   liquidity_unknown: 'reported liquidity under liquidity_unknown_below_usd is not a measurement (lq: unknown): the token is judged by volume_24h_usd alone',
   volume_24h_from: 'tokens/multi volume_usd.h24 (token, all pools); the 4-hour candles that started in the last 24 hours where it is missing, fails the run check (v24_source), or is not backed by the candles (h24_max_over_candles)',
   h24_max_over_candles: 1.5,
-  h24_backed: 'volume_usd.h24 at volume_24h_usd or more is believed only up to h24_max_over_candles times the 4-hour candles of the last 28 hours, read from the token chart (its most liquid pool) plus its launch pool and top pools where they differ; otherwise the candles are used',
-  drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; the snapshot time if only liquidity fails',
+  h24_backed: 'volume_usd.h24 at volume_24h_usd or more is believed only up to h24_max_over_candles times the 4-hour candles of the last 28 hours (history_from), after up to 3 more of its top pools are read where they were not yet; otherwise the candles are used',
+  history_from: 'the token chart (CoinGecko reads the token\'s most liquid pool) plus, for a launch known to have more than one pool, the candles of each pool read by its address unless they are the chart\'s own: its launch pool, the pools read on earlier runs (pools in data/registry.json), its main pool and its other top pools; a pool once read is read on every later fetch',
+  drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; the snapshot time if only liquidity fails; never before the last run that counted the launch as still trading (alive in data/registry.json)',
 };
+// The pools of one launch read by address in step 3 (RULES.history_from). read_max: the launch pool and the pools
+// remembered are always read; its main pool and other top pools join while the launch has fewer than this many.
+// remember_max: the most pools the registry keeps for one launch besides its launch pool.
+const POOLS = { read_max: 4, remember_max: 8 };
 const CANDLE = 4 * 3600e3, WINDOW = 24 * 3600e3; // candle width; the trailing window the volume bar is judged over
 
 // Loosening (the pale phase before a scale falls): from the end of the last 4-hour candle in which the token
@@ -89,11 +103,12 @@ const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
 // B), a drop-off time or any survival figure: a token with signs stays in every count. A sign proves nothing on its
 // own (SIGNS.not_proof). A token "shows warning signs" when it meets at least one; the signs are never added up
 // into a score. Tokens that dropped off get none.
-// Source: one /onchain/networks/solana/tokens/{address}/info call per token still trading (GT Score, holders,
-// mint and freeze authority; the endpoint api/info.js reads for the card), plus figures this run already has:
-// v24 and the main pool's liquidity (rule B's own), and the 24-hour trade counts of the pools tokens/multi lists.
-// Thresholds, each set from the evidence of 3 Dec (the 22 tokens still trading in the 12:42 UTC snapshot, their
-// info read at 18:15 UTC; docs/PLAN.md has the table):
+// Source: one /onchain/networks/solana/tokens/{address}/info call per token still trading (holders, mint and
+// freeze authority; the endpoint api/info.js reads), plus figures this run already has: v24 and the main pool's
+// liquidity (rule B's own), and the 24-hour trade counts of the pools tokens/multi lists.
+// Four signs (atomiquest, 3 Dec, design edit 6). Thresholds, each set from the evidence of 3 Dec (the 22 tokens still
+// trading in the 12:42 UTC snapshot, their info read at 18:15 UTC, and the runs of 18:33 and 18:49 UTC; docs/PLAN.md
+// has the tables):
 //   vol_liq      v24 over vol_liq_over times the main pool's liquidity. Only where liquidity is known (lq pool).
 //                Of the 39 launches that ever met rule B with known liquidity in the snapshots of 2 and 3 Dec, 36
 //                peaked between 0.4 and 29 times and 3 between 81 and 91, with nothing in between: 50 sits in the gap.
@@ -113,17 +128,28 @@ const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
 //                counted no buyer yet; one of the 22 showed 1 and the two can't be told apart from this data, so
 //                under holders_min the sign is not measured. Nor when the count is over holders_max_age_hours old
 //                (holders.last_updated; the trades it stands beside cover 24 hours).
-//   low_gt       GT Score, CoinGecko's own trust score, under gt_score_under. Its parts are undocumented and every
-//                new launch scores 0 on "creation", so 21 of the 22 scored under 57; 5 scored under 30, the next 35.
+//                Nor (atomiquest, 3 Dec) where CoinGecko's own pool figures contradict a count under holders_under:
+//                the busiest pool's buyers outnumber its sellers (b24 - s24) by more than holders_net_buyers_over
+//                times the holder count. At least b24 - s24 wallets bought in that pool in 24 hours without selling
+//                there (plain counting, whatever the overlap of the two), so they should still hold the token unless
+//                they moved it to another wallet or sold it elsewhere: either the count missed them or they did, and
+//                this data can't say which. In the 18:49 UTC run (27 trading, 7 with 2 to 49 holders) that figure
+//                was 91.2 and 34.3 times the count for two tokens (2,222 buyers, 215 sellers, 22 holders; 1,039, 79,
+//                28) and 0.84 times or less for the other five and for every token with 50 holders or more (0.86
+//                or less in the 18:33 run): any line from 0.9 to 34 leaves the same two unmeasured in both runs,
+//                and 2 is "more than twice". With a count of holders_under or more the sign is clear either way:
+//                more wallets than counted only raises it.
 //   authority    CoinGecko says a mint or freeze authority is still set. Met by none of the 22 (20 "no", 2 not said).
+// No longer a sign (atomiquest, 3 Dec): the GT Score, CoinGecko's own trust score, under 30. Its make-up is
+// undocumented and every new launch scores 0 on "creation". The score is still recorded in w.gt (same call, no
+// cost) so the choice can be reviewed against later runs; no sign reads it and the page doesn't show it.
 // A sign that can't be measured for a token (liquidity unknown, no holder count, CoinGecko doesn't say) is listed in
 // the token's wu, never counted as met or as clear. A token whose info call failed has ws null: not checked.
 // Not in RULES on purpose: changing a threshold here must not force every history to be fetched again.
 const WARN = {
   vol_liq_over: 50,
   trades_min: 1000, trades_per_trader_over: 100,
-  holders_under: 50, holders_min: 2, holders_max_age_hours: 24,
-  gt_score_under: 30,
+  holders_under: 50, holders_min: 2, holders_max_age_hours: 24, holders_net_buyers_over: 2,
   max_calls: 150,          // most info calls a run may make; tokens beyond it are left not checked
   stop_after_failures: 5,  // info calls failing in a row before the run stops asking (the rest: not checked)
   max_minutes: 4,          // and the longest the step may take: a failing call retries for about a minute
@@ -141,14 +167,10 @@ const SIGNS = [
     text: '{t24} trades in 24 hours from {b24} buyers and {s24} sellers',
     text_pools: '{tm24} trades in 24 hours in its busiest pool, from {b24} buyers and {s24} sellers',
     not_proof: 'Programs that make markets or trade the price gap between pools place thousands of trades from a few wallets, on tokens with many holders too. CoinGecko counts the buyers and sellers of one pool: a wallet that both buys and sells is in both counts, and wallets trading the token elsewhere are in neither.' },
-  { id: 'few_holders', threshold: { hold_min: WARN.holders_min, hold_under: WARN.holders_under, ha_max_hours: WARN.holders_max_age_hours },
-    rule: `CoinGecko's holder count (hold) from ${WARN.holders_min} to ${WARN.holders_under - 1}, counted in the last ${WARN.holders_max_age_hours} hours (ha)`,
+  { id: 'few_holders', threshold: { hold_min: WARN.holders_min, hold_under: WARN.holders_under, ha_max_hours: WARN.holders_max_age_hours, net_buyers_over: WARN.holders_net_buyers_over },
+    rule: `CoinGecko's holder count (hold) from ${WARN.holders_min} to ${WARN.holders_under - 1}, counted in the last ${WARN.holders_max_age_hours} hours (ha); not measured where the buyers CoinGecko counts in the token's busiest pool outnumber its sellers (b24 - s24) by more than ${WARN.holders_net_buyers_over} times that count`,
     text: '{hold} holders by CoinGecko\'s count; {t24} trades in 24 hours', text_no_trades: '{hold} holders by CoinGecko\'s count',
-    not_proof: 'CoinGecko\'s holder count is Beta, counts curve and pool accounts as holders and can lag by hours. The trades are everyone\'s who traded that day, not the holders\': most who buy a new token sell it again. A very new or very small token has few holders too. The count can also sit below what CoinGecko\'s own buyer and seller counts suggest (more wallets buying than selling in a day, yet few holders): this data can\'t say whether those buyers moved their tokens on or the count missed them.' },
-  { id: 'low_gt', threshold: { gt_under: WARN.gt_score_under },
-    rule: `GT Score (gt), CoinGecko's own trust score from 0 to 100, under ${WARN.gt_score_under}`,
-    text: "GT Score {gt} of 100 (CoinGecko's own trust score)",
-    not_proof: 'CoinGecko does not publish how the score is put together. Every new launch scores 0 for its age, so new tokens score low whatever they are.' },
+    not_proof: `CoinGecko's holder count is Beta, counts curve and pool accounts as holders and can lag by hours. The trades are everyone's who traded that day, not the holders': most who buy a new token sell it again. A very new or very small token has few holders too. Where the buyers CoinGecko counts in the token's busiest pool outnumber the sellers by more than ${WARN.holders_net_buyers_over} times the holder count, the sign is left unmeasured: either those buyers moved their tokens on or the count missed them, and this data can't say which.` },
   { id: 'authority', threshold: { ma_or_fa: 'yes' },
     rule: 'CoinGecko reports a mint authority (ma) or a freeze authority (fa) still set',
     text: '{which} authority still set', which: { ma: 'Mint', fa: 'Freeze', both: 'Mint and freeze' },
@@ -270,9 +292,14 @@ function loadPrevious(now) {
   return prev;
 }
 
-// data/registry.json: { started_at, tokens: { mint: { lp, launchPool, created, name, symbol, seen?, rt? } }, sampled: [{ from, to }],
-// rt_from, resampled }. rt: 1 = sampled at a random time in its hour (RT); rt_from = the first run that did; resampled = the
-// one-off RESAMPLE jobs done, by id.
+// data/registry.json: { started_at, tokens: { mint: { lp, launchPool, created, name, symbol, seen?, rt?, pools?, alive? } },
+// sampled: [{ from, to }], rt_from, resampled, alive_bars }. rt: 1 = sampled at a random time in its hour (RT); rt_from =
+// the first run that did; resampled = the one-off RESAMPLE jobs done, by id.
+// pools (from 3 Dec; design edit 6): the pools besides launchPool whose candles a run read by address for this launch;
+// every later fetch of its history reads them again (step 3), so a history can't lose a pool from one run to the next.
+// alive: the time (ms) of the last run that counted the launch as still trading; its drop-off is never dated before it.
+// alive_bars: the two bars of rule B those marks were made under; marks made under other bars are dropped.
+// Entries from before these fields exist work without them: the fields are added by the runs that read or count them.
 // sampled lists the launch times (whole UTC hours) already sampled. A registry from before it existed was sampled by
 // the regular runs from its first launch to its last, without gaps (1 to 2 Dec): those whole hours count as sampled.
 function loadRegistry() {
@@ -351,6 +378,9 @@ async function main() {
   const registry = loadRegistry();
   registry.rt_from ??= new Date(now).toISOString(); // the first run that sampled at random times
   registry.resampled ??= {};
+  // "Counted as still trading" marks (alive) hold only under the bars they were made with.
+  const aliveBars = `${RULES.alive_reserve_usd}/${RULES.volume_24h_usd}`;
+  if (registry.alive_bars !== aliveBars) { for (const r of Object.values(registry.tokens)) delete r.alive; registry.alive_bars = aliveBars; }
   const end = Math.floor(now / HOUR) * HOUR, oldest = Math.ceil((now - BACKFILL_DAYS * DAY) / HOUR) * HOUR;
   const slots = gapsIn(registry.sampled, oldest, end).flatMap(([a, b]) => Array.from({ length: (b - a) / HOUR }, (_, i) => a + i * HOUR)).sort((x, y) => y - x);
   const fresh = slots.filter(s => s + HOUR > now - FROM_BIRTH_HOURS * HOUR).length;
@@ -450,7 +480,9 @@ async function main() {
   }
   picks.sort((a, b) => a.created - b.created);
   if (LIMIT) picks = picks.slice(-LIMIT);
-  const launches = new Map(picks.map(r => [r.mint, { mint: r.mint, lp: r.lp, launchPool: r.launchPool, created: r.created, name: r.name, symbol: r.symbol, followed: true, f: fOf(r), rt: r.rt ? 1 : 0 }]));
+  const launches = new Map(picks.map(r => [r.mint, { mint: r.mint, lp: r.lp, launchPool: r.launchPool, created: r.created, name: r.name, symbol: r.symbol, followed: true, f: fOf(r), rt: r.rt ? 1 : 0,
+    pools: Array.isArray(r.pools) ? r.pools.filter(p => typeof p === 'string' && p && p !== r.launchPool) : [], // read on earlier runs (registry)
+    lastAlive: Number.isFinite(r.alive) && r.alive <= now ? r.alive : null }]));                                  // last run that counted it as still trading
   console.log(`Registry: ${regAll.length} launches (${added} new this run: ${Object.entries(addedBy).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; ${repicked} already there, picked again at random times); fair set ${launches.size} (${[...launches.values()].filter(t => t.f === 1).length} followed from birth, ${[...launches.values()].filter(t => t.f === 2).length} backfilled; ${[...launches.values()].filter(t => t.rt).length} sampled at random times; ${thinned} over ${PER_HOUR} per launchpad-hour left out, ${replaced} of them old picks replaced by a random-time re-sample). Sampling took ${samplingCalls} calls for ${slots.length} hours; ${calls} calls so far`);
 
   // 2. Find each token's main pool today. A graduated token moves to a new DEX pool. The same call gives
@@ -522,20 +554,28 @@ async function main() {
     return `${lp.id}: ${top ? `"${top[0]}" ${top[1]}/${ms.length}` : 'none'}`;
   }).join('; ')}`);
 
-  // 3. Trading history: 4-hour token candles from launch to now. The token chart reads only the token's most
-  //    liquid pool (CoinGecko docs), so where volume_usd.h24 is not backed by it, other pools are added (h24High).
+  // 3. Trading history: 4-hour candles from launch to now (RULES.history_from). The token chart reads only the
+  //    token's "most liquid" pool (CoinGecko docs) and doesn't say which; where a launch's pools all report about $0
+  //    of liquidity that pick is arbitrary and changes from run to run (3 Dec: one quiet launch read "Never really
+  //    traded", peak $0, at 18:33 UTC and "Trading dried up", peak $65,842, at 18:49). So a launch known to have more
+  //    than one pool also has each of them read by address, the same pools on every fetch (knownPools), and the
+  //    history is the chart plus every pool that isn't the chart's own (addPool): the same sum whichever pool the
+  //    chart read. A launch with one pool is read from its chart alone, as before.
   const limit = Math.min(1000, Math.ceil((now - windowStart) / CANDLE) + 12); // back to the oldest launch in the fair set
   const poolRows = async pool => (await cg(`/onchain/networks/solana/pools/${pool}/ohlcv/hour`, { aggregate: 4, limit, currency: 'usd' }))?.data?.attributes?.ohlcv_list || [];
-  const candles = async t => {
-    const res = await cg(`/onchain/networks/solana/tokens/${t.mint}/ohlcv/hour`, { aggregate: 4, limit, currency: 'usd' });
-    let rows = res?.data?.attributes?.ohlcv_list;
-    t.candlePools = []; // pools already summed into the candles (the fallback below), never added twice
-    if (!rows) { // fall back to the pools if the token chart is unavailable
-      rows = [];
-      for (const pool of new Set([t.launchPool, t.mainPool].filter(Boolean))) { rows.push(...await poolRows(pool)); t.candlePools.push(pool); }
-    }
-    return rows; // [timestamp, open, high, low, close, volume]
+  // The pools read by address for a launch, in order: its launch pool and the pools the registry remembers (always,
+  // so a history can't lose a pool it once held), then its main pool and its other top pools, busiest first, while
+  // the launch has fewer than POOLS.read_max.
+  const knownPools = t => {
+    const kept = [...new Set([t.launchPool, ...t.pools].filter(Boolean))];
+    const more = [t.mainPool, ...[...t.topPools].sort((a, b) => b.vol24 - a.vol24).map(p => p.address)].filter(Boolean);
+    return [...new Set([...kept, ...more])].slice(0, Math.max(kept.length, POOLS.read_max));
   };
+  // run.pools: launches = fetched launches with pools read by address in history(); read = pool calls (h24High's too);
+  // added = pools whose candles were added; chart_own = pools left out as the token chart's own; empty = pools with no
+  // trading in reach (a pool CoinGecko no longer serves counts here), remembered_empty = those the registry had kept;
+  // chart_unmatched = launches whose chart traded over $1 yet matched none of their pools (it stays in the sum).
+  const poolRun = { launches: 0, read: 0, added: 0, chart_own: 0, empty: 0, remembered_empty: 0, chart_unmatched: 0 };
   const recent = now - WINDOW; // candles starting at or after this lie inside the last 24 hours
   const recent28 = now - WINDOW - CANDLE; // candles starting at or after this hold all of the last 24 hours (24 to 28 hours)
   const V = RULES.volume_24h_usd;
@@ -559,7 +599,17 @@ async function main() {
   // Candles only: the series and the figures above. Status, drop-off and loosening wait for finalize(), once the
   // run has decided which 24-hour figure to use.
   const history = async t => {
-    t.candles = toSeries(await candles(t), t); // in memory only, never written
+    const res = await cg(`/onchain/networks/solana/tokens/${t.mint}/ohlcv/hour`, { aggregate: 4, limit, currency: 'usd' });
+    const rows = res?.data?.attributes?.ohlcv_list; // [timestamp, open, high, low, close, volume]; none if the chart is unavailable
+    t.chart = toSeries(rows || [], t); // the token chart's own series: one pool, CoinGecko's pick
+    t.candles = t.chart;               // in memory only, never written
+    t.poolsRead = []; t.chartPool = null; // pools read by address this run; the one whose candles are the chart's
+    const pools = knownPools(t);
+    if (!rows || pools.length > 1) {
+      poolRun.launches++;
+      for (const pool of pools) await addPool(t, pool);
+      if (!t.chartPool && t.chart.reduce((n, [, x]) => n + x.v, 0) > 1) poolRun.chart_unmatched++;
+    }
     t.fetched = true;
     measure(t);
   };
@@ -573,8 +623,24 @@ async function main() {
     const sa = sum(a), sb = sum(b);
     return Math.abs(sa - sb) <= 0.02 * Math.max(sa, sb) + 1 && top(a) === top(b);
   };
-  // The drop-off rule B gives a token that is not still trading (see RULES).
-  const deathOf = t => Math.min(now, Math.max(t.created + HOUR, t.qualified !== null ? t.qualified + CANDLE : t.created + HOUR));
+  // Reads one pool's candles by its address and adds them to the launch's history; true when added. Left out: a pool
+  // with no trading in reach, and the token chart's own pool, which is already in the sum. Each pool is compared with
+  // the chart alone (not with the running sum, which let the chart's pool in a second time once another pool had been
+  // added), and only the first pool that matches is taken as the chart's.
+  const addPool = async (t, pool) => {
+    const series = toSeries(await poolRows(pool), t);
+    t.poolsRead.push(pool); poolRun.read++;
+    if (!series.some(([, x]) => x.v > 0)) { poolRun.empty++; if (t.pools.includes(pool)) poolRun.remembered_empty++; return false; }
+    if (!t.chartPool && samePool(series, t.chart)) { t.chartPool = pool; poolRun.chart_own++; return false; }
+    const into = new Map(t.candles.map(([k, x]) => [k, { ...x }]));
+    for (const [k, x] of series) { const cur = into.get(k) || { v: 0, h: 0, c: x.c }; cur.v += x.v; cur.h = Math.max(cur.h, x.h); into.set(k, cur); }
+    t.candles = [...into.entries()].sort((a, b) => a[0] - b[0]); poolRun.added++;
+    return true;
+  };
+  // The drop-off rule B gives a token that is not still trading (see RULES): from its candles, and never before the
+  // last run that counted it as still trading (t.lastAlive, from the registry).
+  const candleDeath = t => Math.min(now, Math.max(t.created + HOUR, t.qualified !== null ? t.qualified + CANDLE : t.created + HOUR));
+  const deathOf = t => Math.max(candleDeath(t), Math.min(now, t.lastAlive ?? 0));
   // Rule B's liquidity bar: passed when the liquidity is known and at least alive_reserve_usd; not applied when the
   // liquidity is unknown (the token is then judged by the trading bar alone).
   const liqOk = t => t.lq === 'unknown' || t.liq >= RULES.alive_reserve_usd;
@@ -594,7 +660,7 @@ async function main() {
     t.series = downsample(life.map(([, x]) => x.v), 48);
     t.cause = alive ? null
       : Number.isFinite(t.v24) && t.v24 >= V ? `${t.lq === 'pool' ? 'Main pool' : 'Pools'} under $${RULES.alive_reserve_usd.toLocaleString('en-US')} of liquidity` // only liquidity fails
-      : t.qualified === null ? 'Never really traded'
+      : t.qualified === null ? (t.lastAlive ? 'Trading dried up' : 'Never really traded') // never "never" of a launch a run counted as still trading
       : !graduated ? 'Stalled on the bonding curve'
       : maxHigh > 0 && lastClose / maxHigh < 0.05 ? 'Price fell over 95%'
       : 'Trading dried up';
@@ -616,17 +682,14 @@ async function main() {
   const tick = () => { if (++done % 50 === 0) process.stdout.write(`\rHistories: ${done}/${list.length}, ${calls} calls`); };
   for (const t of first) { await history(t); tick(); }
   // volume_usd.h24 too high (data-analyst, 2 Dec): for each fetched token whose volume_usd.h24 the candles don't
-  // back, read its launch pool, main pool and other top pools (busiest first, 3 at most) and add each one whose
-  // candles differ from the token chart's. Still not backed: the token is judged on its candles (t.h24Unbacked).
+  // back, read its launch pool, main pool and other top pools not read yet (busiest first, 3 at most) and add each
+  // one that isn't the token chart's own. Still not backed: the token is judged on its candles (t.h24Unbacked).
   const high = first.filter(h24High), h24HighRun = { flagged: high.length, pools_read: 0, pools_added: 0, backed: 0, not_backed: 0, not_backed_by_launchpad: {}, no_longer_trading: 0, no_longer_trading_by_launchpad: {} };
   for (const t of high) {
     const tops = [...t.topPools].sort((a, b) => b.vol24 - a.vol24).map(p => p.address);
-    for (const pool of [...new Set([t.launchPool, t.mainPool, ...tops].filter(Boolean))].filter(p => !t.candlePools.includes(p)).slice(0, 3)) {
-      const series = toSeries(await poolRows(pool), t); h24HighRun.pools_read++;
-      if (!series.length || samePool(series, t.candles)) continue;
-      const into = new Map(t.candles.map(([k, x]) => [k, { ...x }]));
-      for (const [k, x] of series) { const cur = into.get(k) || { v: 0, h: 0, c: x.c }; cur.v += x.v; cur.h = Math.max(cur.h, x.h); into.set(k, cur); }
-      t.candles = [...into.entries()].sort((a, b) => a[0] - b[0]); t.candlePools.push(pool); h24HighRun.pools_added++;
+    for (const pool of [...new Set([t.launchPool, t.mainPool, ...tops].filter(Boolean))].filter(p => !t.poolsRead.includes(p)).slice(0, 3)) {
+      h24HighRun.pools_read++;
+      if (await addPool(t, pool)) h24HighRun.pools_added++;
     }
     measure(t);
     if (!h24High(t)) { h24HighRun.backed++; continue; }
@@ -685,6 +748,20 @@ async function main() {
 
   // 4. Write the snapshot and the registry. Times in the snapshot are days after window_start (4 decimals);
   //    rule_check counts on those rounded days, as the page does, so the page reproduces it exactly.
+  //    The registry first gets what this run learned about each launch it fetched: the pools read by address (read
+  //    again on every later fetch) and, for a launch counted as still trading, this run's time (its drop-off is never
+  //    dated before it). Launches reused from the previous snapshot keep what they had.
+  let poolsKept = 0, poolsOver = 0;
+  for (const t of list) {
+    const r = registry.tokens[t.mint];
+    if (!r || !t.fetched) continue;
+    const all = [...new Set([...t.pools, ...t.poolsRead.filter(p => p !== t.launchPool)])], keep = all.slice(0, POOLS.remember_max);
+    poolsOver += all.length - keep.length;
+    if (keep.length) { r.pools = keep; poolsKept++; }
+    if (t.alive) r.alive = now;
+  }
+  poolRun.remembered_launches = poolsKept; poolRun.over_remember_max = poolsOver;
+  console.log(`Pools read by address (RULES.history_from): ${poolRun.launches} of ${list.filter(t => t.fetched).length} fetched launches have more than one known pool (or no chart); ${poolRun.read} pool calls, ${poolRun.added} pools added to a history, ${poolRun.chart_own} left out as the token chart's own, ${poolRun.empty} with no trading in reach (${poolRun.remembered_empty} of them remembered from an earlier run); ${poolRun.chart_unmatched} charts matched none of their launch's pools (should be few: such a chart stays in the sum). The registry now remembers pools for ${poolsKept} of these launches (${poolsOver} pools over ${POOLS.remember_max} a launch not kept). Drop-offs held at the last run that counted the launch as still trading: ${list.filter(t => t.fetched && !t.alive && t.lastAlive && t.death - candleDeath(t) > 60e3).length}.`);
   if (!LIMIT) { mkdirSync(dirname(REGISTRY), { recursive: true }); writeFileSync(REGISTRY, JSON.stringify(registry)); }
   const day = ts => +((ts - windowStart) / DAY).toFixed(4);
   const iso = ts => (Number.isFinite(ts) ? new Date(ts).toISOString() : null);
@@ -712,7 +789,7 @@ async function main() {
     // The fair set's time span: window_start is the earliest launch time sampled (the backfill's first hour).
     window_start: new Date(windowStart).toISOString(),
     window_days: W,
-    source: 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV)',
+    source: 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, and pool OHLCV for launches with more than one pool; tokens info for warning signs)',
     fair_set: {
       about: 'Every launch in tokens is in the fair set: sampled while CoinGecko still listed its pool, then followed on every run (data/registry.json). f 1 = followed from birth: first sampled within followed_from_birth_hours of launch. f 2 = backfilled: first sampled later, but under backfill_days old (listings start dropping dead pools at about 7 days). Each UTC hour of launches in sampled holds up to per_launchpad_per_hour launches per launchpad. rt 1 on a token = sampled at a seeded random time in its hour (from random_time_from; backfill hours still in reach then were re-sampled, see resampled); only these count toward day-one figures (rule_check.judged_day_rt, lasted_day_rt). Tokens without rt were sampled earlier, mostly from the last minute of their hour, which lifts day-one survival under 4-hour candles; they count toward every other figure. left_out = launches the registry holds beyond that rate (hours sampled by overlapping runs on 1 and 2 Dec, and old picks replaced by a re-sample), not shown and not counted.',
       per_launchpad_per_hour: PER_HOUR, followed_from_birth_hours: FROM_BIRTH_HOURS, backfill_days: BACKFILL_DAYS,
@@ -735,7 +812,7 @@ async function main() {
     // that started in the last 24 hours (20 to 24 hours); with 'token', the run.h24_high.not_backed tokens still
     // use their candles (rules.h24_backed). reused = dropped-off tokens carried over without a history call.
     v24_source: v24Ok ? 'token' : 'candles',
-    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added, sampling_calls: samplingCalls, repicked, resample: resampleRun },
+    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, pools: poolRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added, sampling_calls: samplingCalls, repicked, resample: resampleRun },
     rule_check: ruleCheck(scene, { day, W }),
     warning_signs: warnBlock,
     // r: liquidity in USD as rule B used it (lq 'pool': the main pool); with lq 'unknown', the
@@ -1071,7 +1148,7 @@ function authority(v, kinds) {
 function warningFacts(t, a, now, kinds) {
   const w = {};
   const g = typeof a.gt_score === 'string' ? parseFloat(a.gt_score) : a.gt_score;
-  if (typeof g === 'number' && Number.isFinite(g) && g >= 0 && g <= 100) w.gt = Math.round(g * 10) / 10;
+  if (typeof g === 'number' && Number.isFinite(g) && g >= 0 && g <= 100) w.gt = Math.round(g * 10) / 10; // for the record; no sign reads it
   const h = a.holders && typeof a.holders === 'object' ? a.holders : null;
   const hold = asCount(h?.count);
   if (Number.isFinite(hold)) {
@@ -1086,12 +1163,18 @@ function warningFacts(t, a, now, kinds) {
   if (t.busiest) {
     if (Number.isFinite(t.busiest.buyers)) w.b24 = t.busiest.buyers;
     if (Number.isFinite(t.busiest.sellers)) w.s24 = t.busiest.sellers;
-    if (Number.isFinite(t.busiest.traders)) w.u24 = t.busiest.traders; // a fact for the record; no sign reads it yet
+    if (Number.isFinite(t.busiest.traders)) w.u24 = t.busiest.traders; // a fact for the record; no sign reads it
     if (Number.isFinite(t.trades24) && t.busiest.trades !== t.trades24) w.tm24 = t.busiest.trades; // only with several pools
   }
   const r = Math.round(t.liq), v24 = Math.round(t.v24); // as the snapshot writes r and v24
   if (t.lq === 'pool' && r > 0 && Number.isFinite(v24)) w.vl = Math.round(v24 / r * 10) / 10;
   return w;
+}
+
+// CoinGecko's pool figures against its holder count: true when the busiest pool's buyers outnumber its sellers by
+// more than holders_net_buyers_over times the count. False when buyers or sellers are missing (nothing to set against it).
+function holdersContradicted(w) {
+  return Number.isFinite(w.hold) && Number.isFinite(w.b24) && Number.isFinite(w.s24) && w.b24 - w.s24 > WARN.holders_net_buyers_over * w.hold;
 }
 
 // Which signs the facts meet (ws) and which can't be measured for this token (wu).
@@ -1103,8 +1186,11 @@ function warningSignsOf(w) {
   const pt = Number.isFinite(w.tm24) ? w.tm24 : w.t24, bs = w.b24 + w.s24;
   if (!Number.isFinite(pt) || !Number.isFinite(bs) || (bs === 0 && pt > 0)) wu.push('few_traders');
   else if (pt >= WARN.trades_min && pt > WARN.trades_per_trader_over * bs) ws.push('few_traders');
-  if (!(w.hold >= WARN.holders_min) || !(w.ha <= WARN.holders_max_age_hours)) wu.push('few_holders'); else if (w.hold < WARN.holders_under) ws.push('few_holders');
-  if (!Number.isFinite(w.gt)) wu.push('low_gt'); else if (w.gt < WARN.gt_score_under) ws.push('low_gt');
+  // few_holders. Not measured without a count of holders_min or more made in the last holders_max_age_hours; nor
+  // where a count under holders_under is contradicted by the busiest pool's own figures: at least b24 - s24 wallets
+  // bought there in 24 hours without selling there, and that is over holders_net_buyers_over times the count.
+  const few = w.hold < WARN.holders_under;
+  if (!(w.hold >= WARN.holders_min) || !(w.ha <= WARN.holders_max_age_hours) || (few && holdersContradicted(w))) wu.push('few_holders'); else if (few) ws.push('few_holders');
   if (w.ma === 'yes' || w.fa === 'yes') ws.push('authority'); else if (!(w.ma === 'no' && w.fa === 'no')) wu.push('authority');
   return { ws, wu };
 }
@@ -1134,8 +1220,8 @@ async function warningSigns(alive, now) {
       continue;
     }
     inARow = 0;
-    // A reply with none of CoinGecko's own facts in a usable form (a token it hasn't scored yet) is no check at all.
-    if (!['gt', 'hold', 'ma', 'fa'].some(k => k in t.w)) { t.w = null; run.no_info++; continue; }
+    // A reply with none of the facts the signs read in a usable form (a token CoinGecko hasn't counted yet) is no check at all.
+    if (!['hold', 'ma', 'fa'].some(k => k in t.w)) { t.w = null; run.no_info++; continue; }
     if (!shapeLogged) { // field names checked, not guessed
       console.log(`tokens/info attributes: ${Object.keys(a).join(', ')}; gt_score_details: ${JSON.stringify(Object.keys(a.gt_score_details || {}))}; holders: ${JSON.stringify(Object.keys(a.holders || {}))}`);
       shapeLogged = true;
@@ -1155,13 +1241,13 @@ function warningBlock(scene, run) {
   const lps = [...new Set(scene.map(t => t.lp))], per = f => Object.fromEntries(['all', ...lps].map(g => [g, f(g === 'all' ? alive : alive.filter(t => t.lp === g))]));
   return {
     about: 'Warning signs on the tokens still trading: plain facts from CoinGecko\'s data, read by SHED. They are SHED\'s labels, not CoinGecko fields, and prove nothing on their own (not_proof on each sign). A token shows warning signs when it meets at least one sign (ws on the token is not empty); signs are never added up into a score. They never change who is still trading (rule B), a drop-off or any survival figure. A sign that can\'t be measured for a token is in its wu, counted neither as met nor as clear. ws null on a token still trading: not checked (CoinGecko\'s info call failed or had nothing). Tokens that dropped off carry none.',
-    source: 'CoinGecko API: /onchain/networks/solana/tokens/{address}/info, once per token still trading (GT Score, holders, mint and freeze authority); tokens/multi with top_pools (24-hour trades, buyers and sellers per pool); v24 and r as rule B uses them',
+    source: 'CoinGecko API: /onchain/networks/solana/tokens/{address}/info, once per token still trading (holders, mint and freeze authority; the GT Score in the same reply is recorded, and no sign reads it); tokens/multi with top_pools (24-hour trades, buyers and sellers per pool); v24 and r as rule B uses them',
     shows_signs: 'at least one sign met',
-    thresholds: { vol_liq_over: WARN.vol_liq_over, trades_min: WARN.trades_min, trades_per_trader_over: WARN.trades_per_trader_over, holders_under: WARN.holders_under, holders_min: WARN.holders_min, holders_max_age_hours: WARN.holders_max_age_hours, gt_score_under: WARN.gt_score_under },
+    thresholds: { vol_liq_over: WARN.vol_liq_over, trades_min: WARN.trades_min, trades_per_trader_over: WARN.trades_per_trader_over, holders_under: WARN.holders_under, holders_min: WARN.holders_min, holders_max_age_hours: WARN.holders_max_age_hours, holders_net_buyers_over: WARN.holders_net_buyers_over },
     run_limits: { max_calls: WARN.max_calls, stop_after_failures: WARN.stop_after_failures, max_minutes: WARN.max_minutes },
     signs: SIGNS.map(s => ({ ...s, met: checked.filter(t => t.ws.includes(s.id)).length, measured: checked.filter(t => !(t.wu || []).includes(s.id)).length })),
     fields: {
-      w: 'facts for a token still trading; a key is left out when CoinGecko gave no usable value. gt: GT Score, 0 to 100 (CoinGecko\'s). hold: holders (CoinGecko, Beta; counts curve and pool accounts). ha: hours between CoinGecko\'s holder count and this snapshot. ma, fa: mint and freeze authority, yes (set) or no. t24: trades in 24 hours, added over the pools tokens/multi lists. b24, s24: distinct buyers and sellers in 24 hours in the busiest of those pools (a wallet that does both is in both); u24: CoinGecko\'s count of distinct traders in that pool (unique_traders; no sign reads it); tm24: that pool\'s trades, when the token has several. few_traders compares tm24 (t24 when there is no tm24) with b24 + s24. vl: v24 divided by r (rounded as written), only with lq pool.',
+      w: 'facts for a token still trading; a key is left out when CoinGecko gave no usable value. gt: GT Score, 0 to 100 (CoinGecko\'s own; recorded only: no sign reads it since 3 Dec and the page doesn\'t show it). hold: holders (CoinGecko, Beta; counts curve and pool accounts). ha: hours between CoinGecko\'s holder count and this snapshot. ma, fa: mint and freeze authority, yes (set) or no. t24: trades in 24 hours, added over the pools tokens/multi lists. b24, s24: distinct buyers and sellers in 24 hours in the busiest of those pools (a wallet that does both is in both); u24: CoinGecko\'s count of distinct traders in that pool (unique_traders; no sign reads it); tm24: that pool\'s trades, when the token has several. few_traders compares tm24 (t24 when there is no tm24) with b24 + s24. few_holders is in wu (not measured) when hold is under holders_under and b24 - s24 is over holders_net_buyers_over times hold (holders_contradicted counts those tokens). vl: v24 divided by r (rounded as written), only with lq pool.',
       ws: 'ids of the signs met; [] = checked, none met; null = not checked',
       wu: 'ids of the signs that could not be measured for this token (left out when none)',
     },
@@ -1169,6 +1255,8 @@ function warningBlock(scene, run) {
     checked: per(s => s.filter(t => Array.isArray(t.ws)).length),
     not_checked: per(s => s.filter(t => !Array.isArray(t.ws)).length),
     with_signs: per(s => s.filter(t => Array.isArray(t.ws) && t.ws.length > 0).length),
+    // checked tokens whose holder count, under holders_under, is left unmeasured because the pool figures contradict it
+    holders_contradicted: per(s => s.filter(t => Array.isArray(t.ws) && t.w && t.w.hold >= WARN.holders_min && t.w.hold < WARN.holders_under && t.w.ha <= WARN.holders_max_age_hours && holdersContradicted(t.w)).length),
     run,
   };
 }
@@ -1211,7 +1299,7 @@ function ruleCheck(scene, { day, W }) {
   const fromLaunch = t => t.loose - t.created < 60e3, noPhase = t => !fromLaunch(t) && t.death - t.loose < 60e3; // a minute of slack: reused times are rounded
   const phase = dead.filter(t => !fromLaunch(t) && !noPhase(t)).map(t => (t.death - t.loose) / HOUR).sort((a, b) => a - b);
   return {
-    about: 'The still-trading rule in use (rules), counted by the script over the fair set (every token in the snapshot). still_trading: trading now with liquidity known to pass. trading_liquidity_unknown: trading at the bar now, liquidity unknown (lq unknown), so judged by trading alone; shown apart, never added to still_trading silently. Both have D null. judged_week / lasted_week: launches at least 7 days old (L <= window_days - 7), and how many were still trading 7 days after launch (D null or D - L > 7); judged_day / lasted_day the same for 1 day; judged_day_rt / lasted_day_rt the same over tokens with rt 1 only (sampled at a random time in their hour), the day-one figures to quote. judged_month_followed / lasted_month_followed: launches followed from birth (f 1) at least 30 days old, and how many were still trading 30 days after launch. failing_now: tokens not trading now, by which bar they miss (liquidity only counts known liquidity). drop_off: one_hour_after_launch = never held the volume bar (the one-hour rule, not a measured time); at_snapshot = dropped off at the snapshot time (tokens that fail only on liquidity). loosening: dropped-off tokens loose from launch, with no pale phase, or with a measured one. liquidity: which figure rule B used (lq).',
+    about: 'The still-trading rule in use (rules), counted by the script over the fair set (every token in the snapshot). still_trading: trading now with liquidity known to pass. trading_liquidity_unknown: trading at the bar now, liquidity unknown (lq unknown), so judged by trading alone; shown apart, never added to still_trading silently. Both have D null. judged_week / lasted_week: launches at least 7 days old (L <= window_days - 7), and how many were still trading 7 days after launch (D null or D - L > 7); judged_day / lasted_day the same for 1 day; judged_day_rt / lasted_day_rt the same over tokens with rt 1 only (sampled at a random time in their hour), the day-one figures to quote. judged_month_followed / lasted_month_followed: launches followed from birth (f 1) at least 30 days old, and how many were still trading 30 days after launch. failing_now: tokens not trading now, by which bar they miss (liquidity only counts known liquidity). drop_off: one_hour_after_launch = never held the volume bar (the one-hour rule, not a measured time); at_snapshot = dropped off at the snapshot time (tokens that fail only on liquidity); at_last_run_trading = dated at the last run that counted the launch as still trading, because its candles put the drop-off earlier (rules.drop_off). loosening: dropped-off tokens loose from launch, with no pale phase, or with a measured one. liquidity: which figure rule B used (lq).',
     scene: scene.length,
     fair: { followed: scene.filter(t => t.f === 1).length, backfilled: scene.filter(t => t.f === 2).length },
     still_trading: per(s => s.filter(t => t.alive && known(t)).length),
@@ -1233,6 +1321,7 @@ function ruleCheck(scene, { day, W }) {
     drop_off: {
       one_hour_after_launch: dead.filter(t => Math.abs(t.death - (t.created + HOUR)) < 60e3).length,
       at_snapshot: dead.filter(t => day(t.death) >= W - 1e-3).length,
+      at_last_run_trading: dead.filter(t => t.lastAlive && Math.abs(t.death - t.lastAlive) < 60e3).length,
     },
     loosening: {
       from_launch: dead.filter(fromLaunch).length,
@@ -1276,7 +1365,7 @@ function logRuleCheck(snapshot) {
   console.log(`Rule B ($${r.alive_reserve_usd}+ liquidity, $${r.volume_24h_usd}+ traded in 24 hours) over the fair set (${rc.fair.followed} followed from birth, ${rc.fair.backfilled} backfilled): ${all('still_trading')} of ${rc.scene} still trading, ${all('trading_liquidity_unknown')} more trading with liquidity unknown; ${all('lasted_day')} of ${all('judged_day')} launches at least a day old lasted a day; ${all('lasted_week')} of ${all('judged_week')} at least 7 days old lasted a week. Snapshot reproduces these: ${diff.length ? `NO (${diff.join(', ')})` : 'yes'}. Tokens breaking L <= S <= D: ${bad} (should be 0). Without f 1 or 2: ${badF}; without lq: ${badLq} (should be 0).`);
   console.log(`  by launchpad, still trading: ${byLp('still_trading')}; liquidity unknown and trading: ${byLp('trading_liquidity_unknown')}; lasted a day: ${byLp('lasted_day', 'judged_day')}; lasted a day, sampled at random times: ${byLp('lasted_day_rt', 'judged_day_rt')}; followed from birth, lasted a month: ${byLp('lasted_month_followed', 'judged_month_followed')}; lasted a week: ${byLp('lasted_week', 'judged_week')}`);
   const f = rc.failing_now, d = rc.drop_off, l = rc.loosening, a = rc.alive_now, q = rc.liquidity;
-  console.log(`  not trading now: ${f.liquidity_only} fail only on liquidity (${Object.entries(f.by_launchpad_liquidity_only).map(([g, n]) => `${g} ${n}`).join(', ')}), ${f.volume_only} only on volume, ${f.both} on both. Drop-offs one hour after launch (never held the bar): ${d.one_hour_after_launch}; at the snapshot time: ${d.at_snapshot}.`);
+  console.log(`  not trading now: ${f.liquidity_only} fail only on liquidity (${Object.entries(f.by_launchpad_liquidity_only).map(([g, n]) => `${g} ${n}`).join(', ')}), ${f.volume_only} only on volume, ${f.both} on both. Drop-offs one hour after launch (never held the bar): ${d.one_hour_after_launch}; at the snapshot time: ${d.at_snapshot}; held at the last run that counted the launch as still trading: ${d.at_last_run_trading}.`);
   console.log(`  liquidity from the token total ${q.total}, the main pool ${q.pool}, unknown ${q.unknown} (${Object.entries(q.unknown_by_launchpad).map(([g, n]) => `${g} ${n}`).join(', ')}); token total under the main pool: ${q.total_under_main_pool}.`);
   console.log(`  loosening: ${l.from_launch} loose from launch, ${l.no_phase} with no pale phase, ${l.measured} measured (median ${l.measured_median_hours} hours, ${l.measured_a_day_or_more} a day or more).`);
   console.log(`  still trading now (${a.n}), 10/25/50/75/90th percentiles: liquidity ${a.liquidity_usd?.join(' / ')}; v24 ${a.v24_usd?.join(' / ')}; trades24 ${a.trades24?.join(' / ') ?? 'unknown'} (${a.trades_unknown} unknown)`);
