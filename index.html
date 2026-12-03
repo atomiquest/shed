@@ -453,6 +453,34 @@ function fallPose(c,dt){const f=Math.min(c.path.length/3-1,dt*60),a=Math.floor(f
  const ca=Math.cos(th),sa=Math.sin(th),cx=new Float32Array(n),cy=new Float32Array(n);for(let q=0;q<n;q++){const ax=lx[q]-mx,ay=ly[q]-my;cx[q]=x+ax*ca-ay*sa;cy[q]=y+ax*sa+ay*ca}return[cx,cy]}
 function normalsOf(x,y){const n=x.length,nx=new Float32Array(n),ny=new Float32Array(n);for(let q=0;q<n;q++){const a=Math.max(0,q-1),b=Math.min(n-1,q+1),tx=x[b]-x[a],ty=y[b]-y[a],l=Math.hypot(tx,ty)||1;nx[q]=-ty/l;ny[q]=tx/l}return[nx,ny]}
 // the centre of a tail slot (one tile, or a patch of tiles in a wallet), given a mapping from (spine index, offset) to a point
+// a wallet's tail (freeze queue item 6): each dead token's patch is a compact round spot instead of a run of tiles in row
+// order, which read as bands across the tail. Rows under 3 tiles wide (the thin tip of the curl) stay skin. CAP centres are
+// spread over the rest (farthest point first, then three rounds of moving each to the middle of its tiles); each takes the
+// tiles nearest to it and to no other centre, closest first, keeping 1.2 tiles clear of every other spot, and all spots are
+// cut to the smallest one's size (at most 70% of an even share, so skin shows between them; on a small wallet's wide tiles,
+// at most half the tail's width squared, so a spot never becomes a bar across the tail). Same layout on every tail. No
+// randomness here: which spot a token gets is already its random slot (QA, 3 Dec)
+function clusterTail(all){
+ const rowN=new Map();for(const t of TT){const r=all[t][4];rowN.set(r,(rowN.get(r)||0)+1)}
+ const keep=TT.filter(t=>rowN.get(all[t][4])>=3),thin=TT.filter(t=>rowN.get(all[t][4])<3);
+ const n=keep.length,U=keep.map(t=>all[t][4]),V=keep.map(t=>all[t][1]),d2=(a,b)=>(U[a]-U[b])**2+(V[a]-V[b])**2;
+ if(n<CAP)return;
+ const wide=Math.max(...rowN.values());let K0=Math.max(1,Math.floor(PATCH*.7));if(CAP<=10)K0=Math.max(1,Math.min(K0,Math.floor(wide*wide/2)));
+ let st=0;{const um=(Math.min(...U)+Math.max(...U))/2;for(let a=1;a<n;a++)if(Math.abs(U[a]-um)+Math.abs(V[a])<Math.abs(U[st]-um)+Math.abs(V[st]))st=a}
+ const seeds=[st],md=new Float64Array(n).fill(Infinity);
+ while(seeds.length<CAP){const z=seeds[seeds.length-1];let far=0,fd=-1;for(let a=0;a<n;a++){md[a]=Math.min(md[a],d2(a,z));if(md[a]>fd){fd=md[a];far=a}}seeds.push(far)}
+ const own=new Int32Array(n);
+ for(let it=0;it<4;it++){const su=new Float64Array(CAP),sv=new Float64Array(CAP),sn=new Float64Array(CAP);
+  for(let a=0;a<n;a++){let k=0,kd=Infinity;for(let c=0;c<CAP;c++){const d=d2(a,seeds[c]);if(d<kd){kd=d;k=c}}own[a]=k;su[k]+=U[a];sv[k]+=V[a];sn[k]++}
+  if(it===3)break;
+  for(let c=0;c<CAP;c++){if(!sn[c])continue;const cu=su[c]/sn[c],cv=sv[c]/sn[c];let b=seeds[c],bd=Infinity;for(let a=0;a<n;a++){const d=(U[a]-cu)**2+(V[a]-cv)**2;if(d<bd){bd=d;b=a}}seeds[c]=b}}
+ const ord=[...Array(n).keys()].sort((x,y)=>d2(x,seeds[own[x]])-d2(y,seeds[own[y]])||x-y);
+ const got=Array.from({length:CAP},()=>[]),used=new Uint8Array(n),g2=(1.2*dTail)**2;
+ for(const a of ord){const c=own[a];if(got[c].length>=K0)continue;let ok=true;for(let c2=0;c2<CAP&&ok;c2++)if(c2!==c)for(const b of got[c2])if(d2(a,b)<g2){ok=false;break}if(!ok)continue;used[a]=1;got[c].push(a)}
+ const K=Math.max(1,Math.min(K0,...got.map(g=>g.length)));
+ for(const g of got)for(const a of g.splice(K))used[a]=0;
+ const rest=[];for(let a=0;a<n;a++)if(!used[a])rest.push(keep[a]);
+ TT=got.flatMap(g=>g.map(a=>keep[a])).concat(rest,thin);PATCH=K}
 function patchCentre(q,f){let x=0,y=0;for(let j=0;j<PATCH;j++){const t=TT[q*PATCH+j],[a,b]=f(TI[t],TLT[t]);x+=a;y+=b}return[x/PATCH,y/PATCH]}
 /* Lay the skin out once per data set: rows across the body, each staggered by half a scale, scales shrinking where the skin
    narrows. The tail's scale size is the largest that gives CAP tiles (a wallet keeps the full tail's size, and each of its dead
@@ -477,6 +505,7 @@ function tiles(){
  paintMorph();
  // tail slots, tip first; a wallet's dead each take a patch of neighbouring tiles
  TT=[];for(let q=L.length;q<tileN;q++)TT.push(q);PATCH=MODE==='wallet'?Math.max(1,Math.floor(TT.length/CAP)):1;
+ if(PATCH>1)clusterTail(all);
  // rows on the back, each with its tiles in the order they fill: from the spine outward, alternating sides
  ROWS=[];let cur=null;
  L.forEach((a,q)=>{if(a[3]!==1)return;if(!cur||cur.s!==a[4]){cur={s:a[4],h:(sHip()-a[4])/(sHip()-sSh()),t:[]};ROWS.push(cur)}cur.t.push(q)});
@@ -723,7 +752,7 @@ function head(){
 function falling(){
  if(pX===Infinity)return;const sh=new Path2D(),fl=[];
  for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),r0=ROWS[rowFor(h)],L=r0.t,t0=L[r0.pref[Q[i]]];
-  const [x0,y0,tx0,ty0]=at(TI[t0],TLT[t0]),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[x1,y1,tx1,ty1]=at(TI[tt],TLT[tt]),R1=TRD[tt]*.86;
+  const [x0,y0,tx0,ty0]=at(TI[t0],TLT[t0]),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[,,tx1,ty1]=at(TI[tt],TLT[tt]),[x1,y1]=PATCH>1?patchCentre(slotOf[i],at):at(TI[tt],TLT[tt]),R1=TRD[tt]*.86;
   const u=p<pDet[i]?0:clamp01((p-pDet[i])/(pArr[i]-pDet[i])),lift=p<pDet[i]?1:1-u;
   const x=x0+(x1-x0)*u*u*(3-2*u)-1.5*lift,y=y0+(y1-y0)*u*u-2.5*lift,a=Math.atan2(ty0,tx0)+(p<pDet[i]?(RM?0:.15*Math.sin(time*TAU*7+i)):u*3*(TLT[t0]<0?-1:1)),r=R0+(R1-R0)*u;
   SX[i]=x;SY[i]=y;VIS[i]=3;ell(sh,x+2,y+3,r*.9,r*.8,0);fl.push([x,y,Math.cos(a),Math.sin(a),r,filter&&t.lp.id!==filter])}

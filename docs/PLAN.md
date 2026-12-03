@@ -30,7 +30,7 @@ No new features. Everything below makes the main thing better: Solana's long tai
 
 **2. The animation (designer, then qa-tester)**
 5. A designer pass on the playback and nothing else. Watch it end to end at 1,440 and 390 px, write what feels dead or mechanical into this plan, then fix it. Check at least: scales climbing the back smoothly (eased, never jumping between bands); a visible beat where a scale turns pale before it falls; the fall itself (an arc, a little turn, a small settle when it lands in its tail scale); the full tail's drop (weight, a short pause on the ground, the new tail growing back visibly rather than appearing); the gecko itself not looking like a sticker during playback (the designer decides whether a blink or a breath belongs in the playback); pacing, so the end sentence lands; smooth on a phone (4× CPU slowdown). Reduced motion keeps a calm version.
-6. Wallet tail (item 18 of the earlier queue): each dead token's patch as a compact round cluster at a random free spot, not a band across the tail.
+6. ~~Wallet tail (item 18 of the earlier queue): each dead token's patch as a compact round cluster at a random free spot, not a band across the tail.~~ (done 3 Dec: round spots spread over the tail with a gap between them; the thin tip of the curl stays skin; the main scene is pixel-identical; qa-tester checked clicks, cards and timing at 1,440 and 390)
 
 **3. The story (storyteller, then designer)**
 7. Read the page top to bottom as one field note: the gecko, the finding, the launchpads, your wallet, how we count. Cut anything that doesn't serve it; every section intro one or two plain sentences; the end-of-playback sentence about two lines.
