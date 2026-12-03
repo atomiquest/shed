@@ -50,7 +50,16 @@ No new features. Everything below makes the main thing better: Solana's long tai
 9. ~~First draft of the 3-minute demo script, built on the page as it is, in `docs/demo.md`. Anything the script needs that the page can't show goes to "Open questions for you", not into the build.~~ (done 3 Dec: storyteller's first draft, five beats in about 2:50 with every changing figure read from the page; its own open questions are listed below)
 
 **4. Then**
-10. Judge review #2 on the live site, scores and top fixes into this plan; fix the top three only if they're about the main thing.
+10. ~~Judge review #2 on the live site, scores and top fixes into this plan; fix the top three only if they're about the main thing.~~ (done 3 Dec)
+   Judge review #2 (3 Dec, 13:15 UTC, main at 6143c2b): usefulness 5 (was 5), CoinGecko data at work 8 (8), execution 7 (7), Solana integration 5 (5), design and demo 8 (7), track lens 7 (6). No leaked keys in any of the 196 commits; the sample wallet is labelled made up everywhere. Missing for submission: 2 to 4 README screenshots or GIFs, the demo video, the X post. Top fixes, ranked:
+   1. ~~Week-one rows from tiny samples (main thing): from the 18:17 refresh every row would switch to week one on 3 or 4 launches each.~~ (done 3 Dec, data-analyst: the rows keep day one until every launchpad has 100 launches a week old, about 9 Dec by the launches sampled so far; the page says when; week one counts every launch, since the hour's minute moves only the first day. This settles the open question below as a default you can reverse.)
+   2. ~~Row order implies a ranking the overlapping ranges don't support (main thing).~~ (done 3 Dec, data-analyst: rows in a fixed order, by each launchpad's new pools a day in `data/coverage.json`; a computed line under them says when no launchpad's launches clearly last longer than another's: every pair of 95% ranges overlaps and no pair differs at the 5% level)
+   3. ~~The shared sentence states a rule as a lifetime: "dropped off … after 1 hour" for tokens that never traded enough (main thing).~~ (done 3 Dec: card, tooltip and shared sentence say "never had a day with $5,000 traded", with no duration)
+   4. README screenshots (submission need, not the main thing): the end of playback at 1,440, the 390 phone, a token card, the sample wallet card captioned as made up, all from one snapshot.
+   5. Page order to match the story (main thing, layout): already under "Open questions for you".
+   6. The "On-chain data powered by" credit sits under the made-up sample gecko and its lists (disqualifier hygiene, not the main thing): in sample mode that spot could read "Made-up sample wallet, not CoinGecko data", keeping the lockup beside real figures only.
+   7. The timeline's daily bars are all the same height by design (2 an hour sampled) and its "still trading" mark is a hairline, so the chart says nothing (main thing, playback): show something that varies, or drop the bars.
+   8. Share the finding, not just a token (new behaviour): a "Share this gecko" card with the end frame, the headline and October's 7 / 2 / 1. Under "Open questions for you".
 
 ## Coder queue (set 3 Dec morning): done 3 Dec
 
@@ -245,7 +254,7 @@ Dropped 3 Dec (feature freeze): minting the gecko as an NFT.
   - Calls: the 23:01 run made 309 (2 dex list, 42 megafilter, 42 tokens/multi, 223 histories). Twice a day: about 800 a day now, about 1,300 by 15 Dec (about 5% of the plan). Hourly full runs: 5,000 to 11,000 a day, up to two thirds of the 500,000-a-month plan, plus 24 redeploys a day.
   - Decision: hourly stays off (atomiquest's call to switch on; the analyst recommends against it). Reason: 6 to 9 times the calls for no measurable gain under 13 hours of delay. If a margin is wanted, 4 runs a day (`17 */6 * * *`, about 1,200 calls a day) keeps one missed run within the 13 hours tested.
   - Note for analysis: bucket launches by hour with the registry's `created`, not the snapshot's `L` (rounded to about 8.6 seconds).
-- [ ] Judge review #2
+- [x] Judge review #2 (3 Dec, under the freeze queue's item 10)
 
 ## Phase 3: polish and proof (9 to 12 Dec)
 
@@ -304,6 +313,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 - **A launchpad lights a gecko out of view (storyteller, 3 Dec; new behaviour).** At 1,440 the rows sit below the scene, so "Pick a launchpad to light up its scales" lights a gecko scrolled off screen. Scrolling the scene into view on a row click would fix it.
 - **"Pale: stopped trading" during playback (storyteller, 3 Dec; new behaviour).** Loosening scales on the back are pale and still trading; the lede explains it, the legend doesn't. A legend that changes with playback would.
 - **The demo script's questions (storyteller, 3 Dec).** `docs/demo.md` ends with eight: which wallet to show on camera (its address is visible, and it needs at least 5 launchpad tokens since 26 Nov for the comparison); whether to use captions; the hook figures the brief wanted ("thousands a day", "die within hours") that the page doesn't show; whether the attribution line is on the first screen at 1,440 × 810; and the attribution in the video description and thumbnail. Page-order and row-click questions are the ones above.
+- **Share the finding, not just a token (judge review #2, fix 8; new behaviour).** Today only token cards (mostly dead tokens) and wallet cards can be shared, and the link preview image has no figures. A "Share this gecko" card, drawn with the wallet-card renderer for all of Solana, could carry the end frame, the closing sentence, October's 7 / 2 / 1 and the attribution.
 
 ## Bias check (data-analyst)
 
