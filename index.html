@@ -215,7 +215,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
   <p class="wvs" id="wvs"></p>
   <div class="wlists"><div><h3 id="wlh"></h3><ul class="wl" id="wlive"></ul></div><div><h3 id="wdh"></h3><ul class="wl" id="wdead"></ul><p class="wacc" id="wacc"></p></div></div>
   <p class="wcap" id="wcap"></p>
-  <p class="msrc" id="wsrc"><span>Still trading and stopped are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+  <p class="msrc" id="wsrc"><span id="wsrct">Still trading and stopped are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
  </div>
  <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to all of Solana</button></span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
 </section>
@@ -910,7 +910,7 @@ function drawCard(t,logo){
 const MINT_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 function shareUrl(t){const base=location.origin+location.pathname,m=t&&!isSample()&&String(t.mint||'');
  const inScene=m&&MINT_RE.test(m)&&(MODE!=='wallet'||(SOL&&SOL.toks.some(x=>x.mint===m)));return inScene?`${base}?t=${m}`:base}
-const postText=()=>cardTxt+' Watch the gecko shed. Data powered by @coingecko_api'+(isSample()?' (sample data preview).':'.');
+const postText=()=>cardTxt+' Watch the gecko shed.'+(isSample()?' This sample wallet is made up.':' Data powered by @coingecko_api.');
 const logos=new Map();
 // Logos come through api/logo.js, a same-origin copy limited to CoinGecko's and GeckoTerminal's image hosts, so the
 // card canvas can still be saved as a picture with the logo on it. A slow or failed logo is not remembered: the next
@@ -1090,8 +1090,8 @@ function ledeWhen(){if(!FS)return `from the last ${Math.round(DAYS)} days`;
 const LEDE_TAIL=' It climbs the back while the token keeps trading, turns pale shortly before it stops, and falls into the tail.';
 // phones (≤640 px) get one short sentence; also called on resize, so crossing 640 px switches it
 function setLede(){const w=MODE==='wallet',el=$('#lede'),f=findText();
- const s=PHQ.matches?`${w?"Scales are this wallet's launchpad tokens":`Scales are Solana launches ${ledeWhen()}`}; those that stop trading fall into the tail.`
-  :(w?'Each scale on this gecko is a launchpad token from this wallet.':`Each scale on this gecko is a Solana launchpad token ${FS?'launched ':''}${ledeWhen()}.`)+LEDE_TAIL;
+ const s=PHQ.matches?`${w?`Scales are ${WSAMPLE?"this sample wallet's made-up":"this wallet's"} launchpad tokens`:`Scales are Solana launches ${ledeWhen()}`}; those that stop trading fall into the tail.`
+  :(w?`Each scale on this gecko is a launchpad token from this ${WSAMPLE?'sample wallet (made up)':'wallet'}.`:`Each scale on this gecko is a Solana launchpad token ${FS?'launched ':''}${ledeWhen()}.`)+LEDE_TAIL;
  if(PHQ.matches&&f){el.replaceChildren(`${s} ${f} `,howKnow());$('#find').hidden=true;return}
  if(el.textContent!==s)el.textContent=s;setFind(f)}
 // the lede's finding: the onchain sample of one past week ("A month later"), Pump.fun only, and only when the summary
@@ -1133,19 +1133,19 @@ function wFacts(j,list,sample){
  const followed=new Set(SNAP_ALL.map(t=>t.lp)),from=Math.max(T0s(),j&&j.capped&&+j.capped.complete_since||0),mine=list.filter(x=>x.res!=='1d'&&+x.L>=from&&followed.has(x.lp));
  const lpCount={};for(const x of mine)lpCount[x.lp]=(lpCount[x.lp]||0)+1;
  const top=Object.entries(lpCount).sort((p,q)=>q[1]-p[1])[0],one=top&&top[1]>=.8*mine.length&&LPM[top[0]]?top[0]:null;
- $('#wsrc').hidden=!!sample;
- if(sample)$('#wvs').textContent='These tokens and figures are made up. For a real wallet, SHED compares its launchpad tokens with the launches SHED follows on the same launchpads, under the same rule.';
+ $('#wsrc').hidden=!!sample&&mine.length<5;$('#wsrct').textContent=sample?"This sample wallet's tokens are made up. Still trading and stopped are SHED's labels; SHED's side of the comparison is from CoinGecko data.":"Still trading and stopped are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.";
+ if(sample&&mine.length<5)$('#wvs').textContent='These tokens and figures are made up. For a real wallet, SHED compares its launchpad tokens with the launches SHED follows on the same launchpads, under the same rule.';
  else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with the launches it follows once at least 5 of them launched since ${dayOf(from)} on launchpads SHED follows; ${who==='your'?'you have':'this wallet has'} ${fmt(mine.length)}.`;
  else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&Math.abs(x.D-x.L-H)<9e4),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>x.L<=at-DAYMS,lasted=x=>x.D==null||x.D-x.L>DAYMS;
   const mH=mine.filter(held).length,mJ=mine.filter(x=>day(x)),mL=mJ.filter(lasted).length,eH=ev.filter(held).length,eJ=ev.filter(x=>day(x,snapNow)&&(!RTON||x.rt)),eL=eJ.filter(lasted).length;
   // tokens from several launchpads: each launchpad's share among the launches SHED follows, weighted by this wallet's tokens there (SHED samples every launchpad at the same number an hour, so a plain total would not match the wallet's mix)
   const by={};for(const x of ev)(by[x.lp]??=[]).push(x);
   const mix=(ws,sel,ok)=>{const r={};let w=0,s=0;for(const x of ws){if(!(x.lp in r)){const e=(by[x.lp]||[]).filter(sel);r[x.lp]=e.length?e.filter(ok).length/e.length:null}if(r[x.lp]!=null){w++;s+=r[x.lp]}}return w?s/w:null};
-  const hM=one?0:mix(mine,()=>true,held),dM=one?0:mix(mJ,x=>day(x,snapNow)&&(!RTON||x.rt),lasted),nE=one?0:ev.filter(x=>lpCount[x.lp]).length,nJ=one?0:eJ.filter(x=>lpCount[x.lp]).length,their=who==='your'?'your':"this wallet's";
-  $('#wvs').textContent=(one?!ev.length:hM==null)?`SHED follows none of the launchpads ${their} tokens come from, so there is nothing to compare them with.`
+  const hM=one?0:mix(mine,()=>true,held),dM=one?0:mix(mJ,x=>day(x,snapNow)&&(!RTON||x.rt),lasted),nE=one?0:ev.filter(x=>lpCount[x.lp]).length,nJ=one?0:eJ.filter(x=>lpCount[x.lp]).length,their=who==='your'?'your':sample?"this sample wallet's":"this wallet's";
+  $('#wvs').textContent=(sample?"This sample wallet's tokens are made up; SHED's side is real, from CoinGecko data. ":'')+((one?!ev.length:hM==null)?`SHED follows none of the launchpads ${their} tokens come from, so there is nothing to compare them with.`
    :`Of ${who} ${fmt(mine.length)} launchpad tokens launched since ${dayOf(from)}, ${fmt(mH)} had a day with at least $${fmt(snap.rules.volume_24h_usd)} traded; ${one?`of the ${fmt(ev.length)} ${LPM[one].name} launches SHED follows, ${fmt(eH)} did (${pct(eH,ev.length)})`:`of the ${fmt(nE)} launches SHED follows on the same launchpads, ${pct(hM,1)} did, counting each launchpad as often as ${their} tokens do`}.`
    +(mJ.length&&(one||dM!=null)?` Still trading a day after launch: ${fmt(mL)} of ${fmt(mJ.length)}, against ${one?`${fmt(eL)} of ${fmt(eJ.length)} (${pct(eL,eJ.length)})`:`${pct(dM,1)} of the ${fmt(nJ)} a day old, weighted the same way`}.`:'')
-   +` SHED's comparison, from CoinGecko data.`}
+   +(sample?'':` SHED's comparison, from CoinGecko data.`))}
  // what the lookup couldn't cover
  const c=j&&j.capped,bits=[];
  if(c){if(c.tokens_left)bits.push(`${fmt(c.tokens_left)} older launchpad ${c.tokens_left===1?'token was':'tokens were'} not judged`);if(c.unreadable||c.out_of_time)bits.push(`${fmt((c.unreadable||0)+(c.out_of_time||0))} could not be read in time`);if(c.mints_left||c.mints_unread)bits.push(`${fmt((c.mints_left||0)+(c.mints_unread||0))} of its tokens were not checked`)}
@@ -1167,7 +1167,14 @@ function useData(list,days,t0){
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
   const D=dd?Math.max(L+.05*DAYMS,Math.min(now-.1*DAYMS,L+Math.max(.1,Math.pow(r(),3)*40)*DAYMS)):null;
-  out.push({s:(a+b).length<=9?a+b:b,n:a+' '+b,m:'sample'+i+'_'+(r()*1e9|0),lp:lp.id,L,D,c:dd?CAUSE[r()*CAUSE.length|0]:null,pk:Math.round(5e3+r()*2e5),r:dd?0:Math.round(1e3+r()*4e4),v:Array.from({length:24},(_,q)=>Math.round(Math.exp(-q/4)*(5e3+r()*3e4)))})}
+  out.push({s:(a+b).length<=9?a+b:b,n:a+' '+b,m:'sample'+i+'_'+(r()*1e9|0),lp:lp.id,L,D,c:dd?CAUSE[r()*CAUSE.length|0]:null,pk:Math.round(5e3+r()*2e5),r:dd?0:Math.round(5e3+r()*3.6e4),v:Array.from({length:24},(_,q)=>Math.round(Math.exp(-q/4)*(5e3+r()*3e4)))})}
+ // with live data, about a third launched since the fair set began, on launchpads SHED follows, so the made-up wallet reaches
+ // "you against everyone" (its side made up, SHED's side real, and the page says so); most never hold the bar and drop at an hour
+ const fl=LIVE?[...new Set(SNAP_ALL.map(t=>t.lp))].filter(id=>LPM[id]):[],t0=T0s();
+ if(fl.length&&t0&&now-t0>2*DAYMS){for(const x of out.slice(0,Math.round(n/3))){x.lp=fl[r()*fl.length|0];x.L=t0+r()*(now-DAYMS-t0)}
+  for(const x of out){if(x.L<t0||x.L>now-DAYMS||!fl.includes(x.lp))continue;const k=r();x.D=k<.85?x.L+36e5:k<.95?x.L+(1+r()*3)*DAYMS:null;if(x.D!=null&&x.D>now-.1*DAYMS)x.D=now-.1*DAYMS;x.c=x.D==null?null:CAUSE[r()*CAUSE.length|0];x.r=x.D==null?Math.round(5e3+r()*3e4):0}}
+ // a made-up token never stops before it launches or after now
+ for(const x of out)if(x.D!=null&&(x.D<=x.L||x.D>=now)){x.D=null;x.c=null;x.r=Math.round(5e3+r()*3.6e4)}
  return out}
 function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  const now=Date.now(),ok=list.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L));
@@ -1206,7 +1213,6 @@ $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
 function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=null;useData(SOL.toks,SOL.DAYS,SOL.T0);wact.hidden=true;$('#wfacts').hidden=true}
 $('#back').addEventListener('click',()=>{if(!SOL)return;backToSolana();wst.textContent='Showing all of Solana again.'});
-demo.hidden=LIVE;
 // read-only, for tests and the console: the morph any address would get, and the current gecko's name
 window.SHED={morphOf:k=>morphOf(String(k)),morphName};
 

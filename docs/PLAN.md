@@ -34,7 +34,7 @@ No new features. Everything below makes the main thing better: Solana's long tai
 
 **3. The story (storyteller, then designer)**
 7. Read the page top to bottom as one field note: the gecko, the finding, the launchpads, your wallet, how we count. Cut anything that doesn't serve it; every section intro one or two plain sentences; the end-of-playback sentence about two lines.
-8. Show the labelled sample wallet on the live site (decision 3 Dec), so a judge sees the wallet view with enough tokens to reach "you against everyone".
+8. ~~Show the labelled sample wallet on the live site (decision 3 Dec), so a judge sees the wallet view with enough tokens to reach "you against everyone".~~ (done 3 Dec: "Try a sample wallet" on the live site; about a third of its made-up tokens land on launchpads SHED follows, so the comparison always shows; every place the sample appears says it is made up, the made-up side first; checked by the data-analyst and qa-tester over 20,000 samples)
 9. First draft of the 3-minute demo script, built on the page as it is, in `docs/demo.md`. Anything the script needs that the page can't show goes to "Open questions for you", not into the build.
 
 **4. Then**
