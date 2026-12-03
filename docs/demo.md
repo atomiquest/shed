@@ -1,0 +1,238 @@
+# SHED demo script (first draft, 3 Dec)
+
+Freeze queue item 9. This script uses the page as it is on https://shedgecko.vercel.app, with the storyteller's edits 1 to 11 (item 7), the sample wallet (item 8) and the launchpad rows with 95% ranges. It needs nothing new in the build. Anything it would like but the page can't show is under "Open questions for you" at the end.
+
+Length: about 2:50 with the end card, so there are about 10 seconds to spare. The playback sets the pace: it runs about 35 seconds, so time it on the day and adjust beat 2.
+
+Figures: the only numbers typed here are fixed ones: the October sample (25 to 31 Oct, Pump.fun: about 308,000 launched, 1,000 picked, 7 / 2 / 1), the rule ($5,000 and $5,000), the 95% range, and the dates 1 Dec and 31 Dec. Everything else is marked **[read from the page]** and is read off the screen in that take. Before recording, ask the data-analyst to confirm the fixed figures against `data/sample-30day-summary.json` and the page.
+
+## The beats at a glance
+
+| Time | Beat | On screen | Judges' criteria it serves |
+|---|---|---|---|
+| 0:00–0:15 | 1. The hook | The first screen, gecko not yet played | Usefulness (the problem), track lens (the insight) |
+| 0:15–1:02 | 2. The gecko | Play: scales climb, pale, fall; tails drop; headline lands; one token card | Design and demo, CoinGecko data at work, track lens (shareable) |
+| 1:02–1:43 | 3. The proof | Survival by launchpad, A month later, How we count | CoinGecko data at work, accuracy, Solana (onchain launch list) |
+| 1:43–2:25 | 4. You | Connect wallet, your gecko, wallet facts, wallet card, Share on X | Solana integration, usefulness, track lens (sharing) |
+| 2:25–2:43 | 5. Close | Back to all of Solana, the footer | Usefulness (who for), execution, attribution |
+| 2:43–2:50 | End card | Address, repo, attribution | Execution, attribution |
+
+## Before you record
+
+1. **Browser.** Chrome in a clean profile, with only the Solana wallet extension you'll connect (Phantom, Solflare or Backpack). Viewport 1,440 × 810 CSS px (16:9) at 100% zoom; on a Retina screen this records at 2,880 × 1,620. Bookmarks bar off. No dev tools, terminal, `.env`, Vercel or GitHub settings on screen at any point (keys).
+2. **Motion on.** Turn reduced motion off in the system for the main take (macOS: System Settings, Accessibility, Display, Reduce motion). See "Reduced motion and fallback takes" for the other case.
+3. **Same data for every take.** Check the line under the timeline ("Live CoinGecko data as of [date, time] UTC"). The data refreshes on a schedule, so record all takes within one snapshot: start about an hour after a refresh has landed and finish before the next. If the "as of" time changes between takes, don't splice those takes together.
+4. **Warm the wallet.** Look up the wallet you'll use once, a few minutes before the take. The server keeps the answer for 15 minutes, so the recorded lookup answers quickly. It is still the real lookup.
+5. **Set the opening frame.** Load https://shedgecko.vercel.app. The playback starts by itself once the gecko is on screen, so click **Pause**, then drag the timeline thumb all the way to the left. The button now reads **Play**, the gecko is plain green and its tail is empty. Scroll to the very top.
+6. **Pick the card in advance.** Names and tickers are shown exactly as their creators wrote them. Hover a few red scales on the back before recording and pick one whose name is fine to broadcast (see shot 2.5).
+7. **Record picture first, voice second.** Read the figures from the recorded frames, so the words match the screen exactly.
+
+## Shot by shot
+
+### Beat 1. The hook (0:00–0:15)
+
+**Shot 1.1, 0:00–0:15**
+- Screen: the first screen. Left: the SHED wordmark, the lede, the finding ("In an earlier week, 25 to 31 Oct, SHED picked 1,000 Pump.fun launches at random: 7 were still trading a day later, 2 a week later and 1 after 30 days. How we know"), the stat line and the timeline at its left end. Right: the plain green gecko on the bark, tail empty.
+- Clicks: none. Hold still.
+- Optional caption in the edit, 0:02–0:08: "Pump.fun, 25 to 31 Oct: about 308,000 launches (SHED, 'A month later')." It is on the page, in the "A month later" table, but not on this screen.
+- Say:
+  > In one week in October, Pump.fun alone launched about 308,000 tokens. Of 1,000 picked at random, 7 were still trading a day later. After about a week, the launch listings start dropping the dead, so they slip out of sight.
+
+### Beat 2. The gecko (0:15–1:02)
+
+**Shot 2.1, 0:15–0:17**
+- Screen: same frame.
+- Say: "This gecko keeps count."
+- Click: **Play** (at 0:16). The button turns to **Pause**; the date under it starts moving; the speed label reads [read from the page: "N hours a second"].
+
+**Shot 2.2, 0:17–0:31**
+- Screen: the first day plays slowly. Scales appear at the hips and climb the back past the faint "1 hour" and "6 hours" bands. Some turn pale, lift off and arc into the tail, landing as pale scales in random places.
+- Clicks: none.
+- Say:
+  > Each scale is one Solana launchpad token, followed from its first days. A launch appears at the hips. While it keeps trading, its scale climbs the back. Shortly before it stops, it turns pale. Then it falls into the tail.
+
+**Shot 2.3, about 0:31–0:50**
+- Screen: the speed label says "speeding up", then [read from the page: "N days a second"]. The tail fills. The label left of the tail reads "Each tail holds [read from the page] dead tokens". When it is full, the tail cracks at the base, falls to the foot of the tree and lies there; the gecko turns its head to watch; a new tail grows back with a pointed tip. This repeats, and the pile of shed tails grows.
+- Clicks: none.
+- Say, when the first tail cracks (time it on the day):
+  > When the tail is full, the gecko drops it at the foot of the tree and grows a new one. Real geckos shed a tail to escape. This one sheds them because they're full.
+- Then let the scene play in silence until the end.
+
+**Shot 2.4, about 0:50–0:56 (the playback ends)**
+- Screen: the last scales settle. The closing sentence and the two labels arrive together: next to the shoulders, [read from the page] "still trading"; next to the pile, [read from the page] "dropped off". The headline on the left reads [read from the page], in the form "X of Y launches dropped off; Z still trading, W liquidity unknown." The button reads **Replay**.
+- Clicks: none.
+- Say:
+  > [Read the headline: "X of Y launches dropped off. Z are still trading."] The red scales by the shoulders are the few still trading. The pile is the rest.
+- If the headline shows a liquidity-unknown count, add: "[W] more are trading where SHED can't measure the liquidity, so they're counted apart."
+
+**Shot 2.5, about 0:56–1:02**
+- Screen: point at a red scale on the back (the one picked before recording). The tooltip shows its ticker, launchpad and status. Click it. The token card opens: the token's logo in a hexagon, its launchpad and launch date, its busiest 4-hour volume, how long it has lasted, its liquidity and trading in the last 24 hours, the 4-hour volume chart, "On-chain data powered by" with the GeckoTerminal lockup, and below the card "CoinGecko's checks" (GT Score, mint and freeze authority, holders).
+- Clicks: the red scale; then, after the line, the **×** in the card's top-right corner.
+- Fallback if hitting a small scale is fiddly: **Open a random token** under the timeline (it may open a dropped-off token; re-take if the name isn't fit to broadcast).
+- Say:
+  > Every scale is a real token with its own card and its own link, straight from CoinGecko's data.
+
+### Beat 3. The proof (1:02–1:43)
+
+**Shot 3.1, 1:02–1:10**
+- Screen: scroll down past "Check your own wallet" to "Survival by launchpad". Stop with the heading, intro and all rows in frame.
+- Clicks: scroll only.
+- Say:
+  > Is the count fair? SHED never looks back: it samples every launchpad every hour and follows each launch from its first days.
+
+**Shot 3.2, 1:10–1:24**
+- Screen: the rows. Each shows a launchpad name and its note, "[N] sampled, [M] judged", a small survival curve, and the figure in the column the header names (one week after launch by mid-December; one day if week-one figures haven't started), with "k of n" and "95%: lo–hi" under it. Then the note under the rows and its "On-chain data powered by" line.
+- Clicks: none. Don't click a row (see open question 1).
+- Say:
+  > Each row is a launchpad as CoinGecko lists it: the share still trading a week after launch, with its sample and a 95% range. "Still trading" is SHED's label: $5,000 in the main pool and $5,000 traded in 24 hours.
+- If the header still says "1 day": say "a day after launch" instead of "a week after launch".
+
+**Shot 3.3, 1:24–1:36**
+- Screen: scroll to "A month later". Frame its intro, the Pump.fun row ("1,000 sampled of about 308,000 launched that week": 0.7% (7 of 1,000), 0.2% (2 of 1,000), 0.1% (1 of 1,000)), and the source line "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." with its attribution.
+- Clicks: scroll only.
+- Say:
+  > Thirty-day figures start on 31 December. Until then, a week in October, listed from Solana's own creation transactions so the dead are in it too. Of 1,000 Pump.fun launches, 1 was still trading after 30 days.
+
+**Shot 3.4, 1:36–1:43**
+- Screen: scroll to "How we count" and click it open. Frame "Which launches", "Still trading" and "Dropped off and loosening", where the endpoints show in code type: `/onchain/pools/megafilter`, `/onchain/networks/solana/tokens/multi`, `/onchain/networks/solana/tokens/{address}/ohlcv`.
+- Clicks: **How we count** (the heading opens the section).
+- Say:
+  > The data is CoinGecko's onchain API: megafilter for the launches, tokens multi for pools and liquidity, and four-hour candles for when trading stopped.
+
+### Beat 4. You (1:43–2:25)
+
+**Shot 4.1, 1:43–1:50**
+- Screen: scroll up to "Check your own wallet" (just under the gecko). Its intro says SHED only reads the wallet and never asks you to sign.
+- Clicks: **Connect wallet**. The wallet's pop-up asks to connect; click its **Connect** button. There is no signing step.
+- Say:
+  > Now you. Connect a Solana wallet, or paste any address. SHED only reads it; it never asks you to sign.
+
+**Shot 4.2, 1:50–1:58**
+- Screen: the status line reads "Reading the wallet and checking each token with CoinGecko. This usually takes under 30 seconds." Hold it for a second, then the answer arrives and the page scrolls itself to the gecko. If the lookup takes long, use a plain jump cut from the status line to the answer (the warm-up in "Before you record" should make this unnecessary).
+- Clicks: none.
+- Say:
+  > SHED reads the wallet's token accounts from Solana RPC and its trades from CoinGecko, then judges each launchpad token by the same rule.
+
+**Shot 4.3, 1:58–2:05**
+- Screen: the gecko is now the wallet's: its own pattern, its own tokens as scales, a tail sized to the wallet. The playback runs; scales fall and the tail drops. The status line under the wallet form names the gecko: "Your gecko: [read from the page]".
+- Clicks: none.
+- Say:
+  > Now the scales are yours. Your gecko gets its own pattern, drawn from your address, and a name: [read the name from the page].
+
+**Shot 4.4, 2:05–2:10**
+- Screen: the wallet's playback is long, so skip to its end.
+- Clicks: drag the timeline thumb all the way to the right. The headline becomes the wallet's end sentence.
+- Say:
+  > [Read the end sentence, in the form "Your wallet: X of Y dropped off. $TICKER has held on for Z."]
+
+**Shot 4.5, 2:10–2:19**
+- Screen: scroll down to the wallet facts: the comparison paragraph ("you against everyone"), the lists "Still trading (n)" and "Stopped trading (n)", the line about token accounts and the SOL in them, and the source line with "On-chain data powered by".
+- Clicks: scroll only.
+- Say:
+  > Below: what still trades, what stopped, the SOL still held in the stopped tokens' accounts, and SHED's comparison of these tokens with every launch it follows, under the same rule.
+- If the comparison paragraph isn't shown (it needs at least 5 of the wallet's tokens launched since SHED's data begins), drop the last clause: "... and the SOL still held in the stopped tokens' accounts."
+
+**Shot 4.6, 2:19–2:25**
+- Screen: the wallet card opens: the wallet's gecko, its name, the wallet's short address, the counts (launchpad tokens, still trading, dropped off) and "On-chain data powered by" with the lockup. Then X's post composer in a new tab, with the card's sentence and the link.
+- Clicks: **Show the wallet card**, then **Share on X**. Hold the composer for two seconds; close its tab without posting (or post, if you mean to). Close the card with **×**.
+- Say:
+  > And a card to share.
+
+### Beat 5. Close (2:25–2:43)
+
+**Shot 5.1, 2:25–2:43**
+- Screen: the main gecko replaying behind the words, then a slow scroll to the footer ("Data powered by CoinGecko API", "Built for the Long Tail hackathon on Solana").
+- Clicks: **Back to all of Solana** (it returns to all of Solana and replays by itself); scroll to the top, let it play, then scroll to the footer for the last line.
+- Say:
+  > SHED is for anyone who buys tokens on Solana launchpads, or writes about them. Its 30-day figures start on 31 December. Data from the CoinGecko API, on-chain data powered by GeckoTerminal, launches listed from Solana. Built, independently, for the Long Tail hackathon.
+
+### End card (2:43–2:50)
+
+- Bark-brown ground, the SHED wordmark (Anybody, tapering), and:
+  - shedgecko.vercel.app
+  - github.com/atomiquest/shed
+  - "On-chain data powered by" with `assets/GT-Lockup-1.svg`, unmodified
+  - "Data powered by CoinGecko API"
+  - "SHED is an independent hackathon entry. It is not made, endorsed or sponsored by CoinGecko."
+- No voice. No figures on the end card.
+
+## Voice-over, clean (for reading)
+
+Square brackets: read from the screen in that take.
+
+> In one week in October, Pump.fun alone launched about 308,000 tokens. Of 1,000 picked at random, 7 were still trading a day later. After about a week, the launch listings start dropping the dead, so they slip out of sight.
+>
+> This gecko keeps count.
+>
+> Each scale is one Solana launchpad token, followed from its first days. A launch appears at the hips. While it keeps trading, its scale climbs the back. Shortly before it stops, it turns pale. Then it falls into the tail.
+>
+> When the tail is full, the gecko drops it at the foot of the tree and grows a new one. Real geckos shed a tail to escape. This one sheds them because they're full.
+>
+> [X of Y launches dropped off. Z are still trading.] The red scales by the shoulders are the few still trading. The pile is the rest. ([W] more are trading where SHED can't measure the liquidity, so they're counted apart.)
+>
+> Every scale is a real token with its own card and its own link, straight from CoinGecko's data.
+>
+> Is the count fair? SHED never looks back: it samples every launchpad every hour and follows each launch from its first days.
+>
+> Each row is a launchpad as CoinGecko lists it: the share still trading a week after launch, with its sample and a 95% range. "Still trading" is SHED's label: $5,000 in the main pool and $5,000 traded in 24 hours.
+>
+> Thirty-day figures start on 31 December. Until then, a week in October, listed from Solana's own creation transactions so the dead are in it too. Of 1,000 Pump.fun launches, 1 was still trading after 30 days.
+>
+> The data is CoinGecko's onchain API: megafilter for the launches, tokens multi for pools and liquidity, and four-hour candles for when trading stopped.
+>
+> Now you. Connect a Solana wallet, or paste any address. SHED only reads it; it never asks you to sign.
+>
+> SHED reads the wallet's token accounts from Solana RPC and its trades from CoinGecko, then judges each launchpad token by the same rule.
+>
+> Now the scales are yours. Your gecko gets its own pattern, drawn from your address, and a name: [name].
+>
+> [Your wallet: X of Y dropped off. $TICKER has held on for Z.]
+>
+> Below: what still trades, what stopped, the SOL still held in the stopped tokens' accounts, and SHED's comparison of these tokens with every launch it follows, under the same rule.
+>
+> And a card to share.
+>
+> SHED is for anyone who buys tokens on Solana launchpads, or writes about them. Its 30-day figures start on 31 December. Data from the CoinGecko API, on-chain data powered by GeckoTerminal, launches listed from Solana. Built, independently, for the Long Tail hackathon.
+
+About 420 words, read calmly with the pauses the playback needs.
+
+## What each criterion gets
+
+- **Usefulness, for a specific user:** the hook (what happens to launches, and why it goes unseen), the wallet beat (your own tokens, judged the same way), the close (who it's for: people who buy launchpad tokens, and people who write about them).
+- **CoinGecko data at work:** the gecko and headline (every scale is a token judged from CoinGecko data), the token card (CoinGecko's fields and checks), the launchpad rows, the endpoints named in How we count (megafilter, tokens/multi, OHLCV), the wallet lookup (CoinGecko trades). The page names the rest (wallet PnL token list, `/info`, `/simple/price`); the README's "How CoinGecko API is used" has the full list.
+- **Execution:** one unbroken path through the live site: play, card, rows, month table, a real wallet, a card shared to X. The end card gives the repo, whose README runs it.
+- **Solana integration:** Connect wallet (public address only, no signing), the wallet's token accounts and the SOL in them from Solana RPC, and the October launch list from Solana's own creation transactions.
+- **Design and demo:** the playback is the one orchestrated moment; the script stays quiet while it runs and speaks over what the visitor does.
+- **Track lens, original, accurate, shareable:** the finding is about the dead, which the listings drop; the method says why the count is fair; the labels are said to be SHED's; the token card and the wallet's own gecko are made to share.
+- **No financial advice:** every line describes what happened. No line says what to buy, sell or hold, and none calls a launchpad or token better.
+
+## Reduced motion and fallback takes
+
+- **With reduced motion on,** the page opens on the end state: survivors at their heights, the pile at the foot of the tree, the headline and the two labels, and the button reads **Replay**. Replay then runs the timeline in data time, without the pale beat, the arcs or the falling tails (the tails appear where they end up). For the demo, record with reduced motion off.
+- **If the playback stutters on the recording machine** (the page lowers its drawing sharpness on slow frames): close other tabs and apps and record again. If it still stutters, record beat 2 by dragging the timeline thumb slowly from the left end to the right over about 30 seconds. Scales climb and fall and the pile builds in data time, with full tails appearing in the pile instead of falling. The words stay the same.
+- **If the wallet won't connect on camera,** paste the same address into the field and click **Show this wallet**; say "or paste any address" over it.
+- **If no real wallet fits** (too few launchpad tokens, or you'd rather not show one), click **Try a sample wallet** under the wallet form. It is labelled "Showing a sample wallet with N made-up launchpad tokens" and reaches the comparison. Then change the words in 4.1 to 4.5: "This one is a made-up sample wallet; a real one is read from Solana RPC and CoinGecko." Its facts don't include the SOL line (the page says a real wallet shows it), so drop that clause too.
+
+## Figures in this script, and where they come from
+
+| Figure | Where it is on the page | Source file |
+|---|---|---|
+| About 308,000 Pump.fun launches, 25 to 31 Oct | "A month later", Pump.fun row | `data/sample-30day-summary.json` (308,289, shown rounded by the page) |
+| 1,000 picked; 7 a day later, 2 a week later, 1 after 30 days | The finding under the lede; "A month later", Pump.fun row | same |
+| About a week before listings drop dead pools | How we count, "Which launches" | the dead-pool test, `data/deadpool-test.json` |
+| $5,000 in the main pool, $5,000 traded in 24 hours | The note under the launchpad rows; How we count | `RULES` in the script, `snapshot.rules` |
+| 95% range | Under each figure in the rows and the month table | computed on the page |
+| 1 Dec (following from birth), 31 Dec (30-day figures) | Launchpad intro; How we count | `snapshot.followed_since`, `month_from` |
+
+Every other number is read from the screen in the take.
+
+## Open questions for you
+
+1. **A picked launchpad lights up a gecko that is out of view.** At 1,440, clicking a launchpad row lights its scales on the gecko, which is scrolled off the screen, so the proof beat can't show a row and its scales together. The script doesn't click a row. Scrolling the scene into view on a row click would be new behaviour (also in the item 7 review).
+2. **Section order.** The page goes gecko, wallet, launchpads; the demo goes gecko, launchpads, wallet, so beat 3 scrolls past the wallet and beat 4 scrolls back. It works, at the cost of two scrolls. Moving the launchpad sections above the wallet is a layout change (also in the item 7 review).
+3. **Which wallet, and how much of it to show.** A real wallet shows its address in the field and the status line, its short address on the wallet card, and its token names. Is yours fine to show, or should beat 4 use the sample wallet? The comparison ("you against everyone") also needs at least 5 of the wallet's launchpad tokens launched since SHED's data begins; please check your wallet reaches it.
+4. **Is the attribution in the first screen?** At a 1,440 × 810 viewport the gecko's stage is nearly the full height, so the "On-chain data powered by" line under it may sit just below the fold while the headline and end labels are shown. The qa-tester can check. If it's below, either scroll a little in beat 2 (keeping the headline in view), or add the credit as a small caption in the edit for beat 2.
+5. **The hook's numbers.** The brief's hook said "thousands of tokens launch every day" and "almost all die within hours". The page has no per-day launch count (the one-day coverage count is in the README and `data/coverage.json`, not on the page), and the spec forbids quoting the one-hour stripe as a finding. So the hook uses the October week ("about 308,000" on Pump.fun alone) and "a day later". Showing a per-day count on screen would be a page change.
+6. **"About 308,000" isn't on the first screen.** It is in the "A month later" table, which beat 3 shows. The script offers an optional caption for the hook; say if you'd rather not have captions.
+7. **Rows read week one from mid-December.** By 13 Dec the rows show week-one figures, partly from launches picked at the end of their hour before 3 Dec (the note under the rows says so). The existing open question on a minimum sample for week-one figures affects what beat 3 shows.
+8. **Video description and thumbnail.** The video itself should carry the attribution in its description too ("Data powered by CoinGecko API; on-chain data powered by GeckoTerminal") with the independence line. The thumbnail comes from the illustrator; it must not show CoinGecko's mascot.
