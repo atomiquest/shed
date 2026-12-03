@@ -27,6 +27,26 @@ Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Dat
 
 SHED describes what happened to launches. It doesn't tell anyone to buy, sell or hold anything.
 
+## Screenshots
+
+All four come from the same data snapshot (3 Dec 2026, 12:42 UTC); `node scripts/screenshots.mjs` takes them again from the current one.
+
+![The end of the playback at 1,440 px: the gecko with its still-trading scales on the back, the full tails at the foot of the tree, and the closing sentence](docs/screenshots/end-1440.png)
+
+*The end of the playback at 1,440 px wide.*
+
+<img src="docs/screenshots/phone-390.png" alt="The page on a 390 px phone: the lede, the closing sentence and the gecko" width="390">
+
+*The same moment on a 390 px phone.*
+
+![A token card: a launch that dropped off, its launchpad and launch date, its peak 4-hour volume and its volume from launch to drop-off](docs/screenshots/token-card.png)
+
+*A token card, as "Save image" gives it: the dropped-off launch with the highest peak volume among those with at least four 4-hour candles.*
+
+![The sample wallet's card: a named gecko and its token counts](docs/screenshots/sample-wallet.png)
+
+*The sample wallet's card. Its tokens are made up; the card says "sample" and "Sample data, not real figures".*
+
 ## Run it locally
 
 Requirements: Node 18 or later, and a CoinGecko API key on the Analyst plan or above (the onchain megafilter endpoint needs it).
@@ -166,6 +186,7 @@ scripts/sample-30day.mjs         the 30-day sample: launches listed from Solana 
 scripts/summarize-sample.mjs     copies the sample's figures into data/sample-30day-summary.json for the page
 scripts/probe-wallet.mjs         one-off probe of CoinGecko's wallet endpoints against the RPC read (prints counts only)
 scripts/og-image.mjs             draws assets/og-image.png from the page's own gecko (needs Playwright)
+scripts/screenshots.mjs          takes the README's screenshots from the page and the current snapshot (needs Playwright)
 data/snapshot.json               latest data (written by the script or the scheduled Action)
 data/registry.json               every launch SHED follows (from birth or backfilled), added to on every run
 data/sample-30day.json           the 30-day sample: every sampled launch, the calibration and the results
