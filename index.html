@@ -396,7 +396,7 @@ function schedule(){
   const nb=Math.round(sAt(ht((t.D-t.L)*24))/STEP),fd=Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TI[TT[q*PATCH]]]-BY[nb])/2200)));
   let arr=pDet[i]+fd;const lo=Math.min(c.start+.004*c.n,pD[i]+.4+fd);if(arr<lo){arr=lo;pDet[i]=arr-fd}
   pArr[i]=arr;cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;c.full=Math.max(c.full,arr);c.eDrop=Math.max(c.eDrop||0,pD[i]);P_END=Math.max(P_END,arr+.5);
-  if(c.n===CAP){c.drop=c.full+.4;c.grow=c.drop+.2;c.grown=c.grow+.8;c.settle=c.drop+3;CY.push({start:c.grown,n:0,full:0,free:freeSlots()});cycList.push([])}}
+  if(c.n===CAP){c.drop=c.full+.5;c.grow=c.drop+.2;c.grown=c.grow+1.4;c.settle=c.drop+3;CY.push({start:c.grown,n:0,full:0,free:freeSlots()});cycList.push([])}}
  // dropped tails fall under gravity with a random spin and push, bounce, slide and settle across each other (precomputed, seeded);
  // the ground sits low enough that the heap lies clear of the curl
  const drops=CY.filter(c=>c.drop!==undefined),n=M-iB;
@@ -599,7 +599,7 @@ function paintMorph(){
 const dropT=c=>c.eDrop<=pX?c.eDrop:c.drop,settleT=c=>c.eDrop<=pX?c.eDrop:c.settle,arrT=i=>pD[i]<=pX?pD[i]:pArr[i];
 // the tail now: which cycle is on the gecko, how far it has grown back, and whether it is cracking
 function tailNow(){curCyc=0;for(let q=0;q<CY.length;q++)if(CY[q].drop!==undefined&&p>=dropT(CY[q]))curCyc=q+1;
- tailEnd=M-1;if(curCyc>0&&!(CY[curCyc-1].eDrop<=pX)){const c=CY[curCyc-1];tailEnd=p<c.grow?iB:p<c.grown?Math.round(iB+(M-1-iB)*easeOut((p-c.grow)/(c.grown-c.grow))):M-1}
+ tailEnd=M-1;if(curCyc>0&&!(CY[curCyc-1].eDrop<=pX)){const c=CY[curCyc-1];tailEnd=p<c.grow?iB:p<c.grown?Math.round(iB+(M-1-iB)*smooth((p-c.grow)/(c.grown-c.grow))):M-1}
  const c=CY[curCyc];crack=c&&c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.full?clamp01((p-c.full)/(c.drop-c.full)):-1}
 
 function build(){
@@ -681,7 +681,7 @@ function draw(){
  for(let i=0;i<N;i++)VIS[i]=0;
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
  const br=RM?0:Math.sin(time*2.1)*.035,end=tailEnd;
- for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i<=end&&end-i<8)WO[i]*=Math.max(.3,(end-i)/8);LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
+ for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i<=end&&end-i<24)WO[i]*=Math.max(.06,(end-i)/24);LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
  ctx.save();ctx.translate(4,9);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();ctx.restore();
  legs();
  // the skin: the line between scales underneath, then every scale, coloured by what it holds
@@ -693,7 +693,7 @@ function draw(){
  if(!NOLAB)bands();
  falling();
  for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))for(const i of cycList[CY.indexOf(c)]){SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[TT[slotOf[i]*PATCH]]*1.7*Math.sqrt(PATCH);VIS[i]=HID[i]?0:1}
- if(crack>=0){const i=iB,w=WO[i]/2+1;ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8;ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?2.5:-2.5,x=X[i]+NX[i]*off+NY[i]*z,y=Y[i]+NY[i]*off-NX[i]*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+ if(crack>=0){const i=iB,w=WO[i]/2+1;ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8+2.4*clamp01((crack-.7)/.3);ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?2.5:-2.5,x=X[i]+NX[i]*off+NY[i]*z,y=Y[i]+NY[i]*off-NX[i]*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
  if(hover>=0&&VIS[hover]===1){ctx.beginPath();ctx.arc(SX[hover],SY[hover],Math.max(CS[hover]*.75,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}
  if(!NOLAB)labels();
 }
@@ -716,7 +716,7 @@ function skinTiles(end){
  const filled=new Int32Array(TT.length).fill(-1);
  for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<PATCH;j++)filled[slotOf[i]*PATCH+j]=i;
  const tq=new Int32Array(tileN).fill(-1);TT.forEach((t,q)=>tq[t]=q);
- for(let t=0;t<tileN;t++){const n=TI[t];if(n>end)continue;const [x,y,tx,ty]=at(n,TLT[t]),r=TRD[t]*.86;
+ for(let t=0;t<tileN;t++){const n=TI[t];if(n>end)continue;const [x,y,tx,ty]=at(n,TLT[t]),r=TRD[t]*.86;if(end<M-1&&end-n<24&&Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r*.6>WO[n]/2)continue;
   const i=TKD[t]===2?(tq[t]>=0&&tq[t]<CAP*PATCH?filled[tq[t]]:-1):occ[t],RR0=r;
   if(i<0){hex(green[TSH[t]],x,y,tx,ty,r);continue}
   const off=filter&&toks[i].lp.id!==filter;
