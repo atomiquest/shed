@@ -1,8 +1,8 @@
 // GET /api/info?m=<Solana mint>
 // CoinGecko's own signals about one token, for its token card: GT Score (GeckoTerminal's trust score), whether a mint
 // or freeze authority is still set, and the holder count with the top 10 holders' share of the supply. They are
-// CoinGecko's fields, shown as CoinGecko's; SHED never uses them to judge "still trading", to drop a launch or to
-// colour a scale. Runs on the server (Vercel), so the CoinGecko key never reaches the browser.
+// CoinGecko's fields, shown as CoinGecko's; SHED never uses them to judge "still trading" or to drop a launch. (The
+// warning signs on tokens still trading are read by the data job, not here, and are labelled as SHED's reading.) Runs on the server (Vercel), so the CoinGecko key never reaches the browser.
 //
 // Source: /onchain/networks/solana/tokens/{mint}/info (docs, read 3 Dec 2026). One token per call, no batch form;
 // CoinGecko refreshes it about every 60 seconds. Only these fields are passed on:
