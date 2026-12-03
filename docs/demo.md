@@ -148,7 +148,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 
 ### End card (2:43–2:50)
 
-- Bark-brown ground, the SHED wordmark (Anybody, tapering), and:
+- Bark-brown ground, the SHED wordmark (the scale eye), and:
   - shedgecko.vercel.app
   - github.com/atomiquest/shed
   - "On-chain data powered by" with `assets/GT-Lockup-1.svg`, unmodified

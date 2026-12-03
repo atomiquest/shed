@@ -1,4 +1,4 @@
-# SHED
+<h1><img src="assets/shed-wordmark-on-bark.svg" alt="SHED" width="480"></h1>
 
 Solana's long tail, drawn as a gecko.
 

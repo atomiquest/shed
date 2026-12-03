@@ -9,8 +9,9 @@
 // Chromium and, in memory only (index.html on disk is never touched), adds a small hook inside the page script.
 // The hook stops the animation loop, hides every token (no red, no pale: the plain green gecko, so the image
 // shows no data and never goes stale), turns off the scene's text labels and band lines, poses the gecko for a
-// landscape card and draws it with the page's own draw() on the page's own bark. Then the wordmark and one line
-// of words are drawn on top, in the page's fonts and the palette object P. No figures, dates or counts.
+// landscape card and draws it with the page's own draw() on the page's own bark. Then the wordmark is drawn on top
+// with the page's own logoMark() (the header's shapes in the logo's own colours, eye open, as on the card pictures;
+// it needs no font), and one line of words in the page's font and the palette object P. No figures, dates or counts.
 // If index.html changes so that a hook point is missing, the script stops and says which one.
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -38,7 +39,7 @@ for (let i = 0; !(await listening()); i++) {if (i > 50) throw new Error('static 
 
 // the hook, added just before the page's animation loop; it runs inside the page script, so it sees the scene's state
 const HOOK = `
-window.__og=o=>{window.__ogHold=1;
+window.__og=o=>{window.__ogHold=1;window.__ogMark=logoMark;
  p=0;T=0;pX=-Infinity;playing=false;time=0;ptr=null;hover=-1;filter=null;nextBlink=1e9;lidB=.32;headA=o.headA;
  pB.fill(Infinity);pD.fill(Infinity);pArr.fill(Infinity);
  const c=Math.cos(o.rot),s=Math.sin(o.rot),cx=BX[ib],cy=BY[ib];
@@ -79,10 +80,6 @@ try {
   const info = await page.evaluate(o => window.__og(o), {...POSE, w: 1200, h: 630});
   const png = await page.evaluate(async ({P, LINE}) => {
     const cv = document.querySelector('#cv'), c = cv.getContext('2d');
-    // the wordmark tapers by width and weight like the tail: S 900, H 700, E 500, D 300, shrinking, as on the page
-    const WORD = [['S', 900, 'extra-expanded', 1], ['H', 700, 'semi-expanded', .8], ['E', 500, 'semi-condensed', .63], ['D', 300, 'extra-condensed', .5]];
-    const size = 200;
-    for (const [ch, w, st, f] of WORD) await document.fonts.load(`${w} ${st} ${Math.round(size * f)}px Anybody`, ch);
     await document.fonts.load('500 46px Figtree', LINE.join(' '));
     // a soft darkening behind the words so the bark grain never competes with them
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -91,13 +88,10 @@ try {
     g.addColorStop(0, `rgba(${rgb(P.deep)},.78)`); g.addColorStop(.7, `rgba(${rgb(P.deep)},.5)`); g.addColorStop(1, `rgba(${rgb(P.deep)},0)`);
     c.fillStyle = g; c.fillRect(0, 0, 640, 630);
     const x0 = 72, base = 300;
-    c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = P.skin;
-    let x = x0;
-    for (const [ch, w, st, f] of WORD) {
-      c.font = `${w} ${Math.round(size * f)}px Anybody, sans-serif`; c.fontStretch = st;
-      c.fillText(ch, x, base); x += c.measureText(ch).width + 6;
-    }
-    c.fontStretch = 'normal';
+    // the wordmark (docs/research/logo, version 6a): its S starts where the old S did, on the same baseline; capitals 76 px
+    // tall, so it ends well short of the gecko's front foot
+    window.__ogMark(c, x0 + 10, base, 76);
+    c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     c.font = '500 46px Figtree, sans-serif'; c.fillStyle = P.ink;
     LINE.forEach((t, i) => c.fillText(t, x0 + 4, base + 92 + i * 58));
     const d = c.getImageData(0, 0, cv.width, cv.height).data;

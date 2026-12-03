@@ -125,6 +125,18 @@ Sampled by code from the picked picture (median-cut clusters per region), so the
 
 The page's ground moves from the dark teal placeholder to the bark browns. The designer derives ink, muted text and lines from the bark and the pale. Checks: the skin green is hue 80°, saturation 0.85, value 0.62; CoinGecko's greens in the Brand Kit (`#4BCC00`, `#35AF00`) are hue 98° to 102°, fully saturated, so ours stays clearly a different, olive leaf green. Skin against bark: 4.6:1.
 
+## Logo: the scale eye (design edit 5, 3 Dec)
+
+The wordmark and the icon are atomiquest's final, version 6a; files, geometry and colours in `docs/research/logo/README.md`. The copies the site serves live in `assets/`.
+
+- **One geometry.** The header's `<h1>` holds `shed-wordmark.svg` inline (`#logo`): the letters' outlines and the eye exactly as in the file, plus the lid from the eye frames. The card pictures and the link preview draw the same shapes from that markup (`LOGO`, `logoMark()`), eye open, pupil at rest. Nothing is redrawn by hand.
+- **Its own colours.** Green `#7AA820`, iris `#C2AE30`, iris ring `#9C8A22`, pupil `#2A2110`, highlight `#F4EDC4`, on bark `#241A0F`. They sit in the logo's markup, not in the palette object, and don't change with a species: the one exception to "colours stay in the palette object". The green and the iris equal the palette's skin and iris; the ring, pupil and highlight are the logo's own (the scene's eye uses `#877616`, `#120804`, `#FFFDE8`), and the logo's bark is a shade off the page's ground (`#26170B`).
+- **Size.** One unit of the drawing is 1/150 of the heading's font size, so the S is the size and height the old wordmark's S was and the heading keeps its box: capitals 76 px at 1,440, 39 px at 390. On the cards the capitals are 34 px, on the link preview 76 px.
+- **The eye is the header's only motion.** The pupil slides toward the pointer while it is over the page: up to 11.16 units to either side (the frames' "looks back" and "looks ahead", about a third of the iris's radius) and 7 up or down, in full once the pointer is 160 px away; the iris's edge hides what passes it. Where nothing hovers it stays turned toward the last tap. It blinks every 6 to 12 seconds, 150 ms: the lid comes down from the top with the frames' curved edge to the half-blink, the eye closes to the frames' lash line, and it opens the same way. When a full tail drops during playback and no pointer is on the page, it glances at the foot of the tree for about a second, once for each tail, then looks back where it was looking.
+- **Reduced motion:** still, eye open: no tracking, no blink, no glance. The cards, the link preview and the tab icon are always still.
+- **Cost.** No frame loop: CSS moves the pupil and the lid; the pointer handler is passive, reads no layout and writes only when the pupil's place changes by half a unit.
+- **Tab icon:** `assets/shed-icon-small.svg` with 32 and 16 px PNGs rendered from it; `assets/shed-icon-512.png` as the large icon, and `assets/apple-touch-icon.png` (atomiquest's avatar, the icon on bark, at 180 px) for the iPhone home screen, which paints black behind a see-through icon.
+
 ## Wallet gecko: every wallet gets its own pattern (atomiquest, 2 Dec)
 
 When someone checks a wallet, they get a gecko with a pattern of its own, like the colour morphs real day geckos come in. The main scene keeps the standard giant day gecko.

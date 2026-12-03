@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
+<link rel="icon" href="assets/shed-icon-512.png" type="image/png" sizes="512x512">
+<link rel="icon" href="assets/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/shed-icon-small.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>SHED: Solana's long tail</title>
 <meta name="description" content="Every Solana launchpad token as a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
 <meta property="og:type" content="website">
@@ -15,12 +19,12 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A green day gecko covered in small tiled scales climbs a dark bark tree trunk on a diagonal, its long tail ending in a curl. On the left, the wordmark SHED, its letters narrowing and thinning from S to D like a tail, and the words: Solana's long tail, drawn as a gecko.">
+<meta property="og:image:alt" content="A green day gecko covered in small tiled scales climbs a dark bark tree trunk on a diagonal, its long tail ending in a curl. On the left, the wordmark SHED in heavy green capitals, its D shaped like a scale with a golden gecko eye in it, and the words: Solana's long tail, drawn as a gecko.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SHED: Solana's long tail">
 <meta name="twitter:description" content="Every Solana launchpad token as a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
 <meta name="twitter:image" content="https://shedgecko.vercel.app/assets/og-image.png">
-<meta name="twitter:image:alt" content="A green day gecko covered in small tiled scales climbs a dark bark tree trunk on a diagonal, its long tail ending in a curl. On the left, the wordmark SHED, its letters narrowing and thinning from S to D like a tail, and the words: Solana's long tail, drawn as a gecko.">
+<meta name="twitter:image:alt" content="A green day gecko covered in small tiled scales climbs a dark bark tree trunk on a diagonal, its long tail ending in a curl. On the left, the wordmark SHED in heavy green capitals, its D shaped like a scale with a golden gecko eye in it, and the words: Solana's long tail, drawn as a gecko.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Figtree:wght@400;500;600;700&display=swap">
@@ -76,7 +80,7 @@ const mixHex=(a,b,m)=>{const x=rgb(a),y=rgb(b);return'#'+x.map((v,i)=>Math.round
    IDEA: Solana's long tail is a gecko clinging head-up to a tree. Launches appear at its hips and climb its back while they trade;
          the dead fall into its tail, and a full tail drops to the foot of the tree (docs/specs/hourglass.md).
    PICTURE: a tall canvas scene on bark, one scale per token.
-   COLOUR and TYPE: from the palette script (species not picked yet). Anybody tapered by width and weight, Figtree to read.
+   COLOUR and TYPE: from the palette script (species not picked yet). Anybody for display (the wordmark is the drawn logo, design edit 5), Figtree to read.
    LAYOUT: text, finding and controls on the left, the tall scene on the right with attribution under it; stacked on phones, the scene filling the screen. */
 :root{color-scheme:dark} /* colour variables are set from the palette script above */
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -86,11 +90,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 clamp(24px,4vw,56px);max-width:1400px;margin:0 auto;padding:0 max(5vw,16px)}
 .side{display:flex;flex-direction:column;justify-content:flex-start;gap:24px;padding:clamp(32px,8vh,96px) 0 32px}
 .scene{margin:0;padding-top:12px}
-.word{margin:0 0 12px;display:flex;align-items:center;font-family:Anybody,sans-serif;font-size:clamp(60px,8vw,112px);line-height:.85;color:var(--skin)}
-.word span:nth-child(1){font-stretch:150%;font-weight:900}
-.word span:nth-child(2){font-size:.8em;font-stretch:118%;font-weight:720}
-.word span:nth-child(3){font-size:.63em;font-stretch:86%;font-weight:520}
-.word span:nth-child(4){font-size:.5em;font-stretch:58%;font-weight:280}
+/* the wordmark (design edit 5): the logo's own outlines and colours (docs/research/logo, version 6a, olive #7AA820), never the palette's.
+   One unit of its drawing is 1/150 em, so its S is the size the old wordmark's S was, at the same height on the page, and the heading
+   keeps its old box; the negative margins put the S's left edge on the text's left edge (the drawing has 13.2 units of air there).
+   Its eye is the header's only motion: the pupil slides toward the pointer and the lid comes down from the top for a blink
+   (the script's "logo" section). No font is needed to show it, so nothing shifts when the fonts arrive */
+.word{margin:0 0 12px;display:flow-root;height:.85em;font-size:clamp(60px,8vw,112px)}
+.word svg{display:block;width:4.346em;max-width:calc(100% + .088em);height:auto;margin:-.028em 0 0 -.088em}
+#pup{transition:transform .2s ease-out}
+.blink #lid{animation:lid .15s linear}.blink #shut{animation:shut .15s step-end}
+@keyframes lid{0%{transform:translateY(-40px);animation-timing-function:ease-in}33%{transform:none}67%{transform:none;animation-timing-function:ease-out}100%{transform:translateY(-40px)}}
+@keyframes shut{42%{opacity:1}60%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#pup{transition:none}.blink #lid,.blink #shut{animation:none}}
 .lede{margin:0;max-width:44ch;color:var(--mute);font-size:17px;text-wrap:pretty}
 @keyframes arrive{from{opacity:0;transform:translateY(6px)}}.stat.arrive{animation:arrive .4s ease-out}
 .stat{margin:0;font-family:Anybody,sans-serif;font-weight:500;font-stretch:90%;font-size:clamp(22px,2.5vw,34px);line-height:1.18;text-wrap:balance;max-width:36ch;font-variant-numeric:tabular-nums}
@@ -185,7 +196,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
-@media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.word span:nth-child(4){font-size:.62em;font-weight:440;font-stretch:72%}.lede{font-size:15px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
+@media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.lede{font-size:15px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
 </head>
@@ -193,7 +204,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 <main class="hero">
  <div class="side">
   <header class="intro">
-   <h1 class="word" aria-label="Shed"><span aria-hidden="true">S</span><span aria-hidden="true">H</span><span aria-hidden="true">E</span><span aria-hidden="true">D</span></h1>
+   <h1 class="word" aria-label="Shed"><svg id="logo" viewBox="0 60.8 651.9 117.2" aria-hidden="true" focusable="false"><path fill="#7AA820" d="M88.2 170.45Q120.6 170.45 140.55 162.35Q160.5 154.25 160.5 134.75Q160.5 120.95 147.675 115.025Q134.85 109.1 100.5 106.85Q82.2 105.8 67.8 104.675Q53.4 103.55 53.4 100.85000000000001Q53.4 98.3 63.075 96.5Q72.75 94.7 86.1 94.7Q97.64999999999999 94.7 107.85 97.25Q118.05 99.8 118.05 104.3H160.5Q160.5 85.55 139.725 76.625Q118.95 67.7 86.7 67.7Q54.449999999999996 67.7 33.9 75.875Q13.35 84.05 13.35 102.65Q13.35 117.2 26.85 123.57499999999999Q40.35 129.95 71.85 131.75Q91.5 132.95 105.525 133.85Q119.55 134.75 119.55 138.05Q119.55 140.75 109.875 142.1Q100.2 143.45 87.675 143.45Q75.14999999999999 143.45 65.32499999999999 140.825Q55.5 138.2 55.5 133.7H13.2Q13.2 152.9 33.525 161.675Q53.85 170.45 88.2 170.45Z M181.5 170.0H223.95V134.825H283.05V170.0H325.5V68.75H283.05V107.67500000000001H223.95V68.75H181.5Z M349.2 170.0H473.54999999999995V142.85H391.65V131.825H465.9V106.625H391.65V95.9H473.54999999999995V68.75H349.2Z"/><polygon fill="#7AA820" points="495.90,68.75 610.67,68.75 639.90,119.38 610.67,170.00 495.90,170.00"/><circle cx="581.44" cy="119.38" r="29.36" fill="#C2AE30"/><circle cx="581.44" cy="119.38" r="27.60" fill="none" stroke="#9C8A22" stroke-width="3.52"/><clipPath id="logo-iris"><circle cx="581.44" cy="119.38" r="29.36"/></clipPath><clipPath id="logo-eye"><circle cx="581.44" cy="119.38" r="30.16"/></clipPath><g clip-path="url(#logo-iris)"><g id="pup"><polygon fill="#2A2110" points="581.44,94.12 587.61,119.38 581.44,144.63 575.28,119.38"/><polygon fill="#F4EDC4" points="594.36,102.05 598.77,106.46 594.36,110.86 589.96,106.46"/></g></g><g clip-path="url(#logo-eye)"><path id="lid" fill="#7AA820" transform="translate(0 -40)" d="M551.42 122.31 A 30.16 30.16 0 1 1 611.46 122.31 Q 581.44 134.64 551.42 122.31 Z"/></g><g id="shut" opacity="0"><circle cx="581.44" cy="119.38" r="29.86" fill="#7AA820"/><path fill="none" stroke="#2A2110" stroke-width="2.94" stroke-linecap="round" opacity=".6" d="M557.95 122.32 Q581.44 131.71 604.93 122.32"/></g></svg></h1>
    <p class="lede" id="lede">Each scale on this gecko is a Solana launchpad token. It climbs the back while the token keeps trading, turns pale shortly before it stops, and falls into the tail.</p>
   </header>
   <p class="stat" id="stat">The gecko is waking up.</p>
@@ -1086,7 +1097,7 @@ function drawCard(t,logo){
  if(dd){c.strokeStyle=P.crack;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-20,-150);c.lineTo(6,-62);c.lineTo(-16,4);c.lineTo(22,72);c.lineTo(6,152);c.moveTo(6,-62);c.lineTo(62,-30);c.moveTo(-16,4);c.lineTo(-70,30);c.stroke()}
  else if(!logo&&!uk){c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[44,40,17],[-52,62,12],[58,-74,10],[-60,-40,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
  c.restore();
- let x=500;c.fillStyle=P.skin;c.textBaseline='middle';for(const [ch,w,s] of [['S',900,50],['H',700,41],['E',500,33],['D',300,26]]){c.font=`${w} ${s}px Anybody, sans-serif`;c.fillText(ch,x,84);x+=c.measureText(ch).width+3}
+ logoMark(c,502,97,33.75);
  c.textBaseline='alphabetic';c.fillStyle=P.ink;fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
  {const nk=tickCount(t.tick),tail=nk>1?` · one of ${fmt(nk)} launches called ${t.tick} ${MODE==='wallet'?'in this wallet':SAMPLED>N0?'among the launches shown':'in our sample'}`:'';let name=t.name;
   // a long name is shortened with an ellipsis so the whole line fits at a readable size
@@ -1220,7 +1231,7 @@ function drawWalletCard(shot){
  {const a=-.8,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),rx=575,ry=14,rw=612,rh=602,w=shot.width,h=shot.height,
    s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca));
   c.save();c.imageSmoothingQuality='high';c.translate(rx+rw/2,ry+rh/2);c.rotate(a);c.drawImage(shot,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
- let x=40;c.fillStyle=P.skin;c.textBaseline='middle';for(const [ch,w,sz] of [['S',900,50],['H',700,41],['E',500,33],['D',300,26]]){c.font=`${w} ${sz}px Anybody, sans-serif`;c.fillText(ch,x,76);x+=c.measureText(ch).width+3}
+ logoMark(c,42,89,33.75);
  c.textBaseline='alphabetic';
  // the name: the gecko on one line, its extras and rarity under it
  const parts=MORPH?MORPH.plain.split(', '):['Giant day gecko'],extra=[...parts.slice(1),...(MORPH&&MORPH.rare.length?['rare']:[]),...(sample?['sample']:[])].join(' · ');
@@ -1260,7 +1271,7 @@ function drawGeckoCard(shot){
  {const a=-.8,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),rx=575,ry=14,rw=612,rh=602,w=shot.width,h=shot.height,
    s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca));
   c.save();c.imageSmoothingQuality='high';c.translate(rx+rw/2,ry+rh/2);c.rotate(a);c.drawImage(shot,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
- let x=40;c.fillStyle=P.skin;c.textBaseline='middle';for(const [ch,w,sz] of [['S',900,50],['H',700,41],['E',500,33],['D',300,26]]){c.font=`${w} ${sz}px Anybody, sans-serif`;c.fillText(ch,x,76);x+=c.measureText(ch).width+3}
+ logoMark(c,42,89,33.75);
  c.textBaseline='alphabetic';
  const W0=530;let y=158;
  c.fillStyle=P.ink;fitFont(c,"Solana's long tail",W0,54,800,'Anybody');c.fillText("Solana's long tail",40,y);
@@ -1536,6 +1547,36 @@ $('#back').addEventListener('click',()=>{if(!SOL)return;backToSolana();wst.textC
 // read-only, for tests and the console: the morph any address would get, and the current gecko's name
 window.SHED={morphOf:k=>morphOf(String(k)),morphName};
 
+/* ---------- the logo (design edit 5): the header's wordmark on the card pictures, and its eye ---------- */
+// The card pictures draw the header's own shapes as paths, so an export stays sharp at any size: eye open, pupil at rest, never the lid.
+// x and y: the left edge of the S and the baseline; h: the height of the capitals
+const LOGO=[...document.querySelectorAll('#logo>path,#logo>polygon,#logo>circle,#pup>polygon')].map(e=>{const g=n=>e.getAttribute(n),k=e.localName,q=k==='path'?new Path2D(g('d')):new Path2D();
+ if(k==='polygon'){g('points').trim().split(/\s+/).forEach((v,i)=>{const [x,y]=v.split(',').map(Number);i?q.lineTo(x,y):q.moveTo(x,y)});q.closePath()}
+ if(k==='circle')q.arc(+g('cx'),+g('cy'),+g('r'),0,TAU);
+ return [q,g('fill'),g('stroke'),+g('stroke-width')]});
+function logoMark(c,x,y,h){const s=h/101.25;c.save();c.translate(x-13.2*s,y-170*s);c.scale(s,s);
+ for(const [q,f,st,lw] of LOGO){if(f&&f!=='none'){c.fillStyle=f;c.fill(q)}if(st){c.strokeStyle=st;c.lineWidth=lw;c.stroke(q)}}c.restore()}
+// The eye, the header's only motion. The pupil slides toward the pointer while it is over the page, at most the 11.16 units of the
+// logo's eye frames to either side (docs/research/logo/eye-frames; about a third of the iris's radius) and 7 up or down (the slit is
+// nearly as tall as the iris, whose edge hides what passes it), in full once the pointer is 160 px away; it stays turned toward the
+// last tap where nothing hovers. It blinks every 6 to 12 seconds (150 ms, the lid from the top). When a full tail drops in the
+// playback and no pointer is on the page, it glances at the foot of the tree once, as the gecko watches its own tail (WATCH), then
+// looks back where it was looking. CSS moves the pupil and the lid: no frame loop, and a pointer move that doesn't change the pupil
+// writes nothing. With reduced motion none of it runs: still, eye open.
+let eyeCyc=0,eyeDrop=()=>{};
+if(!RM){const svg=$('#logo'),pup=$('#pup'),far=11.16,farY=7;let at=null,rest=null,live=false,was='',gl=0;
+ // where the eye is on the page, read once and again after a resize (the heading is the first thing on the page: nothing above it moves it)
+ const eye=()=>{if(!at){const r=svg.getBoundingClientRect(),s=r.width/651.9;at=[r.left+scrollX+581.44*s,r.top+scrollY+(119.38-60.8)*s]}return at};
+ const look=to=>{let v='';if(to){const [ex,ey]=eye(),dx=to[0]-ex,dy=to[1]-ey,d=Math.hypot(dx,dy)||1,m=Math.min(1,d/160)/d;v=`translate(${Math.round(dx*m*far*2)/2}px,${Math.round(dy*m*farY*2)/2}px)`}
+  if(v!==was)pup.style.transform=was=v};
+ addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;live=true;rest=[e.pageX,e.pageY];if(!gl)look(rest)},{passive:true});
+ addEventListener('pointerdown',e=>{rest=[e.pageX,e.pageY];if(!gl)look(rest)},{passive:true});
+ document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;live=false;rest=null;if(!gl)look(null)},{passive:true});
+ addEventListener('resize',()=>{at=null},{passive:true});
+ eyeDrop=()=>{if(live)return;const r=stage.getBoundingClientRect();look([r.left+scrollX+r.width/2,r.bottom+scrollY]);clearTimeout(gl);gl=setTimeout(()=>{gl=0;look(rest)},1100)};
+ const blink=()=>{if(!document.hidden){svg.classList.add('blink');setTimeout(()=>svg.classList.remove('blink'),250)}setTimeout(blink,6000+Math.random()*6000)};
+ setTimeout(blink,6000+Math.random()*6000)}
+
 /* ---------- loop ---------- */
 function frame(now){
  const ms=now-last,dt=Math.min(.05,ms/1000);last=now;FDT=dt;
@@ -1551,7 +1592,7 @@ function frame(now){
   if(playing){if(!RM&&p<P_END-.1&&p+dt>=P_END-.1){blinkT=time;blinkD=.35;nextBlink=time+3}p=Math.min(P_END,p+dt);T=Math.min(DAYS,dOf(p));slider.value=T;if(p>=P_END){playing=false;label()}}
   let tg=RM?0:.12*Math.sin(time*.5);
   if(ptr){const fx=BX[0]-BX[ipv],fy=BY[0]-BY[ipv],px=ptr.x-BX[ipv],py=ptr.y-BY[ipv],d=Math.atan2(fx*py-fy*px,fx*px+fy*py);if(Math.abs(d)<2)tg=Math.max(-.4,Math.min(.4,d))}
-  tailNow();if(WATCH&&!ptr)tg=.25*Math.max(-1,Math.min(1,(WATCH[0]-BX[ipv])/60));
+  tailNow();if(playing&&curCyc>eyeCyc)eyeDrop();eyeCyc=curCyc;if(WATCH&&!ptr)tg=.25*Math.max(-1,Math.min(1,(WATCH[0]-BX[ipv])/60));
   headA+=(tg-headA)*Math.min(1,dt*3);
   if(!RM){const e=Math.round(.105*Lb/STEP),lt=ptr&&Math.hypot(ptr.x-X[e],ptr.y-Y[e])<220?.18:.32;lidB+=(lt-lidB)*Math.min(1,dt*4)}
   pose();
