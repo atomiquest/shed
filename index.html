@@ -315,8 +315,9 @@ const FS=LIVE&&snap.fair_set?snap.fair_set:null;
 // count only launches followed from birth (item 4). Snapshots from before either change fall back to every fair launch
 const RTON=!!(FS&&FS.random_time),D1=t=>!RTON||t.rt,F1=t=>t.fk===1;
 const dayOf=v=>new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
-// 30-day figures need 30 days of following from birth (CLAUDE.md, "Fair survival"); week-one figures need launches 7 days old
-const MONTH_FROM=LIVE&&snap.followed_since?Date.parse(snap.followed_since)+30*DAYMS:null,WEEK_FROM=FS&&snap.week_from?Date.parse(snap.week_from):null;
+// 30-day figures need 30 days of following from birth (CLAUDE.md, "Fair survival"); week-one figures wait for WEEK_MIN
+// week-old launches on every launchpad (WK, below; the snapshot's week_from is only when the first launch is a week old)
+const MONTH_FROM=LIVE&&snap.followed_since?Date.parse(snap.followed_since)+30*DAYMS:null;
 const asOf=LIVE?new Date(snap.generated_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC':'';
 const money=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 // formatters made once (toLocaleDateString builds one on every call, which shows in a phone's frame time)
@@ -831,7 +832,25 @@ function labels(){
 /* ---------- words ---------- */
 const statEl=$('#stat');statEl.addEventListener('animationend',()=>statEl.classList.remove('arrive'));const dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#tip'),lps=$('#lps');
 const fair=t=>!LIVE||!!FS||t.f||t.L>=DAYS-14,FAIR=toks.filter(fair),MONTH=LIVE&&FAIR.filter(t=>F1(t)&&t.L<=DAYS-30).length>=50&&!(MONTH_FROM>Date.parse(snap.generated_at)),AMAX=MONTH?30:7,STEPS=MONTH?[...Array(31).keys()]:Array.from({length:29},(_,i)=>i/4),S7={},S30={};
-const H1=LIVE&&!FAIR.some(t=>t.L<=DAYS-7),HZ=H1?1:7;
+/* Week-one figures wait until every launchpad has WEEK_MIN launches at least a week old (freeze item 10; data-analyst, 3 Dec),
+   and all rows switch together so they stay comparable. Why 100: week-one survival is near zero (October: 2 of 1,000 on
+   Pump.fun), so most rows will read 0, and with none lasting, 100 launches give a 95% range of up to 3.7%, about as tight as
+   the day-one ranges the rows replace (3.5 to 6 points wide on 3 Dec); 50 would give up to 7.2%, vaguer than day one. Counted
+   over every launch in the snapshot, as rule_check counts judged_week (the scene may show an even subset). Week one counts
+   every launch, not only rt: the candle edge that lifts end-of-hour picks moves which 24 hours count as the first day, and by
+   1.5 days the edge shows no gap (bias check, docs/PLAN.md). WK.at: when the last launchpad reaches WEEK_MIN (exact from the
+   launches already sampled; estimated from the last 2 days' sampling rate if some launchpad hasn't had WEEK_MIN launches yet) */
+const WEEK_MIN=100,WK=(()=>{if(!LIVE)return null;const by=new Map();
+ for(const x of snap.tokens)if(LPM[x.lp]&&x.L>=0&&x.L<=DAYS&&(FS||x.f||x.L>=DAYS-14)){if(!by.has(x.lp))by.set(x.lp,[]);by.get(x.lp).push(+x.L)}
+ let min=Infinity,at=-Infinity,est=false,last=null;
+ for(const l of LP){const a=by.get(l.id);if(!a)continue;a.sort((p,q)=>p-q);min=Math.min(min,a.filter(v=>v<=DAYS-7).length);let t=null;
+  if(a.length>=WEEK_MIN)t=a[WEEK_MIN-1]+7;else{const r=a.filter(v=>v>DAYS-2).length/2;if(r>0){t=DAYS+(WEEK_MIN-a.length)/r+7;est=true}}
+  if(t===null||at===null){at=null;continue}if(t>at){at=t;last=l}}
+ return{min,est,last,at:at===null||!Number.isFinite(at)?null:T0+at*DAYMS}})();
+const H1=LIVE&&WK.min<WEEK_MIN,HZ=H1?1:7;
+// when week one starts, in words: the hour it is reached (the page switches at the first data refresh after it)
+const wkHour=v=>{const h=Math.ceil(v/36e5)*36e5;return `${new Date(h).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})} UTC on ${dayOf(h)}`},
+ upTo=n=>(Math.ceil(wilson(0,n)[1]*1000-1e-9)/10).toFixed(1),wkWhen=()=>!WK||WK.at===null?'':WK.est?`about ${dayOf(WK.at)} at the current sampling rate`:`after ${wkHour(WK.at)}`;
 const RC=LIVE&&snap.rule_check,rcK=(a,b)=>id=>{const k=RC&&RC[a],n=RC&&RC[b];return k&&n&&Number.isFinite(k[id])&&Number.isFinite(n[id])?[k[id],n[id]]:null},
  rcM=rcK('lasted_month_followed','judged_month_followed'),rcN=id=>{const k=RC&&RC[H1?(RTON?'lasted_day_rt':'lasted_day'):'lasted_week'],n=RC&&RC[H1?(RTON?'judged_day_rt':'judged_day'):'judged_week'];return k&&n&&Number.isFinite(k[id])&&Number.isFinite(n[id])?[k[id],n[id]]:null};
 const wilson=(k,n)=>{const z=1.959964,p=k/n,z2=z*z,den=1+z2/n,c=(p+z2/(2*n))/den,h=z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/den;return[Math.max(0,c-h),Math.min(1,c+h)]},
@@ -858,7 +877,7 @@ function statText(){
  if(T>=DAYS&&!HOLD){const dd=n-al-au,lw=FS?(n===1?'launch':'launches'):what;
   // storyteller, 3 Dec: one plain fact, the drop-off, at every width; survival stays in the rows, except that a launchpad keeps its
   // judged count as in its row (spec point 7)
-  let sv='';if(filter){const fl=FAIR.filter(t=>t.lp.id===filter),[s7,n7]=survN(fl,7),[s30,n30]=MONTH?survN(fl.filter(F1),30):[0,0],[s1,n1]=survN(fl.filter(D1),1);
+  let sv='';if(filter){const fl=FAIR.filter(t=>t.lp.id===filter),[s7,n7]=H1?[0,0]:survN(fl,7),[s30,n30]=MONTH?survN(fl.filter(F1),30):[0,0],[s1,n1]=survN(fl.filter(D1),1);
    sv=n7?` ${s7?fmt(s7):'None'} of ${fmt(n7)} judged lasted a week${MONTH&&n30?`, ${s30?fmt(s30):'none'} of ${fmt(n30)} a month`:''}.`:n1?` ${s1?fmt(s1):'None'} of ${fmt(n1)} judged lasted a day.`:''}
   return `${filter?`${nm}: `:''}${fmt(dd)} of ${fmt(n)} ${lw} dropped off; ${fmt(al)} still trading${au?`, ${fmt(au)} liquidity unknown`:''}.${sv}`}
  if(!n)return `${dstr(T)}. The tail is about to grow.`;
@@ -1099,7 +1118,7 @@ function howNote(){
    :[`A token counts as still trading if ${ruleShort()}. Liquidity comes from `,EP.multi,'.']);
   codeText($('#how3'),[ru.volume_24h_usd!=null?`Otherwise a token dropped off at the end of the last 4-hour candle that closed 24 hours with $${fmt(ru.volume_24h_usd)} of trading (one hour after launch if none did), or at the snapshot time if only its liquidity fell short. The candles come from `:'Otherwise a token dropped off at the end of its last 4-hour candle with that much trading. The candles come from ',EP.ohlcv,
    `, so times are good to about 4 hours.${lo.share_of_peak!=null&&lo.min_candle_usd!=null?` Its scale turns pale (loosening) from the end of its last 4-hour candle with at least $${fmt(lo.min_candle_usd)} traded and at least ${fmt(Math.round(lo.share_of_peak*100))}% of its busiest candle, and falls into the tail when it drops off.`:' Shortly before it drops off its scale turns pale (loosening), then falls into the tail.'}`])}
- $('#how4').textContent=`Each row is a launchpad as CoinGecko lists it, ${FS?`with up to ${fmt(FS.per_launchpad_per_hour)} launches an hour sampled from each`:'each sampled the same way'} and followed the same way.${H1&&RTON?` Day-one figures count only launches sampled at a random time in their hour${FS.random_time_from?` (from ${dayOf(Date.parse(FS.random_time_from))}; earlier hours were sampled again the same way where they were under ${fmt(FS.backfill_days)} days old)`:''}${$('#month').hidden?'':', as "A month later" samples a whole week at random'}. Before that, SHED took the newest launches of each hour, which made day one look better than it was; those launches still count in every other figure.`:''}${LIVE?' There is no total for all launchpads: Pump.fun makes most launches, but SHED samples it no more often than the others, so a plain total would mostly count the smaller launchpads.':''}${H1&&WEEK_FROM?` Week-one figures start on ${dayOf(WEEK_FROM)}.`:''}${!MONTH&&MONTH_FROM?` 30-day figures for these launches start on ${dayOf(MONTH_FROM)}, when the first ones followed from birth are 30 days old${!$('#month').hidden?'; until then, "A month later" shows an earlier week':''}.`:''}`}
+ $('#how4').textContent=`Each row is a launchpad as CoinGecko lists it, ${FS?`with up to ${fmt(FS.per_launchpad_per_hour)} launches an hour sampled from each`:'each sampled the same way'} and followed the same way.${H1&&RTON?` Day-one figures count only launches sampled at a random time in their hour${FS.random_time_from?` (from ${dayOf(Date.parse(FS.random_time_from))}; earlier hours were sampled again the same way where they were under ${fmt(FS.backfill_days)} days old)`:''}${$('#month').hidden?'':', as "A month later" samples a whole week at random'}. Before that, SHED took the newest launches of each hour, which made day one look better than it was; those launches still count in every other figure.`:''}${LIVE?' There is no total for all launchpads: Pump.fun makes most launches, but SHED samples it no more often than the others, so a plain total would mostly count the smaller launchpads.':''}${!LIVE?'':H1?` Week-one figures wait until every launchpad has ${fmt(WEEK_MIN)} launches at least a week old${WK.at===null?'':WK.est?`, about ${dayOf(WK.at)} at the current sampling rate`:`: the launches sampled so far get there by ${wkHour(WK.at)}${WK.last?` (${WK.last.name} last)`:''}, and the rows switch at the next data refresh`}. With none lasting a week, ${fmt(WEEK_MIN)} launches give a 95% range of up to ${upTo(WEEK_MIN)}%, about as narrow as the day-one ranges; ${fmt(WEEK_MIN/2)} would give up to ${upTo(WEEK_MIN/2)}%.`:` Week-one figures started once every launchpad had ${fmt(WEEK_MIN)} launches at least a week old, and count every launch${RTON?', also those picked at the end of their hour: the 4-hour candle edge only shifts which 24 hours count as the first day':''}.`}${!MONTH&&MONTH_FROM?` 30-day figures for these launches start on ${dayOf(MONTH_FROM)}, when the first ones followed from birth are 30 days old${!$('#month').hidden?'; until then, "A month later" shows an earlier week':''}.`:''}`}
 // who the scales are: launches followed from birth, plus the backfill (snapshot fields; the old look-back for older snapshots)
 function ledeWhen(){if(!FS)return `from the last ${Math.round(DAYS)} days`;
  const nf=toks.filter(t=>t.fk===1).length,nb=toks.length-nf;
@@ -1258,8 +1277,8 @@ T=RM?DAYS:0;slider.max=DAYS;slider.value=T;
 timeline();
 setLede();
 try{monthView()}catch(e){$('#month').hidden=true;$('#howm').hidden=true}
-{const st=[];if(H1&&WEEK_FROM)st.push(`week-one figures start on ${dayOf(WEEK_FROM)}`);if(!MONTH&&MONTH_FROM)st.push(`30\u2011day figures ${st.length?'on':'start on'} ${dayOf(MONTH_FROM)}`);
- $('#ptext').textContent=`Share of tokens still trading ${H1?'one day':MONTH?'one week and one month':'one week'} after launch${st.length?` (${st.join(', ')})`:''}. Pick a launchpad to light up its scales on the gecko.`}
+{const st=[];if(H1)st.push(`week-one figures start once each launchpad has ${fmt(WEEK_MIN)} launches a week old${WK.at===null?'':`, ${wkWhen()}`}`);if(!MONTH&&MONTH_FROM)st.push(`30\u2011day figures ${st.length?'on':'start on'} ${dayOf(MONTH_FROM)}`);
+ $('#ptext').textContent=`Share of tokens still trading ${H1?'one day':MONTH?'one week and one month':'one week'} after launch${st.length?` (${st.join('; ')})`:''}. Pick a launchpad to light up its scales on the gecko.`}
 howNote();
 // the source line next to the controls: where the data shown comes from, and a link to "How we count"
 function srcNote(){const src=$('#src1'),a=document.createElement('a'),txt=MODE==='wallet'?(WSAMPLE?'This sample wallet is made up for the preview; a real wallet is read from CoinGecko and Solana RPC.':"This wallet's launchpad tokens, from CoinGecko data and Solana RPC."):LIVE?`Live CoinGecko data as of ${asOf}.`:'This preview uses sample data, not real launches.';
