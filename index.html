@@ -200,7 +200,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  </div>
  <figure class="scene">
   <section class="stage" id="stage"><canvas id="cv" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana token"></canvas><div class="tip" id="tip" hidden></div></section>
-  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading <i class="sw p"></i>Pale: about to stop, or stopped<span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="own">These labels are SHED's, from CoinGecko data</span></p><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
+  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading <i class="sw p"></i>Pale: about to stop, or stopped<span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
 </main>
 <section class="band panel">
@@ -1278,12 +1278,14 @@ function wFacts(j,list,sample){
 const wst=$('#wstatus'),wact=$('#wact'),demo=$('#demo'),addrEl=$('#addr');
 const short=a=>a.slice(0,4)+'…'+a.slice(-4);
 const OFFLINE='Wallet lookups run on the live site, which checks each token with CoinGecko on its server. Try the sample wallet to see how it looks.';
+function capSrc(){const sm=isSample();$('#srcattr').hidden=sm;$('#lgown').hidden=sm;const m=$('#madeup');m.hidden=!sm;
+ m.textContent=MODE==='wallet'?'Made-up sample wallet, not CoinGecko data':'Sample data for the design preview, not CoinGecko data'}
 function useData(list,days,t0){
  toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
  alloc();ranks();build();schedule();filter=null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
  slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));
- setLede();
+ setLede();capSrc();lpWant=undefined;
  srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
@@ -1402,7 +1404,7 @@ function monthView(){
 $('#psrc').hidden=!LIVE;
 $('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));
 if(LIVE)$('#note').textContent=`A token is "still trading" while ${ruleShort()}. That label and "dropped off" are SHED's, from CoinGecko data, not CoinGecko fields; live data as of ${asOf}.${H1&&RTON?' Day-one figures count only launches sampled at a random time in their hour; How we count, below, says why.':H1&&!$('#month').hidden?' The day-one figures come from the newest launches of each hour and run high: when an hour ends on a 4-hour candle boundary, a launch\'s first-hour trading counts toward its first day. "A month later" picks launches at random across a whole week.':''}`;
-build();schedule();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
+build();schedule();capSrc();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
 document.fonts&&document.fonts.ready.then(()=>statMin());
 const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage);
 requestAnimationFrame(frame);
