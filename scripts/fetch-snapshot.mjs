@@ -5,7 +5,7 @@
 // CoinGecko's launch listings start dropping dead pools when launches are about 7 days old, and a dead launch can't
 // be found afterwards, so every launch in the snapshot was sampled while its pool was still listed and is followed
 // on every run from then on (data/registry.json, written only by this script):
-//   f: 1  followed from birth: first sampled within FROM_BIRTH_HOURS of launch (the regular runs, twice a day)
+//   f: 1  followed from birth: first sampled within FROM_BIRTH_HOURS of launch (the regular runs, four times a day)
 //   f: 2  backfilled: first sampled later, but under BACKFILL_DAYS old (the launches from the days before SHED
 //         started following, and any hours a missed run left for the next one)
 // Each run samples every full UTC hour of launches in the last BACKFILL_DAYS that the registry has not sampled yet:
@@ -240,7 +240,8 @@ const rand01 = s => { let x = fnv(s); x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b
 //   - otherwise, for each time T, the launch created last before T (from the hour's newest page when T falls inside
 //     it, else from one more call for the pools created between the hour's start and T); when no launch of the hour
 //     came before T, the hour wraps round to its newest launch.
-// Either way every launch of the hour has the same chance in expectation, whatever its minute. The times come from
+// Either way a launch's minute doesn't change its chance of being picked; within a burst of launches, though, the
+// chance follows the gap before the next launch, so launches in quick succession (often bots) are picked a little less. The times come from
 // RT.seed, the launchpad and the hour, so a run can be replayed (CoinGecko's listing at the time aside).
 // Registry entries sampled this way carry rt: 1; the snapshot marks those tokens rt: 1, and only they count toward
 // day-one figures (rule_check.judged_day_rt / lasted_day_rt). Earlier entries stay in the registry, the fair set and
