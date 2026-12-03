@@ -95,6 +95,13 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - **One way of counting:** the closing sentence says "3 with warning signs" (of the 5 with a known pool) while the legend says "10 of 27"; make the sentence, the legend, "Share this gecko" and "How we count" count the same way (designer and storyteller pick the wording; every figure read from `warning_signs`).
    - **Remember a launch's pools** (the data-analyst's fix, approved): keep in the registry which pools a launch's candles were read from and read the same pools next time, so a history can't lose a pool from one run to the next (1 of 1,419 launches was hit on 3 Dec; no headline figure moved). Re-run the reuse audit after.
 
+7. **Scales: bigger on the back, smaller on the tail, and clean** (atomiquest, 3 Dec, with a PBS NewsHour animation of the fish-scale gecko, *Geckolepis megalepis*, which has the largest scales of any gecko and tears them off to escape predators: "we have it vice versa", and "the logo's D is a scale now: make sure the scales are right, don't spill over the tail's edge and don't look crooked"). Designer, then qa-tester.
+   - **Sizes:** today the back's scales are about half the tail's. Turn it round: the back's scales as large as each band's busiest moment allows (report the binding band and the size), the tail's clearly smaller (designer's ratio, about 0.6 of the back's). A tail then holds more of the dead and drops less often; "Each tail holds N dead tokens" stays computed. Spec "Skin" point 9 changes with it.
+   - **Shape:** every scale a regular hexagon, crisp, never stretched or skewed, the same proportions as the logo's scale. The token card's hexagon matches the logo icon exactly (points left and right). On the gecko, the designer picks the orientation that tiles cleanly in rows across the body.
+   - **Edges:** no scale crosses the outline of the body or tail; at the edge, skin or a clean cut along the outline, never a tile sticking out. On the curl (seen on 3 Dec: tiles overlapping and turned at odd angles), tiles shrink with the tail's width so they never overlap; a pale scale only ever lands in a whole tile inside the outline.
+   - Same in the wallet view and in every period; check at 1,440 and 390 and on a slow phone.
+   - Storyteller, optional: the fish-scale gecko is a real animal that sheds its scales to survive, a naturalist line for the demo or "How we count" (sources: PBS NewsHour, NPR, National Geographic, Feb 2017).
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
