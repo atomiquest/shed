@@ -101,7 +101,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .scrub input{width:100%;height:44px;margin:0;accent-color:var(--skin);cursor:pointer}
 .strip{display:block;width:100%;height:16px;margin:0 0 -8px}
 .ends{position:relative;height:1.5em;margin-top:-8px;font-size:13px;color:var(--mute)}.ends span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.ends span:first-child{transform:none}.ends span:last-child{transform:translateX(-100%)}
-.key{margin:2px 0 0;font-size:13px;color:var(--mute)}.key i{display:inline-block;width:10px;height:10px;margin:0 6px 0 0;border-radius:2px;vertical-align:-1px}.key i+span{margin-right:14px}
+.key{margin:2px 0 0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.key i{display:inline-block;width:10px;height:10px;margin:0 6px 0 0;border-radius:2px;vertical-align:-1px}.key i+span{margin-right:14px}.key .kp{display:inline-block}
 .when{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.day,.speed{white-space:nowrap}.day{font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}.speed{font-size:14px;color:var(--mute);transition:color .6s}.speed.flash{color:var(--skin2)}
 :focus-visible{outline:3px solid var(--skin2);outline-offset:3px}
 .wallet,.panel{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
@@ -194,7 +194,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
    <p class="when"><output class="day" id="day">1 Nov</output><span class="speed" id="speed"></span></p>
    <button class="btn ghost" id="rand" type="button">Open a random token</button>
    <div class="scrub"><svg class="strip" id="strip" viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true"></svg><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
-    <p class="key" id="key"><i id="k1"></i><span>launches sampled each day</span><i id="k2"></i><span>of those, still trading</span></p></div>
+    <p class="key" id="key"><span class="kp" id="k1p"><i id="k1"></i><span id="k1t">launches sampled each day</span></span><span class="kp"><i id="k2"></i><span id="k2t">of those, still trading</span></span></p></div>
   </div>
   <p class="srcnote" id="src1"></p>
  </div>
@@ -1152,14 +1152,22 @@ dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.
 $('#copyaddr').addEventListener('click',async()=>{const o=$('#addrout'),m=toks[cur]?.mint;try{await navigator.clipboard.writeText(String(m));o.textContent='Copied'}catch(e){o.textContent='Copying is blocked here: '+m}});
 
 
-/* ---------- the scrubber is the launch timeline: dates, launches per day, and the days that left survivors ---------- */
+/* ---------- the scrubber is the launch timeline: dates, and per launch day the tokens still trading now ----------
+   On all of Solana SHED samples about 2 launches an hour per launchpad, so launches per day are flat by design and get no bar
+   (judge review #2, fix 7); a wallet's launches per day do vary, so there they stay, behind their survivors. Linear heights, so
+   the red is the true share of the bar. "Still trading" leaves out tokens whose liquidity is unknown, as the scene's red does */
 function timeline(){
- const days=Math.ceil(DAYS),L=new Array(days).fill(0),A=new Array(days).fill(0);
+ const days=Math.ceil(DAYS),L=new Array(days).fill(0),A=new Array(days).fill(0),W=MODE==='wallet';
  for(const t of toks){const d=Math.min(days-1,Math.max(0,Math.floor(t.L)));L[d]++;if(!(t.D<=DAYS)&&!t.unk)A[d]++}
- const mL=Math.max(1,...L),mA=Math.max(1,...A),w=1000/DAYS;let svg='';
- for(let d=0;d<days;d++){const x=(d*w).toFixed(1),bw=Math.max(1,w*.8).toFixed(1);if(L[d]){const h=(16*Math.sqrt(L[d]/mL)).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.line}"/>`}
-  if(A[d]){const h=Math.max(2,16*Math.sqrt(L[d]/mL)*A[d]/L[d]).toFixed(1);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.highlight}"/>`}}
- $('#strip').innerHTML=svg;$('#k1').style.background=P.line;$('#k2').style.background=P.highlight;marks()}
+ const mA=Math.max(...A),top=W?Math.max(1,...L):Math.max(1,mA),w=1000/DAYS,hOf=n=>Math.max(3,16*n/top).toFixed(1);let svg='';
+ for(let d=0;d<days;d++){const x=(d*w).toFixed(1),bw=Math.max(1,w*.8).toFixed(1);
+  if(W&&L[d]){const h=hOf(L[d]);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.line}"/>`}
+  if(A[d]){const h=hOf(A[d]);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.red}"/><rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="1.5" fill="${P.redHi}"/>`}}
+ $('#strip').innerHTML=svg;const k1=$('#k1'),k2=$('#k2');k1.style.background=P.line;k2.style.background=P.red;k2.style.boxShadow=`inset 2px 2px 0 ${P.redHi}`;
+ $('#k1p').style.display=W?'':'none';k2.style.display=mA?'':'none';
+ $('#k1t').textContent=`${WSAMPLE?"this sample wallet's":WOWN?'your':"this wallet's"} tokens, by launch day`;
+ $('#k2t').textContent=!mA?(W?'none of them is still trading now':'none of these launches is still trading now')
+  :W?'of\u00a0those,\u00a0still\u00a0trading\u00a0now':`launches still trading now, by launch day (most\u00a0in\u00a0a\u00a0day:\u00a0${fmt(mA)})`;marks()}
 // dates under the slider: the window's ends and the first of each month between them, dropping any that would crowd
 // months at an even step (every 1, 2, 3, 6 or 12, on the calendar) chosen as the smallest that fits, measured as drawn
 function marks(){
