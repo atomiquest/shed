@@ -369,10 +369,15 @@ let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr
 let HMAX=1440,V1=1/8,V2=3,p1=8,p2=9,P_DAYS=0,P_END=0;
 const pOf=d=>d<=1?d/V1:d<=2?p1+Math.log((V1+(V2-V1)*(d-1))/V1)/(V2-V1):p2+(d-2)/V2;
 const dOf=q=>q<=p1?q*V1:q<=p2?1+V1*(Math.exp((q-p1)*(V2-V1))-1)/(V2-V1):Math.min(DAYS,2+(q-p2)*V2);
-function clock(){HMAX=DAYS*24;V1=1/8;V2=Math.max(V1*2,Math.round((DAYS-2)/20*2)/2);p1=1/V1;p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS)}
-// height from the hips (0) to the shoulders (1): log of age in hours (docs/specs/hourglass.md, rule 2)
-const ht=h=>Math.log1p(Math.max(0,h))/Math.log1p(HMAX);
+function clock(){HMAX=DAYS*24;V1=1/8;V2=Math.max(V1*2,Math.round((DAYS-2)/20*2)/2);p1=1/V1;p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS);heights()}
+// height from the hips (0) to the shoulders (1), evenly spaced bands (docs/specs/hourglass.md, "Height", changed 3 Dec):
+// the band lines below the window's oldest age sit at equal steps up the back (At launch just above the hind thighs, so every
+// label sits between the legs), the top band (last line to the oldest age) gets three quarters of a step, clear of the front legs; and within each band height is the log of age, so a scale still climbs smoothly
 const BANDS=[[0,'At launch'],[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[168,'1 week'],[720,'1 month']];
+let HB=[0],HL=[0],HS=1,HTOP=1;
+function heights(){HB=BANDS.map(b=>b[0]).filter(a=>a<HMAX);HL=HB.map(a=>Math.log1p(a));HS=1/(HB.length-.25);HTOP=Math.log1p(HMAX)}
+const ht=h=>{const l=Math.log1p(Math.max(0,h)),k=HB.length-1;for(let j=0;j<k;j++)if(l<HL[j+1])return HS*(j+(l-HL[j])/(HL[j+1]-HL[j]));
+ return Math.min(1,HS*k+(1-HS*k)*(l-HL[k])/(HTOP-HL[k]))};
 // which band a height is in; a token exactly on a band line belongs to the band above (47% of the dead stop at exactly 1 hour)
 const bandOf=h=>{let b=0;for(let q=1;q<BANDS.length;q++)if(BANDS[q][0]<HMAX&&h>=ht(BANDS[q][0])-1e-9)b=q;return b};
 const det=i=>pD[i]<=pX?pD[i]:pDet[i];
@@ -625,7 +630,7 @@ function build(){
  lb=0;for(let i=1;i<=G.base*24;i++)lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
  const r=resample(pts);BX=r.x;BY=r.y;M=BX.length;Ltot=(M-1)*STEP;Lb=lb;ib=Math.round(Lb/STEP);ipv=Math.round(.27*Lb/STEP);
  [X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO]=Array.from({length:10},()=>new Float32Array(M));
- iHip=Math.round(.92*Lb/STEP);iSh=Math.round(.38*Lb/STEP);iB=Math.min(M-1,ib+3);
+ iHip=Math.round(.8*Lb/STEP);iSh=Math.round(.38*Lb/STEP);iB=Math.min(M-1,ib+3);
  // rest pose: normals and widths, used for the skin and the dropped tails
  BNX=new Float32Array(M);BNY=new Float32Array(M);RW=new Float32Array(M);
  for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=BX[b]-BX[a],ty=BY[b]-BY[a],l=Math.hypot(tx,ty)||1;BNX[i]=-ty/l;BNY[i]=tx/l;const s=i*STEP;RW[i]=i<=ib?kf(BODY,s/Lb):tailW((s-Lb)/(Ltot-Lb))}
@@ -666,9 +671,10 @@ function legs(){
   const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.025*Math.sin(time*1.3+tf*9+sg);
   const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
   const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55;
-  // diagonal stride: same-side front and hind legs are posed opposite; widths taper from upper limb to wrist
-  const [u,l,hd,L1,L2,TLn,W1,W2,ang,len]=front?[dir(.35+.25*sg+wob,tx,ty),dir(1.15-.15*sg-wob,-tx,-ty),dir(.75,-tx,-ty),36,31,21,26,16,[-1.2,-.6,0,.6,1.15],[.62,.92,1,.95,.7]]
-   :[dir(.3+.25*sg+wob,-tx,-ty),dir(1.2+.15*sg-wob,tx,ty),dir(.7,tx,ty),42,35,23,26,16,[-1.1,-.5,.05,.55,1.05],[.6,.88,1,1.05,.72]];
+  // diagonal stride: same-side front and hind legs are posed opposite; widths taper from upper limb to wrist. The open side
+  // (arm reaching forward, leg back) is the left, where the band labels are, so they sit clear of the elbow and knee
+  const [u,l,hd,L1,L2,TLn,W1,W2,ang,len]=front?[dir(.35-.25*sg+wob,tx,ty),dir(1.15+.15*sg-wob,-tx,-ty),dir(.75,-tx,-ty),36,31,21,26,16,[-1.2,-.6,0,.6,1.15],[.62,.92,1,.95,.7]]
+   :[dir(.3-.25*sg+wob,-tx,-ty),dir(1.2-.15*sg-wob,tx,ty),dir(.7,tx,ty),42,35,23,26,16,[-1.1,-.5,.05,.55,1.05],[.6,.88,1,1.05,.72]];
   const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
   for(let q=0;q<5;q++){const a=ang[q]*sg,c=Math.cos(a),s=Math.sin(a),dx=hd[0]*c-hd[1]*s,dy=hd[0]*s+hd[1]*c,ln=TLn*len[q];toes.push([wx+dx*ln*.9,wy+dy*ln*.9,Math.atan2(dy,dx)]);pads.push(toes[q])}
   for(const [col,e] of [[P.limbEdge,4],[lk.limb,0]]){ctx.strokeStyle=col;ctx.fillStyle=col;
@@ -826,7 +832,7 @@ function labels(){
  // the end beat: still trading next to the shoulders, dropped off next to the pile
  const a=clamp01((p-(P_END-.5))/.4);if(a>0){ctx.save();ctx.translate(0,RM?0:(1-easeOut(a))*6/k);ctx.globalAlpha=a;let n=0,al=0,au=0,y0=1e9,y1=-1e9;
   for(let i=0;i<N;i++){if(filter&&toks[i].lp.id!==filter)continue;n++;if(toks[i].D>DAYS){if(toks[i].unk)au++;else al++;if(VIS[i]){y0=Math.min(y0,SY[i]);y1=Math.max(y1,SY[i])}}}
-  const big=(W<640?24:30)/k,small=(W<640?12:14)/k,xr=G.w/2+92;
+  const big=(W<640?24:30)/k,small=(W<640?12:14)/k,xr=G.w/2+104;
   if(al+au&&y1>=y0){ctx.strokeStyle=tint(P.ink,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,y0);ctx.lineTo(xr-8,y0);ctx.lineTo(xr-8,y1);ctx.lineTo(xr-14,y1);ctx.stroke()}
   const yt=al+au?y0:G.h*.25;ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xr,yt+big*.35);
   ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('still trading',xr,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xr,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xr,yt+big*.35+small*4.3)}
