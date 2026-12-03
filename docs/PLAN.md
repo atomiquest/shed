@@ -18,6 +18,20 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 
 How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
+## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
+
+Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
+
+1. The dead wait on the back while a new tail grows (designer's proposal; spec rule amended 3 Dec in "On screen"): they stay pale on the back until their tail scale exists, then fall; counts still change at `D`.
+2. Page order: the gecko, then the finding ("Survival by launchpad" and "A month later"), then "Check your own wallet", then "How we count". On desktop the finding may sit below the closing sentence so the headline lands first (designer's call).
+3. Legend: the ring line carries the count ("Red ring: 17 trading, liquidity unknown", counted in code), and the closing sentence drops it to fit two lines.
+4. Legend wording: "Pale: about to stop, or stopped".
+5. A launchpad row click scrolls the scene into view before lighting its scales (instant with reduced motion).
+6. "Share this gecko" (the one exception to the freeze): a 1,200 × 630 card drawn with the wallet-card renderer for all of Solana: the end frame of the gecko, the closing sentence, October's finding (7, 2 and 1 of 1,000 Pump.fun launches, from `data/sample-30day-summary.json`), the snapshot time and the attribution. Share on X, Copy image (Share image on phones), Save image, from a button by the closing sentence. Figures computed in code, never typed.
+7. Judge review #2 fix 7: the timeline's daily bars all look the same; show something that varies (for example, still trading by day) or drop them. Designer's call.
+8. Judge review #2 fix 6: in sample mode, the spot under the made-up gecko reads "Made-up sample wallet, not CoinGecko data"; the GeckoTerminal credit stays beside every real figure.
+9. Judge review #2 fix 4, last, once the page has settled (by 10 Dec): README screenshots from one snapshot: the end of playback at 1,440, the 390 phone, a token card, the sample wallet card captioned as made up.
+
 ## Coder queue, feature freeze (set 3 Dec afternoon; atomiquest: "we keep adding features without mastering our main goal")
 
 No new features. Everything below makes the main thing better: Solana's long tail as a gecko, with real numbers, that looks and moves well enough to share. Same rules as before: one small commit per item, pushed; tick it here; data-analyst before any figure changes, qa-tester before visual pushes; check live at 1,440 and 390 px with zero console errors. If something tempts you to add a feature, write it under "Open questions for you" instead.
@@ -300,20 +314,19 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Data refresh four times a day (3 Dec) | `17 */6 * * *`, about 1,200 calls a day, so one missed run still leaves a sample within 13 hours. The scheduled run did fire on 3 Dec at 05:02 UTC |
 | Backfill Bonk.fun and StonkFun for 1 Dec (3 Dec) | They were added after the ledger marked those hours sampled; backfilled as `f: 2` before 7 Dec 10:00 UTC, when those hours pass the 6-day limit |
 | 30-day figure counts only launches followed from birth (3 Dec) | Cleanest, and the page already says 31 Dec. Backfilled launches stay out of it |
+| "Lasted a day" stays at 24 hours (3 Dec) | It's what people understand; the knife edge near the 24-hour mark is noise the intervals already show. Not moved to 28 hours |
+| The dead wait on the back while a new tail grows (3 Dec) | The designer's proposal: the new tail grows back clean, the best moment of the playback. Counts still change at the drop-off; spec rule on the 0.4 s cap amended |
+| Page order: gecko, finding, launchpads, wallet (3 Dec) | Matches the field note and the demo, and saves the demo two scrolls |
+| "Share this gecko": the one exception to the freeze (3 Dec) | Until now people could share a dead token or a wallet, never the finding itself, and "would people share it" is the track's own question. Reuses the wallet-card renderer; no other new behaviour |
+| Legend: "Pale: about to stop, or stopped" (3 Dec) | Pale scales on the back are still trading; a wording fix instead of a legend that changes during playback |
 | One X post when the product is ready (3 Dec) | atomiquest: post once there's a working product worth showing, not during the build. It still goes up before submitting, as the kit asks |
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
 ## Open questions for you
 
+- The demo script's questions in `docs/demo.md` (which wallet on camera, captions, hook figures, attribution in the video): for the recording on 13 Dec; atomiquest and OG SHED go through them on 10 Dec.
 - ~~**Week-one figures start from tiny samples (data-analyst, 3 Dec).** From the first refresh after 3 Dec 16:22 UTC the launchpad rows switch from day-one to week-one figures, from about 4 to 6 launches per launchpad at first. Should the page keep showing day one until each launchpad has a minimum number of week-old launches (the data-analyst can propose the number)?~~ Settled by judge review #2, fix 1 (3 Dec): the rows keep day one until every launchpad has 100 launches a week old (`WEEK_MIN`), all switching together; with the launches sampled so far that is 9 Dec 02:56 UTC (Bonk.fun last), so the 9 Dec 06:17 refresh. Week one counts every launch, not only `rt` (bias check, run of 3 Dec for fix 1).
-- **"Lasted a day" sits on a knife edge (data-analyst, 3 Dec; a rule change, so yours).** Even with random-time sampling, many day-one survivors drop off within an hour or so of the 24-hour mark (9 of 84 in the November week, 14 of 30 in the December check), so a day-one result hangs on minutes. Judging "lasted a day" one 4-hour candle later (28 hours) would steady it. Keep 24 hours, or move to 28?
-- **The next tail's dead waiting while it grows back (designer, 3 Dec; changes a spec rule).** The designer wants the dead that stop while a new tail is growing to wait, pale, on the back until their tail scale exists, so the new tail grows back clean instead of 17 to 35% pale. That breaks the spec's "never more than 0.4 s after the drop-off" (docs/specs/hourglass.md). No figure changes; counts still change at the drop-off time. Built without it for now; say if it should go in.
-- **Page order and the story (storyteller, 3 Dec; layout).** The page runs gecko, wallet, launchpads; the field note and the demo run gecko, finding, launchpads, wallet. Moving "Survival by launchpad" and "A month later" above "Check your own wallet" would match, and save the demo two scrolls. On desktop, the finding could also sit below the closing sentence, so the headline lands first.
-- **Liquidity unknown in the legend (storyteller, 3 Dec; small new behaviour).** Showing the count in the legend's ring line ("Red ring: 17 trading, liquidity unknown") would let the closing sentence drop it and fit 2 lines with room to spare.
-- **A launchpad lights a gecko out of view (storyteller, 3 Dec; new behaviour).** At 1,440 the rows sit below the scene, so "Pick a launchpad to light up its scales" lights a gecko scrolled off screen. Scrolling the scene into view on a row click would fix it.
-- **"Pale: stopped trading" during playback (storyteller, 3 Dec; new behaviour).** Loosening scales on the back are pale and still trading; the lede explains it, the legend doesn't. A legend that changes with playback would.
 - **The demo script's questions (storyteller, 3 Dec).** `docs/demo.md` ends with eight: which wallet to show on camera (its address is visible, and it needs at least 5 launchpad tokens since 26 Nov for the comparison); whether to use captions; the hook figures the brief wanted ("thousands a day", "die within hours") that the page doesn't show; whether the attribution line is on the first screen at 1,440 × 810; and the attribution in the video description and thumbnail. Page-order and row-click questions are the ones above.
-- **Share the finding, not just a token (judge review #2, fix 8; new behaviour).** Today only token cards (mostly dead tokens) and wallet cards can be shared, and the link preview image has no figures. A "Share this gecko" card, drawn with the wallet-card renderer for all of Solana, could carry the end frame, the closing sentence, October's 7 / 2 / 1 and the attribution.
 
 ## Bias check (data-analyst)
 
