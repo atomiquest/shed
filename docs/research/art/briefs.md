@@ -57,3 +57,12 @@ The first brief, for reference:
 - **Colours:** our olive leaf green (#7AA820) on dark bark brown (#241A0F), with deep red (#8E2306) or pale yellow-green (#CDD68F) only as an accent: red means alive, pale means dead. Each idea must also work in one colour.
 - **Never:** CoinGecko's gecko mascot, its round gecko-head logo or its bright brand green, and nothing that suggests a partnership with CoinGecko; a cartoon face with a smile; coins, rockets, charts, neon, purple, gradients; any other word than SHED.
 - **Aspect:** 3:2 for the sheet; square for the single version.
+
+## 7. The wordmark becomes the gecko: open (3 Dec)
+
+- **For:** SHED's main logo. The current logo is in `docs/research/logo/` (`shed-wordmark-on-bark-1600.png`): very wide, heavy capitals S, H, E, and a D that is a hexagon scale with a golden gecko eye in it. That D and its eye stay exactly as they are.
+- **Brief:** redraw S, H and E so a gecko grows out of the letters themselves, seen from above and walking right toward its head, the D. Hind legs grow out of the H, front legs out of the E, each foot with round toe pads; in one version a tail grows out of the S's lower end and curls. The legs and tail must be part of the letter strokes, flowing out of them like hand lettering, with smooth joins and the same weight. `docs/research/logo/sketch-legs-and-tail-not-smooth.png` shows the idea done badly: there the legs and the tail are stuck on and don't continue the letters. Avoid exactly that.
+- **Make:** one sheet with three versions, each still reading as SHED at a glance: (1) legs, no tail (the gecko has already shed it, which is the joke of the name); (2) legs and a tail from the S; (3) a subtle version where only the letters' feet end in toe pads. Then one large of whichever atomiquest picks.
+- **Look:** flat shapes, no outlines, no shading, no texture, crisp edges. Olive green #7AA820 letters on bark brown #241A0F; the eye as in the current logo (iris #C2AE30, ring #9C8A22, diamond pupil #2A2110, small diamond highlight #F4EDC4).
+- **Never:** a cartoon face or smile, CoinGecko's gecko or its green, other words than SHED, any change to the D and its eye.
+- **Aspect:** 3:1 for the sheet; 3:1 for the single version. We'll redraw the chosen one in vector.
