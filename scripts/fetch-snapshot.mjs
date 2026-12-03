@@ -538,7 +538,9 @@ async function main() {
     backfill_to: iso(firstFollowed),                    // the first launch followed from birth; backfilled launches are older
     backfill_days: Number.isFinite(firstFollowed) ? +((firstFollowed - windowStart) / DAY).toFixed(1) : 0,
     week_from: iso(windowStart + 7 * DAY),              // the first fair launches are a week old: week-one figures start
-    month_from: iso(windowStart + 30 * DAY),            // the first fair launches are 30 days old: 30-day figures start
+    // 30-day figures need launches followed from birth for 30 days (CLAUDE.md, "Fair survival"; README): 30 days after
+    // followed_since, as the page's MONTH_FROM. Not window_start + 30: window_start is the backfill's first hour.
+    month_from: iso(Date.parse(registry.started_at) + 30 * DAY),
     rules: RULES,
     loosening: LOOSE,
     launchpads: LAUNCHPADS.map(lp => ({ id: lp.id, name: lp.name, sampled: scene.filter(t => t.lp === lp.id).length })),
