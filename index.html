@@ -128,6 +128,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .wform input{flex:1 1 260px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--deep);color:var(--ink);font:16px Figtree,sans-serif}
 .wform input::placeholder{color:var(--hint)}
 .wstatus{margin:12px 0 0;min-height:1.5em;color:var(--mute);max-width:70ch}
+.wfacts{margin:18px 0 0;max-width:1100px}.wvs{margin:0;max-width:70ch;color:var(--ink)}
+.wlists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 40px;margin-top:14px}
+.wlists h3{margin:0 0 6px;font:600 17px/1.3 Figtree,sans-serif}.wl{list-style:none;margin:0;padding:0;font-size:15px;color:var(--mute)}
+.wl li{padding:3px 0;font-variant-numeric:tabular-nums}.wl .linkbtn{font-weight:600;color:var(--ink);min-height:32px}.wl .more{color:var(--hint)}
+.wacc,.wcap{margin:8px 0 0;max-width:62ch;color:var(--mute);font-size:15px}.wcap:empty,.wacc:empty{display:none}
 .wact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 #wact:not([hidden]){display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .linkbtn{min-height:44px;padding:0;border:0;background:none;color:var(--skin2);font:inherit;text-decoration:underline;cursor:pointer}
@@ -193,7 +198,13 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
   <button class="btn ghost" type="submit">Show this wallet</button>
  </form>
  <p class="wstatus" id="wstatus" aria-live="polite"></p>
- <p class="srcnote">Wallet lookups read the token accounts from Solana RPC (<code>getTokenAccountsByOwner</code>), then check each token with <code>/onchain/networks/solana/tokens/multi</code> and its daily <code>/tokens/{address}/ohlcv</code> chart.</p>
+ <div class="wfacts" id="wfacts" hidden>
+  <p class="wvs" id="wvs"></p>
+  <div class="wlists"><div><h3 id="wlh"></h3><ul class="wl" id="wlive"></ul></div><div><h3 id="wdh"></h3><ul class="wl" id="wdead"></ul><p class="wacc" id="wacc"></p></div></div>
+  <p class="wcap" id="wcap"></p>
+  <p class="msrc"><span>Still trading and stopped are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+ </div>
+ <p class="srcnote">Wallet lookups find the tokens a wallet has traded with CoinGecko's <code>/onchain/wallets/{address}/pnl</code> (the token list only) or <code>/onchain/networks/solana/wallets/{address}/trades</code>, and the tokens it holds from Solana RPC (<code>getTokenAccountsByOwner</code>), then check each token with <code>/onchain/networks/solana/tokens/multi</code> and its 4-hour <code>/tokens/{address}/ohlcv</code> chart, under the same rule as the gecko above.</p>
  <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to all of Solana</button></span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
 </section>
 <section class="band panel">
@@ -964,6 +975,49 @@ function ledeHead(){if(!FS)return `Each scale on this gecko is a Solana launchpa
  const nf=toks.filter(t=>t.f&&snapF(t)===1).length,nb=toks.length-nf;
  return `Each scale on this gecko is a Solana launchpad token SHED has followed from birth since ${dayOf(snap.followed_since)}${nb?`, plus ${fmt(nb)} launched between ${dayOf(snap.backfill_from)} and ${dayOf(snap.backfill_to)}, picked up when under ${fmt(FS.backfill_days)} days old, before CoinGecko's listings start dropping dead pools (at about 7 days)`:''}.`}
 /* ---------- your wallet ---------- */
+const pct=(a,b)=>b?(100*a/b).toFixed(a/b<.1?1:0)+'%':'none';
+const T0s=()=>LIVE?Date.parse(snap.window_start):0;
+const SNAP_ALL=LIVE?snap.tokens.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L)).map(x=>({lp:x.lp,L:T0s()+x.L*DAYMS,D:x.D==null?null:T0s()+x.D*DAYMS})):[];
+/* ---------- the wallet, in facts: what's still trading, what stopped and the SOL in its accounts, and the wallet against
+   everyone SHED follows (SHED's comparison under the same rule, computed here from the lookup and the snapshot) ---------- */
+function wFacts(j,list,sample){
+ const box=$('#wfacts');box.hidden=true;$('#wvs').textContent='';$('#wlive').replaceChildren();$('#wdead').replaceChildren();$('#wacc').textContent='';$('#wcap').textContent='';
+ if(!list.length)return;
+ const now=Date.now(),H=36e5,who=sample?"this sample wallet's":WOWN?'your':"this wallet's",live=list.filter(x=>x.D==null),dead=list.filter(x=>x.D!=null).sort((a,b)=>b.D-a.D);
+ // one row per token: ticker, launchpad, and either its trading now or when it stopped; a click opens its card
+ const row=x=>{const li=document.createElement('li'),b=document.createElement('button'),i=toks.findIndex(t=>t.mint===x.m);
+  b.type='button';b.className='linkbtn';b.textContent='$'+(String(unesc(x.s||'?')).trim().replace(/^\$+/,'')||'?');if(i>=0)b.addEventListener('click',()=>openCard(i));else b.disabled=true;
+  const lp=LPM[x.lp],sp=document.createElement('span');
+  sp.textContent=` ${lp?lp.name:''} · `+(x.D==null?(x.lq==='unknown'?'liquidity unknown':money(+x.r||0)+' liquidity')+(Number.isFinite(+x.v24)&&x.v24!=null?', '+money(+x.v24)+' traded in 24 hours':''):'stopped '+dayOf(x.D))+(x.source==='traded'?' · no longer held':'');
+  li.append(b,sp);return li};
+ const MAX=12,fill=(ul,a)=>{ul.replaceChildren(...a.slice(0,MAX).map(row));if(a.length>MAX){const li=document.createElement('li');li.className='more';li.textContent=`and ${fmt(a.length-MAX)} more in the gecko's tail`;ul.append(li)}};
+ $('#wlh').textContent=live.length?`Still trading (${fmt(live.length)})`:'Still trading: none';fill($('#wlive'),live);
+ $('#wdh').textContent=`Stopped trading (${fmt(dead.length)})`;fill($('#wdead'),dead);
+ // the stopped tokens' token accounts and the SOL in them (rent deposits), read from Solana RPC; closing the accounts returns it
+ const a=j&&j.accounts;
+ if(sample)$('#wacc').textContent='A real wallet also shows how many token accounts its stopped tokens occupy and the SOL held in them.';
+ else if(a&&a.read&&a.stopped_count){const sol=a.stopped_lamports/1e9,usd=Number.isFinite(+j.sol_usd)?` (about ${money(sol*j.sol_usd)} at CoinGecko's SOL price)`:'';
+  $('#wacc').textContent=`Its stopped launchpad tokens occupy ${fmt(a.stopped_count)} token ${a.stopped_count===1?'account':'accounts'}${a.stopped_empty?`, ${fmt(a.stopped_empty)} of them empty,`:''} holding ${sol.toLocaleString('en-US',{maximumFractionDigits:sol<1?4:2})} SOL${usd} as rent deposits, which closing the accounts would return.${a.stopped_unlisted?` That includes ${fmt(a.stopped_unlisted)} stopped ${a.stopped_unlisted===1?'token':'tokens'} not listed above.`:''}${a.read==='partial'?' Not every token account could be read, so this may be short.':''}`}
+ // you against everyone: tokens judged on 4-hour candles, launched since the fair set's window start (and since the lookup's list is complete)
+ const from=Math.max(T0s(),j&&j.capped&&+j.capped.complete_since||0),mine=list.filter(x=>x.res!=='1d'&&+x.L>=from);
+ const lpCount={};for(const x of mine)lpCount[x.lp]=(lpCount[x.lp]||0)+1;
+ const top=Object.entries(lpCount).sort((p,q)=>q[1]-p[1])[0],one=top&&top[1]>=.8*mine.length&&LPM[top[0]]?top[0]:null;
+ if(sample)$('#wvs').textContent='For a real wallet, SHED compares its launchpad tokens with every launch SHED follows, under the same rule.';
+ else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with every launch it follows once at least 5 of them launched since ${dayOf(from)}; ${who==='your'?'you have':'this wallet has'} ${fmt(mine.length)}.`;
+ else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&Math.abs(x.D-x.L-H)<9e4),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>x.L<=at-DAYMS,lasted=x=>x.D==null||x.D-x.L>DAYMS;
+  const mH=mine.filter(held).length,mJ=mine.filter(x=>day(x)),mL=mJ.filter(lasted).length,eH=ev.filter(held).length,eJ=ev.filter(x=>day(x,snapNow)),eL=eJ.filter(lasted).length;
+  const vs=one?`${LPM[one].name} launches SHED follows`:'launches SHED follows';
+  $('#wvs').textContent=`Of ${who} ${fmt(mine.length)} launchpad tokens launched since ${dayOf(from)}, ${fmt(mH)} had a day with at least $${fmt(snap.rules.volume_24h_usd)} traded; of the ${fmt(ev.length)} ${vs}, ${fmt(eH)} did (${pct(eH,ev.length)}).`
+   +(mJ.length?` Still trading a day after launch: ${fmt(mL)} of ${fmt(mJ.length)}, against ${fmt(eL)} of ${fmt(eJ.length)} (${pct(eL,eJ.length)}).`:'')
+   +` SHED's comparison, from CoinGecko data.`}
+ // what the lookup couldn't cover
+ const c=j&&j.capped,bits=[];
+ if(c){if(c.tokens_left)bits.push(`${fmt(c.tokens_left)} older launchpad ${c.tokens_left===1?'token was':'tokens were'} not judged`);if(c.unreadable||c.out_of_time)bits.push(`${fmt((c.unreadable||0)+(c.out_of_time||0))} could not be read in time`);if(c.mints_left||c.mints_unread)bits.push(`${fmt((c.mints_left||0)+(c.mints_unread||0))} of its tokens were not checked`)}
+ if(a&&a.capped==='size')bits.unshift('this wallet has more token accounts than SHED reads at once, so only part of them was read');
+ if(j&&j.degraded)bits.push('some CoinGecko reads were slow; try again in a few minutes for a fuller list');
+ if(bits.length)$('#wcap').textContent='Not complete: '+bits.join('; ')+'.';
+ box.hidden=false}
+
 const wst=$('#wstatus'),wact=$('#wact'),demo=$('#demo'),addrEl=$('#addr');
 const short=a=>a.slice(0,4)+'…'+a.slice(-4);
 const OFFLINE='Wallet lookups run on the live site, which checks each token with CoinGecko on its server. Try the sample wallet to see how it looks.';
@@ -979,26 +1033,34 @@ function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r(
   const D=dd?Math.max(L+.05*DAYMS,Math.min(now-.1*DAYMS,L+Math.max(.1,Math.pow(r(),3)*40)*DAYMS)):null;
   out.push({s:(a+b).length<=9?a+b:b,n:a+' '+b,m:'sample'+i+'_'+(r()*1e9|0),lp:lp.id,L,D,c:dd?CAUSE[r()*CAUSE.length|0]:null,pk:Math.round(5e3+r()*2e5),r:dd?0:Math.round(1e3+r()*4e4),v:Array.from({length:24},(_,q)=>Math.round(Math.exp(-q/4)*(5e3+r()*3e4)))})}
  return out}
-function showWallet(addr,list,sample,own=false,cnt=null){
+function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  const now=Date.now(),ok=list.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L));
  const capped=cnt&&cnt.total>cnt.checked?` (checked ${fmt(cnt.checked)} of its ${fmt(cnt.total)} token accounts, those ending in pump or bonk first)`:'';
- if(!ok.length){wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}. Try another wallet.`;return}
+ if(!ok.length){const why=j&&j.accounts&&j.accounts.capped==='size'?` This wallet has more token accounts than SHED can read at once, so only part of it was checked.`:j&&j.degraded?' Some CoinGecko reads were slow, so try again in a few minutes.':'';
+  if(MODE==='wallet')backToSolana();$('#wfacts').hidden=true;wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}.${why} Showing all of Solana; try another wallet.`;return}
  const t0=Math.min(...ok.map(x=>+x.L))-DAYMS/24;
  if(!SOL)SOL={toks,DAYS,T0};
  MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;WADDR=sample?'':addr;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
  useData(ok.map(x=>{const D=x.D==null?Infinity:(x.D-t0)/DAYMS;return mk(x,(x.L-t0)/DAYMS,D,Number.isFinite(D)?D:null)}),Math.max(7,(now-t0)/DAYMS),t0);
  wact.hidden=false;
  wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
+ try{wFacts(j,ok,sample)}catch(e){$('#wfacts').hidden=true}
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
+let LOOK=0;
 async function lookup(raw,own=false){
- const addr=String(raw||'').trim();
+ const addr=String(raw||'').trim(),me=++LOOK;
+ if(!addr){wst.textContent='Paste a Solana wallet address first, or connect a wallet.';return}
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)){wst.textContent="That doesn't look like a Solana address. Check it and try again.";return}
+ if(navigator.onLine===false){wst.textContent="You seem to be offline. Check your connection and try again.";return}
  wst.textContent='Reading the wallet and checking each token with CoinGecko. This can take up to 30 seconds.';
- try{const r=await fetch('/api/wallet?address='+encodeURIComponent(addr));let j=null;try{j=await r.json()}catch(e){}
-  if(!r.ok||!j){wst.textContent=j&&j.error?String(j.error):OFFLINE;demo.hidden=false;return}
+ const ac=typeof AbortController==='function'?new AbortController():null,slow=setTimeout(()=>{if(me===LOOK)wst.textContent='Still checking. Wallets with many tokens take longer; this stops after 45 seconds.'},12000),stop=setTimeout(()=>ac&&ac.abort(),45000);
+ try{const r=await fetch('/api/wallet?address='+encodeURIComponent(addr),ac?{signal:ac.signal}:{});let j=null;try{j=await r.json()}catch(e){}
+  if(me!==LOOK)return;
+  if(!r.ok||!j){wst.textContent=j&&j.error?String(j.error):r.status===404?OFFLINE:"Couldn't read that wallet right now. Try again in a minute.";demo.hidden=false;return}
   const cnt=Number.isFinite(j.checked)&&Number.isFinite(j.total)?{checked:j.checked,total:j.total}:null;
-  showWallet(addr,Array.isArray(j.tokens)?j.tokens:[],false,own,cnt)}
- catch(e){wst.textContent=OFFLINE;demo.hidden=false}}
+  showWallet(addr,Array.isArray(j.tokens)?j.tokens:[],false,own,cnt,j)}
+ catch(e){if(me!==LOOK)return;wst.textContent=e&&e.name==='AbortError'?'That took too long, so SHED stopped waiting. Try again in a minute; a second try is often faster.':navigator.onLine===false?"You seem to be offline. Check your connection and try again.":OFFLINE;demo.hidden=false}
+ finally{clearTimeout(slow);clearTimeout(stop)}}
 $('#connect').addEventListener('click',async()=>{
  const p=window.phantom?.solana||window.solflare||window.backpack||window.solana;
  if(!p||!p.connect){wst.textContent='No Solana wallet found in this browser. Paste an address instead.';return}
@@ -1006,7 +1068,8 @@ $('#connect').addEventListener('click',async()=>{
  catch(e){wst.textContent="The wallet didn't connect. Try again, or paste the address instead."}});
 $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value)});
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
-$('#back').addEventListener('click',()=>{if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=null;useData(SOL.toks,SOL.DAYS,SOL.T0);wact.hidden=true;wst.textContent='Showing all of Solana again.'});
+function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=null;useData(SOL.toks,SOL.DAYS,SOL.T0);wact.hidden=true;$('#wfacts').hidden=true}
+$('#back').addEventListener('click',()=>{if(!SOL)return;backToSolana();wst.textContent='Showing all of Solana again.'});
 demo.hidden=LIVE;
 // read-only, for tests and the console: the morph any address would get, and the current gecko's name
 window.SHED={morphOf:k=>morphOf(String(k)),morphName};
@@ -1031,7 +1094,7 @@ $('#lede').textContent=`${ledeHead()} New launches appear at its hips and climb 
 try{monthView()}catch(e){$('#month').hidden=true}
 $('#ptext').textContent=`Share of tokens still trading ${H1?'one day':MONTH?'one week and one month':'one week'} after launch, and how fast they fall in the first ${H1?'days':'week'}.${H1&&WEEK_FROM?` Week-one figures start on ${dayOf(WEEK_FROM)}.`:''}${!MONTH&&MONTH_FROM?` 30-day figures for these launches start on ${dayOf(MONTH_FROM)}, when the first ones followed from birth are 30 days old${!$('#month').hidden?'; until then, see "A month later" below for an earlier week':''}.`:''} Each row is a launchpad as CoinGecko lists it, sampled at the same rate, so rows compare fairly; the all-launchpads figure counts each one equally, though Pump.fun makes most launches. Pick one to light up its scales on the gecko.`;
 // the method note next to the controls: how the data shown was collected (the snapshot, or a wallet lookup)
-function srcNote(){const src=$('#src1'),ep=['/onchain/pools/megafilter','/onchain/networks/solana/tokens/multi','/onchain/networks/solana/tokens/{address}/ohlcv'],parts=MODE==='wallet'?[WSAMPLE?'This sample wallet is made up for the preview. For a real wallet, its token accounts come from Solana RPC ':'Token accounts from Solana RPC ','getTokenAccountsByOwner','. Where each token trades from ',ep[1],'. When trading stopped from its daily chart at ',ep[2],'.']:[LIVE?'Launches from ':'This preview uses sample data. Live, launches come from ',ep[0],' on each launchpad, sorted by pool creation time. Where each token trades now from ',ep[1],'. When trading stopped from 4-hour candles at ',ep[2],'.'];
+function srcNote(){const src=$('#src1'),ep=['/onchain/pools/megafilter','/onchain/networks/solana/tokens/multi','/onchain/networks/solana/tokens/{address}/ohlcv'],parts=MODE==='wallet'?[WSAMPLE?'This sample wallet is made up for the preview. For a real wallet, the tokens it traded come from ':'Tokens it traded from ','/onchain/wallets/{address}/pnl',' or ','/onchain/networks/solana/wallets/{address}/trades',', tokens it holds from Solana RPC ','getTokenAccountsByOwner','. Where each trades from ',ep[1],', and when trading stopped from 4-hour candles at ',ep[2],'.']:[LIVE?'Launches from ':'This preview uses sample data. Live, launches come from ',ep[0],' on each launchpad, sorted by pool creation time. Where each token trades now from ',ep[1],'. When trading stopped from 4-hour candles at ',ep[2],'.'];
  src.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
 srcNote();
 // "A month later": 1-, 7- and 30-day survival from the onchain sample of one past week (scripts/sample-30day.mjs). Every
