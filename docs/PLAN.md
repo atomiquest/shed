@@ -284,7 +284,9 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
-None right now.
+- **Week-one figures start from tiny samples (data-analyst, 3 Dec).** From the first refresh after 3 Dec 16:22 UTC the launchpad rows switch from day-one to week-one figures, from about 4 to 6 launches per launchpad at first. Should the page keep showing day one until each launchpad has a minimum number of week-old launches (the data-analyst can propose the number)?
+- **"Lasted a day" sits on a knife edge (data-analyst, 3 Dec; a rule change, so yours).** Even with random-time sampling, many day-one survivors drop off within an hour or so of the 24-hour mark (9 of 84 in the November week, 14 of 30 in the December check), so a day-one result hangs on minutes. Judging "lasted a day" one 4-hour candle later (28 hours) would steady it. Keep 24 hours, or move to 28?
+- **The next tail's dead waiting while it grows back (designer, 3 Dec; changes a spec rule).** The designer wants the dead that stop while a new tail is growing to wait, pale, on the back until their tail scale exists, so the new tail grows back clean instead of 17 to 35% pale. That breaks the spec's "never more than 0.4 s after the drop-off" (docs/specs/hourglass.md). No figure changes; counts still change at the drop-off time. Built without it for now; say if it should go in.
 
 ## Bias check (data-analyst)
 
