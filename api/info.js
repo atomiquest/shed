@@ -1,5 +1,7 @@
 // GET /api/info?m=<Solana mint>
-// CoinGecko's own signals about one token, for its token card: GT Score (GeckoTerminal's trust score), whether a mint
+// Not called by the page since 3 Dec 2026 (design edit 6, "a lighter card": the card's "CoinGecko's checks" block went);
+// kept as a read-only way to look up what CoinGecko says about one token, as the data-analyst does when checking a run.
+// CoinGecko's own signals about one token: GT Score (GeckoTerminal's trust score), whether a mint
 // or freeze authority is still set, and the holder count with the top 10 holders' share of the supply. They are
 // CoinGecko's fields, shown as CoinGecko's; SHED never uses them to judge "still trading" or to drop a launch. (The
 // warning signs on tokens still trading are read by the data job, not here, and are labelled as SHED's reading.) Runs on the server (Vercel), so the CoinGecko key never reaches the browser.
