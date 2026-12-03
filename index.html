@@ -433,15 +433,16 @@ function simulateDrops(drops){
   const ths=angles(lx,ly),k2=Math.round((thc[0]-ths[0])/TAU);for(let q=0;q<n;q++)ths[q]+=k2*TAU;
   const ball=[];for(let q=0;q<n;q+=4)ball.push([lx[q],ly[q],Math.max(2,wq(q)/2)]);
   // the spin alternates in direction from tail to tail, so they topple both ways and their thick ends land on both sides
-  let x=rx,y=ry,th=th0,vx=(r()-.5)*160,vy=-40*r(),w=(ci%2?-1:1)*(2.4+r()*2.4),still=0;const path=[],gT=G.ground-r()*28,fl=px=>Math.min(floor(px),gT);
+  let x=rx,y=ry,th=th0,vx=(r()-.5)*160,vy=-40*r(),w=(ci%2?-1:1)*(1.6+r()*1.6),still=0,t1=-1;const path=[],gT=G.ground-r()*28,fl=px=>Math.min(floor(px),gT);
   Object.assign(c,{lx,ly,cxl,cyl,thc,ths,sc});
   for(let st=0;st<240*4.5;st++){const dt=1/240;vy+=2200*dt;x+=vx*dt;y+=vy*dt;th+=w*dt;const ca=Math.cos(th),sa=Math.sin(th);let pen=0,touch=false;
    for(const [bx,by2,br] of ball){const ox2=bx*ca-by2*sa,oy2=bx*sa+by2*ca,px=x+ox2,py=y+oy2;
     if(px<br+4){x+=br+4-px;vx=Math.abs(vx)*.3}else if(px>G.w-br-4){x-=px-(G.w-br-4);vx=-Math.abs(vx)*.3}
-    const d=py+br-fl(px);if(d>0){touch=true;pen=Math.max(pen,d);const vrel=vy+w*ox2;if(vrel>0){const j=1.35*vrel/(1+ox2*ox2/I);vy-=j;w-=ox2*j/I}}}
-   if(touch){y-=pen*.8;vx*=.975;w*=.97}
+    const d=py+br-fl(px);if(d>0){touch=true;pen=Math.max(pen,d);const vrel=vy+w*ox2;if(vrel>0){const j=1.15*vrel/(1+ox2*ox2/I);vy-=j;w-=ox2*j/I}}}
+   if(touch){y-=pen*.8;vx*=.975;w*=.95;if(t1<0)t1=st}
    if(st%4===0)path.push(x,y,th);
-   still=touch&&Math.abs(vx)<6&&Math.abs(vy)<6&&Math.abs(w)<.04?still+1:0;if(still>60&&st>240*.8)break}
+   // calmer (designer, 3 Dec): it stops once nearly still for 0.2 s, or 1.5 s after it first touches
+   still=touch&&Math.abs(vx)<15&&Math.abs(vy)<15&&Math.abs(w)<.12?still+1:0;if((still>48&&st>240*.5)||(t1>=0&&st-t1>240*1.5))break}
   c.path=Float32Array.from(path);c.T=path.length/3/60;
   // where it lies, and the heap it leaves for the next tail
   const ca=Math.cos(th),sa=Math.sin(th);c.fx=new Float32Array(n);c.fy=new Float32Array(n);for(let q=0;q<n;q++){c.fx[q]=x+lx[q]*ca-ly[q]*sa;c.fy[q]=y+lx[q]*sa+ly[q]*ca}
