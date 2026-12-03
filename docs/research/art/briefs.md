@@ -58,7 +58,7 @@ The first brief, for reference:
 - **Never:** CoinGecko's gecko mascot, its round gecko-head logo or its bright brand green, and nothing that suggests a partnership with CoinGecko; a cartoon face with a smile; coins, rockets, charts, neon, purple, gradients; any other word than SHED.
 - **Aspect:** 3:2 for the sheet; square for the single version.
 
-## 7. The wordmark becomes the gecko: open (3 Dec)
+## 7. The wordmark becomes the gecko: dropped (3 Dec; atomiquest kept the plain scale-eye logo, 6a)
 
 - **For:** SHED's main logo. The current logo is in `docs/research/logo/` (`shed-wordmark-on-bark-1600.png`): very wide, heavy capitals S, H, E, and a D that is a hexagon scale with a golden gecko eye in it. That D and its eye stay exactly as they are.
 - **Brief:** redraw S, H and E so a gecko grows out of the letters themselves, seen from above and walking right toward its head, the D. Hind legs grow out of the H, front legs out of the E, each foot with round toe pads; in one version a tail grows out of the S's lower end and curls. The legs and tail must be part of the letter strokes, flowing out of them like hand lettering, with smooth joins and the same weight. `docs/research/logo/sketch-legs-and-tail-not-smooth.png` shows the idea done badly: there the legs and the tail are stuck on and don't continue the letters. Avoid exactly that.
