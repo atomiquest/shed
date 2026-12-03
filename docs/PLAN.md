@@ -47,7 +47,7 @@ Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploy
 16. ~~Optional, if time: CoinGecko's own quality signals on the token card (GT Score, mint and freeze authority), labelled as CoinGecko's, never used to drop launches (Phase 2, hackathon check). Data-analyst checks which endpoint has them and the call cost first. (endpoint and cost checked 3 Dec: one `/info` call per token; on demand from the card if time allows, see Phase 2)~~ (done 3 Dec, see Phase 2)
 
 **5. Then**
-17. ~~Judge review #1 (due 5 Dec): run the judge agent on the live site and the repo, write its scores and top fixes into this plan, and fix the top three.~~ (review done 3 Dec, see Phase 1; top three fixes in progress)
+17. ~~Judge review #1 (due 5 Dec): run the judge agent on the live site and the repo, write its scores and top fixes into this plan, and fix the top three.~~ (done 3 Dec: review and top three fixes, see Phase 1)
 
 Not now: closing stopped tokens' accounts (after review) and minting the gecko as an NFT (stretch, only if everything else is done by 12 Dec).
 
@@ -119,7 +119,10 @@ Not now: closing stopped tokens' accounts (after review) and minting the gecko a
     5. The playback cliff: the 20 tokens failing only on liquidity count as trading until the last frame, so the count drops from 57 to 28 at the end (data-analyst decision)
     6. Per-token link preview for `?t=` links
     7. A Solana transaction (reclaiming rent from empty accounts of stopped tokens, or a Blink): the biggest gain on Solana integration, but closing accounts is under "Not now" (atomiquest)
-  - Top three being fixed now (queue item 17).
+  - Top three fixed 3 Dec (data-analyst checked every figure, qa-tester passed it after one fix; checked live at 1,440 and 390, zero console errors):
+    1. Under the lede on desktop: "of 1,000 Pump.fun launches picked at random from 25 to 31 Oct, 7 were still trading a day later, 2 a week later and 1 after 30 days", read from `data/sample-30day-summary.json`, Pump.fun only and only when the file marks it fit for the page, with a "How we know" link to "A month later". On phones the 30-day figure joins the lede as one sentence and the end line is two lines, because a paragraph of its own pushed the tail curl below the fold (QA). The scene still starts 22 px lower than before: on 390 x 844 the whole gecko and the pile show, on 375 x 667 the curl's last 15 px are cut, on 320 x 640 the tail shows to the hips as before. The end line for all of Solana is the short form at every width (3 lines at 1,440, was 8).
+    2. Each launchpad row shows its figure to one decimal, "N of M" (from the snapshot's `rule_check`, which counts every token) and a Wilson 95% range, as the month table does. The data-analyst found why Pump.fun's live day-one figure (2.0%, 5 of 255) is above October's (0.7%): sampling time within the hour (see "Open questions for you"); the note under the list says so.
+    3. README and "How we count" describe `api/info.js` and `/tokens/{address}/info`; `month_from` in the script is now 30 days after following began (31 Dec), matching the page.
 
 ## Phase 2: live (5 to 9 Dec)
 
