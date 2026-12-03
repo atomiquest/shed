@@ -34,7 +34,7 @@ Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploy
 **3. Wallet**
 6. ~~The three wallet fixes in Phase 2: say "checked 120 of N token accounts" when capped and check mints ending in `pump` or `bonk` first; date labels that don't overlap; "this wallet's" for a pasted address.~~ (done 3 Dec)
 7. ~~Wallet gecko (spec "Wallet gecko" points 1 to 7): common parts from the calm morph sheet, rare ones (about 1 in 50 wallets) from the bold sheet, a plain name for each, seeded by the address. The three rules in point 7: one marking that reads at the scene's size, nothing lighter than the base green on the tail, the red must win.~~ (done 3 Dec)
-8. The wallet card (spec point 5): the wallet's gecko with its name and counts, with Share on X, Copy image and Save image like the token card ("Share card v2": a card for a whole wallet).
+8. ~~The wallet card (spec point 5): the wallet's gecko with its name and counts, with Share on X, Copy image and Save image like the token card ("Share card v2": a card for a whole wallet).~~ (done 3 Dec: "Show the wallet card" next to Back; qa-tester passed it at 1,440 and 390 with and without reduced motion after one fix, the two buttons touching; checked live)
 9. Wallet, what it's for (Phase 1): the whole history through CoinGecko's Solana wallet trades endpoint (check it in the CoinGecko docs MCP first; keep the RPC read as the fallback), then "you against everyone", then what's still trading with the SOL held in stopped tokens' accounts, read-only.
 10. Edge cases (Phase 3): an empty wallet, an invalid address, the API failing, a slow network. Each gets a plain message saying what happened and what to do.
 
@@ -103,7 +103,7 @@ Not now: closing stopped tokens' accounts (after review) and minting the gecko a
   - About 12 to 90 CoinGecko calls per lookup; the 15-minute cache helps
 - [ ] Later, after review: closing stopped tokens' accounts, picked and signed by the visitor, irreversible and said so
 - [ ] Stretch, only if all else is done by 12 Dec: mint your gecko as a compressed NFT
-- [ ] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token
+- [x] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token (wallet card done 3 Dec: the wallet's gecko at the end of its playback, drawn without labels on the left; its name, extras and rarity, its counts and launch dates on the right; Share on X, Copy image, Save image as `shed-gecko-<4 letters>.png`; sample wallets say so on the card. QA notes not fixed yet: "trading now" on the card against "still trading" in the wallet stat line when some have liquidity unknown; four-digit counts sit close together; the card's "as of" is when it is drawn, not the lookup)
 - [ ] OG SHED review #3 (2 Dec evening, 1440, zero console errors): the page is getting wordy. The survival section opens with a 7-line paragraph and the notes under it run longer; the wallet section prints endpoint names to visitors. Storyteller: cut each section's intro to one or two plain sentences and move method details into a "How we count" note or the README. Designer: the launchpad rows are identical bordered cards (on our avoid list); try a plain list or a small chart. The all-launchpads figure counts each launchpad equally with a disclosure; the plan said weighted by launches or left out, so data-analyst decides which
 - [ ] Judge review #1 (5 Dec)
 
