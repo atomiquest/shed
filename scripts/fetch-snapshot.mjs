@@ -118,7 +118,9 @@ const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
 // into a score. Tokens that dropped off get none.
 // Source: one /onchain/networks/solana/tokens/{address}/info call per token still trading (holders, mint and
 // freeze authority; the endpoint api/info.js reads), plus figures this run already has: v24 and the main pool's
-// liquidity (rule B's own), and the 24-hour trade counts of the pools tokens/multi lists.
+// liquidity (rule B's own), and the 24-hour trade counts of the token's pools: every pool CoinGecko lists for it
+// (tokens/{address}/pools, the reply step 3 already has, no extra call), or its top pool from tokens/multi where
+// that list wasn't read (tradeFacts).
 // Four signs (atomiquest, 3 Dec, design edit 6). Thresholds, each set from the evidence of 3 Dec (the 22 tokens still
 // trading in the 12:42 UTC snapshot, their info read at 18:15 UTC, and the runs of 18:33 and 18:49 UTC; docs/PLAN.md
 // has the tables):
@@ -135,6 +137,9 @@ const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
 //                had 1,609 trades or more and 20 had 899 or fewer; under trades_min a pool is too quiet for the
 //                ratio to mean much. Buyers and sellers are per pool and can't be added across pools, so the sign
 //                reads one pool: the busiest (tm24; t24 when all the token's listed trades are in one pool).
+//                Busiest (data-analyst, 3 Dec, after the 22:05 UTC run) is the listed pool with the most 24-hour volume, not the pool
+//                tokens/multi names: on 3 Dec 22:05 UTC five Meteora tokens traded $38,113 to $2,494,689 in a pool
+//                tokens/multi didn't name, while the pool it did name showed $1 to $30 and 19 to 937 trades.
 //   few_holders  CoinGecko counts holders_min to holders_under - 1 holders. The 22 split into 6 with 41 or fewer and
 //                16 with 116 or more. CoinGecko's count is Beta and counts the launchpad curve or pool account as a
 //                holder, so a count of 1 means either that only the curve holds the token or that CoinGecko has
@@ -151,7 +156,10 @@ const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
 //                28) and 0.84 times or less for the other five and for every token with 50 holders or more (0.86
 //                or less in the 18:33 run): any line from 0.9 to 34 leaves the same two unmeasured in both runs,
 //                and 2 is "more than twice". With a count of holders_under or more the sign is clear either way:
-//                more wallets than counted only raises it.
+//                more wallets than counted only raises it. After the 22:05 UTC run the facts come from the token's
+//                list of pools and the test reads the busiest pool there. The largest b - s of any other pool is
+//                recorded (nb24) but not used: a token that just left its curve has a launch pool of buyers who
+//                can only sell in the new pool, so that figure would unmeasure most low counts (coder, 3 Dec).
 //   authority    CoinGecko says a mint or freeze authority is still set. Met by none of the 22 (20 "no", 2 not said).
 // No longer a sign (atomiquest, 3 Dec): the GT Score, CoinGecko's own trust score, under 30. Its make-up is
 // undocumented and every new launch scores 0 on "creation". The score is still recorded in w.gt (same call, no
@@ -176,14 +184,14 @@ const SIGNS = [
     text: "Traded {vl} times its main pool's liquidity in 24 hours ({v24} against {r})",
     not_proof: 'Heavy turnover on a small pool also happens in a launch\'s first hours. v24 covers all the token\'s pools and r only its main one, so several pools overstate it. CoinGecko reports almost no liquidity for many Meteora pools that trade, so a figure it does report for one may be too low.' },
   { id: 'few_traders', threshold: { trades_min: WARN.trades_min, trades_per_trader_over: WARN.trades_per_trader_over },
-    rule: `At least ${WARN.trades_min} trades in 24 hours in the token's busiest pool (tm24, or t24 when all its trades are in one pool) and more than ${WARN.trades_per_trader_over} trades for every buyer or seller CoinGecko counts in that pool (b24 + s24)`,
+    rule: `At least ${WARN.trades_min} trades in 24 hours in the token's busiest pool, the one with the most 24-hour volume of the pools CoinGecko lists for it (tm24, or t24 when all its trades are in one pool), and more than ${WARN.trades_per_trader_over} trades for every buyer or seller CoinGecko counts in that pool (b24 + s24)`,
     text: '{t24} trades in 24 hours from {b24} buyers and {s24} sellers',
     text_pools: '{tm24} trades in 24 hours in its busiest pool, from {b24} buyers and {s24} sellers',
     not_proof: 'Programs that make markets or trade the price gap between pools place thousands of trades from a few wallets, on tokens with many holders too. CoinGecko counts the buyers and sellers of one pool: a wallet that both buys and sells is in both counts, and wallets trading the token elsewhere are in neither.' },
   { id: 'few_holders', threshold: { hold_min: WARN.holders_min, hold_under: WARN.holders_under, ha_max_hours: WARN.holders_max_age_hours, net_buyers_over: WARN.holders_net_buyers_over },
-    rule: `CoinGecko's holder count (hold) from ${WARN.holders_min} to ${WARN.holders_under - 1}, counted in the last ${WARN.holders_max_age_hours} hours (ha); not measured where the buyers CoinGecko counts in the token's busiest pool outnumber its sellers (b24 - s24) by more than ${WARN.holders_net_buyers_over} times that count`,
+    rule: `CoinGecko's holder count (hold) from ${WARN.holders_min} to ${WARN.holders_under - 1}, counted in the last ${WARN.holders_max_age_hours} hours (ha); not measured where the buyers CoinGecko counts in the token's busiest pool outnumber that pool's sellers (b24 - s24) by more than ${WARN.holders_net_buyers_over} times that count`,
     text: '{hold} holders by CoinGecko\'s count; {t24} trades in 24 hours', text_no_trades: '{hold} holders by CoinGecko\'s count',
-    not_proof: `CoinGecko's holder count is Beta, counts curve and pool accounts as holders and can lag by hours. The trades are everyone's who traded that day, not the holders': most who buy a new token sell it again. A very new or very small token has few holders too. Where the buyers CoinGecko counts in the token's busiest pool outnumber the sellers by more than ${WARN.holders_net_buyers_over} times the holder count, the sign is left unmeasured: either those buyers moved their tokens on or the count missed them, and this data can't say which.` },
+    not_proof: `CoinGecko's holder count is Beta, counts curve and pool accounts as holders and can lag by hours. The trades are everyone's who traded that day, not the holders': most who buy a new token sell it again. A very new or very small token has few holders too. The trade count is added over every pool CoinGecko lists for the token. Where the buyers CoinGecko counts in its busiest pool outnumber that pool's sellers by more than ${WARN.holders_net_buyers_over} times the holder count, the sign is left unmeasured: either those buyers moved their tokens on, sold them in another pool, or the count missed them, and this data can't say which.` },
   { id: 'authority', threshold: { ma_or_fa: 'yes' },
     rule: 'CoinGecko reports a mint authority (ma) or a freeze authority (fa) still set',
     text: '{which} authority still set', which: { ma: 'Mint', fa: 'Freeze', both: 'Mint and freeze' },
@@ -501,7 +509,7 @@ async function main() {
   // 2. Find each token's main pool today. A graduated token moves to a new DEX pool. The same call gives
   //    the token's image, its 24-hour volume and its pools' trade counts, at no extra cost.
   const list = [...launches.values()];
-  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.totalReserve = NaN; t.launchpadDetails = null; t.vol24 = NaN; t.img = null; t.cg = null; t.trades24 = NaN; t.busiest = null; t.inMulti = false; t.topPools = []; }
+  for (const t of list) { t.mainPool = t.launchPool; t.reserve = 0; t.totalReserve = NaN; t.launchpadDetails = null; t.vol24 = NaN; t.img = null; t.cg = null; t.trades24 = NaN; t.busiest = null; t.inMulti = false; t.topPools = []; t.listed = null; }
   let shapeLogged = false;
   const imgCount = { url: 0, placeholder: 0, none: 0 }, imgHosts = new Map();
   for (const group of chunk(list, 30)) {
@@ -534,8 +542,8 @@ async function main() {
       }
       t.mainPool = best?.address || t.launchPool;
       t.reserve = +(best?.reserve_in_usd || 0);
-      t.trades24 = trades; // trades in the last 24 hours, summed over the pools tokens/multi lists (NaN if none says)
-      t.busiest = busy;    // the listed pool with the most trades in 24 hours: its trades, buyers and sellers (warning signs)
+      t.trades24 = trades; // trades in the last 24 hours in the pools tokens/multi lists, its top pool (NaN if it doesn't say)
+      t.busiest = busy;    // that pool's trades, buyers and sellers: the warning signs' facts only where the token's own list of pools wasn't read (tradeFacts)
       // Token-level 24-hour volume. NaN if the field is missing, and then the token is always refetched.
       t.vol24 = parseFloat(tok.attributes?.volume_usd?.h24);
       // Token-level liquidity across all its pools (RULES.liquidity_from), and the launchpad record (logged only).
@@ -596,7 +604,10 @@ async function main() {
   // up listing after POOLS.list_stop_after_failures failures in a row; list_not_asked = launches fetched after that;
   // listed_new = pools the lists named that SHED didn't know (not the launch pool, a remembered pool or the main pool);
   // over_read_max = known pools not read because the launch already had POOLS.read_max.
-  const poolRun = { launches: 0, read: 0, added: 0, chart_own: 0, empty: 0, remembered_empty: 0, chart_unmatched: 0, lists: 0, list_none: 0, list_failed: 0, list_stopped: false, list_not_asked: 0, listed_new: 0, over_read_max: 0 };
+  // listed_pools = pools named by the lists; listed_as_quote = of those, pools where the launch token is the quote
+  // token (CoinGecko's candles for such a pool carry the other token's prices; the volume is the pool's either way);
+  // listed_side_unknown = pools whose reply names the token as neither side, or names no tokens.
+  const poolRun = { launches: 0, read: 0, added: 0, chart_own: 0, empty: 0, remembered_empty: 0, chart_unmatched: 0, lists: 0, list_none: 0, list_failed: 0, list_stopped: false, list_not_asked: 0, listed_new: 0, over_read_max: 0, listed_pools: 0, listed_as_quote: 0, listed_side_unknown: 0 };
   // Every pool CoinGecko lists for the token now: /onchain/networks/solana/tokens/{address}/pools, first page (up to
   // 20 pools, CoinGecko's default order), pool addresses only. [] when CoinGecko lists none (404) or the call fails: a
   // failed list never stops the run, because the pools the registry remembers are read either way; it is counted, and
@@ -623,6 +634,11 @@ async function main() {
     }
     const out = [...new Set(rows.map(p => p?.attributes?.address).filter(isPoolAddr))];
     if (!out.length) poolRun.list_none++;
+    // Each listed pool's own 24-hour figures, for the warning signs (tradeFacts) and the log: same reply, no call.
+    t.listed = out.map(a => listedPool(rows.find(p => p?.attributes?.address === a), t.mint));
+    poolRun.listed_pools += t.listed.length;
+    poolRun.listed_as_quote += t.listed.filter(p => p.side === 'quote').length;
+    poolRun.listed_side_unknown += t.listed.filter(p => p.side === null).length;
     const known = new Set([t.launchPool, t.mainPool, ...t.pools]);
     poolRun.listed_new += out.filter(p => !known.has(p)).length;
     return out;
@@ -820,6 +836,7 @@ async function main() {
   }
   poolRun.remembered_launches = poolsKept; poolRun.over_remember_max = poolsOver;
   console.log(`Pools read by address (RULES.history_from): ${poolRun.launches} of ${list.filter(t => t.fetched).length} fetched launches have more than one known pool (or no chart); ${poolRun.read} pool calls, ${poolRun.added} pools added to a history, ${poolRun.chart_own} left out as the token chart's own, ${poolRun.empty} with no trading in reach (${poolRun.remembered_empty} of them remembered from an earlier run); ${poolRun.chart_unmatched} charts matched none of their launch's pools (such a chart stays in the sum; with every listed pool read it means a pool beyond the first page of CoinGecko's list, or a launch trading while it was read). Pool lists: ${poolRun.lists} read, ${poolRun.list_none} with no pool listed, ${poolRun.list_failed} failed${poolRun.list_stopped ? ` (LISTING STOPPED, ${poolRun.list_not_asked} launches not asked)` : ''}; they named ${poolRun.listed_new} pools SHED didn't know; ${poolRun.over_read_max} pools not read (over ${POOLS.read_max} a launch). The registry now remembers pools for ${poolsKept} of these launches (${poolsOver} pools over ${POOLS.remember_max} a launch not kept). Drop-offs held at the last run that counted the launch as still trading: ${list.filter(t => t.held).length}.`);
+  console.log(`Pool lists, which side the launch token is on: of ${poolRun.listed_pools} pools listed, it is the base token in ${poolRun.listed_pools - poolRun.listed_as_quote - poolRun.listed_side_unknown}, the quote token in ${poolRun.listed_as_quote} and neither or not said in ${poolRun.listed_side_unknown} (a pool where it is the quote token reports the other token's prices in its candles; should be 0, or the peak-price labels need a look).`);
   if (!LIMIT) { mkdirSync(dirname(REGISTRY), { recursive: true }); writeFileSync(REGISTRY, JSON.stringify(registry)); }
   const day = ts => +((ts - windowStart) / DAY).toFixed(4);
   const iso = ts => (Number.isFinite(ts) ? new Date(ts).toISOString() : null);
@@ -834,6 +851,7 @@ async function main() {
     warnRun.error = redact(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 200);
     console.log(`Warning signs stopped early, the tokens left are not checked: ${warnRun.error}`);
   }
+  try { logTradingPools(scene.filter(t => t.alive)); } catch (e) { console.log(`Pools of the tokens still trading not logged: ${redact(e?.message || e).slice(0, 200)}`); }
   let warnBlock;
   try { warnBlock = warningBlock(scene, warnRun); }
   catch (e) { // never in the way of the snapshot: without the block, no token carries signs either
@@ -1200,6 +1218,52 @@ function authority(v, kinds) {
   return null;
 }
 
+// One row of a token's pool list (tokens/{address}/pools) as the warning signs and the log use it. Missing or
+// malformed figures are NaN, never 0. side: 'base' or 'quote' when the reply names the launch token as that side of
+// the pool, null when it names it as neither or names no tokens.
+function listedPool(row, mint) {
+  const a = row?.attributes || {}, rel = row?.relationships || {}, tx = a.transactions?.h24;
+  const buys = asCount(tx?.buys), sells = asCount(tx?.sells);
+  const base = addr(rel.base_token?.data?.id), quote = addr(rel.quote_token?.data?.id);
+  return {
+    address: a.address, name: typeof a.name === 'string' ? a.name : '', dex: typeof rel.dex?.data?.id === 'string' ? rel.dex.data.id : '',
+    vol24: parseFloat(a.volume_usd?.h24), trades: Number.isFinite(buys) && Number.isFinite(sells) ? buys + sells : NaN,
+    buyers: asCount(tx?.buyers), sellers: asCount(tx?.sellers), traders: asCount(tx?.unique_traders),
+    side: base === mint ? 'base' : quote === mint ? 'quote' : null,
+  };
+}
+
+// The 24-hour trade figures the warning signs read for a token. from 'list': the pools CoinGecko lists for the token
+// (t.listed, from step 3), when that list was read this run and at least one pool gives a trade count. trades: added
+// over those pools. busiest: the pool with the most 24-hour volume (then the most trades), its trades, buyers,
+// sellers and traders; buyers and sellers are distinct wallets per pool and can't be added across pools. net: the
+// largest buyers minus sellers of any one listed pool (recorded as nb24; the holder test reads the busiest pool), null if no pool gives both.
+// from 'multi': the list failed, wasn't asked or named no pool with a trade count, so the figures are the top pool's
+// from tokens/multi, as in the 3 Dec 22:05 UTC run (t.trades24, t.busiest), and there is no net figure (one pool).
+function tradeFacts(t) {
+  const said = (Array.isArray(t.listed) ? t.listed : []).filter(p => Number.isFinite(p.trades));
+  if (!said.length) return { from: 'multi', pools: 0, trades: t.trades24, busiest: t.busiest, net: null };
+  const vol = p => (Number.isFinite(p.vol24) ? p.vol24 : -1);
+  const busiest = said.reduce((a, b) => (vol(b) > vol(a) || (vol(b) === vol(a) && b.trades > a.trades) ? b : a));
+  const nets = said.filter(p => Number.isFinite(p.buyers) && Number.isFinite(p.sellers)).map(p => p.buyers - p.sellers);
+  return { from: 'list', pools: said.length, trades: said.reduce((n, p) => n + p.trades, 0), busiest, net: nets.length ? Math.max(...nets) : null };
+}
+
+// The log's view of the pools behind the tokens still trading (data-analyst, 3 Dec): for each one with three or more
+// listed pools, every pool's dex, name, 24-hour volume and trades, so what the pools beyond the launch and main pool
+// are can be read from the log. Names are CoinGecko's, cut to printable ASCII. Nothing here reaches the snapshot.
+function logTradingPools(alive) {
+  const clean = v => String(v ?? '').replace(/[^\x20-\x7e]/g, '?').slice(0, 40);
+  const many = alive.filter(t => Array.isArray(t.listed) && t.listed.length >= 3);
+  const quoted = alive.filter(t => Array.isArray(t.listed) && t.listed.some(p => p.side === 'quote'));
+  const noList = alive.filter(t => tradeFacts(t).from !== 'list');
+  console.log(`Pools of the ${alive.length} tokens still trading: ${alive.filter(t => tradeFacts(t).from === 'list').length} have their sign facts from their pool list, ${noList.length} from tokens/multi's top pool (list not read or without trade counts${noList.length ? ': ' + noList.slice(0, 20).map(t => t.mint.slice(0, 6)).join(', ') : ''}); ${many.length} have three or more listed pools; the launch token is the quote token of a listed pool for ${quoted.length}${quoted.length ? ' (' + quoted.slice(0, 20).map(t => t.mint.slice(0, 6)).join(', ') + ')' : ''}.`);
+  for (const t of many.slice(0, 40)) {
+    const busy = tradeFacts(t).busiest;
+    console.log(`  ${t.mint.slice(0, 6)} (${t.lp}), v24 $${Math.round(t.v24)}: ${t.listed.slice(0, POOLS.read_max).map(p => `${clean(p.dex) || 'dex not said'} "${clean(p.name)}" $${Number.isFinite(p.vol24) ? Math.round(p.vol24) : '?'} ${Number.isFinite(p.trades) ? p.trades : '?'} trades, ${Number.isFinite(p.buyers) ? p.buyers : '?'} buyers, ${Number.isFinite(p.sellers) ? p.sellers : '?'} sellers${p.side === 'quote' ? ' (QUOTE side)' : ''}${p === busy ? ' [busiest]' : ''}${p.address === t.mainPool ? ' [top pool]' : ''}${p.address === t.launchPool ? ' [launch pool]' : ''}`).join(' | ')}`);
+  }
+}
+
 // The facts the signs and the card use, from one info reply's attributes and the token's own figures. Missing or
 // malformed fields are left out, never zero. Figures are rounded here, and the signs are judged on the rounded
 // figures, so the page reproduces every sign from the snapshot alone.
@@ -1217,22 +1281,30 @@ function warningFacts(t, a, now, kinds) {
   const ma = authority(a.mint_authority, kinds.mint), fa = authority(a.freeze_authority, kinds.freeze);
   if (ma) w.ma = ma;
   if (fa) w.fa = fa;
-  if (Number.isFinite(t.trades24)) w.t24 = t.trades24;
-  if (t.busiest) {
-    if (Number.isFinite(t.busiest.buyers)) w.b24 = t.busiest.buyers;
-    if (Number.isFinite(t.busiest.sellers)) w.s24 = t.busiest.sellers;
-    if (Number.isFinite(t.busiest.traders)) w.u24 = t.busiest.traders; // a fact for the record; no sign reads it
-    if (Number.isFinite(t.trades24) && t.busiest.trades !== t.trades24) w.tm24 = t.busiest.trades; // only with several pools
+  const f = tradeFacts(t); // every pool CoinGecko lists for the token, or tokens/multi's top pool where that list wasn't read
+  if (Number.isFinite(f.trades)) w.t24 = f.trades;
+  if (f.busiest) {
+    if (Number.isFinite(f.busiest.buyers)) w.b24 = f.busiest.buyers;
+    if (Number.isFinite(f.busiest.sellers)) w.s24 = f.busiest.sellers;
+    if (Number.isFinite(f.busiest.traders)) w.u24 = f.busiest.traders; // a fact for the record; no sign reads it
+    if (Number.isFinite(f.trades) && f.busiest.trades !== f.trades) w.tm24 = f.busiest.trades; // only when several pools traded
   }
+  if (f.from === 'list') w.np = f.pools; // pools the trades were added over; absent: tokens/multi's top pool alone
+  // Another pool's buyers outnumber its sellers by more than the busiest pool's do (or the busiest gives no such figures): recorded and logged, read by no sign
+  if (Number.isFinite(f.net) && !(Number.isFinite(w.b24) && Number.isFinite(w.s24) && f.net <= w.b24 - w.s24)) w.nb24 = f.net;
   const r = Math.round(t.liq), v24 = Math.round(t.v24); // as the snapshot writes r and v24
   if (t.lq === 'pool' && r > 0 && Number.isFinite(v24)) w.vl = Math.round(v24 / r * 10) / 10;
   return w;
 }
 
-// CoinGecko's pool figures against its holder count: true when the busiest pool's buyers outnumber its sellers by
-// more than holders_net_buyers_over times the count. False when buyers or sellers are missing (nothing to set against it).
+// CoinGecko's pool figures against its holder count: true when, in the token's busiest pool, the buyers outnumber the
+// sellers by more than holders_net_buyers_over times the count (b24 - s24). False when that pool doesn't give both
+// (nothing to set against the count). nb24, another pool's larger figure, is recorded and logged but not read here.
+function netBuyers(w) {
+  return Number.isFinite(w.b24) && Number.isFinite(w.s24) ? w.b24 - w.s24 : NaN;
+}
 function holdersContradicted(w) {
-  return Number.isFinite(w.hold) && Number.isFinite(w.b24) && Number.isFinite(w.s24) && w.b24 - w.s24 > WARN.holders_net_buyers_over * w.hold;
+  return Number.isFinite(w.hold) && netBuyers(w) > WARN.holders_net_buyers_over * w.hold;
 }
 
 // Which signs the facts meet (ws) and which can't be measured for this token (wu).
@@ -1299,13 +1371,13 @@ function warningBlock(scene, run) {
   const lps = [...new Set(scene.map(t => t.lp))], per = f => Object.fromEntries(['all', ...lps].map(g => [g, f(g === 'all' ? alive : alive.filter(t => t.lp === g))]));
   return {
     about: 'Warning signs on the tokens still trading: plain facts from CoinGecko\'s data, read by SHED. They are SHED\'s labels, not CoinGecko fields, and prove nothing on their own (not_proof on each sign). A token shows warning signs when it meets at least one sign (ws on the token is not empty); signs are never added up into a score. They never change who is still trading (rule B), a drop-off or any survival figure. A sign that can\'t be measured for a token is in its wu, counted neither as met nor as clear. ws null on a token still trading: not checked (CoinGecko\'s info call failed or had nothing). Tokens that dropped off carry none.',
-    source: 'CoinGecko API: /onchain/networks/solana/tokens/{address}/info, once per token still trading (holders, mint and freeze authority; the GT Score in the same reply is recorded, and no sign reads it); tokens/multi with top_pools (24-hour trades, buyers and sellers per pool); v24 and r as rule B uses them',
+    source: 'CoinGecko API: /onchain/networks/solana/tokens/{address}/info, once per token still trading (holders, mint and freeze authority; the GT Score in the same reply is recorded, and no sign reads it); /onchain/networks/solana/tokens/{address}/pools, the list of the token\'s pools already read for its history (24-hour volume, trades, buyers and sellers per pool), or tokens/multi with top_pools (the same figures for its top pool) where that list wasn\'t read; v24 and r as rule B uses them',
     shows_signs: 'at least one sign met',
     thresholds: { vol_liq_over: WARN.vol_liq_over, trades_min: WARN.trades_min, trades_per_trader_over: WARN.trades_per_trader_over, holders_under: WARN.holders_under, holders_min: WARN.holders_min, holders_max_age_hours: WARN.holders_max_age_hours, holders_net_buyers_over: WARN.holders_net_buyers_over },
     run_limits: { max_calls: WARN.max_calls, stop_after_failures: WARN.stop_after_failures, max_minutes: WARN.max_minutes },
     signs: SIGNS.map(s => ({ ...s, met: checked.filter(t => t.ws.includes(s.id)).length, measured: checked.filter(t => !(t.wu || []).includes(s.id)).length })),
     fields: {
-      w: 'facts for a token still trading; a key is left out when CoinGecko gave no usable value. gt: GT Score, 0 to 100 (CoinGecko\'s own; recorded only: no sign reads it since 3 Dec and the page doesn\'t show it). hold: holders (CoinGecko, Beta; counts curve and pool accounts). ha: hours between CoinGecko\'s holder count and this snapshot. ma, fa: mint and freeze authority, yes (set) or no. t24: trades in 24 hours, added over the pools tokens/multi lists. b24, s24: distinct buyers and sellers in 24 hours in the busiest of those pools (a wallet that does both is in both); u24: CoinGecko\'s count of distinct traders in that pool (unique_traders; no sign reads it); tm24: that pool\'s trades, when the token has several. few_traders compares tm24 (t24 when there is no tm24) with b24 + s24. few_holders is in wu (not measured) when hold is under holders_under and b24 - s24 is over holders_net_buyers_over times hold (holders_contradicted counts those tokens). vl: v24 divided by r (rounded as written), only with lq pool.',
+      w: 'facts for a token still trading; a key is left out when CoinGecko gave no usable value. gt: GT Score, 0 to 100 (CoinGecko\'s own; recorded only: no sign reads it since 3 Dec and the page doesn\'t show it). hold: holders (CoinGecko, Beta; counts curve and pool accounts). ha: hours between CoinGecko\'s holder count and this snapshot. ma, fa: mint and freeze authority, yes (set) or no. t24: trades in 24 hours, added over the pools CoinGecko lists for the token (np of them, each with a trade count); without np, the trades of its top pool alone, from tokens/multi, because its list of pools wasn\'t read. b24, s24: distinct buyers and sellers in 24 hours in the busiest of those pools, the one with the most 24-hour volume (a wallet that does both is in both); u24: CoinGecko\'s count of distinct traders in that pool (unique_traders; no sign reads it); tm24: that pool\'s trades, when they are not all of t24 (several pools traded). nb24: the largest buyers minus sellers of any one listed pool, only where that is more than b24 - s24 or the busiest pool gives no such figures (recorded only: no sign reads it). few_traders compares tm24 (t24 when there is no tm24) with b24 + s24. few_holders is in wu (not measured) when hold is under holders_under and b24 - s24 is over holders_net_buyers_over times hold (holders_contradicted counts those tokens). vl: v24 divided by r (rounded as written), only with lq pool.',
       ws: 'ids of the signs met; [] = checked, none met; null = not checked',
       wu: 'ids of the signs that could not be measured for this token (left out when none)',
     },
@@ -1330,6 +1402,11 @@ function logWarningSigns(snapshot) {
   const ok = b.still_trading.all === alive.length && b.checked.all === checked.length && b.with_signs.all === withSigns && b.signs.every(s => s.met === checked.filter(t => t.ws.includes(s.id)).length);
   console.log(`Warning signs (SHED's reading of CoinGecko data): ${withSigns} of ${checked.length} checked tokens still trading meet at least one (${alive.length - checked.length} not checked): ${b.signs.map(s => `${s.id} ${s.met} of ${s.measured} measured`).join(', ')}. Snapshot reproduces these: ${ok && !wrong ? 'yes' : 'NO'}; signs not matching their facts: ${wrong}; dropped-off tokens carrying signs: ${stray} (both should be 0).`);
   for (const t of checked.filter(x => x.ws.length).slice(0, 60)) console.log(`  ${t.m.slice(0, 6)} (${t.lp}): ${t.ws.join(', ')}; ${JSON.stringify(t.w)}`);
+  // The holder test, token by token, for every count it could leave unmeasured (holders_min to holders_under - 1, fresh):
+  // the busiest pool's figures, which decide, and another pool's larger net figure (nb24) where there is one, which doesn't.
+  const low = checked.filter(t => t.w && t.w.hold >= WARN.holders_min && t.w.hold < WARN.holders_under && t.w.ha <= WARN.holders_max_age_hours);
+  console.log(`Holder test: ${low.length} tokens with ${WARN.holders_min} to ${WARN.holders_under - 1} holders; ${low.filter(t => holdersContradicted(t.w)).length} left unmeasured (net buyers in the busiest pool over ${WARN.holders_net_buyers_over} times the count); ${low.filter(t => !holdersContradicted(t.w) && Number.isFinite(t.w.nb24) && t.w.nb24 > WARN.holders_net_buyers_over * t.w.hold).length} more would be if another pool's larger figure (nb24) counted, which it doesn't; facts from the pool list for ${checked.filter(t => Number.isFinite(t.w?.np)).length} of ${checked.length} checked tokens.`);
+  for (const t of low.slice(0, 60)) console.log(`  ${t.m.slice(0, 6)} (${t.lp}): ${t.w.hold} holders; busiest pool ${t.w.b24 ?? '?'} buyers, ${t.w.s24 ?? '?'} sellers${Number.isFinite(t.w.nb24) ? `; another pool net ${t.w.nb24}` : ''}; ${t.w.np ?? 'top pool only: 1'} pools; ${holdersContradicted(t.w) ? 'unmeasured' : 'measured'}`);
 }
 
 function lastQualified(series, now) {
@@ -1397,7 +1474,7 @@ function ruleCheck(scene, { day, W }) {
     alive_now: {
       n: alive.filter(known).length, percentiles: [10, 25, 50, 75, 90],
       liquidity_usd: q(alive.filter(known).map(t => t.liq)), v24_usd: q(alive.filter(known).map(t => t.v24)),
-      trades24: q(alive.filter(known).map(t => t.trades24)), trades_unknown: alive.filter(known).filter(t => !Number.isFinite(t.trades24)).length,
+      trades24: q(alive.filter(known).map(t => tradeFacts(t).trades)), trades_unknown: alive.filter(known).filter(t => !Number.isFinite(tradeFacts(t).trades)).length,
     },
   };
 }
