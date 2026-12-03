@@ -343,8 +343,8 @@ function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0
 
 /* per token: where it is drawn now and how big (SX,SY,CS; VIS 1 = clickable), its place across the back (Q), its pile position,
    and its schedule in playback seconds */
-let HID=new Uint8Array(0),LAST=new Int32Array(0),SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
-function alloc(){LAST=new Int32Array(N).fill(-1);SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
+let HID=new Uint8Array(0),LAST=new Int32Array(0),EM=new Float32Array(0),EL=new Float32Array(0),FDT=0,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
+function alloc(){LAST=new Int32Array(N).fill(-1);EM=new Float32Array(N).fill(NaN);EL=new Float32Array(N);SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
 alloc();
 const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,ipv=0,iHip=0,iSh=0,iB=0,RW,BNX,BNY;
 /* the skin: tiles (hexagonal scales) in the body's own coordinates. Per tile: spine index, offset across, radius, kind, shade.
@@ -671,6 +671,8 @@ function skin(b){ctx.beginPath();for(let i=0;i<=b;i++){const h=WO[i]/2;ctx.lineT
 // ever filled (a fill closes it), which saves a fifth of a phone's frame time during playback
 const HX=[0,1,2,3,4,5].map(q=>Math.cos(q*Math.PI/3)),HY=[0,1,2,3,4,5].map(q=>Math.sin(q*Math.PI/3));
 function hex(c,x,y,tx,ty,r){const nx=-ty,ny=tx;c.moveTo(x+tx*r,y+ty*r);for(let q=1;q<6;q++)c.lineTo(x+(tx*HX[q]+nx*HY[q])*r,y+(ty*HX[q]+ny*HY[q])*r)}
+// a place between spine indices m and m+1 (for a scale sliding between rows)
+function atF(m,lat){const a=Math.max(0,Math.min(M-2,Math.floor(m))),u=Math.max(0,Math.min(1,m-a)),[x0,y0,tx0,ty0]=at(a,lat);if(!u)return[x0,y0,tx0,ty0];const [x1,y1,tx1,ty1]=at(a+1,lat);return[x0+(x1-x0)*u,y0+(y1-y0)*u,tx0+(tx1-tx0)*u,ty0+(ty1-ty0)*u]}
 // the live position of a tile: (x, y, spine direction)
 function at(n,lat){const sc=RW[n]?WA[n]/RW[n]:1,l=lat*sc;return[X[n]+NX[n]*l,Y[n]+NY[n]*l,NY[n],-NX[n]]}
 let NOLAB=false,CARD='token',WADDR='';
@@ -715,16 +717,22 @@ function skinTiles(end){
  for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<PATCH;j++)filled[slotOf[i]*PATCH+j]=i;
  const tq=new Int32Array(tileN).fill(-1);TT.forEach((t,q)=>tq[t]=q);
  for(let t=0;t<tileN;t++){const n=TI[t];if(n>end)continue;const [x,y,tx,ty]=at(n,TLT[t]),r=TRD[t]*.86;
-  const i=TKD[t]===2?(tq[t]>=0&&tq[t]<CAP*PATCH?filled[tq[t]]:-1):occ[t];
+  const i=TKD[t]===2?(tq[t]>=0&&tq[t]<CAP*PATCH?filled[tq[t]]:-1):occ[t],RR0=r;
   if(i<0){hex(green[TSH[t]],x,y,tx,ty,r);continue}
   const off=filter&&toks[i].lp.id!==filter;
   if(off)hex(green[TSH[t]],x,y,tx,ty,r);
   if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,rr);if(i>=0&&slotOf[i]*PATCH===tq[t]){[SX[i],SY[i]]=patchCentre(slotOf[i],(m,lat)=>at(m,lat));CS[i]=r*2*Math.sqrt(PATCH);VIS[i]=1}continue}
+  if(!off)hex(green[TSH[t]],x,y,tx,ty,r);
+  let gx=x,gy=y,gtx=tx,gty=ty,gs=1;
+  if(!RM&&pX!==Infinity&&playing){if(!(Math.abs(EM[i]-n)*STEP<26)){EM[i]=n;EL[i]=TLT[t]}else{const e=1-Math.exp(-FDT/.06);EM[i]+=(n-EM[i])*e;EL[i]+=(TLT[t]-EL[i])*e}
+   if(Math.abs(EM[i]-n)>.02||Math.abs(EL[i]-TLT[t])>.05)[gx,gy,gtx,gty]=atF(EM[i],EL[i]);const ag=(p-pB[i])/.15;if(ag<1)gs=Math.max(0,easeOutBack(clamp01(ag),1.1))}
+  else{EM[i]=n;EL[i]=TLT[t]}
+  {const x=gx,y=gy,tx=gtx,ty=gty,r=RR0*gs;
   SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;
   if(off){hex(dim,x,y,tx,ty,r);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place
   const f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0;
-  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else if(toks[i].unk&&!Number.isFinite(toks[i].D)){const R0=r/.86*.97;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=r/.86*.97;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
+  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else if(toks[i].unk&&!Number.isFinite(toks[i].D)){const R0=r/.86*.97;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=r/.86*.97;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}}
  green.forEach((g,j)=>{ctx.fillStyle=SKC[j];ctx.fill(g)});
  ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.pile[1];ctx.fill(pale[1]);
  ctx.fillStyle=P.redHi;ctx.fill(redHi);ctx.fillStyle=P.red;ctx.fill(red);ctx.fillStyle=SKC[1];ctx.fill(hole);
@@ -1221,7 +1229,7 @@ window.SHED={morphOf:k=>morphOf(String(k)),morphName};
 
 /* ---------- loop ---------- */
 function frame(now){
- const ms=now-last,dt=Math.min(.05,ms/1000);last=now;
+ const ms=now-last,dt=Math.min(.05,ms/1000);last=now;FDT=dt;
  // on a slow device, playback draws at a lower resolution (down to one canvas pixel per CSS pixel) after about 20 frames
  // slower than 36 ms (so a phone held at 30 fps keeps full sharpness), and goes back to full sharpness when it stops, so the still gecko and the card pictures stay sharp
  if(playing&&!document.hidden){slowN=ms>36&&ms<250?slowN+1:Math.max(0,slowN-1);const base=Math.min(2,devicePixelRatio||1);if(slowN>20&&base*DQ>1){DQ=Math.max(1/base,DQ-.25);slowN=0;resize()}}
