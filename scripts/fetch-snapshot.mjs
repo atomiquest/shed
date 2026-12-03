@@ -9,9 +9,9 @@
 //   f: 2  backfilled: first sampled later, but under BACKFILL_DAYS old (the launches from the days before SHED
 //         started following, and any hours a missed run left for the next one)
 // Each run samples every full UTC hour of launches in the last BACKFILL_DAYS that the registry has not sampled yet:
-// per launchpad, PER_HOUR launches spread over the newest page of pools created in that hour.
+// per launchpad, PER_HOUR launches at seeded random times in that hour (RT, sampleHour; from 3 Dec).
 //
-//   node scripts/fetch-snapshot.mjs                 full run: about 6 calls per hour sampled, 1 per 30 launches followed,
+//   node scripts/fetch-snapshot.mjs                 full run: about 10 calls per hour sampled, 1 per 30 launches followed,
 //                                                   and 1 per launch whose history is fetched (quiet dropped-off tokens
 //                                                   are reused from a previous snapshot under 20 hours old with the same
 //                                                   rules): about 700 to 1,500 calls from 3,000 to 8,000 launches; every
@@ -195,7 +195,9 @@ function loadPrevious(now) {
   return prev;
 }
 
-// data/registry.json: { started_at, tokens: { mint: { lp, launchPool, created, name, symbol, seen? } }, sampled: [{ from, to }] }.
+// data/registry.json: { started_at, tokens: { mint: { lp, launchPool, created, name, symbol, seen?, rt? } }, sampled: [{ from, to }],
+// rt_from, resampled }. rt: 1 = sampled at a random time in its hour (RT); rt_from = the first run that did; resampled = the
+// one-off RESAMPLE jobs done, by id.
 // sampled lists the launch times (whole UTC hours) already sampled. A registry from before it existed was sampled by
 // the regular runs from its first launch to its last, without gaps (1 to 2 Dec): those whole hours count as sampled.
 function loadRegistry() {
@@ -225,6 +227,39 @@ function markSampled(reg, a, b) {
   reg.sampled = merged.map(([f, t]) => ({ from: new Date(f).toISOString(), to: new Date(t).toISOString() }));
 }
 const fnv = s => { let x = 2166136261; for (const ch of String(s)) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return x >>> 0; };
+// A seeded uniform number in [0, 1) from a string: FNV-1a, then murmur3's finaliser to spread the bits.
+const rand01 = s => { let x = fnv(s); x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
+
+// Random-time sampling (atomiquest, 3 Dec). Until 3 Dec each launchpad-hour took PER_HOUR launches from the newest
+// page of pools created in that hour, so most came from its last minute (Pump.fun: 256 of 256 picks since 2 Dec
+// 15:28). Rule B judges on 4-hour candles: a launch just before a candle boundary (03, 07, 11, 15, 19, 23 UTC hours)
+// has its first-hour trading counted toward its first day, and day-one survival ran high (2 Dec 23:01 to 3 Dec 05:03
+// snapshot, picks from the end of the hour: 16 of 230 in hours ending on a boundary lasted a day, 4 of 715 in the
+// others). Now each launchpad-hour gets PER_HOUR seeded random times, one in each equal slice of the hour:
+//   - when one page holds every pool of the hour (under MEGA_PAGE pools), PER_HOUR of them in a seeded random order;
+//   - otherwise, for each time T, the launch created last before T (from the hour's newest page when T falls inside
+//     it, else from one more call for the pools created between the hour's start and T); when no launch of the hour
+//     came before T, the hour wraps round to its newest launch.
+// Either way every launch of the hour has the same chance in expectation, whatever its minute. The times come from
+// RT.seed, the launchpad and the hour, so a run can be replayed (CoinGecko's listing at the time aside).
+// Registry entries sampled this way carry rt: 1; the snapshot marks those tokens rt: 1, and only they count toward
+// day-one figures (rule_check.judged_day_rt / lasted_day_rt). Earlier entries stay in the registry, the fair set and
+// the scene: they were never picked by outcome, and their minute moves only the first day.
+const RT = { seed: 'shed-random-time-2026-12-03' };
+const MEGA_PAGE = 20; // megafilter returns up to 20 pools per page (CoinGecko docs, "Megafilter for Pools")
+
+// One-off re-sampling with the random-time method, done once per id (registry.resampled records it), only for hours
+// still under BACKFILL_DAYS old; older hours are recorded as out of reach. A launchpad-hour that holds a launch
+// followed from birth is never re-sampled (a re-sample a day or more later would only be backfilled, f: 2).
+const RESAMPLE = [
+  // The backfill (26 Nov 16:00 to 1 Dec 10:00, all f: 2) was sampled from the end of each hour on 2 Dec. Its hours
+  // in reach are sampled again; the new picks come first in the fair set (rt first, see picks), the old ones stay in
+  // the registry, left out like the launches over the hourly cap. Hours out of reach keep their old picks.
+  { id: 'backfill-random-time', from: '2026-11-26T16:00:00Z', to: '2026-12-01T10:00:00Z', lps: null },
+  // Bonk.fun and StonkFun were added on 2 Dec 11:49, after the ledger had marked 1 Dec 10:00 to 24:00 sampled for
+  // every launchpad (docs/PLAN.md, decision 3 Dec): backfilled as f: 2, before 7 Dec 10:00 when the hours pass 6 days.
+  { id: 'bonk-stonk-1-dec', from: '2026-12-01T10:00:00Z', to: '2026-12-02T00:00:00Z', lps: ['letsbonk-fun', 'stonkfun'] },
+];
 
 async function main() {
   const now = Date.now();
@@ -233,62 +268,114 @@ async function main() {
   try { dexList = await checkDexes(); } catch (e) { console.log(`Launchpad check skipped: ${redact(e.message)}`); }
   // 1. Sample launches into the registry: every full UTC hour of launches from BACKFILL_DAYS ago to the last full
   //    hour that the registry has not sampled yet (on a normal run, the hours since the previous run). Per launchpad
-  //    and hour, PER_HOUR launches spread over the newest page of pools created in that hour. Hours are absolute,
-  //    so overlapping runs never sample an hour twice and every hour gets the same rate. An hour counts as sampled
+  //    and hour, PER_HOUR launches at seeded random times in the hour (sampleHour, RT). Hours are absolute, so
+  //    overlapping runs never sample an hour twice and every hour gets the same rate. An hour counts as sampled
   //    once every launchpad was asked. Only pools created by the run's start (now): every time in the snapshot is
   //    judged at now, so a launch made while the run is going would get L after D.
   const registry = loadRegistry();
+  registry.rt_from ??= new Date(now).toISOString(); // the first run that sampled at random times
+  registry.resampled ??= {};
   const end = Math.floor(now / HOUR) * HOUR, oldest = Math.ceil((now - BACKFILL_DAYS * DAY) / HOUR) * HOUR;
   const slots = gapsIn(registry.sampled, oldest, end).flatMap(([a, b]) => Array.from({ length: (b - a) / HOUR }, (_, i) => a + i * HOUR)).sort((x, y) => y - x);
   const fresh = slots.filter(s => s + HOUR > now - FROM_BIRTH_HOURS * HOUR).length;
-  console.log(`Sampling ${slots.length} hours of launches (${fresh} from the last ${FROM_BIRTH_HOURS} hours, ${slots.length - fresh} older backfill), ${LAUNCHPADS.length} launchpads`);
-  let added = 0; const addedBy = {};
-  outer: for (const [i, s] of slots.entries()) {
-    for (const lp of LAUNCHPADS) {
-      const at = Date.now(); // megafilter ages are hours before the call; a second of slack, then clipped to the hour
-      const page = await cg('/onchain/pools/megafilter', {
-        networks: 'solana', dexes: lp.id, sort: 'pool_created_at_desc',
-        pool_created_hour_min: Math.max(0, (at - s - HOUR) / HOUR - 0.0003).toFixed(5),
-        pool_created_hour_max: ((at - s) / HOUR + 0.0003).toFixed(5),
-        include: 'base_token', page: 1,
-      });
-      const tokens = new Map((page?.included || []).filter(x => x.type === 'token').map(x => [x.id, x.attributes]));
-      const inHour = (page?.data || []).filter(p => { const c = Date.parse(p.attributes?.pool_created_at); return c >= s && c < s + HOUR && c <= now; });
-      for (const pool of evenly(inHour, PER_HOUR)) {
-        const mint = addr(pool.relationships?.base_token?.data?.id);
-        if (!mint || registry.tokens[mint]) continue;
-        const t = tokens.get(pool.relationships.base_token.data.id) || {};
-        registry.tokens[mint] = { lp: lp.id, launchPool: pool.attributes.address, created: Date.parse(pool.attributes.pool_created_at), name: t.name || pool.attributes.name, symbol: t.symbol || '', seen: now };
-        added++; addedBy[lp.id] = (addedBy[lp.id] || 0) + 1;
-        if (LIMIT && added >= LIMIT) break outer;
-      }
+  console.log(`Sampling ${slots.length} hours of launches (${fresh} from the last ${FROM_BIRTH_HOURS} hours, ${slots.length - fresh} older backfill), ${LAUNCHPADS.length} launchpads, at random times`);
+  // f: 1 followed from birth (first sampled within FROM_BIRTH_HOURS of launch; entries from before the registry
+  // recorded seen were all sampled within 12 hours), f: 2 backfilled (first sampled later, under BACKFILL_DAYS old).
+  const fOf = r => (Number.isFinite(r.seen) && r.seen - r.created >= FROM_BIRTH_HOURS * HOUR ? 2 : 1);
+  // One megafilter page: the newest pools of lp created in [a, b) and by now, newest first. full: the page held
+  // MEGA_PAGE pools, so older pools in the window may be missing from it.
+  const megaPage = async (lp, a, b) => {
+    const at = Date.now(); // megafilter ages are hours before the call; a second of slack, then clipped to [a, b)
+    const res = await cg('/onchain/pools/megafilter', {
+      networks: 'solana', dexes: lp.id, sort: 'pool_created_at_desc',
+      pool_created_hour_min: Math.max(0, (at - b) / HOUR - 0.0003).toFixed(5),
+      pool_created_hour_max: ((at - a) / HOUR + 0.0003).toFixed(5),
+      include: 'base_token', page: 1,
+    });
+    const tokens = new Map((res?.included || []).filter(x => x.type === 'token').map(x => [x.id, x.attributes]));
+    const pools = (res?.data || []).map(p => ({ p, c: Date.parse(p.attributes?.pool_created_at) }))
+      .filter(x => x.c >= a && x.c < b && x.c <= now).sort((x, y) => y.c - x.c || String(x.p.attributes?.address).localeCompare(String(y.p.attributes?.address)))
+      .map(x => ({ pool: x.p, created: x.c, token: tokens.get(x.p.relationships?.base_token?.data?.id) || {} }));
+    return { pools, full: (res?.data || []).length >= MEGA_PAGE };
+  };
+  // PER_HOUR launches of lp from the hour starting at s, at seeded random times (see RT). 1 call when one page holds
+  // the whole hour; otherwise 1 more for each random time older than the hour's newest page.
+  const sampleHour = async (lp, s) => {
+    const key = `${RT.seed} ${lp.id} ${new Date(s).toISOString()}`;
+    const whole = await megaPage(lp, s, s + HOUR);
+    if (!whole.full) return [...whole.pools].sort((x, y) => rand01(`${key} ${x.pool.attributes?.address}`) - rand01(`${key} ${y.pool.attributes?.address}`)).slice(0, PER_HOUR);
+    const out = [], taken = new Set(), pageOldest = whole.pools.length ? whole.pools[whole.pools.length - 1].created : Infinity;
+    for (let j = 0; j < PER_HOUR; j++) {
+      const T = s + Math.floor(HOUR * (j + rand01(`${key} ${j}`)) / PER_HOUR);
+      const before = T > pageOldest ? whole.pools.filter(x => x.created < T) : (await megaPage(lp, s, T)).pools;
+      const pick = before.find(x => !taken.has(x.pool.id)) || whole.pools.find(x => !taken.has(x.pool.id)); // wrap to the hour's newest
+      if (pick) { taken.add(pick.pool.id); out.push(pick); }
     }
+    return out;
+  };
+  // Adds the picks to the registry (rt: 1). A pick already in the registry under the same launchpad is marked rt: 1:
+  // the random draw chose it, and its first sighting (seen, hence f) stays as it was.
+  let added = 0, repicked = 0; const addedBy = {};
+  const record = (lp, picks) => {
+    for (const x of picks) {
+      const mint = addr(x.pool.relationships?.base_token?.data?.id);
+      if (!mint) continue;
+      const have = registry.tokens[mint];
+      if (have) { if (have.lp === lp.id && !have.rt) { have.rt = 1; repicked++; } continue; }
+      registry.tokens[mint] = { lp: lp.id, launchPool: x.pool.attributes.address, created: x.created, name: x.token.name || x.pool.attributes.name, symbol: x.token.symbol || '', seen: now, rt: 1 };
+      added++; addedBy[lp.id] = (addedBy[lp.id] || 0) + 1;
+      if (LIMIT && added >= LIMIT) return true;
+    }
+    return false;
+  };
+  const callsBefore = calls;
+  outer: for (const [i, s] of slots.entries()) {
+    for (const lp of LAUNCHPADS) if (record(lp, await sampleHour(lp, s))) break outer;
     markSampled(registry, s, s + HOUR);
     if ((i + 1) % 12 === 0) process.stdout.write(`\rSampled ${i + 1}/${slots.length} hours, ${added} launches added, ${calls} calls`);
   }
   process.stdout.write('\n');
+  const samplingCalls = calls - callsBefore;
+  // The one-off re-sampling jobs (RESAMPLE), each once.
+  const resampleRun = {};
+  for (const job of RESAMPLE) {
+    if (registry.resampled[job.id] || (LIMIT && added >= LIMIT)) continue;
+    const from = Date.parse(job.from), to = Math.min(Date.parse(job.to), end), lps = LAUNCHPADS.filter(lp => !job.lps || job.lps.includes(lp.id));
+    const hasF1 = new Set(Object.values(registry.tokens).filter(r => fOf(r) === 1).map(r => `${r.lp} ${Math.floor(r.created / HOUR)}`));
+    const c0 = calls, a0 = added, r0 = repicked; let hours = 0, skippedF1 = 0, outOfReach = 0, stopped = false;
+    for (let s = from; s < to && !stopped; s += HOUR) {
+      if (s < oldest) { outOfReach++; continue; }
+      hours++;
+      for (const lp of lps) {
+        if (hasF1.has(`${lp.id} ${s / HOUR}`)) { skippedF1++; continue; }
+        if (record(lp, await sampleHour(lp, s))) { stopped = true; break; }
+      }
+    }
+    resampleRun[job.id] = { hours, out_of_reach_hours: outOfReach, launchpad_hours_skipped_followed: skippedF1, added: added - a0, repicked: repicked - r0, calls: calls - c0 };
+    if (!stopped) registry.resampled[job.id] = { at: new Date(now).toISOString(), from: job.from, to: job.to, launchpads: lps.map(lp => lp.id), ...resampleRun[job.id] };
+    console.log(`Re-sampled ${job.id}: ${hours} hours in reach (${outOfReach} out of reach), ${skippedF1} launchpad-hours left alone (followed from birth), ${added - a0} launches added, ${repicked - r0} already in the registry, ${calls - c0} calls`);
+  }
 
   // The fair set: every registry launch, at most PER_HOUR per launchpad and UTC hour of launch. Hours sampled
-  // before the registry recorded its hours (1 to 2 Dec) were sampled by overlapping runs, up to three times; the cap
-  // keeps the launches sampled first (then by a hash of the mint), never by how they did. Thinned launches stay in
-  // the registry but are not fetched or shown.
+  // before the registry recorded its hours (1 to 2 Dec) were sampled by overlapping runs, up to three times; and the
+  // backfill hours re-sampled at random times (RESAMPLE) hold their old picks too. The cap keeps, in this order,
+  // launches followed from birth, launches sampled at random times (rt), the launches sampled first, then by a hash of
+  // the mint; never by how they did. Thinned launches stay in the registry but are not fetched or shown.
   const sampledFrom = registry.sampled.length ? Date.parse(registry.sampled[0].from) : NaN;
   const regAll = Object.entries(registry.tokens).map(([mint, r]) => ({ mint, ...r })).filter(r => r.created <= now);
   const windowStart = Number.isFinite(sampledFrom) ? Math.min(sampledFrom, ...regAll.map(r => r.created)) : regAll.length ? Math.floor(Math.min(...regAll.map(r => r.created)) / HOUR) * HOUR : now;
   const byHour = new Map();
   for (const r of regAll) { const k = `${r.lp} ${Math.floor(r.created / HOUR)}`; if (!byHour.has(k)) byHour.set(k, []); byHour.get(k).push(r); }
-  let picks = [], thinned = 0;
+  let picks = [], thinned = 0, replaced = 0;
   for (const g of byHour.values()) {
-    g.sort((a, b) => (a.seen ?? 0) - (b.seen ?? 0) || fnv(a.mint) - fnv(b.mint));
+    g.sort((a, b) => fOf(a) - fOf(b) || (b.rt ? 1 : 0) - (a.rt ? 1 : 0) || (a.seen ?? 0) - (b.seen ?? 0) || fnv(a.mint) - fnv(b.mint));
     picks.push(...g.slice(0, PER_HOUR)); thinned += Math.max(0, g.length - PER_HOUR);
+    if (g.some(r => r.rt)) replaced += g.slice(PER_HOUR).filter(r => !r.rt).length; // old picks a random-time re-sample took the place of
   }
   picks.sort((a, b) => a.created - b.created);
   if (LIMIT) picks = picks.slice(-LIMIT);
-  // f: 1 followed from birth (first sampled within FROM_BIRTH_HOURS of launch; entries from before the registry
-  // recorded seen were all sampled within 12 hours), f: 2 backfilled (first sampled later, under BACKFILL_DAYS old).
-  const fOf = r => (Number.isFinite(r.seen) && r.seen - r.created >= FROM_BIRTH_HOURS * HOUR ? 2 : 1);
-  const launches = new Map(picks.map(r => [r.mint, { mint: r.mint, lp: r.lp, launchPool: r.launchPool, created: r.created, name: r.name, symbol: r.symbol, followed: true, f: fOf(r) }]));
-  console.log(`Registry: ${regAll.length} launches (${added} new this run: ${Object.entries(addedBy).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}); fair set ${launches.size} (${[...launches.values()].filter(t => t.f === 1).length} followed from birth, ${[...launches.values()].filter(t => t.f === 2).length} backfilled; ${thinned} over ${PER_HOUR} per launchpad-hour left out), ${calls} calls`);
+  const launches = new Map(picks.map(r => [r.mint, { mint: r.mint, lp: r.lp, launchPool: r.launchPool, created: r.created, name: r.name, symbol: r.symbol, followed: true, f: fOf(r), rt: r.rt ? 1 : 0 }]));
+  console.log(`Registry: ${regAll.length} launches (${added} new this run: ${Object.entries(addedBy).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; ${repicked} already there, picked again at random times); fair set ${launches.size} (${[...launches.values()].filter(t => t.f === 1).length} followed from birth, ${[...launches.values()].filter(t => t.f === 2).length} backfilled; ${[...launches.values()].filter(t => t.rt).length} sampled at random times; ${thinned} over ${PER_HOUR} per launchpad-hour left out, ${replaced} of them old picks replaced by a random-time re-sample). Sampling took ${samplingCalls} calls for ${slots.length} hours; ${calls} calls so far`);
 
   // 2. Find each token's main pool today. A graduated token moves to a new DEX pool. The same call gives
   //    the token's image, its 24-hour volume and its pools' trade counts, at no extra cost.
@@ -528,10 +615,11 @@ async function main() {
     window_days: W,
     source: 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV)',
     fair_set: {
-      about: 'Every launch in tokens is in the fair set: sampled while CoinGecko still listed its pool, then followed on every run (data/registry.json). f 1 = followed from birth: first sampled within followed_from_birth_hours of launch. f 2 = backfilled: first sampled later, but under backfill_days old (listings start dropping dead pools at about 7 days). Each UTC hour of launches in sampled holds up to per_launchpad_per_hour launches per launchpad, spread over the newest pools of that hour; left_out = launches the registry holds beyond that rate (hours sampled by overlapping runs on 1 and 2 Dec), not shown and not counted.',
+      about: 'Every launch in tokens is in the fair set: sampled while CoinGecko still listed its pool, then followed on every run (data/registry.json). f 1 = followed from birth: first sampled within followed_from_birth_hours of launch. f 2 = backfilled: first sampled later, but under backfill_days old (listings start dropping dead pools at about 7 days). Each UTC hour of launches in sampled holds up to per_launchpad_per_hour launches per launchpad. rt 1 on a token = sampled at a seeded random time in its hour (from random_time_from; backfill hours still in reach then were re-sampled, see resampled); only these count toward day-one figures (rule_check.judged_day_rt, lasted_day_rt). Tokens without rt were sampled earlier, mostly from the last minute of their hour, which lifts day-one survival under 4-hour candles; they count toward every other figure. left_out = launches the registry holds beyond that rate (hours sampled by overlapping runs on 1 and 2 Dec, and old picks replaced by a re-sample), not shown and not counted.',
       per_launchpad_per_hour: PER_HOUR, followed_from_birth_hours: FROM_BIRTH_HOURS, backfill_days: BACKFILL_DAYS,
-      followed: scene.filter(t => t.f === 1).length, backfilled: scene.filter(t => t.f === 2).length, left_out: thinned,
-      sampled: registry.sampled,
+      followed: scene.filter(t => t.f === 1).length, backfilled: scene.filter(t => t.f === 2).length, left_out: thinned, replaced,
+      random_time: scene.filter(t => t.rt).length, random_time_from: registry.rt_from, random_time_seed: RT.seed,
+      sampled: registry.sampled, resampled: registry.resampled,
     },
     followed_since: registry.started_at,                // when SHED started following launches from birth
     backfill_from: new Date(windowStart).toISOString(), // earliest launch time in the backfill (= window_start)
@@ -548,7 +636,7 @@ async function main() {
     // that started in the last 24 hours (20 to 24 hours); with 'token', the run.h24_high.not_backed tokens still
     // use their candles (rules.h24_backed). reused = dropped-off tokens carried over without a history call.
     v24_source: v24Ok ? 'token' : 'candles',
-    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added },
+    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added, sampling_calls: samplingCalls, repicked, resample: resampleRun },
     rule_check: ruleCheck(scene, { day, W }),
     // r: liquidity in USD as rule B used it (lq 'pool': the main pool); with lq 'unknown', the
     // figure CoinGecko reported (under rules.liquidity_unknown_below_usd, or 0 if none), which the rule does not use.
@@ -560,6 +648,7 @@ async function main() {
       ...(t.img ? { img: t.img } : {}),
       ...(t.cg ? { cg: t.cg } : {}),
       f: t.f,
+      ...(t.rt ? { rt: 1 } : {}),
     })),
     api_calls: calls,
   };
@@ -879,7 +968,7 @@ function ruleCheck(scene, { day, W }) {
   const fromLaunch = t => t.loose - t.created < 60e3, noPhase = t => !fromLaunch(t) && t.death - t.loose < 60e3; // a minute of slack: reused times are rounded
   const phase = dead.filter(t => !fromLaunch(t) && !noPhase(t)).map(t => (t.death - t.loose) / HOUR).sort((a, b) => a - b);
   return {
-    about: 'The still-trading rule in use (rules), counted by the script over the fair set (every token in the snapshot). still_trading: trading now with liquidity known to pass. trading_liquidity_unknown: trading at the bar now, liquidity unknown (lq unknown), so judged by trading alone; shown apart, never added to still_trading silently. Both have D null. judged_week / lasted_week: launches at least 7 days old (L <= window_days - 7), and how many were still trading 7 days after launch (D null or D - L > 7); judged_day / lasted_day the same for 1 day. failing_now: tokens not trading now, by which bar they miss (liquidity only counts known liquidity). drop_off: one_hour_after_launch = never held the volume bar (the one-hour rule, not a measured time); at_snapshot = dropped off at the snapshot time (tokens that fail only on liquidity). loosening: dropped-off tokens loose from launch, with no pale phase, or with a measured one. liquidity: which figure rule B used (lq).',
+    about: 'The still-trading rule in use (rules), counted by the script over the fair set (every token in the snapshot). still_trading: trading now with liquidity known to pass. trading_liquidity_unknown: trading at the bar now, liquidity unknown (lq unknown), so judged by trading alone; shown apart, never added to still_trading silently. Both have D null. judged_week / lasted_week: launches at least 7 days old (L <= window_days - 7), and how many were still trading 7 days after launch (D null or D - L > 7); judged_day / lasted_day the same for 1 day; judged_day_rt / lasted_day_rt the same over tokens with rt 1 only (sampled at a random time in their hour), the day-one figures to quote. judged_month_followed / lasted_month_followed: launches followed from birth (f 1) at least 30 days old, and how many were still trading 30 days after launch. failing_now: tokens not trading now, by which bar they miss (liquidity only counts known liquidity). drop_off: one_hour_after_launch = never held the volume bar (the one-hour rule, not a measured time); at_snapshot = dropped off at the snapshot time (tokens that fail only on liquidity). loosening: dropped-off tokens loose from launch, with no pale phase, or with a measured one. liquidity: which figure rule B used (lq).',
     scene: scene.length,
     fair: { followed: scene.filter(t => t.f === 1).length, backfilled: scene.filter(t => t.f === 2).length },
     still_trading: per(s => s.filter(t => t.alive && known(t)).length),
@@ -888,6 +977,10 @@ function ruleCheck(scene, { day, W }) {
     lasted_week: per(s => s.filter(t => L(t) <= W - 7 && lasted(t, 7)).length),
     judged_day: per(s => s.filter(t => L(t) <= W - 1).length),
     lasted_day: per(s => s.filter(t => L(t) <= W - 1 && lasted(t, 1)).length),
+    judged_day_rt: per(s => s.filter(t => t.rt && L(t) <= W - 1).length),
+    lasted_day_rt: per(s => s.filter(t => t.rt && L(t) <= W - 1 && lasted(t, 1)).length),
+    judged_month_followed: per(s => s.filter(t => t.f === 1 && L(t) <= W - 30).length),
+    lasted_month_followed: per(s => s.filter(t => t.f === 1 && L(t) <= W - 30 && lasted(t, 30)).length),
     failing_now: {
       liquidity_only: dead.filter(t => known(t) && t.liq < R && v(t) >= V).length,
       volume_only: dead.filter(t => !(known(t) && t.liq < R) && v(t) < V).length,
@@ -930,13 +1023,15 @@ function logRuleCheck(snapshot) {
     trading_liquidity_unknown: count(t => t.D === null && t.lq === 'unknown'),
     judged_week: count(t => t.L <= W - 7), lasted_week: count(t => t.L <= W - 7 && (t.D === null || t.D - t.L > 7)),
     judged_day: count(t => t.L <= W - 1), lasted_day: count(t => t.L <= W - 1 && (t.D === null || t.D - t.L > 1)),
+    judged_day_rt: count(t => t.rt === 1 && t.L <= W - 1), lasted_day_rt: count(t => t.rt === 1 && t.L <= W - 1 && (t.D === null || t.D - t.L > 1)),
+    judged_month_followed: count(t => t.f === 1 && t.L <= W - 30), lasted_month_followed: count(t => t.f === 1 && t.L <= W - 30 && (t.D === null || t.D - t.L > 30)),
   };
   const diff = Object.keys(mine).filter(k => JSON.stringify(mine[k]) !== JSON.stringify(rc[k]));
   const bad = T.filter(t => (t.D === null) !== (t.S === null) || (t.D !== null && !(t.L <= t.S && t.S <= t.D && t.D <= W + 1e-4))).length;
   const badF = T.filter(t => t.f !== 1 && t.f !== 2).length, badLq = T.filter(t => !['total', 'pool', 'unknown'].includes(t.lq)).length;
   const all = k => rc[k].all, byLp = (a, b) => Object.keys(rc[a]).filter(g => g !== 'all').map(g => `${g} ${rc[a][g]}${b ? `/${rc[b][g]}` : ''}`).join(', ');
   console.log(`Rule B ($${r.alive_reserve_usd}+ liquidity, $${r.volume_24h_usd}+ traded in 24 hours) over the fair set (${rc.fair.followed} followed from birth, ${rc.fair.backfilled} backfilled): ${all('still_trading')} of ${rc.scene} still trading, ${all('trading_liquidity_unknown')} more trading with liquidity unknown; ${all('lasted_day')} of ${all('judged_day')} launches at least a day old lasted a day; ${all('lasted_week')} of ${all('judged_week')} at least 7 days old lasted a week. Snapshot reproduces these: ${diff.length ? `NO (${diff.join(', ')})` : 'yes'}. Tokens breaking L <= S <= D: ${bad} (should be 0). Without f 1 or 2: ${badF}; without lq: ${badLq} (should be 0).`);
-  console.log(`  by launchpad, still trading: ${byLp('still_trading')}; liquidity unknown and trading: ${byLp('trading_liquidity_unknown')}; lasted a day: ${byLp('lasted_day', 'judged_day')}; lasted a week: ${byLp('lasted_week', 'judged_week')}`);
+  console.log(`  by launchpad, still trading: ${byLp('still_trading')}; liquidity unknown and trading: ${byLp('trading_liquidity_unknown')}; lasted a day: ${byLp('lasted_day', 'judged_day')}; lasted a day, sampled at random times: ${byLp('lasted_day_rt', 'judged_day_rt')}; followed from birth, lasted a month: ${byLp('lasted_month_followed', 'judged_month_followed')}; lasted a week: ${byLp('lasted_week', 'judged_week')}`);
   const f = rc.failing_now, d = rc.drop_off, l = rc.loosening, a = rc.alive_now, q = rc.liquidity;
   console.log(`  not trading now: ${f.liquidity_only} fail only on liquidity (${Object.entries(f.by_launchpad_liquidity_only).map(([g, n]) => `${g} ${n}`).join(', ')}), ${f.volume_only} only on volume, ${f.both} on both. Drop-offs one hour after launch (never held the bar): ${d.one_hour_after_launch}; at the snapshot time: ${d.at_snapshot}.`);
   console.log(`  liquidity from the token total ${q.total}, the main pool ${q.pool}, unknown ${q.unknown} (${Object.entries(q.unknown_by_launchpad).map(([g, n]) => `${g} ${n}`).join(', ')}); token total under the main pool: ${q.total_under_main_pool}.`);

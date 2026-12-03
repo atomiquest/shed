@@ -288,16 +288,18 @@ None right now.
 
 ## Bias check (data-analyst)
 
-On the fair-set snapshot (2 Dec on): day-one and week-one survival by launch day, all launchpads and each launchpad (day-one), and for launches followed from birth (`f: 1`) against backfilled ones (`f: 2`). Pass a snapshot path to check another file.
+On the fair-set snapshot (2 Dec on): day-one and week-one survival by launch day, all launchpads and each launchpad (day-one, launches sampled at random times only), and for launches followed from birth (`f: 1`) against backfilled ones (`f: 2`); then the random-time check (from 3 Dec): launches sampled at a random time (`rt: 1`) should sit in the last 30 minutes before a 4-hour candle about 12.5% of the time, as if spread evenly. Pass a snapshot path to check another file.
 
 ```bash
 node -e '
 const s=JSON.parse(require("fs").readFileSync(process.argv[1]||"data/snapshot.json","utf8")),T=s.tokens,W=s.window_days;
 const lps=[...new Set(T.map(t=>t.lp))],kept=(t,n)=>t.D===null||t.D-t.L>n;
 const cell=(a,n)=>{const e=a.filter(t=>t.L<=W-n),k=e.filter(t=>kept(t,n)).length;return e.length?`${k}/${e.length}`:"-"};
-for(let d=0;d<Math.ceil(W);d++){const a=T.filter(t=>W-t.L>=d&&W-t.L<d+1);if(!a.length)continue;
-console.log(`launched ${d}-${d+1}d ago (f1 ${a.filter(t=>t.f===1).length}, f2 ${a.filter(t=>t.f===2).length}): lasted a day ${cell(a,1)}, a week ${cell(a,7)} | `+lps.map(lp=>`${lp.slice(0,8)} ${cell(a.filter(t=>t.lp===lp),1)}`).join(" "))}
-for(const f of [1,2]){const a=T.filter(t=>t.f===f);console.log(`f${f}: lasted a day ${cell(a,1)}, a week ${cell(a,7)}`)}' "$@"
+for(let d=0;d<Math.ceil(W);d++){const a=T.filter(t=>W-t.L>=d&&W-t.L<d+1),r=a.filter(t=>t.rt);if(!a.length)continue;
+console.log(`launched ${d}-${d+1}d ago (f1 ${a.filter(t=>t.f===1).length}, f2 ${a.filter(t=>t.f===2).length}, rt ${r.length}): lasted a day ${cell(a,1)}, rt ${cell(r,1)}; a week ${cell(a,7)} | rt, a day: `+lps.map(lp=>`${lp.slice(0,8)} ${cell(r.filter(t=>t.lp===lp),1)}`).join(" "))}
+for(const f of [1,2]){const a=T.filter(t=>t.f===f);console.log(`f${f}: lasted a day ${cell(a,1)} (rt ${cell(a.filter(t=>t.rt),1)}), a week ${cell(a,7)}`)}
+const ws=Date.parse(s.window_start),C=4*3600e3,m=t=>(C-(ws+t.L*864e5)%C)/6e4;
+for(const [g,a] of [["rt",T.filter(t=>t.rt)],["not rt",T.filter(t=>!t.rt)]])console.log(`${g}: ${a.length} launches, ${(100*a.filter(t=>m(t)<=30).length/(a.length||1)).toFixed(1)}% in the last 30 minutes before a 4-hour candle (12.5% if spread evenly); lasted a day there ${cell(a.filter(t=>m(t)<=30),1)}, elsewhere ${cell(a.filter(t=>m(t)>30),1)}`)' "$@"
 ```
 
-If older launch days show clearly higher survival than recent ones, or backfilled launches (`f: 2`) clearly beat those followed from birth (`f: 1`) at the same age, the sample is biased toward survivors. Last run 2 Dec on the 14:36 UTC look-back snapshot (the backfill's range checked before the backfill ran): launches still trading a day after launch, look-back 1 to 6 days old 1 of 477, 6 to 7 days 0 of 94, 7 to 14 days 44 of 434 (10%), 14 to 60 days 419 of 1,682 (25%); followed from birth 1 of 50. The jump starts at 7 days, so the backfill stops at 6.
+If older launch days show clearly higher survival than recent ones, or backfilled launches (`f: 2`) clearly beat those followed from birth (`f: 1`) at the same age, the sample is biased toward survivors. If `rt` launches sit in the last 30 minutes before a candle well above 12.5%, the random-time sampling isn't working. Run 3 Dec (data-analyst) on the 3 Dec 05:03 snapshot, before random-time sampling: no `rt` launches yet; the older launches sit in the last 30 minutes before a candle 19.4% of the time (1,317), and there 15 of 208 lasted a day against 7 of 872 elsewhere; lasted a day by launch day 2/171, 4/196, 4/209, 3/206, 3/189, 6/109 (newest to oldest), f1 2/135, f2 20/945. Last run 2 Dec on the 14:36 UTC look-back snapshot (the backfill's range checked before the backfill ran): launches still trading a day after launch, look-back 1 to 6 days old 1 of 477, 6 to 7 days 0 of 94, 7 to 14 days 44 of 434 (10%), 14 to 60 days 419 of 1,682 (25%); followed from birth 1 of 50. The jump starts at 7 days, so the backfill stops at 6.
