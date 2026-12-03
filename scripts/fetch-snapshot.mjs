@@ -98,6 +98,15 @@ const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
 //                Of the 39 launches that ever met rule B with known liquidity in the snapshots of 2 and 3 Dec, 36
 //                peaked between 0.4 and 29 times and 3 between 81 and 91, with nothing in between: 50 sits in the gap.
 //                All 3 were Meteora launches, where CoinGecko's liquidity figure is the least sure (RULES, above).
+//   few_traders  Set from the first run with trade counts (3 Dec 18:33 UTC, 27 tokens still trading): at least
+//                trades_min trades in 24 hours in the token's busiest pool, and more than trades_per_trader_over
+//                trades for every buyer or seller CoinGecko counts in that pool (buyers plus sellers: a wallet that
+//                does both is counted twice, so the real figure per wallet is higher, never lower). 26 of the 27
+//                had 1.1 to 15.8 trades per buyer or seller and one had 666 (6,663 trades, 4 buyers, 6 sellers):
+//                any line from 16 to 666 marks the same token, and 100 sits in the middle of that gap. 7 of the 27
+//                had 1,609 trades or more and 20 had 899 or fewer; under trades_min a pool is too quiet for the
+//                ratio to mean much. Buyers and sellers are per pool and can't be added across pools, so the sign
+//                reads one pool: the busiest (tm24; t24 when all the token's listed trades are in one pool).
 //   few_holders  CoinGecko counts holders_min to holders_under - 1 holders. The 22 split into 6 with 41 or fewer and
 //                16 with 116 or more. CoinGecko's count is Beta and counts the launchpad curve or pool account as a
 //                holder, so a count of 1 means either that only the curve holds the token or that CoinGecko has
@@ -112,6 +121,7 @@ const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
 // Not in RULES on purpose: changing a threshold here must not force every history to be fetched again.
 const WARN = {
   vol_liq_over: 50,
+  trades_min: 1000, trades_per_trader_over: 100,
   holders_under: 50, holders_min: 2, holders_max_age_hours: 24,
   gt_score_under: 30,
   max_calls: 150,          // most info calls a run may make; tokens beyond it are left not checked
@@ -119,16 +129,22 @@ const WARN = {
   max_minutes: 4,          // and the longest the step may take: a failing call retries for about a minute
 };
 // text: the card's line for a token that meets the sign; {keys} are the token's w facts, {v24} and {r} its own
-// snapshot fields. text_no_trades: when w.t24 is missing. The page rounds and formats; the figures are the token's.
+// snapshot fields. text_no_trades: when w.t24 is missing. text_pools: when w.tm24 is there (several pools traded).
+// The page rounds and formats ("1 buyer", "1 seller"); the figures are the token's.
 const SIGNS = [
   { id: 'vol_liq', threshold: { vl_over: WARN.vol_liq_over },
     rule: `24-hour volume (v24) over ${WARN.vol_liq_over} times the main pool's liquidity (r); only where lq is pool`,
     text: "Traded {vl} times its main pool's liquidity in 24 hours ({v24} against {r})",
     not_proof: 'Heavy turnover on a small pool also happens in a launch\'s first hours. v24 covers all the token\'s pools and r only its main one, so several pools overstate it. CoinGecko reports almost no liquidity for many Meteora pools that trade, so a figure it does report for one may be too low.' },
+  { id: 'few_traders', threshold: { trades_min: WARN.trades_min, trades_per_trader_over: WARN.trades_per_trader_over },
+    rule: `At least ${WARN.trades_min} trades in 24 hours in the token's busiest pool (tm24, or t24 when all its trades are in one pool) and more than ${WARN.trades_per_trader_over} trades for every buyer or seller CoinGecko counts in that pool (b24 + s24)`,
+    text: '{t24} trades in 24 hours from {b24} buyers and {s24} sellers',
+    text_pools: '{tm24} trades in 24 hours in its busiest pool, from {b24} buyers and {s24} sellers',
+    not_proof: 'Programs that make markets or trade the price gap between pools place thousands of trades from a few wallets, on tokens with many holders too. CoinGecko counts the buyers and sellers of one pool: a wallet that both buys and sells is in both counts, and wallets trading the token elsewhere are in neither.' },
   { id: 'few_holders', threshold: { hold_min: WARN.holders_min, hold_under: WARN.holders_under, ha_max_hours: WARN.holders_max_age_hours },
     rule: `CoinGecko's holder count (hold) from ${WARN.holders_min} to ${WARN.holders_under - 1}, counted in the last ${WARN.holders_max_age_hours} hours (ha)`,
-    text: '{hold} holders behind {t24} trades in 24 hours', text_no_trades: '{hold} holders',
-    not_proof: 'CoinGecko\'s holder count is Beta, counts curve and pool accounts as holders and can lag by hours. A very new or very small token has few holders too; a token with many holders can still be traded by a few wallets.' },
+    text: '{hold} holders by CoinGecko\'s count; {t24} trades in 24 hours', text_no_trades: '{hold} holders by CoinGecko\'s count',
+    not_proof: 'CoinGecko\'s holder count is Beta, counts curve and pool accounts as holders and can lag by hours. The trades are everyone\'s who traded that day, not the holders\': most who buy a new token sell it again. A very new or very small token has few holders too. The count can also sit below what CoinGecko\'s own buyer and seller counts suggest (more wallets buying than selling in a day, yet few holders): this data can\'t say whether those buyers moved their tokens on or the count missed them.' },
   { id: 'low_gt', threshold: { gt_under: WARN.gt_score_under },
     rule: `GT Score (gt), CoinGecko's own trust score from 0 to 100, under ${WARN.gt_score_under}`,
     text: "GT Score {gt} of 100 (CoinGecko's own trust score)",
@@ -468,7 +484,7 @@ async function main() {
           const n = +tx.buys + +tx.sells;
           trades = (Number.isFinite(trades) ? trades : 0) + n;
           // distinct buyers and sellers can't be added across pools (one wallet may trade in two): the busiest pool's
-          if (!busy || n > busy.trades) busy = { trades: n, buyers: asCount(tx.buyers), sellers: asCount(tx.sellers) };
+          if (!busy || n > busy.trades) busy = { trades: n, buyers: asCount(tx.buyers), sellers: asCount(tx.sellers), traders: asCount(tx.unique_traders) };
         }
       }
       t.mainPool = best?.address || t.launchPool;
@@ -1070,6 +1086,7 @@ function warningFacts(t, a, now, kinds) {
   if (t.busiest) {
     if (Number.isFinite(t.busiest.buyers)) w.b24 = t.busiest.buyers;
     if (Number.isFinite(t.busiest.sellers)) w.s24 = t.busiest.sellers;
+    if (Number.isFinite(t.busiest.traders)) w.u24 = t.busiest.traders; // a fact for the record; no sign reads it yet
     if (Number.isFinite(t.trades24) && t.busiest.trades !== t.trades24) w.tm24 = t.busiest.trades; // only with several pools
   }
   const r = Math.round(t.liq), v24 = Math.round(t.v24); // as the snapshot writes r and v24
@@ -1081,6 +1098,11 @@ function warningFacts(t, a, now, kinds) {
 function warningSignsOf(w) {
   const ws = [], wu = [];
   if (!Number.isFinite(w.vl)) wu.push('vol_liq'); else if (w.vl > WARN.vol_liq_over) ws.push('vol_liq');
+  // few_traders: one pool's trades against that same pool's buyers and sellers (the busiest: tm24, or t24 when the
+  // token's trades are all in one pool). Not measured without all three, or when CoinGecko counts trades but nobody.
+  const pt = Number.isFinite(w.tm24) ? w.tm24 : w.t24, bs = w.b24 + w.s24;
+  if (!Number.isFinite(pt) || !Number.isFinite(bs) || (bs === 0 && pt > 0)) wu.push('few_traders');
+  else if (pt >= WARN.trades_min && pt > WARN.trades_per_trader_over * bs) ws.push('few_traders');
   if (!(w.hold >= WARN.holders_min) || !(w.ha <= WARN.holders_max_age_hours)) wu.push('few_holders'); else if (w.hold < WARN.holders_under) ws.push('few_holders');
   if (!Number.isFinite(w.gt)) wu.push('low_gt'); else if (w.gt < WARN.gt_score_under) ws.push('low_gt');
   if (w.ma === 'yes' || w.fa === 'yes') ws.push('authority'); else if (!(w.ma === 'no' && w.fa === 'no')) wu.push('authority');
@@ -1135,11 +1157,11 @@ function warningBlock(scene, run) {
     about: 'Warning signs on the tokens still trading: plain facts from CoinGecko\'s data, read by SHED. They are SHED\'s labels, not CoinGecko fields, and prove nothing on their own (not_proof on each sign). A token shows warning signs when it meets at least one sign (ws on the token is not empty); signs are never added up into a score. They never change who is still trading (rule B), a drop-off or any survival figure. A sign that can\'t be measured for a token is in its wu, counted neither as met nor as clear. ws null on a token still trading: not checked (CoinGecko\'s info call failed or had nothing). Tokens that dropped off carry none.',
     source: 'CoinGecko API: /onchain/networks/solana/tokens/{address}/info, once per token still trading (GT Score, holders, mint and freeze authority); tokens/multi with top_pools (24-hour trades, buyers and sellers per pool); v24 and r as rule B uses them',
     shows_signs: 'at least one sign met',
-    thresholds: { vol_liq_over: WARN.vol_liq_over, holders_under: WARN.holders_under, holders_min: WARN.holders_min, holders_max_age_hours: WARN.holders_max_age_hours, gt_score_under: WARN.gt_score_under },
+    thresholds: { vol_liq_over: WARN.vol_liq_over, trades_min: WARN.trades_min, trades_per_trader_over: WARN.trades_per_trader_over, holders_under: WARN.holders_under, holders_min: WARN.holders_min, holders_max_age_hours: WARN.holders_max_age_hours, gt_score_under: WARN.gt_score_under },
     run_limits: { max_calls: WARN.max_calls, stop_after_failures: WARN.stop_after_failures, max_minutes: WARN.max_minutes },
     signs: SIGNS.map(s => ({ ...s, met: checked.filter(t => t.ws.includes(s.id)).length, measured: checked.filter(t => !(t.wu || []).includes(s.id)).length })),
     fields: {
-      w: 'facts for a token still trading; a key is left out when CoinGecko gave no usable value. gt: GT Score, 0 to 100 (CoinGecko\'s). hold: holders (CoinGecko, Beta; counts curve and pool accounts). ha: hours between CoinGecko\'s holder count and this snapshot. ma, fa: mint and freeze authority, yes (set) or no. t24: trades in 24 hours, added over the pools tokens/multi lists. b24, s24: distinct buyers and sellers in 24 hours in the busiest of those pools; tm24: that pool\'s trades, when the token has several. vl: v24 divided by r (rounded as written), only with lq pool.',
+      w: 'facts for a token still trading; a key is left out when CoinGecko gave no usable value. gt: GT Score, 0 to 100 (CoinGecko\'s). hold: holders (CoinGecko, Beta; counts curve and pool accounts). ha: hours between CoinGecko\'s holder count and this snapshot. ma, fa: mint and freeze authority, yes (set) or no. t24: trades in 24 hours, added over the pools tokens/multi lists. b24, s24: distinct buyers and sellers in 24 hours in the busiest of those pools (a wallet that does both is in both); u24: CoinGecko\'s count of distinct traders in that pool (unique_traders; no sign reads it); tm24: that pool\'s trades, when the token has several. few_traders compares tm24 (t24 when there is no tm24) with b24 + s24. vl: v24 divided by r (rounded as written), only with lq pool.',
       ws: 'ids of the signs met; [] = checked, none met; null = not checked',
       wu: 'ids of the signs that could not be measured for this token (left out when none)',
     },
