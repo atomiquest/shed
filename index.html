@@ -1002,13 +1002,17 @@ function wFacts(j,list,sample){
  const from=Math.max(T0s(),j&&j.capped&&+j.capped.complete_since||0),mine=list.filter(x=>x.res!=='1d'&&+x.L>=from);
  const lpCount={};for(const x of mine)lpCount[x.lp]=(lpCount[x.lp]||0)+1;
  const top=Object.entries(lpCount).sort((p,q)=>q[1]-p[1])[0],one=top&&top[1]>=.8*mine.length&&LPM[top[0]]?top[0]:null;
- if(sample)$('#wvs').textContent='For a real wallet, SHED compares its launchpad tokens with every launch SHED follows, under the same rule.';
- else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with every launch it follows once at least 5 of them launched since ${dayOf(from)}; ${who==='your'?'you have':'this wallet has'} ${fmt(mine.length)}.`;
+ if(sample)$('#wvs').textContent='For a real wallet, SHED compares its launchpad tokens with the launches SHED follows on the same launchpads, under the same rule.';
+ else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with the launches it follows once at least 5 of them launched since ${dayOf(from)}; ${who==='your'?'you have':'this wallet has'} ${fmt(mine.length)}.`;
  else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&Math.abs(x.D-x.L-H)<9e4),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>x.L<=at-DAYMS,lasted=x=>x.D==null||x.D-x.L>DAYMS;
   const mH=mine.filter(held).length,mJ=mine.filter(x=>day(x)),mL=mJ.filter(lasted).length,eH=ev.filter(held).length,eJ=ev.filter(x=>day(x,snapNow)),eL=eJ.filter(lasted).length;
-  const vs=one?`${LPM[one].name} launches SHED follows`:'launches SHED follows';
-  $('#wvs').textContent=`Of ${who} ${fmt(mine.length)} launchpad tokens launched since ${dayOf(from)}, ${fmt(mH)} had a day with at least $${fmt(snap.rules.volume_24h_usd)} traded; of the ${fmt(ev.length)} ${vs}, ${fmt(eH)} did (${pct(eH,ev.length)}).`
-   +(mJ.length?` Still trading a day after launch: ${fmt(mL)} of ${fmt(mJ.length)}, against ${fmt(eL)} of ${fmt(eJ.length)} (${pct(eL,eJ.length)}).`:'')
+  // tokens from several launchpads: each launchpad's share among the launches SHED follows, weighted by this wallet's tokens there (SHED samples every launchpad at the same number an hour, so a plain total would not match the wallet's mix)
+  const by={};for(const x of ev)(by[x.lp]??=[]).push(x);
+  const mix=(ws,sel,ok)=>{const r={};let w=0,s=0;for(const x of ws){if(!(x.lp in r)){const e=(by[x.lp]||[]).filter(sel);r[x.lp]=e.length?e.filter(ok).length/e.length:null}if(r[x.lp]!=null){w++;s+=r[x.lp]}}return w?s/w:null};
+  const hM=one?0:mix(mine,()=>true,held),dM=one?0:mix(mJ,x=>day(x,snapNow),lasted),nE=one?0:ev.filter(x=>lpCount[x.lp]).length,nJ=one?0:eJ.filter(x=>lpCount[x.lp]).length,their=who==='your'?'your':"this wallet's";
+  $('#wvs').textContent=!one&&hM==null?`SHED follows none of the launchpads ${their} tokens come from, so there is nothing to compare them with.`
+   :`Of ${who} ${fmt(mine.length)} launchpad tokens launched since ${dayOf(from)}, ${fmt(mH)} had a day with at least $${fmt(snap.rules.volume_24h_usd)} traded; ${one?`of the ${fmt(ev.length)} ${LPM[one].name} launches SHED follows, ${fmt(eH)} did (${pct(eH,ev.length)})`:`of the ${fmt(nE)} launches SHED follows on the same launchpads, ${pct(hM,1)} did, counting each launchpad as often as ${their} tokens do`}.`
+   +(mJ.length&&(one||dM!=null)?` Still trading a day after launch: ${fmt(mL)} of ${fmt(mJ.length)}, against ${one?`${fmt(eL)} of ${fmt(eJ.length)} (${pct(eL,eJ.length)})`:`${pct(dM,1)} of the ${fmt(nJ)} a day old, weighted the same way`}.`:'')
    +` SHED's comparison, from CoinGecko data.`}
  // what the lookup couldn't cover
  const c=j&&j.capped,bits=[];
