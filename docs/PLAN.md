@@ -69,6 +69,15 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
        - Left for atomiquest to see (designer): the sentence counts 3 of 5 and the legend 10 of 27, both right but two denominators; the token card's big hex has no mark (a dark edge can't show on the card's dark ground), so the picture carries the text only.
      - **For atomiquest:** (a) keep `low_gt` as a sign (9 of 27) or show the GT Score on the card only (7 of 27); (b) 50 times or 20 times for `vol_liq` (COMMUNITY, 23.3 times); (c) whether tokens with signs leave "still trading": a rule change, and it would move every survival figure; (d) whether `few_holders` should stand where CoinGecko's own buyer and seller counts contradict its holder count (JEW, goldcoin): leaving them unmeasured would make it 5 of 24.
 
+5. **The new logo everywhere** (atomiquest picked the scale eye, version 6e, 3 Dec; files and geometry in `docs/research/logo/README.md`). Designer, then qa-tester.
+   - Header: replace the current wordmark with `shed-wordmark.svg`, inline so the eye can move.
+   - Tab icon: `shed-icon-small.svg` as the favicon (SVG, plus 32 and 16 px PNG fallbacks), `shed-icon-512.png` as the apple-touch and app icon.
+   - Link preview: redraw `assets/og-image.png` with the new logo; nothing else in it changes.
+   - Cards: the small wordmark on the token card, the wallet card and "Share this gecko" becomes the new one (drawn on the canvas from the same geometry, so exports stay sharp).
+   - The eye moves, quietly: the pupil turns toward the pointer when it's over the page, and the eye blinks every 6 to 12 seconds (about 150 ms). It's the header's only motion and never competes with the playback. Reduced motion: still, eyes open. Frames on the canvas, board 6c.
+   - README: the new wordmark at the top.
+   - Never CoinGecko's green or mascot; the GeckoTerminal credit stays where it is.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
@@ -373,7 +382,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Pick the period: last day, last week, 2 weeks (3 Dec) | atomiquest's idea, the second exception to the freeze: it enriches the main scene and "the last day" is a reason to come back. A month is left out because the followed launches start 26 Nov, so a full month only exists after the deadline |
 | Ants carry the old tails away (3 Dec) | atomiquest's pick over the gecko eating its tail or tails rotting: true to nature, memorable, and it stops the pile growing without end. Counts stay whole; ants are never red |
 | Logo direction: the eye (3 Dec) | atomiquest's designer picked option 5 from OG SHED's canvas "SHED logo options" (https://claude.ai/artifact/472ZQsKaJKmxkxVwvRsQuH): the D's counter is a giant day gecko's golden eye with a vertical slit pupil, and the D-eye alone is the icon. Developed there as 5a to 5f; the final version is still to pick, then it goes to the coder (logo, tab icon, link preview, share cards) |
-| Logo: the scale eye (3 Dec) | The designer's sketch: wide heavy SHE in Anybody, and a D that is a scale (its right side half of a regular hexagon) with the gecko eye at the hexagon's centre; the icon is that hexagon. Drawn in vector in `docs/research/logo/` (draft). To sign off: atomiquest and the designer; then the coder wires it in |
+| Logo: the scale eye, version 6e (3 Dec) | The designer's sketch, picked by atomiquest: wide heavy SHE in Anybody (width 150, weight 900) and a D that is the icon's hexagon with its left side squared, the gecko eye at its centre; crisp corners; the icon is the hexagon with the eye. Vector and PNG files in `docs/research/logo/` |
 | One X post when the product is ready (3 Dec) | atomiquest: post once there's a working product worth showing, not during the build. It still goes up before submitting, as the kit asks |
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
