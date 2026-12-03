@@ -81,7 +81,7 @@ Together these five made 99.8 to 99.9% of that day's new launchpad pools. Left o
 
 Read the comparison with two limits in mind:
 
-- **Equal sampling.** Every launchpad is sampled at the same rate (2 launches an hour), so launchpads compare fairly with each other. A figure for all launchpads together counts each one equally, though Pump.fun made close to nine in ten of the day's launches.
+- **Same number an hour, not the same share.** SHED samples up to 2 launches an hour from every launchpad, so each row is that launchpad's own figure and rows can be compared. But 2 an hour is a far smaller share of Pump.fun's launches than of the others'. So SHED gives no survival figure for all launchpads together: an unweighted total would mostly count the smaller launchpads, and weighted by launches it would be about Pump.fun's own row.
 - **One day.** The counts are a snapshot of the mix, not a trend. Bonk.fun made 68% of its day's pools in three hours.
 
 Background, the counting method and sources: `docs/research/launchpads.md`.
