@@ -88,6 +88,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .word span:nth-child(3){font-size:.63em;font-stretch:86%;font-weight:520}
 .word span:nth-child(4){font-size:.5em;font-stretch:58%;font-weight:280}
 .lede{margin:0;max-width:44ch;color:var(--mute);font-size:17px}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}}.stat.arrive{animation:arrive .4s ease-out}
 .stat{margin:0;font-family:Anybody,sans-serif;font-weight:500;font-stretch:90%;font-size:clamp(22px,2.5vw,34px);line-height:1.18;text-wrap:balance;max-width:32ch;font-variant-numeric:tabular-nums}
 .stage{position:relative;height:clamp(600px,calc(100vh - 62px),1080px);height:clamp(600px,calc(100svh - 62px),1080px);border-radius:16px;overflow:hidden;background:var(--bark)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
@@ -175,7 +176,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
 @media(max-width:640px){.stat{font-size:20px;max-width:none;margin:6px 0 8px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.word span:nth-child(4){font-size:.62em;font-weight:440;font-stretch:72%}.lede{font-size:15px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
-@media(prefers-reduced-motion:reduce){.btn:hover{filter:none}.how summary::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
 </head>
 <body>
@@ -355,7 +356,7 @@ let MORPH=null,SKC=P.scales;
 /* the tail: CAP dead per tail, filled tip first; cycles of filling and dropping; the tail now */
 let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='';
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0;
-let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
+let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,blinkD=.18,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
 /* ---------- hourglass time: playback seconds p and window days, height on the back ---------- */
 // The first day plays at V1 days a second so climbing is visible, then speeds up over day 2 to V2 days a second.
@@ -405,7 +406,7 @@ function schedule(){
   let dy=0;for(const c of drops)for(let q=0;q<n;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[iB+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[iB+q]/2*sg;for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
   if(dy<=0)break;ground+=Math.ceil(dy)}
  G.h=G.ground+14;pileTop=G.ground;
- for(const c of drops){c.settle=c.drop+Math.max(1.5,c.T);P_END=Math.max(P_END,c.settle+.5);for(let q=0;q<n;q++)for(const sg of [1,-1])pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[iB+q]/2*sg);
+ for(const c of drops){c.settle=c.drop+Math.max(1.5,c.T);P_END=Math.max(P_END,c.settle+.6);for(let q=0;q<n;q++)for(const sg of [1,-1])pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[iB+q]/2*sg);
   for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[c.fx[m-iB]+c.fnx[m-iB]*lat,c.fy[m-iB]+c.fny[m-iB]*lat]);PX[i]=x;PY[i]=y}}
  // which pile scales are hidden under a newer tail
  const outl=drops.map(c=>{const o=[];for(let q=0;q<n;q++)o.push([c.fx[q]+c.fnx[q]*(RW[iB+q]/2+.6),c.fy[q]+c.fny[q]*(RW[iB+q]/2+.6)]);for(let q=n-1;q>=0;q--)o.push([c.fx[q]-c.fnx[q]*(RW[iB+q]/2+.6),c.fy[q]-c.fny[q]*(RW[iB+q]/2+.6)]);return o});
@@ -747,7 +748,7 @@ function head(){
  ctx.fillStyle=P.nostril;ctx.beginPath();
  for(const sg of [1,-1]){let h=WA[ino]*.3*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU);h=(WA[iea]/2-6)*sg;x=X[iea]+NX[iea]*h;y=Y[iea]+NY[iea]*h;ctx.moveTo(x+3.2*Math.cos(eaa),y+3.2*Math.sin(eaa));ctx.ellipse(x,y,3.2,2.2,eaa,0,TAU)}ctx.fill();
  let lid=0;
- if(!RM){if(time>nextBlink){blinkT=time;nextBlink=time+2.5+Math.random()*4}const b=(time-blinkT)/.18;if(b<1)lid=Math.sin(b*Math.PI);if(crack>=0&&crack<.45)lid=Math.max(lid,Math.sin(crack/.45*Math.PI))}
+ if(!RM){if(time>nextBlink){blinkT=time;blinkD=.18;nextBlink=time+2.5+Math.random()*4}const b=(time-blinkT)/blinkD;if(b<1)lid=Math.sin(b*Math.PI);if(crack>=0&&crack<.45)lid=Math.max(lid,Math.sin(crack/.45*Math.PI))}
  const cov=RM?.3:lidB+(1-lidB)*lid,lk=look();
  for(const sg of [1,-1]){const ux=NX[ie]*sg,uy=NY[ie]*sg,h=WA[ie]/2-11,ex=X[ie]+ux*h,ey=Y[ie]+uy*h;
   // orbit (its inner half reads as the brow ridge), rim, iris, vertical slit pupil, glint, then the upper lid sliding outward
@@ -809,14 +810,14 @@ function labels(){
  {const i=Math.min(M-1,ib+Math.round(.3*(Ltot-Lb)/STEP)),x=Math.min(LXa[i],RXa[i])-14/k;ctx.fillStyle=tint(P.mute,.95);halo('Each tail holds',x,Y[i]);halo(`${fmt(CAP)} dead tokens`,x,Y[i]+fs*1.3)}
  ctx.textAlign='left';
  // the end beat: still trading next to the shoulders, dropped off next to the pile
- const a=clamp01((p-(P_END-.5))/.5);if(a>0){ctx.globalAlpha=a;let n=0,al=0,au=0,y0=1e9,y1=-1e9;
+ const a=clamp01((p-(P_END-.5))/.4);if(a>0){ctx.save();ctx.translate(0,RM?0:(1-easeOut(a))*6/k);ctx.globalAlpha=a;let n=0,al=0,au=0,y0=1e9,y1=-1e9;
   for(let i=0;i<N;i++){if(filter&&toks[i].lp.id!==filter)continue;n++;if(toks[i].D>DAYS){if(toks[i].unk)au++;else al++;if(VIS[i]){y0=Math.min(y0,SY[i]);y1=Math.max(y1,SY[i])}}}
   const big=(W<640?24:30)/k,small=(W<640?12:14)/k,xr=G.w/2+92;
   if(al+au&&y1>=y0){ctx.strokeStyle=tint(P.ink,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,y0);ctx.lineTo(xr-8,y0);ctx.lineTo(xr-8,y1);ctx.lineTo(xr-14,y1);ctx.stroke()}
   const yt=al+au?y0:G.h*.25;ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xr,yt+big*.35);
   ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('still trading',xr,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xr,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xr,yt+big*.35+small*4.3)}
   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),16,pileTop-30/k);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',16,pileTop-12/k);
-  ctx.globalAlpha=1}
+  ctx.globalAlpha=1;ctx.restore()}
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
 /* ---------- words ---------- */
@@ -841,15 +842,15 @@ function statText(){
  if(MODE==='wallet'){const list=filter?toks.filter(t=>t.lp.id===filter):toks,who=WSAMPLE?"this sample wallet's":WOWN?'your':"this wallet's";let n=0,al=0,best=null;
   for(const t of list)if(t.L<=T){n++;if(t.D>T){al++;if(!best||t.L<best.L)best=t}}
   const wl=WSAMPLE?'Sample wallet':WOWN?'Your wallet':'This wallet',tk=n===1?'token':'tokens';
-  if(T>=DAYS&&PH)return `${wl}: ${fmt(n)} launchpad ${tk}, ${fmt(n-al)} dropped off, ${fmt(al)} still trading${best?`, $${best.tick} trading for ${ageStr(T-best.L)}`:''}.`;
-  if(T>=DAYS)return `The gecko dropped ${fmt(n-al)} of ${who} ${fmt(n)} launchpad ${n===1?'token':'tokens'}. ${fmt(al)} ${al===1?'is':'are'} still trading${best?`, and $${best.tick} has held on for ${ageStr(T-best.L)}`:''}.`;
+  if(T>=DAYS&&PH&&!HOLD)return `${wl}: ${fmt(n)} launchpad ${tk}, ${fmt(n-al)} dropped off, ${fmt(al)} still trading${best?`, $${best.tick} trading for ${ageStr(T-best.L)}`:''}.`;
+  if(T>=DAYS&&!HOLD)return `The gecko dropped ${fmt(n-al)} of ${who} ${fmt(n)} launchpad ${n===1?'token':'tokens'}. ${fmt(al)} ${al===1?'is':'are'} still trading${best?`, and $${best.tick} has held on for ${ageStr(T-best.L)}`:''}.`;
   if(!n)return `${dstr(T)}. Waiting for the first launch.`;
   if(PH)return `${dstr(T)}. ${wl}: ${fmt(n)} launchpad ${tk} so far, ${fmt(al)} still trading.`;
   return `${dstr(T)}. ${fmt(n)} of ${who} launchpad tokens launched so far, ${fmt(al)} still trading.`}
  const list=filter?toks.filter(t=>t.lp.id===filter):toks,nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0;
  let au=0;for(const t of list)if(t.L<=T){n++;if(t.D>T){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
  const thin=LIVE&&SAMPLED>N,what=n===1?(LIVE?(thin?'launch shown':'launch we sampled'):'token launched'):(LIVE?(thin?'launches shown':'launches we sampled'):'tokens launched');
- if(T>=DAYS){const fl=filter?FAIR.filter(t=>t.lp.id===filter):FAIR,[s7,n7]=survN(fl,7),[s30,n30]=MONTH?survN(fl.filter(F1),30):[0,0];
+ if(T>=DAYS&&!HOLD){const fl=filter?FAIR.filter(t=>t.lp.id===filter):FAIR,[s7,n7]=survN(fl,7),[s30,n30]=MONTH?survN(fl.filter(F1),30):[0,0];
   const [s1,n1]=survN(fl.filter(D1),1),w=n7?`Of the ${fmt(n7)} ${n7===1?'launch':'launches'} we can judge fairly, ${s7?fmt(s7):'none'} lasted a week${MONTH&&n30?`, and ${s30?fmt(s30):'none'} of ${fmt(n30)} lasted a month`:''}.`:n1?`Of the ${fmt(n1)} at least a day old, ${s1?fmt(s1):'none'} lasted a day${WEEK_FROM?`; week-one figures start on ${dayOf(WEEK_FROM)}`:''}.`:'None of these launches is old enough to judge fairly yet.';
   const dd=n-al-au,unk=au?`, ${fmt(au)} more ${au===1?'is':'are'} trading with liquidity unknown,`:'';
   // phones: all of Solana leaves survival to the section below; a launchpad gets its own judged count ("judged" as in its row)
@@ -861,10 +862,13 @@ function statText(){
  if(!n)return `${dstr(T)}. The tail is about to grow.`;
  if(PH)return `${dstr(T)}. ${fmt(n)} ${FS?(n===1?'launch':'launches'):what} on ${nm} so far, ${fmt(al)} still trading${au?`, ${fmt(au)} trading with liquidity unknown`:''}.`;
  return `${dstr(T)}. Of ${fmt(n)} ${FS?(n===1?'launch':'launches'):what} on ${nm} so far, ${fmt(al)} ${al===1?'is':'are'} still trading${au?` and ${fmt(au)} trading with liquidity unknown`:''}.`}
-let lastS='',lastD='',lastV='';
+let lastS='',lastD='',lastV='',HOLD=false;
 const rate=v=>v<1?`${Math.round(v*24)} hours a second`:`${+v.toFixed(1)} ${v===1?'day':'days'} a second`;
-function statMin(){const t0=T;T=DAYS;const e=statText();T=t0;const keep=statEl.textContent;statEl.style.minHeight='';statEl.textContent=e;const h=statEl.offsetHeight;statEl.textContent=keep;statEl.style.minHeight=h+'px'}
-function texts(){const s=statText();if(s!==lastS){statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; each scale is one of ${WOWN?'your':'its'} launchpad tokens. `:'A gecko clinging head-up to a tree; each scale is a Solana token. ')+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
+function statMin(){const t0=T,h0=HOLD;T=DAYS;HOLD=false;const e=statText();T=t0;HOLD=h0;const keep=statEl.textContent;statEl.style.minHeight='';statEl.textContent=e;const h=statEl.offsetHeight;statEl.textContent=keep;statEl.style.minHeight=h+'px'}
+function texts(){
+ // while playing, the sentence keeps its running form until the labels arrive, then the closing sentence fades in with them
+ HOLD=playing&&!RM&&p<P_END-.5;const s=statText();
+ if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; each scale is one of ${WOWN?'your':'its'} launchpad tokens. `:'A gecko clinging head-up to a tree; each scale is a Solana token. ')+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
  // how fast the playback runs: slow through the first day, then faster; the change is labelled and briefly highlighted
  const v=p<p1?rate(V1):p<p2?'speeding up':rate(V2);if(v!==lastV){const el=$('#speed');el.textContent=v;if(lastV&&!RM&&playing){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),600)}lastV=v}}
 const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
@@ -1237,7 +1241,7 @@ function frame(now){
  else if(DQ<1){DQ=1;slowN=0;resize()}
  if(G){
   if(!RM)time+=dt;
-  if(playing){p=Math.min(P_END,p+dt);T=Math.min(DAYS,dOf(p));slider.value=T;if(p>=P_END){playing=false;label()}}
+  if(playing){if(!RM&&p<P_END-.1&&p+dt>=P_END-.1){blinkT=time;blinkD=.35;nextBlink=time+3}p=Math.min(P_END,p+dt);T=Math.min(DAYS,dOf(p));slider.value=T;if(p>=P_END){playing=false;label()}}
   let tg=RM?0:.12*Math.sin(time*.5);
   if(ptr){const fx=BX[0]-BX[ipv],fy=BY[0]-BY[ipv],px=ptr.x-BX[ipv],py=ptr.y-BY[ipv],d=Math.atan2(fx*py-fy*px,fx*px+fy*py);if(Math.abs(d)<2)tg=Math.max(-.4,Math.min(.4,d))}
   tailNow();if(crack>=0)tg+=.15;
