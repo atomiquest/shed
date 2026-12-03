@@ -123,7 +123,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 .src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
-.find{margin:10px 0 0;max-width:46ch;font-size:16px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;text-wrap:pretty}.find a,.lede a{color:var(--skin2);white-space:nowrap;padding:12px 0}
+.find{margin:10px 0 0;max-width:46ch;font-size:16px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;text-wrap:pretty}@media(min-width:861px){.stat+.find{margin-top:-10px}}.find a,.lede a{color:var(--skin2);white-space:nowrap;padding:12px 0}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .srcnote a{color:var(--skin2);display:inline-flex;align-items:center;min-height:44px}
@@ -174,7 +174,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .qual{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.qual h2{margin:0 0 4px;font:600 15px/1.3 Figtree,sans-serif;color:var(--ink)}.qual ul{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}.qual li{padding:2px 0}.qual li b{font-weight:600;color:var(--ink)}.qnote{margin:6px 0 0;font-size:13px}
 .caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
 @media(max-width:640px){.stat{font-size:20px;max-width:none;margin:6px 0 8px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.word span:nth-child(4){font-size:.62em;font-weight:440;font-stretch:72%}.lede{font-size:15px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
@@ -185,9 +185,9 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
   <header class="intro">
    <h1 class="word" aria-label="Shed"><span aria-hidden="true">S</span><span aria-hidden="true">H</span><span aria-hidden="true">E</span><span aria-hidden="true">D</span></h1>
    <p class="lede" id="lede">Each scale on this gecko is a Solana launchpad token. It climbs the back while the token keeps trading, turns pale shortly before it stops, and falls into the tail.</p>
-   <p class="find" id="find" hidden></p>
   </header>
   <p class="stat" id="stat">The gecko is waking up.</p>
+  <p class="find" id="find" hidden></p>
   <div class="controls">
    <button class="btn" id="play" type="button">Play</button>
    <p class="when"><output class="day" id="day">1 Nov</output><span class="speed" id="speed"></span></p>
@@ -202,6 +202,21 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
   <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading <i class="sw p"></i>Pale: stopped trading<span class="unk" id="lgu" hidden><i class="sw u"></i>Red ring: trading, liquidity unknown</span><span class="own">These labels are SHED's, from CoinGecko data</span></p><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
 </main>
+<section class="band panel">
+ <h2>Survival by launchpad</h2>
+ <p id="ptext">Share of tokens still trading one week after launch. Pick a launchpad to light up its scales on the gecko.</p>
+ <div class="lps" id="lps"></div>
+ <p class="ovl" id="povl" hidden></p>
+ <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
+ <p class="msrc" id="psrc" hidden><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+ <div class="month" id="month" hidden>
+  <h3 id="mhead">A month later</h3>
+  <p id="mtext"></p>
+  <table class="mtab" aria-labelledby="mhead"><thead><tr><th scope="col">Launchpad</th><th scope="col">1 day</th><th scope="col">7 days</th><th scope="col">30 days</th></tr></thead><tbody id="mrows"></tbody></table>
+  <p class="note" id="mnote"></p>
+  <p class="msrc"><span id="msrc"></span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+ </div>
+</section>
 <section class="band wallet">
  <h2>Check your own wallet</h2>
  <p>Connect a Solana wallet or paste any address; SHED only reads it and never asks you to sign. Its launchpad tokens become the gecko's scales, and the ones that stopped trading fall into its tail.</p>
@@ -219,21 +234,6 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
   <p class="msrc" id="wsrc"><span id="wsrct">"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
  </div>
  <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to all of Solana</button></span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
-</section>
-<section class="band panel">
- <h2>Survival by launchpad</h2>
- <p id="ptext">Share of tokens still trading one week after launch. Pick a launchpad to light up its scales on the gecko.</p>
- <div class="lps" id="lps"></div>
- <p class="ovl" id="povl" hidden></p>
- <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
- <p class="msrc" id="psrc" hidden><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
- <div class="month" id="month" hidden>
-  <h3 id="mhead">A month later</h3>
-  <p id="mtext"></p>
-  <table class="mtab" aria-labelledby="mhead"><thead><tr><th scope="col">Launchpad</th><th scope="col">1 day</th><th scope="col">7 days</th><th scope="col">30 days</th></tr></thead><tbody id="mrows"></tbody></table>
-  <p class="note" id="mnote"></p>
-  <p class="msrc"><span id="msrc"></span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
- </div>
 </section>
 <details class="band how" id="how">
  <summary><h2>How we count</h2></summary>
