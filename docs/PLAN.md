@@ -47,7 +47,7 @@ Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploy
 16. ~~Optional, if time: CoinGecko's own quality signals on the token card (GT Score, mint and freeze authority), labelled as CoinGecko's, never used to drop launches (Phase 2, hackathon check). Data-analyst checks which endpoint has them and the call cost first. (endpoint and cost checked 3 Dec: one `/info` call per token; on demand from the card if time allows, see Phase 2)~~ (done 3 Dec, see Phase 2)
 
 **5. Then**
-17. Judge review #1 (due 5 Dec): run the judge agent on the live site and the repo, write its scores and top fixes into this plan, and fix the top three.
+17. ~~Judge review #1 (due 5 Dec): run the judge agent on the live site and the repo, write its scores and top fixes into this plan, and fix the top three.~~ (review done 3 Dec, see Phase 1; top three fixes in progress)
 
 Not now: closing stopped tokens' accounts (after review) and minting the gecko as an NFT (stretch, only if everything else is done by 12 Dec).
 
@@ -108,7 +108,18 @@ Not now: closing stopped tokens' accounts (after review) and minting the gecko a
   - Storyteller: every section intro is one or two sentences (the lede went from about 83 words to 34, the survival intro from about 95 to 31, the note under the list from about 265 to 44); the method and every endpoint name moved into one "How we count" note at the foot of the page, opened from a link by the controls.
   - Designer: the launchpad cards became a ruled list with one header row, each launchpad's survival curve on a shared scale (stopping at the last age with a launch old enough to judge) and its share in a column; picking a row still lights up its scales. Attribution added next to the list.
   - Data-analyst: the all-launchpads survival figure is left out, not weighted. SHED samples up to 2 launches an hour from every launchpad, so Pump.fun, which makes about 89% of launches, is 255 of the 1,026 day-judged launches. Weighting needs launch counts we don't have honestly, and with good weights the result would be almost exactly Pump.fun's own row (1.9% against its 2.0%), so it would add nothing. With no launchpad picked, the end-of-playback line now says survival is counted per launchpad; the counts of what SHED follows stay. The wallet comparison weights each launchpad by the wallet's own tokens there.
-- [ ] Judge review #1 (5 Dec)
+- [x] Judge review #1 (done 3 Dec on the live site and the repo, 1,440 and 390 px, with and without reduced motion; zero console errors)
+  - Scores out of 10: usefulness 5 (no clear "next week" user; most wallets get a small result and never reach the comparison); CoinGecko data at work 8 (wide, careful use, two API quirks found and documented); execution 7 (works end to end; README and "How we count" miss `api/info.js`, and `month_from` in the snapshot says 26 Dec while the page says 31 Dec); Solana integration 5 (the onchain launch list for the 30-day sample is strong; read-only, no transactions, Actions or Blinks); design and demo 7 (original, readable gecko and a clear 32-second playback; the end sentence runs to 8 lines and the strongest figure sits below the fold); track lens 6 (careful and labelled, but the launchpad rows show no counts or ranges, and Pump.fun's day-one figure reads 2% in one place and 0.7% in another with nothing explaining why).
+  - Disqualifiers: none. No key-like strings anywhere in the git history, nothing fabricated, not a kit reskin. Still missing for submission (all planned): screenshots, demo video.
+  - Fixes, ranked by score per hour:
+    1. Lead with the finding: the 30-day sample's result in the lede, computed from the data, above the fold at 1,440 and 390; the end-of-playback sentence cut to about 2 lines
+    2. Honest launchpad rows: "N of M" and a 95% range beside each survival figure, as in the month table, and a line on how the live day-one figures relate to the October sample
+    3. README and data gaps: `api/info.js` and `/tokens/{address}/info` in the README and "How we count"; `month_from` fixed in the script
+    4. A real wallet for judges to try, since the sample wallet button is hidden on the live site (open question below)
+    5. The playback cliff: the 20 tokens failing only on liquidity count as trading until the last frame, so the count drops from 57 to 28 at the end (data-analyst decision)
+    6. Per-token link preview for `?t=` links
+    7. A Solana transaction (reclaiming rent from empty accounts of stopped tokens, or a Blink): the biggest gain on Solana integration, but closing accounts is under "Not now" (atomiquest)
+  - Top three being fixed now (queue item 17).
 
 ## Phase 2: live (5 to 9 Dec)
 
@@ -237,6 +248,8 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 - **The refresh schedule has never fired (data-analyst, 3 Dec).** `refresh-data.yml` has `cron: '17 5,17 * * *'`, but GitHub has run it 0 times; every refresh so far came from a push or by hand. Please check it in the repo's Actions tab (for example turn the workflow off and on again). Optional: 4 runs a day (`17 */6 * * *`, about 1,200 calls a day) so one missed run still samples within 13 hours. Hourly is not recommended (Phase 2). Week-one figures need a refresh after 3 Dec 16:00 UTC (the first launches followed a week by then): if the 17:17 UTC run doesn't fire, please start "Refresh SHED data" by hand from the Actions tab (Run workflow) after 16:00; the coder hasn't started one, because each full run costs about 300 calls of your plan.
 - **Bonk.fun and StonkFun 1 Dec hole (data-analyst, 3 Dec).** 1 Dec 10:00 to 23:00 has 0 launches for both, because they were added after the ledger marked those hours sampled. Should the data-analyst change the script to backfill them (as `f: 2`)? It has to run before 7 Dec 10:00, when those hours pass the 6-day limit. Until then their followed-from-birth sets start 2 Dec 00:00.
+- **A real wallet for judges (judge review #1, 3 Dec).** The sample wallet is hidden on the live site, and most wallets a judge might paste give a small result that never reaches the "you against everyone" line (it needs 5 tokens launched since the fair set began). Options: (a) show the labelled sample wallet on the live site too; (b) a "try an active wallet" button with a public address that has 5 or more launchpad tokens, picked by the data-analyst (it would put a stranger's wallet on the page, so it's your call); (c) leave it for the demo video. The coder's pick if you don't mind: (a).
+- **Rent reclaim as the Solana action (judge review #1).** The judge rates a signed transaction that closes empty token accounts of stopped tokens (or a Blink) as the biggest gain on "Solana integration" (5 of 10 now). It's under "Not now" in the queue; say if it should move up after review #2.
 
 
 ## Bias check (data-analyst)
