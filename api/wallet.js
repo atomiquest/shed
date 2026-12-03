@@ -1,6 +1,18 @@
 // GET /api/wallet?address=<solana address>
-// Finds the launchpad tokens a wallet holds or held, and whether each is still trading.
-// Runs on the server (Vercel), so the CoinGecko key never reaches the browser.
+// Finds the launchpad tokens a wallet holds or has traded, and whether each is still trading, under the same rules
+// as the scene (scripts/fetch-snapshot.mjs). Runs on the server (Vercel), so the CoinGecko key never reaches the browser.
+//
+// Where the tokens come from (queue item 9, probe run 46999081087 on 2 Dec):
+// - CoinGecko's wallet PnL endpoint (/onchain/wallets/{address}/pnl?networks=solana): one entry per token the wallet
+//   ever traded, 300 a page, with total_tokens. Only the token addresses and that count are read, never a profit
+//   figure. Its pages are ranked by profit (default sort realized_pnl_usd_desc), so the list is used only when one page
+//   holds all of it (total_tokens <= 300); a partial page would pick the wallet's tokens by how they paid off.
+// - CoinGecko's wallet trades endpoint (/onchain/networks/solana/wallets/{address}/trades): the last 7 days, newest
+//   first, 300 trades a page. Gives the last trade time per token and, from pool_dex, launchpad pools. For a wallet
+//   whose PnL list doesn't fit on one page, up to LIMITS.trade_pages pages of it are the history instead (recent first).
+// - Solana RPC getTokenAccountsByOwner: every token account the wallet still has (held or empty), with its lamports.
+//   The fallback when CoinGecko's wallet endpoints fail, and the source of the account counts and rent deposits.
+//   The reply is read up to LIMITS.rpc_bytes: one wallet's reply passed 512 MB (probe) and crashed the function.
 
 const CG = 'https://pro-api.coingecko.com/api/v3';
 const RPC = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
@@ -9,165 +21,492 @@ const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQd
 // holds the other LaunchLab pools (docs/research/launchpads.md).
 const LAUNCHPADS = ['pump-fun', 'letsbonk-fun', 'stonkfun', 'raydium-launchlab', 'meteora-dbc', 'boop-fun'];
 // Vanity mint suffixes. tokens/multi's top_pools does not list a graduated token's launch pool (0 of 26 checked,
-// data/coverage.json), so a graduated token is recognised only by its suffix; others are missed.
+// data/coverage.json), so a graduated token is recognised by its suffix, by a trade of this wallet on its launch pool,
+// or not at all.
 const SUFFIX = [['pump', 'pump-fun'], ['bonk', 'letsbonk-fun'], ['boop', 'boop-fun']];
-// "Still trading", rule B, as in scripts/fetch-snapshot.mjs: the main pool holds at least alive_reserve_usd of liquidity
-// and at least volume_24h_usd of the token traded in the last 24 hours (volume_usd.h24). Liquidity is the main pool's
-// reserve_in_usd (lq 'pool'). Under liquidity_unknown_below_usd it is not a measurement (CoinGecko reports about $0 for Meteora DBC
-// pools and most DAMM v2 pools they move to, even while they trade): lq 'unknown', judged by trading alone, and
-// the page labels it. The drop-off day comes from daily candles: the end of the last UTC day in which the token
-// traded volume_24h_usd (the scene uses rolling 24 hours on 4-hour candles; daily candles reach back further for
-// older wallet tokens).
-// volume_usd.h24 is believed only when the candles back it, as in the script (rules.h24_backed): at volume_24h_usd
-// or more it may be at most h24_max_over_candles times the daily candles since the start of yesterday (UTC), which
-// hold all of the last 24 hours. The token chart reads only the most liquid pool, so the main pool's candles are
-// added where they differ; still over, the token is judged on today's candle (the hours since 00:00 UTC) instead.
-const RULES = { alive_reserve_usd: 5000, volume_24h_usd: 5000, liquidity_unknown_below_usd: 10, h24_max_over_candles: 1.5 };
-const MAX_MINTS = 120, MAX_TOKENS = 40, DAY = 864e5;
+// The other side of most trades, never a launchpad token: wrapped SOL, USDC, USDT.
+const QUOTES = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']);
+// "Still trading", rule B, exactly as in scripts/fetch-snapshot.mjs: the main pool holds at least alive_reserve_usd
+// of liquidity (reserve_in_usd of the token's pool with the most liquidity; under liquidity_unknown_below_usd it is
+// not a measurement, lq 'unknown', and the token is judged by trading alone) and at least volume_24h_usd of the token
+// traded in the last 24 hours (volume_usd.h24, believed only up to h24_max_over_candles times the 4-hour candles of
+// the last 28 hours, else the candles). Drop-off on 4-hour candles, as the scene, so a wallet's tokens and the
+// scene's can be compared under one rule. Tokens older than 1,000 candles (about 166 days) whose candles never held
+// the bar fall back to daily candles (res '1d').
+const RULES = {
+  alive_reserve_usd: 5000, volume_24h_usd: 5000, liquidity_unknown_below_usd: 10, h24_max_over_candles: 1.5,
+  drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; now if only liquidity fails',
+};
+const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 }; // the pale phase before a scale falls (as the script)
+// Work caps, so a big wallet answers within about 20 seconds even when CoinGecko is slow (the page says "up to 30
+// seconds"). Every cap that bites is reported in `capped`.
+const LIMITS = {
+  lookup: 300,       // tokens checked with tokens/multi (30 a call): likely launchpad tokens first, then the most recent
+  listed: 40,        // launchpad tokens judged on their candles and returned, newest first
+  alive_extra: 20,   // plus older ones that may still be trading
+  trade_pages: 3,    // pages of 300 trades, only when the PnL list doesn't fit on one page
+  rpc_bytes: 24e6,   // about 40,000 token accounts
+  rpc_ms: 6000,
+  history_ms: 6000,  // the PnL and trades reads give up after this long (the RPC read is the fallback)
+  start_by_ms: 15000, // no new candle reads after this long
+  total_ms: 21000,   // no CoinGecko call runs past this
+  parallel: 12,
+  call_ms: 8000,
+};
+const CANDLE = 4 * 3600e3, WINDOW = 24 * 3600e3, HOUR = 3600e3, DAY = 24 * HOUR;
 
 const cache = new Map(); // address -> { at, body }, lives as long as the server instance
+let solPrice = null;     // { at, usd }
 
 export default async function handler(req, res) {
   const address = String(req.query?.address || '').trim();
-  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) return send(res, 400, { error: "That doesn't look like a Solana address. Check it and try again." });
+  if (!isAddr(address)) return send(res, 400, { error: "That doesn't look like a Solana address. Check it and try again." });
   const key = process.env.COINGECKO_API_KEY;
   if (!key) return send(res, 500, { error: 'The server has no CoinGecko key set up yet.' });
 
   const hit = cache.get(address);
-  if (hit && Date.now() - hit.at < 15 * 60e3) return send(res, 200, hit.body);
+  if (hit && Date.now() - hit.at < (hit.body.degraded ? 2 : 15) * 60e3) return send(res, 200, hit.body);
 
+  const t0 = Date.now();
+  const ctx = { key, calls: 0, failed: {}, t0, deadline: t0 + LIMITS.total_ms, timing: {} };
   try {
-    const mints = await walletMints(address);
-    // the cap keeps the likely launchpad tokens: mints ending in pump or bonk (the launchpads' vanity suffixes) go first
-    const likely = m => /(pump|bonk)$/.test(m) ? 0 : 1;
-    const order = mints.map((m, i) => [likely(m), i, m]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
-    const tokens = await launchpadTokens(order.slice(0, MAX_MINTS), key);
-    const body = { address, checked: Math.min(mints.length, MAX_MINTS), total: mints.length, tokens, rules: RULES, generated_at: new Date().toISOString() };
+    const body = await lookup(address, ctx);
+    if (!body) return send(res, 502, { error: "Couldn't read that wallet right now. Try again in a minute." });
     cache.set(address, { at: Date.now(), body });
     send(res, 200, body);
   } catch (e) {
-    console.error(e);
+    console.error('wallet lookup failed:', String(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 200));
     send(res, 502, { error: "Couldn't read that wallet right now. Try again in a minute." });
   }
 }
 
 function send(res, status, body) {
   res.setHeader('Content-Type', 'application/json');
-  if (status === 200) res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
+  // A reply cut short by slow or failed reads (degraded) is kept for 2 minutes only, so a retry can do better.
+  if (status === 200) res.setHeader('Cache-Control', body.degraded ? 's-maxage=120' : 's-maxage=900, stale-while-revalidate=3600');
   res.status(status).send(JSON.stringify(body));
 }
 
-// Every token account the wallet has, including ones it has sold down to zero.
-async function walletMints(owner) {
-  const seen = new Set();
-  for (const programId of TOKEN_PROGRAMS) {
-    const r = await fetch(RPC, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTokenAccountsByOwner', params: [owner, { programId }, { encoding: 'jsonParsed' }] }),
-    });
-    const j = await r.json();
-    if (j.error) throw new Error('RPC: ' + j.error.message);
-    for (const acc of j.result?.value || []) {
-      const mint = acc.account?.data?.parsed?.info?.mint;
-      if (mint) seen.add(mint);
-    }
-  }
-  return [...seen];
+const isAddr = a => typeof a === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// a CoinGecko coin id as the API gives it (lowercase letters, digits and hyphens), or null
+const coinId = v => (typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(v) ? v : null);
+// The token's own image, or null for CoinGecko's missing.png placeholder or anything odd (same test as the data script).
+const imageUrl = v => (typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 300 && !/missing\.png/i.test(v) ? v : null);
+const sum = a => a.reduce((n, x) => n + x, 0);
+const NONE = Object.freeze({}); // a 404 from CoinGecko: no such data
+
+// Runs fn over items, at most n at a time, keeping the order.
+async function each(items, n, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (next < items.length) { const k = next++; out[k] = await fn(items[k], k); }
+  }));
+  return out;
 }
 
-async function cg(path, params, key) {
-  const url = `${CG}${path}?${new URLSearchParams(params)}`;
+// One CoinGecko call: the JSON body; NONE ({}) when CoinGecko has no such data (404); or null when the call failed
+// (timeout, 429 or 5xx after retries, 401, 403...), counted in ctx.failed by endpoint, never by URL. A failed read is
+// never taken as "no data": a token whose candles could not be read is left unjudged. Gives up at `until` (ms
+// timestamp, at most ctx.deadline); a timed-out call is not retried, since it would most likely be slow again.
+async function cg(ctx, label, path, params = {}, until = ctx.deadline) {
+  const q = new URLSearchParams(params).toString();
+  const url = `${CG}${path}${q ? '?' + q : ''}`;
+  const end = Math.min(until, ctx.deadline);
   for (let i = 0; i < 3; i++) {
-    const r = await fetch(url, { headers: { 'x-cg-pro-api-key': key, accept: 'application/json' } });
-    if (r.ok) return r.json();
-    if (r.status === 404) return null;
-    if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, 800 * 2 ** i)); continue; }
-    throw new Error(`CoinGecko ${r.status} on ${path}`);
+    const left = Math.min(LIMITS.call_ms, end - Date.now());
+    if (left < 300) break;
+    ctx.calls++;
+    let r;
+    try { r = await fetch(url, { headers: { 'x-cg-pro-api-key': ctx.key, accept: 'application/json' }, signal: AbortSignal.timeout(left) }); }
+    catch (e) { if (e?.name === 'TimeoutError' || e?.name === 'AbortError') break; await sleep(300 * 2 ** i); continue; }
+    if (r.ok) { try { return await r.json(); } catch { break; } }
+    if (r.status === 404) return NONE;
+    if (r.status === 429 || r.status >= 500) { await sleep(500 * 2 ** i); continue; }
+    break; // 400, 401, 403: failed
   }
+  ctx.failed[label] = (ctx.failed[label] || 0) + 1;
   return null;
 }
 
-const addr = id => String(id || '').replace(/^solana_/, '');
-// The token's own image, or null for CoinGecko's missing.png placeholder or anything odd (same test as the data script).
-// a CoinGecko coin id as the API gives it (lowercase letters, digits and hyphens), or null
-const coinId = v => (typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(v) ? v : null);
-const imageUrl = v => (typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 300 && !/missing\.png/i.test(v) ? v : null);
+// ---------------------------------------------------------------------------------------------------------------
+// The three reads
+// ---------------------------------------------------------------------------------------------------------------
 
-// Daily candles as { ts ms, h, c, v } by time, or null if the chart is unavailable.
-const toDays = r => {
-  const rows = r?.data?.attributes?.ohlcv_list;
-  return rows ? rows.map(([ts, , h, , c, v]) => ({ ts: ts * 1000, h: +h, c: +c, v: +v })).sort((x, y) => x.ts - y.ts) : null;
-};
-// Two charts of the same pool: totals within 2% and the same busiest day (as samePool in the script).
-function samePool(a, b) {
-  const sum = s => s.reduce((n, d) => n + d.v, 0), top = s => s.reduce((m, d) => (d.v > (m?.v ?? -1) ? d : m), null)?.ts;
-  const sa = sum(a), sb = sum(b);
-  return Math.abs(sa - sb) <= 0.02 * Math.max(sa, sb) + 1 && top(a) === top(b);
+// A response body as text, or null once it passes max bytes (the request is then aborted).
+async function readCapped(r, max, ctrl) {
+  if (!r.body?.getReader) { const t = await r.text(); return Buffer.byteLength(t) > max ? null : t; }
+  const reader = r.body.getReader(), parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) { reader.cancel().catch(() => {}); ctrl.abort(); return null; }
+    parts.push(Buffer.from(value.buffer, value.byteOffset, value.byteLength));
+  }
+  return Buffer.concat(parts).toString('utf8');
 }
 
-async function launchpadTokens(mints, key) {
+// Every token account the wallet still has (both token programs), with its mint, raw balance and lamports.
+async function readAccounts(owner) {
+  const out = { read: false, complete: true, capped: null, accounts: [] };
+  let budget = LIMITS.rpc_bytes;
+  const end = Date.now() + LIMITS.rpc_ms;
+  for (const programId of TOKEN_PROGRAMS) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), Math.max(1, end - Date.now()));
+    try {
+      const r = await fetch(RPC, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTokenAccountsByOwner', params: [owner, { programId }, { encoding: 'jsonParsed' }] }),
+      });
+      if (!r.ok) throw new Error('RPC HTTP ' + r.status);
+      const text = await readCapped(r, budget, ctrl);
+      if (text === null) { out.complete = false; out.capped = 'size'; break; }
+      budget -= Buffer.byteLength(text);
+      const j = JSON.parse(text);
+      if (j.error) throw new Error('RPC error ' + j.error.code);
+      for (const acc of j.result?.value || []) {
+        const info = acc.account?.data?.parsed?.info;
+        if (!isAddr(info?.mint)) continue;
+        out.accounts.push({ mint: info.mint, amount: String(info.tokenAmount?.amount ?? '0'), lamports: +acc.account?.lamports || 0 });
+      }
+      out.read = true;
+    } catch {
+      out.complete = false; out.capped = ctrl.signal.aborted ? 'time' : 'error';
+      break;
+    } finally { clearTimeout(timer); }
+  }
+  if (!out.complete && out.read) out.read = 'partial';
+  return out;
+}
+
+// CoinGecko's count of Solana tokens this wallet ever traded, and their addresses when one page holds them all.
+async function readPnl(owner, ctx) {
+  const j = await cg(ctx, 'wallet pnl', `/onchain/wallets/${owner}/pnl`, { networks: 'solana', per_page: 300 }, ctx.t0 + LIMITS.history_ms);
+  const at = j?.data?.attributes;
+  if (!at) return null;
+  const list = Array.isArray(at.token_stats) ? at.token_stats : [];
+  const addresses = [...new Set(list.filter(x => !x?.network || x.network === 'solana').map(x => x?.address).filter(isAddr))];
+  const total = Number.isFinite(+at.total_tokens) && at.total_tokens !== null ? +at.total_tokens : list.length;
+  return { total, addresses, complete: list.length >= total };
+}
+
+// The wallet's recent trades, newest first: per token its last trade time and any launchpad pool it was traded on.
+async function readTrades(owner, ctx, pnlP) {
+  const out = { pages: 0, trades: 0, more: false, oldest: null, tokens: new Map() };
+  let pnl;
+  pnlP.then(p => { pnl = p; }, () => {});
+  let cursor = null;
+  do {
+    const j = await cg(ctx, 'wallet trades', `/onchain/networks/solana/wallets/${owner}/trades`, { per_page: 300, ...(cursor ? { cursor } : {}) }, ctx.t0 + LIMITS.history_ms);
+    if (!j) break;
+    out.pages++;
+    for (const d of Array.isArray(j.data) ? j.data : []) {
+      const a = d?.attributes || {}, ts = Date.parse(a.block_timestamp);
+      out.trades++;
+      if (Number.isFinite(ts)) out.oldest = out.oldest === null ? ts : Math.min(out.oldest, ts);
+      for (const m of [a.from_token_address, a.to_token_address]) {
+        if (!isAddr(m) || QUOTES.has(m)) continue;
+        const x = out.tokens.get(m) || { last: null, dex: null };
+        if (Number.isFinite(ts)) x.last = Math.max(x.last ?? 0, ts);
+        if (LAUNCHPADS.includes(a.pool_dex)) x.dex = a.pool_dex;
+        out.tokens.set(m, x);
+      }
+    }
+    cursor = j.meta?.next_cursor || null;
+  } while (cursor && out.pages < LIMITS.trade_pages && !(pnl && pnl.complete) && Date.now() - ctx.t0 < LIMITS.history_ms - 1000);
+  out.more = !!cursor;
+  return out;
+}
+
+async function readSolUsd(ctx) {
+  if (solPrice && Date.now() - solPrice.at < 5 * 60e3) return solPrice;
+  const j = await cg(ctx, 'simple/price', '/simple/price', { ids: 'solana', vs_currencies: 'usd' }, ctx.t0 + 4000);
+  const usd = +j?.solana?.usd;
+  if (Number.isFinite(usd) && usd > 0) solPrice = { at: Date.now(), usd };
+  return solPrice; // the last good price if this read failed, or null
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The lookup
+// ---------------------------------------------------------------------------------------------------------------
+
+async function lookup(address, ctx) {
+  const now = Date.now();
+  const pnlP = readPnl(address, ctx);
+  const [acc, pnl, tr, sol] = await Promise.all([readAccounts(address), pnlP, readTrades(address, ctx, pnlP), readSolUsd(ctx)]);
+  if (!acc.read && !pnl && !tr.pages) return null; // nothing could be read
+  ctx.timing.reads_ms = Date.now() - ctx.t0;
+
+  // Every token the wallet has or had, from the three reads (the quote tokens left out).
+  const cand = new Map();
+  const get = m => { let c = cand.get(m); if (!c) cand.set(m, c = { m, rpc: false, held: false, accounts: 0, empty: 0, lamports: 0, pnl: false, trade: null, dex: null }); return c; };
+  for (const a of acc.accounts) {
+    if (QUOTES.has(a.mint)) continue;
+    const c = get(a.mint);
+    c.rpc = true; c.accounts++; c.lamports += a.lamports;
+    if (/^0*$/.test(a.amount)) c.empty++; else c.held = true;
+  }
+  const usePnl = !!pnl?.complete;
+  if (usePnl) for (const m of pnl.addresses) if (!QUOTES.has(m)) get(m).pnl = true;
+  for (const [m, x] of tr.tokens) { const c = get(m); c.trade = x.last; c.dex = c.dex || x.dex; }
+
+  // Which to check: likely launchpad tokens first (a trade on a launchpad pool, or a launchpad's vanity suffix), then
+  // recently traded, held, empty accounts, the rest of the PnL list; RPC order within each.
+  const likely = c => (c.dex || SUFFIX.some(([s]) => c.m.endsWith(s)) ? 0 : 1);
+  const rank = c => (c.trade ? 0 : c.held ? 1 : c.rpc ? 2 : 3);
+  const order = [...cand.values()].map((c, i) => [c, i])
+    .sort(([a, i], [b, j]) => likely(a) - likely(b) || rank(a) - rank(b) || (b.trade || 0) - (a.trade || 0) || i - j).map(x => x[0]);
+  const look = order.slice(0, LIMITS.lookup);
+
+  const chunks = [];
+  for (let i = 0; i < look.length; i += 30) chunks.push(look.slice(i, i + 30));
   const found = [];
-  for (let i = 0; i < mints.length; i += 30) {
-    const res = await cg(`/onchain/networks/solana/tokens/multi/${mints.slice(i, i + 30).join(',')}`, { include: 'top_pools' }, key);
-    const pools = new Map((res?.included || []).filter(x => x.type === 'pool').map(x => [x.id, x]));
-    for (const tok of res?.data || []) {
-      const mint = tok.attributes?.address || addr(tok.id);
+  let unread = 0; // mints in tokens/multi calls that failed
+  await each(chunks, 5, async ch => {
+    const j = await cg(ctx, 'tokens/multi', `/onchain/networks/solana/tokens/multi/${ch.map(c => c.m).join(',')}`, { include: 'top_pools' });
+    if (j === null) unread += ch.length;
+    const pools = new Map((j?.included || []).filter(x => x.type === 'pool').map(x => [x.id, x]));
+    for (const tok of j?.data || []) {
+      const mint = tok.attributes?.address || String(tok.id || '').replace(/^solana_/, '');
+      const c = cand.get(mint);
+      if (!c) continue;
+      c.multi = true;
       const mine = (tok.relationships?.top_pools?.data || []).map(ref => pools.get(ref.id)).filter(Boolean);
-      const lpPool = mine.find(p => LAUNCHPADS.includes(p.relationships?.dex?.data?.id));
-      const lp = lpPool?.relationships.dex.data.id || SUFFIX.find(([s]) => mint.endsWith(s))?.[1];
+      const lpPool = mine.find(p => LAUNCHPADS.includes(p.relationships?.dex?.data?.id)) || null;
+      const lp = lpPool?.relationships.dex.data.id || c.dex || SUFFIX.find(([s]) => mint.endsWith(s))?.[1];
       if (!lp || !mine.length) continue;
       const main = mine.reduce((a, b) => (+b.attributes.reserve_in_usd > +a.attributes.reserve_in_usd ? b : a));
       const created = Math.min(...mine.map(p => Date.parse(p.attributes.pool_created_at)).filter(Number.isFinite));
-      // Token-level 24-hour volume (all its pools); NaN if missing, then the main pool's own figure is used.
-      const vol24 = parseFloat(tok.attributes?.volume_usd?.h24);
-      found.push({ mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, main, created, img: imageUrl(tok.attributes?.image_url), cg: coinId(tok.attributes?.coingecko_coin_id), vol24 });
+      if (!Number.isFinite(created)) continue;
+      const liq = +main.attributes.reserve_in_usd || 0, lq = liq >= RULES.liquidity_unknown_below_usd ? 'pool' : 'unknown';
+      const vol24 = parseFloat(tok.attributes?.volume_usd?.h24 ?? main.attributes?.volume_usd?.h24);
+      const liqFails = lq === 'pool' && liq < RULES.alive_reserve_usd;
+      found.push({
+        c, mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, img: imageUrl(tok.attributes?.image_url), cg: coinId(tok.attributes?.coingecko_coin_id),
+        main: main.attributes.address, mainDex: main.relationships?.dex?.data?.id, launchPool: lpPool?.attributes?.address || null,
+        created, liq, lq, vol24,
+        // Known to have stopped without reading candles: liquidity under the bar, or under the bar traded in 24 hours.
+        stoppedNow: liqFails || (Number.isFinite(vol24) && vol24 < RULES.volume_24h_usd),
+      });
     }
-  }
-  found.sort((a, b) => b.created - a.created);
+  });
+  if (chunks.length && (ctx.failed['tokens/multi'] || 0) === chunks.length) throw new Error('tokens/multi failed for every chunk');
+  ctx.timing.lookup_ms = Date.now() - ctx.t0;
 
-  const now = Date.now(), out = [];
-  for (const t of found.slice(0, MAX_TOKENS)) {
-    const a = t.main.attributes;
-    const poolDays = async () => toDays(await cg(`/onchain/networks/solana/pools/${a.address}/ohlcv/day`, { limit: 1000, currency: 'usd' }, key));
-    let days = toDays(await cg(`/onchain/networks/solana/tokens/${t.mint}/ohlcv/day`, { limit: 1000, currency: 'usd' }, key));
-    const fromPool = !days; // the token chart was unavailable: the main pool's own candles
-    if (fromPool) days = (await poolDays()) || [];
-    const liq = +a.reserve_in_usd || 0;
-    const lq = liq >= RULES.liquidity_unknown_below_usd ? 'pool' : 'unknown';
-    let vol24 = Number.isFinite(t.vol24) ? t.vol24 : +(a.volume_usd?.h24 || 0);
-    // Not backed by the candles (see RULES): add the main pool's candles where they differ, then judge again.
-    const since = from => days.filter(d => d.ts >= from).reduce((n, d) => n + d.v, 0);
-    const yesterday = Math.floor((now - DAY) / DAY) * DAY;
-    const high = () => vol24 >= RULES.volume_24h_usd && vol24 > RULES.h24_max_over_candles * since(yesterday);
-    if (high() && !fromPool) {
-      const pd = await poolDays();
-      if (pd?.length && !samePool(pd, days)) {
-        const by = new Map(days.map(d => [d.ts, { ...d }]));
-        for (const d of pd) { const cur = by.get(d.ts); if (cur) { cur.v += d.v; cur.h = Math.max(cur.h, d.h); } else by.set(d.ts, { ...d }); }
-        days = [...by.values()].sort((x, y) => x.ts - y.ts);
-      }
-    }
-    if (high()) vol24 = since(now - DAY);
-    const active = days.filter(d => d.v >= RULES.volume_24h_usd); // days that held the volume bar
-    const lastActive = active.length ? active[active.length - 1].ts : null;
-    const alive = (lq === 'unknown' || liq >= RULES.alive_reserve_usd) && vol24 >= RULES.volume_24h_usd;
-    const death = alive ? null : Math.min(now, Math.max(t.created + 3600e3, lastActive !== null ? lastActive + DAY : t.created + 3600e3));
-    const life = days.filter(d => d.ts >= t.created - DAY && (death === null || d.ts <= death));
-    const maxHigh = Math.max(0, ...life.map(d => d.h));
-    const lastClose = life.length ? life[life.length - 1].c : 0;
-    const graduated = !LAUNCHPADS.includes(t.main.relationships?.dex?.data?.id);
-    out.push({
-      s: t.symbol || '', n: t.name || t.symbol || '', m: t.mint, lp: t.lp, p: a.address,
-      L: t.created, D: death,
-      c: alive ? null : vol24 >= RULES.volume_24h_usd ? `${lq === 'pool' ? 'Main pool' : 'Pools'} under $${RULES.alive_reserve_usd.toLocaleString('en-US')} of liquidity`
-        : !active.length ? 'Never really traded' : !graduated ? 'Stalled on the bonding curve'
-        : maxHigh > 0 && lastClose / maxHigh < 0.05 ? 'Price fell over 95%' : 'Trading dried up',
-      pk: Math.round(Math.max(0, ...life.map(d => d.v))), r: Math.round(liq), lq,
-      v: life.slice(-48).map(d => Math.round(d.v)),
-      v24: Math.round(vol24),
-      ...(t.img ? { img: t.img } : {}),
-      ...(t.cg ? { cg: t.cg } : {}),
-    });
+  // Judge on candles: the newest LIMITS.listed, so the list is every token launched since a cut-off (complete_since,
+  // which a comparison can rely on: a cap by state would keep survivors and drop the stopped), then any older one
+  // that may still be trading (so the still-trading list is complete), up to LIMITS.alive_extra.
+  found.sort((a, b) => b.created - a.created);
+  const newest = found.slice(0, LIMITS.listed);
+  const extra = found.slice(LIMITS.listed).filter(t => !t.stoppedNow).slice(0, LIMITS.alive_extra);
+  let late = 0, unreadable = 0;
+  const skipped = new Set(); // indexes left for lack of time (the tail of the order), unlike failed reads (at random)
+  const results = await each([...newest, ...extra], LIMITS.parallel, async (t, i) => {
+    if (Date.now() - ctx.t0 > LIMITS.start_by_ms) { late++; skipped.add(i); return null; }
+    const r = await judge(t, ctx, now);
+    if (!r) unreadable++;
+    return r;
+  });
+  const judged = results.filter(Boolean);
+  const byMint = new Map(judged.map(t => [t.m, t]));
+  // Every launchpad token found that launched at or after complete_since was judged, apart from `unreadable` ones whose
+  // reads failed (at random, not by state); null when nothing was left out for the caps or the time.
+  const gap = newest.findIndex((t, i) => skipped.has(i));
+  const complete_since = found.length - newest.length <= 0 && gap < 0 ? null
+    : gap === 0 ? now : (gap > 0 ? newest[gap - 1] : newest[newest.length - 1]).created;
+  ctx.timing.judged_ms = Date.now() - ctx.t0;
+
+  // Holdings and accounts. source: 'held' = holds a balance now; 'traded' = holds none now; null = unknown (the
+  // token accounts could not all be read).
+  const sure = acc.read === true;
+  for (const t of judged) {
+    const c = cand.get(t.m);
+    t.source = c.held ? 'held' : sure || c.rpc ? 'traded' : null;
+    if (c.trade) t.lt = c.trade;
+    if (c.accounts) { t.ac = c.accounts; t.lam = c.lamports; }
   }
-  return out;
+  // Stopped launchpad tokens with accounts: judged ones by their candles, the rest when tokens/multi alone settles it.
+  const stopped = found.filter(t => (byMint.has(t.mint) ? byMint.get(t.mint).D !== null : t.stoppedNow) && t.c.accounts > 0);
+  const unsure = found.filter(t => !byMint.has(t.mint) && !t.stoppedNow && t.c.accounts > 0).length;
+
+  const rpcMints = [...cand.values()].filter(c => c.rpc);
+  const unreadRpc = unread ? look.filter(c => c.rpc && !c.multi).length : 0;
+  const tokens = judged.sort((a, b) => b.L - a.L);
+  return {
+    address,
+    checked: look.filter(c => c.rpc).length - unreadRpc, total: rpcMints.length, // token accounts' mints checked, of all (page: "checked N of M")
+    tokens,
+    history: {
+      // CoinGecko's count of Solana tokens this wallet ever traded (PnL total_tokens), or null if unavailable.
+      tokens_traded: pnl ? pnl.total : null,
+      // where the list of traded tokens came from: 'pnl' (complete), 'trades' (recent trades only), 'accounts' (RPC only)
+      source: usePnl ? 'pnl' : tr.pages ? 'trades' : 'accounts',
+      complete: usePnl && order.length <= LIMITS.lookup,
+      launchpad_found: found.length,                                     // launchpad tokens found, any source
+      launchpad_traded: found.filter(t => t.c.pnl || t.c.trade).length,  // of those, seen in its trading history
+      trades_read: tr.trades, trades_from: tr.oldest, trades_more: tr.more,
+      calls: ctx.calls, // CoinGecko calls for this lookup
+    },
+    accounts: {
+      read: acc.read,                       // true, 'partial' or false
+      capped: acc.capped,                   // null, 'size' (over about 40,000 accounts), 'time' or 'error'
+      token_accounts: acc.accounts.length,  // every token account read, any token
+      stopped_tokens: stopped.length,       // stopped launchpad tokens that still have an account
+      stopped_count: sum(stopped.map(t => t.c.accounts)),   // accounts they occupy
+      stopped_empty: sum(stopped.map(t => t.c.empty)),      // of which hold none of the token
+      stopped_lamports: sum(stopped.map(t => t.c.lamports)), // SOL in those accounts (rent deposits), in lamports
+      stopped_unlisted: stopped.filter(t => !byMint.has(t.mint)).length, // counted here but beyond the token list
+      status_unknown: unsure,               // launchpad tokens with accounts left unjudged (over the caps)
+    },
+    sol_usd: sol ? sol.usd : null,
+    sol_usd_at: sol ? new Date(sol.at).toISOString() : null,
+    capped: {
+      mints_checked: look.length - unread, mints_left: order.length - look.length, mints_unread: unread,
+      tokens_listed: tokens.length, tokens_left: found.length - tokens.length, out_of_time: late, unreadable, // unjudged: no time left, or a read failed
+      complete_since, // ms: every launchpad token found that launched at or after this is listed; null if all are
+      pnl_partial: !!pnl && !pnl.complete, trades_more: tr.more, rpc: acc.capped,
+    },
+    ...(Object.keys(ctx.failed).length ? { failed: ctx.failed } : {}),
+    degraded: late + unreadable + unread > 0 || Object.keys(ctx.failed).length > 0, // some reads failed or ran out of time
+    rules: RULES,
+    generated_at: new Date(now).toISOString(),
+    ms: Date.now() - ctx.t0,
+    timing: ctx.timing, // ms after the start at which the reads, the token checks and the candle reads were done
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// One token under rule B, as scripts/fetch-snapshot.mjs judges the scene's
+// ---------------------------------------------------------------------------------------------------------------
+
+// [timestamp s, open, high, low, close, volume] rows to [[start ms, { v, h, c }], ...] by start, from the candle before launch.
+function toSeries(rows, created, into = new Map()) {
+  for (const [ts, , h, , c, v] of rows) {
+    const k = ts * 1000;
+    if (k < created - CANDLE) continue;
+    const cur = into.get(k) || { v: 0, h: 0, c };
+    cur.v += +v || 0; cur.h = Math.max(cur.h, +h || 0); cur.c = +c; into.set(k, cur);
+  }
+  return [...into.entries()].sort((a, b) => a[0] - b[0]);
+}
+// The start of the last candle at which the 24 hours of candles ending there held the bar, or null (as the script).
+function lastQualified(series, now) {
+  const V = RULES.volume_24h_usd, points = new Set();
+  for (const [ts, x] of series) if (x.v > 0) for (let m = 0; m < 6; m++) if (ts + m * CANDLE <= now) points.add(ts + m * CANDLE);
+  for (const g of [...points].sort((a, b) => b - a)) {
+    let w = 0;
+    for (const [ts, x] of series) if (ts > g - WINDOW && ts <= g) w += x.v;
+    if (w >= V) return g;
+  }
+  return null;
+}
+// Two series of the same pool: totals within 2% and the same busiest candle (as the script).
+function samePool(a, b) {
+  const tot = s => s.reduce((n, [, x]) => n + x.v, 0), top = s => s.reduce((m, c) => (c[1].v > (m?.[1].v ?? -1) ? c : m), null)?.[0];
+  const sa = tot(a), sb = tot(b);
+  return Math.abs(sa - sb) <= 0.02 * Math.max(sa, sb) + 1 && top(a) === top(b);
+}
+
+async function judge(t, ctx, now) {
+  const V = RULES.volume_24h_usd;
+  const graduated = !LAUNCHPADS.includes(t.mainDex);
+  const limit = Math.max(2, Math.min(1000, Math.ceil((now - t.created) / CANDLE) + 2));
+  const ohlcv = (kind, id, lim, agg) => cg(ctx, `${kind} ohlcv`, `/onchain/networks/solana/${kind}s/${id}/ohlcv/${agg ? 'hour' : 'day'}`, { ...(agg ? { aggregate: 4 } : {}), limit: lim, currency: 'usd' });
+  // A graduated token's top pools usually leave out its launch pool, so its launch time comes from its pools list.
+  const [chart, pools] = await Promise.all([
+    ohlcv('token', t.mint, graduated ? 1000 : limit, true),
+    graduated && !t.launchPool ? cg(ctx, 'token pools', `/onchain/networks/solana/tokens/${t.mint}/pools`) : undefined,
+  ]);
+  if (pools === null) return null; // a graduated token's launch time is unknown: not judged on a guess
+  let created = t.created, launchPool = t.launchPool;
+  for (const p of pools?.data || []) {
+    if (!LAUNCHPADS.includes(p.relationships?.dex?.data?.id)) continue;
+    const at = Date.parse(p.attributes?.pool_created_at);
+    if (Number.isFinite(at) && at <= created) { created = at; launchPool = p.attributes.address; }
+  }
+  // A pool's candles: rows, [] if CoinGecko has none, null if the read failed.
+  const poolRows = async pool => { const j = await ohlcv('pool', pool, 1000, true); return j === null ? null : j?.data?.attributes?.ohlcv_list || []; };
+  const candlePools = [];
+  if (chart === null) return null; // candles unread: not judged
+  let rows = chart?.data?.attributes?.ohlcv_list;
+  if (!rows) { // CoinGecko has no token chart: its launch and main pools' own candles
+    rows = [];
+    for (const pool of new Set([launchPool, t.main].filter(Boolean))) {
+      const pr = await poolRows(pool);
+      if (pr === null) return null;
+      rows.push(...pr); candlePools.push(pool);
+    }
+  }
+  const truncated = rows.length >= 1000 && Math.min(...rows.map(r => r[0])) * 1000 > created + CANDLE;
+  let series = toSeries(rows, created);
+  const measure = () => ({
+    c24: sum(series.filter(([ts]) => ts >= now - WINDOW).map(([, x]) => x.v)),
+    c28: sum(series.filter(([ts]) => ts >= now - WINDOW - CANDLE).map(([, x]) => x.v)),
+    q: lastQualified(series, now),
+  });
+  let m = measure();
+  // volume_usd.h24 not backed by the candles: add the launch and main pools' candles where they differ, then judge again.
+  const high = () => Number.isFinite(t.vol24) && t.vol24 >= V && t.vol24 > RULES.h24_max_over_candles * m.c28;
+  let unbacked = false;
+  if (high()) {
+    for (const pool of [...new Set([launchPool, t.main].filter(Boolean))].filter(p => !candlePools.includes(p))) {
+      const pr = await poolRows(pool);
+      if (pr === null) return null; // can't tell whether volume_usd.h24 is backed: not judged
+      const s2 = toSeries(pr, created);
+      if (!s2.length || samePool(s2, series)) continue;
+      const into = new Map(series.map(([k, x]) => [k, { ...x }]));
+      for (const [k, x] of s2) { const cur = into.get(k) || { v: 0, h: 0, c: x.c }; cur.v += x.v; cur.h = Math.max(cur.h, x.h); into.set(k, cur); }
+      series = [...into.entries()].sort((a, b) => a[0] - b[0]); candlePools.push(pool);
+    }
+    m = measure();
+    unbacked = high();
+  }
+  const v24 = Number.isFinite(t.vol24) && !unbacked ? t.vol24 : m.c24;
+  const alive = (t.lq === 'unknown' || t.liq >= RULES.alive_reserve_usd) && v24 >= V;
+
+  let res = '4h', death = alive ? null : Math.min(now, Math.max(created + HOUR, m.q !== null ? m.q + CANDLE : created + HOUR));
+  let days = null; // [[day start ms, { v, h, c }]] when the 4-hour candles don't reach back far enough
+  if (!alive && truncated && m.q === null) {
+    const dj = await ohlcv('token', t.mint, 1000, false);
+    if (dj === null) return null;
+    const d = dj?.data?.attributes?.ohlcv_list;
+    if (d?.length) {
+      days = toSeries(d, created);
+      const lastDay = days.filter(([, x]) => x.v >= V).pop();
+      death = Math.min(now, Math.max(created + HOUR, lastDay ? lastDay[0] + DAY : created + HOUR));
+      res = '1d';
+    }
+  }
+  const life = series.filter(([ts]) => death === null || ts < death);
+  const peak4 = Math.max(0, ...life.map(([, x]) => x.v));
+  const bar = Math.max(LOOSE.min_candle_usd, LOOSE.share_of_peak * peak4);
+  const lastStrong = life.filter(([, x]) => x.v >= bar).pop();
+  const loose = alive ? null : !lastStrong ? created : Math.min(death, Math.max(created, lastStrong[0] + CANDLE));
+  const maxHigh = Math.max(0, ...life.map(([, x]) => x.h));
+  const lastClose = life.length ? life[life.length - 1][1].c : 0;
+  // Daily volumes for the card ("peak daily volume") and its sparkline: the 4-hour candles summed by UTC day.
+  let daily;
+  if (days) daily = days.filter(([ts]) => death === null || ts < death).map(([, x]) => x.v);
+  else {
+    const by = new Map();
+    for (const [ts, x] of life) { const d = Math.floor(ts / DAY) * DAY; by.set(d, (by.get(d) || 0) + x.v); }
+    daily = [...by.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+  }
+  return {
+    s: t.symbol || '', n: t.name || t.symbol || '', m: t.mint, lp: t.lp, p: t.main,
+    L: created, D: death, S: loose,
+    c: alive ? null : v24 >= V ? `${t.lq === 'pool' ? 'Main pool' : 'Pools'} under $${RULES.alive_reserve_usd.toLocaleString('en-US')} of liquidity`
+      : (res === '4h' ? m.q === null : !days.some(([, x]) => x.v >= V)) ? 'Never really traded' : !graduated ? 'Stalled on the bonding curve'
+      : maxHigh > 0 && lastClose / maxHigh < 0.05 ? 'Price fell over 95%' : 'Trading dried up',
+    pk: Math.round(Math.max(0, ...daily)), r: Math.round(t.liq), lq: t.lq,
+    v: daily.slice(-48).map(Math.round),
+    v24: Math.round(v24),
+    res,
+    ...(t.img ? { img: t.img } : {}),
+    ...(t.cg ? { cg: t.cg } : {}),
+  };
 }
