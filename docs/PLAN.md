@@ -22,7 +22,7 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
 
-1. The dead wait on the back while a new tail grows (designer's proposal; spec rule amended 3 Dec in "On screen"): they stay pale on the back until their tail scale exists, then fall; counts still change at `D`.
+1. ~~The dead wait on the back while a new tail grows (designer's proposal; spec rule amended 3 Dec in "On screen"): they stay pale on the back until their tail scale exists, then fall; counts still change at `D`.~~ (done 3 Dec: a token that stops while a new tail grows waits pale on the back until its random tail slot has grown clear of the tapering tip, then falls; the tail grows over 1.4 s, the designer's original pace. qa-tester, frame by frame through all six regrows at 1,440 and 390: no scale lands on air or blinks (main: 288 tokens, mostly 14 to 28 frames), the sentence, counts and rows match main at 145 times, reduced motion and scrubbing differ from main only in which pale scale sits where in the tails, the phone at 4× CPU is no slower, zero console errors. Longest wait 1.8 s, median 0.4 s; playback length unchanged. Waiting flakes bunch at the hips more than before, as the rule implies.)
 2. Page order: the gecko, then the finding ("Survival by launchpad" and "A month later"), then "Check your own wallet", then "How we count". On desktop the finding may sit below the closing sentence so the headline lands first (designer's call).
 3. Legend: the ring line carries the count ("Red ring: 17 trading, liquidity unknown", counted in code), and the closing sentence drops it to fit two lines.
 4. Legend wording: "Pale: about to stop, or stopped".

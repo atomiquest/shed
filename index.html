@@ -399,13 +399,14 @@ function schedule(){
  CY=[{start:0,n:0,full:0,free:freeSlots()}];cycList=[[]];
  const grownAt=(c0,a)=>a<c0.grow?iB:a<c0.grown?iB+(M-1-iB)*smooth((a-c0.grow)/(c0.grown-c0.grow)):M-1;
  for(const i of dead){const c=CY[CY.length-1],t=toks[i];let q=c.free.splice(Math.floor(hsh(t.mint+'|slot|'+(CY.length-1))*c.free.length),1)[0];
-  // falls from its height on the back to its slot; while a new tail grows, the next dead wait (never more than 0.4 s after D)
+  // falls from its height on the back to its slot; while a new tail grows back, it waits pale on the back until its slot has grown
   const nb=Math.round(sAt(ht((t.D-t.L)*24))/STEP),fd=Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TI[TT[q*PATCH]]]-BY[nb])/2200)));
-  let arr=pDet[i]+fd;const lo=Math.min(c.start+.004*c.n,pD[i]+.4+fd);if(arr<lo){arr=lo;pDet[i]=arr-fd}
-  if(CY.length>1&&arr<c.start){const g0=grownAt(CY[CY.length-2],arr),g=g0<M-1?g0-Math.min(24,g0-iB)*.5:g0,si=z=>TI[TT[z*PATCH]];if(si(q)>g){let b=-1;for(let u=0;u<c.free.length;u++){const z=c.free[u];if(si(z)<=g){b=u;break}}
-   if(b<0){let bi=Infinity;for(let u=0;u<c.free.length;u++)if(si(c.free[u])<bi){bi=si(c.free[u]);b=u}}if(b>=0){const z=c.free[b];c.free[b]=q;q=z}}}
+  let arr=pDet[i]+fd;
+  if(CY.length>1&&arr<c.start){const c0=CY[CY.length-2];let s=0;for(let j=0;j<PATCH;j++)s=Math.max(s,TI[TT[q*PATCH+j]]);const has=a=>{const g0=grownAt(c0,a);return(g0<M-1?g0-Math.min(24,g0-iB)-1:g0)>=s};
+   let a0=c0.grow,a1=c.start;if(!has(a0)){for(let k=0;k<24;k++){const m=(a0+a1)/2;if(has(m))a1=m;else a0=m}a0=a1}
+   a0=Math.max(a0,c0.drop+fd);if(arr<a0){arr=a0;pDet[i]=arr-fd}}
   pArr[i]=arr;cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;c.full=Math.max(c.full,arr);c.eDrop=Math.max(c.eDrop||0,pD[i]);P_END=Math.max(P_END,arr+.5);
-  if(c.n===CAP){c.drop=c.full+.5;c.grow=c.drop+.2;c.grown=c.grow+1;c.settle=c.drop+3;CY.push({start:c.grown,n:0,full:0,free:freeSlots()});cycList.push([])}}
+  if(c.n===CAP){c.drop=c.full+.5;c.grow=c.drop+.2;c.grown=c.grow+1.4;c.settle=c.drop+3;CY.push({start:c.grown,n:0,full:0,free:freeSlots()});cycList.push([])}}
  // dropped tails fall under gravity with a random spin and push, bounce, slide and settle across each other (precomputed, seeded);
  // the ground sits low enough that the heap lies clear of the curl
  const drops=CY.filter(c=>c.drop!==undefined),n=M-iB;
