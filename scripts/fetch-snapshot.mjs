@@ -16,8 +16,9 @@
 //                                                   are reused from a previous snapshot under 20 hours old with the same
 //                                                   rules): about 700 to 1,500 calls from 3,000 to 8,000 launches; every
 //                                                   launch's history on the first run after a rule change; plus 1
-//                                                   call per pool of each fetched launch that has more than one pool
-//                                                   (POOLS: about 2 for a launch that left its launch pool); plus 1
+//                                                   call per fetched launch for its list of pools, and 1 per pool
+//                                                   of each fetched launch that has more than one pool (POOLS:
+//                                                   about 2 for a launch that left its launch pool); plus 1
 //                                                   call per token still trading for its warning signs (WARN; about
 //                                                   20 to 50 a run, never more than WARN.max_calls)
 //   node scripts/fetch-snapshot.mjs --limit 40      quick test run: at most 40 launches, registry not written
@@ -66,6 +67,15 @@ const FROM_BIRTH_HOURS = 24;                           // first sampled within t
 // pools were read only while volume_usd.h24 was high against the chart, so a launch whose trading sat in a pool the
 // chart didn't read lost that trading once it was a day old (docs/PLAN.md, design edit 6: 8 of the 20 Meteora DBC
 // launches with two pools that a run had counted as still trading were "Never really traded" afterwards).
+// Which pools a launch has: tokens/multi lists one pool per token, its top pool (CoinGecko docs: "the top most liquid
+// pool per token"; data/coverage.json: exactly one for 26 of 26), so the launch pool and that pool were all the first
+// run of 3 Dec, 21:26 UTC, could read. 21 of its 255 two-pool launches had a chart that was neither, one launch lost a
+// peak of $180,836 its chart had shown at 18:49, and 5 of the 8 launches above stayed "Never really traded": the pool
+// CoinGecko named as their main pool while they traded (2 Dec 23:36 snapshot) is neither their launch pool nor the
+// pool it names now. So each fetched launch's pools are now listed (tokens/{address}/pools, up to 20 a page, the
+// endpoint api/wallet.js reads) and every pool listed is read by address and remembered. Not known until a real run:
+// whether that list still names a pool that stopped trading days ago (it has an include_inactive_source flag, not
+// sent here); the log line "Pool lists" counts the pools it named that SHED didn't know.
 // Dropped off (D): the end of the last 4-hour candle at which the 24 hours of candles ending there (that candle
 // and the five before it) held volume_24h_usd. After it the trailing 24 hours never reached the bar again, as far
 // as the candles show. One hour after launch if they never did. Liquidity is known only now, so it decides who is
@@ -82,13 +92,16 @@ const RULES = {
   volume_24h_from: 'tokens/multi volume_usd.h24 (token, all pools); the 4-hour candles that started in the last 24 hours where it is missing, fails the run check (v24_source), or is not backed by the candles (h24_max_over_candles)',
   h24_max_over_candles: 1.5,
   h24_backed: 'volume_usd.h24 at volume_24h_usd or more is believed only up to h24_max_over_candles times the 4-hour candles of the last 28 hours (history_from), after up to 3 more of its top pools are read where they were not yet; otherwise the candles are used',
-  history_from: 'the token chart (CoinGecko reads the token\'s most liquid pool) plus, for a launch known to have more than one pool, the candles of each pool read by its address unless they are the chart\'s own: its launch pool, the pools read on earlier runs (pools in data/registry.json), its main pool and its other top pools; a pool once read is read on every later fetch',
+  history_from: 'the token chart (CoinGecko reads the token\'s most liquid pool) plus, for a launch with more than one pool, the candles of each pool read by its address unless they are the chart\'s own: its launch pool, the pools read on earlier runs (pools in data/registry.json), its main pool and every pool CoinGecko lists for the token (tokens/{address}/pools, first page); a pool once read is read on every later fetch',
   drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; the snapshot time if only liquidity fails; never before the last run that counted the launch as still trading (alive in data/registry.json)',
 };
 // The pools of one launch read by address in step 3 (RULES.history_from). read_max: the launch pool and the pools
-// remembered are always read; its main pool and other top pools join while the launch has fewer than this many.
+// remembered are always read; its main pool and the pools CoinGecko lists for the token join, in CoinGecko's order,
+// while the launch has fewer than this many (the launch pool plus remember_max, so every pool read can be remembered).
 // remember_max: the most pools the registry keeps for one launch besides its launch pool.
-const POOLS = { read_max: 4, remember_max: 8 };
+// list_stop_after_failures: pool-list calls failing in a row before the run stops listing (the launches left are read
+// from the pools already known, as in the 3 Dec 21:26 UTC run; run.pools.list_failed and list_stopped say so).
+const POOLS = { read_max: 9, remember_max: 8, list_stop_after_failures: 5 };
 const CANDLE = 4 * 3600e3, WINDOW = 24 * 3600e3; // candle width; the trailing window the volume bar is judged over
 
 // Loosening (the pale phase before a scale falls): from the end of the last 4-hour candle in which the token
@@ -560,22 +573,60 @@ async function main() {
   //    traded", peak $0, at 18:33 UTC and "Trading dried up", peak $65,842, at 18:49). So a launch known to have more
   //    than one pool also has each of them read by address, the same pools on every fetch (knownPools), and the
   //    history is the chart plus every pool that isn't the chart's own (addPool): the same sum whichever pool the
-  //    chart read. A launch with one pool is read from its chart alone, as before.
+  //    chart read. A launch with one pool is read from its chart alone, as before. The launch's pools come from
+  //    CoinGecko's own list for the token (listPools), since tokens/multi names only its top pool.
   const limit = Math.min(1000, Math.ceil((now - windowStart) / CANDLE) + 12); // back to the oldest launch in the fair set
   const poolRows = async pool => (await cg(`/onchain/networks/solana/pools/${pool}/ohlcv/hour`, { aggregate: 4, limit, currency: 'usd' }))?.data?.attributes?.ohlcv_list || [];
   // The pools read by address for a launch, in order: its launch pool and the pools the registry remembers (always,
-  // so a history can't lose a pool it once held), then its main pool and its other top pools, busiest first, while
-  // the launch has fewer than POOLS.read_max.
-  const knownPools = t => {
+  // so a history can't lose a pool it once held), then its main pool and the pools CoinGecko lists for the token now
+  // (listed, in CoinGecko's order), while the launch has fewer than POOLS.read_max.
+  const knownPools = (t, listed = []) => {
     const kept = [...new Set([t.launchPool, ...t.pools].filter(Boolean))];
-    const more = [t.mainPool, ...[...t.topPools].sort((a, b) => b.vol24 - a.vol24).map(p => p.address)].filter(Boolean);
-    return [...new Set([...kept, ...more])].slice(0, Math.max(kept.length, POOLS.read_max));
+    const more = [t.mainPool, ...[...t.topPools].sort((a, b) => b.vol24 - a.vol24).map(p => p.address), ...listed].filter(Boolean);
+    const all = [...new Set([...kept, ...more])], take = all.slice(0, Math.max(kept.length, POOLS.read_max));
+    poolRun.over_read_max += all.length - take.length;
+    return take;
   };
   // run.pools: launches = fetched launches with pools read by address in history(); read = pool calls (h24High's too);
   // added = pools whose candles were added; chart_own = pools left out as the token chart's own; empty = pools with no
   // trading in reach (a pool CoinGecko no longer serves counts here), remembered_empty = those the registry had kept;
   // chart_unmatched = launches whose chart traded over $1 yet matched none of their pools (it stays in the sum).
-  const poolRun = { launches: 0, read: 0, added: 0, chart_own: 0, empty: 0, remembered_empty: 0, chart_unmatched: 0 };
+  // lists = pool-list calls answered; list_none = of those, tokens CoinGecko listed no pool for (404 or an empty list);
+  // list_failed = list calls that failed (the launch is read from the pools already known); list_stopped = the run gave
+  // up listing after POOLS.list_stop_after_failures failures in a row; list_not_asked = launches fetched after that;
+  // listed_new = pools the lists named that SHED didn't know (not the launch pool, a remembered pool or the main pool);
+  // over_read_max = known pools not read because the launch already had POOLS.read_max.
+  const poolRun = { launches: 0, read: 0, added: 0, chart_own: 0, empty: 0, remembered_empty: 0, chart_unmatched: 0, lists: 0, list_none: 0, list_failed: 0, list_stopped: false, list_not_asked: 0, listed_new: 0, over_read_max: 0 };
+  // Every pool CoinGecko lists for the token now: /onchain/networks/solana/tokens/{address}/pools, first page (up to
+  // 20 pools, CoinGecko's default order), pool addresses only. [] when CoinGecko lists none (404) or the call fails: a
+  // failed list never stops the run, because the pools the registry remembers are read either way; it is counted, and
+  // after POOLS.list_stop_after_failures in a row the run stops asking.
+  const isPoolAddr = a => typeof a === 'string' && /^[A-Za-z0-9]{8,64}$/.test(a); // letters and digits only: it goes into a request path
+  let listFailsInARow = 0, listShapeLogged = false;
+  const listPools = async t => {
+    if (poolRun.list_stopped) { poolRun.list_not_asked++; return []; }
+    let res;
+    try {
+      res = await cg(`/onchain/networks/solana/tokens/${encodeURIComponent(t.mint)}/pools`);
+      if (res !== null && !Array.isArray(res?.data)) throw new Error('pool list had no data array');
+    } catch (e) {
+      poolRun.list_failed++;
+      if (poolRun.list_failed <= 3) console.log(`\nPool list failed, launch read from the pools already known: ${redact(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 160)}`);
+      if (++listFailsInARow >= POOLS.list_stop_after_failures) { poolRun.list_stopped = true; console.log(`\nPool lists stopped after ${listFailsInARow} failures in a row: the launches left are read from the pools already known.`); }
+      return [];
+    }
+    listFailsInARow = 0; poolRun.lists++;
+    const rows = res?.data || [];
+    if (!listShapeLogged && rows[0]) { // field names checked, not guessed
+      console.log(`\ntokens/pools: ${rows.length} pools in the first list; attributes: ${Object.keys(rows[0].attributes || {}).join(', ')}; relationships: ${Object.keys(rows[0].relationships || {}).join(', ')}`);
+      listShapeLogged = true;
+    }
+    const out = [...new Set(rows.map(p => p?.attributes?.address).filter(isPoolAddr))];
+    if (!out.length) poolRun.list_none++;
+    const known = new Set([t.launchPool, t.mainPool, ...t.pools]);
+    poolRun.listed_new += out.filter(p => !known.has(p)).length;
+    return out;
+  };
   const recent = now - WINDOW; // candles starting at or after this lie inside the last 24 hours
   const recent28 = now - WINDOW - CANDLE; // candles starting at or after this hold all of the last 24 hours (24 to 28 hours)
   const V = RULES.volume_24h_usd;
@@ -604,7 +655,8 @@ async function main() {
     t.chart = toSeries(rows || [], t); // the token chart's own series: one pool, CoinGecko's pick
     t.candles = t.chart;               // in memory only, never written
     t.poolsRead = []; t.chartPool = null; // pools read by address this run; the one whose candles are the chart's
-    const pools = knownPools(t);
+    t.poolsTraded = [];                   // of those, the pools with any trading in reach
+    const pools = knownPools(t, await listPools(t));
     if (!rows || pools.length > 1) {
       poolRun.launches++;
       for (const pool of pools) await addPool(t, pool);
@@ -631,6 +683,7 @@ async function main() {
     const series = toSeries(await poolRows(pool), t);
     t.poolsRead.push(pool); poolRun.read++;
     if (!series.some(([, x]) => x.v > 0)) { poolRun.empty++; if (t.pools.includes(pool)) poolRun.remembered_empty++; return false; }
+    t.poolsTraded.push(pool);
     if (!t.chartPool && samePool(series, t.chart)) { t.chartPool = pool; poolRun.chart_own++; return false; }
     const into = new Map(t.candles.map(([k, x]) => [k, { ...x }]));
     for (const [k, x] of series) { const cur = into.get(k) || { v: 0, h: 0, c: x.c }; cur.v += x.v; cur.h = Math.max(cur.h, x.h); into.set(k, cur); }
@@ -650,8 +703,12 @@ async function main() {
     const life = t.candles.filter(([ts]) => death === null || ts < death);
     const maxHigh = Math.max(0, ...life.map(([, x]) => x.h));
     const lastClose = life.length ? life[life.length - 1][1].c : 0;
-    const graduated = t.mainPool && t.mainPool !== t.launchPool;
+    // Left its launch pool: its main pool is another one, or another of its pools has traded. CoinGecko's pick of the
+    // main pool moves where every pool reports about $0 (3 Dec 21:26 UTC: 4 Meteora launches went back to "Stalled on
+    // the bonding curve" because the pick returned to their launch pool), so the pick alone doesn't decide the label.
+    const graduated = (t.mainPool && t.mainPool !== t.launchPool) || (t.poolsTraded || []).some(p => p !== t.launchPool);
     t.alive = alive; t.death = death;
+    t.held = !alive && !!t.lastAlive && death - candleDeath(t) > 60e3; // dated at the last run that saw it trading, later than its candles say
     t.peak = Math.max(0, ...life.map(([, x]) => x.v));
     // Loose from the end of the last candle at or above the bar, never after the drop-off; the launch if no candle reached it.
     const bar = Math.max(LOOSE.min_candle_usd, LOOSE.share_of_peak * t.peak);
@@ -724,6 +781,7 @@ async function main() {
       // Times come back from the previous snapshot rounded to 4 decimals of a day (about 9 seconds): keep L <= S <= D.
       t.alive = false; t.death = Math.max(t.created, p.death); t.loose = Math.min(t.death, Math.max(t.created, p.loose ?? t.created));
       t.cause = p.cause; t.peak = p.peak; t.series = p.series;
+      t.held = !!t.lastAlive && Math.abs(t.death - t.lastAlive) < 60e3; // reused: the drop-off it had, held or not
       reused++; tick();
     } else { await history(t); tick(); }
   }
@@ -761,7 +819,7 @@ async function main() {
     if (t.alive) r.alive = now;
   }
   poolRun.remembered_launches = poolsKept; poolRun.over_remember_max = poolsOver;
-  console.log(`Pools read by address (RULES.history_from): ${poolRun.launches} of ${list.filter(t => t.fetched).length} fetched launches have more than one known pool (or no chart); ${poolRun.read} pool calls, ${poolRun.added} pools added to a history, ${poolRun.chart_own} left out as the token chart's own, ${poolRun.empty} with no trading in reach (${poolRun.remembered_empty} of them remembered from an earlier run); ${poolRun.chart_unmatched} charts matched none of their launch's pools (should be few: such a chart stays in the sum). The registry now remembers pools for ${poolsKept} of these launches (${poolsOver} pools over ${POOLS.remember_max} a launch not kept). Drop-offs held at the last run that counted the launch as still trading: ${list.filter(t => t.fetched && !t.alive && t.lastAlive && t.death - candleDeath(t) > 60e3).length}.`);
+  console.log(`Pools read by address (RULES.history_from): ${poolRun.launches} of ${list.filter(t => t.fetched).length} fetched launches have more than one known pool (or no chart); ${poolRun.read} pool calls, ${poolRun.added} pools added to a history, ${poolRun.chart_own} left out as the token chart's own, ${poolRun.empty} with no trading in reach (${poolRun.remembered_empty} of them remembered from an earlier run); ${poolRun.chart_unmatched} charts matched none of their launch's pools (such a chart stays in the sum; with every listed pool read it means a pool beyond the first page of CoinGecko's list, or a launch trading while it was read). Pool lists: ${poolRun.lists} read, ${poolRun.list_none} with no pool listed, ${poolRun.list_failed} failed${poolRun.list_stopped ? ` (LISTING STOPPED, ${poolRun.list_not_asked} launches not asked)` : ''}; they named ${poolRun.listed_new} pools SHED didn't know; ${poolRun.over_read_max} pools not read (over ${POOLS.read_max} a launch). The registry now remembers pools for ${poolsKept} of these launches (${poolsOver} pools over ${POOLS.remember_max} a launch not kept). Drop-offs held at the last run that counted the launch as still trading: ${list.filter(t => t.held).length}.`);
   if (!LIMIT) { mkdirSync(dirname(REGISTRY), { recursive: true }); writeFileSync(REGISTRY, JSON.stringify(registry)); }
   const day = ts => +((ts - windowStart) / DAY).toFixed(4);
   const iso = ts => (Number.isFinite(ts) ? new Date(ts).toISOString() : null);
@@ -789,7 +847,7 @@ async function main() {
     // The fair set's time span: window_start is the earliest launch time sampled (the backfill's first hour).
     window_start: new Date(windowStart).toISOString(),
     window_days: W,
-    source: 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, and pool OHLCV for launches with more than one pool; tokens info for warning signs)',
+    source: 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, the token\'s pool list, and pool OHLCV for launches with more than one pool; tokens info for warning signs)',
     fair_set: {
       about: 'Every launch in tokens is in the fair set: sampled while CoinGecko still listed its pool, then followed on every run (data/registry.json). f 1 = followed from birth: first sampled within followed_from_birth_hours of launch. f 2 = backfilled: first sampled later, but under backfill_days old (listings start dropping dead pools at about 7 days). Each UTC hour of launches in sampled holds up to per_launchpad_per_hour launches per launchpad. rt 1 on a token = sampled at a seeded random time in its hour (from random_time_from; backfill hours still in reach then were re-sampled, see resampled); only these count toward day-one figures (rule_check.judged_day_rt, lasted_day_rt). Tokens without rt were sampled earlier, mostly from the last minute of their hour, which lifts day-one survival under 4-hour candles; they count toward every other figure. left_out = launches the registry holds beyond that rate (hours sampled by overlapping runs on 1 and 2 Dec, and old picks replaced by a re-sample), not shown and not counted.',
       per_launchpad_per_hour: PER_HOUR, followed_from_birth_hours: FROM_BIRTH_HOURS, backfill_days: BACKFILL_DAYS,
@@ -1321,7 +1379,7 @@ function ruleCheck(scene, { day, W }) {
     drop_off: {
       one_hour_after_launch: dead.filter(t => Math.abs(t.death - (t.created + HOUR)) < 60e3).length,
       at_snapshot: dead.filter(t => day(t.death) >= W - 1e-3).length,
-      at_last_run_trading: dead.filter(t => t.lastAlive && Math.abs(t.death - t.lastAlive) < 60e3).length,
+      at_last_run_trading: dead.filter(t => t.held).length, // set in finalize(); a reused launch keeps the drop-off it had
     },
     loosening: {
       from_launch: dead.filter(fromLaunch).length,
