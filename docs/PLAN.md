@@ -82,7 +82,7 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - Tab icon: `shed-icon-small.svg` as the favicon (SVG, plus 32 and 16 px PNG fallbacks), `shed-icon-512.png` as the apple-touch and app icon.
    - Link preview: redraw `assets/og-image.png` with the new logo; nothing else in it changes.
    - Cards: the small wordmark on the token card, the wallet card and "Share this gecko" becomes the new one (drawn on the canvas from the same geometry, so exports stay sharp).
-   - The eye moves, quietly: the pupil turns toward the pointer when it's over the page, and the eye blinks every 6 to 12 seconds (about 150 ms). It's the header's only motion and never competes with the playback. Reduced motion: still, eyes open. Frames on the canvas, board 6c. On phones, with no pointer: the pupil turns toward the last tap, and when the gecko drops a full tail during playback the eye glances down at it once.
+   - The eye moves, quietly: the pupil turns toward the pointer when it's over the page, and the eye blinks every 6 to 12 seconds (about 150 ms). It's the header's only motion and never competes with the playback. Reduced motion: still, eyes open. Frames: `docs/research/logo/eye-frames/` (also on the canvas, board 6c). On phones, with no pointer: the pupil turns toward the last tap, and when the gecko drops a full tail during playback the eye glances down at it once.
    - README: the new wordmark at the top.
    - Never CoinGecko's green or mascot; the GeckoTerminal credit stays where it is.
 
