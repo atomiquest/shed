@@ -62,6 +62,7 @@ python3 -m http.server 8000                           # view the page; wallet lo
 
 ## Working style
 
+- **Feature freeze since 3 Dec (atomiquest).** No new features. Work only on the gecko's playback, the finding's accuracy and the story (queue at the top of `docs/PLAN.md`). A feature idea goes under "Open questions for you", not into the build.
 - Small, reviewable commits on `main` with clear messages. Run the qa-tester before pushing visual changes and the data-analyst before changing the script or any figure.
 - Test in a real browser at 1440px and 390px wide, with and without reduced motion, and with zero console errors.
 - Ask the judge agent for a review at the end of each phase in `docs/PLAN.md`.
