@@ -343,8 +343,8 @@ function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0
 
 /* per token: where it is drawn now and how big (SX,SY,CS; VIS 1 = clickable), its place across the back (Q), its pile position,
    and its schedule in playback seconds */
-let HID=new Uint8Array(0),SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
-function alloc(){SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
+let HID=new Uint8Array(0),LAST=new Int32Array(0),SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
+function alloc(){LAST=new Int32Array(N).fill(-1);SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
 alloc();
 const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,ipv=0,iHip=0,iSh=0,iB=0,RW,BNX,BNY;
 /* the skin: tiles (hexagonal scales) in the body's own coordinates. Per tile: spine index, offset across, radius, kind, shade.
@@ -369,7 +369,7 @@ const BANDS=[[0,'At launch'],[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[168,'1 wee
 // which band a height is in; a token exactly on a band line belongs to the band above (47% of the dead stop at exactly 1 hour)
 const bandOf=h=>{let b=0;for(let q=1;q<BANDS.length;q++)if(BANDS[q][0]<HMAX&&h>=ht(BANDS[q][0])-1e-9)b=q;return b};
 const det=i=>pD[i]<=pX?pD[i]:pDet[i];
-const clamp01=v=>v<0?0:v>1?1:v,easeOut=v=>1-(1-v)*(1-v);
+const clamp01=v=>v<0?0:v>1?1:v,easeOut=v=>1-(1-v)*(1-v),smooth=v=>v*v*(3-2*v),easeOutBack=(v,o=1.7)=>1+(o+1)*(v-1)**3+o*(v-1)**2;
 const sHip=()=>iHip*STEP,sSh=()=>iSh*STEP,sAt=h=>sHip()+(sSh()-sHip())*h;
 function schedule(){
  clock();P_END=P_DAYS;
@@ -708,7 +708,7 @@ function placeTokens(){
    if(tile>=0)break}
   if(tile<0){let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd)continue;for(const t of ROWS[rr].t)if(occ[t]<0){tile=t;bd=d;break}}}
   if(tile<0)continue;
-  occ[tile]=i;tokTile[i]=tile}}
+  occ[tile]=i;tokTile[i]=tile;LAST[i]=tile}}
 function skinTiles(end){
  const green=SKC.map(()=>new Path2D()),red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),mixed=[];
  const filled=new Int32Array(TT.length).fill(-1);
@@ -719,7 +719,7 @@ function skinTiles(end){
   if(i<0){hex(green[TSH[t]],x,y,tx,ty,r);continue}
   const off=filter&&toks[i].lp.id!==filter;
   if(off)hex(green[TSH[t]],x,y,tx,ty,r);
-  if(TKD[t]===2){hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,r);if(i>=0&&slotOf[i]*PATCH===tq[t]){[SX[i],SY[i]]=patchCentre(slotOf[i],(m,lat)=>at(m,lat));CS[i]=r*2*Math.sqrt(PATCH);VIS[i]=1}continue}
+  if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,rr);if(i>=0&&slotOf[i]*PATCH===tq[t]){[SX[i],SY[i]]=patchCentre(slotOf[i],(m,lat)=>at(m,lat));CS[i]=r*2*Math.sqrt(PATCH);VIS[i]=1}continue}
   SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;
   if(off){hex(dim,x,y,tx,ty,r);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place
@@ -728,7 +728,7 @@ function skinTiles(end){
  green.forEach((g,j)=>{ctx.fillStyle=SKC[j];ctx.fill(g)});
  ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.pile[1];ctx.fill(pale[1]);
  ctx.fillStyle=P.redHi;ctx.fill(redHi);ctx.fillStyle=P.red;ctx.fill(red);ctx.fillStyle=SKC[1];ctx.fill(hole);
- for(const [x,y,tx,ty,r,f] of mixed){ctx.fillStyle=lerp(P.red,P.pale,f);ctx.beginPath();hex(ctx,x,y,tx,ty,r);ctx.fill()}
+ for(const [x,y,tx,ty,r,f] of mixed){ctx.fillStyle=f<.5?lerp(P.red,P.pile[1],f*2):lerp(P.pile[1],P.pale,f*2-1);ctx.beginPath();hex(ctx,x,y,tx,ty,r);ctx.fill()}
  ctx.fillStyle=tint(P.red,.3);ctx.fill(dim);ctx.fillStyle=tint(P.pale,.35);ctx.fill(dimPale)}
 // the head keeps its own markings: nostrils, ear openings, a red stripe from each nostril to the eye, and the eyes
 function head(){
@@ -755,11 +755,14 @@ function head(){
 // changing from its own shape and size to the tail scale's as it lands
 function falling(){
  if(pX===Infinity)return;const sh=new Path2D(),fl=[];
- for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),r0=ROWS[rowFor(h)],L=r0.t,t0=L[r0.pref[Q[i]]];
+ for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),ri=rowFor(h),r0=ROWS[ri],L=r0.t,t0=LAST[i]>=0&&TROW[LAST[i]]===ri?LAST[i]:L[r0.pref[Q[i]]];
   const [x0,y0,tx0,ty0]=at(TI[t0],TLT[t0]),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[,,tx1,ty1]=at(TI[tt],TLT[tt]),[x1,y1]=PATCH>1?patchCentre(slotOf[i],at):at(TI[tt],TLT[tt]),R1=TRD[tt]*.86;
-  const u=p<pDet[i]?0:clamp01((p-pDet[i])/(pArr[i]-pDet[i])),lift=p<pDet[i]?1:1-u;
-  const x=x0+(x1-x0)*u*u*(3-2*u)-1.5*lift,y=y0+(y1-y0)*u*u-2.5*lift,a=Math.atan2(ty0,tx0)+(p<pDet[i]?(RM?0:.15*Math.sin(time*TAU*7+i)):u*3*(TLT[t0]<0?-1:1)),r=R0+(R1-R0)*u;
-  SX[i]=x;SY[i]=y;VIS[i]=3;ell(sh,x+2,y+3,r*.9,r*.8,0);fl.push([x,y,Math.cos(a),Math.sin(a),r,filter&&t.lp.id!==filter])}
+  // the beat: it rises 3 px and tilts 6 degrees once; the fall: an arc out to its side and up a little before it drops,
+  // turning the short way (plus one sixth of a turn) so it lands with its corners matching the tail scale's
+  const u=p<pDet[i]?0:clamp01((p-pDet[i])/(pArr[i]-pDet[i])),b=RM?1:easeOut(clamp01((p-pD[i])/.25)),sd=TLT[t0]<0?-1:1;
+  const a0=Math.atan2(ty0,tx0)+.105*b*sd,a1=Math.atan2(ty1,tx1),S6=Math.PI/3;let d=(a1-a0)%S6;if(d>S6/2)d-=S6;if(d<-S6/2)d+=S6;
+  const ys=y0-3*b,x=x0+(x1-x0)*smooth(u)+sd*8*Math.sin(Math.PI*u),y=ys+(y1-ys)*u*u-24*u*(1-u),a=a0+(d+sd*S6)*easeOut(u),r=R0+(R1-R0)*u;
+  SX[i]=x;SY[i]=y;VIS[i]=3;ell(sh,x+2*b,y+3*b,r*.9,r*.8,0);fl.push([x,y,Math.cos(a),Math.sin(a),r,filter&&t.lp.id!==filter])}
  ctx.fillStyle=tint(P.shadow,.3);ctx.fill(sh);
  const a=new Path2D(),b=new Path2D();for(const [x,y,tx,ty,r,off] of fl)hex(off?b:a,x,y,tx,ty,r);ctx.fillStyle=P.pale;ctx.fill(a);ctx.fillStyle=tint(P.pale,.3);ctx.fill(b)}
 function ell(c,x,y,rx,ry,a){c.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));c.ellipse(x,y,rx,ry,a,0,TAU)}
