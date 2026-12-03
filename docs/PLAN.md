@@ -18,7 +18,32 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 
 How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
-## Coder queue (set 3 Dec by OG SHED, atomiquest: "give the coder a lot of work")
+## Coder queue, feature freeze (set 3 Dec afternoon; atomiquest: "we keep adding features without mastering our main goal")
+
+No new features. Everything below makes the main thing better: Solana's long tail as a gecko, with real numbers, that looks and moves well enough to share. Same rules as before: one small commit per item, pushed; tick it here; data-analyst before any figure changes, qa-tester before visual pushes; check live at 1,440 and 390 px with zero console errors. If something tempts you to add a feature, write it under "Open questions for you" instead.
+
+**1. The finding is right (data-analyst)**
+1. Sample each hour at a random time (decision 3 Dec): a random sub-window of the hour through megafilter's pool-age filters, or the data-analyst's better way; same treatment checked for the October sample. Re-run the bias check and every figure on the page.
+2. Refresh four times a day: `cron: '17 */6 * * *'` in `refresh-data.yml`.
+3. Backfill Bonk.fun and StonkFun for 1 Dec 10:00 to 23:00 as `f: 2`, before 7 Dec 10:00 UTC.
+4. The 30-day figure counts only launches followed from birth (`f: 1`); the page and README keep saying 31 Dec.
+
+**2. The animation (designer, then qa-tester)**
+5. A designer pass on the playback and nothing else. Watch it end to end at 1,440 and 390 px, write what feels dead or mechanical into this plan, then fix it. Check at least: scales climbing the back smoothly (eased, never jumping between bands); a visible beat where a scale turns pale before it falls; the fall itself (an arc, a little turn, a small settle when it lands in its tail scale); the full tail's drop (weight, a short pause on the ground, the new tail growing back visibly rather than appearing); the gecko itself not looking like a sticker during playback (the designer decides whether a blink or a breath belongs in the playback); pacing, so the end sentence lands; smooth on a phone (4× CPU slowdown). Reduced motion keeps a calm version.
+6. Wallet tail (item 18 of the earlier queue): each dead token's patch as a compact round cluster at a random free spot, not a band across the tail.
+
+**3. The story (storyteller, then designer)**
+7. Read the page top to bottom as one field note: the gecko, the finding, the launchpads, your wallet, how we count. Cut anything that doesn't serve it; every section intro one or two plain sentences; the end-of-playback sentence about two lines.
+8. Show the labelled sample wallet on the live site (decision 3 Dec), so a judge sees the wallet view with enough tokens to reach "you against everyone".
+9. First draft of the 3-minute demo script, built on the page as it is, in `docs/demo.md`. Anything the script needs that the page can't show goes to "Open questions for you", not into the build.
+
+**4. Then**
+10. Judge review #2 on the live site, scores and top fixes into this plan; fix the top three only if they're about the main thing.
+
+## Coder queue (set 3 Dec morning): done 3 Dec
+
+Kept for the record; all 17 items done, item 18 moved to the queue above.
+
 
 Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploys); tick the item where it lives in this plan and record any decision with its reason. Data-analyst before any change to the script or a figure, qa-tester before any visual push, designer and storyteller where named. Check each change on https://shedgecko.vercel.app at 1,440 and 390 px with zero console errors. Anything that needs atomiquest goes under "Open questions for you" and work carries on with the next item.
 
@@ -52,7 +77,7 @@ Work top to bottom. One small commit per item, pushed to `main` (Vercel redeploy
 **6. Found by OG SHED on the live site (3 Dec, 11:00)**
 18. Wallet tail: in wallet mode each dead token takes a run of consecutive tail scales (`PATCH`), so the dead show as pale bands across the tail, which read as a stripe pattern and clash with the banded morph (seen on a public wallet with 39 dropped off, 14 per tail). Make each patch a compact round cluster of neighbouring scales at a random free spot, as single scales do in the main scene.
 
-Not now: minting the gecko as an NFT (stretch, only if everything else is done by 12 Dec).
+Dropped 3 Dec (feature freeze): minting the gecko as an NFT.
 
 ## Phase 0: foundation (1 Dec) — done
 
@@ -105,7 +130,7 @@ Not now: minting the gecko as an NFT (stretch, only if everything else is done b
   - "You against everyone" goes on the page, computed from `snapshot.json`: same rule, wallet tokens with 4-hour judging launched since the fair set's window start, shown only with at least 5. Compare "had a day with $5,000 traded" (everyone 193 of 1,258, 15%) and "still trading a day after launch" (everyone 21 of 1,026, 2.0%); week figures once `week_from` passes. Don't headline median hours: it is the 1-hour placeholder for everyone. When 80% or more of a wallet's tokens come from one launchpad, compare with that launchpad's row. Label it SHED's comparison from CoinGecko data, with n.
   - About 2 to 50 (data-analyst, 3 Dec; was 12 to 90) CoinGecko calls per lookup; the 15-minute cache helps
 - [x] ~~Later, after review: closing stopped tokens' accounts~~ Dropped 3 Dec (atomiquest): "we keep adding features without mastering our main goal". Not reclaiming SOL, not as a Blink either
-- [ ] Stretch, only if all else is done by 12 Dec: mint your gecko as a compressed NFT
+- [x] ~~Stretch: mint your gecko as a compressed NFT~~ Dropped 3 Dec (feature freeze)
 - [x] Share card v2: readable as an X thumbnail; a card for a whole wallet as well as one token (wallet card done 3 Dec: the wallet's gecko at the end of its playback, drawn without labels on the left; its name, extras and rarity, its counts and launch dates on the right; Share on X, Copy image, Save image as `shed-gecko-<4 letters>.png`; sample wallets say so on the card. QA notes not fixed yet: "trading now" on the card against "still trading" in the wallet stat line when some have liquidity unknown; four-digit counts sit close together; the card's "as of" is when it is drawn, not the lookup)
 - [x] OG SHED review #3 (2 Dec evening, 1440, zero console errors): the page is getting wordy. The survival section opens with a 7-line paragraph and the notes under it run longer; the wallet section prints endpoint names to visitors. Storyteller: cut each section's intro to one or two plain sentences and move method details into a "How we count" note or the README. Designer: the launchpad rows are identical bordered cards (on our avoid list); try a plain list or a small chart. The all-launchpads figure counts each launchpad equally with a disclosure; the plan said weighted by launches or left out, so data-analyst decides which Done 3 Dec, qa-tester passed it after one fix (the How we count link made a 44 px target):
   - Storyteller: every section intro is one or two sentences (the lede went from about 83 words to 34, the survival intro from about 95 to 31, the note under the list from about 265 to 44); the method and every endpoint name moved into one "How we count" note at the foot of the page, opened from a link by the controls.
@@ -248,17 +273,18 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Vercel for hosting | Static page plus a small server function, so the key stays hidden for wallet lookups |
 | Token card keeps three actions (2 Dec) | atomiquest: Share on X already carries the post text, and "Open another token" inside a card makes no sense. Share on X, Copy image (Share image on phones), Save image, plus the × and the contract address |
 | No SOL reclaim (3 Dec) | atomiquest turned down closing stopped tokens' accounts, though judge review #1 rated it the biggest gain on Solana integration: it's another feature, and the main thing comes first |
+| Feature freeze (3 Dec) | atomiquest: "we keep adding features without mastering our main goal". Nothing new from here; the work is the gecko's playback, the finding's accuracy and the story. The NFT stretch is dropped too |
+| Sample wallet on the live site (3 Dec) | So judges can see the wallet view with enough tokens; labelled as sample, as always. Not a stranger's real wallet |
+| Sample each hour at a random time (3 Dec) | The newest launches of each hour skew day-one survival up when the hour ends on a 4-hour candle (data-analyst, p=5e-7 across launchpads); a random sub-window fixes it. The bias check is re-run after |
+| Data refresh four times a day (3 Dec) | `17 */6 * * *`, about 1,200 calls a day, so one missed run still leaves a sample within 13 hours. The scheduled run did fire on 3 Dec at 05:02 UTC |
+| Backfill Bonk.fun and StonkFun for 1 Dec (3 Dec) | They were added after the ledger marked those hours sampled; backfilled as `f: 2` before 7 Dec 10:00 UTC, when those hours pass the 6-day limit |
+| 30-day figure counts only launches followed from birth (3 Dec) | Cleanest, and the page already says 31 Dec. Backfilled launches stay out of it |
 | One X post when the product is ready (3 Dec) | atomiquest: post once there's a working product worth showing, not during the build. It still goes up before submitting, as the kit asks |
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
 ## Open questions for you
 
-- **The refresh schedule has never fired (data-analyst, 3 Dec).** `refresh-data.yml` has `cron: '17 5,17 * * *'`, but GitHub has run it 0 times; every refresh so far came from a push or by hand. Please check it in the repo's Actions tab (for example turn the workflow off and on again). Optional: 4 runs a day (`17 */6 * * *`, about 1,200 calls a day) so one missed run still samples within 13 hours. Hourly is not recommended (Phase 2). Week-one figures need a refresh after 3 Dec 16:00 UTC (the first launches followed a week by then): if the 17:17 UTC run doesn't fire, please start "Refresh SHED data" by hand from the Actions tab (Run workflow) after 16:00; the coder hasn't started one, because each full run costs about 300 calls of your plan.
-- **Bonk.fun and StonkFun 1 Dec hole (data-analyst, 3 Dec).** 1 Dec 10:00 to 23:00 has 0 launches for both, because they were added after the ledger marked those hours sampled. Should the data-analyst change the script to backfill them (as `f: 2`)? It has to run before 7 Dec 10:00, when those hours pass the 6-day limit. Until then their followed-from-birth sets start 2 Dec 00:00.
-- **A real wallet for judges (judge review #1, 3 Dec).** The sample wallet is hidden on the live site, and most wallets a judge might paste give a small result that never reaches the "you against everyone" line (it needs 5 tokens launched since the fair set began). Options: (a) show the labelled sample wallet on the live site too; (b) a "try an active wallet" button with a public address that has 5 or more launchpad tokens, picked by the data-analyst (it would put a stranger's wallet on the page, so it's your call); (c) leave it for the demo video. The coder's pick if you don't mind: (a).
-- **Live day-one figures run high because of how launches are sampled (data-analyst, 3 Dec, needs your go-ahead).** The script takes the newest launches of each hour (for Pump.fun, 203 of 302 were created at minute 55 or later). When that hour ends on a 4-hour candle boundary (03, 07, 11, 15, 19, 23 UTC), the launch's first-hour trading counts toward its first day: Pump.fun launches under 10 minutes before a candle end lasted a day 4 of 60 times, all others 1 of 195 (p=0.012); all launchpads 13 of 148 against 8 of 878 (p=5e-7). Weighted evenly across the candle, Pump.fun's live day-one figure is 0.67%, the same as October's 0.7%. The page now says so under the list. The fix is a method change: sample at a random time within each hour (a random sub-window of the hour through megafilter's pool-age filters), or start the day-one window at least 4 hours after launch, and apply the same to the October sample; then re-run the bias check. Recommended before the launchpad rows are presented as findings in the demo.
-- **The 30-day figure's fair set (data-analyst, 3 Dec).** From 31 Dec the page's 30-day figure would also count backfilled launches from 26 Nov (`f: 2`), not only those followed from birth. Either count only launches followed from birth, or accept the backfill (its 30-day figures could then start on 26 Dec). The page and README say 31 Dec, which is right for followed-from-birth launches.
-
+None right now.
 
 ## Bias check (data-analyst)
 
