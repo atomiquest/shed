@@ -32,6 +32,13 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - Unchanged: the launchpad rows, "A month later" and every other figure keep their own rules. The wallet view keeps its own span and doesn't show the choice.
    - Data-analyst checks the counts per period against the snapshot; qa-tester at 1,440 and 390.
 
+3. **Ants carry the old tails away** (atomiquest, 3 Dec, after asking what happens to dropped tails in nature: a predator eats it, the gecko comes back to eat it, or ants and other scavengers take it; carpenter ants have been seen carrying a dead house gecko's tail). Keeps the pile from growing without end as the periods get longer (and fixes the pile running 1.5× the body's width at 390).
+   - The newest few tails (about 3, designer's call) stay on the ground. When another lands, a thin trail of tiny ants comes in along the ground from the scene's edge and carries the oldest tail off scale by scale: each pale scale leaves on an ant's back, the tail shortens, and it's gone in a few seconds of playback.
+   - Ants are small and quiet, in the bark's darkest browns, **never red** (red means still trading) and never pale. They're background: the falling scales above stay the thing to watch.
+   - Every count stays whole: the number by the pile is all the tokens that dropped off in the period, not just the tails still on the ground.
+   - Reduced motion: no ants; the end state shows the last few tails. Phones: fewer ants, same rule. Same in the wallet view. "Share this gecko" draws the end state without ants.
+   - Nothing on the site refers to any company or ticker; they're just ants.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
@@ -334,6 +341,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 | "Share this gecko": the one exception to the freeze (3 Dec) | Until now people could share a dead token or a wallet, never the finding itself, and "would people share it" is the track's own question. Reuses the wallet-card renderer; no other new behaviour |
 | Legend: "Pale: about to stop, or stopped" (3 Dec) | Pale scales on the back are still trading; a wording fix instead of a legend that changes during playback |
 | Pick the period: last day, last week, 2 weeks (3 Dec) | atomiquest's idea, the second exception to the freeze: it enriches the main scene and "the last day" is a reason to come back. A month is left out because the followed launches start 26 Nov, so a full month only exists after the deadline |
+| Ants carry the old tails away (3 Dec) | atomiquest's pick over the gecko eating its tail or tails rotting: true to nature, memorable, and it stops the pile growing without end. Counts stay whole; ants are never red |
 | One X post when the product is ready (3 Dec) | atomiquest: post once there's a working product worth showing, not during the build. It still goes up before submitting, as the kit asks |
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
