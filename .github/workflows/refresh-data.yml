@@ -27,6 +27,8 @@ jobs:
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
       - name: Commit the new snapshot
+        # only on main: a run started by hand from another branch fetches and checks, but never commits or pushes
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "shed-bot"
           git config user.email "shed-bot@users.noreply.github.com"
