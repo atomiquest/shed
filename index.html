@@ -44,7 +44,18 @@ const SPECIES={
   // the interface: buttons and wordmark in the skin green, focus and highlights in a light leaf green
   skin:'#7AA820',skinLight:'#C9DB7A',onSkin:'#152006',
   // growth bands across the back, and the token card
-  band:'#1F2C08',highlight:'#E0532C',sheen:'#FFFFFF',crack:'#6E7A3C',spot:'#5A1503'
+  band:'#1F2C08',highlight:'#E0532C',sheen:'#FFFFFF',crack:'#6E7A3C',spot:'#5A1503',
+  // wallet geckos (docs/specs/hourglass.md, "Wallet gecko"): every wallet wears a morph of its own. Never red or pale, never
+  // CoinGecko's brand green. Each base green, moss to lime: three scale shades, a darker green for markings and a lighter one
+  // (head and body only, never the tail). The three scale shades sit in the standard skin's band: every one at least 2.4:1
+  // lighter than the red, and the lightest no lighter than the standard's, so the red and the pale stand out as they do there. Gold for the head, dots and dust (never the tail); blue for the collar, the tail's
+  // front half and the eye rings; the dark the eyespots' ring leans toward; three toe pads. Quieter mixes for the back are made in code from these.
+  morph:{
+   bases:{moss:['#81A030','#7B992C','#769429','#435B15','#8FAE3C'],olive:['#91A02F','#8A982B','#849128','#555F15','#A2B03C'],
+    fern:['#72A62D','#6C9E29','#679725','#3E6216','#84B63E'],jade:['#57A764','#52A05F','#4D995B','#2A5E39','#66B272'],
+    sage:['#85A152','#7E9A4D','#789349','#4D622E','#96B262'],lime:['#7DA600','#799F00','#749800','#577412','#9FC234']},
+   gold:['#D6B92C','#C0A124'],blue:['#2E86A8','#28789A','#226B8B'],ring:'#3A8FC0',eyespot:'#16200B',pads:['#CDD490','#AEB872','#939E58']
+  }
  }
 };
 const P=SPECIES.giantDay;
@@ -52,6 +63,7 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const tint=(h,a)=>`rgba(${rgb(h).join(',')},${a})`;
 const hexA=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,'0');
 const lerp=(a,b,m)=>{const x=rgb(a),y=rgb(b);return`rgb(${x.map((v,i)=>v+(y[i]-v)*m|0).join(',')})`};
+const mixHex=(a,b,m)=>{const x=rgb(a),y=rgb(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*m).toString(16).padStart(2,'0')).join('')};
 {const v={bg:P.ground,bark:P.bark,deep:P.deep,skin:P.skin,skin2:P.skinLight,shed:P.shed,ink:P.ink,mute:P.mute,line:P.line,'line-hi':P.lineHi,hint:P.hint,'on-skin':P.onSkin,red:P.red,'red-hi':P.redHi,pale:P.pale,tip:hexA(P.tip,.95),scrim:hexA(P.dusk,.85),pressed:hexA(P.skin,.08)};
  for(const k in v)document.documentElement.style.setProperty('--'+k,v[k])}
 </script>
@@ -283,9 +295,9 @@ const kf=(arr,t)=>{for(let i=1;i<arr.length;i++)if(t<=arr[i][0]){const a=arr[i-1
 const HIPW=kf(BODY,1),tailW=f=>HIPW*kf(TAILW,Math.max(0,Math.min(1,f)));
 function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
 function resample(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=c[c.length-1],x=[],y=[];let j=0;for(let s=0;s<=L;s+=STEP){while(j<c.length-2&&c[j+1]<s)j++;const f=(s-c[j])/((c[j+1]-c[j])||1);x.push(p[j][0]+(p[j+1][0]-p[j][0])*f);y.push(p[j][1]+(p[j+1][1]-p[j][1])*f)}return{x:Float32Array.from(x),y:Float32Array.from(y)}}
-// the tail's control points: straight down from the vent, then a log spiral turning right and up
-function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0*lb,o=[];for(const f of [.3,.65,1])o.push([vx,vy+L1*f]);
- const cx=vx+r0,cy=vy+L1;for(let q=.25;q<=TAILP.sweep+1e-9;q+=.25){const r=r0*Math.exp(-TAILP.b*q),th=Math.PI-q;o.push([cx+r*Math.cos(th),cy+r*Math.sin(th)])}return o}
+// the tail's control points: straight down from the vent, then a log spiral turning right and up (a wallet gecko may curl left)
+function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0*lb,o=[],sg=MORPH&&MORPH.curl<0?-1:1;for(const f of [.3,.65,1])o.push([vx,vy+L1*f]);
+ const cx=vx+sg*r0,cy=vy+L1;for(let q=.25;q<=TAILP.sweep+1e-9;q+=.25){const r=r0*Math.exp(-TAILP.b*q),th=Math.PI-q;o.push([cx+sg*r*Math.cos(th),cy+r*Math.sin(th)])}return o}
 
 /* per token: where it is drawn now and how big (SX,SY,CS; VIS 1 = clickable), its place across the back (Q), its pile position,
    and its schedule in playback seconds */
@@ -296,6 +308,8 @@ const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib
 /* the skin: tiles (hexagonal scales) in the body's own coordinates. Per tile: spine index, offset across, radius, kind, shade.
    Kinds: 0 head and body, 1 a row on the back that tokens use (hips to shoulders), 2 the tail. */
 let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],PATCH=1,occ,tokTile;
+/* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
+let MORPH=null,SKC=P.scales;
 /* the tail: CAP dead per tail, filled tip first; cycles of filling and dropping; the tail now */
 let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='';
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0;
@@ -422,6 +436,7 @@ function tiles(){
  const all=L.concat(tl),R2=mul(91);tileN=all.length;
  TI=new Int32Array(tileN);TLT=new Float32Array(tileN);TRD=new Float32Array(tileN);TKD=new Uint8Array(tileN);TSH=new Uint8Array(tileN);occ=new Int32Array(tileN);tokTile=new Int32Array(N);
  all.forEach((a,q)=>{TI[q]=a[0];TLT[q]=a[1];TRD[q]=a[2];TKD[q]=a[3];TSH[q]=R2()*3|0});
+ paintMorph();
  // tail slots, tip first; a wallet's dead each take a patch of neighbouring tiles
  TT=[];for(let q=L.length;q<tileN;q++)TT.push(q);PATCH=MODE==='wallet'?Math.max(1,Math.floor(TT.length/CAP)):1;
  // rows on the back, each with its tiles in the order they fill: from the spine outward, alternating sides
@@ -432,6 +447,83 @@ function tiles(){
   r.pref=[];for(let q=0;q<13;q++){const want=(q%2?1:-1)*Math.ceil(q/2)*tw*(q?1:0);let best=0;for(let z=1;z<r.t.length;z++)if(Math.abs(TLT[r.t[z]]-want)<Math.abs(TLT[r.t[best]]-want))best=z;r.pref.push(best)}}}
 // the row on the back for a height: the nearest row in the token's own band, so heights never cross a band line
 function rowFor(h){const b=bandOf(h),s=sAt(h);let best=-1,bd=1e9;for(let r=0;r<ROWS.length;r++){if(ROWS[r].b!==b)continue;const d=Math.abs(ROWS[r].s-s);if(d<bd){bd=d;best=r}}return best<0?0:best}
+/* ---------- the wallet gecko: a pattern of its own (docs/specs/hourglass.md, "Wallet gecko") ----------
+   morphOf(key) builds a wallet's morph once, as data, from the address alone (a hash of it seeds the generator; never the clock
+   or Math.random), so the same wallet always gets the same gecko. Parts: a base green (six, moss to lime), one marking that reads
+   at the scene's size (banded, lined, mottled; a rare gecko whose rare part reads on its own may be plain), speckles and an accent
+   only on top of it, rare parts (about 1 in 50 wallets), its density, the curl's direction,
+   the toe pads, and the numbers that place each marking. paintMorph() turns it into a colour per scale (TSH, indexing SKC) when
+   the skin is laid out, scale by scale from the same seed; drawing reads only SKC, TSH and MORPH.look.
+   Rules: never red or pale; on the tail only the base, darker greens and the blue tail (pale, the dead, lands there); light
+   marks and gold stop at the hips; across the back, where the living sit, every marking is a quieter mix that stays lighter
+   than the red (MORPH_RED), and the eyespots stay above those rows, so the red wins. */
+const MORPH_RARE=['goldHead','blueCollar','eyespots','maze','blueTail','goldDots'];
+const MORPH_ODDS={rare:1/50,secondRare:1/4,plainRare:1/2,speckled:.35,goldDust:.3,blueRings:.3};
+// rare parts that read at the scene's size on their own, so their gecko may go without a common marking (plain, as on the bold sheet)
+const MORPH_SOLO=['goldHead','blueCollar','eyespots','blueTail'];
+// the red must win: every marking on the back stays at least this much lighter than the red (the standard skin's darkest
+// shade is 2.35:1), and the eyespots' dark ring (up on the shoulders, above the tokens' rows) at least 1.6:1
+const MORPH_RED={back:2.4,eyespot:1.6};
+const lum=h=>{const [r,g,b]=rgb(h).map(c=>(c/=255)<=.04045?c/12.92:((c+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+// the strongest mix of a toward b, up to m, that stays at least min:1 lighter than the red
+function quiet(a,b,m,min){const ok=t=>lum(mixHex(a,b,t))+.05>=min*(lum(P.red)+.05);if(ok(m))return mixHex(a,b,m);let lo=0,hi=m;for(let i=0;i<20;i++){const t=(lo+hi)/2;if(ok(t))lo=t;else hi=t}return mixHex(a,b,lo)}
+const MORPH_WORD={banded:'banded',lined:'lined',mottled:'mottled',maze:'maze-marked',eyespots:'eyespotted',goldHead:'gold-headed',blueCollar:'blue-collared',blueTail:'blue-tailed',goldDots:'gold-dotted',speckled:'speckled',goldDust:'gold-dusted',blueRings:'blue-ringed'};
+const SAMPLE_MORPH='shed sample wallet';
+function morphOf(key,sample=false){
+ const PM=P.morph,r=mul(hsh('shed-morph|'+key)*4294967296|0),pick=a=>a[r()*a.length|0];
+ // every address makes the same draws in the same order, so no part shifts another
+ const base=pick(Object.keys(PM.bases)),mark=pick(['banded','lined','mottled']),texU=r(),accU=r(),dens=r()*3|0,curl=r()<.5?1:-1,pad=r()*PM.pads.length|0;
+ const rareU=r(),rare1=pick(MORPH_RARE),secU=r(),rare2=pick(MORPH_RARE),seed=r()*4294967296|0,plainU=r(),rare=rareU<MORPH_ODDS.rare?[rare1]:[];
+ if(rare.length&&secU<MORPH_ODDS.secondRare&&rare2!==rare1&&!(rare1+rare2).match(/maze.*goldDots|goldDots.*maze|eyespots.*blueCollar|blueCollar.*eyespots/))rare.push(rare2);
+ const has=k=>rare.includes(k),solo=rare.some(k=>MORPH_SOLO.includes(k))&&!has('goldDots'),
+  main=has('maze')?'maze':solo&&plainU<MORPH_ODDS.plainRare?'plain':mark,texture=has('goldDots')?'goldDots':texU<MORPH_ODDS.speckled?'speckled':'plain',
+  // gold dots already cover head to hips, so no gold dust on top of them
+  accent=accU<MORPH_ODDS.goldDust?(has('goldDots')?null:'goldDust'):accU<MORPH_ODDS.goldDust+MORPH_ODDS.blueRings?'blueRings':null;
+ // colours: the base's three shades first (so TSH 0 to 2 stays the plain skin), then the marking colours, quieter mixes for the back
+ const B=PM.bases[base],cols=B.slice(0,3),ix={},add=(k,c)=>{ix[k]=cols.push(c)-1};
+ add('dark',B[3]);add('darkQ',quiet(B[1],B[3],.5,MORPH_RED.back));add('speck',mixHex(B[2],B[3],.45));add('speckQ',quiet(B[1],B[3],.22,MORPH_RED.back));
+ add('light',B[4]);add('lightQ',mixHex(B[1],B[4],.45));add('gold',PM.gold[0]);add('gold2',PM.gold[1]);add('goldQ',mixHex(B[1],PM.gold[1],.55));
+ PM.blue.forEach((c,q)=>add('blue'+q,c));add('eyespot',quiet(B[1],PM.eyespot,1,MORPH_RED.eyespot));
+ // where the markings fall: bands (neck to tail, as shares of that run), the side lines, blotches, the maze's waves, the eyespots
+ const g=mul(seed),nb=[10,13,16][dens],geo={
+  bands:Array.from({length:nb},(_,q)=>({c:(q+.5+(g()-.5)*.5)/nb,bend:(g()-.5)*1.6,gap:g()})),bw:[15,13,11][dens],
+  line:{v:.5+g()*.2,w:[.13,.16,.2][dens],amp:.04+g()*.08,fr:.02+g()*.03,ph:g()*TAU,dash:dens===0},
+  blobs:Array.from({length:[14,19,24][dens]},()=>({s:.06+g()*.92,v:(g()*2-1)*.8,r:16+g()*16,light:g()<.5})),
+  maze:[0,1,2].map(()=>{const a=g()*Math.PI,k=.12+g()*.06;return[Math.cos(a)*k,Math.sin(a)*k,g()*TAU]}),
+  spot:{s:.325+g()*.01,v:.56+g()*.04,R:16+g()*1}};
+ // the name, from the parts in plain words: the rarest or boldest part leads, then the base green, then the rest
+ // (at most two after the lead, so the name fits a card: a second rare part, the marking, the accent, speckles)
+ const lead=rare[0]||main,extra=[...rare.slice(1),...(rare.includes(main)||main===lead||main==='plain'?[]:[main]),...(accent?[accent]:[]),...(texture==='speckled'?['speckled']:[])].slice(0,2).map(k=>MORPH_WORD[k]);
+ const w=MORPH_WORD[lead],plain=`${w[0].toUpperCase()+w.slice(1)} ${base} gecko${extra.length?', '+extra.join(', '):''}`;
+ return{sample,base,main,texture,accent,rare,dens,curl,pad,seed,cols,ix,geo,plain,name:plain+(rare.length?' (rare)':''),
+  look:{limb:B[1],pad:PM.pads[pad],lid:has('goldHead')?PM.gold[0]:B[0],orbit:has('goldHead')?PM.gold[1]:B[1],ring:accent==='blueRings'?PM.ring:null}}}
+// the current wallet gecko's name, labelled as sample for the sample wallet; null for all of Solana
+function morphName(){if(!MORPH)return null;const tags=[MORPH.rare.length?'rare':'',MORPH.sample?'sample':''].filter(Boolean);return MORPH.plain+(tags.length?` (${tags.join(', ')})`:'')}
+const STD_LOOK={limb:P.limb,pad:P.pad,lid:P.scales[0],orbit:P.scales[1],ring:null},look=()=>MORPH?MORPH.look:STD_LOOK;
+function paintMorph(){
+ const m=MORPH;SKC=m?m.cols:P.scales;if(!m)return;
+ const g=mul(m.seed^0x5bd1e995),ix=m.ix,G=m.geo,has=k=>m.rare.includes(k),tl=Ltot-Lb,n0=.27*Lb,n1=Lb+.9*tl,span=n1-n0,hips=.93*Lb;
+ const tailOK=new Set(['dark','speck','blue0','blue1','blue2'].map(k=>ix[k])),light=new Set(['light','lightQ','gold','gold2','goldQ'].map(k=>ix[k]));
+ for(let t=0;t<tileN;t++){
+  const n=TI[t],s=n*STEP,lat=TLT[t],hw=Math.max(1,RW[n]/2),v=lat/hw,back=TKD[t]===1,tail=TKD[t]===2,z=g(),z2=g(),Q=(a,b)=>ix[back?b:a];
+  let c=-1;
+  // the marking that reads at the scene's size
+  if(m.main==='banded'){if(s>n0-8&&s<n1+8)for(const b of G.bands){if(b.gap<.08)continue;if(Math.abs(s-(n0+b.c*span+b.bend*v*v*8))<G.bw/2*(.75+.5*z)){c=Q('dark','darkQ');break}}}
+  else if(m.main==='lined'){const L=G.line;if(s>.13*Lb&&Math.abs(Math.abs(v)-(L.v+L.amp*Math.sin(s*L.fr+L.ph)))<L.w*(.8+.4*z)&&!(L.dash&&Math.sin(s*.045+L.ph)>.75))c=Q('dark','darkQ')}
+  else if(m.main==='mottled'){for(const b of G.blobs)if(Math.hypot(s-b.s*Ltot,lat-b.v*hw)/b.r<1-.3*z){c=b.light?Q('light','lightQ'):Q('dark','darkQ');break}}
+  else if(m.main==='maze'){let f=0;for(const [a,b,ph] of G.maze)f+=Math.sin(a*s+b*lat+ph);if(Math.abs(f)<.45+.12*z)c=Q('dark','darkQ');else if(f>1.1-.1*z)c=Q('light','lightQ')}
+  // texture and accent on top
+  if(m.texture==='speckled'&&z2<[.12,.17,.22][m.dens]*(back?.6:1))c=Q('speck','speckQ');
+  else if(m.texture==='goldDots'&&z2<[.15,.2,.25][m.dens]*(back?.7:1))c=back?ix.goldQ:ix[z<.5?'gold':'gold2'];
+  if(m.accent==='goldDust'){const f=s/Lb;if(f>.16&&f<.52&&z2>1-.4*Math.max(0,1-Math.abs(f-.3)/.22))c=back?ix.goldQ:ix[z<.5?'gold':'gold2']}
+  // rare parts
+  if(has('eyespots')&&!tail&&!back)for(const sg of [1,-1]){const d=Math.hypot(s-G.spot.s*Lb,lat-sg*G.spot.v*hw)/G.spot.R;if(d<1.12+.12*(z-.5)){c=d<.36?TSH[t]:d<.72?ix.eyespot:ix.blue0;break}}
+  if(has('goldHead')&&s<(.2+.03*z)*Lb)c=ix[z2<.6?'gold':'gold2'];
+  if(has('blueCollar')&&s>(.245+.015*(z-.5))*Lb&&s<(.305+.015*(z2-.5))*Lb)c=ix['blue'+TSH[t]];
+  if(has('blueTail')&&tail&&(s-Lb)/tl<.5+.05*(z-.5))c=ix['blue'+TSH[t]];
+  // the rules: light marks and gold stop at the hips; on the tail only darker greens and the blue tail
+  if(light.has(c)&&(tail||s>hips))c=-1;if(tail&&c>=0&&!tailOK.has(c))c=-1;
+  if(c>=0)TSH[t]=c}}
 // in exact mode (after scrubbing, and with reduced motion) a tail drops and lies still the moment its last token stops trading
 const dropT=c=>c.eDrop<=pX?c.eDrop:c.drop,settleT=c=>c.eDrop<=pX?c.eDrop:c.settle,arrT=i=>pD[i]<=pX?pD[i]:pArr[i];
 // the tail now: which cycle is on the gecko, how far it has grown back, and whether it is cracking
@@ -482,7 +574,7 @@ function pose(){
 /* ---------- drawing ---------- */
 function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=b;i>=a;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.closePath()}
 function legs(){
- ctx.lineCap='round';ctx.lineJoin='round';const pads=[];
+ ctx.lineCap='round';ctx.lineJoin='round';const pads=[],lk=look();
  for(const [tf,front] of [[.37,1],[.86,0]])for(const sg of [1,-1]){
   const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.07*Math.sin(time*1.3+tf*9+sg);
   const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
@@ -492,7 +584,7 @@ function legs(){
    :[dir(.3+.25*sg+wob,-tx,-ty),dir(1.2+.15*sg-wob,tx,ty),dir(.7,tx,ty),42,35,23,26,16,[-1.1,-.5,.05,.55,1.05],[.6,.88,1,1.05,.72]];
   const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
   for(let q=0;q<5;q++){const a=ang[q]*sg,c=Math.cos(a),s=Math.sin(a),dx=hd[0]*c-hd[1]*s,dy=hd[0]*s+hd[1]*c,ln=TLn*len[q];toes.push([wx+dx*ln*.9,wy+dy*ln*.9,Math.atan2(dy,dx)]);pads.push(toes[q])}
-  for(const [col,e] of [[P.limbEdge,4],[P.limb,0]]){ctx.strokeStyle=col;ctx.fillStyle=col;
+  for(const [col,e] of [[P.limbEdge,4],[lk.limb,0]]){ctx.strokeStyle=col;ctx.fillStyle=col;
    ctx.lineWidth=W1+e;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
    ctx.beginPath();ctx.ellipse((sx+ex)/2,(sy+ey)/2,L1*.55+e/2,15+e/2,Math.atan2(u[1],u[0]),0,TAU);ctx.fill()
    ctx.lineWidth=W2+e;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();
@@ -500,7 +592,7 @@ function legs(){
    ctx.lineWidth=4.6+e*.55;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}}
  // toe pads: broad flattened tips, with lamellae when they are big enough to see
  ctx.beginPath();for(const [px,py,a] of pads){ctx.moveTo(px+6.2*Math.cos(a),py+6.2*Math.sin(a));ctx.ellipse(px,py,6.2,5.2,a,0,TAU)}
- ctx.fillStyle=P.pad;ctx.fill();ctx.strokeStyle=tint(P.limbEdge,.8);ctx.lineWidth=1.1;ctx.stroke();
+ ctx.fillStyle=lk.pad;ctx.fill();ctx.strokeStyle=tint(P.limbEdge,.8);ctx.lineWidth=1.1;ctx.stroke();
  if(k*dpr>=1.2){ctx.beginPath();for(const [px,py,a] of pads){const c=Math.cos(a),s=Math.sin(a);for(const o of [-1.6,.6]){const cx=px+c*o,cy=py+s*o;ctx.moveTo(cx+s*3.2,cy-c*3.2);ctx.lineTo(cx-s*3.2,cy+c*3.2)}}ctx.strokeStyle=tint(P.limbEdge,.2);ctx.lineWidth=.8;ctx.stroke()}}
 // the gecko's outline from the snout to index b
 function skin(b){ctx.beginPath();for(let i=0;i<=b;i++){const h=WO[i]/2;ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}for(let i=b;i>=0;i--){const h=WO[i]/2;ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}ctx.closePath()}
@@ -546,7 +638,7 @@ function placeTokens(){
   if(tile<0)continue;
   occ[tile]=i;tokTile[i]=tile}}
 function skinTiles(end){
- const green=[new Path2D(),new Path2D(),new Path2D()],red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),mixed=[];
+ const green=SKC.map(()=>new Path2D()),red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),mixed=[];
  const filled=new Int32Array(TT.length).fill(-1);
  for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<PATCH;j++)filled[slotOf[i]*PATCH+j]=i;
  const tq=new Int32Array(tileN).fill(-1);TT.forEach((t,q)=>tq[t]=q);
@@ -561,9 +653,9 @@ function skinTiles(end){
   // living: deep red with a small bright highlight; loosening: turning pale in place
   const f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0;
   if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else if(toks[i].unk&&!Number.isFinite(toks[i].D)){const R0=r/.86*.97;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=r/.86*.97;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
- green.forEach((g,j)=>{ctx.fillStyle=P.scales[j];ctx.fill(g)});
+ green.forEach((g,j)=>{ctx.fillStyle=SKC[j];ctx.fill(g)});
  ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.pile[1];ctx.fill(pale[1]);
- ctx.fillStyle=P.redHi;ctx.fill(redHi);ctx.fillStyle=P.red;ctx.fill(red);ctx.fillStyle=P.scales[1];ctx.fill(hole);
+ ctx.fillStyle=P.redHi;ctx.fill(redHi);ctx.fillStyle=P.red;ctx.fill(red);ctx.fillStyle=SKC[1];ctx.fill(hole);
  for(const [x,y,tx,ty,r,f] of mixed){ctx.fillStyle=lerp(P.red,P.pale,f);ctx.beginPath();hex(ctx,x,y,tx,ty,r);ctx.fill()}
  ctx.fillStyle=tint(P.red,.3);ctx.fill(dim);ctx.fillStyle=tint(P.pale,.35);ctx.fill(dimPale)}
 // the head keeps its own markings: nostrils, ear openings, a red stripe from each nostril to the eye, and the eyes
@@ -575,10 +667,10 @@ function head(){
  for(const sg of [1,-1]){let h=WA[ino]*.3*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU);h=(WA[iea]/2-6)*sg;x=X[iea]+NX[iea]*h;y=Y[iea]+NY[iea]*h;ctx.moveTo(x+3.2*Math.cos(eaa),y+3.2*Math.sin(eaa));ctx.ellipse(x,y,3.2,2.2,eaa,0,TAU)}ctx.fill();
  let lid=0;
  if(!RM){if(time>nextBlink){blinkT=time;nextBlink=time+2.5+Math.random()*4}const b=(time-blinkT)/.18;if(b<1)lid=Math.sin(b*Math.PI);if(crack>=0&&crack<.45)lid=Math.max(lid,Math.sin(crack/.45*Math.PI))}
- const cov=RM?.3:lidB+(1-lidB)*lid;
+ const cov=RM?.3:lidB+(1-lidB)*lid,lk=look();
  for(const sg of [1,-1]){const ux=NX[ie]*sg,uy=NY[ie]*sg,h=WA[ie]/2-11,ex=X[ie]+ux*h,ey=Y[ie]+uy*h;
   // orbit (its inner half reads as the brow ridge), rim, iris, vertical slit pupil, glint, then the upper lid sliding outward
-  ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,0,TAU);ctx.fillStyle=P.scales[1];ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,sg>0?-.35:Math.PI-.35,sg>0?Math.PI+.35:TAU+.35);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,0,TAU);ctx.fillStyle=lk.ring||lk.orbit;ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,sg>0?-.35:Math.PI-.35,sg>0?Math.PI+.35:TAU+.35);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
   ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
   const g=ctx.createRadialGradient(ex,ey,2,ex,ey,13.5);g.addColorStop(0,P.iris);g.addColorStop(.75,P.iris);g.addColorStop(1,P.irisShade);
   ctx.beginPath();ctx.ellipse(ex,ey,13.5,12,ea,0,TAU);ctx.fillStyle=g;ctx.fill();
@@ -586,7 +678,7 @@ function head(){
   ctx.beginPath();ctx.ellipse(ex+px,ey+py,10.5,1.9+(RM?0:.8*Math.sin(time*.4)),ea,0,TAU);ctx.fillStyle=P.pupil;ctx.fill();
   ctx.beginPath();ctx.arc(ex+ux*4-NY[ie]*4,ey+uy*4+NX[ie]*4,2,0,TAU);ctx.fillStyle=tint(P.glint,.85);ctx.fill();
   ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.clip();const r=14,RR=1.9*r,d=RR+r*(1-2*cov);
-  ctx.beginPath();ctx.arc(ex-ux*d,ey-uy*d,RR,0,TAU);ctx.fillStyle=P.scales[0];ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.9);ctx.lineWidth=1.8;ctx.stroke();ctx.restore()}}
+  ctx.beginPath();ctx.arc(ex-ux*d,ey-uy*d,RR,0,TAU);ctx.fillStyle=lk.lid;ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.9);ctx.lineWidth=1.8;ctx.stroke();ctx.restore()}}
 // flakes: the pale beat after a token stops trading (lifted just off the back), then the fall into its scale in the tail,
 // changing from its own shape and size to the tail scale's as it lands
 function falling(){
@@ -607,10 +699,10 @@ function droppedTail(c2,c,still){
  c2.beginPath();for(let q=0;q<n;q++){const h=RW[iB+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=n-1;q>=0;q--){const h=RW[iB+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.closePath();
  c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.tileLine;c2.fill();c2.strokeStyle=tint(P.outline,.9);c2.lineWidth=1.6;c2.stroke();
  const own=new Int32Array(TT.length).fill(-1);for(const i of cycList[CY.indexOf(c)])for(let j=0;j<PATCH;j++)own[slotOf[i]*PATCH+j]=i;
- const green=[new Path2D(),new Path2D(),new Path2D()],pale=[new Path2D(),new Path2D()],dim=new Path2D();
+ const green=SKC.map(()=>new Path2D()),pale=[new Path2D(),new Path2D()],dim=new Path2D();
  for(let q=0;q<TT.length;q++){const t=TT[q],m=TI[t]-iB;if(m<0||m>=n)continue;const x=cx[m]+nx[m]*TLT[t],y=cy[m]+ny[m]*TLT[t],r=TRD[t]*.86,i=own[q];
   if(i<0)hex(green[TSH[t]],x,y,ny[m],-nx[m],r);else if(filter&&toks[i].lp.id!==filter){hex(green[TSH[t]],x,y,ny[m],-nx[m],r);hex(dim,x,y,ny[m],-nx[m],r)}else hex(pale[toks[i].j*2|0],x,y,ny[m],-nx[m],r)}
- green.forEach((g,j)=>{c2.fillStyle=P.scales[j];c2.fill(g)});c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.pile[1];c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
+ green.forEach((g,j)=>{c2.fillStyle=SKC[j];c2.fill(g)});c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.pile[1];c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
  if(!still)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[cx[m-iB]+nx[m-iB]*lat,cy[m-iB]+ny[m-iB]*lat]);SX[i]=x;SY[i]=y;VIS[i]=3}}
 function paintPile(){let n=0;for(const c of CY)if(c.drop!==undefined&&p>=settleT(c))n++;const key=n+'|'+filter+'|'+W+'x'+H;if(key===pileKey)return;pileKey=key;
  pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
@@ -672,7 +764,7 @@ function statText(){
 let lastS='',lastD='',lastV='';
 const rate=v=>v<1?`${Math.round(v*24)} hours a second`:`${+v.toFixed(1)} ${v===1?'day':'days'} a second`;
 function statMin(){const t0=T;T=DAYS;const e=statText();T=t0;const keep=statEl.textContent;statEl.style.minHeight='';statEl.textContent=e;const h=statEl.offsetHeight;statEl.textContent=keep;statEl.style.minHeight=h+'px'}
-function texts(){const s=statText();if(s!==lastS){statEl.textContent=s;cv.setAttribute('aria-label','A gecko clinging head-up to a tree; each scale is a Solana token. '+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
+function texts(){const s=statText();if(s!==lastS){statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; each scale is one of ${WOWN?'your':'its'} launchpad tokens. `:'A gecko clinging head-up to a tree; each scale is a Solana token. ')+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
  // how fast the playback runs: slow through the first day, then faster; the change is labelled and briefly highlighted
  const v=p<p1?rate(V1):p<p2?'speeding up':rate(V2);if(v!==lastV){const el=$('#speed');el.textContent=v;if(lastV&&!RM&&playing){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),600)}lastV=v}}
 const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
@@ -841,10 +933,10 @@ function showWallet(addr,list,sample,own=false,cnt=null){
  if(!ok.length){wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}. Try another wallet.`;return}
  const t0=Math.min(...ok.map(x=>+x.L))-DAYMS/24;
  if(!SOL)SOL={toks,DAYS,T0};
- MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;
+ MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
  useData(ok.map(x=>{const D=x.D==null?Infinity:(x.D-t0)/DAYMS;return mk(x,(x.L-t0)/DAYMS,D,Number.isFinite(D)?D:null)}),Math.max(7,(now-t0)/DAYMS),t0);
  wact.hidden=false;
- wst.textContent=sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`;
+ wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
 async function lookup(raw,own=false){
  const addr=String(raw||'').trim();
@@ -862,8 +954,10 @@ $('#connect').addEventListener('click',async()=>{
  catch(e){wst.textContent="The wallet didn't connect. Try again, or paste the address instead."}});
 $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value)});
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
-$('#back').addEventListener('click',()=>{if(!SOL)return;MODE='solana';WSAMPLE=false;useData(SOL.toks,SOL.DAYS,SOL.T0);wact.hidden=true;wst.textContent='Showing all of Solana again.'});
+$('#back').addEventListener('click',()=>{if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=null;useData(SOL.toks,SOL.DAYS,SOL.T0);wact.hidden=true;wst.textContent='Showing all of Solana again.'});
 demo.hidden=LIVE;
+// read-only, for tests and the console: the morph any address would get, and the current gecko's name
+window.SHED={morphOf:k=>morphOf(String(k)),morphName};
 
 /* ---------- loop ---------- */
 function frame(now){
