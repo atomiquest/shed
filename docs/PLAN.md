@@ -24,6 +24,14 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
 
 1. **Spread the age bands over the whole back** (screenshot, 3 Dec: "we have so much space on the body left, so we can make the spread wider between at launch, one hour and so on, adding 7 days too"). Evenly spaced band lines: At launch at the hips, then 1 hour, 6 hours, 1 day and 1 week at equal steps up to near the shoulders; log of age within each band; the top band at least about half a step; "1 week" labelled; labels clear of both pairs of legs. Spec: "Height" in docs/specs/hourglass.md (changed 3 Dec). Re-run the back's scale sizing (`tiles()` sizes the body scales by each band's busiest moment): the launch-to-1-hour band, the busiest, gets more room, so the scales may grow. Same in the wallet view (with 1 month). Check at 1,440 and 390, early in playback (when launch to 1 hour is crowded) and at the end.
 
+2. **Pick the period: last day, last week, 2 weeks** (atomiquest, 3 Dec: "give users the options to choose between 1 day, 7 days, 2 weeks and month, changing the periods on the body accordingly"; the second agreed exception to the freeze, because it makes the main scene richer and "the last day" gives people a reason to come back tomorrow, the judge's weakest score). Shape (OG SHED):
+   - A small choice by the timeline: Last day, Last week, 2 weeks. Offer only periods the followed launches fully cover: the data starts 26 Nov 16:00 UTC, so 2 weeks appears from about 10 Dec, and **a month isn't possible before about 26 Dec**, after the deadline; never show a period the data can't fill. Default: Last week.
+   - Picking one replays that period from its start: only launches inside it, the timeline's dates and bars for it (by hour for the last day), tails and the pile at the foot reset. Reduced motion jumps to its end.
+   - The bands follow the period, evenly spaced as in item 1: last day tops out at 1 day (At launch, 1 hour, 6 hours, 1 day); last week adds 1 week; 2 weeks tops out at 2 weeks.
+   - The closing sentence, the legend counts and "Share this gecko" count only the period and say which ("in the last day …"); the link carries it (`?p=1d`, `7d`, `14d`) so a shared link opens the same period.
+   - Unchanged: the launchpad rows, "A month later" and every other figure keep their own rules. The wallet view keeps its own span and doesn't show the choice.
+   - Data-analyst checks the counts per period against the snapshot; qa-tester at 1,440 and 390.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
@@ -325,6 +333,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Page order: gecko, finding, launchpads, wallet (3 Dec) | Matches the field note and the demo, and saves the demo two scrolls |
 | "Share this gecko": the one exception to the freeze (3 Dec) | Until now people could share a dead token or a wallet, never the finding itself, and "would people share it" is the track's own question. Reuses the wallet-card renderer; no other new behaviour |
 | Legend: "Pale: about to stop, or stopped" (3 Dec) | Pale scales on the back are still trading; a wording fix instead of a legend that changes during playback |
+| Pick the period: last day, last week, 2 weeks (3 Dec) | atomiquest's idea, the second exception to the freeze: it enriches the main scene and "the last day" is a reason to come back. A month is left out because the followed launches start 26 Nov, so a full month only exists after the deadline |
 | One X post when the product is ready (3 Dec) | atomiquest: post once there's a working product worth showing, not during the build. It still goes up before submitting, as the kit asks |
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
