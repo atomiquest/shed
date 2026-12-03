@@ -169,6 +169,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
 .dmsg output{color:var(--ink)}.btn.share,.btn.view{display:inline-flex;align-items:center;text-decoration:none}
 [hidden]{display:none!important}
+.qual{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.qual h2{margin:0 0 4px;font:600 15px/1.3 Figtree,sans-serif;color:var(--ink)}.qual ul{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}.qual li{padding:2px 0}.qual li b{font-weight:600;color:var(--ink)}.qnote{margin:6px 0 0;font-size:13px}
 .caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
@@ -248,6 +249,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  <div class="dact"><a class="btn share" id="share" target="_blank" rel="noopener">Share on X</a><button class="btn ghost" id="cpimg" type="button" hidden>Copy image</button><button class="btn ghost" id="shimg" type="button" hidden>Share image</button><button class="btn ghost" id="svimg" type="button">Save image</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a></div>
  <p class="dmsg"><output id="copied"></output><span id="dhint" hidden>To post with the picture: Copy image, Share on X, then paste.</span></p>
  <p class="caddr" id="caddr" hidden><span>Contract address</span><code id="mint"></code><button class="btn ghost" id="copyaddr" type="button">Copy address</button><output id="addrout"></output></p>
+ <section class="qual" id="qual" hidden aria-labelledby="qh"><h2 id="qh">CoinGecko's checks</h2><ul id="qlist"></ul><p class="qnote" id="qnote" aria-live="polite"></p><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></section>
 </dialog>
 <script>
 (async()=>{
@@ -885,8 +887,32 @@ async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Tok
  if(!same())return;
  // a logo that is already loaded (or arrives within a moment) is drawn straight away, without a flash of the plain scale
  const lg=await Promise.race([lp,new Promise(r=>setTimeout(()=>r(undefined),150))]);if(!same())return;
- showCard(i,lg||null);$('#copied').textContent='';if(!dlg.open)dlg.showModal();
+ showCard(i,lg||null);$('#copied').textContent='';if(!dlg.open)dlg.showModal();qualFor(t);
  if(lg===undefined)lp.then(im=>{if(im&&same()&&dlg.open)showCard(i,im)})}
+/* ---------- CoinGecko's own checks on a token (GT Score, mint and freeze authority, holders), read when its card opens.
+   They are CoinGecko's fields, shown as they come: never coloured, never a verdict, never used for "still trading". ---------- */
+const QC=new Map();let QOFF=false,QSEQ=0;
+async function qualFor(t){
+ const seq=++QSEQ,box=$('#qual'),ul=$('#qlist'),note=$('#qnote'),m=String(t&&t.mint||'');
+ box.hidden=true;ul.replaceChildren();note.textContent='';
+ if(QOFF||isSample()||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m))return;
+ const li=(k,v)=>{const e=document.createElement('li'),b=document.createElement('b');b.textContent=k+': ';e.append(b,v);return e};
+ box.hidden=false;note.textContent='Asking CoinGecko…';
+ let r=QC.get(m);
+ if(!r){r=fetch('/api/info?m='+encodeURIComponent(m)).then(async x=>{const j=/json/.test(x.headers.get('content-type')||'')?await x.json().catch(()=>null):null;return{status:x.status,j}}).catch(()=>({status:0,j:null}));QC.set(m,r)}
+ const {status,j}=await r;if(seq!==QSEQ||cur<0||toks[cur]!==t||!dlg.open)return;
+ // no API here (a plain static server): leave the block out for the rest of the visit
+ if(!j){if(status===404)QOFF=true;QC.delete(m);box.hidden=true;return}
+ if(status===404){note.textContent='CoinGecko has no info for this token.';return}
+ if(status!==200){QC.delete(m);note.textContent="Couldn't read CoinGecko's info right now.";return}
+ const auth=(v,none,set)=>v==='no'?`none (${none})`:v==='yes'?`still set (${set})`:'not reported by CoinGecko';
+ const at=v=>new Date(v).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
+ const rows=[li("CoinGecko's GT Score",Number.isFinite(j.gt_score)?`${j.gt_score} of 100`:'not given'),
+  li('Mint authority',auth(j.mint_authority,'no one can mint more','more can be minted')),
+  li('Freeze authority',auth(j.freeze_authority,"no one can freeze holders' tokens","holders' tokens can be frozen"))];
+ const h=j.holders;if(h&&Number.isFinite(h.count)){const old=h.as_of&&j.as_of&&Date.parse(j.as_of)-Date.parse(h.as_of)>36e5;rows.push(li('Holders',`${fmt(h.count)} (CoinGecko, Beta${old?`; counted ${at(h.as_of)}`:''})`))}
+ ul.replaceChildren(...rows);
+ note.textContent=`GT Score is GeckoTerminal's trust score, from the token's pools, trading, creation, info and holders. These are CoinGecko's fields, not SHED's labels, and SHED never uses them to decide whether a token is still trading. Checked ${at(j.as_of||Date.now())}.`}
 /* ---------- the wallet card: the wallet's gecko at the end of its playback, its name and its counts ---------- */
 /* the gecko at the end of its playback, alone (no bark, pile, labels or band lines), drawn at SHOT px per scene unit on the
    stage canvas resized for the moment (as a window resize would), copied out trimmed to what was drawn, then the scene is
@@ -934,7 +960,7 @@ function drawWalletCard(shot){
  $('#cardtxt').textContent=cardTxt;
  $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(location.origin+location.pathname);
  $('#caddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
-async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
+async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';$('#qual').hidden=true;dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  drawWalletCard(geckoShot());makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
 function pickable(){const c=[];for(let i=0;i<N;i++)if(VIS[i]===1&&i!==cur)c.push(i);return c}
