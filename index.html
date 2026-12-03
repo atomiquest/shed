@@ -322,7 +322,8 @@ const money=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'
 // formatters made once (toLocaleDateString builds one on every call, which shows in a phone's frame time)
 const DF={};const dstr=d=>{const y=DAYS>300?1:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(T0+d*DAYMS))};
 const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d+(d===1?' day':' days')};
-const status=t=>t.D<=T?`Dropped off after ${ageStr(t.age)}.`:t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.`:`Still attached, ${ageStr(T-t.L)} old.`;
+const NEVER=t=>t.cause==='Never really traded',neverTxt=()=>{const v=snap&&snap.rules&&snap.rules.volume_24h_usd;return v!=null?`never had a day with $${fmt(v)} traded`:'never really traded'};
+const status=t=>t.D<=T?(NEVER(t)?`Dropped off: ${neverTxt()}.`:`Dropped off after ${ageStr(t.age)}.`):t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.`:`Still attached, ${ageStr(T-t.L)} old.`;
 
 /* ---------- gecko geometry ---------- */
 /* The gecko clings head-up to the tree. The body runs from the snout to the vent through BODYCTRL; the tail hangs straight
@@ -903,7 +904,7 @@ function drawCard(t,logo){
  if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});const miss=t.unk&&t.v24>0&&pts.slice(-6).reduce((a,v)=>a+v,0)<t.v24/2;l2=miss?`CoinGecko's ${MODE==='wallet'?'daily':'4-hour'} candles miss most of its trading`:`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;const lqs=t.unk?'liquidity unknown':`${money(t.reserve)} liquidity`;now=!dd?(t.v24!=null?(t.unk?`Last 24 hours: ${money(t.v24)} traded`:`Last 24 hours: ${lqs}, ${money(t.v24)} traded`):`Liquidity now: ${t.unk?'unknown':lqs}`):''}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
- const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?`Dropped off after ${ageStr(t.age)}. ${t.cause}.`:t.unk?`Trading after ${ageStr(a)}, liquidity unknown.`:`Still trading after ${ageStr(a)}.`,l4=t.series?now:!dd?`${now} now`:'';
+ const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}.`:`Dropped off after ${ageStr(t.age)}. ${t.cause}.`):t.unk?`Trading after ${ageStr(a)}, liquidity unknown.`:`Still trading after ${ageStr(a)}.`,l4=t.series?now:!dd?`${now} now`:'';
  c.fillStyle=P.ink;fitFont(c,l1,640,30,500,'Figtree');c.fillText(l1,500,318);fitFont(c,l2,640,30,500,'Figtree');c.fillText(l2,500,362);
  c.fillStyle=dd?P.shed:P.skinLight;fitFont(c,l3,640,30,600,'Figtree');c.fillText(l3,500,406);
  if(l4){c.fillStyle=P.ink;fitFont(c,l4,640,26,500,'Figtree');c.fillText(l4,500,446)}
@@ -913,7 +914,7 @@ function drawCard(t,logo){
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
  c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
  c.font='500 19px Figtree, sans-serif';c.fillText(isSample()?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, from CoinGecko data as of ${MODE==='wallet'?nowStr():asOf}`,x1,600);c.textAlign='left';{const lbl='On-chain data powered by';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,60,600);c.drawImage(cgImg,60+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',60,600)}
- cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?`dropped off Solana's long tail after ${ageStr(t.age)}`:t.unk?`is trading after ${ageStr(a)}, with liquidity SHED can't measure (CoinGecko reports under $${fmt(snap?.rules?.liquidity_unknown_below_usd??10)})`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
+ cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?(NEVER(t)?neverTxt():`dropped off Solana's long tail after ${ageStr(t.age)}`):t.unk?`is trading after ${ageStr(a)}, with liquidity SHED can't measure (CoinGecko reports under $${fmt(snap?.rules?.liquidity_unknown_below_usd??10)})`:`is still hanging on after ${ageStr(a)}`}. ${l2}.`;
  $('#cardtxt').textContent=cardTxt;
  // share on X: the composer gets the post text and the page's link (X can't take an attached image; the link preview does that later)
  $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(shareUrl(t));
