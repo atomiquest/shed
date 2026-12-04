@@ -154,6 +154,10 @@ Item 0b's "For atomiquest" 1 to 5 were answered at 13:45 on 4 Dec ("all your pic
 
 The hackathon added a Seeker Mobile Apps track (native Android only, wrapped web apps rejected). SHED stays in Analytics: one project, one track, and a phone version would count as the same project. Analytics now shows 98 submissions (17 on 2 Dec). The free Analyst key ends 31 Dec: after that the refresh fails unless a plan is kept. **For the coder, when there is a free slot:** check that a failed run (401 or 429 from CoinGecko) leaves the last good snapshot in place and commits nothing, and that the page then still shows its "as of" time. Details: `docs/research/hackathon-check-2-dec.md`, "Update, 4 Dec".
 
+## Note for the storyteller, 4 Dec: the crowd (OG SHED)
+
+At least nine other entries in our track are launchpad survival studies; all we read are dashboards (curves, tables), none draws anything, and most count a token alive on reported volume. SHED's two edges for the README, demo and post: the gecko (the only illustrated, shareable take found) and the strictest bar (reserves read on Solana; with item 0b answer 1, the 24-hour mark checked on-chain): "volume can be faked; an empty pool can't hide on-chain". Never name another entry. Details: `docs/research/competitors-4-dec.md`.
+
 ## Item 0d, a visit counter: GoatCounter (4 Dec, atomiquest: "wanna see how many people come when I make the post on X")
 
 Not a feature for visitors, so outside the freeze. GoatCounter keeps aggregate counts only, not IP addresses or browser strings, and its own help page says it probably needs no GDPR consent notice; no cookie banner.
