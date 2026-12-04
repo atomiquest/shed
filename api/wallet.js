@@ -531,20 +531,25 @@ async function judge(t, ctx, now) {
   const limit = Math.max(2, Math.min(1000, Math.ceil((now - t.created) / CANDLE) + 2));
   const ohlcv = (kind, id, lim, agg) => cg(ctx, `${kind} ohlcv`, `/onchain/networks/solana/${kind}s/${id}/ohlcv/${agg ? 'hour' : 'day'}`, { ...(agg ? { aggregate: 4 } : {}), limit: lim, currency: 'usd' });
   // A graduated token's top pools usually leave out its launch pool, so its launch time comes from its pools list.
-  const [chart, pools] = await Promise.all([
+  // Every token's list is read (data-analyst, 3 Dec): tokens/multi names one pool, and a token whose top pool is its
+  // launch pool can trade in another (78 of the 335 launches with more than one pool in the 3 Dec 22:05 UTC snapshot).
+  const [chart, list] = await Promise.all([
     ohlcv('token', t.mint, graduated ? 1000 : limit, true),
-    graduated && !t.launchPool ? poolList(t, ctx) : undefined,
+    poolList(t, ctx),
   ]);
-  if (pools === null) return null; // a graduated token's launch time is unknown: not judged on a guess
+  if (list === null && graduated && !t.launchPool) return null; // a graduated token's launch time is unknown: not judged on a guess
+  const pools = list === null ? undefined : list; // the list failed for a token whose launch pool is known: judged on its chart, as before
   let created = t.created, launchPool = t.launchPool;
   for (const p of pools?.data || []) {
     if (!LAUNCHPADS.includes(p.relationships?.dex?.data?.id)) continue;
     const at = Date.parse(p.attributes?.pool_created_at);
     if (Number.isFinite(at) && at <= created) { created = at; launchPool = p.attributes.address; }
   }
+  // Every pool that list names (letters and digits only: an address goes into a request path).
+  const listed = (pools?.data || []).map(p => p?.attributes?.address).filter(a => typeof a === 'string' && /^[A-Za-z0-9]{8,64}$/.test(a));
   // A pool's candles: rows, [] if CoinGecko has none, null if the read failed.
   const poolRows = async pool => { const j = await ohlcv('pool', pool, 1000, true); return j === null ? null : j?.data?.attributes?.ohlcv_list || []; };
-  const candlePools = [];
+  const candlePools = [], traded = []; // traded: pools with trading in reach; one beyond the launch pool means it left the curve
   if (chart === null) return null; // candles unread: not judged
   let rows = chart?.data?.attributes?.ohlcv_list;
   if (!rows) { // CoinGecko has no token chart: its launch and main pools' own candles
@@ -552,7 +557,7 @@ async function judge(t, ctx, now) {
     for (const pool of new Set([launchPool, t.main].filter(Boolean))) {
       const pr = await poolRows(pool);
       if (pr === null) return null;
-      rows.push(...pr); candlePools.push(pool);
+      rows.push(...pr); candlePools.push(pool); if (toSeries(pr, created).some(([, x]) => x.v > 0)) traded.push(pool);
     }
   }
   const truncated = rows.length >= 1000 && Math.min(...rows.map(r => r[0])) * 1000 > created + CANDLE;
@@ -563,22 +568,33 @@ async function judge(t, ctx, now) {
     q: lastQualified(series, now),
   });
   let m = measure();
-  // volume_usd.h24 not backed by the candles: add the launch and main pools' candles where they differ, then judge again.
+  // A token with more than one pool, as in scripts/fetch-snapshot.mjs (RULES.history_from, 3 Dec): CoinGecko's token
+  // chart reads one pool, so the candles of its launch pool, its main pool and the pools its list names (4 at most
+  // here) are added, each read by its address and left out once if it is the chart's own (compared with the chart
+  // alone, never with the running sum). A token with only one known pool has it read by address only when volume_usd.h24 isn't
+  // backed by its candles, as before.
   const high = () => Number.isFinite(t.vol24) && t.vol24 >= V && t.vol24 > RULES.h24_max_over_candles * m.c28;
-  let unbacked = false;
-  if (high()) {
-    for (const pool of [...new Set([launchPool, t.main].filter(Boolean))].filter(p => !candlePools.includes(p))) {
-      const pr = await poolRows(pool);
-      if (pr === null) return null; // can't tell whether volume_usd.h24 is backed: not judged
-      const s2 = toSeries(pr, created);
-      if (!s2.length || samePool(s2, series)) continue;
-      const into = new Map(series.map(([k, x]) => [k, { ...x }]));
+  const known = [...new Set([launchPool, t.main, ...listed].filter(Boolean))]; // every pool of the token known here
+  const others = known.filter(p => !candlePools.includes(p)).slice(0, 4);      // those not read yet (without a token chart, two were read above)
+  if (others.length && (known.length > 1 || high())) {
+    const chartSeries = series;
+    let chartSeen = candlePools.length > 0; // no token chart: the pools read above are the history already
+    const read = await Promise.all(others.map(poolRows));
+    if (read.some(r => r === null)) return null; // a pool's candles unread: not judged
+    const into = new Map(series.map(([k, x]) => [k, { ...x }]));
+    others.forEach((pool, i) => {
+      const s2 = toSeries(read[i], created);
+      if (!s2.some(([, x]) => x.v > 0)) return; // no trading in reach, as the script: not added, not the chart's, not a sign it left the curve
+      traded.push(pool);
+      if (!chartSeen && samePool(s2, chartSeries)) { chartSeen = true; return; }
       for (const [k, x] of s2) { const cur = into.get(k) || { v: 0, h: 0, c: x.c }; cur.v += x.v; cur.h = Math.max(cur.h, x.h); into.set(k, cur); }
-      series = [...into.entries()].sort((a, b) => a[0] - b[0]); candlePools.push(pool);
-    }
+      candlePools.push(pool);
+    });
+    series = [...into.entries()].sort((a, b) => a[0] - b[0]);
     m = measure();
-    unbacked = high();
   }
+  const unbacked = high(); // volume_usd.h24 still not backed by every pool's candles: judged on the candles
+  const leftCurve = graduated || traded.some(p => p !== launchPool);
   const v24 = Number.isFinite(t.vol24) && !unbacked ? t.vol24 : m.c24;
   const alive = (t.lq === 'unknown' || t.liq >= RULES.alive_reserve_usd) && v24 >= V;
 
@@ -614,7 +630,7 @@ async function judge(t, ctx, now) {
     s: t.symbol || '', n: t.name || t.symbol || '', m: t.mint, lp: t.lp, p: t.main,
     L: created, D: death, S: loose,
     c: alive ? null : v24 >= V ? `${t.lq === 'pool' ? 'Main pool' : 'Pools'} under $${RULES.alive_reserve_usd.toLocaleString('en-US')} of liquidity` // "Pools": lq chain, SHED's reading on Solana
-      : (res === '4h' ? m.q === null : !days.some(([, x]) => x.v >= V)) ? 'Never really traded' : !graduated ? 'Stalled on the bonding curve'
+      : (res === '4h' ? m.q === null : !days.some(([, x]) => x.v >= V)) ? 'Never really traded' : !leftCurve ? 'Stalled on the bonding curve'
       : maxHigh > 0 && lastClose / maxHigh < 0.05 ? 'Price fell over 95%' : 'Trading dried up',
     // r: the liquidity rule B used (lq pool: CoinGecko's; lq chain: read on Solana by SHED); with lq unknown,
     // CoinGecko's figure under the threshold, which the rule does not use. lqw: why the read on Solana failed.
