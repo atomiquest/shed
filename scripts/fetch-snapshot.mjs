@@ -33,9 +33,15 @@
 //                                                   snapshot), its pools read on Solana: about 10 RPC calls for
 //                                                   those 158 with the curve readers of 4 Dec (getMultipleAccounts,
 //                                                   100 accounts a call) and 1 CoinGecko call for the quote tokens'
-//                                                   prices
+//                                                   prices; plus, for every launch reaching a mark (step 3c, MARK:
+//                                                   about 12 a day reach the 24-hour mark having lasted a day by
+//                                                   trading), about 5 RPC calls (trial of 4 Dec: 196 signature pages,
+//                                                   165 transactions and up to 43 block lookups for 81 launches) and 1
+//                                                   CoinGecko OHLCV call per quote token a run (about 1 to 20); the
+//                                                   first run reads every launch already past its mark, at most
+//                                                   MARK.max_launches, MARK.max_calls and MARK.max_seconds a run
 //   node scripts/fetch-snapshot.mjs --limit 40      quick test run: at most 40 launches, registry not written
-//   node scripts/fetch-snapshot.mjs --rejudge data/snapshot.json --out /tmp/x.json --quote-prices prices.json
+//   node scripts/fetch-snapshot.mjs --rejudge data/snapshot.json --out /tmp/x.json --quote-prices prices.json [--marks --mark-prices ohlcv.json]
 //                                                   offline check of a rule change, no CoinGecko call and no key: judges
 //                                                   an existing snapshot again under the liquidity rule in this file,
 //                                                   through the same functions a run uses (rejudge(), at the end).
@@ -53,6 +59,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX } from '../lib/onchain-liquidity.js';
+import { readMarks, priceFromOhlcv, MARK_RULE } from '../lib/onchain-marks.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
@@ -96,7 +103,12 @@ const REJUDGE = args.rejudge && args.rejudge !== 'true' ? args.rejudge : null; /
 // The Pump.fun and Raydium LaunchLab curves are read too (answer 4, 4 Dec): until then a token whose main pool was
 // still on one of them passed on CoinGecko's figure, which on a curve counts the unsold tokens; now its curve's quote
 // reserve is read like any other pool, and no token passes on CoinGecko's figure.
-// Not changed (answer 1, still to build): no drop-off is dated from the chain (RULES.drop_off_liquidity).
+// Liquidity at the marks (atomiquest's answer 1, 4 Dec; step 3c, MARK, lib/onchain-marks.js): every launch that lasted
+// a day by trading has its pools read on Solana as they were at its 24-hour mark (launch + 24 hours), and at its 7-day
+// and 30-day marks when it lasts that long. A launch under alive_reserve_usd at a mark did not last to it, and its
+// drop-off is dated from the chain (RULES.drop_off_chain): the earliest of the trading date, the first run that read it
+// under the bar (liq.under) and the time from which its pools held under the bar before the mark (m1.seen).
+// Before that (2 to 4 Dec) no drop-off was dated from the chain and day one judged by trading alone.
 // That 24-hour figure is the token's volume_usd.h24 from tokens/multi: it covers exactly 24 hours, it is
 // the figure the token card prints as "traded in the last 24 hours", and the wallet lookup uses the same one. Where
 // it is missing, or the run's check below finds it undercounting the candles, the 4-hour candles that started in
@@ -146,7 +158,14 @@ const RULES = {
   h24_backed: 'volume_usd.h24 at volume_24h_usd or more is believed only up to h24_max_over_candles times the 4-hour candles of the last 28 hours (history_from), after up to 3 more of its top pools are read where they were not yet; otherwise the candles are used',
   history_from: 'the token chart (CoinGecko reads the token\'s most liquid pool) plus, for a launch with more than one pool, the candles of each pool read by its address unless they are the chart\'s own: its launch pool, the pools read on earlier runs (pools in data/registry.json), its main pool and every pool CoinGecko lists for the token (tokens/{address}/pools, first page); a pool once read is read on every later fetch',
   drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; the snapshot time if only liquidity fails; never before the last run that counted the launch as still trading (alive in data/registry.json)',
-  drop_off_liquidity: 'liquidity is known only now, so it decides who is still trading, never when a drop-off happened: every drop-off is dated from trading (drop_off). A token that fails only on liquidity is at volume_24h_usd now, so that date is the snapshot time while its candles still hold a day of it; once they do not, later runs date it from its candles like the rest. Day-one and week-one figures therefore judge by trading and do not test liquidity at the 24-hour or 7-day mark. Nothing is dated from the chain; liq in data/registry.json records, for a later decision, the first run that read each launch under alive_reserve_usd',
+  drop_off_liquidity: 'liquidity is read now for every token at volume_24h_usd (liquidity_onchain) and at each launch\'s marks (liquidity_at_mark): a launch that lasted liquidity_at_mark_days[i] days by trading is read on Solana as it was at launch + that many days, and fails that mark under alive_reserve_usd. The drop-off is then dated from the chain (drop_off_chain), so day-one, week-one and 30-day figures test liquidity at the 24-hour, 7-day and 30-day marks as well as trading. A launch that fails a mark did not last to it, even if it trades again later (m1, m7, m30 on each token: 1 passed, 0 failed, -1 could not be checked (no verdict after liquidity_at_mark_tries reads); none: not read yet, still being tried, or not needed)',
+  // Atomiquest's answer 1, 4 Dec (MARK, step 3c). Not history keys: the history cache holds drop-offs from candles,
+  // and drop_off_chain is applied again to every reused drop-off on every run (reuse in step 3).
+  liquidity_at_mark: `${MARK_RULE.text}. Read once the launch has lasted to the mark by trading (drop_off), liquidity_at_mark_settle_minutes after it, and only after the mark before it passed or could not be checked; a read with no verdict is tried on liquidity_at_mark_tries runs, then the launch could not be checked at that mark (-1; it is counted as lasting, as it was before this rule, and rule_check gives each figure with these counted as failed too). A run whose RPC fails is not a try: the launch stays pending and is read on a later run. Exact: ${MARK_RULE.exact.join('; ')}. Upper bound (the vault also holds fees, so a figure there can only be high; it can fail a launch, and a figure at the bar passes as before): ${MARK_RULE.upper.join('; ')}. Not decoded (could not be checked when such a pool had a transaction before the mark): ${MARK_RULE.not_decoded.join(', ')}`,
+  liquidity_at_mark_days: [1, 7, 30],
+  liquidity_at_mark_settle_minutes: 10,
+  liquidity_at_mark_tries: 3,
+  drop_off_chain: 'the drop-off of a launch that is not still trading is the earliest of: its date from trading (drop_off); the first run that read it on Solana under alive_reserve_usd (liq.under in data/registry.json; not when a later run counted it as still trading); and, for a mark it failed, the time of the latest transaction before the mark that set any of its pools\' balances (seen: from then to the mark its pools held under the bar), unless a run counted it as still trading on a reading from Solana after that mark (ac in data/registry.json). Never before launch. A drop-off dated from the chain can be before the last run that counted the launch as still trading on CoinGecko\'s figure (alive in data/registry.json). Dt on a token: its drop-off from trading alone (drop_off), where the chain dated it earlier; the page\'s wallet comparison uses it, as a wallet\'s tokens are judged by trading alone',
 };
 // RULES keys that only say where liquidity comes from. A dropped-off token is reused from the previous snapshot only
 // when both runs' v24 together are under volume_24h_usd (canReuse), and what is reused is its drop-off from candles,
@@ -155,15 +174,32 @@ const RULES = {
 // its reach to every token at the volume bar: those are never reused, so reading them changes no reused result).
 // drop_off itself is unchanged since 3 Dec and still compared. liquidity_onchain_reader_pending is gone from RULES
 // (the curve readers, 4 Dec) but stays listed, so a previous snapshot that still carries it is reused all the same.
-const RULES_NOT_HISTORY = ['liquidity_from', 'liquidity_onchain', 'liquidity_onchain_scope', 'liquidity_precedence', 'liquidity_onchain_reader_pending', 'liquidity_onchain_pool_factor', 'liquidity_onchain_curve_factor', 'liquidity_onchain_programs', 'liquidity_onchain_curves', 'liquidity_unknown', 'liquidity_remembered', 'drop_off_liquidity'];
+// The keys of the marks (answer 1) are listed too: the previous run applied drop_off_chain to every drop-off it wrote,
+// and each reused drop-off goes through it again (adjustDeath, step 3); a reused launch whose drop-off a newer reading
+// moves is fetched again (refetch), so its peak, series and pale phase come from its candles up to the new date.
+const RULES_NOT_HISTORY = ['liquidity_from', 'liquidity_onchain', 'liquidity_onchain_scope', 'liquidity_precedence', 'liquidity_onchain_reader_pending', 'liquidity_onchain_pool_factor', 'liquidity_onchain_curve_factor', 'liquidity_onchain_programs', 'liquidity_onchain_curves', 'liquidity_unknown', 'liquidity_remembered', 'drop_off_liquidity',
+  'liquidity_at_mark', 'liquidity_at_mark_days', 'liquidity_at_mark_settle_minutes', 'liquidity_at_mark_tries', 'drop_off_chain'];
 const historyRules = r => JSON.stringify(Object.fromEntries(Object.entries(r || {}).filter(([k]) => !RULES_NOT_HISTORY.includes(k))));
 // The read on Solana (step 3b). max_tokens: most tokens read in one run, the ones with most volume first (the rest are
 // judged as a failed read, lqw "not read: over the run limit"); max_seconds: the step's time limit; call_ms: one RPC
 // call's timeout (one retry, in the module). max_pools: most pools read for one token, a page of CoinGecko's pool
 // list (a token with more known pools has a pool unread, so no figure under the bar is given for it).
 const ONCHAIN = { max_tokens: 300, max_pools: 20, max_seconds: 120, call_ms: 10000, pause_public_ms: 450, pause_ms: 50 };
+// The read at the marks (step 3c; RULES.liquidity_at_mark). Per run: at most max_launches launches, oldest marks first
+// (one mark per launch per run; the rest wait for the next run), max_calls RPC calls and max_seconds, so a slow RPC
+// can't stall the run; a launch is started only with max_per_launch calls left. call_ms: one call's timeout (two
+// retries in the module). pause_ms after each call on SOLANA_RPC_URL (about 8 a second, under Helius's free 10),
+// pause_public_ms on the public endpoint. price_calls: CoinGecko OHLCV calls for quote prices in a run (one per quote
+// token, cached for the run); price_gap_hours: the newest hourly candle before the mark must have ended within this
+// many hours of it, otherwise no price and no verdict. stop_after_rpc_failures: launches in a row whose read failed on
+// the RPC itself before the step stops (those are not counted as a try).
+// Measured on the trial of 4 Dec (82 launches, public RPC): 5 calls a launch (196 signature pages, 165 transactions, up
+// to 43 calls to find a block at a mark), 303 seconds at a pause of 350 ms.
+const MARK = { days: RULES.liquidity_at_mark_days, settle_minutes: RULES.liquidity_at_mark_settle_minutes, tries: RULES.liquidity_at_mark_tries,
+  max_launches: 150, max_calls: 2500, max_seconds: 900, max_per_launch: 60, call_ms: 15000, pause_ms: 110, pause_public_ms: 350,
+  price_calls: 40, price_gap_hours: 6, stop_after_rpc_failures: 5 };
 // snapshot.source: where every figure comes from.
-const SOURCE = 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, the token\'s pool list, and pool OHLCV for launches with more than one pool; tokens info for warning signs; onchain simple token price for the quote tokens of pools read on Solana). Solana RPC (getMultipleAccounts): pool reserves read by SHED for every token at rules.volume_24h_usd (lq chain; rules.liquidity_onchain, rules.liquidity_precedence). That figure is SHED\'s, not CoinGecko\'s';
+const SOURCE = 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, the token\'s pool list, and pool OHLCV for launches with more than one pool; tokens info for warning signs; onchain simple token price for the quote tokens of pools read on Solana; token OHLCV by the hour for those quote tokens\' prices at a launch\'s marks). Solana RPC (getMultipleAccounts): pool reserves read by SHED for every token at rules.volume_24h_usd (lq chain; rules.liquidity_onchain, rules.liquidity_precedence). Solana RPC (getSignaturesForAddress, getTransaction, getBlockTime, getBlock): each launch\'s pools as they were at its 24-hour, 7-day and 30-day marks (m1, m7, m30; rules.liquidity_at_mark). Those figures are SHED\'s, not CoinGecko\'s';
 // The pools of one launch read by address in step 3 (RULES.history_from). read_max: the launch pool and the pools
 // remembered are always read; its main pool and the pools CoinGecko lists for the token join, in CoinGecko's order,
 // while the launch has fewer than this many (the launch pool plus remember_max, so every pool read can be remembered).
@@ -387,7 +423,7 @@ function loadPrevious(now) {
       // A drop-off at the previous run's own time was capped there (a launch under an hour old, or a token that
       // failed only on liquidity): not final, so not reused.
       if (abs(t.D) >= at - 60e3) continue;
-      prev.set(t.m, { death: abs(t.D), loose: abs(t.S), cause: t.c, peak: t.pk, series: t.v || [], v24: Number.isFinite(t.v24) ? t.v24 : NaN });
+      prev.set(t.m, { death: abs(t.D), tdeath: abs(t.Dt ?? t.D), loose: abs(t.S), cause: t.c, peak: t.pk, series: t.v || [], v24: Number.isFinite(t.v24) ? t.v24 : NaN });
     }
   } catch (e) { console.log(`Previous snapshot not reused: ${redact(e.message)}`); }
   return prev;
@@ -735,7 +771,10 @@ async function main() {
   if (LIMIT) picks = picks.slice(-LIMIT);
   const launches = new Map(picks.map(r => [r.mint, { mint: r.mint, lp: r.lp, launchPool: r.launchPool, created: r.created, name: r.name, symbol: r.symbol, followed: true, f: fOf(r), rt: r.rt ? 1 : 0,
     pools: Array.isArray(r.pools) ? r.pools.filter(p => typeof p === 'string' && p && p !== r.launchPool) : [], // read on earlier runs (registry)
-    lastAlive: Number.isFinite(r.alive) && r.alive <= now ? r.alive : null }]));                                  // last run that counted it as still trading
+    lastAlive: Number.isFinite(r.alive) && r.alive <= now ? r.alive : null,                                     // last run that counted it as still trading
+    ac: Number.isFinite(r.ac) && r.ac <= now ? r.ac : null,                                                     // last run that counted it as still trading on a reading from Solana
+    liqUnder: Number.isFinite(r.liq?.under) && r.liq.under <= now ? r.liq.under : null,                          // first run that read it under the bar (RULES.drop_off_chain)
+    marks: markRecordsOf(r) }]));                                                                               // its readings at the marks (step 3c)
   console.log(`Registry: ${regAll.length} launches (${added} new this run: ${Object.entries(addedBy).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; ${repicked} already there, picked again at random times); fair set ${launches.size} (${[...launches.values()].filter(t => t.f === 1).length} followed from birth, ${[...launches.values()].filter(t => t.f === 2).length} backfilled; ${[...launches.values()].filter(t => t.rt).length} sampled at random times; ${thinned} left out of the fair set, ${replaced} of them old picks replaced by a random-time re-sample). Sampling took ${samplingCalls} calls for ${slots.length} hours; ${calls} calls so far`);
   console.log(`Fair set: at most ${PER_HOUR} per launchpad per hour${rate ? ` (${rate.before} until the run of ${rate.at}; every hour from ${rateInfo.from} holds up to ${PER_HOUR}; ${rateInfo.hours_before} earlier hours keep up to ${rate.before}, ${rateInfo.hours_waiting} of them still waiting for the re-sample)` : ''}. Launchpad-hours (${lpHours.launchpads_counted.length} launchpads with launches): ${lpHours.all.holding_rate} hold ${PER_HOUR}, ${lpHours.all.fewer_than_rate} hold fewer (fewer launched or listed), ${lpHours.all.before_rate} are from before the rate. Checks: most launches in one launchpad-hour ${mostInAnHour} (should be at most ${rate ? Math.max(PER_HOUR, rate.before) : PER_HOUR}); launches of the previous snapshot not in this fair set: ${prevMissing === null ? 'no previous snapshot' : `${prevMissing} of ${prevShown}`} (should be 0${LIMIT ? '; a --limit run shows only the newest' : ''}).`);
 
@@ -916,6 +955,19 @@ async function main() {
     t.fetched = true;
     measure(t);
   };
+  // A reused launch whose drop-off a reading from Solana moves (RULES.drop_off_chain): fetched again, so finalize() counts
+  // its peak, series and pale phase up to the new date. If a call fails, it keeps the reused figures and only its dates
+  // move (redate).
+  let refetched = 0, refetchFailed = 0;
+  const refetch = async t => {
+    try { await history(t); t.reused = false; reused--; refetched++; }
+    catch (e) { refetchFailed++; if (refetchFailed <= 3) console.log(`\nA reused launch could not be fetched again, only its dates move: ${redactUrl(e)}`); }
+  };
+  const redate = t => {
+    const d = adjustDeath(t, t.death);
+    if (!(d < t.death - 60e3)) return;
+    t.death = d; t.loose = Math.min(t.loose ?? d, d); t.held = false; t.chainDated = true; t.cause = chainCause(t, d);
+  };
   // volume_usd.h24 is not backed by the candles: at the bar, and more than h24_max_over_candles times what the
   // candles show for the last 28 hours. Under that factor, the token's other pools and the moment between the two
   // reads can explain the gap; over it, the figure is not believed on its own.
@@ -943,8 +995,10 @@ async function main() {
   };
   // The drop-off rule B gives a token that is not still trading (see RULES): from its candles, and never before the
   // last run that counted it as still trading (t.lastAlive, from the registry).
+  // Then dated from the chain where SHED measured it under the bar earlier (adjustDeath, RULES.drop_off_chain).
   const candleDeath = t => Math.min(now, Math.max(t.created + HOUR, t.qualified !== null ? t.qualified + CANDLE : t.created + HOUR));
-  const deathOf = t => Math.max(candleDeath(t), Math.min(now, t.lastAlive ?? 0));
+  const tradeDeath = t => Math.max(candleDeath(t), Math.min(now, t.lastAlive ?? 0));
+  const deathOf = t => adjustDeath(t, tradeDeath(t));
   const finalize = t => {
     const alive = stillTrading(t);
     const death = alive ? null : deathOf(t);
@@ -956,7 +1010,10 @@ async function main() {
     // the bonding curve" because the pick returned to their launch pool), so the pick alone doesn't decide the label.
     const graduated = (t.mainPool && t.mainPool !== t.launchPool) || (t.poolsTraded || []).some(p => p !== t.launchPool);
     t.alive = alive; t.death = death;
-    t.held = !alive && !!t.lastAlive && death - candleDeath(t) > 60e3; // dated at the last run that saw it trading, later than its candles say
+    // dated at the last run that saw it trading, later than its candles say (not when the chain dated it earlier)
+    t.held = !alive && !!t.lastAlive && death - candleDeath(t) > 60e3 && Math.abs(death - Math.min(now, t.lastAlive)) < 60e3;
+    t.chainDated = !alive && death < tradeDeath(t) - 60e3; // dated from the chain (RULES.drop_off_chain)
+    t.tdeath = alive ? null : tradeDeath(t);                 // from trading alone (Dt in the snapshot)
     t.peak = Math.max(0, ...life.map(([, x]) => x.v));
     // Loose from the end of the last candle at or above the bar, never after the drop-off; the launch if no candle reached it.
     const bar = Math.max(LOOSE.min_candle_usd, LOOSE.share_of_peak * t.peak);
@@ -964,6 +1021,7 @@ async function main() {
     t.loose = alive ? null : !lastStrong ? t.created : Math.min(death, Math.max(t.created, lastStrong[0] + CANDLE));
     t.series = downsample(life.map(([, x]) => x.v), 48);
     t.cause = alive ? null
+      : t.chainDated ? chainCause(t, death) // under the bar on SHED's reading before its trading stopped
       : Number.isFinite(t.v24) && t.v24 >= V ? liquidityCause(t) // only liquidity fails
       : t.qualified === null ? (t.lastAlive ? 'Trading dried up' : 'Never really traded') // never "never" of a launch a run counted as still trading
       : !graduated ? 'Stalled on the bonding curve'
@@ -1014,7 +1072,7 @@ async function main() {
   const withH24 = list.filter(t => Number.isFinite(t.vol24)).length;
   const tested = first.filter(t => Number.isFinite(t.vol24) && t.vol24 < V);
   const contradicts = tested.filter(t => t.candle24 >= V).length;
-  const auditWrong = [...audit].filter(t => (liqOk(t) && t.candle24 >= V) || Math.abs(deathOf(t) - prev.get(t.mint).death) > 60e3).length;
+  const auditWrong = [...audit].filter(t => (liqOk(t) && t.candle24 >= V) || Math.abs(deathOf(t) - adjustDeath(t, prev.get(t.mint).death)) > 60e3).length;
   const h24Ok = withH24 >= 0.5 * list.length && tested.length >= 30 && contradicts <= REUSE_MAX_CONTRADICTIONS * tested.length
     && auditWrong <= REUSE_AUDIT.max_changed * audit.size;
   // How the two 24-hour figures compare where both exist and the candles traded at least the bar.
@@ -1030,9 +1088,16 @@ async function main() {
       t.alive = false; t.death = Math.max(t.created, p.death); t.loose = Math.min(t.death, Math.max(t.created, p.loose ?? t.created));
       t.cause = p.cause; t.peak = p.peak; t.series = p.series;
       t.held = !!t.lastAlive && Math.abs(t.death - t.lastAlive) < 60e3; // reused: the drop-off it had, held or not
+      t.tdeath = Math.max(t.created, Number.isFinite(p.tdeath) ? p.tdeath : p.death); // its drop-off from trading alone
+      t.reused = true;
       reused++; tick();
     } else { await history(t); tick(); }
   }
+  // Reused drop-offs through the chain dating (RULES.drop_off_chain; the previous run applied it already, so this moves
+  // only a drop-off a reading made since then moves). A reused launch whose drop-off moves is fetched again, so its
+  // peak, series and pale phase are counted up to the new date from its candles.
+  const moved = list.filter(t => t.reused && adjustDeath(t, t.death) < t.death - 60e3);
+  for (const t of moved) { await refetch(t); if (!t.fetched) redate(t); }
   // v24: USD traded in the 24 hours before now, the figure rule B judges. volume_usd.h24 when the check above
   // trusts it (it covers exactly 24 hours and exists for every token, reused or not); otherwise the sum of the
   // 4-hour candles that started in the last 24 hours, which covers 20 to 24 hours and so can come out a little low.
@@ -1069,6 +1134,28 @@ async function main() {
   // Status, drop-off and loosening for every fetched token, judged on the same v24 the snapshot writes.
   for (const t of list) if (t.fetched) finalize(t);
   process.stdout.write('\n');
+  // 3c. Liquidity at the marks (RULES.liquidity_at_mark; markStep): the launches that lasted to a mark by trading,
+  //     read on Solana as they were at it. Nothing here can stop the snapshot: a crash leaves every launch as it was
+  //     (no new reading), and the error is logged without the RPC URL. Then every drop-off a new reading moves is
+  //     dated again: a fetched launch through finalize(), a reused one fetched first.
+  let marksRun;
+  try {
+    marksRun = await markStep(list, registry, now, { dayOf: ts => +((ts - windowStart) / DAY).toFixed(4), price: markPrice, priceFrom: 'CoinGecko /onchain/networks/solana/tokens/{address}/ohlcv/hour' });
+  } catch (e) {
+    marksRun = { ...markBlank(), error: redactUrl(e) };
+    console.log(`\nLiquidity at the marks: the step stopped (${marksRun.error}); no launch was given a new reading this run.`);
+  }
+  try {
+    let redated = 0;
+    for (const t of list) {
+      if (t.alive || t.death === null || !(adjustDeath(t, t.death) < t.death - 60e3)) continue;
+      if (t.reused) await refetch(t);
+      if (t.fetched) finalize(t); else redate(t);
+      redated++;
+    }
+    marksRun.redated = redated;
+  } catch (e) { marksRun.redate_error = redactUrl(e); console.log(`\nLiquidity at the marks: dating again stopped (${marksRun.redate_error}).`); }
+  marksRun.refetched = refetched; marksRun.refetch_failed = refetchFailed;
   console.log(`Reused ${reused} dropped-off tokens from the previous snapshot (no history call), fetched ${list.length - reused}. v24 from volume_usd.h24: ${fromH24}, from candles: ${fromCandles}. ${calls} calls`);
 
   // 4. Write the snapshot and the registry. Times in the snapshot are days after window_start (4 decimals);
@@ -1084,6 +1171,7 @@ async function main() {
     poolsOver += all.length - keep.length;
     if (keep.length) { r.pools = keep; poolsKept++; }
     if (t.alive) r.alive = now;
+    if (t.alive && t.lq === 'chain') r.ac = now; // counted as still trading on a reading from Solana (RULES.drop_off_chain)
   }
   poolRun.remembered_launches = poolsKept; poolRun.over_remember_max = poolsOver;
   console.log(`Pools read by address (RULES.history_from): ${poolRun.launches} of ${list.filter(t => t.fetched).length} fetched launches have more than one known pool (or no chart); ${poolRun.read} pool calls, ${poolRun.added} pools added to a history, ${poolRun.chart_own} left out as the token chart's own, ${poolRun.empty} with no trading in reach (${poolRun.remembered_empty} of them remembered from an earlier run); ${poolRun.chart_unmatched} charts matched none of their launch's pools (such a chart stays in the sum; with every listed pool read it means a pool beyond the first page of CoinGecko's list, or a launch trading while it was read). Pool lists: ${poolRun.lists} read, ${poolRun.list_none} with no pool listed, ${poolRun.list_failed} failed${poolRun.list_stopped ? ` (LISTING STOPPED, ${poolRun.list_not_asked} launches not asked)` : ''}; they named ${poolRun.listed_new} pools SHED didn't know; ${poolRun.over_read_max} pools not read (over ${POOLS.read_max} a launch). The registry now remembers pools for ${poolsKept} of these launches (${poolsOver} pools over ${POOLS.remember_max} a launch not kept). Drop-offs held at the last run that counted the launch as still trading: ${list.filter(t => t.held).length}.`);
@@ -1144,7 +1232,7 @@ async function main() {
     // that started in the last 24 hours (20 to 24 hours); with 'token', the run.h24_high.not_backed tokens still
     // use their candles (rules.h24_backed). reused = dropped-off tokens carried over without a history call.
     v24_source: v24Ok ? 'token' : 'candles',
-    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, pools: poolRun, onchain: onchainRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added, sampling_calls: samplingCalls, repicked, resample: resampleRun, rate: rateRun, fair_check: { most_in_a_launchpad_hour: mostInAnHour, previous_snapshot_launches: prevShown, previous_snapshot_launches_missing: prevMissing } },
+    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, pools: poolRun, onchain: onchainRun, marks: marksRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added, sampling_calls: samplingCalls, repicked, resample: resampleRun, rate: rateRun, fair_check: { most_in_a_launchpad_hour: mostInAnHour, previous_snapshot_launches: prevShown, previous_snapshot_launches_missing: prevMissing } },
     rule_check: ruleCheck(scene, { day, W }),
     warning_signs: warnBlock,
     tokens: scene.map(t => tokenRecord(t, day)),
@@ -1155,7 +1243,7 @@ async function main() {
   writeFileSync(OUT, text);
   const rc0 = snapshot.rule_check;
   const imgBytes = snapshot.tokens.reduce((n, t) => n + (t.img ? t.img.length + 9 : 0), 0);
-  console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens (window ${W} days from ${snapshot.window_start}), ${rc0.still_trading.all} still trading and ${rc0.trading_liquidity_unknown.all} trading with liquidity unknown, ${calls} API calls, ${onchainRun.rpc_calls} Solana RPC calls. ${Math.round(text.length / 1024)} KB (${Math.round(gzipSync(text).length / 1024)} KB gzipped), of which img ${Math.round(imgBytes / 1024)} KB.`);
+  console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens (window ${W} days from ${snapshot.window_start}), ${rc0.still_trading.all} still trading and ${rc0.trading_liquidity_unknown.all} trading with liquidity unknown, ${calls} API calls, ${onchainRun.rpc_calls + (marksRun.rpc_calls || 0)} Solana RPC calls (${marksRun.rpc_calls || 0} of them at the marks). ${Math.round(text.length / 1024)} KB (${Math.round(gzipSync(text).length / 1024)} KB gzipped), of which img ${Math.round(imgBytes / 1024)} KB.`);
   logRuleCheck(snapshot);
   try { logWarningSigns(snapshot); } catch (e) { console.log(`Warning signs log check failed: ${redact(e?.message || e).slice(0, 200)}`); }
   // Liquidity check (log only): how often each source was used, how the token total compares with the main pool, and
@@ -1674,6 +1762,9 @@ function tokenRecord(t, day) {
   return {
     s: t.symbol, n: t.name, m: t.mint, lp: t.lp, p: t.mainPool,
     L: day(t.created), D: t.death === null ? null : day(t.death), S: t.loose === null ? null : day(t.loose),
+    // Dt: the drop-off from trading alone (rules.drop_off), where the chain dated it earlier (rules.drop_off_chain); the
+    // page's wallet comparison judges SHED's launches by it, as the wallet's own tokens are judged
+    ...(t.death !== null && Number.isFinite(t.tdeath) && t.tdeath - t.death > 60e3 ? { Dt: day(t.tdeath) } : {}),
     c: t.cause, pk: Math.round(t.peak), r: Math.round(Number.isFinite(t.liq) ? t.liq : 0), lq: t.lq,
     ...(t.lq === 'chain' && Number.isFinite(t.liqCg) ? { rg: Math.round(t.liqCg) } : {}),
     ...(t.lqw ? { lqw: t.lqw } : {}),
@@ -1684,6 +1775,9 @@ function tokenRecord(t, day) {
     ...(t.cg ? { cg: t.cg } : {}),
     f: t.f,
     ...(t.rt ? { rt: 1 } : {}),
+    // Liquidity at the marks (RULES.liquidity_at_mark): m1, m7, m30 = 1 passed, 0 failed, -1 read with no verdict;
+    // absent = not read (not reached yet, not needed, or waiting for a run with room).
+    ...markFields(t),
     // Still trading only (warning_signs.fields): w the facts, ws the signs met, wu the signs that couldn't be
     // measured; ws null = not checked (the info call failed). Dropped-off tokens carry none of the three.
     ...(!t.alive ? {} : t.w && Array.isArray(t.ws) ? { w: t.w, ws: t.ws, ...(t.wu?.length ? { wu: t.wu } : {}) } : { ws: null }),
@@ -1794,6 +1888,166 @@ async function quotePrices(mints) {
   return got;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Step 3c: liquidity at the marks (RULES.liquidity_at_mark, RULES.drop_off_chain; lib/onchain-marks.js, MARK).
+// Registry (data/registry.json), per launch and mark: m1, m7, m30 = { at: the mark (ms), ok: 1 at the bar or over, 0
+// under it, null no verdict; read_at: the run (ms); tries: runs that read it; usd: the largest pool at the mark (US$);
+// b: 'exact' or 'upper' (rules.liquidity_at_mark); pool, q (quote token), px (its price at the mark), seen (ms: for ok 0,
+// the pools held under the bar from then to the mark); pools: pools read; found: pools found from the migration; why: the
+// reason when ok is null; rpc_fails: runs whose read failed on the RPC itself (not counted as a try: the launch stays
+// pending and is read again) }. Written once: a mark with ok 0 or 1, or tries at MARK.tries, is never read again.
+// ac: the last run that counted the launch as still trading on a reading from Solana (lq chain).
+// ---------------------------------------------------------------------------------------------
+const markKey = n => `m${n}`;
+const markRecordsOf = r => {
+  const o = {};
+  for (const n of MARK.days) { const m = r?.[markKey(n)]; if (m && typeof m === 'object' && Number.isFinite(m.at)) o[markKey(n)] = m; }
+  return o;
+};
+// 1 passed, 0 failed, -1 read with no verdict, undefined not read (a record of RPC failures only is not a read)
+// -1 only once the tries are used up: a launch still being tried (or whose RPC failed) is pending, like one not read yet
+const markVal = (t, n) => { const m = t.marks?.[markKey(n)]; return !m ? undefined : m.ok === 1 ? 1 : m.ok === 0 ? 0 : m.tries >= MARK.tries ? -1 : undefined; };
+const markFields = t => Object.fromEntries(MARK.days.map(n => [markKey(n), markVal(t, n)]).filter(([, v]) => v !== undefined));
+// Lasted n days needs every mark up to n not failed (a launch that failed its 24-hour mark lasted no week either).
+const marksOk = (t, n) => MARK.days.filter(d => d <= n).every(d => markVal(t, d) !== 0);
+// The dates SHED measured on Solana that a drop-off can't be later than (RULES.drop_off_chain): [{ at, n? }].
+const chainDates = t => {
+  const out = [];
+  if (Number.isFinite(t.liqUnder) && !(t.lastAlive > t.liqUnder)) out.push({ at: t.liqUnder });
+  for (const n of MARK.days) {
+    const m = t.marks?.[markKey(n)];
+    if (m && m.ok === 0 && Number.isFinite(m.at) && !(t.ac > m.at)) out.push({ at: Number.isFinite(m.seen) ? Math.min(m.seen, m.at) : m.at, n });
+  }
+  return out;
+};
+const adjustDeath = (t, d) => (d === null || d === undefined ? null : Math.max(t.created, Math.min(d, ...chainDates(t).map(x => x.at))));
+// The cause of a drop-off the chain dated: which of its dates it is.
+const chainCause = (t, d) => {
+  const bar = `$${RULES.alive_reserve_usd.toLocaleString('en-US')}`;
+  const hit = chainDates(t).filter(x => Math.max(t.created, x.at) <= d + 1000).sort((a, b) => (a.n ? 0 : 1) - (b.n ? 0 : 1))[0];
+  // short enough for the card's line, as long as the live cause (the card's footer says the labels are SHED's reads on Solana)
+  return hit?.n ? `Pools under ${bar} at ${hit.n === 1 ? '24 hours' : `${hit.n} days`}` : `Pools under ${bar} of liquidity`;
+};
+const redactUrl = e => redact(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 160);
+// run.marks: candidates = launches with a mark due (lasted to it by trading, earlier marks passed or unknown); asked =
+// sent to the read (the oldest MARK.max_launches; over_limit wait); read = given a result; passed / failed / unknown (no
+// verdict this run; unknown_final of them for good); rpc_failed_launches = no verdict because the RPC failed (not a try,
+// never settles a launch: read again on later runs); pending = due and still without a reading after this run
+// (over_limit + not_reached + rpc_failed_launches); retrying = no verdict, to be tried again;
+// not_reached = asked but the step ran out of time or calls first (stopped says why); exact / upper = how the figures
+// that passed or failed were read; found_from_migration = pools found in a migrated curve's last transactions;
+// pumpswap_derived = canonical PumpSwap pools added; rpc = 'SOLANA_RPC_URL' or 'public' (never the URL); rpc_calls,
+// rpc_failed, by_method; anchors = blocks found at a mark; prices_asked / prices_missing; price_calls = CoinGecko OHLCV
+// calls; redated = drop-offs dated again after the step; refetched = reused launches fetched again for it.
+const markBlank = () => ({ candidates: 0, asked: 0, over_limit: 0, pending: 0, retrying: 0, by_mark: {}, read: 0, passed: 0, failed: 0, unknown: 0, unknown_final: 0, rpc_failed_launches: 0, not_reached: 0, exact: 0, upper: 0, by_launchpad: {}, reasons: {},
+  found_from_migration: 0, pumpswap_derived: 0, rpc: RPC_FROM, rpc_calls: 0, rpc_failed: 0, by_method: {}, anchors: 0, signature_pages: 0, transactions: 0, events: 0,
+  prices_asked: 0, prices_missing: 0, price_calls: 0, prices_from: null, ms: 0, stopped: null, error: null, redated: 0, refetched: 0, refetch_failed: 0 });
+// tokens: the run's launches ({ mint, lp, created, death, launchPool, mainPool, pools, poolsRead?, listed?, marks });
+// dayOf: ms -> the snapshot's rounded days (a launch lasted n days by trading as the page counts it); price: (quote
+// mint, ms) -> US$ or null. Writes each result into the registry and into t.marks; returns run.marks.
+async function markStep(tokens, registry, now, { dayOf, price, priceFrom }) {
+  const run = { ...markBlank(), prices_from: priceFrom };
+  const t0 = Date.now(), settle = MARK.settle_minutes * 60e3, R = RULES.alive_reserve_usd;
+  const final = m => !!m && (m.ok === 0 || m.ok === 1 || m.tries >= MARK.tries);
+  const lastedTrade = (t, n) => t.death === null || dayOf(t.death) - dayOf(t.created) > n;
+  const cands = [];
+  for (const t of tokens) {
+    const reg = registry.tokens[t.mint];
+    if (!reg || !Number.isFinite(t.created)) continue;
+    t.marks ??= {};
+    for (const n of MARK.days) { // one mark a launch a run, in order: a later mark waits for the one before it
+      const at = t.created + n * DAY, m = reg[markKey(n)];
+      if (at + settle > now) break;
+      if (final(m)) { if (m.ok === 0) break; continue; }
+      if (lastedTrade(t, n)) cands.push({ t, n, at, reg, prev: m && typeof m === 'object' ? m : null });
+      break;
+    }
+  }
+  cands.sort((a, b) => a.at - b.at || (a.t.mint < b.t.mint ? -1 : 1));
+  const ask = cands.slice(0, MARK.max_launches);
+  run.candidates = cands.length; run.asked = ask.length; run.over_limit = cands.length - ask.length;
+  for (const c of cands) run.by_mark[markKey(c.n)] = (run.by_mark[markKey(c.n)] || 0) + 1;
+  if (!ask.length) { console.log('\nLiquidity at the marks: no launch has a mark due; nothing read.'); return run; }
+  // every pool known for the launch, its launch pool first (the reader derives a Pump.fun launch's PumpSwap pool from it)
+  const poolsOf = (t, reg) => [...new Set([t.launchPool, t.mainPool, ...(t.pools || []), ...(t.poolsRead || []), ...(Array.isArray(t.listed) ? t.listed.map(p => p.address) : []), reg.liq?.pool, reg.liq?.main].filter(p => typeof p === 'string' && p))];
+  const res = await readMarks({
+    fetch, rpcUrl: RPC_URL, launches: ask.map(c => ({ mint: c.t.mint, at: c.at, pools: poolsOf(c.t, c.reg) })), price, barUsd: R,
+    timeoutMs: MARK.call_ms, deadline: Date.now() + MARK.max_seconds * 1000, maxCalls: MARK.max_calls, maxPerLaunch: MARK.max_per_launch,
+    pauseMs: RPC_URL ? MARK.pause_ms : MARK.pause_public_ms, stopAfterRpcFailures: MARK.stop_after_rpc_failures,
+  });
+  const s = res.stats;
+  Object.assign(run, { rpc_calls: s.rpc_calls, rpc_failed: s.rpc_failed, by_method: s.by_method, anchors: s.anchors, signature_pages: s.sig_pages, transactions: s.txs, events: s.events,
+    pumpswap_derived: s.pumpswap_derived, found_from_migration: s.found_from_migration, prices_asked: s.prices_asked, prices_missing: s.prices_missing, stopped: s.stopped });
+  const usd = x => (Number.isFinite(x) ? `$${x < 100 ? x.toFixed(2) : Math.round(x).toLocaleString('en-US')}` : 'none');
+  const iso = ms => (Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 16) + 'Z' : '?');
+  const lines = [];
+  for (const c of ask) {
+    const r = res.results.get(c.t.mint), k = markKey(c.n), old = c.prev || {};
+    const head = `  ${c.t.mint.slice(0, 6)} (${c.t.lp}) ${c.n === 1 ? '24-hour' : `${c.n}-day`} mark ${iso(c.at)}: `;
+    if (!r) { run.not_reached++; continue; }
+    const lp = (run.by_launchpad[c.t.lp] ??= { passed: 0, failed: 0, unknown: 0 });
+    let rec;
+    if (r.transient) { // the RPC failed: not counted as a try, never settles the launch; read again on a later run
+      run.rpc_failed_launches++;
+      rec = { ...old, at: c.at, ok: null, read_at: now, tries: old.tries || 0, rpc_fails: (old.rpc_fails || 0) + 1, why: String(r.reason || 'RPC failed').slice(0, 120) };
+      lines.push(`${head}RPC FAILED (${rec.why}), read again next run`);
+    } else {
+      rec = { at: c.at, ok: r.ok, read_at: now, tries: (old.tries || 0) + 1, pools: r.pools, ...(r.found ? { found: r.found } : {}), ...(old.rpc_fails ? { rpc_fails: old.rpc_fails } : {}) };
+      if (r.ok === null) { rec.why = String(r.reason || 'no verdict').slice(0, 120); if (Number.isFinite(r.usd)) rec.usd = +r.usd.toFixed(2); }
+      else {
+        rec.usd = +r.usd.toFixed(2); rec.b = r.bound === 'exact' ? 'exact' : 'upper';
+        if (r.pool) rec.pool = r.pool;
+        if (r.quote) rec.q = r.quote;
+        if (Number.isFinite(r.price)) rec.px = r.price;
+        if (Number.isFinite(r.seen)) rec.seen = r.seen;
+        run[rec.b]++;
+      }
+      run.read++;
+      if (r.ok === 1) { run.passed++; lp.passed++; lines.push(`${head}passed, ${usd(r.usd)} (${rec.b})`); }
+      else if (r.ok === 0) { run.failed++; lp.failed++; lines.push(`${head}FAILED, ${usd(r.usd)} (${rec.b}); under the bar from ${iso(rec.seen)}`); }
+      else {
+        run.unknown++; lp.unknown++; if (rec.tries >= MARK.tries) run.unknown_final++;
+        const why = rec.why.split(';')[0].slice(0, 70); run.reasons[why] = (run.reasons[why] || 0) + 1;
+        lines.push(`${head}no verdict (${rec.why})${Number.isFinite(rec.usd) ? `, largest pool read ${usd(rec.usd)}` : ''}; try ${rec.tries} of ${MARK.tries}`);
+      }
+    }
+    c.reg[k] = rec; c.t.marks[k] = rec;
+  }
+  run.price_calls = markPrices.calls; run.ms = Date.now() - t0;
+  // pending: launches with a mark due and no reading after this run (over the limit, not reached, or the RPC failed);
+  // retrying: read with no verdict, to be tried again (under MARK.tries)
+  run.pending = run.over_limit + run.not_reached + run.rpc_failed_launches; run.retrying = run.unknown - run.unknown_final;
+  console.log(`\nLiquidity at the marks (SHED's own read on Solana; RPC: ${run.rpc === 'public' ? 'public endpoint' : 'SOLANA_RPC_URL'}): ${run.candidates} launches have a mark due (${Object.entries(run.by_mark).map(([k, n]) => `${k} ${n}`).join(', ')}), ${run.asked} asked${run.over_limit ? ` (${run.over_limit} over the run limit, next run)` : ''}; ${run.read} read: ${run.passed} passed, ${run.failed} failed (${run.exact} exact, ${run.upper} upper bounds), ${run.unknown} no verdict (${Object.entries(run.reasons).map(([k, n]) => `${k}: ${n}`).join('; ') || 'none'}; ${run.unknown_final} for good); ${run.rpc_failed_launches} RPC failures (not counted as a try); ${run.not_reached} not reached${run.stopped ? ` (stopped: ${run.stopped})` : ''}; ${run.pending} still pending, ${run.retrying} to be tried again. ${run.pumpswap_derived} PumpSwap pools derived, ${run.found_from_migration} pools found from a migration. ${run.rpc_calls} RPC calls (${run.rpc_failed} failed; ${Object.entries(run.by_method).map(([k, n]) => `${k} ${n}`).join(', ')}), ${run.anchors} blocks found at a mark; quote prices asked ${run.prices_asked}, missing ${run.prices_missing}, ${run.price_calls} OHLCV calls from ${priceFrom}; ${run.ms} ms.`);
+  lines.slice(0, 200).forEach(l => console.log(l));
+  return run;
+}
+// A quote token's US-dollar price at a mark, from CoinGecko's hourly OHLCV for the token (one call per quote token a
+// run, at most MARK.price_calls; priceFromOhlcv in the module). The reply's shape is logged once, on the first reply.
+// No price (no candle in MARK.price_gap_hours before the mark, a failed call, the cap): null, and the verdict is unknown.
+// reply: (mint) -> the OHLCV reply (the run's CoinGecko call; --rejudge passes a test file instead).
+// 1,000 hourly candles reach about 41 days back: a mark older than 40 days gets its own call, ending at the end of the
+// 30-day span it falls in (before_timestamp), cached by mint and span.
+const markPrices = { replies: new Map(), calls: 0, failed: 0, logged: false };
+const ohlcvReply = (mint, before) => cg(`/onchain/networks/solana/tokens/${mint}/ohlcv/hour`, { aggregate: 1, limit: 1000, currency: 'usd', ...(before ? { before_timestamp: Math.floor(before / 1000) } : {}) });
+async function markPrice(mint, atMs, reply = ohlcvReply) {
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(mint)) || !Number.isFinite(atMs)) return null;
+  const SPAN = 30 * DAY, before = atMs < Date.now() - 40 * DAY ? Math.ceil((atMs + 1) / SPAN) * SPAN : null, ck = before ? `${mint}@${before}` : mint;
+  if (!markPrices.replies.has(ck)) {
+    if (markPrices.calls >= MARK.price_calls) return null;
+    markPrices.calls++;
+    let res = null, answered = false;
+    try { res = await reply(mint, before); answered = true; }
+    catch (e) { markPrices.failed++; if (markPrices.failed <= 3) console.log(`\nQuote price at a mark: the CoinGecko call failed, so marks quoted in ${mint.slice(0, 6)} have no verdict this run: ${redactUrl(e)}`); }
+    if (!markPrices.logged && answered) { // field names checked, not guessed
+      const a = res?.data?.attributes, rows = a?.ohlcv_list, row = Array.isArray(rows) ? rows[0] : null;
+      console.log(`\nToken OHLCV (hour) reply for the quote prices: ${res === null ? 'none (404)' : `top-level keys ${JSON.stringify(Object.keys(res || {}))}; data keys ${JSON.stringify(Object.keys(res?.data || {}))}; attributes keys ${JSON.stringify(Object.keys(a || {}))}; ohlcv_list ${Array.isArray(rows) ? `${rows.length} rows, first row ${Array.isArray(row) ? `${row.length} fields, ${JSON.stringify(row.map(v => typeof v))}, newest ${Number.isFinite(+row[0]) ? new Date(+row[0] * 1000).toISOString() : '?'}` : 'not an array'}, oldest ${Array.isArray(rows[rows.length - 1]) && Number.isFinite(+rows[rows.length - 1][0]) ? new Date(+rows[rows.length - 1][0] * 1000).toISOString() : '?'}` : 'missing'}; meta keys ${JSON.stringify(Object.keys(res?.meta || {}))}`}.`);
+      markPrices.logged = true;
+    }
+    markPrices.replies.set(ck, res ?? null);
+  }
+  return priceFromOhlcv(markPrices.replies.get(ck), atMs, MARK.price_gap_hours);
+}
+
 function lastQualified(series, now) {
   const V = RULES.volume_24h_usd, points = new Set();
   for (const [ts, x] of series) if (x.v > 0) for (let m = 0; m < 6; m++) if (ts + m * CANDLE <= now) points.add(ts + m * CANDLE);
@@ -1811,7 +2065,23 @@ function lastQualified(series, now) {
 function ruleCheck(scene, { day, W }) {
   const lps = [...new Set(scene.map(t => t.lp))], groups = ['all', ...lps], inG = g => t => g === 'all' || t.lp === g;
   const per = f => Object.fromEntries(groups.map(g => [g, f(scene.filter(inG(g)))]));
-  const L = t => day(t.created), lasted = (t, n) => t.death === null || day(t.death) - L(t) > n;
+  // Lasted n days: still trading n days after launch (D) and not under the liquidity bar at any mark up to n (marksOk).
+  const L = t => day(t.created), lastedTrade = (t, n) => t.death === null || day(t.death) - L(t) > n, lasted = (t, n) => lastedTrade(t, n) && marksOk(t, n);
+  // The read at the marks (RULES.liquidity_at_mark), over the launches judged at n days: tested = read at the n-day mark
+  // (passed + failed + unknown); pending = lasted n days by trading, earlier marks not failed, no verdict yet; trading =
+  // tested + pending (they lasted to the mark by trading when read, or now); lasted = as above. exact / upper: how the
+  // passed and failed figures were read.
+  const markBlock = (n, sel) => {
+    const one = s => {
+      const j = s.filter(t => sel(t) && L(t) <= W - n), v = t => markVal(t, n), b = t => t.marks?.[markKey(n)]?.b;
+      const tested = j.filter(t => v(t) !== undefined), pending = j.filter(t => v(t) === undefined && lastedTrade(t, n) && marksOk(t, n));
+      return { judged: j.length, trading: tested.length + pending.length, tested: tested.length, passed: tested.filter(t => v(t) === 1).length, failed: tested.filter(t => v(t) === 0).length,
+        unknown: tested.filter(t => v(t) === -1).length, pending: pending.length, lasted: j.filter(t => lasted(t, n)).length,
+        lasted_if_unknown_failed: j.filter(t => lasted(t, n) && MARK.days.filter(d => d <= n).every(d => markVal(t, d) === 1)).length,
+        exact: tested.filter(t => v(t) !== -1 && b(t) === 'exact').length, upper: tested.filter(t => v(t) !== -1 && b(t) !== 'exact').length };
+    };
+    return { all: one(scene), by_launchpad: Object.fromEntries(lps.map(lp => [lp, one(scene.filter(t => t.lp === lp))])) };
+  };
   const R = RULES.alive_reserve_usd, V = RULES.volume_24h_usd, v = t => (Number.isFinite(t.v24) ? t.v24 : 0);
   const known = t => t.lq !== 'unknown';
   const alive = scene.filter(t => t.alive), dead = scene.filter(t => !t.alive);
@@ -1819,7 +2089,7 @@ function ruleCheck(scene, { day, W }) {
   const fromLaunch = t => t.loose - t.created < 60e3, noPhase = t => !fromLaunch(t) && t.death - t.loose < 60e3; // a minute of slack: reused times are rounded
   const phase = dead.filter(t => !fromLaunch(t) && !noPhase(t)).map(t => (t.death - t.loose) / HOUR).sort((a, b) => a - b);
   return {
-    about: 'The still-trading rule in use (rules), counted by the script over the fair set (every token in the snapshot). still_trading: trading now with liquidity known to pass. trading_liquidity_unknown: trading at the bar now, liquidity unknown (lq unknown: SHED\'s read on Solana failed, no earlier read found the token under the bar, and CoinGecko reports either under rules.liquidity_unknown_below_usd or a figure at the bar that is not counted without a reading; rules.liquidity_precedence), so judged by trading alone; shown apart, never added to still_trading silently. Both have D null. judged_week / lasted_week: launches at least 7 days old (L <= window_days - 7), and how many were still trading 7 days after launch (D null or D - L > 7); judged_day / lasted_day the same for 1 day; judged_day_rt / lasted_day_rt the same over tokens with rt 1 only (sampled at a random time in their hour), the day-one figures to quote. judged_month_followed / lasted_month_followed: launches followed from birth (f 1) at least 30 days old, and how many were still trading 30 days after launch. failing_now: tokens not trading now, by which bar they miss (liquidity only counts known liquidity). drop_off: one_hour_after_launch = never held the volume bar (the one-hour rule, not a measured time); at_snapshot = dropped off at the snapshot time (tokens that fail only on liquidity); at_last_run_trading = dated at the last run that counted the launch as still trading, because its candles put the drop-off earlier (rules.drop_off). loosening: dropped-off tokens loose from launch, with no pale phase, or with a measured one. liquidity: which figure rule B used (lq): pool = CoinGecko\'s main pool (pool_read_failed of them at the volume bar, where the read on Solana failed and CoinGecko\'s figure under the bar stands; pool_trading_read_failed of those still trading on it: always 0, since CoinGecko\'s figure can fail a token but never pass it); chain = read on Solana by SHED (chain_remembered of them from an earlier run, because this run\'s read failed; chain_coingecko_at_bar of them with CoinGecko\'s own figure, rg, at the bar while SHED\'s reading is under it); unknown = neither, of which unknown_read_failed were read this run and failed, the rest were not read because they are under the volume bar. run.onchain counts this run\'s reads.',
+    about: 'The still-trading rule in use (rules), counted by the script over the fair set (every token in the snapshot). still_trading: trading now with liquidity known to pass. trading_liquidity_unknown: trading at the bar now, liquidity unknown (lq unknown: SHED\'s read on Solana failed, no earlier read found the token under the bar, and CoinGecko reports either under rules.liquidity_unknown_below_usd or a figure at the bar that is not counted without a reading; rules.liquidity_precedence), so judged by trading alone; shown apart, never added to still_trading silently. Both have D null. judged_week / lasted_week: launches at least 7 days old (L <= window_days - 7), and how many were still trading 7 days after launch (D null or D - L > 7) and not under the liquidity bar at their 24-hour or 7-day mark (m1 and m7 not 0: day_mark, week_mark); judged_day / lasted_day the same for 1 day (m1 not 0); judged_day_rt / lasted_day_rt the same over tokens with rt 1 only (sampled at a random time in their hour), the day-one figures to quote. judged_month_followed / lasted_month_followed: launches followed from birth (f 1) at least 30 days old, and how many were still trading 30 days after launch (m1, m7 and m30 not 0). failing_now: tokens not trading now, by which bar they miss (liquidity only counts known liquidity). drop_off: one_hour_after_launch = never held the volume bar (the one-hour rule, not a measured time); at_snapshot = dropped off at the snapshot time (tokens that fail only on liquidity); at_last_run_trading = dated at the last run that counted the launch as still trading, because its candles put the drop-off earlier (rules.drop_off); chain_dated = dated from SHED\'s reading on Solana (rules.drop_off_chain). loosening: dropped-off tokens loose from launch, with no pale phase, or with a measured one. liquidity: which figure rule B used (lq): pool = CoinGecko\'s main pool (pool_read_failed of them at the volume bar, where the read on Solana failed and CoinGecko\'s figure under the bar stands; pool_trading_read_failed of those still trading on it: always 0, since CoinGecko\'s figure can fail a token but never pass it); chain = read on Solana by SHED (chain_remembered of them from an earlier run, because this run\'s read failed; chain_coingecko_at_bar of them with CoinGecko\'s own figure, rg, at the bar while SHED\'s reading is under it); unknown = neither, of which unknown_read_failed were read this run and failed, the rest were not read because they are under the volume bar. run.onchain counts this run\'s reads.',
     scene: scene.length,
     fair: { followed: scene.filter(t => t.f === 1).length, backfilled: scene.filter(t => t.f === 2).length },
     still_trading: per(s => s.filter(t => t.alive && known(t)).length),
@@ -1832,6 +2102,11 @@ function ruleCheck(scene, { day, W }) {
     lasted_day_rt: per(s => s.filter(t => t.rt && L(t) <= W - 1 && lasted(t, 1)).length),
     judged_month_followed: per(s => s.filter(t => t.f === 1 && L(t) <= W - 30).length),
     lasted_month_followed: per(s => s.filter(t => t.f === 1 && L(t) <= W - 30 && lasted(t, 30)).length),
+    // Liquidity at the marks (rules.liquidity_at_mark): day_mark for the day-one figures (rt: over rt 1 only, the figure
+    // to quote), week_mark for week one, month_mark over launches followed from birth (f 1).
+    day_mark: { about: 'Liquidity at the 24-hour mark, read on Solana by SHED (rules.liquidity_at_mark; m1 on each token), over the launches at least a day old (L <= window_days - 1). tested = read at the mark: passed (1), failed (0: under rules.alive_reserve_usd, so it did not last a day; its drop-off is dated from the chain, rules.drop_off_chain) and unknown (-1: could not be checked, a read with no verdict after rules.liquidity_at_mark_tries tries or a pool SHED does not decode; counted as lasting, as before this rule). pending = lasted a day by trading and not read yet, or read with no verdict and still being tried, or the RPC failed (the next runs read them; counted as lasting meanwhile). trading = tested + pending. lasted = lasted_day (trading for a day, not failed at the mark); lasted_if_unknown_failed = the same with unknown and pending counted as failed (the low end of the range). exact / upper: how the passed and failed figures were read (an upper bound can fail a launch; a figure at the bar passes either way). rt: the same over tokens with rt 1 (lasted = lasted_day_rt).', ...markBlock(1, () => true), rt: markBlock(1, t => !!t.rt) },
+    week_mark: { about: 'The same at the 7-day mark (m7), over launches at least 7 days old; lasted = lasted_week. Read only for launches whose 24-hour mark passed or could not be checked.', ...markBlock(7, () => true) },
+    month_mark: { about: 'The same at the 30-day mark (m30), over launches followed from birth (f 1) at least 30 days old; lasted = lasted_month_followed.', ...markBlock(30, t => t.f === 1) },
     failing_now: {
       liquidity_only: dead.filter(t => known(t) && t.liq < R && v(t) >= V).length,
       volume_only: dead.filter(t => !(known(t) && t.liq < R) && v(t) < V).length,
@@ -1842,6 +2117,8 @@ function ruleCheck(scene, { day, W }) {
       one_hour_after_launch: dead.filter(t => Math.abs(t.death - (t.created + HOUR)) < 60e3).length,
       at_snapshot: dead.filter(t => day(t.death) >= W - 1e-3).length,
       at_last_run_trading: dead.filter(t => t.held).length, // set in finalize(); a reused launch keeps the drop-off it had
+      // dated from SHED's reading on Solana (rules.drop_off_chain): its drop-off is one of its chain dates
+      chain_dated: dead.filter(t => chainDates(t).some(x => Math.abs(Math.max(t.created, x.at) - t.death) < 60e3)).length,
     },
     loosening: {
       from_launch: dead.filter(fromLaunch).length,
@@ -1878,15 +2155,25 @@ function ruleCheck(scene, { day, W }) {
 function logRuleCheck(snapshot) {
   const rc = snapshot.rule_check, W = snapshot.window_days, r = snapshot.rules, T = snapshot.tokens;
   const count = f => Object.fromEntries(Object.keys(rc.still_trading).map(g => [g, T.filter(t => (g === 'all' || t.lp === g) && f(t)).length]));
+  // as the page counts: D, and no mark up to n failed (m1, m7, m30 of 0)
+  const ok = (t, n) => (t.D === null || t.D - t.L > n) && [1, 7, 30].filter(d => d <= n).every(d => t[`m${d}`] !== 0);
   const mine = {
     still_trading: count(t => t.D === null && t.lq !== 'unknown'),
     trading_liquidity_unknown: count(t => t.D === null && t.lq === 'unknown'),
-    judged_week: count(t => t.L <= W - 7), lasted_week: count(t => t.L <= W - 7 && (t.D === null || t.D - t.L > 7)),
-    judged_day: count(t => t.L <= W - 1), lasted_day: count(t => t.L <= W - 1 && (t.D === null || t.D - t.L > 1)),
-    judged_day_rt: count(t => t.rt === 1 && t.L <= W - 1), lasted_day_rt: count(t => t.rt === 1 && t.L <= W - 1 && (t.D === null || t.D - t.L > 1)),
-    judged_month_followed: count(t => t.f === 1 && t.L <= W - 30), lasted_month_followed: count(t => t.f === 1 && t.L <= W - 30 && (t.D === null || t.D - t.L > 30)),
+    judged_week: count(t => t.L <= W - 7), lasted_week: count(t => t.L <= W - 7 && ok(t, 7)),
+    judged_day: count(t => t.L <= W - 1), lasted_day: count(t => t.L <= W - 1 && ok(t, 1)),
+    judged_day_rt: count(t => t.rt === 1 && t.L <= W - 1), lasted_day_rt: count(t => t.rt === 1 && t.L <= W - 1 && ok(t, 1)),
+    judged_month_followed: count(t => t.f === 1 && t.L <= W - 30), lasted_month_followed: count(t => t.f === 1 && t.L <= W - 30 && ok(t, 30)),
   };
   const diff = Object.keys(mine).filter(k => JSON.stringify(mine[k]) !== JSON.stringify(rc[k]));
+  // the mark counts the page prints (rule_check.day_mark), from the tokens' m1 alone
+  const markMine = (n, sel) => { const j = T.filter(t => sel(t) && t.L <= W - n), k = `m${n}`; return { tested: j.filter(t => t[k] !== undefined).length, passed: j.filter(t => t[k] === 1).length, failed: j.filter(t => t[k] === 0).length, unknown: j.filter(t => t[k] === -1).length }; };
+  const markDiff = [['day_mark', 1, () => true, x => x], ['day_mark.rt', 1, t => t.rt === 1, x => x?.rt], ['week_mark', 7, () => true, x => x]].filter(([, n, sel, pick]) => {
+    const blk = pick(rc[n === 1 ? 'day_mark' : 'week_mark'])?.all; if (!blk) return false;
+    const m = markMine(n, sel); return Object.keys(m).some(k => m[k] !== blk[k]);
+  }).map(x => x[0]);
+  const dm = rc.day_mark?.rt?.all, wm = rc.week_mark?.all;
+  if (dm) console.log(`Liquidity at the marks: 24-hour mark (rt 1) ${dm.tested} tested of ${dm.trading} that lasted a day by trading: ${dm.passed} passed, ${dm.failed} failed, ${dm.unknown} could not be checked, ${dm.pending} not read yet (${dm.exact} exact, ${dm.upper} upper bounds); lasted a day ${dm.lasted} of ${dm.judged}. All launches: ${rc.day_mark.all.tested} tested, ${rc.day_mark.all.passed} passed, ${rc.day_mark.all.failed} failed, ${rc.day_mark.all.unknown} could not be checked, ${rc.day_mark.all.pending} not read yet. 7-day mark: ${wm ? `${wm.tested} tested, ${wm.passed} passed, ${wm.failed} failed, ${wm.unknown} could not be checked, ${wm.pending} not read yet` : 'none'}. Tokens reproduce these: ${markDiff.length ? `NO (${markDiff.join(', ')})` : 'yes'}. Failed at the 24-hour mark yet D - L over 1 (should be only launches a run counted as still trading on a reading from Solana after the mark): ${T.filter(t => t.m1 === 0 && t.L <= W - 1 && (t.D === null || t.D - t.L > 1)).length}.`);
   const bad = T.filter(t => (t.D === null) !== (t.S === null) || (t.D !== null && !(t.L <= t.S && t.S <= t.D && t.D <= W + 1e-4))).length;
   const badF = T.filter(t => t.f !== 1 && t.f !== 2).length, badLq = T.filter(t => !['total', 'pool', 'chain', 'unknown'].includes(t.lq)).length;
   const unkNoWhy = T.filter(t => t.D === null && t.lq === 'unknown' && !t.lqw).length, chainAlive = T.filter(t => t.D === null && t.lq === 'chain').length;
@@ -2236,6 +2523,9 @@ function downsample(a, n) {
 //                           mode can't, so the file is a test fixture and run.onchain.prices_from says so)
 //   --registry <file>       the registry to read launch pools and earlier readings from (default data/registry.json)
 //   --registry-out <file>   write the registry with this run's readings there (never under data/)
+//   --marks                 also read the launches with a mark due at their marks (step 3c, markStep) and date
+//                           drop-offs from the chain (RULES.drop_off_chain)
+//   --mark-prices <file>    with --marks: the quote tokens' CoinGecko OHLCV replies ({ mint: reply }), a test fixture
 // The same functions as a run: onchainStep (the read on Solana, judgeLiquidity, the registry record), stillTrading,
 // liquidityCause, ruleCheck, warningSignsOf, warningBlock, tokenRecord and the two log checks. What a snapshot can't
 // give back is the candles, so one thing differs from a run and is said in snapshot.rejudged: a token that stops
@@ -2263,11 +2553,14 @@ async function rejudge() {
     if (x.lq === 'unknown' && cg >= U && cg < RULES.alive_reserve_usd) cg = U - 0.01;
     return {
       mint: x.m, symbol: x.s, name: x.n, lp: x.lp, mainPool: x.p, launchPool: r.launchPool || null, pools: Array.isArray(r.pools) ? r.pools : [],
-      created: abs(x.L), death: x.D === null ? null : abs(x.D), loose: x.S === null ? null : abs(x.S), alive: x.D === null, held: false,
+      created: abs(x.L), death: x.D === null ? null : abs(x.D), tdeath: x.D === null ? null : abs(x.Dt ?? x.D), loose: x.S === null ? null : abs(x.S), alive: x.D === null, held: false,
       cause: x.c, peak: +x.pk || 0, series: x.v || [], v24: Number.isFinite(x.v24) ? x.v24 : null, img: x.img, cg: x.cg, f: x.f, rt: x.rt ? 1 : 0,
       liq: cg, liqCg: cg, lq: Number.isFinite(cg) && cg >= U ? 'pool' : 'unknown', lqw: null, lqm: null,
       reserve: Number.isFinite(cg) ? cg : 0, totalReserve: NaN, listed: null, trades24: Number.isFinite(x.w?.t24) ? x.w.t24 : NaN, busiest: null,
       w: x.w && typeof x.w === 'object' ? { ...x.w } : null, ws: Array.isArray(x.ws) ? [...x.ws] : null, wu: Array.isArray(x.wu) ? [...x.wu] : null,
+      // for --marks (step 3c) and the counts: the registry's readings at the marks and the dates drop_off_chain reads
+      marks: markRecordsOf(r), lastAlive: Number.isFinite(r.alive) && r.alive <= now ? r.alive : null, ac: Number.isFinite(r.ac) && r.ac <= now ? r.ac : null,
+      liqUnder: Number.isFinite(r.liq?.under) && r.liq.under <= now ? r.liq.under : null,
     };
   });
   // The reconstruction must count like the snapshot it came from, before anything is judged again.
@@ -2288,14 +2581,39 @@ async function rejudge() {
   let dropped = 0, back = 0;
   for (const t of scene) {
     const alive = stillTrading(t);
-    if (t.alive && !alive) { t.alive = false; t.death = now; t.loose = now; t.cause = liquidityCause(t); t.w = null; t.ws = null; t.wu = null; dropped++; }
-    else if (!t.alive && alive) { t.alive = true; t.death = null; t.loose = null; t.cause = null; t.w = null; t.ws = null; t.wu = null; back++; }
+    if (t.alive && !alive) { t.alive = false; t.death = now; t.tdeath = now; t.loose = now; t.cause = liquidityCause(t); t.w = null; t.ws = null; t.wu = null; dropped++; }
+    else if (!t.alive && alive) { t.alive = true; t.death = null; t.tdeath = null; t.loose = null; t.cause = null; t.w = null; t.ws = null; t.wu = null; back++; }
     else if (!t.alive && Number.isFinite(t.v24) && t.v24 >= RULES.volume_24h_usd) t.cause = liquidityCause(t);
     else if (t.alive && t.w && Array.isArray(t.ws)) { // the signs again from the facts: vol_liq is measurable once liquidity is known
       const r = Math.round(t.liq), v24 = Math.round(t.v24);
       if (t.lq !== 'unknown' && r > 0 && Number.isFinite(v24)) t.w.vl = Math.round(v24 / r * 10) / 10; else delete t.w.vl;
       ({ ws: t.ws, wu: t.wu } = warningSignsOf(t.w));
     }
+  }
+  // --marks: step 3c as a run does it (markStep, the same try/catch), with the quote prices from a test file of CoinGecko
+  // OHLCV replies keyed by quote mint (--mark-prices; through the run's markPrice and priceFromOhlcv). Then every
+  // drop-off through RULES.drop_off_chain; a snapshot keeps no candles, so the peak, series and pale phase stay as they
+  // were and only the dates and the cause move.
+  let marksRun = null;
+  if (args.marks === 'true') {
+    const file = args['mark-prices'] && args['mark-prices'] !== 'true' ? args['mark-prices'] : null, replies = file ? JSON.parse(readFileSync(file, 'utf8')) : {};
+    const priceFrom = file ? 'a test file given to --rejudge (--mark-prices), not CoinGecko' : 'nowhere: --rejudge --marks without --mark-prices';
+    try { marksRun = await markStep(scene, registry, now, { dayOf: day, price: (mint, at) => markPrice(mint, at, async m => (Object.hasOwn(replies, m) ? replies[m] : null)), priceFrom }); }
+    catch (e) { marksRun = { ...markBlank(), prices_from: priceFrom, error: redactUrl(e) }; console.log(`\nLiquidity at the marks: the step stopped (${marksRun.error}); no launch was given a new reading.`); }
+    try {
+      let redated = 0;
+      for (const t of scene) {
+        if (t.alive || t.death === null) continue;
+        const d = adjustDeath(t, t.death);
+        if (d < t.death - 60e3) {
+          const keep = Math.max(1, Math.ceil(t.series.length * (d - t.created) / Math.max(1, t.death - t.created)));
+          t.series = t.series.slice(0, keep); t.peak = Math.max(0, ...t.series); // in proportion: a snapshot keeps no candles
+          t.death = d; t.loose = Math.min(t.loose ?? d, d); t.cause = chainCause(t, d); redated++;
+        }
+      }
+      marksRun.redated = redated;
+      console.log(`Drop-offs dated again from the chain (rules.drop_off_chain): ${redated}.`);
+    } catch (e) { marksRun.redate_error = redactUrl(e); console.log(`\nLiquidity at the marks: dating again stopped (${marksRun.redate_error}).`); }
   }
   const rc = ruleCheck(scene, { day, W });
   // counted from candles or from CoinGecko's token totals, which a snapshot doesn't keep: carried over as they were
@@ -2304,10 +2622,10 @@ async function rejudge() {
   const snapshot = {
     ...old,
     rejudged: {
-      about: 'A TEST snapshot, never published: an existing snapshot judged again offline under the liquidity rule of scripts/fetch-snapshot.mjs (--rejudge). Every token keeps what the original run read from CoinGecko; only liquidity is read again, on Solana, at the time below. A token that no longer counts as still trading has the snapshot time as its drop-off and no pale phase (a run reads both from its candles).',
+      about: 'A TEST snapshot, never published: an existing snapshot judged again offline under the liquidity rule of scripts/fetch-snapshot.mjs (--rejudge). Every token keeps what the original run read from CoinGecko; only liquidity is read again, on Solana, at the time below. A token that no longer counts as still trading has the snapshot time as its drop-off and no pale phase (a run reads both from its candles). With --marks, the launches with a mark due are read at it (rules.liquidity_at_mark) and drop-offs are dated from the chain (rules.drop_off_chain); their series is cut in proportion to the new drop-off and their peak taken from it (a run reads both from its candles).',
       from_snapshot: old.generated_at, read_at: new Date().toISOString(), dropped_off_by_this_rule: dropped, still_trading_again_by_this_rule: back,
     },
-    source: SOURCE, rules: RULES, run: { ...old.run, onchain: onchainRun }, rule_check: rc,
+    source: SOURCE, rules: RULES, run: { ...old.run, onchain: onchainRun, ...(marksRun ? { marks: marksRun } : {}) }, rule_check: rc,
     warning_signs: warningBlock(scene, old.warning_signs?.run), tokens: scene.map(t => tokenRecord(t, day)),
   };
   mkdirSync(dirname(OUT), { recursive: true });
