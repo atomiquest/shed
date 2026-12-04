@@ -76,7 +76,7 @@ const tint=(h,a)=>`rgba(${rgb(h).join(',')},${a})`;
 const hexA=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,'0');
 const lerp=(a,b,m)=>{const x=rgb(a),y=rgb(b);return`rgb(${x.map((v,i)=>v+(y[i]-v)*m|0).join(',')})`};
 const mixHex=(a,b,m)=>{const x=rgb(a),y=rgb(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*m).toString(16).padStart(2,'0')).join('')};
-{const v={bg:P.ground,bark:P.bark,deep:P.deep,skin:P.skin,skin2:P.skinLight,shed:P.shed,ink:P.ink,mute:P.mute,line:P.line,'line-hi':P.lineHi,hint:P.hint,'on-skin':P.onSkin,red:P.red,'red-hi':P.redHi,warn:P.warn,pale:P.pale,tip:hexA(P.tip,.95),scrim:hexA(P.dusk,.85),pressed:hexA(P.skin,.08)};
+{const v={bg:P.ground,bark:P.bark,deep:P.deep,skin:P.skin,skin2:P.skinLight,shed:P.shed,ink:P.ink,mute:P.mute,line:P.line,'line-hi':P.lineHi,hint:P.hint,'on-skin':P.onSkin,red:P.red,'red-hi':P.redHi,warn:P.warn,pale:P.pale,tip:hexA(P.tip,.95),'tip-solid':P.tip,scrim:hexA(P.dusk,.85),pressed:hexA(P.skin,.08)};
  for(const k in v)document.documentElement.style.setProperty('--'+k,v[k])}
 </script>
 <style>
@@ -177,7 +177,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .alive{position:absolute;z-index:1;display:flex;align-items:flex-end;justify-content:flex-start;min-width:44px;min-height:44px;padding:0 4px;border:0;border-radius:8px;background:transparent;color:var(--skin2);font:600 13px/1 Figtree,sans-serif;cursor:pointer}
 .alive:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.alive .ahint{padding:0 0 6px 12px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .alive[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.alist{position:absolute;z-index:3;overflow:auto;width:min(320px,calc(100% - 24px));padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
+.alist{position:absolute;z-index:3;overflow:auto;width:min(320px,calc(100% - 24px));padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip-solid);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
 .alist h3{margin:0 0 2px;font:600 15px/1.3 Figtree,sans-serif}.alist h3+ul{margin-bottom:8px}.alist ul{list-style:none;margin:0;padding:0}.alist li{border-top:1px solid var(--line)}.alist li:first-child{border-top:0}
 .alist li button{display:block;width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--mute);font:inherit;text-align:start;cursor:pointer}.alist li button:hover{color:var(--ink)}.alist li b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .alist p{margin:0 0 8px;color:var(--mute)}.alist .own{margin:4px 0 0;font-size:13px;color:var(--hint)}
@@ -221,6 +221,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dsrc{margin:6px 0 0;font-size:13px}.dsrc .attr{font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
+@media(max-width:1100px){.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1;margin:0}}
 @media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1}.wcheck .wform input{flex-basis:260px}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
@@ -278,7 +279,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <!-- design edit 16: the way into the cards without tapping a scale. A button over the "N still trading" words the end of the
         playback draws by the shoulders; it lists the tokens still trading (and those trading with liquidity unknown), each opening its card -->
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
-   <div class="alist" id="alist" role="region" aria-labelledby="alivet" hidden></div></section>
+   <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading <i class="sw p"></i>Pale: about to stop, or stopped<span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
 </main>
@@ -1906,7 +1907,7 @@ function aliveOpen(){window.gcEvent&&window.gcEvent('still-trading-list');
  const out=[];if(live.length)out.push(...group(`Still trading (${fmt(live.length)})`,live));if(unk.length)out.push(...group(`Trading, liquidity unknown (${fmt(unk.length)})`,unk));
  if(!out.length){const q=document.createElement('p');q.textContent=MODE==='wallet'?"None of this wallet's launchpad tokens is trading now.":filter?`None of these ${LPM[filter]?LPM[filter].name+' ':''}launches is trading now.`:'None of these launches is trading now.';out.push(q)}
  else{const q=document.createElement('p');q.className='own';q.textContent=isSample()?(MODE==='wallet'?'Made-up sample wallet, not CoinGecko data.':'Sample data for the design preview, not CoinGecko data.'):lqAll()?"These labels are SHED's, from CoinGecko data and SHED's reads on Solana.":"These labels are SHED's, from CoinGecko data.";out.push(q)}
- alist.replaceChildren(...out);alist.hidden=false;alist.scrollTop=0;aliveBtn.setAttribute('aria-expanded','true')}
+ alist.replaceChildren(...out);alist.hidden=false;alist.scrollTop=0;aliveBtn.setAttribute('aria-expanded','true');alist.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
 aliveBtn.addEventListener('click',()=>{if(aliveBtn.getAttribute('aria-expanded')==='true')aliveClose();else aliveOpen()});
 alist.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();aliveClose()}});
 aliveBtn.addEventListener('keydown',e=>{if(e.key==='Escape'&&aliveBtn.getAttribute('aria-expanded')==='true'){e.preventDefault();aliveClose()}});
