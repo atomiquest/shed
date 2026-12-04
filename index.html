@@ -439,7 +439,8 @@ let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WA
    pinched in by TAIL.notch where it joins. A dropped end is dead all over: its pale scales, and dead skin for every scale
    that holds no token (P.deadSkin, P.deadLine; droppedTail), which it turns to as it cracks (skinTiles).
    How fallen ends are laid (simulateDrops; qa, 4 Dec): up to TAIL.tries throws, a short end pushed up to TAIL.scatter
-   sideways, one longer than TAIL.wide of the scene's width to the scene's edge, bent as a TAIL.bow one, the heap up to
+   sideways, one longer than TAIL.wide of the scene's width to the scene's edge, bent as a TAIL.bow one, its thin end
+   keeping some of its curl (TAIL.curl: how far it turns, where along the taper it starts, how tight, and the shares of it tried where it would cover a scale), the heap up to
    TAIL.heap times the hips' width tall. A short end also keeps TAIL.gap clear of every end still lying there, the one the
    ants are taking included (a long end has no room to: it counts only the ends that stay). The end game (schedule): what stops in the last TAIL.rushS seconds of the timeline
    moves faster, down to TAIL.rush of each time.
@@ -449,7 +450,7 @@ let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WA
    SK: the break plane, along the spine (fK in spine steps; iK, the spine point a fallen end starts from); SEGL: every break
    plane from the base to the tip; TEND: 1 for a scale of the end (ENDQ: its whole scales, as places in TT; ENDC: its cut ones); pileL: the heap's left edge; antN and antSecs: the ants
    that carry an end off and how long they take, by its size (carryPlan). */
-const TAIL={rows:3,base:5,per:5.5,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,rush:.5,rushS:2};
+const TAIL={rows:3,base:5,per:5.5,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2};
 const dropN=d=>{const raw=d/TAIL.per,st=Math.max(1,10**Math.floor(Math.log10(Math.max(1,raw)))/2);return Math.max(1,Math.round(raw/st)*st)};
 let iK=0,fK=0,SK=0,SEGL=[],TEND=new Uint8Array(0),ENDQ=[],ENDC=[],TWK=[0,0],pileL=0,antN=0,antSecs=3;
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0,wasP=false,lastPlay=0;
@@ -582,12 +583,27 @@ function simulateDrops(drops){
  // to the left, then to the right, by up to TAIL.scatter where the scene is wide enough), thick end to either side in turn
  const wide=len>G.w*TAIL.wide,near=Math.min(TAIL.scatter,Math.max(0,(G.w-len)/2-24));
  // one throw of end ci (j: which try; the first is as described, the others change the bend, then the way round, then the side)
- const lay=(ci,j)=>{const r=mul(4242+ci*97+j*7919),L=[0,2,1,3][ci%4];
-  // each end relaxes into its own gentle bend, either way (5 to 14% of its length; a long, thick end bends as a TAIL.bow one)
-  const bow=(r()<.5?-1:1)*(.05+r()*.09)*Math.min(len,TAIL.bow),lx=new Float32Array(n),ly=new Float32Array(n);let by=0;for(let q=0;q<n;q++){const s=q*STEP;lx[q]=s-sc;ly[q]=-bow*Math.sin(Math.PI*s/len);by+=ly[q]*wq(q)}by/=sw;for(let q=0;q<n;q++)ly[q]-=by;
+ const lay=(ci,j,less)=>{const r=mul(4242+ci*97+j*7919),L=[0,2,1,3][ci%4];
+  const s0=wide?(L%2?1:-1):[0,-1,1][ci%3],side=j<3?s0:j>6?s0:[0,-1,1].filter(v=>v!==s0)[(j-3)%2],o0=wide?L%2:ci%2,right=j===2||j>4?1-o0:o0;
+  // each end relaxes into its own shape, a piece of tail and not a wedge (atomiquest, 4 Dec): a gentle bend along its length
+  // (5 to 14% of its length; a long, thick end bends as a TAIL.bow one) and a tip that keeps some of its curl. The curl turns
+  // up, away from the ground, whichever way round the end lies (hk), by TAIL.curl.turn radians in all, seeded; it starts where
+  // the tail is thinner than TAIL.curl.w[1] of the hips and is full where thinner than w[0], and it is never tighter than
+  // the scales on the inside of the bend have room for (bend x half the width at most TAIL.curl.tight, less where the
+  // twitch bends it too). A short end bows the way its tip curls; a long one either way
+  const bs=r()<.5?-1:1,hk=right?1:-1,bow=(wide?bs:hk)*(.05+r()*.09)*Math.min(len,TAIL.bow),lx=new Float32Array(n),ly=new Float32Array(n);
+  {const C=TAIL.curl,want=(C.turn[0]+r()*(C.turn[1]-C.turn[0]))*less,hw=q=>(wq(q)+wq(q+1))/4,
+    room=q=>{const h=hw(q);return[smooth(clamp01((C.w[1]*HIPW-h)/((C.w[1]-C.w[0])*HIPW))),Math.max(0,Math.min(C.tight,C.tight+.02-.11*h/(wq(0)/2)))/h]},
+    turn=c=>{let t=0;for(let q=0;q<n-1;q++){const [rm,mx]=room(q);t+=Math.min(c*rm/hw(q),mx)*STEP}return t};
+   let c=C.tight;if(turn(c)>want){let lo=0;for(let it=0;it<20;it++){const m=(lo+c)/2;if(turn(m)>want)c=m;else lo=m}}
+   let a=0,mx=0,my=0;for(let q=1;q<n;q++){const [rm,cap]=room(q-1),t=Math.atan(-bow*Math.PI/len*Math.cos(Math.PI*(q-.5)*STEP/len))+hk*a;a+=Math.min(c*rm/hw(q-1),cap)*STEP;
+    lx[q]=lx[q-1]+STEP*Math.cos(t);ly[q]=ly[q-1]+STEP*Math.sin(t);mx+=lx[q]*wq(q);my+=ly[q]*wq(q)}
+   // about its centre of weight, which lies straight along from its thick end, as on the curled tail (th0)
+   mx/=sw;my/=sw;const d=Math.hypot(mx,my)||1,ca=mx/d,sa=my/d;for(let q=0;q<n;q++){const x=lx[q]-mx,y=ly[q]-my;lx[q]=x*ca+y*sa;ly[q]=y*ca-x*sa}}
   const ths=angles(lx,ly),k2=Math.round((thc[0]-ths[0])/TAU);for(let q=0;q<n;q++)ths[q]+=k2*TAU;
   const ball=[];for(let q=0;q<n;q+=4)ball.push([lx[q],ly[q],Math.max(2,wq(q)/2)]);
-  const s0=wide?(L%2?1:-1):[0,-1,1][ci%3],side=j<3?s0:j>6?s0:[0,-1,1].filter(v=>v!==s0)[(j-3)%2],o0=wide?L%2:ci%2,right=j===2||j>4?1-o0:o0;
+  // how far it reaches to either side of its centre of weight, lying flat
+  let exL=0,exR=0;for(let q=0;q<n;q++){exL=Math.max(exL,-lx[q]);exR=Math.max(exR,lx[q])}
   // its ground line. A long end hangs lower than the lines farther back when it breaks off, and one that turns the long way
   // round passes upright: it meets its line only once it is most of the way down (0.6 of tf) and clear above it (clear).
   // And the way round it must turn to lie with its thick end on the side wanted
@@ -595,8 +611,8 @@ function simulateDrops(drops){
   // its spin, aimed (a little fast rather than slow) so that it comes down flat on that line (after tf seconds) with its thick end on the
   // side wanted; and its push, to where its centre of weight should come to rest (it slides on for about 0.15 s after it lands)
   const tf=Math.sqrt(2*Math.max(25,gT-wq(Math.round(sc/STEP))/2-ry)/2200),w0=(aim-th0)/tf*(.95+.2*r());
-  const go=wide?(side<0?8+(right?len-sc:sc)-rx:side>0?G.w-8-(right?sc:len-sc)-rx:0):side*near;
-  const run=vx0=>{let x=rx,y=ry,th=th0,vx=vx0,vy=vy0,w=w0,still=0,t1=-1,clear=0;const path=[];
+  const go=wide?(side<0?8+(right?exR:exL)-rx:side>0?G.w-8-(right?exL:exR)-rx:0):side*near;
+  const run=vx0=>{let x=rx,y=ry,th=th0,vx=vx0,vy=vy0,w=w0,still=0,t1=-1,clear=0,up=0,upMax=0;const path=[];
    for(let st=0;st<240*4.5;st++){const dt=1/240;vy+=2200*dt;x+=vx*dt;y+=vy*dt;th+=w*dt;const ca=Math.cos(th),sa=Math.sin(th);let pen=0,touch=false,deep=false;
     for(const [bx,by2,br] of ball){const ox2=bx*ca-by2*sa,oy2=bx*sa+by2*ca,px=x+ox2,py=y+oy2;
      // (the scene's edges stop its middle line, not its sides: at rest its cut end stands square to the ground, right at the edge)
@@ -604,33 +620,39 @@ function simulateDrops(drops){
      const d=py+br-gT;if(d>0&&!clear)deep=true;else if(d>0){touch=true;pen=Math.max(pen,d);const vrel=vy+w*ox2;if(vrel>0){const j=1.15*vrel/(1+ox2*ox2/I);vy-=j;w-=ox2*j/I}}}
     if(!clear&&(deep?y>gT:st>144*tf))clear=deep?2:1;
     if(touch){y-=pen*.8;vx*=.975;w*=.95;if(t1<0)t1=st}
+    if(t1>=0){if(Math.abs(sa)>=.5){if(++up>upMax)upMax=up}else up=0}
     if(st%4===0)path.push(x,y,th);
     // calmer (designer, 3 Dec): it stops once nearly still for 0.2 s, or a second after it first touches (as its twitch
     // ends; 1.5 s before the qa of 4 Dec); never while it stands on end
     still=touch&&Math.abs(vx)<15&&Math.abs(vy)<15&&Math.abs(w)<.12?still+1:0;if(Math.abs(sa)<.5&&((still>48&&st>240*.5)||(t1>=0&&st-t1>240*TAIL.twitch&&Math.abs(vx)<40&&Math.abs(vy)<40&&Math.abs(w)<.3)))break}
-   return{x,y,th,path,t1,clear}};
+   return{x,y,th,path,t1,clear,upMax}};
   // a long end is thrown twice: the second time with the push that takes it the whole way, going by how far the first took it
   const v0=go/(tf+.15)+(r()-.5)*(wide?0:side?80:160);let R=run(v0);
   if(wide&&side&&Math.abs(R.x-rx)>20&&Math.abs(R.x-rx-go)>2)R=run(v0*go/(R.x-rx));
-  const {x,y,th,path,t1,clear}=R,o={lx,ly,ths,path:Float32Array.from(path),T:path.length/3/60,tL:t1<0?path.length/3/60:t1/240};
-  // a throw that never swings clear of its line, touches down almost at once or is still moving when it is stopped is no good
-  {const z=path.length-3;o.bad=clear!==1||o.tL<.15||Math.hypot(x-path[z],y-path[z+1])+len/2*Math.abs(th-path[z+2])>4}
+  const {x,y,th,path,t1,clear,upMax}=R,o={lx,ly,ths,path:Float32Array.from(path),T:path.length/3/60,tL:t1<0?path.length/3/60:t1/240,up:upMax/240};
+  // a throw that never swings clear of its line, touches down almost at once, is still moving when it is stopped or comes
+  // to rest the other way up (it would stand on its curled tip) is no good
+  {const z=path.length-3;o.bad=clear!==1||o.tL<.15||Math.hypot(x-path[z],y-path[z+1])+len/2*Math.abs(th-path[z+2])>4||Math.cos(th-aim)<.5}
   // where it lies
   const ca=Math.cos(th),sa=Math.sin(th);o.fx=new Float32Array(n);o.fy=new Float32Array(n);for(let q=0;q<n;q++){o.fx[q]=x+lx[q]*ca-ly[q]*sa;o.fy[q]=y+lx[q]*sa+ly[q]*ca}
-  [o.fnx,o.fny]=normalsOf(o.fx,o.fy);o.at=[x,y,ca,sa];return o};
+  [o.fnx,o.fny]=normalsOf(o.fx,o.fy);return o};
  // where the whole scales of an end lie on the ground, and how many of them, in the ends still lying there as a new one
  // breaks off (the CARRY.keep before it, and any older one the ants have not finished: ends can drop faster than the ants
- // work), the new one would cover or, for a short end, come within TAIL.gap of: a scale is under it when, along the new
- // end's own length, it is within half its width of its middle line
+ // work), the new one would cover or, for a short end, come within TAIL.gap of. The new end is marked on a coarse grid of
+ // the foot of the tree (cells CW across: every half step along it, across its width), so its bend and curl count
  const spots=c=>{const o=new Float32Array(ENDQ.length*2);ENDQ.forEach((q,z)=>{const [x,y]=tailAt(c.fx,c.fy,c.fnx,c.fny,TT[q],1);o[z*2]=x;o[z*2+1]=y});return o};
  const lies=(cj,ci)=>{const t=drops[cj+CARRY.keep];return cj>=ci-CARRY.keep||!wide&&t.drop+Math.max(t.T,t.tL+TAIL.twitch)+antSecs>drops[ci].drop},mg=wide?.6:TAIL.gap;
- const cover=(o,ci)=>{const [x,y,ca,sa]=o.at;let k=0;
-  for(let cj=Math.max(0,ci-CARRY.keep-3);cj<ci;cj++){if(!lies(cj,ci))continue;const S=drops[cj].spots;for(let z=0;z<S.length;z+=2){const dx=S[z]-x,dy=S[z+1]-y,q=Math.round((dx*ca+dy*sa+sc)/STEP);if(q>=0&&q<n&&Math.abs(dy*ca-dx*sa-o.ly[q])<wq(q)/2+mg)k++}}return k};
+ const CW=1.5,gw=Math.ceil((G.w+40)/CW),gh=Math.ceil(320/CW),gy0=G.ground-300,grid=new Uint8Array(gw*gh),cell=(x,y)=>{const a=Math.floor((x+20)/CW),b=Math.floor((y-gy0)/CW);return a>=0&&a<gw&&b>=0&&b<gh?b*gw+a:-1};
+ const cover=(o,ci)=>{let k=0,any=false;for(let cj=Math.max(0,ci-CARRY.keep-3);cj<ci;cj++)if(lies(cj,ci))any=true;if(!any)return 0;
+  grid.fill(0);for(let h=0;h<2*n-1;h++){const q=h>>1,b=q+(h&1),x=(o.fx[q]+o.fx[b])/2,y=(o.fy[q]+o.fy[b])/2,nx=(o.fnx[q]+o.fnx[b])/2,ny=(o.fny[q]+o.fny[b])/2,hw=(wq(q)+wq(b))/4+mg;
+   for(let u=-hw;;u+=CW/2){if(u>hw)u=hw;const g=cell(x+nx*u,y+ny*u);if(g>=0)grid[g]=1;if(u>=hw)break}}
+  for(let cj=Math.max(0,ci-CARRY.keep-3);cj<ci;cj++){if(!lies(cj,ci))continue;const S=drops[cj].spots;for(let z=0;z<S.length;z+=2){const g=cell(S[z],S[z+1]);if(g>=0&&grid[g])k++}}return k};
  drops.forEach((c,ci)=>{
   // of up to TAIL.tries seeded throws, the first that covers no scale of the ends before it, or else the one that covers
-  // fewest. A long end keeps to its side and its way round unless another throw covers clearly fewer (by over 3 in 100
+  // fewest; one that stands on end for over TAIL.stand seconds after it touches down, before it topples, only if no other will do (qa, 4 Dec). Each is thrown with its whole curl first and, while that covers a scale, with less of it (TAIL.curl.less): a tip
+  // curls as far as it has room. A long end keeps to its side and its way round unless another throw covers clearly fewer (by over 3 in 100
   // of an end's scales), and a throw that covers 1 in 100 or fewer will do: the next ends count on finding it there
-  const tol=wide?ENDQ.length/100:0;let best=null,bc=Infinity;for(let j=0;j<TAIL.tries&&bc>tol;j++){const o=lay(ci,j),k=cover(o,ci)+(o.bad?1e6:0)+(j>1?3*tol:0);if(k<bc){bc=k;best=o}}
+  const tol=wide?ENDQ.length/100:0;let best=null,bc=Infinity;for(let j=0;j<TAIL.tries&&bc>tol;j++)for(const f of TAIL.curl.less){const o=lay(ci,j,f),k=cover(o,ci)+(o.bad?1e6:0)+(o.up>TAIL.stand?1e5:0)+(j>1?3*tol:0);if(k<bc){bc=k;best=o}if(!(k>0))break}
   Object.assign(c,best,{cxl,cyl,thc,sc});c.spots=spots(c)});
  return 0
 }
