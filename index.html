@@ -387,9 +387,15 @@ const kf=(arr,t)=>{for(let i=1;i<arr.length;i++)if(t<=arr[i][0]){const a=arr[i-1
 const HIPW=kf(BODY,1),tailW=f=>HIPW*kf(TAILW,Math.max(0,Math.min(1,f)));
 function sampleCR(P,per){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<per;s++){const t=s/per,t2=t*t,t3=t2*t,f=d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
 function resample(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=c[c.length-1],x=[],y=[];let j=0;for(let s=0;s<=L;s+=STEP){while(j<c.length-2&&c[j+1]<s)j++;const f=(s-c[j])/((c[j+1]-c[j])||1);x.push(p[j][0]+(p[j+1][0]-p[j][0])*f);y.push(p[j][1]+(p[j+1][1]-p[j][1])*f)}return{x:Float32Array.from(x),y:Float32Array.from(y)}}
-// the tail's control points: straight down from the vent, then a log spiral turning right and up (a wallet gecko may curl left)
-function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0*lb,o=[],sg=MORPH&&MORPH.curl<0?-1:1;for(const f of [.3,.65,1])o.push([vx,vy+L1*f]);
- const cx=vx+sg*r0,cy=vy+L1;for(let q=.25;q<=TAILP.sweep+1e-9;q+=.25){const r=r0*Math.exp(-TAILP.b*q),th=Math.PI-q;o.push([cx+sg*r*Math.cos(th),cy+r*Math.sin(th)])}return o}
+// the tail's control points: straight down from the vent, then a log spiral turning right and up (a wallet gecko may curl left).
+// Between the two, an easing bend (design edit 7). A log spiral leaves its start leaning atan(b) into the turn, so joined
+// straight onto it the spline wiggled: 60 degrees and back within 18 units, a crease inside the bend that no scale could
+// follow. Now the last stretch of the straight part (ez long) turns into that lean at an evenly growing rate and ends dx to
+// the curl's side, where the spiral starts; the points before it are about a curl step apart, so the spline keeps an even pace
+function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0*lb,o=[],sg=MORPH&&MORPH.curl<0?-1:1;
+ const lean=Math.atan(TAILP.b),ez=2*lean*r0*Math.hypot(1,TAILP.b),dx=ez*lean/3;
+ for(const f of [.3,.65])o.push([vx,vy+L1*f]);o.push([vx,vy+L1-ez*1.5],[vx,vy+L1-ez],[vx+sg*dx/8,vy+L1-ez/2]);
+ const cx=vx+sg*(r0+dx),cy=vy+L1;for(let q=0;q<=TAILP.sweep+1e-9;q+=.25){const r=r0*Math.exp(-TAILP.b*q),th=Math.PI-q;o.push([cx+sg*r*Math.cos(th),cy+r*Math.sin(th)])}return o}
 
 /* per token: where it is drawn now and how big (SX,SY,CS; VIS 1 = clickable), its place across the back (Q), its pile position,
    and its schedule in playback seconds */
@@ -398,8 +404,14 @@ function alloc(){LAST=new Int32Array(N).fill(-1);EM=new Float32Array(N).fill(NaN
 alloc();
 const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,ipv=0,iHip=0,iSh=0,iB=0,RW,BNX,BNY;
 /* the skin: tiles (hexagonal scales) in the body's own coordinates. Per tile: spine index, offset across, radius, kind, shade.
-   Kinds: 0 head and body, 1 a row on the back that tokens use (hips to shoulders), 2 the tail. */
+   Kinds: 0 head and body, 1 a scale on the back that tokens use (hips to shoulders), 2 the tail.
+   Since design edit 7 a tile also has: its distance along the spine from that index (TDS), so rows sit exactly where the
+   lattice puts them; its place and size on the gecko lying straight (TU across, TR0 radius, TDS0 along), which a dropped
+   tail relaxes into; and, where the outline cuts it, the corners of what is left (TCUT: where they start in CUTS, or -1
+   for a whole scale; TCUT0 for the tail lying straight). TE lists the tail's cut scales; KAP is how much the rest pose
+   bends at each point of the spine, HK how much more the neck bends right now as the head turns. */
 let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],PATCH=1,occ,tokTile;
+let TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE=[],KAP,HK,NBR=[];
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
 let MORPH=null,SKC=P.scales;
 /* the tail: CAP dead per tail, filled tip first; cycles of filling and dropping; the tail now */
@@ -440,9 +452,11 @@ function schedule(){
  ORD=[...toks.keys()].sort((a,b)=>toks[a].L-toks[b].L);
  {const live=[];for(const i of ORD){const t=toks[i];for(let q=live.length-1;q>=0;q--){const u=toks[live[q]];if(u.L<t.L-.25||u.D<=t.L)live.splice(q,1)}
   const used=new Array(13).fill(0);for(const j of live)used[Q[j]]++;let q=0;for(let z=1;z<13;z++)if(used[z]<used[q])q=z;Q[i]=q;live.push(i)}}
- // the tail holds CAP dead tokens (docs/specs/hourglass.md, rules 3 and 4); the skin is laid out to match
+ // the tail holds CAP dead tokens (docs/specs/hourglass.md, rules 3 and 4). For all of Solana that is one for every whole
+ // scale of the tail, counted by tiles() once the skin is laid out (design edit 7: the tail's scales are SKIN.tail of the
+ // back's and never under SKIN.tailMin across); a wallet's tail is sized to the wallet and each of its dead takes a patch of scales
  const dead=[];for(let i=0;i<N;i++){cycOf[i]=-1;if(Number.isFinite(pD[i]))dead.push(i)}
- CAP=MODE==='wallet'?Math.max(5,Math.ceil(N/3)):Math.max(100,Math.round(dead.length/6.5/50)*50);
+ CAP=MODE==='wallet'?Math.max(5,Math.ceil(N/3)):0;
  tiles();
  dead.sort((a,b)=>toks[a].D-toks[b].D||pDet[a]-pDet[b]);
  const freeSlots=()=>[...Array(CAP).keys()];
@@ -470,7 +484,7 @@ function schedule(){
   if(dy<=0)break;ground+=Math.ceil(Math.min(dy,HIPW/2))}
  G.h=G.ground+14;pileTop=G.ground;
  for(const c of drops){c.settle=c.drop+Math.max(1.5,c.T);P_END=Math.max(P_END,c.settle+.6);if(drops.indexOf(c)>=drops.length-CARRY.keep)for(let q=0;q<n;q++)for(const sg of [1,-1])pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[iB+q]/2*sg);
-  for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[c.fx[m-iB]+c.fnx[m-iB]*lat,c.fy[m-iB]+c.fny[m-iB]*lat]);PX[i]=x;PY[i]=y}}
+  for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],t=>tailAt(c.fx,c.fy,c.fnx,c.fny,t,1));PX[i]=x;PY[i]=y}}
  // the ants' plan: which tail each landing sends them for, and when each of its scales leaves (design edit 3)
  DROPS=drops;carryPlan();
  // which pile scales are hidden under a newer tail: the first later tail that covers it (1 + its number). Every later tail
@@ -533,7 +547,8 @@ function fallPose(c,dt){const f=Math.min(c.path.length/3-1,dt*60),a=Math.floor(f
 function normalsOf(x,y){const n=x.length,nx=new Float32Array(n),ny=new Float32Array(n);for(let q=0;q<n;q++){const a=Math.max(0,q-1),b=Math.min(n-1,q+1),tx=x[b]-x[a],ty=y[b]-y[a],l=Math.hypot(tx,ty)||1;nx[q]=-ty/l;ny[q]=tx/l}return[nx,ny]}
 // the centre of a tail slot (one tile, or a patch of tiles in a wallet), given a mapping from (spine index, offset) to a point
 // a wallet's tail (freeze queue item 6): each dead token's patch is a compact round spot instead of a run of tiles in row
-// order, which read as bands across the tail. Rows under 3 tiles wide (the thin tip of the curl) stay skin. CAP centres are
+// order, which read as bands across the tail. Rows under 4 whole tiles wide (the thin end of the curl; 3 of the bigger tiles
+// before design edit 7) stay skin. CAP centres are
 // spread over the rest (farthest point first, then three rounds of moving each to the middle of its tiles); each takes the
 // tiles nearest to it and to no other centre, closest first, keeping 1.2 tiles clear of every other spot, and all spots are
 // cut to the smallest one's size (at most 70% of an even share, so skin shows between them; on a small wallet's wide tiles,
@@ -541,7 +556,7 @@ function normalsOf(x,y){const n=x.length,nx=new Float32Array(n),ny=new Float32Ar
 // randomness here: which spot a token gets is already its random slot (QA, 3 Dec)
 function clusterTail(all){
  const rowN=new Map();for(const t of TT){const r=all[t][4];rowN.set(r,(rowN.get(r)||0)+1)}
- const keep=TT.filter(t=>rowN.get(all[t][4])>=3),thin=TT.filter(t=>rowN.get(all[t][4])<3);
+ const keep=TT.filter(t=>rowN.get(all[t][4])>=4),thin=TT.filter(t=>rowN.get(all[t][4])<4);
  const n=keep.length,U=keep.map(t=>all[t][4]),V=keep.map(t=>all[t][1]),d2=(a,b)=>(U[a]-U[b])**2+(V[a]-V[b])**2;
  if(n<CAP)return;
  const wide=Math.max(...rowN.values());let K0=Math.max(1,Math.floor(PATCH*.7));if(CAP<=10)K0=Math.max(1,Math.min(K0,Math.floor(wide*wide/2)));
@@ -560,37 +575,99 @@ function clusterTail(all){
  for(const g of got)for(const a of g.splice(K))used[a]=0;
  const rest=[];for(let a=0;a<n;a++)if(!used[a])rest.push(keep[a]);
  TT=got.flatMap(g=>g.map(a=>keep[a])).concat(rest,thin);PATCH=K}
-function patchCentre(q,f){let x=0,y=0;for(let j=0;j<PATCH;j++){const t=TT[q*PATCH+j],[a,b]=f(TI[t],TLT[t]);x+=a;y+=b}return[x/PATCH,y/PATCH]}
-/* Lay the skin out once per data set: rows across the body, each staggered by half a scale, scales shrinking where the skin
-   narrows. The tail's scale size is the largest that gives CAP tiles (a wallet keeps the full tail's size, and each of its dead
-   takes a patch of tiles); the back's scales are as big as the tail's at the base, but no bigger than 13 across the widest part
-   of the back, so every band has room for the most tokens alive at once in it. */
-function rowsOf(d,s0,s1){const o=[];let s=s0,j=0;while(s<s1){const i=Math.min(M-1,Math.round(s/STEP)),w=RW[i]*.94,m=Math.max(1,Math.round(w/d)),tw=w/m;o.push([s,i,m,tw,j]);s+=Math.max(1.6,tw*.866);j++}return o}
+function patchCentre(q,f){let x=0,y=0;for(let j=0;j<PATCH;j++){const [a,b]=f(TT[q*PATCH+j]);x+=a;y+=b}return[x/PATCH,y/PATCH]}
+// where tail scale t is on a tail that is off the gecko: along the line (cx, cy) with normals (nx, ny), its curl relaxed by e
+// (0: places and sizes as on the curled tail; 1: the straight lattice's own, as the tail lies on the ground)
+function tailAt(cx,cy,nx,ny,t,e){const m=TI[t]-iB,l=TLT[t]+(TU[t]-TLT[t])*e,d=TDS[t]+(TDS0[t]-TDS[t])*e;return[cx[m]+nx[m]*l+ny[m]*d,cy[m]+ny[m]*l-nx[m]*d]}
+/* Lay the skin out once per data set (design edit 7, atomiquest, 3 Dec: bigger on the back, smaller on the tail, and clean).
+   Every scale is a regular hexagon, the logo's scale, with its points along the spine so that rows run straight across the
+   body. Two lattices, both rigid on the gecko lying straight (along the spine × across): one over the head and body, a finer
+   one over the tail (SKIN.tail of the back's, but never under SKIN.tailMin), meeting in a straight seam where the tail breaks off. Rows are staggered by
+   half a scale and nothing is squeezed to fit a width: the outline cuts the lattice. A scale whose hexagon lies whole inside
+   the outline is a whole tile; one the outline crosses is cut cleanly along it and is skin, never a token's; a sliver under
+   SKIN.sliver of a scale is left out.
+   The back: a whole number of rows fits a band step, so every band line runs between two rows. The scales are as big as the busiest
+   moment allows: the fewest rows to a step at which every band has a whole scale, with room for a red scale and its dark
+   edge inside the outline, for the most tokens ever alive in it at once (sampled through the playback, SKIN.spare to spare),
+   and never bigger than SKIN.max across, so a quiet period or a small wallet keeps a skin of small scales. SKIN.max is also what
+   keeps the back from re-tiling between two data refreshes: it sets the size in every view on today's data (6 or 7 rows to a
+   step, about 8 to 8.7 across), with room for a busiest moment well above today's, and the count only takes over past that.
+   The tail: every whole scale holds one dead token, so CAP is their number (a wallet keeps its own CAP and each of its dead
+   takes a patch). Round the curl the lattice bends with the tail: across each row the scales get smaller toward the inside
+   of the bend and bigger toward the outside, in step with the room there (1 - bend × offset), so they stay regular and
+   never overlap; the dropped tail relaxes back into the straight lattice (tailAt).
+   SKIN: max, the widest a back scale may be; tail, the tail's scales as a share of the back's; tailMin, the smallest a tail
+   scale may be (6 units is 4 CSS px on a 390 px phone; under that the tail turns to speckle and a scale is hard to hit), so
+   the share eases toward 1 as the back's scales get small, and the tail's are never bigger than the back's; spare, room kept over a band's
+   busiest moment; mark, room for the dark warning edge (its width on a stage half the scene's size); sliver, the smallest
+   share of a scale worth drawing at an edge; seam, half the gap between the body's skin and the tail's. */
+const S3=Math.sqrt(3),SKIN={max:9,tail:.6,tailMin:6,spare:1.08,mark:2.8,sliver:.2,seam:.5};
 function tiles(){
- const s0=iB*STEP+1,cnt=d=>rowsOf(d,s0,Ltot-1).reduce((a,r)=>a+r[2],0),want=MODE==='wallet'?Math.max(CAP,350):CAP;
- let lo=1.5,hi=40;for(let it=0;it<30;it++){const m=(lo+hi)/2;if(cnt(m)>=want)lo=m;else hi=m}dTail=lo;
- // the back's scales: as big as the tail's, but small enough that every band has room for the most tokens ever alive in it at once
- // (sampled through the playback, with 8% to spare), so no token ever lacks a scale
+ // the most tokens ever alive at once in each band
  const peak=new Array(BANDS.length).fill(0);{const k=new Array(BANDS.length);for(let st=0;st<=1600;st++){const T1=DAYS*st/1600;k.fill(0);for(const t of toks)if(t.L<=T1&&t.D>T1)k[bandOf(ht((T1-t.L)*24))]++;for(let b=0;b<k.length;b++)peak[b]=Math.max(peak[b],k[b])}}
- const capOf=d=>{const c=new Array(BANDS.length).fill(0);for(const [s,i,m] of rowsOf(d,1,Lb+1))if(s>=sSh()-1e-6&&s<=sHip()+1e-6)c[bandOf((sHip()-s)/(sHip()-sSh()))]+=m;return c};
- dBody=Math.min(dTail,96*.94/13.2);for(let it=0;it<20;it++){const c=capOf(dBody);if(c.every((v,b)=>v>=Math.ceil(peak[b]*1.08)))break;dBody*=.96}
- const L=[];
- for(const [s,i,m,tw,j] of rowsOf(dBody,1,Lb+1)){const kind=s>=sSh()-1e-6&&s<=sHip()+1e-6?1:0;for(let c=0;c<m;c++)L.push([i,(c-(m-1)/2)*tw+(m>1?(j%2?.25:-.25)*tw:0),tw/1.732,kind,s])}
- const tl=[];for(const [s,i,m,tw,j] of rowsOf(dTail,s0,Ltot-1))for(let c=0;c<m;c++)tl.push([i,(c-(m-1)/2)*tw+(m>1?(j%2?.25:-.25)*tw:0),tw/1.732,2,s]);
- tl.sort((a,b)=>b[4]-a[4]||a[1]-b[1]);
- const all=L.concat(tl),R2=mul(91);tileN=all.length;
- TI=new Int32Array(tileN);TLT=new Float32Array(tileN);TRD=new Float32Array(tileN);TKD=new Uint8Array(tileN);TSH=new Uint8Array(tileN);occ=new Int32Array(tileN);tokTile=new Int32Array(N);
- all.forEach((a,q)=>{TI[q]=a[0];TLT[q]=a[1];TRD[q]=a[2];TKD[q]=a[3];TSH[q]=R2()*3|0});
+ // half the outline's width at s along the spine; whether every corner of a hexagon of radius r at (s, u) is mg inside it
+ const hwAt=s=>{if(s<0||s>Ltot)return 0;const f=s/STEP,a=Math.min(M-2,Math.floor(f));return(RW[a]+(RW[a+1]-RW[a])*(f-a))/2};
+ // the rest pose: a point at s along the spine and lat across; and where a point u across the straight tail sits once the tail
+ // bends (KAP), with the room there (1 at the spine of a straight tail): a row keeps its order from edge to edge
+ const rest=(s,lat)=>{const f=Math.max(0,Math.min(M-1.001,s/STEP)),a=Math.floor(f),w=f-a;return[BX[a]+(BX[a+1]-BX[a])*w+(BNX[a]+(BNX[a+1]-BNX[a])*w)*lat,BY[a]+(BY[a+1]-BY[a])*w+(BNY[a]+(BNY[a+1]-BNY[a])*w)*lat]};
+ const bend=(s,u)=>{const f=Math.max(0,Math.min(M-1.001,s/STEP)),a=Math.floor(f),hw=hwAt(s),x=Math.max(-.9,Math.min(.9,(KAP[a]+(KAP[a+1]-KAP[a])*(f-a))*hw));if(!(Math.abs(x)>1e-3))return[u,1];
+  const kp=x/hw,g=Math.sqrt(1-x*x)*Math.exp(-Math.atanh(x)/x*kp*u);return[(1-g)/kp,g]};
+ const fits=(s,u,r,mg)=>{for(let q=0;q<6;q++)if(Math.abs(u+r*HY[q])>hwAt(s+r*HX[q])-mg)return false;return true};
+ // the back: nr rows to a band step; a token's scale needs room for the red and the dark edge round it, with a little to spare
+ const s0=sHip(),s1=sSh(),step=HS*(s0-s1),tok=(s,u,R)=>fits(s,u,R*.97+SKIN.mark,0);
+ const room=n=>{const rp=step/n,R=rp/1.5,d=R*S3,c=new Array(BANDS.length).fill(0),cm=Math.ceil(60/d);for(let j=0;;j++){const s=s0-(j+.5)*rp;if(s<s1-1e-6)break;const b=bandOf((s0-s)/(s0-s1));for(let q=-cm;q<=cm;q++)if(tok(s,(q+(j&1)/2)*d,R))c[b]++}return c};
+ let nr=Math.max(2,Math.ceil(step/(S3/2*SKIN.max)-1e-9));for(let it=0;it<12&&!room(nr).every((v,b)=>v>=Math.ceil(peak[b]*SKIN.spare));it++)nr++;
+ const rp=step/nr,RB=rp/1.5;dBody=RB*S3;dTail=Math.min(dBody,Math.max(dBody*SKIN.tail,SKIN.tailMin));const RT=dTail/S3,sCut=iB*STEP;
+ // one scale of a lattice at (s, u), cell radius R, between lo and hi along the spine: whole, cut along the outline, or left out
+ const all=[],cuts=[];
+ const clip=(P,a,b,c)=>{const o=[],n=P.length;for(let q=0;q<n;q+=2){const x1=P[q],y1=P[q+1],x2=P[(q+2)%n],y2=P[(q+3)%n],d1=a*x1+b*y1-c,d2=a*x2+b*y2-c;if(d1<=0)o.push(x1,y1);if(d1<0&&d2>0||d1>0&&d2<0){const f=d1/(d1-d2);o.push(x1+(x2-x1)*f,y1+(y2-y1)*f)}}return o};
+ const put=(s,u,R,kind,lo,hi,back)=>{const r=R*.86,i=Math.max(kind===2?iB:0,Math.min(kind===2?M-1:iB,Math.round(s/STEP)));
+  if(s-r>=lo&&s+r<=hi&&fits(s,u,r,.5)){all.push([i,u,R,back&&tok(s,u,R)?1:kind,s,-1]);return}
+  // cut: by the ends, then by the outline on each side, one stretch between two of its points at a time
+  let P=[];for(let q=0;q<6;q++)P.push(s+r*HX[q],u+r*HY[q]);
+  P=clip(clip(P,-1,0,-lo),1,0,hi);
+  for(const sg of [1,-1])for(let z=Math.max(0,Math.floor((s-r)/STEP));z<=Math.min(M-2,Math.floor((s+r)/STEP))&&P.length;z++){const m=(RW[z+1]-RW[z])/2/STEP;P=clip(P,-m,sg,RW[z]/2-m*z*STEP)}
+  let ar=0;for(let q=0,n=P.length;q<n;q+=2)ar+=P[q]*P[(q+3)%n]-P[(q+2)%n]*P[q+1];
+  if(P.length<6||Math.abs(ar)/2<SKIN.sliver*1.5*S3*r*r)return;
+  all.push([i,u,R,kind,s,cuts.length,P]);cuts.push(P.length/2);for(let q=0;q<P.length;q+=2)cuts.push((P[q]-s)/r,(P[q+1]-u)/r)};
+ // head and body: rows counted from the hips, upward to the snout and downward to the seam
+ for(let j=Math.floor((s0+RB)/rp);j>=-Math.ceil((sCut-s0+RB)/rp);j--){const s=s0-(j+.5)*rp,back=j>=0&&s>=s1-1e-6,cm=Math.ceil(60/dBody);
+  for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dBody,RB,0,0,sCut-SKIN.seam,back)}
+ const L=all.length;
+ // the tail: rows from the seam to the tip
+ for(let j=0;;j++){const s=sCut+SKIN.seam+RT*.86+j*RT*1.5,cm=Math.ceil(50/dTail);if(s-RT>Ltot)break;
+  for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dTail,RT,2,sCut+SKIN.seam,Ltot,false)}
+ const tl=all.splice(L);tl.sort((a,b)=>b[4]-a[4]||a[1]-b[1]);for(const a of tl)all.push(a);
+ const R2=mul(91);tileN=all.length;
+ TI=new Int32Array(tileN);TKD=new Uint8Array(tileN);TSH=new Uint8Array(tileN);TCUT=new Int32Array(tileN);TCUT0=new Int32Array(tileN);occ=new Int32Array(tileN);tokTile=new Int32Array(N);
+ [TLT,TRD,TDS,TU,TR0,TDS0]=Array.from({length:6},()=>new Float32Array(tileN));
+ const wx=new Float32Array(tileN),wy=new Float32Array(tileN);
+ all.forEach(([i,u,R,kind,s,ct],q)=>{TI[q]=i;TU[q]=u;TR0[q]=R;TDS0[q]=s-i*STEP;TKD[q]=kind;TCUT[q]=TCUT0[q]=ct;TSH[q]=R2()*3|0;
+  const [lat,g]=kind===2?bend(s,u):[u,1];TLT[q]=lat;TRD[q]=R*g;TDS[q]=TDS0[q]*g;wx[q]=BX[i]+BNX[i]*lat+BNY[i]*TDS[q];wy[q]=BY[i]+BNY[i]*lat-BNX[i]*TDS[q]});
+ // on the curled tail no whole scale may reach its neighbour, however the spine bends between two rows: at most 0.95 of the way
+ for(let q=L;q<tileN;q++){if(TCUT[q]>=0)continue;let d=1e9;for(let z=L;z<tileN;z++)if(z!==q)d=Math.min(d,(wx[z]-wx[q])**2+(wy[z]-wy[q])**2);TRD[q]=Math.min(TRD[q],.95*Math.sqrt(d)/(S3*.86))}
+ // a cut scale of the tail, as it sits on the curled tail: the same corners, each at its own place round the bend, so the cut runs along the outline there too
+ for(let q=L;q<tileN;q++){if(TCUT[q]<0)continue;const P=all[q][6],i=TI[q],r=TRD[q]*.86;TCUT[q]=cuts.length;cuts.push(P.length/2);
+  for(let z=0;z<P.length;z+=2){const [x,y]=rest(P[z],bend(P[z],P[z+1])[0]),dx=x-wx[q],dy=y-wy[q];cuts.push((dx*BNY[i]-dy*BNX[i])/r,(dx*BNX[i]+dy*BNY[i])/r)}}
+ CUTS=Float32Array.from(cuts);
  paintMorph();
- // tail slots, tip first; a wallet's dead each take a patch of neighbouring tiles
- TT=[];for(let q=L.length;q<tileN;q++)TT.push(q);PATCH=MODE==='wallet'?Math.max(1,Math.floor(TT.length/CAP)):1;
+ // tail slots: its whole scales, tip first; for all of Solana each holds one dead token, a wallet's dead each take a patch of them
+ TT=[];TE=[];for(let q=L;q<tileN;q++)(TCUT[q]<0?TT:TE).push(q);
+ if(MODE==='wallet')CAP=Math.min(CAP,TT.length);else CAP=TT.length;
+ PATCH=MODE==='wallet'?Math.max(1,Math.floor(TT.length/CAP)):1;
  if(PATCH>1)clusterTail(all);
- // rows on the back, each with its tiles in the order they fill: from the spine outward, alternating sides
+ // rows on the back, each with its scales from one side to the other. A token's place across (Q, 0 to 12) is a lane: one of
+ // thirteen, evenly spaced over the back's width there, odd places to one side of the spine and even to the other. Places 0
+ // to 6 are every second lane, the spine first and then outward, and places 7 to 12 the lanes between them, so tokens launched
+ // one after another sit a scale apart while there is room and can be counted. In each row a lane is the scale nearest to
+ // it, so a climbing token keeps its side and moves about half a scale sideways per row (the stagger)
  ROWS=[];let cur=null;
- L.forEach((a,q)=>{if(a[3]!==1)return;if(!cur||cur.s!==a[4]){cur={s:a[4],h:(sHip()-a[4])/(sHip()-sSh()),t:[]};ROWS.push(cur)}cur.t.push(q)});
+ for(let q=0;q<L;q++){const a=all[q];if(a[3]!==1)continue;if(!cur||cur.s!==a[4]){cur={s:a[4],h:(s0-a[4])/(s0-s1),t:[]};ROWS.push(cur)}cur.t.push(q)}
  TROW=new Int16Array(tileN).fill(-1);tokTile.fill(-1);ROWS.forEach((r,ri)=>{for(const t of r.t)TROW[t]=ri});
- for(const r of ROWS){r.b=bandOf(r.h);r.t.sort((a,b)=>TLT[a]-TLT[b]);const tw=r.t.length>1?TLT[r.t[1]]-TLT[r.t[0]]:dBody;
-  r.pref=[];for(let q=0;q<13;q++){const want=(q%2?1:-1)*Math.ceil(q/2)*tw*(q?1:0);let best=0;for(let z=1;z<r.t.length;z++)if(Math.abs(TLT[r.t[z]]-want)<Math.abs(TLT[r.t[best]]-want))best=z;r.pref.push(best)}}}
+ for(const r of ROWS){r.b=bandOf(r.h);r.t.sort((a,b)=>TLT[a]-TLT[b]);
+  const lane=(hwAt(r.s)-dBody/2)/6;r.pref=[];for(let q=0;q<13;q++){const want=(q%2?1:-1)*(q<7?2*Math.ceil(q/2):2*Math.ceil((q-6)/2)-1)*lane;let best=0;for(let z=1;z<r.t.length;z++)if(Math.abs(TLT[r.t[z]]-want)<Math.abs(TLT[r.t[best]]-want))best=z;r.pref.push(best)}}
+ // the scales that touch each scale of the back
+ NBR=[];ROWS.forEach((r,ri)=>{for(const t of r.t){NBR[t]=[];for(const rr of [ri-1,ri,ri+1])if(ROWS[rr])for(const z of ROWS[rr].t)if(z!==t&&Math.hypot(TLT[z]-TLT[t],ROWS[rr].s-r.s)<dBody*1.1)NBR[t].push(z)}})}
 // the row on the back for a height: the nearest row in the token's own band, so heights never cross a band line
 function rowFor(h){const b=bandOf(h),s=sAt(h);let best=-1,bd=1e9;for(let r=0;r<ROWS.length;r++){if(ROWS[r].b!==b)continue;const d=Math.abs(ROWS[r].s-s);if(d<bd){bd=d;best=r}}return best<0?0:best}
 /* ---------- the wallet gecko: a pattern of its own (docs/specs/hourglass.md, "Wallet gecko") ----------
@@ -651,7 +728,7 @@ function paintMorph(){
  const g=mul(m.seed^0x5bd1e995),ix=m.ix,G=m.geo,has=k=>m.rare.includes(k),tl=Ltot-Lb,n0=.27*Lb,n1=Lb+.9*tl,span=n1-n0,hips=.93*Lb;
  const tailOK=new Set(['dark','speck','blue0','blue1','blue2'].map(k=>ix[k])),light=new Set(['light','lightQ','gold','gold2','goldQ'].map(k=>ix[k]));
  for(let t=0;t<tileN;t++){
-  const n=TI[t],s=n*STEP,lat=TLT[t],hw=Math.max(1,RW[n]/2),v=lat/hw,back=TKD[t]===1,tail=TKD[t]===2,z=g(),z2=g(),Q=(a,b)=>ix[back?b:a];
+  const n=TI[t],s=n*STEP,lat=TLT[t],hw=Math.max(1,RW[n]/2),v=lat/hw,back=TKD[t]!==2&&n>=iSh&&n<=iHip,tail=TKD[t]===2,z=g(),z2=g(),Q=(a,b)=>ix[back?b:a];
   let c=-1;
   // the marking that reads at the scene's size
   if(m.main==='banded'){if(s>n0-8&&s<n1+8)for(const b of G.bands){if(b.gap<.08)continue;if(Math.abs(s-(n0+b.c*span+b.bend*v*v*8))<G.bw/2*(.75+.5*z)){c=Q('dark','darkQ');break}}}
@@ -692,6 +769,9 @@ function build(){
  // rest pose: normals and widths, used for the skin and the dropped tails
  BNX=new Float32Array(M);BNY=new Float32Array(M);RW=new Float32Array(M);
  for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=BX[b]-BX[a],ty=BY[b]-BY[a],l=Math.hypot(tx,ty)||1;BNX[i]=-ty/l;BNY[i]=tx/l;const s=i*STEP;RW[i]=i<=ib?kf(BODY,s/Lb):tailW((s-Lb)/(Ltot-Lb))}
+ // how much the rest pose bends at each point (signed, positive toward the normal), smoothed: the tail's scales follow it round the curl
+ {const th=angles(BX,BY),kr=new Float32Array(M);for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1);kr[i]=(th[b]-th[a])/((b-a)*STEP)}
+  const box=a=>{const o=new Float32Array(M);for(let i=0;i<M;i++){let s=0,c=0;for(let j=Math.max(0,i-4);j<=Math.min(M-1,i+4);j++){s+=a[j];c++}o[i]=s/c}return o};KAP=box(box(kr));HK=new Float32Array(M)}
  // frame the scene around the gecko: the pile lies below the curl
  gMaxY=0;for(let i=0;i<M;i++)gMaxY=Math.max(gMaxY,BY[i]+RW[i]/2);G.ground=Math.round(gMaxY+16+HIPW+6);G.h=G.ground+14;
 }
@@ -714,12 +794,18 @@ function resize(){
 }
 
 /* ---------- motion ---------- */
+// how much of the head's turn a point of the neck takes, 0 at the shoulders to 1 at the head (design edit 7). The head turns about
+// the shoulders, so the neck has to swing out and bend back to meet it: this is the gentlest way, one even bend out and one
+// even bend back. A share growing at a steady rate left a kink at the widest part of the head, where scales overlapped
+const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2+q*(t-q)-(t-q)*(t-q)/2)/t:1};
 function pose(){
  const px=BX[ipv],py=BY[ipv];
- for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*Math.min(1,(ipv-i)/(ipv*.6)),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}X[i]=x;Y[i]=y}
+ for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*neck(Math.min(1,(ipv-i)/(ipv*.6))),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}X[i]=x;Y[i]=y}
  // the tail sways by turning slightly about the vent (a sideways push point by point would bend the curl out of shape); it shivers as it cracks
- if(!RM){const a0=.022*Math.sin(time*.9)+(crack>=0?.012*Math.sin(time*22*TAU):0),vx=X[ib],vy=Y[ib];for(let i=ib+1;i<M;i++){const a=a0*Math.min(1,(i-ib)/24),c=Math.cos(a),s=Math.sin(a),dx=X[i]-vx,dy=Y[i]-vy;X[i]=vx+dx*c-dy*s;Y[i]=vy+dx*s+dy*c}}
+ if(!RM){const a0=.022*Math.sin(time*.9)+(crack>=0?.012*Math.sin(time*22*TAU):0),vx=X[ib],vy=Y[ib];for(let i=ib+1;i<M;i++){const a=a0*smooth(Math.min(1,(i-ib)/24)),c=Math.cos(a),s=Math.sin(a),dx=X[i]-vx,dy=Y[i]-vy;X[i]=vx+dx*c-dy*s;Y[i]=vy+dx*s+dy*c}}
  for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}
+ // HK: how much more than at rest the neck bends at each point as the head turns, for the scales there (skinTiles)
+ for(let i=1;i<ipv;i++)HK[i]=headA?((NX[i-1]*NY[i+1]-NY[i-1]*NX[i+1])-(BNX[i-1]*BNY[i+1]-BNY[i-1]*BNX[i+1]))/(2*STEP):0;
 }
 /* ---------- drawing ---------- */
 function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=b;i>=a;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.closePath()}
@@ -755,6 +841,15 @@ function hex(c,x,y,tx,ty,r){const nx=-ty,ny=tx;c.moveTo(x+tx*r,y+ty*r);for(let q
 function atF(m,lat){const a=Math.max(0,Math.min(M-2,Math.floor(m))),u=Math.max(0,Math.min(1,m-a)),[x0,y0,tx0,ty0]=at(a,lat);if(!u)return[x0,y0,tx0,ty0];const [x1,y1,tx1,ty1]=at(a+1,lat);return[x0+(x1-x0)*u,y0+(y1-y0)*u,tx0+(tx1-tx0)*u,ty0+(ty1-ty0)*u]}
 // the live position of a tile: (x, y, spine direction)
 function at(n,lat){const sc=RW[n]?WA[n]/RW[n]:1,l=lat*sc;return[X[n]+NX[n]*l,Y[n]+NY[n]*l,NY[n],-NX[n]]}
+// the same for tile t of the skin, with its exact place along the spine
+function tat(t){const n=TI[t],l=TLT[t]*(RW[n]?WA[n]/RW[n]:1),d=TDS[t],tx=NY[n],ty=-NX[n];return[X[n]+NX[n]*l+tx*d,Y[n]+NY[n]*l+ty*d,tx,ty]}
+// a scale the outline cuts: the part of its hexagon inside the outline (corners from CUTS, in the scale's own frame); left
+// open like hex(), as it is only ever filled
+function cutHex(c,x,y,tx,ty,r,o){const nx=-ty,ny=tx,e=o+1+CUTS[o]*2;let a=CUTS[o+1]*r,b=CUTS[o+2]*r;c.moveTo(x+tx*a+nx*b,y+ty*a+ny*b);for(let q=o+3;q<e;q+=2){a=CUTS[q]*r;b=CUTS[q+1]*r;c.lineTo(x+tx*a+nx*b,y+ty*a+ny*b)}}
+// a cut scale of the head or body on the live gecko: each corner at its own place along the spine, so the cut still runs along
+// the outline while the neck bends and the body breathes
+function cutLive(c,t,o){const r=TRD[t]*.86,s=TI[t]*STEP+TDS[t],u=TLT[t],e=o+1+CUTS[o]*2;
+ for(let q=o+1;q<e;q+=2){const f=Math.max(0,Math.min(M-1.001,(s+CUTS[q]*r)/STEP)),a=f|0,w=f-a,l=(u+CUTS[q+1]*r)*(RW[a]?WA[a]/RW[a]:1),x=X[a]+(X[a+1]-X[a])*w+(NX[a]+(NX[a+1]-NX[a])*w)*l,y=Y[a]+(Y[a+1]-Y[a])*w+(NY[a]+(NY[a+1]-NY[a])*w)*l;if(q===o+1)c.moveTo(x,y);else c.lineTo(x,y)}}
 let NOLAB=false,CARD='token',WADDR='';
 function draw(){
  ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{ctx.drawImage(bg,0,0);paintPile();ctx.drawImage(pile,0,0)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
@@ -786,12 +881,20 @@ function draw(){
    scale in that row, else in the nearest row of the same band. Oldest first, so the patterns stay put from frame to frame.
    A token holds its scale from launch until it stops trading; the pale beat after that is a flake lifted off the back. */
 function placeTokens(){
- occ.fill(-1);
+ occ.fill(-1);const touch=z=>{let n=0;for(const a of NBR[z])if(occ[a]>=0)n++;return n};
  for(const i of ORD){const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
   // a token keeps last frame's scale while it is still in the right row and free, so patterns only move as they climb
   let r=rowFor(h),tile=prev>=0&&TROW[prev]===r&&occ[prev]<0?prev:-1;const b=ROWS[r].b;
-  for(let dr=0;dr<ROWS.length&&tile<0;dr++)for(const rr of dr?[r+dr,r-dr]:[r]){if(rr<0||rr>=ROWS.length||ROWS[rr].b!==b)continue;const L=ROWS[rr].t,q0=ROWS[rr].pref[Q[i]],sd=Q[i]%2?1:-1;
-   for(let d=0;d<L.length&&tile<0;d++)for(const q of d?[q0+sd*d,q0-sd*d]:[q0])if(q>=0&&q<L.length&&occ[L[q]]<0){tile=L[q];break}
+  // climbing (design edit 7; rows count down toward the head): a token goes up a row at a time, to whichever of the two scales
+  // above it is free and nearer its lane (a little wider if it has fallen behind). If neither is free it waits where it is,
+  // at most a row below its height, rather than cross the back; only when that fails does it take the free scale nearest
+  // its lane, as a token just placed does
+  if(tile<0&&prev>=0){const lp=TLT[prev],pr=TROW[prev];
+   for(let rr=pr-1;rr>=r&&tile<0;rr--){if(ROWS[rr].b!==b)continue;const L=ROWS[rr].t,wl=TLT[L[ROWS[rr].pref[Q[i]]]],reach=dBody*(.2+.55*(pr-rr));let bc=1e9;
+    for(const z of L){if(occ[z]>=0||Math.abs(TLT[z]-lp)>reach)continue;const c=touch(z)*dBody*1.25+Math.abs(TLT[z]-wl);if(c<bc){bc=c;tile=z}}}
+   if(tile<0&&occ[prev]<0&&ROWS[pr].b===b&&Math.abs(r-pr)<=1)tile=prev}
+  for(let dr=0;dr<ROWS.length&&tile<0;dr++)for(const rr of dr?[r+dr,r-dr]:[r]){if(rr<0||rr>=ROWS.length||ROWS[rr].b!==b)continue;const L=ROWS[rr].t,wl=TLT[L[ROWS[rr].pref[Q[i]]]];let bc=1e9;
+   for(const z of L){if(occ[z]>=0)continue;const c=touch(z)*dBody*1.25+Math.abs(TLT[z]-wl);if(c<bc){bc=c;tile=z}}
    if(tile>=0)break}
   if(tile<0){let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd)continue;for(const t of ROWS[rr].t)if(occ[t]<0){tile=t;bd=d;break}}}
   if(tile<0)continue;
@@ -801,27 +904,33 @@ function skinTiles(end){
  const filled=new Int32Array(TT.length).fill(-1);
  for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<PATCH;j++)filled[slotOf[i]*PATCH+j]=i;
  const tq=new Int32Array(tileN).fill(-1);TT.forEach((t,q)=>tq[t]=q);
- for(let t=0;t<tileN;t++){const n=TI[t];if(n>end)continue;const [x,y,tx,ty]=at(n,TLT[t]),r=TRD[t]*.86;if(end<M-1&&n>iB&&end-n<Math.min(24,end-iB)&&Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r*.6>WO[n]/2)continue;
+ for(let t=0;t<tileN;t++){const n=TI[t];if(n>end)continue;const [x,y,tx,ty]=tat(t),ct=TCUT[t];
+  // where the neck bends as the head turns, a scale on the inside of the bend makes room (HK, from pose)
+  const hk=n<ipv?HK[n]*TLT[t]:0,r=TRD[t]*.86*(hk>0?Math.max(.45,1-hk):1);
+  // on a tail growing back, only the scales that lie whole inside its tapering tip (its width where the scale ends)
+  if(end<M-1&&n>iB){const nn=Math.min(end,n+Math.ceil(r/STEP));if(end-nn<Math.min(24,end-iB)&&(ct>=0||Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r>WO[nn]/2))continue}
+  // a scale the outline cuts is skin, never a token's
+  if(ct>=0){if(TKD[t]===2)cutHex(green[TSH[t]],x,y,tx,ty,r,ct);else cutLive(green[TSH[t]],t,ct);continue}
   const i=TKD[t]===2?(tq[t]>=0&&tq[t]<CAP*PATCH?filled[tq[t]]:-1):occ[t],RR0=r;
   if(i<0){hex(green[TSH[t]],x,y,tx,ty,r);continue}
   const off=filter&&toks[i].lp.id!==filter;
   if(off)hex(green[TSH[t]],x,y,tx,ty,r);
-  if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,rr);if(i>=0&&slotOf[i]*PATCH===tq[t]){[SX[i],SY[i]]=patchCentre(slotOf[i],(m,lat)=>at(m,lat));CS[i]=r*2*Math.sqrt(PATCH);VIS[i]=1}continue}
+  if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,rr);if(i>=0&&slotOf[i]*PATCH===tq[t]){if(PATCH>1)[SX[i],SY[i]]=patchCentre(slotOf[i],tat);else{SX[i]=x;SY[i]=y}CS[i]=r*2*Math.sqrt(PATCH);VIS[i]=1}continue}
   if(!off)hex(green[TSH[t]],x,y,tx,ty,r);
-  let gx=x,gy=y,gtx=tx,gty=ty,gs=1;
-  EMT[i]=p;if(!RM&&pX!==Infinity&&playing){if(!(Math.abs(EM[i]-n)*STEP<26)){EM[i]=n;EL[i]=TLT[t]}else{const e=1-Math.exp(-FDT/.06);EM[i]+=(n-EM[i])*e;EL[i]+=(TLT[t]-EL[i])*e}
-   if(Math.abs(EM[i]-n)>.02||Math.abs(EL[i]-TLT[t])>.05)[gx,gy,gtx,gty]=atF(EM[i],EL[i]);const ag=(p-pB[i])/.15;if(ag<1)gs=Math.max(0,easeOutBack(clamp01(ag),1.1))}
-  else{EM[i]=n;EL[i]=TLT[t]}
+  let gx=x,gy=y,gtx=tx,gty=ty,gs=1;const nf=n+TDS[t]/STEP;
+  EMT[i]=p;if(!RM&&pX!==Infinity&&playing){if(!(Math.abs(EM[i]-nf)*STEP<26)){EM[i]=nf;EL[i]=TLT[t]}else{const e=1-Math.exp(-FDT/.06);EM[i]+=(nf-EM[i])*e;EL[i]+=(TLT[t]-EL[i])*e}
+   if(Math.abs(EM[i]-nf)>.02||Math.abs(EL[i]-TLT[t])>.05)[gx,gy,gtx,gty]=atF(EM[i],EL[i]);const ag=(p-pB[i])/.15;if(ag<1)gs=Math.max(0,easeOutBack(clamp01(ag),1.1))}
+  else{EM[i]=nf;EL[i]=TLT[t]}
   {const x=gx,y=gy,tx=gtx,ty=gty,r=RR0*gs;
   SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;
   if(off){hex(dim,x,y,tx,ty,r);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place
   const f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0;
-  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else if(toks[i].unk&&!Number.isFinite(toks[i].D)){const R0=r/.86*.97;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=r/.86*.97;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
+  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else if(toks[i].unk&&!Number.isFinite(toks[i].D)){const R0=r;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=r;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
   // warning signs: a dark edge all round the scale, outside the red (so it reads the same on a full scale and a ringed one);
   // about a pixel and a half on screen whatever the scale's size, so it still shows where a scale is only a few pixels across. It is
   // stroked after the reds, so a marked scale keeps its whole outline where trading scales sit side by side (qa, 3 Dec)
-  if(f<=0&&toks[i].warn){hex(wmk,x,y,tx,ty,r/.86*.97+WMW*Math.min(1,gs)/2);wmk.closePath()}}}
+  if(f<=0&&toks[i].warn){hex(wmk,x,y,tx,ty,r+WMW*Math.min(1,gs)/2);wmk.closePath()}}}
  green.forEach((g,j)=>{ctx.fillStyle=SKC[j];ctx.fill(g)});
  ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.pile[1];ctx.fill(pale[1]);
  ctx.fillStyle=P.redHi;ctx.fill(redHi);ctx.fillStyle=P.red;ctx.fill(red);ctx.fillStyle=SKC[1];ctx.fill(hole);ctx.strokeStyle=P.warn;ctx.lineWidth=WMW;ctx.lineJoin='round';ctx.stroke(wmk);
@@ -853,7 +962,7 @@ function head(){
 function falling(){
  if(pX===Infinity)return;const sh=new Path2D(),fl=[];
  for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),ri=rowFor(h),r0=ROWS[ri],L=r0.t,t0=LAST[i]>=0&&TROW[LAST[i]]===ri?LAST[i]:L[r0.pref[Q[i]]];
-  const [x0,y0,tx0,ty0]=EMT[i]<=p&&EMT[i]>=pD[i]-.1&&Number.isFinite(EM[i])?atF(EM[i],EL[i]):at(TI[t0],TLT[t0]),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[,,tx1,ty1]=at(TI[tt],TLT[tt]),[x1,y1]=PATCH>1?patchCentre(slotOf[i],at):at(TI[tt],TLT[tt]),R1=TRD[tt]*.86;
+  const [x0,y0,tx0,ty0]=EMT[i]<=p&&EMT[i]>=pD[i]-.1&&Number.isFinite(EM[i])?atF(EM[i],EL[i]):tat(t0),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[,,tx1,ty1]=tat(tt),[x1,y1]=PATCH>1?patchCentre(slotOf[i],tat):tat(tt),R1=TRD[tt]*.86;
   // the beat: it rises 3 px and tilts 6 degrees once; the fall: an arc out to its side and up a little before it drops,
   // turning the short way (plus one sixth of a turn) so it lands with its corners matching the tail scale's
   const u=p<pDet[i]?0:clamp01((p-pDet[i])/(pArr[i]-pDet[i])),b=RM?1:easeOut(clamp01((p-pD[i])/.25)),sd=TLT[t0]<0?-1:1;
@@ -869,13 +978,20 @@ function droppedTail(c2,c,still,cut){
  const n=M-iB,e=cut===undefined?n-1:Math.max(0,Math.min(n-1,Math.floor(cut)));let cx,cy,nx,ny;
  if(still){cx=c.fx;cy=c.fy;nx=c.fnx;ny=c.fny}else{[cx,cy]=fallPose(c,p-c.drop);[nx,ny]=normalsOf(cx,cy)}
  c2.beginPath();for(let q=0;q<=e;q++){const h=RW[iB+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=e;q>=0;q--){const h=RW[iB+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.closePath();
- c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.tileLine;c2.fill();c2.strokeStyle=tint(P.outline,.9);c2.lineWidth=1.6;c2.stroke();
+ c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.tileLine;c2.fill();
  const own=new Int32Array(TT.length).fill(-1);for(const i of cycList[CY.indexOf(c)])for(let j=0;j<PATCH;j++)own[slotOf[i]*PATCH+j]=i;
  const green=SKC.map(()=>new Path2D()),pale=[new Path2D(),new Path2D()],dim=new Path2D();
- for(let q=0;q<TT.length;q++){const t=TT[q],m=TI[t]-iB;if(m<0||m>e)continue;const x=cx[m]+nx[m]*TLT[t],y=cy[m]+ny[m]*TLT[t],r=TRD[t]*.86*(cut===undefined?1:Math.min(1,.3+(cut-m)/4)),i=own[q];
+ // as the curl relaxes (rl: 0 curled, 1 straight) each scale goes from its place and size on the curled tail to the straight
+ // lattice's own; a scale at the end the ants are cutting shrinks so it never passes the cut
+ const rl=still?1:easeOut(clamp01((p-c.drop)/.7)),rad=(t,m)=>(TRD[t]+(TR0[t]-TRD[t])*rl)*.86*(cut===undefined?1:Math.max(0,Math.min(1,.3+(cut-m)/4,(cut-m)*STEP/TR0[t])));
+ for(let q=0;q<TT.length;q++){const t=TT[q],m=TI[t]-iB;if(m<0||m>e)continue;const [x,y]=tailAt(cx,cy,nx,ny,t,rl),r=rad(t,m),i=own[q];if(i>=0&&!still&&PATCH===1){SX[i]=x;SY[i]=y;VIS[i]=3}
   if(i<0)hex(green[TSH[t]],x,y,ny[m],-nx[m],r);else if(filter&&toks[i].lp.id!==filter){hex(green[TSH[t]],x,y,ny[m],-nx[m],r);hex(dim,x,y,ny[m],-nx[m],r)}else hex(pale[toks[i].j*2|0],x,y,ny[m],-nx[m],r)}
+ // the scales its outline cuts stay skin
+ for(const t of TE){const m=TI[t]-iB;if(m<0||m>e)continue;const [x,y]=tailAt(cx,cy,nx,ny,t,rl);cutHex(green[TSH[t]],x,y,ny[m],-nx[m],rad(t,m),rl<.5?TCUT[t]:TCUT0[t])}
  green.forEach((g,j)=>{c2.fillStyle=SKC[j];c2.fill(g)});c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.pile[1];c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
- if(!still)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],(m,lat)=>[cx[m-iB]+nx[m-iB]*lat,cy[m-iB]+ny[m-iB]*lat]);SX[i]=x;SY[i]=y;VIS[i]=3}}
+ // the outline last, over the cut edges (the path made above is still the current one)
+ c2.strokeStyle=tint(P.outline,.9);c2.lineWidth=1.6;c2.stroke();
+ if(!still&&PATCH>1)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],t=>tailAt(cx,cy,nx,ny,t,rl));SX[i]=x;SY[i]=y;VIS[i]=3}}
 /* The pile. Tails lying whole are drawn once into the pile canvas; a tail the ants are carrying off is the oldest there, so it is
    drawn straight onto the scene first, under the others, cut short from its tip (design edit 3; called with no transform set). */
 function paintPile(){let key=filter+'|'+W+'x'+H;
@@ -954,13 +1070,13 @@ function ants(){
 function bandS(q){let lo=1e9,hi=-1e9;for(const r of ROWS){if(r.b<q)lo=Math.min(lo,r.s);else hi=Math.max(hi,r.s)}return lo>1e8||hi<-1e8?sAt(ht(BANDS[q][0])):(lo+hi)/2}
 function bands(){
  ctx.lineWidth=1.6/k;ctx.strokeStyle=tint(P.band,.75);ctx.beginPath();
- for(let q=1;q<BANDS.length;q++){const i=Math.round(bandS(q)/STEP),h=WA[i]/2-1.5;ctx.moveTo(X[i]+NX[i]*h,Y[i]+NY[i]*h);ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}
+ for(let q=1;q<BANDS.length;q++){const f=bandS(q)/STEP,i=Math.round(f),a=Math.min(M-2,Math.floor(f)),x=X[a]+(X[a+1]-X[a])*(f-a),y=Y[a]+(Y[a+1]-Y[a])*(f-a),h=WA[i]/2-1.5;ctx.moveTo(x+NX[i]*h,y+NY[i]*h);ctx.lineTo(x-NX[i]*h,y-NY[i]*h)}
  ctx.stroke()}
 function labels(){
  const fs=(W<640?12:13)/k,x0=250-128;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
  const halo=(txt,x,y)=>{ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
  // the ruler on the left: what each band line means, read from the top down (on phones "At launch" gives way to "1 hour")
- let yl=-1e9;for(let q=BANDS.length-1;q>=0;q--){const txt=BANDS[q][1];const i=Math.round((q?bandS(q):sHip())/STEP),xl=Math.min(LXa[i],RXa[i]),y=Y[i];if(y-yl<fs*1.35)continue;yl=y;
+ let yl=-1e9;for(let q=BANDS.length-1;q>=0;q--){const txt=BANDS[q][1];const f=(q?bandS(q):sHip())/STEP,i=Math.round(f),a=Math.min(M-2,Math.floor(f)),xl=Math.min(LXa[i],RXa[i]),y=Y[a]+(Y[a+1]-Y[a])*(f-a);if(y-yl<fs*1.35)continue;yl=y;
   ctx.strokeStyle=tint(P.mute,.3);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(x0+6/k,y);ctx.lineTo(xl-3,y);ctx.stroke();
   ctx.textAlign='right';ctx.fillStyle=tint(P.mute,.95);halo(txt,x0,y)}
  ctx.textAlign='right';
@@ -974,7 +1090,13 @@ function labels(){
   if(al+au&&y1>=y0){ctx.strokeStyle=tint(P.ink,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,y0);ctx.lineTo(xr-8,y0);ctx.lineTo(xr-8,y1);ctx.lineTo(xr-14,y1);ctx.stroke()}
   const yt=al+au?y0:G.h*.25;ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xr,yt+big*.35);
   ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('still trading',xr,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xr,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xr,yt+big*.35+small*4.3)}
-  ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),16,pileTop-30/k);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',16,pileTop-12/k);
+  // the dead are counted where they are: by the pile when a tail lies at the foot of the tree, and beside the tail that still holds them all when
+  // none has been dropped (design edit 7: a view with fewer dead than a tail holds, the last day, used to count them by empty ground). The bracket
+  // runs down the straight of the tail and stops short of the curl
+  if(pileTop<G.ground){ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),16,pileTop-30/k);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',16,pileTop-12/k)}
+  else{let yc=1e9;for(let j=ib;j<M;j++)if(Math.max(LXa[j],RXa[j])>xr-40)yc=Math.min(yc,LYa[j],RYa[j]);const ya=Y[ib]+8/k,yb=Math.max(ya+big+small*1.6,Math.min(yc,Y[M-1])-16/k);
+   ctx.strokeStyle=tint(P.pale,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,ya);ctx.lineTo(xr-8,ya);ctx.lineTo(xr-8,yb);ctx.lineTo(xr-14,yb);ctx.stroke();
+   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),xr,ya+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',xr,ya+big*.35+small*1.3)}
   ctx.globalAlpha=1;ctx.restore()}
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
@@ -1087,7 +1209,8 @@ const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
 
 /* ---------- shed card ---------- */
 const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/GT-Lockup-1.svg';
-function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=Math.PI/6+q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r*1.12)}c.closePath()}
+// the card's big scale is the logo's (docs/research/logo): a regular hexagon with points left and right, crisp corners, upright
+function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
 // how many launches in the data shown share a ticker (copycats are launches too; the card names them, the address tells them apart)
 let tickFor=null,tickN=new Map();
@@ -1097,13 +1220,13 @@ function drawCard(t,logo){
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
  leaf(c,-40,690,520,150,-1.05,P.leaves[0]);leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
- c.fillStyle=tint(P.cardShadow,.35);c.beginPath();c.ellipse(250,dd?505:480,115,16,0,0,TAU);c.fill();
- const uk=!dd&&t.unk;c.save();c.translate(250,dd?330:290);c.rotate(dd?.42:-.1);hexPath(c,130);c.lineJoin='round';c.lineWidth=34;c.strokeStyle=dd?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=dd?P.pale:uk?P.scales[1]:P.red;c.fill();
- if(logo){c.save();hexPath(c,128);c.clip();c.rotate(dd?-.42:.1);const w=logo.naturalWidth,h=logo.naturalHeight,sc=300/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
-  hexPath(c,130);c.lineWidth=dd?30:34;c.strokeStyle=dd?P.pale:P.red;c.stroke();hexPath(c,113);c.lineWidth=3;c.strokeStyle=dd?P.paleShade:P.redHi;c.stroke()}
- else if(!uk){c.save();c.translate(-22,-26);hexPath(c,70);c.fillStyle=dd?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
- if(dd){c.strokeStyle=P.crack;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-20,-150);c.lineTo(6,-62);c.lineTo(-16,4);c.lineTo(22,72);c.lineTo(6,152);c.moveTo(6,-62);c.lineTo(62,-30);c.moveTo(-16,4);c.lineTo(-70,30);c.stroke()}
- else if(!logo&&!uk){c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[44,40,17],[-52,62,12],[58,-74,10],[-60,-40,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
+ c.fillStyle=tint(P.cardShadow,.35);c.beginPath();c.ellipse(250,dd?505:480,135,16,0,0,TAU);c.fill();
+ const uk=!dd&&t.unk;c.save();c.translate(250,dd?345:305);hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=dd?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=dd?P.pale:uk?P.scales[1]:P.red;c.fill();
+ if(logo){c.save();hexPath(c,136);c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=280/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
+  hexPath(c,138);c.lineWidth=dd?30:34;c.strokeStyle=dd?P.pale:P.red;c.stroke();hexPath(c,119);c.lineWidth=3;c.strokeStyle=dd?P.paleShade:P.redHi;c.stroke()}
+ else if(!uk){c.save();c.translate(-26,-22);hexPath(c,74);c.fillStyle=dd?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
+ if(dd){c.strokeStyle=P.crack;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-20,-125);c.lineTo(6,-52);c.lineTo(-16,3);c.lineTo(22,60);c.lineTo(6,127);c.moveTo(6,-52);c.lineTo(62,-25);c.moveTo(-16,3);c.lineTo(-70,25);c.stroke()}
+ else if(!logo&&!uk){c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[48,34,17],[-56,54,12],[64,-62,10],[-66,-34,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
  c.restore();
  logoMark(c,502,97,33.75);
  c.textBaseline='alphabetic';c.fillStyle=P.ink;fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
@@ -1286,7 +1409,8 @@ stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr
 stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
 cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
 play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=0;T=0;slider.value=0;pX=-Infinity}else if(pX===Infinity)pX=p;if(RM)pX=Infinity;playing=true}started=true;label()});
-slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
+// a scrub seats the tokens afresh (design edit 7), so a moment looks the same however the visitor got to it
+slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;tokTile.fill(-1);T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
 let lpWant;const NARROW=matchMedia('(max-width:860px)');
 const afterScroll=f=>{let done=false,y=scrollY,n=0;const go=()=>{if(done)return;done=true;removeEventListener('scrollend',go);f()};addEventListener('scrollend',go);
  const tick=()=>{if(done)return;if(Math.abs(scrollY-y)<.5){if(++n>8)return go()}else{n=0;y=scrollY}requestAnimationFrame(tick)};requestAnimationFrame(tick);setTimeout(go,1500)};
