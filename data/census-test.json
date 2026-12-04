@@ -1,0 +1,5012 @@
+{
+ "generated_at": "2026-12-04T15:23:10.555Z",
+ "purpose": "One-off: what the survivors census (docs/PLAN.md, item 0c) rests on, measured before it is built. Read-only. Nothing here is on the page; Jupiter's list is evidence for this test only.",
+ "method": [
+  "Every request is listed in requests with its endpoint, its parameters (never the key), the HTTP status and any error text (redacted). Lists of addresses are left out of the endpoint and given as a count.",
+  "megafilter is asked for pools created since 2026-11-01T00:00:00.000Z (pool_created_hour_max, hours before each call), sorted by creation time unless a step says otherwise. A floor is h24_volume_usd_min: $5000 is rule B's bar, $2500 the floor the census would page with (rule B judges the token's volume across its pools, megafilter filters each pool's).",
+  "sizes finds the last page with pools by reading pages 1, 2, 4, 8 and so on until one is empty, short or refused, then halving. The two lists the census pages are found exactly; the others to within a quarter. megafilter gives no total, so pools_at_least and pools_at_most bound each list.",
+  "Rule B here is on CoinGecko's figures only: the token's volume_usd.h24 and the reserve_in_usd of its top pool, as scripts/fetch-snapshot.mjs reads them from tokens/multi. No candle check, no read on Solana: a token CoinGecko reports under $10 with the volume is looked for like one that passes.",
+  "Addresses derived from a mint with no call: the Pump.fun bonding curve (the launch pool) and the PumpSwap pool a Pump.fun launch moves to. Both were checked offline against the registry and the snapshot before this run; derived says what CoinGecko returns for them.",
+  "gates holds the four gates agreed on 4 Dec; also holds checks the build needs that are not gates. Each is pass, fail or can't tell, with its rule."
+ ],
+ "settings": {
+  "cap": 200,
+  "hard_cap": 200,
+  "max_minutes": 10,
+  "since": "2026-11-01T00:00:00.000Z",
+  "bar_usd": 5000,
+  "census_floor_usd": 2500,
+  "liquidity_unknown_below_usd": 10,
+  "page_size": 20,
+  "narrow_window_seconds": 72,
+  "jupiter_min_found": 5,
+  "gap_ms": 150,
+  "stub": false
+ },
+ "inputs": {
+  "snapshot": "2026-12-04T14:39:21.170Z",
+  "snapshot_tokens": 3830,
+  "main_pools_not_launch_pools": 710,
+  "main_pools_by_launchpad": {
+   "meteora-dbc": 669,
+   "pump-fun": 17,
+   "raydium-launchlab": 10,
+   "stonkfun": 10,
+   "letsbonk-fun": 4
+  },
+  "pump_fun_launches_that_moved": 17,
+  "jupiter_file": "docs/research/jupiter-check-4-dec.txt",
+  "jupiter_mints": 25,
+  "jupiter_by_its_launchpad": {
+   "pump.fun": 19,
+   "letsbonk.fun": 1,
+   "stonkfun": 3,
+   "raydium-launchlab": 1,
+   "met-dbc": 1
+  },
+  "october_sample": "2026-12-02T17:42:07.193Z",
+  "october_launches_that_lasted_a_day": 20
+ },
+ "api": {
+  "calls": 182,
+  "cap": 200,
+  "cap_reached": false,
+  "stopped": null,
+  "retries": 0,
+  "calls_not_answered_200": 1,
+  "seconds": 48.3,
+  "by_step": {
+   "dexes": 2,
+   "main_pools": 4,
+   "jupiter": 26,
+   "derived": 2,
+   "filter": 4,
+   "top_pumpswap": 19,
+   "sizes": 104,
+   "october": 21
+  }
+ },
+ "gates": {
+  "floor_filters": {
+   "result": "pass",
+   "evidence": "without the floor 8 of 20 newest PumpSwap pools were under $5000; with it 0 of 20, and 0 of the 1865 rows every floored call returned were under their floor",
+   "rule": "pass: the floored page has rows, none under $5000, the unfloored page had some, and no row of any floored call is under its floor. fail: over 1% of floored rows under their floor, or the floor changes nothing. Else can't tell."
+  },
+  "deep_pages_or_slicing": {
+   "result": "pass",
+   "deep_pages": "pass",
+   "slicing": "pass",
+   "evidence": "Pump.fun at $5000: ends, last page with pools 158 (15 pools on it); PumpSwap at $5000: ends, last page with pools 145 (9 pools on it); deepest page answered with pools 384; slicing: pass (cut at 2026-12-04T15:10:35.000Z: A 20 pools, 0 older than the cut; B 20 pools, 0 newer; 0 shared; 19 of page 2's 20 in B)",
+   "rule": "deep pages pass: both lists end on a short page (under 20 pools) with no page refused; fail: a page was refused. slicing: see steps.sizes.slicing.rule. Gate: pass if either passes; else fail if either fails; else can't tell."
+  },
+  "jupiter_25": {
+   "result": "fail",
+   "evidence": "10 found, 8 missed, 6 outside the cut, 1 under a bar now, 0 can't tell, of 25; missed: 5PHwxo (megafilter does not list its pumpswap pool ($749877 traded in 24 hours) in a window round its creation); 9ebU8N (megafilter does not list its pumpswap pool ($2005656 traded in 24 hours) in a window round its creation); B2hcnp (megafilter does not list its pumpswap pool ($1509988 traded in 24 hours) in a window round its creation); qLqDwU (megafilter does not list its pumpswap pool ($1054125 traded in 24 hours) in a window round its creation); 9NrYqx (megafilter does not list its pumpswap pool ($694360 traded in 24 hours) in a window round its creation)",
+   "rule": "Looked for: a Pump.fun launch since 1 Nov (CoinGecko lists its curve as a pump-fun pool) that passes rule B on CoinGecko's figures now, or holds under $10 by CoinGecko with the volume (the census would read Solana). found: megafilter lists one of its Pump.fun or PumpSwap pools in a 72-second window round its creation, with the $2500 floor. Explained: not a Pump.fun launch (outside the cut), or under a bar now (figures recorded). missed: anything else, CoinGecko not knowing the token included. pass: no miss, none can't tell, at least 5 found. fail: any miss."
+  },
+  "top_pumpswap": {
+   "result": "pass",
+   "evidence": "all 196 pools created since 1 Nov among PumpSwap's top 200 by volume are in megafilter (196 in its first 10 pages by volume, 0 found in a window round their creation); 0 of them are over 7 days old",
+   "rule": "Every pool created since 1 Nov with $5000 or more traded among the dex's own top pools by volume must be in megafilter's list (PumpSwap, same floor, same age limit). One not in megafilter's first pages by volume is looked for in a narrow window round its creation with the $2500 floor (ranks move between two calls). fail: one is in neither. can't tell: none to look for, or one not looked up."
+  },
+  "all_pass": false,
+  "about": "Four gates, each pass, fail or can't tell. all_pass is true only when all four pass. The probe decides nothing beyond this."
+ },
+ "also": {
+  "curve_identity": {
+   "result": "pass",
+   "evidence": "CoinGecko returned a pump-fun pool at the derived curve address for 25 of 25 Pump.fun launches SHED knows (15 of 15 from 25 to 31 Oct), its creation time within 2 seconds of the known one for 25"
+  },
+  "pumpswap_pool_derivation": {
+   "result": "pass",
+   "evidence": "the derived PumpSwap pool is the main pool SHED knows for 17 of 17 Pump.fun launches that moved; CoinGecko lists 17 of them as pumpswap pools"
+  },
+  "age_filter": {
+   "result": "fail",
+   "evidence": "21 of 1885 megafilter rows asked for with an age limit were created outside it (5 seconds allowed)"
+  },
+  "october_launch_pool_listed": {
+   "result": "recorded",
+   "evidence": "the token's pool list still holds the launch pool for 19 of 20 launches from 25 to 31 Oct that lasted a day (raydium-launchlab 7/7, pump-fun 4/4, stonkfun 3/4, meteora-dbc 4/4, letsbonk-fun 1/1); needed only if the other four launchpads are added"
+  }
+ },
+ "steps": {
+  "dexes": {
+   "budget": 3,
+   "calls": 2,
+   "stopped": null,
+   "pages": 1,
+   "error": "HTTP 400",
+   "ids": 40,
+   "names": {
+    "raydium": "Raydium",
+    "orca": "Orca",
+    "raydium-clmm": "Raydium (CLMM)",
+    "fluxbeam": "FluxBeam",
+    "meteora": "Meteora",
+    "dexlab": "Dexlab",
+    "daos-fun": "Daos.fun",
+    "pumpswap": "PumpSwap",
+    "virtuals-solana": "Virtuals (Solana)",
+    "boop-fun": "Boop.fun",
+    "saros-amm": "Saros AMM",
+    "meteora-dbc": "Meteora DBC",
+    "byreal": "Byreal",
+    "pancakeswap-v3-solana": "Pancakeswap V3 (Solana)",
+    "meteora-damm-v2": "Meteora DAMM V2",
+    "raydium-launchlab": "Raydium Launchlab",
+    "pump-fun": "Pump.fun",
+    "saros-dlmm": "Saros DLMM",
+    "wavebreak": "Wavebreak",
+    "heaven": "Heaven",
+    "token-mill": "Token Mill",
+    "defituna": "DeFiTuna",
+    "moonit": "Moonit",
+    "humidifi": "Humidifi",
+    "zora": "Zora",
+    "bags-fm": "Bags.fm",
+    "moonshot": "Moonshot",
+    "clanker-solana": "Clanker (Solana)",
+    "printr-v2": "Printr V2",
+    "manifest": "Manifest",
+    "metadao": "MetaDAO",
+    "zerofi": "ZeroFi",
+    "easya-kickstart": "EasyA Kickstart",
+    "stonkfun": "StonkFun",
+    "letsbonk-fun": "letsbonk.fun",
+    "hadron": "Hadron",
+    "memefun": "Meme.fun",
+    "jup-lend-amm": "Jup Lend AMM",
+    "deepswap": "DeepSwap",
+    "meteora-dlmm-pro": "Meteora DLMM Pro"
+   },
+   "wanted": {
+    "pump-fun": true,
+    "pumpswap": true,
+    "meteora-damm-v2": true,
+    "meteora-dbc": true,
+    "letsbonk-fun": true,
+    "stonkfun": true,
+    "raydium-launchlab": true
+   },
+   "raydium_ids": [
+    "raydium",
+    "raydium-clmm",
+    "raydium-launchlab"
+   ],
+   "meteora_ids": [
+    "meteora",
+    "meteora-dbc",
+    "meteora-damm-v2",
+    "meteora-dlmm-pro"
+   ],
+   "seconds": 0.4
+  },
+  "main_pools": {
+   "budget": 4,
+   "calls": 4,
+   "stopped": null,
+   "asked": 200,
+   "returned": 200,
+   "by_launchpad_and_dex": {
+    "letsbonk-fun -> raydium": 4,
+    "stonkfun -> raydium": 9,
+    "pump-fun -> pumpswap": 17,
+    "raydium-launchlab -> raydium": 10,
+    "stonkfun -> meteora-damm-v2": 1,
+    "meteora-dbc -> meteora-damm-v2": 136,
+    "meteora-dbc -> pumpswap": 23
+   },
+   "dex_ids": {
+    "raydium": 23,
+    "pumpswap": 40,
+    "meteora-damm-v2": 137
+   },
+   "launchpad_details_on": 0,
+   "first_launchpad_details": null,
+   "seconds": 1.4
+  },
+  "jupiter": {
+   "budget": 26,
+   "calls": 26,
+   "stopped": null,
+   "tokens": [
+    {
+     "mint": "AwkjRLtSeoJ3mjdxATSpkG2z9oW4JP9L9dheqTp2pump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "Jordglob",
+     "v24": 4123665,
+     "reserve": 16614,
+     "top_pool": {
+      "address": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR",
+      "dex": "pumpswap",
+      "created": "2026-12-04T01:05:27.000Z",
+      "v24": 3538729
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-04T00:51:04.000Z",
+      "v24": 61534
+     },
+     "pumpswap_pool": {
+      "address": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR",
+      "dex": "pumpswap",
+      "created": "2026-12-04T01:05:27.000Z",
+      "v24": 3538729,
+      "reserve": 16614
+     },
+     "looked_for": {
+      "pool": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR",
+      "dex": "pumpswap",
+      "pool_v24": 3538729,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 8
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "Jesus",
+     "v24": 3054142,
+     "reserve": 42395,
+     "top_pool": {
+      "address": "6QBZTrQjWFe5o57yVivdHbjizXoWRV4pw5nZ9iCSgBby",
+      "dex": "pumpswap",
+      "created": "2026-12-04T05:32:38.000Z",
+      "v24": 2444488
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-04T00:33:20.000Z",
+      "v24": 95052
+     },
+     "pumpswap_pool": {
+      "address": "6QBZTrQjWFe5o57yVivdHbjizXoWRV4pw5nZ9iCSgBby",
+      "dex": "pumpswap",
+      "created": "2026-12-04T05:32:38.000Z",
+      "v24": 2444488,
+      "reserve": 42395
+     },
+     "looked_for": {
+      "pool": "6QBZTrQjWFe5o57yVivdHbjizXoWRV4pw5nZ9iCSgBby",
+      "dex": "pumpswap",
+      "pool_v24": 2444488,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 2
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "5PHwxowi88MhRLtHcVvCHBDaQK1uJhRzarrVC2PXn9LG",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "LMEOW",
+     "v24": 876335,
+     "reserve": 10895,
+     "top_pool": {
+      "address": "5ZCKPK4iH6n1MdYWj7Addg4AmEUjgZEi49Yn3EB72ren",
+      "dex": "pumpswap",
+      "created": "2026-12-03T14:34:17.000Z",
+      "v24": 749877
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T14:32:27.000Z",
+      "v24": 0
+     },
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "5ZCKPK4iH6n1MdYWj7Addg4AmEUjgZEi49Yn3EB72ren",
+      "dex": "pumpswap",
+      "pool_v24": 749877,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 2
+     },
+     "verdict": "missed",
+     "why": "megafilter does not list its pumpswap pool ($749877 traded in 24 hours) in a window round its creation"
+    },
+    {
+     "mint": "9ebU8NAv26Sj5XpfVQc81pgfH33LizusJRYb81WYKXCh",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "OPCAT",
+     "v24": 2166103,
+     "reserve": 31296,
+     "top_pool": {
+      "address": "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP",
+      "dex": "pumpswap",
+      "created": "2026-12-03T21:20:16.000Z",
+      "v24": 2005656
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T18:22:57.000Z",
+      "v24": 68561
+     },
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP",
+      "dex": "pumpswap",
+      "pool_v24": 2005656,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 3
+     },
+     "verdict": "missed",
+     "why": "megafilter does not list its pumpswap pool ($2005656 traded in 24 hours) in a window round its creation"
+    },
+    {
+     "mint": "B2hcnpjxy68KAmUqZW3ijHfcwmkgkW3i6iEmGZoG5y3x",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "SQL",
+     "v24": 1647615,
+     "reserve": 6616,
+     "top_pool": {
+      "address": "6n7f8EY6rFqfZFttRcQpksUpbpnMsk27uZQF98tbYxYT",
+      "dex": "pumpswap",
+      "created": "2026-12-03T16:36:05.000Z",
+      "v24": 1509988
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T16:35:52.000Z",
+      "v24": 21011
+     },
+     "pumpswap_pool": {
+      "address": "6n7f8EY6rFqfZFttRcQpksUpbpnMsk27uZQF98tbYxYT",
+      "dex": "pumpswap",
+      "created": "2026-12-03T16:36:05.000Z",
+      "v24": 1509988,
+      "reserve": 6616
+     },
+     "looked_for": {
+      "pool": "6n7f8EY6rFqfZFttRcQpksUpbpnMsk27uZQF98tbYxYT",
+      "dex": "pumpswap",
+      "pool_v24": 1509988,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 7
+     },
+     "verdict": "missed",
+     "why": "megafilter does not list its pumpswap pool ($1509988 traded in 24 hours) in a window round its creation"
+    },
+    {
+     "mint": "qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "VIDA",
+     "v24": 1053972,
+     "reserve": 2116322,
+     "top_pool": {
+      "address": "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR",
+      "dex": "pumpswap",
+      "created": "2026-12-02T08:17:09.000Z",
+      "v24": 1054125
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-02T08:17:09.000Z",
+      "v24": null
+     },
+     "pumpswap_pool": {
+      "address": "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR",
+      "dex": "pumpswap",
+      "created": "2026-12-02T08:17:09.000Z",
+      "v24": 1054125,
+      "reserve": 2116322
+     },
+     "looked_for": {
+      "pool": "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR",
+      "dex": "pumpswap",
+      "pool_v24": 1054125,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 0
+     },
+     "verdict": "missed",
+     "why": "megafilter does not list its pumpswap pool ($1054125 traded in 24 hours) in a window round its creation"
+    },
+    {
+     "mint": "FT7wJDH92J3mtwHmpX3RViUDRKdKvLAcmVXCz9Uupump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "SUZY",
+     "v24": 1181687,
+     "reserve": 14954,
+     "top_pool": {
+      "address": "BL6vf2rAhnfmEQabVEH3nCScX3fJmF8LzhDbBLPCUwaQ",
+      "dex": "pumpswap",
+      "created": "2026-12-03T19:06:32.000Z",
+      "v24": 1134046
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T17:12:53.000Z",
+      "v24": 45706
+     },
+     "pumpswap_pool": {
+      "address": "BL6vf2rAhnfmEQabVEH3nCScX3fJmF8LzhDbBLPCUwaQ",
+      "dex": "pumpswap",
+      "created": "2026-12-03T19:06:32.000Z",
+      "v24": 1134046,
+      "reserve": 14954
+     },
+     "looked_for": {
+      "pool": "BL6vf2rAhnfmEQabVEH3nCScX3fJmF8LzhDbBLPCUwaQ",
+      "dex": "pumpswap",
+      "pool_v24": 1134046,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 11
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "DERgiqWBynxd5sXLKqka1zqwDhFWREzgYBhk1piLpump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "ELON",
+     "v24": 1056787,
+     "reserve": 9551,
+     "top_pool": {
+      "address": "HTdwhUnhvNFwYjZNVrvtFZGY2fkcuk6vd7R2bL7PcXZg",
+      "dex": "pumpswap",
+      "created": "2026-12-04T04:25:36.000Z",
+      "v24": 870741
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-04T04:20:12.000Z",
+      "v24": 68708
+     },
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "HTdwhUnhvNFwYjZNVrvtFZGY2fkcuk6vd7R2bL7PcXZg",
+      "dex": "pumpswap",
+      "pool_v24": 870741,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 5
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "GyLuCXcH18a2D44cfXZs1GUghxxbktLUnEzXTFdRpump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "HILLHOUSE",
+     "v24": 777709,
+     "reserve": 11361,
+     "top_pool": {
+      "address": "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP",
+      "dex": "pumpswap",
+      "created": "2026-12-03T22:10:52.000Z",
+      "v24": 695914
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T21:49:58.000Z",
+      "v24": 77479
+     },
+     "pumpswap_pool": {
+      "address": "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP",
+      "dex": "pumpswap",
+      "created": "2026-12-03T22:10:52.000Z",
+      "v24": 695914,
+      "reserve": 11361
+     },
+     "looked_for": {
+      "pool": "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP",
+      "dex": "pumpswap",
+      "pool_v24": 695914,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 2
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "SQI",
+     "v24": 703400,
+     "reserve": 21062,
+     "top_pool": {
+      "address": "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo",
+      "dex": "pumpswap",
+      "created": "2026-12-03T17:37:11.000Z",
+      "v24": 694360
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T17:36:39.000Z",
+      "v24": 8966
+     },
+     "pumpswap_pool": {
+      "address": "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo",
+      "dex": "pumpswap",
+      "created": "2026-12-03T17:37:11.000Z",
+      "v24": 694360,
+      "reserve": 21062
+     },
+     "looked_for": {
+      "pool": "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo",
+      "dex": "pumpswap",
+      "pool_v24": 694360,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 0
+     },
+     "verdict": "missed",
+     "why": "megafilter does not list its pumpswap pool ($694360 traded in 24 hours) in a window round its creation"
+    },
+    {
+     "mint": "F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4",
+     "jupiter_launchpad": "letsbonk.fun",
+     "read": "returned",
+     "symbol": "Warren",
+     "v24": 511611,
+     "reserve": 73506,
+     "top_pool": {
+      "address": "3xwCGDWimy9xYBiWBbjwfhsSMsVbVdGMFeapBBbve391",
+      "dex": "raydium",
+      "created": "2026-12-01T23:17:45.000Z",
+      "v24": 421285
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": null,
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "3xwCGDWimy9xYBiWBbjwfhsSMsVbVdGMFeapBBbve391",
+      "dex": "raydium",
+      "pool_v24": 421285,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 1
+     },
+     "verdict": "outside the cut",
+     "why": "no pump-fun pool at its derived curve address (Jupiter: letsbonk.fun)"
+    },
+    {
+     "mint": "As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "Jellykit",
+     "v24": 369951,
+     "reserve": 37342,
+     "top_pool": {
+      "address": "uGJxymSRLaYrFMk2PKM4x9Q2oCFmYt3cKaQDvtcjwBU",
+      "dex": "pumpswap",
+      "created": "2026-12-02T07:46:35.000Z",
+      "v24": 335080
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-02T07:05:02.000Z",
+      "v24": 0
+     },
+     "pumpswap_pool": {
+      "address": "uGJxymSRLaYrFMk2PKM4x9Q2oCFmYt3cKaQDvtcjwBU",
+      "dex": "pumpswap",
+      "created": "2026-12-02T07:46:35.000Z",
+      "v24": 335080,
+      "reserve": 37342
+     },
+     "looked_for": {
+      "pool": "uGJxymSRLaYrFMk2PKM4x9Q2oCFmYt3cKaQDvtcjwBU",
+      "dex": "pumpswap",
+      "pool_v24": 335080,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 1
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "6BtodjPi4BaFPecCpKFxvSiwXLtsh4PmLJKUGqSycvi3",
+     "jupiter_launchpad": "stonkfun",
+     "read": "returned",
+     "symbol": "QI",
+     "v24": 237864,
+     "reserve": 14578,
+     "top_pool": {
+      "address": "GUC5PKEEn8YDGHhPzhPDg6ZyNjquWWN5Yoh2ZdmEBpsh",
+      "dex": "raydium",
+      "created": "2026-12-03T11:39:27.000Z",
+      "v24": 219245
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": null,
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "GUC5PKEEn8YDGHhPzhPDg6ZyNjquWWN5Yoh2ZdmEBpsh",
+      "dex": "raydium",
+      "pool_v24": 219245,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 1
+     },
+     "verdict": "outside the cut",
+     "why": "no pump-fun pool at its derived curve address (Jupiter: stonkfun)"
+    },
+    {
+     "mint": "BMRBCyYbgpnzLqY6iivcj6o4r4Ac7oFTEPX6ivpmSTNK",
+     "jupiter_launchpad": "stonkfun",
+     "read": "returned",
+     "symbol": "SC",
+     "v24": 357140,
+     "reserve": 7814,
+     "top_pool": {
+      "address": "6pUDJ6q91B2qrNTDzppvpiJ3oHWLewMWBrmmuCokq2Q4",
+      "dex": "raydium",
+      "created": "2026-12-03T22:49:31.000Z",
+      "v24": 331550
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": null,
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "6pUDJ6q91B2qrNTDzppvpiJ3oHWLewMWBrmmuCokq2Q4",
+      "dex": "raydium",
+      "pool_v24": 331550,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 1
+     },
+     "verdict": "outside the cut",
+     "why": "no pump-fun pool at its derived curve address (Jupiter: stonkfun)"
+    },
+    {
+     "mint": "J3YGucjN813yWeCER9FNKZhy8yLstFhitMn8CbAgpump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "Lucy",
+     "v24": 621636,
+     "reserve": 14114,
+     "top_pool": {
+      "address": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+      "dex": "pumpswap",
+      "created": "2026-12-04T10:59:10.000Z",
+      "v24": 455669
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T20:35:49.000Z",
+      "v24": 166792
+     },
+     "pumpswap_pool": {
+      "address": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+      "dex": "pumpswap",
+      "created": "2026-12-04T10:59:10.000Z",
+      "v24": 455669,
+      "reserve": 14114
+     },
+     "looked_for": {
+      "pool": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+      "dex": "pumpswap",
+      "pool_v24": 455669,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 2
+     },
+     "verdict": "missed",
+     "why": "megafilter does not list its pumpswap pool ($455669 traded in 24 hours) in a window round its creation"
+    },
+    {
+     "mint": "AUpmNmDVaBs5LZSef978pMwLmWSDXXjcxH23cC9kpump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "GROKAMI",
+     "v24": 654883,
+     "reserve": 28305,
+     "top_pool": {
+      "address": "Fwp2NqcjVWCA86mXXZwtCCAN2G3RgW25SQcGf7wedjRi",
+      "dex": "pumpswap",
+      "created": "2026-12-02T18:18:33.000Z",
+      "v24": 617131
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-02T00:52:10.000Z",
+      "v24": 0
+     },
+     "pumpswap_pool": {
+      "address": "Fwp2NqcjVWCA86mXXZwtCCAN2G3RgW25SQcGf7wedjRi",
+      "dex": "pumpswap",
+      "created": "2026-12-02T18:18:33.000Z",
+      "v24": 617131,
+      "reserve": 28305
+     },
+     "looked_for": {
+      "pool": "Fwp2NqcjVWCA86mXXZwtCCAN2G3RgW25SQcGf7wedjRi",
+      "dex": "pumpswap",
+      "pool_v24": 617131,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 1
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "FQftUUDNGYaBxMsnF4EABxpFiePrhzKRzYcQVauB8C5m",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "QI",
+     "v24": 31194,
+     "reserve": 12399,
+     "top_pool": {
+      "address": "5P8yrZ2oTj95dQ6G7A983obDNUY3mXFNvN3pbtJ38uwq",
+      "dex": "pumpswap",
+      "created": "2026-12-03T12:56:22.000Z",
+      "v24": 30606
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T12:56:21.000Z",
+      "v24": 0
+     },
+     "pumpswap_pool": {
+      "address": "5P8yrZ2oTj95dQ6G7A983obDNUY3mXFNvN3pbtJ38uwq",
+      "dex": "pumpswap",
+      "created": "2026-12-03T12:56:22.000Z",
+      "v24": 30606,
+      "reserve": 12399
+     },
+     "looked_for": {
+      "pool": "5P8yrZ2oTj95dQ6G7A983obDNUY3mXFNvN3pbtJ38uwq",
+      "dex": "pumpswap",
+      "pool_v24": 30606,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 0
+     },
+     "verdict": "missed",
+     "why": "megafilter does not list its pumpswap pool ($30606 traded in 24 hours) in a window round its creation"
+    },
+    {
+     "mint": "GXjSWDoMQkDEbhon9ALxz8chUUsVKg3x8V3NajjDpump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "MoonBoy",
+     "v24": 188262,
+     "reserve": 89572,
+     "top_pool": {
+      "address": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
+      "dex": "pumpswap",
+      "created": "2026-11-27T20:39:24.000Z",
+      "v24": 170347
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-11-27T20:38:41.000Z",
+      "v24": 0
+     },
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
+      "dex": "pumpswap",
+      "pool_v24": 170347,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 1
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "Fp2Gh2eG6LzEdmVUhdi9abSSmW3tfMmtgJmJgcj2pump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "FALQ",
+     "v24": 335206,
+     "reserve": 16786,
+     "top_pool": {
+      "address": "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD",
+      "dex": "pumpswap",
+      "created": "2026-12-03T22:22:43.000Z",
+      "v24": 264082
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T22:17:16.000Z",
+      "v24": 74679
+     },
+     "pumpswap_pool": {
+      "address": "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD",
+      "dex": "pumpswap",
+      "created": "2026-12-03T22:22:43.000Z",
+      "v24": 264082,
+      "reserve": 16786
+     },
+     "looked_for": {
+      "pool": "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD",
+      "dex": "pumpswap",
+      "pool_v24": 264082,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 5
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "F3741WScS6TEpJNeMru887hWR8d4cwYxXQBwdcEdAbLP",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "Suzy",
+     "v24": 293001,
+     "reserve": 4675,
+     "top_pool": {
+      "address": "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn",
+      "dex": "pumpswap",
+      "created": "2026-12-04T03:36:12.000Z",
+      "v24": 219333
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "under the liquidity bar",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-04T02:35:05.000Z",
+      "v24": 73666
+     },
+     "pumpswap_pool": {
+      "address": "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn",
+      "dex": "pumpswap",
+      "created": "2026-12-04T03:36:12.000Z",
+      "v24": 219333,
+      "reserve": 4675
+     },
+     "looked_for": {
+      "pool": "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn",
+      "dex": "pumpswap",
+      "pool_v24": 219333,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 1
+     },
+     "verdict": "under the bar now",
+     "why": "under the liquidity bar: $293001 traded in 24 hours, $4675 in its top pool"
+    },
+    {
+     "mint": "6euiMba4aXULSgb8JDwhyqRd3UXqNe9kuA6fectKV9ZK",
+     "jupiter_launchpad": "stonkfun",
+     "read": "returned",
+     "symbol": "BPAD",
+     "v24": 150366,
+     "reserve": 14218,
+     "top_pool": {
+      "address": "6xPGh7KQxheCYmjXiRpNSMjvWTapmGhCT15qQycrkFPf",
+      "dex": "raydium",
+      "created": "2026-12-03T13:04:26.000Z",
+      "v24": 149303
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": null,
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "6xPGh7KQxheCYmjXiRpNSMjvWTapmGhCT15qQycrkFPf",
+      "dex": "raydium",
+      "pool_v24": 149303,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 1
+     },
+     "verdict": "outside the cut",
+     "why": "no pump-fun pool at its derived curve address (Jupiter: stonkfun)"
+    },
+    {
+     "mint": "BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "OPCAT",
+     "v24": 419622,
+     "reserve": 32830,
+     "top_pool": {
+      "address": "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR",
+      "dex": "pumpswap",
+      "created": "2026-12-03T21:46:48.000Z",
+      "v24": 396601
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T21:45:00.000Z",
+      "v24": 30496
+     },
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR",
+      "dex": "pumpswap",
+      "pool_v24": 396601,
+      "floor_usd": 2500,
+      "outcome": "listed",
+      "rows_in_window": 4
+     },
+     "verdict": "found",
+     "why": "megafilter lists its pumpswap pool"
+    },
+    {
+     "mint": "AC5wyK4kKg4RxzaYa1jt1fgLhH7xNiHA9PJ67QJkpump",
+     "jupiter_launchpad": "pump.fun",
+     "read": "returned",
+     "symbol": "WUDOLPH",
+     "v24": 193142,
+     "reserve": 15295,
+     "top_pool": {
+      "address": "77N6ddCVdKZQN1eTvER2hrHi5rd6eAxxGUgLPiNzGRf7",
+      "dex": "pumpswap",
+      "created": "2026-12-03T23:36:03.000Z",
+      "v24": 142829
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": {
+      "dex": "pump-fun",
+      "created": "2026-12-03T21:09:10.000Z",
+      "v24": 50313
+     },
+     "pumpswap_pool": {
+      "address": "77N6ddCVdKZQN1eTvER2hrHi5rd6eAxxGUgLPiNzGRf7",
+      "dex": "pumpswap",
+      "created": "2026-12-03T23:36:03.000Z",
+      "v24": 142829,
+      "reserve": 15295
+     },
+     "looked_for": {
+      "pool": "77N6ddCVdKZQN1eTvER2hrHi5rd6eAxxGUgLPiNzGRf7",
+      "dex": "pumpswap",
+      "pool_v24": 142829,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 1
+     },
+     "verdict": "missed",
+     "why": "megafilter does not list its pumpswap pool ($142829 traded in 24 hours) in a window round its creation"
+    },
+    {
+     "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+     "jupiter_launchpad": "raydium-launchlab",
+     "read": "returned",
+     "symbol": "CEO",
+     "v24": 60814,
+     "reserve": 56842,
+     "top_pool": {
+      "address": "BEkAQKhTwmozKZcswjDmpq7eg1Gk4hm3nfoH6XgPHAPb",
+      "dex": "raydium",
+      "created": "2026-11-28T19:32:05.000Z",
+      "v24": 60821
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": null,
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "BEkAQKhTwmozKZcswjDmpq7eg1Gk4hm3nfoH6XgPHAPb",
+      "dex": "raydium",
+      "pool_v24": 60821,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 0
+     },
+     "verdict": "outside the cut",
+     "why": "no pump-fun pool at its derived curve address (Jupiter: raydium-launchlab)"
+    },
+    {
+     "mint": "B2HU7PEkoKmhkMhfZa5tFN3YJdwLeLq6Fg85saoo111",
+     "jupiter_launchpad": "met-dbc",
+     "read": "returned",
+     "symbol": "LEAN",
+     "v24": 319341,
+     "reserve": 78444,
+     "top_pool": {
+      "address": "6VxucyJRTbi6WzX3wSZe4bpW5eHHC4EeJrCcsJXhynPw",
+      "dex": "meteora-damm-v2",
+      "created": "2026-11-28T00:02:10.000Z",
+      "v24": 174766
+     },
+     "launchpad_details": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ],
+     "rule_b": "passes",
+     "pump_fun_curve": null,
+     "pumpswap_pool": null,
+     "looked_for": {
+      "pool": "6VxucyJRTbi6WzX3wSZe4bpW5eHHC4EeJrCcsJXhynPw",
+      "dex": "meteora-damm-v2",
+      "pool_v24": 174766,
+      "floor_usd": 2500,
+      "outcome": "not listed",
+      "rows_in_window": 0
+     },
+     "verdict": "outside the cut",
+     "why": "no pump-fun pool at its derived curve address (Jupiter: met-dbc)"
+    }
+   ],
+   "asked": 25,
+   "returned": 25,
+   "tokens_multi_status": 200,
+   "seconds": 0.3,
+   "verdicts": {
+    "found": 10,
+    "missed": 8,
+    "outside the cut": 6,
+    "under the bar now": 1
+   }
+  },
+  "derived": {
+   "budget": 2,
+   "calls": 2,
+   "stopped": null,
+   "curves_asked": 50,
+   "curves_known_offline_match": 25,
+   "curves_status": 200,
+   "curves_returned": 44,
+   "curves_dex_ids": {
+    "pump-fun": 44
+   },
+   "curves_known_asked": 25,
+   "curves_known_as_pump_fun": 25,
+   "curves_known_time_match": 25,
+   "curves_october_asked": 15,
+   "curves_october_as_pump_fun": 15,
+   "curves_jupiter_as_pump_fun": 19,
+   "curve_launchpad_details_on": 44,
+   "first_curve_launchpad_details": {
+    "graduation_percentage": 100,
+    "completed": true,
+    "completed_at": "2026-12-04T01:05:27.000Z",
+    "migrated_destination_pool_address": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR"
+   },
+   "pumpswap_asked": 43,
+   "pumpswap_known_match_offline": 17,
+   "pumpswap_status": 200,
+   "pumpswap_returned": 32,
+   "pumpswap_dex_ids": {
+    "pumpswap": 32
+   },
+   "pumpswap_known_asked": 17,
+   "pumpswap_known_as_pumpswap": 17,
+   "seconds": 0.9
+  },
+  "filter": {
+   "budget": 4,
+   "calls": 4,
+   "stopped": null,
+   "plain": {
+    "status": 200,
+    "rows": 20,
+    "under_floor": 8,
+    "newest": "2026-12-04T15:22:13.000Z",
+    "oldest": "2026-12-04T15:14:26.000Z",
+    "dexes": {
+     "pumpswap": 20
+    }
+   },
+   "floor": {
+    "status": 200,
+    "rows": 20,
+    "under_floor": 0,
+    "newest": "2026-12-04T15:22:10.000Z",
+    "oldest": "2026-12-04T15:10:46.000Z",
+    "dexes": {
+     "pumpswap": 20
+    }
+   },
+   "same_rows": false,
+   "by_volume": {
+    "status": 200,
+    "rows": 20,
+    "under_floor": 0,
+    "newest": "2026-12-04T13:09:58.000Z",
+    "oldest": "2026-12-03T11:16:31.000Z",
+    "dexes": {
+     "pumpswap": 20
+    },
+    "top_v24": 27435959,
+    "last_v24": 15059913,
+    "in_descending_order": true
+   },
+   "two_dexes": {
+    "status": 200,
+    "rows": 20,
+    "under_floor": 0,
+    "newest": "2026-12-04T15:22:10.000Z",
+    "oldest": "2026-12-04T15:14:48.000Z",
+    "dexes": {
+     "pumpswap": 9,
+     "pump-fun": 11
+    },
+    "both_dexes_on_the_page": true,
+    "other_dexes": 0
+   },
+   "seconds": 1.4
+  },
+  "top_pumpswap": {
+   "budget": 22,
+   "calls": 19,
+   "stopped": null,
+   "megafilter_pages": 10,
+   "megafilter_rows": 200,
+   "megafilter_list_ended": false,
+   "megafilter_rows_repeated_across_pages": 0,
+   "megafilter_by_age": {
+    "under 1 day": 191,
+    "1 to 7 days": 9
+   },
+   "megafilter_last_v24": 2001887,
+   "top_pages": 10,
+   "top_rows": 200,
+   "top_no_creation_time": 0,
+   "top_created_before_1_nov": 4,
+   "top_since": 196,
+   "top_since_by_age": {
+    "under 1 day": 187,
+    "1 to 7 days": 9
+   },
+   "top_since_over_7_days": 0,
+   "in_megafilter": 196,
+   "found_in_window": 0,
+   "confirmed_missing": 0,
+   "unresolved": 0,
+   "missing": [],
+   "compared": true,
+   "seconds": 4.6
+  },
+  "sizes": {
+   "budget": 104,
+   "calls": 104,
+   "stopped": null,
+   "slicing": {
+    "result": "pass",
+    "rule": "pass: no pool of A is older than T, none of B newer, the two share no pool created at another second than T, and B's first page holds at least half of the whole list's page 2 (pools created before T). fail: a pool outside its slice, a shared pool, or under a fifth of page 2. Else can't tell.",
+    "cut_at": "2026-12-04T15:10:35.000Z",
+    "a_status": 200,
+    "a_rows": 20,
+    "a_older_than_cut": 0,
+    "b_status": 200,
+    "b_rows": 20,
+    "b_newer_than_cut": 0,
+    "shared": 0,
+    "page_2_before_cut": 20,
+    "page_2_in_b": 19,
+    "evidence": "cut at 2026-12-04T15:10:35.000Z: A 20 pools, 0 older than the cut; B 20 pools, 0 newer; 0 shared; 19 of page 2's 20 in B"
+   },
+   "pump_fun_5000": {
+    "dexes": "pump-fun",
+    "floor": 5000,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": true,
+    "calls": 13,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:20:46.000Z",
+      "oldest": "2026-12-04T15:10:35.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:10:05.000Z",
+      "oldest": "2026-12-04T15:01:22.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:51:29.000Z",
+      "oldest": "2026-12-04T14:44:38.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:18:00.000Z",
+      "oldest": "2026-12-04T14:10:21.000Z"
+     },
+     {
+      "page": 16,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T12:14:22.000Z",
+      "oldest": "2026-12-04T11:56:38.000Z"
+     },
+     {
+      "page": 32,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T07:24:26.000Z",
+      "oldest": "2026-12-04T07:15:03.000Z"
+     },
+     {
+      "page": 64,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T01:01:13.000Z",
+      "oldest": "2026-12-04T00:52:37.000Z"
+     },
+     {
+      "page": 128,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T17:41:19.000Z",
+      "oldest": "2026-12-03T17:32:52.000Z"
+     },
+     {
+      "page": 144,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T16:10:22.000Z",
+      "oldest": "2026-12-03T16:02:23.000Z"
+     },
+     {
+      "page": 152,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T08:40:54.000Z",
+      "oldest": "2026-12-03T03:54:02.000Z"
+     },
+     {
+      "page": 156,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-11-30T16:36:12.000Z",
+      "oldest": "2026-11-26T11:31:20.000Z"
+     },
+     {
+      "page": 158,
+      "status": 200,
+      "rows": 15,
+      "newest": "2026-11-15T10:41:40.000Z",
+      "oldest": "2026-11-02T18:24:13.000Z"
+     },
+     {
+      "page": 160,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 192,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 256,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": null,
+    "last_page": 158,
+    "first_page_without": 159,
+    "exact": true,
+    "last_page_rows": 15,
+    "pools_at_least": 3155,
+    "pools_at_most": 3155,
+    "oldest_on_last_page": "2026-11-02T18:24:13.000Z"
+   },
+   "deepest_page_answered": 384,
+   "pumpswap_5000": {
+    "dexes": "pumpswap",
+    "floor": 5000,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": true,
+    "calls": 16,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:22:10.000Z",
+      "oldest": "2026-12-04T15:10:50.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:10:46.000Z",
+      "oldest": "2026-12-04T14:59:06.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:50:19.000Z",
+      "oldest": "2026-12-04T14:41:37.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:03:30.000Z",
+      "oldest": "2026-12-04T13:53:55.000Z"
+     },
+     {
+      "page": 16,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T12:24:12.000Z",
+      "oldest": "2026-12-04T12:13:00.000Z"
+     },
+     {
+      "page": 32,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T08:42:15.000Z",
+      "oldest": "2026-12-04T08:27:19.000Z"
+     },
+     {
+      "page": 64,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T02:03:03.000Z",
+      "oldest": "2026-12-04T01:53:20.000Z"
+     },
+     {
+      "page": 128,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T14:31:10.000Z",
+      "oldest": "2026-12-03T13:50:29.000Z"
+     },
+     {
+      "page": 144,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-11-12T00:16:41.000Z",
+      "oldest": "2026-11-04T23:14:14.000Z"
+     },
+     {
+      "page": 145,
+      "status": 200,
+      "rows": 9,
+      "newest": "2026-11-04T20:53:56.000Z",
+      "oldest": "2026-11-01T15:50:19.000Z"
+     },
+     {
+      "page": 146,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 148,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 152,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 160,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 192,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 256,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": null,
+    "last_page": 145,
+    "first_page_without": 146,
+    "exact": true,
+    "last_page_rows": 9,
+    "pools_at_least": 2889,
+    "pools_at_most": 2889,
+    "oldest_on_last_page": "2026-11-01T15:50:19.000Z"
+   },
+   "pump_fun_2500": {
+    "dexes": "pump-fun",
+    "floor": 2500,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": false,
+    "calls": 12,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:22:30.000Z",
+      "oldest": "2026-12-04T15:17:50.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:17:36.000Z",
+      "oldest": "2026-12-04T15:12:06.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:06:37.000Z",
+      "oldest": "2026-12-04T15:03:10.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:52:13.000Z",
+      "oldest": "2026-12-04T14:48:24.000Z"
+     },
+     {
+      "page": 16,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:18:57.000Z",
+      "oldest": "2026-12-04T14:15:40.000Z"
+     },
+     {
+      "page": 32,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T12:14:21.000Z",
+      "oldest": "2026-12-04T12:08:36.000Z"
+     },
+     {
+      "page": 64,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T07:36:28.000Z",
+      "oldest": "2026-12-04T07:30:34.000Z"
+     },
+     {
+      "page": 128,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T00:55:40.000Z",
+      "oldest": "2026-12-04T00:53:03.000Z"
+     },
+     {
+      "page": 256,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T17:23:04.000Z",
+      "oldest": "2026-12-03T17:21:13.000Z"
+     },
+     {
+      "page": 320,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 384,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 512,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": null,
+    "last_page": 256,
+    "first_page_without": 320,
+    "exact": false,
+    "last_page_rows": 20,
+    "pools_at_least": 5120,
+    "pools_at_most": 6380,
+    "oldest_on_last_page": "2026-12-03T17:21:13.000Z"
+   },
+   "pumpswap_2500": {
+    "dexes": "pumpswap",
+    "floor": 2500,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": false,
+    "calls": 11,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:22:10.000Z",
+      "oldest": "2026-12-04T15:11:13.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:10:50.000Z",
+      "oldest": "2026-12-04T14:59:23.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:50:58.000Z",
+      "oldest": "2026-12-04T14:42:37.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:09:07.000Z",
+      "oldest": "2026-12-04T14:01:24.000Z"
+     },
+     {
+      "page": 16,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T12:41:16.000Z",
+      "oldest": "2026-12-04T12:28:05.000Z"
+     },
+     {
+      "page": 32,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T09:17:21.000Z",
+      "oldest": "2026-12-04T09:02:16.000Z"
+     },
+     {
+      "page": 64,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T02:40:42.000Z",
+      "oldest": "2026-12-04T02:30:01.000Z"
+     },
+     {
+      "page": 128,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T15:53:55.000Z",
+      "oldest": "2026-12-03T15:45:45.000Z"
+     },
+     {
+      "page": 160,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 192,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 256,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": null,
+    "last_page": 128,
+    "first_page_without": 160,
+    "exact": false,
+    "last_page_rows": 20,
+    "pools_at_least": 2560,
+    "pools_at_most": 3180,
+    "oldest_on_last_page": "2026-12-03T15:45:45.000Z"
+   },
+   "every_solana_dex_5000": {
+    "dexes": "every Solana dex",
+    "floor": 5000,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": false,
+    "calls": 12,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:22:30.000Z",
+      "oldest": "2026-12-04T15:16:09.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:16:00.000Z",
+      "oldest": "2026-12-04T15:11:32.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:06:40.000Z",
+      "oldest": "2026-12-04T15:03:05.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:50:55.000Z",
+      "oldest": "2026-12-04T14:48:28.000Z"
+     },
+     {
+      "page": 16,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:19:22.000Z",
+      "oldest": "2026-12-04T14:16:03.000Z"
+     },
+     {
+      "page": 32,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T13:05:07.000Z",
+      "oldest": "2026-12-04T12:58:40.000Z"
+     },
+     {
+      "page": 64,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T09:48:06.000Z",
+      "oldest": "2026-12-04T09:42:59.000Z"
+     },
+     {
+      "page": 128,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T04:20:33.000Z",
+      "oldest": "2026-12-04T04:16:24.000Z"
+     },
+     {
+      "page": 256,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T20:03:53.000Z",
+      "oldest": "2026-12-03T20:01:34.000Z"
+     },
+     {
+      "page": 384,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-11-28T14:53:03.000Z",
+      "oldest": "2026-11-28T01:29:49.000Z"
+     },
+     {
+      "page": 448,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 512,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": null,
+    "last_page": 384,
+    "first_page_without": 448,
+    "exact": false,
+    "last_page_rows": 20,
+    "pools_at_least": 7680,
+    "pools_at_most": 8940,
+    "oldest_on_last_page": "2026-11-28T01:29:49.000Z"
+   },
+   "meteora_damm_v2_5000": {
+    "dexes": "meteora-damm-v2",
+    "floor": 5000,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": false,
+    "calls": 9,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:22:36.000Z",
+      "oldest": "2026-12-04T14:43:35.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:38:55.000Z",
+      "oldest": "2026-12-04T14:08:15.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T13:33:03.000Z",
+      "oldest": "2026-12-04T13:02:21.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T10:54:49.000Z",
+      "oldest": "2026-12-04T10:25:29.000Z"
+     },
+     {
+      "page": 16,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T06:55:55.000Z",
+      "oldest": "2026-12-04T06:25:31.000Z"
+     },
+     {
+      "page": 32,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T22:12:02.000Z",
+      "oldest": "2026-12-03T21:55:10.000Z"
+     },
+     {
+      "page": 48,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T16:41:13.000Z",
+      "oldest": "2026-12-03T16:18:11.000Z"
+     },
+     {
+      "page": 56,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 64,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": null,
+    "last_page": 48,
+    "first_page_without": 56,
+    "exact": false,
+    "last_page_rows": 20,
+    "pools_at_least": 960,
+    "pools_at_most": 1100,
+    "oldest_on_last_page": "2026-12-03T16:18:11.000Z"
+   },
+   "launchlab_family_5000": {
+    "dexes": "letsbonk-fun,stonkfun,raydium-launchlab",
+    "floor": 5000,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": false,
+    "calls": 6,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:11:58.000Z",
+      "oldest": "2026-12-04T07:02:36.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T05:25:12.000Z",
+      "oldest": "2026-12-04T01:29:14.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T23:15:50.000Z",
+      "oldest": "2026-12-03T22:06:15.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T17:45:58.000Z",
+      "oldest": "2026-12-03T17:22:40.000Z"
+     },
+     {
+      "page": 12,
+      "status": 200,
+      "rows": 8,
+      "newest": "2026-12-03T07:53:41.000Z",
+      "oldest": "2026-11-23T22:10:49.000Z"
+     },
+     {
+      "page": 16,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": null,
+    "last_page": 12,
+    "first_page_without": 13,
+    "exact": true,
+    "last_page_rows": 8,
+    "pools_at_least": 228,
+    "pools_at_most": 228,
+    "oldest_on_last_page": "2026-11-23T22:10:49.000Z"
+   },
+   "meteora_dbc_5000": {
+    "dexes": "meteora-dbc",
+    "floor": 5000,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": false,
+    "calls": 5,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:48:00.000Z",
+      "oldest": "2026-12-04T08:11:19.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T08:09:04.000Z",
+      "oldest": "2026-12-04T03:16:28.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T21:54:23.000Z",
+      "oldest": "2026-12-03T20:03:44.000Z"
+     },
+     {
+      "page": 6,
+      "status": 200,
+      "rows": 13,
+      "newest": "2026-12-03T16:44:40.000Z",
+      "oldest": "2026-11-29T19:01:20.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": null,
+    "last_page": 6,
+    "first_page_without": 7,
+    "exact": true,
+    "last_page_rows": 13,
+    "pools_at_least": 113,
+    "pools_at_most": 113,
+    "oldest_on_last_page": "2026-11-29T19:01:20.000Z"
+   },
+   "raydium_5000": {
+    "dexes": "raydium,raydium-clmm",
+    "floor": 5000,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": false,
+    "calls": 8,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:09:19.000Z",
+      "oldest": "2026-12-04T07:54:49.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T07:47:24.000Z",
+      "oldest": "2026-12-04T01:30:00.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-03T18:50:00.000Z",
+      "oldest": "2026-12-03T14:54:10.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-02T15:00:24.000Z",
+      "oldest": "2026-12-01T16:10:36.000Z"
+     },
+     {
+      "page": 16,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-11-10T03:12:50.000Z",
+      "oldest": "2026-11-06T00:05:50.000Z"
+     },
+     {
+      "page": 20,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 24,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     },
+     {
+      "page": 32,
+      "status": 200,
+      "rows": 0,
+      "newest": null,
+      "oldest": null
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": null,
+    "last_page": 16,
+    "first_page_without": 20,
+    "exact": false,
+    "last_page_rows": 20,
+    "pools_at_least": 320,
+    "pools_at_most": 380,
+    "oldest_on_last_page": "2026-11-06T00:05:50.000Z"
+   },
+   "pump_fun_1000": {
+    "dexes": "pump-fun",
+    "floor": 1000,
+    "sort": "pool_created_at_desc",
+    "exact_wanted": false,
+    "calls": 8,
+    "probes": [
+     {
+      "page": 1,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:22:32.000Z",
+      "oldest": "2026-12-04T15:19:29.000Z"
+     },
+     {
+      "page": 2,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:19:29.000Z",
+      "oldest": "2026-12-04T15:16:13.000Z"
+     },
+     {
+      "page": 4,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:13:22.000Z",
+      "oldest": "2026-12-04T15:10:35.000Z"
+     },
+     {
+      "page": 8,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T15:03:25.000Z",
+      "oldest": "2026-12-04T15:02:52.000Z"
+     },
+     {
+      "page": 16,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:47:41.000Z",
+      "oldest": "2026-12-04T14:46:08.000Z"
+     },
+     {
+      "page": 32,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T14:09:13.000Z",
+      "oldest": "2026-12-04T14:06:06.000Z"
+     },
+     {
+      "page": 64,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T12:06:38.000Z",
+      "oldest": "2026-12-04T12:03:55.000Z"
+     },
+     {
+      "page": 128,
+      "status": 200,
+      "rows": 20,
+      "newest": "2026-12-04T07:25:00.000Z",
+      "oldest": "2026-12-04T07:23:14.000Z"
+     }
+    ],
+    "refused_pages": [],
+    "refused_status": null,
+    "stopped": "search budget",
+    "last_page": 128,
+    "first_page_without": null,
+    "exact": false,
+    "last_page_rows": 20,
+    "pools_at_least": 2560,
+    "pools_at_most": null,
+    "oldest_on_last_page": "2026-12-04T07:23:14.000Z"
+   },
+   "seconds": 30.8
+  },
+  "october": {
+   "budget": 21,
+   "calls": 21,
+   "stopped": null,
+   "asked": 20,
+   "answered": 20,
+   "launch_pool_listed": 19,
+   "by_launchpad": {
+    "raydium-launchlab": {
+     "asked": 7,
+     "answered": 7,
+     "listed": 7
+    },
+    "pump-fun": {
+     "asked": 4,
+     "answered": 4,
+     "listed": 4
+    },
+    "stonkfun": {
+     "asked": 4,
+     "answered": 4,
+     "listed": 3
+    },
+    "meteora-dbc": {
+     "asked": 4,
+     "answered": 4,
+     "listed": 4
+    },
+    "letsbonk-fun": {
+     "asked": 1,
+     "answered": 1,
+     "listed": 1
+    }
+   },
+   "tokens": [
+    {
+     "mint": "2724239D1JhWQGV5WZ7tdBTN5Jz4FZ3pdmvj3iD4LsVE",
+     "lp": "raydium-launchlab",
+     "launch_pool": "G9uu5MhKChSBfmKGa4AhwjPrvTUDDtqp4QjPy7VV6gVi",
+     "launched": "2026-10-30T20:05:34.000Z",
+     "top_pool_dex": "raydium",
+     "status": 200,
+     "pools": 3,
+     "dex_ids": {
+      "raydium": 1,
+      "raydium-launchlab": 1,
+      "meteora-damm-v2": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "raydium-launchlab",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "28kNVaG8R4kJZpMWuSCPewzUUuKofp42iBNVHpzs3t4m",
+     "lp": "raydium-launchlab",
+     "launch_pool": "95G3cB5YW4DVjg4mVJ2c8ghvQfuouZAvTgtxmUAsiQgh",
+     "launched": "2026-10-28T21:59:31.000Z",
+     "top_pool_dex": null,
+     "status": 200,
+     "pools": 1,
+     "dex_ids": {
+      "raydium-launchlab": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "raydium-launchlab",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "2EQxezWgXPRU6V3UD7DKr5m12mxqeFGPWNRx9wbqy9fC",
+     "lp": "raydium-launchlab",
+     "launch_pool": "8hWJA6TiKrLocY86m9bCZUco5DkxbgGFWmA2mSixVJr3",
+     "launched": "2026-10-27T01:02:15.000Z",
+     "top_pool_dex": "raydium",
+     "status": 200,
+     "pools": 3,
+     "dex_ids": {
+      "raydium": 1,
+      "raydium-launchlab": 1,
+      "meteora-damm-v2": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "raydium-launchlab",
+     "launch_pool_created_matches": false
+    },
+    {
+     "mint": "2kYukNZb5RzhTgjt4cKsfFf6PkeFW9yy9mMig66gDa3W",
+     "lp": "raydium-launchlab",
+     "launch_pool": "B5HnMg7j5SwdWhBkQSbdPg9PP963n97tF3E8aGPNGxCP",
+     "launched": "2026-10-29T01:41:37.000Z",
+     "top_pool_dex": null,
+     "status": 200,
+     "pools": 1,
+     "dex_ids": {
+      "raydium-launchlab": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "raydium-launchlab",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "2mPwr92SEnFKdMPGJYbCkuicCmXHtVFPse2AvFXTpump",
+     "lp": "pump-fun",
+     "launch_pool": "EAMWwzHhHbFUAwBJXR9v8N6RvwgdxQNkgWAcCMT2YSXc",
+     "launched": "2026-10-27T22:05:09.000Z",
+     "top_pool_dex": "pumpswap",
+     "status": 200,
+     "pools": 6,
+     "dex_ids": {
+      "pumpswap": 1,
+      "pump-fun": 4,
+      "meteora": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "pump-fun",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "32UygTLM1tt3MoLQ1dcficJAmWM71c5q2g8Z3Rs2pump",
+     "lp": "pump-fun",
+     "launch_pool": "3hG3k2UsGyFaYfodnUaMExaz2tTtYJXZKvr9GzGNhpwJ",
+     "launched": "2026-10-31T16:08:33.000Z",
+     "top_pool_dex": "pump-fun",
+     "status": 200,
+     "pools": 1,
+     "dex_ids": {
+      "pump-fun": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "pump-fun",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "3zoRA2qnwr8Acu3xfZGAdTuFYcgMRqXz4F9ykB7LzRnD",
+     "lp": "pump-fun",
+     "launch_pool": "6xqxGWobctZrTdzY6xrBfzumPtBpN3Gz5EFmV2snpXi5",
+     "launched": "2026-10-31T16:52:06.000Z",
+     "top_pool_dex": null,
+     "status": 200,
+     "pools": 1,
+     "dex_ids": {
+      "pump-fun": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "pump-fun",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "4MPRDSjy7sxqbYFSUD7EZ7TCRFEHDW6xZ96kcXPbpump",
+     "lp": "pump-fun",
+     "launch_pool": "99uqbcLwZHe2rfDiRxwdmL7uTxvurHFvS9vB4bwWn1Z3",
+     "launched": "2026-10-28T22:28:52.000Z",
+     "top_pool_dex": null,
+     "status": 200,
+     "pools": 1,
+     "dex_ids": {
+      "pump-fun": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "pump-fun",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "2S7yQXtkfFEexj3kb82qfzH2oGCLUByLPvh1FjZczmKF",
+     "lp": "stonkfun",
+     "launch_pool": "Ax5fwHPNsauJ7FmkyHiNMNuXy1Zg8jJVzu9k4fTrrw1E",
+     "launched": "2026-10-28T11:06:40.000Z",
+     "top_pool_dex": "raydium",
+     "status": 200,
+     "pools": 2,
+     "dex_ids": {
+      "raydium": 1,
+      "stonkfun": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "stonkfun",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "3UqKG4iERLfc2nz2rZD7gSUfSMEo3PqkxkYiJkdgCNTc",
+     "lp": "stonkfun",
+     "launch_pool": "CgUx1V21KziPVik4GqpSLrzKxdwGStctGTtFPEgu2eiN",
+     "launched": "2026-10-28T23:10:31.000Z",
+     "top_pool_dex": "raydium",
+     "status": 200,
+     "pools": 2,
+     "dex_ids": {
+      "raydium": 1,
+      "stonkfun": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "stonkfun",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "5wsjHxT5nW5jQuVupXUNnYszF3WoWCfGGk9LMcsCJzY8",
+     "lp": "stonkfun",
+     "launch_pool": "GCRSNC3omG1YiQfgkze97nrNc6icadwwKgMYQcZ3yrAP",
+     "launched": "2026-10-29T13:56:47.000Z",
+     "top_pool_dex": "raydium",
+     "status": 200,
+     "pools": 20,
+     "dex_ids": {
+      "raydium": 3,
+      "meteora": 1,
+      "stonkfun": 9,
+      "orca": 1,
+      "meteora-dlmm-pro": 5,
+      "meteora-damm-v2": 1
+     },
+     "launch_pool_listed": false,
+     "launch_pool_dex": null,
+     "launch_pool_created_matches": null
+    },
+    {
+     "mint": "6YAjLELTBqHsjm2bdQfYocA7Z4fzfaBnpUfNVARLSTNK",
+     "lp": "stonkfun",
+     "launch_pool": "CQT5idy6ZLmjULeiXzuNTvQSFsPBJVLNDebS8Z9YRM1r",
+     "launched": "2026-10-28T23:30:19.000Z",
+     "top_pool_dex": "raydium",
+     "status": 200,
+     "pools": 2,
+     "dex_ids": {
+      "raydium": 1,
+      "stonkfun": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "stonkfun",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "4Aw3nAah7pAovDg3MKVG9TZvzLEcme9U3DfHvpmGX5DU",
+     "lp": "meteora-dbc",
+     "launch_pool": "3aVBnMzFtQDf6by7mwqYuqv5riyyiMmQ8DTxbGi19jJn",
+     "launched": "2026-10-29T10:00:11.000Z",
+     "top_pool_dex": "meteora-damm-v2",
+     "status": 200,
+     "pools": 7,
+     "dex_ids": {
+      "meteora-damm-v2": 6,
+      "meteora-dbc": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "meteora-dbc",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "5BevbVrqVaA27UZo1JwXvbS4fnDEKKWt7GQUGFUuk3CY",
+     "lp": "meteora-dbc",
+     "launch_pool": "95SqqNTryyq9T9JX93zn3gzMM1NRcwM8AWHEMziuTSDP",
+     "launched": "2026-10-27T15:52:15.000Z",
+     "top_pool_dex": null,
+     "status": 200,
+     "pools": 1,
+     "dex_ids": {
+      "meteora-dbc": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "meteora-dbc",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "65qkouVkYwXuc6fCJbVtkudiZoKsia182fJE3sY4tzVd",
+     "lp": "meteora-dbc",
+     "launch_pool": "GhwHPY7n7L2FNpajqJ2Hej5GghiLKiAuKmqUzf92hNQt",
+     "launched": "2026-10-27T22:54:17.000Z",
+     "top_pool_dex": "meteora-dbc",
+     "status": 200,
+     "pools": 1,
+     "dex_ids": {
+      "meteora-dbc": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "meteora-dbc",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "6ZEKAPJ5o5sQR5XMG4xg1QoU2W8tMeAq1Q46zGqtTxph",
+     "lp": "meteora-dbc",
+     "launch_pool": "8XM1u1i4BfCW9f92NLww1vGyqCQjXyz5ctucQogJjaKo",
+     "launched": "2026-10-26T22:33:11.000Z",
+     "top_pool_dex": null,
+     "status": 200,
+     "pools": 1,
+     "dex_ids": {
+      "meteora-dbc": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "meteora-dbc",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "7k4h6e913NxWNcshaTzSm5pT2EskWK3hyRzCSDzdbonk",
+     "lp": "letsbonk-fun",
+     "launch_pool": "BRGuLd2VT6SgqzkYjk1eDDYhd8VxA1gnWM82Um3ZBeFF",
+     "launched": "2026-10-28T17:12:55.000Z",
+     "top_pool_dex": "raydium",
+     "status": 200,
+     "pools": 7,
+     "dex_ids": {
+      "raydium": 1,
+      "meteora": 1,
+      "meteora-damm-v2": 4,
+      "letsbonk-fun": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "letsbonk-fun",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "2S2ZEmNTfjSkiTVHLPXKQhZwfUjDnYeMJmAHAJyF4FUN",
+     "lp": "raydium-launchlab",
+     "launch_pool": "836qAdRaxukxFvPgFqkZQoiDnE9HJKoXtYdCub7imwPG",
+     "launched": "2026-10-31T09:22:46.000Z",
+     "top_pool_dex": null,
+     "status": 200,
+     "pools": 2,
+     "dex_ids": {
+      "raydium-launchlab": 1,
+      "meteora-damm-v2": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "raydium-launchlab",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "2sn4UdN6a9k2kMCXvJbVsxYQ9Pe2JudWhYBwFEzqXAPe",
+     "lp": "raydium-launchlab",
+     "launch_pool": "H63Bf8YNs8PLgBRTNYXzu67sJPjX19R2cZeYfr2CLmtm",
+     "launched": "2026-10-27T15:59:28.000Z",
+     "top_pool_dex": null,
+     "status": 200,
+     "pools": 1,
+     "dex_ids": {
+      "raydium-launchlab": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "raydium-launchlab",
+     "launch_pool_created_matches": true
+    },
+    {
+     "mint": "3dcrPVZwfykvVcP8fpLig29nGa8B4kViybM5UK2SZjky",
+     "lp": "raydium-launchlab",
+     "launch_pool": "5HGEAbpuqgtbdUKPfWkAj2JYLooyJg3Ae8d6nSNTXPKX",
+     "launched": "2026-10-27T08:49:35.000Z",
+     "top_pool_dex": "raydium",
+     "status": 200,
+     "pools": 2,
+     "dex_ids": {
+      "raydium": 1,
+      "raydium-launchlab": 1
+     },
+     "launch_pool_listed": true,
+     "launch_pool_dex": "raydium-launchlab",
+     "launch_pool_created_matches": false
+    }
+   ],
+   "tokens_multi_status": 200,
+   "tokens_multi_returned": 20,
+   "launchpad_details_by_launchpad": {
+    "raydium-launchlab": {
+     "returned": 7,
+     "with_details": 7,
+     "keys": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ]
+    },
+    "pump-fun": {
+     "returned": 4,
+     "with_details": 4,
+     "keys": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ]
+    },
+    "stonkfun": {
+     "returned": 4,
+     "with_details": 4,
+     "keys": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ]
+    },
+    "meteora-dbc": {
+     "returned": 4,
+     "with_details": 4,
+     "keys": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ]
+    },
+    "letsbonk-fun": {
+     "returned": 1,
+     "with_details": 1,
+     "keys": [
+      "graduation_percentage",
+      "completed",
+      "completed_at",
+      "migrated_destination_pool_address"
+     ]
+    }
+   },
+   "seconds": 4.1
+  },
+  "floor_rows": {
+   "about": "every megafilter row returned by a call with a floor, and how many were under that floor",
+   "rows": 1865,
+   "under": 0,
+   "no_figure": 0
+  },
+  "age_rows": {
+   "about": "every megafilter row returned by a call with an age limit, and how many were created outside it",
+   "rows": 1885,
+   "outside": 21
+  }
+ },
+ "requests": [
+  {
+   "step": "dexes",
+   "endpoint": "/onchain/networks/solana/dexes",
+   "params": {
+    "page": 1
+   },
+   "status": 200,
+   "rows": 40
+  },
+  {
+   "step": "dexes",
+   "endpoint": "/onchain/networks/solana/dexes",
+   "params": {
+    "page": 2
+   },
+   "status": 400,
+   "rows": null,
+   "error": "{\"status\":{\"timestamp\":\"2026-12-04T15:23:11.020+00:00\",\"error_code\":400,\"error_message\":\"expected :page in 1..1; got 2\"}}"
+  },
+  {
+   "step": "main_pools",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "rows": 50,
+   "addresses": 50
+  },
+  {
+   "step": "main_pools",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "rows": 50,
+   "addresses": 50
+  },
+  {
+   "step": "main_pools",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "rows": 50,
+   "addresses": 50
+  },
+  {
+   "step": "main_pools",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "rows": 50,
+   "addresses": 50
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/networks/solana/tokens/multi/{addresses}",
+   "params": {
+    "include": "top_pools"
+   },
+   "status": 200,
+   "rows": 25,
+   "addresses": 25
+  },
+  {
+   "step": "derived",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "rows": 44,
+   "addresses": 50,
+   "derived": "Pump.fun curve"
+  },
+  {
+   "step": "derived",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "rows": 32,
+   "addresses": 43,
+   "derived": "PumpSwap pool"
+  },
+  {
+   "step": "filter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.38741",
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "filter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.38759",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "filter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38766",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "filter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun,pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.38773",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38780",
+    "h24_volume_usd_min": 5000,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38787",
+    "h24_volume_usd_min": 5000,
+    "page": 3
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38793",
+    "h24_volume_usd_min": 5000,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38799",
+    "h24_volume_usd_min": 5000,
+    "page": 5
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38811",
+    "h24_volume_usd_min": 5000,
+    "page": 6
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38817",
+    "h24_volume_usd_min": 5000,
+    "page": 7
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38823",
+    "h24_volume_usd_min": 5000,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38829",
+    "h24_volume_usd_min": 5000,
+    "page": 9
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "807.38836",
+    "h24_volume_usd_min": 5000,
+    "page": 10
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 3
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 5
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 6
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 7
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 9
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "top_pumpswap",
+   "endpoint": "/onchain/networks/solana/dexes/pumpswap/pools",
+   "params": {
+    "sort": "h24_volume_usd_desc",
+    "page": 10
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "14.28765",
+    "pool_created_hour_max": "14.30825",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 8
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "9.83465",
+    "pool_created_hour_max": "9.85525",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 2
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "24.80719",
+    "pool_created_hour_max": "24.82779",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 2
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "18.04085",
+    "pool_created_hour_max": "18.06145",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 3
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "22.77729",
+    "pool_created_hour_max": "22.79789",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 7
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "55.09289",
+    "pool_created_hour_max": "55.11349",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "20.26987",
+    "pool_created_hour_max": "20.29047",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 11
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "10.95215",
+    "pool_created_hour_max": "10.97275",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 5
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "17.19775",
+    "pool_created_hour_max": "17.21835",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 2
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "21.75919",
+    "pool_created_hour_max": "21.77979",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "64.08311",
+    "pool_created_hour_max": "64.10371",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "55.60260",
+    "pool_created_hour_max": "55.62320",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "27.72153",
+    "pool_created_hour_max": "27.74213",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "16.55382",
+    "pool_created_hour_max": "16.57442",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "4.39303",
+    "pool_created_hour_max": "4.41363",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 2
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "45.07002",
+    "pool_created_hour_max": "45.09062",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "26.43978",
+    "pool_created_hour_max": "26.46038",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "162.72260",
+    "pool_created_hour_max": "162.74320",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "17.00071",
+    "pool_created_hour_max": "17.02131",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 5
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "11.77605",
+    "pool_created_hour_max": "11.79665",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "26.30558",
+    "pool_created_hour_max": "26.32618",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "17.59951",
+    "pool_created_hour_max": "17.62011",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 4
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "15.77873",
+    "pool_created_hour_max": "15.79933",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "139.84489",
+    "pool_created_hour_max": "139.86549",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "jupiter",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "159.34353",
+    "pool_created_hour_max": "159.36413",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39029",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39037",
+    "h24_volume_usd_min": 5000,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "0.21405",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "0.21353",
+    "pool_created_hour_max": "807.39052",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39061",
+    "h24_volume_usd_min": 5000,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39068",
+    "h24_volume_usd_min": 5000,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39079",
+    "h24_volume_usd_min": 5000,
+    "page": 16
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39087",
+    "h24_volume_usd_min": 5000,
+    "page": 32
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39100",
+    "h24_volume_usd_min": 5000,
+    "page": 64
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39114",
+    "h24_volume_usd_min": 5000,
+    "page": 128
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39128",
+    "h24_volume_usd_min": 5000,
+    "page": 256
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39132",
+    "h24_volume_usd_min": 5000,
+    "page": 192
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39145",
+    "h24_volume_usd_min": 5000,
+    "page": 160
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39149",
+    "h24_volume_usd_min": 5000,
+    "page": 144
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39156",
+    "h24_volume_usd_min": 5000,
+    "page": 152
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39166",
+    "h24_volume_usd_min": 5000,
+    "page": 156
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39172",
+    "h24_volume_usd_min": 5000,
+    "page": 158
+   },
+   "status": 200,
+   "rows": 15
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39180",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39188",
+    "h24_volume_usd_min": 5000,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39195",
+    "h24_volume_usd_min": 5000,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39205",
+    "h24_volume_usd_min": 5000,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39218",
+    "h24_volume_usd_min": 5000,
+    "page": 16
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39227",
+    "h24_volume_usd_min": 5000,
+    "page": 32
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39235",
+    "h24_volume_usd_min": 5000,
+    "page": 64
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39244",
+    "h24_volume_usd_min": 5000,
+    "page": 128
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39255",
+    "h24_volume_usd_min": 5000,
+    "page": 256
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39259",
+    "h24_volume_usd_min": 5000,
+    "page": 192
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39264",
+    "h24_volume_usd_min": 5000,
+    "page": 160
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39271",
+    "h24_volume_usd_min": 5000,
+    "page": 144
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39277",
+    "h24_volume_usd_min": 5000,
+    "page": 152
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39283",
+    "h24_volume_usd_min": 5000,
+    "page": 148
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39288",
+    "h24_volume_usd_min": 5000,
+    "page": 146
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39293",
+    "h24_volume_usd_min": 5000,
+    "page": 145
+   },
+   "status": 200,
+   "rows": 9
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39304",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39312",
+    "h24_volume_usd_min": 2500,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39322",
+    "h24_volume_usd_min": 2500,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39331",
+    "h24_volume_usd_min": 2500,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39339",
+    "h24_volume_usd_min": 2500,
+    "page": 16
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39354",
+    "h24_volume_usd_min": 2500,
+    "page": 32
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39369",
+    "h24_volume_usd_min": 2500,
+    "page": 64
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39376",
+    "h24_volume_usd_min": 2500,
+    "page": 128
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39384",
+    "h24_volume_usd_min": 2500,
+    "page": 256
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39394",
+    "h24_volume_usd_min": 2500,
+    "page": 512
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39399",
+    "h24_volume_usd_min": 2500,
+    "page": 384
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39403",
+    "h24_volume_usd_min": 2500,
+    "page": 320
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39409",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39416",
+    "h24_volume_usd_min": 2500,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39426",
+    "h24_volume_usd_min": 2500,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39434",
+    "h24_volume_usd_min": 2500,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39445",
+    "h24_volume_usd_min": 2500,
+    "page": 16
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39453",
+    "h24_volume_usd_min": 2500,
+    "page": 32
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39468",
+    "h24_volume_usd_min": 2500,
+    "page": 64
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39476",
+    "h24_volume_usd_min": 2500,
+    "page": 128
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39486",
+    "h24_volume_usd_min": 2500,
+    "page": 256
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39491",
+    "h24_volume_usd_min": 2500,
+    "page": 192
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39496",
+    "h24_volume_usd_min": 2500,
+    "page": 160
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39501",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39511",
+    "h24_volume_usd_min": 5000,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39523",
+    "h24_volume_usd_min": 5000,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39543",
+    "h24_volume_usd_min": 5000,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39553",
+    "h24_volume_usd_min": 5000,
+    "page": 16
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39563",
+    "h24_volume_usd_min": 5000,
+    "page": 32
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39575",
+    "h24_volume_usd_min": 5000,
+    "page": 64
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39586",
+    "h24_volume_usd_min": 5000,
+    "page": 128
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39596",
+    "h24_volume_usd_min": 5000,
+    "page": 256
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39606",
+    "h24_volume_usd_min": 5000,
+    "page": 512
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39614",
+    "h24_volume_usd_min": 5000,
+    "page": 384
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39626",
+    "h24_volume_usd_min": 5000,
+    "page": 448
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39634",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39644",
+    "h24_volume_usd_min": 5000,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39652",
+    "h24_volume_usd_min": 5000,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39662",
+    "h24_volume_usd_min": 5000,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39668",
+    "h24_volume_usd_min": 5000,
+    "page": 16
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39674",
+    "h24_volume_usd_min": 5000,
+    "page": 32
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39680",
+    "h24_volume_usd_min": 5000,
+    "page": 64
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39683",
+    "h24_volume_usd_min": 5000,
+    "page": 48
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39691",
+    "h24_volume_usd_min": 5000,
+    "page": 56
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "letsbonk-fun,stonkfun,raydium-launchlab",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39694",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "letsbonk-fun,stonkfun,raydium-launchlab",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39703",
+    "h24_volume_usd_min": 5000,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "letsbonk-fun,stonkfun,raydium-launchlab",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39709",
+    "h24_volume_usd_min": 5000,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "letsbonk-fun,stonkfun,raydium-launchlab",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39716",
+    "h24_volume_usd_min": 5000,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "letsbonk-fun,stonkfun,raydium-launchlab",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39722",
+    "h24_volume_usd_min": 5000,
+    "page": 16
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "letsbonk-fun,stonkfun,raydium-launchlab",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39725",
+    "h24_volume_usd_min": 5000,
+    "page": 12
+   },
+   "status": 200,
+   "rows": 8
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39731",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39738",
+    "h24_volume_usd_min": 5000,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39746",
+    "h24_volume_usd_min": 5000,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39752",
+    "h24_volume_usd_min": 5000,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-dbc",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39755",
+    "h24_volume_usd_min": 5000,
+    "page": 6
+   },
+   "status": 200,
+   "rows": 13
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium,raydium-clmm",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39762",
+    "h24_volume_usd_min": 5000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium,raydium-clmm",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39768",
+    "h24_volume_usd_min": 5000,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium,raydium-clmm",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39774",
+    "h24_volume_usd_min": 5000,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium,raydium-clmm",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39781",
+    "h24_volume_usd_min": 5000,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium,raydium-clmm",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39788",
+    "h24_volume_usd_min": 5000,
+    "page": 16
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium,raydium-clmm",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39794",
+    "h24_volume_usd_min": 5000,
+    "page": 32
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium,raydium-clmm",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39797",
+    "h24_volume_usd_min": 5000,
+    "page": 24
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium,raydium-clmm",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39802",
+    "h24_volume_usd_min": 5000,
+    "page": 20
+   },
+   "status": 200,
+   "rows": 0
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39806",
+    "h24_volume_usd_min": 1000,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39816",
+    "h24_volume_usd_min": 1000,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39827",
+    "h24_volume_usd_min": 1000,
+    "page": 4
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39836",
+    "h24_volume_usd_min": 1000,
+    "page": 8
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39846",
+    "h24_volume_usd_min": 1000,
+    "page": 16
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39856",
+    "h24_volume_usd_min": 1000,
+    "page": 32
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39864",
+    "h24_volume_usd_min": 1000,
+    "page": 64
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "sizes",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pump-fun",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "807.39874",
+    "h24_volume_usd_min": 1000,
+    "page": 128
+   },
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/multi/{addresses}",
+   "params": {
+    "include": "top_pools"
+   },
+   "status": 200,
+   "rows": 20,
+   "addresses": 20
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 3
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 3
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 6
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 2
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 2
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 20
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 2
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 7
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 7
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 2
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 1
+  },
+  {
+   "step": "october",
+   "endpoint": "/onchain/networks/solana/tokens/{address}/pools",
+   "params": {},
+   "status": 200,
+   "rows": 2
+  }
+ ]
+}
