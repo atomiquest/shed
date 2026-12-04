@@ -39,8 +39,10 @@ const QUOTES = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5
 // reserve_in_usd of the token's pool with the most liquidity, from CoinGecko: on a token under the volume bar (not
 // read), and on a token whose read failed or wasn't made where that figure is under the bar (it fails the token);
 // 'unknown' = the read failed or wasn't made (lqw says
-// why) and CoinGecko reports under liquidity_unknown_below_usd, or the bar or more, which is not counted without a
-// reading: the token is judged by trading alone. Unlike the script, this function has no memory of earlier readings.
+// why) and either a launchpad curve of the token went unread for want of a quote price (liquidity_unpriced_curve:
+// CoinGecko's figure is not used, atomiquest 4 Dec) or CoinGecko reports under liquidity_unknown_below_usd, or the bar
+// or more, which is not counted without a reading: the token is judged by trading alone. Unlike the script, this
+// function has no memory of earlier readings.
 // Drop-off on 4-hour candles, as the scene, so a wallet's tokens and the scene's can be compared under one rule.
 // Tokens older than 1,000 candles (about 166 days) whose candles never held the bar fall back to daily candles
 // (res '1d').
@@ -50,6 +52,7 @@ const RULES = {
   liquidity_onchain: ONCHAIN_RULE.text,
   liquidity_onchain_scope: 'volume_24h_usd',
   liquidity_precedence: ONCHAIN_RULE.precedence,
+  liquidity_unpriced_curve: ONCHAIN_RULE.unpriced_curve,
   liquidity_onchain_pool_factor: ONCHAIN_RULE.pool_factor, liquidity_onchain_curve_factor: ONCHAIN_RULE.curve_factor,
   liquidity_onchain_programs: ONCHAIN_RULE.programs, liquidity_onchain_curves: ONCHAIN_RULE.curves,
   drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; now if only liquidity fails',
@@ -404,7 +407,8 @@ async function lookup(address, ctx) {
     // at_volume_bar = listed tokens that may be at the volume bar; asked = of those, sent to the read; read / failed;
     // not_asked = over LIMITS.chain_tokens, so not read. What the failed and the not-asked fall back on
     // (rules.liquidity_precedence; these two add up to failed + not_asked): coingecko_under_bar = CoinGecko's figure
-    // under the bar stands (stopped); unknown = liquidity unknown, judged by trading alone. read_on_curve = readings
+    // under the bar stands (stopped); unknown = liquidity unknown, judged by trading alone (unknown_unpriced_curve: of
+    // those, a launchpad curve with no quote price, rules.liquidity_unpriced_curve). read_on_curve = readings
     // of a launchpad curve's quote reserve (the token has not left its curve). rpc_calls.
     onchain,
     sol_usd: sol ? sol.usd : null,
@@ -443,7 +447,7 @@ const poolList = (t, ctx, until) => (t.poolsP ??= cg(ctx, 'token pools', `/oncha
 // prices come from CoinGecko's token_price endpoint, one call. Bounded by LIMITS.chain_ms. A failed read, a token
 // over the limit and a step that ran out of time are all judged the same way, with lqw saying why: never a pass on
 // CoinGecko's figure alone (the Pump.fun and LaunchLab curves are read since 4 Dec, so no exception is left).
-const chainBlank = () => ({ at_volume_bar: 0, asked: 0, read: 0, read_on_curve: 0, failed: 0, not_asked: 0, coingecko_under_bar: 0, unknown: 0, rpc_calls: 0 });
+const chainBlank = () => ({ at_volume_bar: 0, asked: 0, read: 0, read_on_curve: 0, failed: 0, not_asked: 0, coingecko_under_bar: 0, unknown: 0, unknown_unpriced_curve: 0, rpc_calls: 0 });
 const atVolumeBar = t => !(Number.isFinite(t.vol24) && t.vol24 < RULES.volume_24h_usd);
 // One token judged from its read (or the lack of one); t.liqCg keeps CoinGecko's figure whatever the rule uses.
 function chainJudge(t, read, run) {
@@ -451,7 +455,7 @@ function chainJudge(t, read, run) {
   if (!Number.isFinite(t.liqCg)) t.liqCg = t.liq;
   const j = judgeLiquidity({ reported: t.liqCg, read, mainPool: t.main, unknownBelow: RULES.liquidity_unknown_below_usd, bar: R });
   t.lq = j.lq; t.liq = j.liq; if (j.lqw) t.lqw = j.lqw; t.chainJudged = true;
-  if (!read.ok) { if (j.lq === 'pool') run.coingecko_under_bar++; else run.unknown++; }
+  if (!read.ok) { if (j.lq === 'pool') run.coingecko_under_bar++; else { run.unknown++; if (read.unpriced_curve === true) run.unknown_unpriced_curve++; } }
   else if (read.state === 'curve') run.read_on_curve++;
   // stopped on liquidity: a reading, or a CoinGecko figure that stands, under the bar; whatever it traded
   t.stoppedNow = (j.lq !== 'unknown' && j.liq < R) || (Number.isFinite(t.vol24) && t.vol24 < RULES.volume_24h_usd);
