@@ -1,0 +1,42 @@
+name: Survivors census (one dated run)
+# The survivors census (docs/PLAN.md, item 0c, "Census built, 4 Dec"): every Pump.fun launch since 1 Nov still trading
+# at the run by the scene's rule B (at least M), and how many launched (about N, counted on Solana). One dated run:
+# started by hand only, never by a push or a schedule. At most 4,800 CoinGecko calls (about 2,500 to 4,800 expected)
+# and 6,000 Solana RPC calls (about 3,300). Writes data/census.json, which nothing on the page reads yet.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  # the refresh's group: the two never call CoinGecko or the RPC at the same time, and never push at the same time
+  group: refresh-data
+  cancel-in-progress: false
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180   # the script stops itself after 150 minutes and writes what it has
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Both secrets reach the script as environment variables only. SOLANA_RPC_URL holds a key in its URL: the script
+      # never prints it, and nothing here echoes either secret. Empty SOLANA_RPC_URL means the public mainnet RPC.
+      - name: Run the census against CoinGecko and Solana
+        run: node scripts/census.mjs
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+      - name: Commit the result
+        # only on main, and only when the script wrote its file (it exits 0 only then); data/census.json alone
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "shed-bot"
+          git config user.email "shed-bot@users.noreply.github.com"
+          if [ ! -f data/census.json ]; then echo "The census wrote no result file."; exit 1; fi
+          git add data/census.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Census result (one dated run)"
+          # main can move during the run: rebase the result commit onto it before pushing
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          exit 1
