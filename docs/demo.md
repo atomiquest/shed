@@ -70,7 +70,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 - Clicks: none.
 - Say:
   > [Read the headline: "X of Y launches dropped off. Z are still trading."] The red scales by the shoulders are the few still trading. The pile is the rest.
-- If the headline shows a liquidity-unknown count, add: "[W] more are trading where SHED can't measure the liquidity, so they're counted apart."
+- If the headline shows a liquidity-unknown count (only when SHED's own read of a token's pools on Solana failed, since 4 Dec), add: "[W] more are trading where SHED couldn't read the liquidity, so they're counted apart."
 
 **Shot 2.5, about 0:56–1:02**
 - Screen: point at a red scale on the back (the one picked before recording). The tooltip shows its ticker, launchpad and status. Click it. The token card opens: the token's logo in a hexagon, its launchpad and launch date, its busiest 4-hour volume, how long it has lasted, its liquidity and trading in the last 24 hours, the 4-hour volume chart, and "On-chain data powered by" with the GeckoTerminal lockup.
