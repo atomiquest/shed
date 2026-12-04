@@ -31,6 +31,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
+import { readSnapshotFile } from '../lib/snapshot-format.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
@@ -813,7 +814,7 @@ async function main() {
   // The launches followed from birth (snapshot f: 1), with their launch pool and exact creation time from the registry.
   if (CALIBRATE) {
     try {
-      const snap = JSON.parse(readFileSync(SNAPSHOT, 'utf8')), reg = JSON.parse(readFileSync(REGISTRY, 'utf8')).tokens;
+      const snap = readSnapshotFile(SNAPSHOT, f => readFileSync(f, 'utf8'), { cards: 'skip' }), reg = JSON.parse(readFileSync(REGISTRY, 'utf8')).tokens;
       const ws = Date.parse(snap.window_start);
       f1 = snap.tokens.filter(t => t.f === 1 && LAUNCHPADS.some(lp => lp.id === t.lp)).map(t => ({ m: t.m, lp: t.lp, created: reg[t.m]?.created ?? ws + t.L * DAY, pool: reg[t.m]?.launchPool ?? null, snapD: t.D === null ? null : ws + t.D * DAY }));
       if (!calWindow) {

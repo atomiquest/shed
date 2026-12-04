@@ -76,7 +76,7 @@ node scripts/fetch-snapshot.mjs --limit 40   # quick test run, about 50 to 100 A
 node scripts/fetch-snapshot.mjs              # full run: about 1,500 to 1,700 API calls (estimate of 4 Dec; 1,700 to 1,900 by 15 Dec), about 10,000 when the last snapshot is over 20 hours old, more after a rule change
 ```
 
-Open http://localhost:8000. After a quick test run, `git checkout data/snapshot.json` brings back the full data. Without `data/snapshot.json` the page runs on clearly labelled made-up sample data.
+Open http://localhost:8000. After a quick test run, `git checkout data/snapshot.json data/snapshot-cards` brings back the full data. Without `data/snapshot.json` the page runs on clearly labelled made-up sample data.
 
 Wallet lookups and token logos need the `api/` functions, so run `npx vercel dev` instead of a plain static server to try them locally. `SOLANA_RPC_URL` in `.env` is optional: set it to your own Solana RPC, or leave it empty to use the public mainnet RPC. The wallet lookup and the data script both use it (the script reads pool reserves with it, a handful of calls a run). Some RPC URLs hold a key; treat it like the CoinGecko key.
 
@@ -243,7 +243,9 @@ scripts/summarize-sample.mjs     copies the sample's figures into data/sample-30
 scripts/probe-wallet.mjs         one-off probe of CoinGecko's wallet endpoints against the RPC read (prints counts only)
 scripts/og-image.mjs             draws assets/og-image.png from the page's own gecko (needs Playwright)
 scripts/screenshots.mjs          takes the README's screenshots from the page and the current snapshot (needs Playwright)
-data/snapshot.json               latest data (written by the script or the scheduled Action)
+data/snapshot.json               latest data (written by the script or the scheduled Action), stored by field to stay light on phones
+data/snapshot-cards/             each token's main pool and logo, which only its card needs, in 16 parts by mint; the page loads one when a card opens
+lib/snapshot-format.js           writes and reads that form; it gives back exactly the plain snapshot, and reads older plain ones as they are
 data/registry.json               every launch SHED follows (from birth or backfilled), added to on every run
 data/sample-30day.json           the 30-day sample: every sampled launch, the calibration and the results
 data/sample-30day-summary.json   the sample's figures the page shows

@@ -46,7 +46,14 @@
 //                                                   an existing snapshot again under the liquidity rule in this file,
 //                                                   through the same functions a run uses (rejudge(), at the end).
 //                                                   Never writes into data/.
+//   node scripts/fetch-snapshot.mjs --reformat data/snapshot.json --out /tmp/x.json
+//                                                   offline, no call: writes an existing snapshot (either form) again in
+//                                                   the form a run writes (writeSnapshot), nothing judged or changed
 //
+// The snapshot is written in the slim form of lib/snapshot-format.js (4 Dec: by field, and each token's main pool and
+// logo in data/snapshot-cards/, 16 parts by mint, one loaded by the page when a card opens); every reader goes through
+// that file, which reads the plain form of earlier snapshots as it is. Nothing is rounded: the form gives back the plain
+// snapshot exactly (checked on every write; the plain form is written if it ever doesn't).
 // Options: --per-hour 6  --backfill-days 6  --limit 0  --out data/snapshot.json  --registry data/registry.json
 //          --rate-calls 6000 (tests: the most megafilter calls the one-off re-sample at the new rate may make in a run)
 //          --coverage (force the one-off coverage check)  --coverage-out data/coverage.json
@@ -56,10 +63,11 @@
 // It can hold a key: it is never logged or written, and no error message carries it (lib/onchain-liquidity.js).
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, basename, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX } from '../lib/onchain-liquidity.js';
 import { readMarks, priceFromOhlcv, priceFromChart, PRICE_UNAVAILABLE, MARK_RULE } from '../lib/onchain-marks.js';
+import { packSnapshot, readSnapshotFile, cardsPathFor } from '../lib/snapshot-format.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
@@ -72,6 +80,9 @@ const PER_HOUR = +(args['per-hour'] ?? args['fresh-per-hour'] ?? 6); // launches
 const BACKFILL_DAYS = +(args['backfill-days'] ?? 6);  // oldest launches sampled: listings start thinning at about 7 days
 const FROM_BIRTH_HOURS = 24;                           // first sampled within this many hours of launch: f: 1, else f: 2
 const REJUDGE = args.rejudge && args.rejudge !== 'true' ? args.rejudge : null; // offline: judge this snapshot again (rejudge())
+const REFORMAT = args.reformat && args.reformat !== 'true' ? args.reformat : null; // offline: write this snapshot again (reformat())
+// a snapshot file in either form (lib/snapshot-format.js); cards 'skip' leaves out p and img, which only the cards file holds
+const readSnapshot = (file, cards = 'need') => readSnapshotFile(file, f => readFileSync(f, 'utf8'), { cards });
 
 // "Still trading", rule B (atomiquest, 2 Dec): the main pool holds at least alive_reserve_usd of liquidity, and at least
 // volume_24h_usd of the token traded, across all its pools, in the last 24 hours.
@@ -336,7 +347,7 @@ const LAUNCHPADS = [
 ];
 
 const KEY = process.env.COINGECKO_API_KEY || readEnv().COINGECKO_API_KEY;
-if (!KEY && !REJUDGE) {
+if (!KEY && !REJUDGE && !REFORMAT) {
   console.error('Missing COINGECKO_API_KEY. Copy .env.example to .env and add your key.');
   process.exit(1);
 }
@@ -418,7 +429,7 @@ function loadPrevious(now) {
   const prev = new Map();
   if (!existsSync(OUT)) return prev;
   try {
-    const s = JSON.parse(readFileSync(OUT, 'utf8'));
+    const s = readSnapshot(OUT, 'skip');
     const at = Date.parse(s.generated_at), ws = Date.parse(s.window_start);
     // Only reuse a snapshot from the last 20 hours made under the same rules (a rule change forces a fresh run;
     // RULES_NOT_HISTORY lists the liquidity wording that does not).
@@ -753,7 +764,7 @@ async function main() {
   // previous snapshot gone (a launch once shown stays).
   const fairMints = new Set(picks.map(r => r.mint));
   let prevShown = null, prevMissing = null;
-  try { if (existsSync(OUT)) { const pm = (JSON.parse(readFileSync(OUT, 'utf8')).tokens || []).map(t => t.m); prevShown = pm.length; prevMissing = pm.filter(m => !fairMints.has(m)).length; } } catch { /* no previous snapshot to compare */ }
+  try { if (existsSync(OUT)) { const pm = (readSnapshot(OUT, 'skip').tokens || []).map(t => t.m); prevShown = pm.length; prevMissing = pm.filter(m => !fairMints.has(m)).length; } } catch { /* no previous snapshot to compare */ }
   // Launchpad-hours by what they hold (fair_set.launchpad_hours): hours at the new rate holding PER_HOUR or fewer (fewer
   // launched, or fewer were still listed when the hour was re-sampled), and hours still at the old rate (out of reach
   // of the re-sample, or waiting for it).
@@ -1246,12 +1257,9 @@ async function main() {
     tokens: scene.map(t => tokenRecord(t, day)),
     api_calls: calls,
   };
-  mkdirSync(dirname(OUT), { recursive: true });
-  const text = JSON.stringify(snapshot);
-  writeFileSync(OUT, text);
+  const size = writeSnapshot(OUT, snapshot);
   const rc0 = snapshot.rule_check;
-  const imgBytes = snapshot.tokens.reduce((n, t) => n + (t.img ? t.img.length + 9 : 0), 0);
-  console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens (window ${W} days from ${snapshot.window_start}), ${rc0.still_trading.all} still trading and ${rc0.trading_liquidity_unknown.all} trading with liquidity unknown, ${calls} API calls, ${onchainRun.rpc_calls + (marksRun.rpc_calls || 0)} Solana RPC calls (${marksRun.rpc_calls || 0} of them at the marks). ${Math.round(text.length / 1024)} KB (${Math.round(gzipSync(text).length / 1024)} KB gzipped), of which img ${Math.round(imgBytes / 1024)} KB.`);
+  console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens (window ${W} days from ${snapshot.window_start}), ${rc0.still_trading.all} still trading and ${rc0.trading_liquidity_unknown.all} trading with liquidity unknown, ${calls} API calls, ${onchainRun.rpc_calls + (marksRun.rpc_calls || 0)} Solana RPC calls (${marksRun.rpc_calls || 0} of them at the marks). ${size}`);
   logRuleCheck(snapshot);
   try { logWarningSigns(snapshot); } catch (e) { console.log(`Warning signs log check failed: ${redact(e?.message || e).slice(0, 200)}`); }
   // Liquidity check (log only): how often each source was used, how the token total compares with the main pool, and
@@ -1766,6 +1774,27 @@ const liquidityCause = t => `${t.lq === 'pool' ? 'Main pool' : 'Pools'} under $$
 // figure CoinGecko reported (0 if none), which the rule does not use. rg, with lq 'chain' only: CoinGecko's figure
 // for the main pool beside SHED's reading, for anyone comparing the two; the rule does not use it.
 // lqw: why this run's read on Solana failed. lqm: when the reading in r was made, if not on this run.
+// Writes a snapshot in the slim form (lib/snapshot-format.js): the parts of the cards folder first, then the snapshot that
+// names them, so a snapshot never names cards older than itself. The plain form if packing can't give back the snapshot
+// exactly. Returns the sizes in words, for the log.
+function writeSnapshot(file, snapshot) {
+  mkdirSync(dirname(file), { recursive: true });
+  const kb = t => `${Math.round(Buffer.byteLength(t) / 1024)} KB (${Math.round(gzipSync(t).length / 1024)} KB gzipped)`;
+  const plain = JSON.stringify(snapshot), cardsDir = cardsPathFor(file);
+  const packed = packSnapshot(snapshot, { cards: basename(cardsDir) });
+  if (packed.error) {
+    writeFileSync(file, plain);
+    console.log(`SNAPSHOT WRITTEN IN THE PLAIN FORM: the slim form failed its check (${redact(packed.error)}). The page reads it all the same.`);
+    return `${kb(plain)}, plain form.`;
+  }
+  const main = JSON.stringify(packed.main), parts = packed.cards.map(d => JSON.stringify(d));
+  mkdirSync(cardsDir, { recursive: true });
+  parts.forEach((t, i) => writeFileSync(`${cardsDir}/${i}.json`, t));
+  writeFileSync(file, main);
+  const gz = parts.map(t => gzipSync(t).length);
+  return `${kb(main)}, and ${cardsDir}/ in ${parts.length} parts of ${Math.round(Math.min(...gz) / 1024)} to ${Math.round(Math.max(...gz) / 1024)} KB gzipped (${Math.round(gz.reduce((a, b) => a + b, 0) / 1024)} KB in all; the plain form would be ${kb(plain)}).`;
+}
+
 function tokenRecord(t, day) {
   return {
     s: t.symbol, n: t.name, m: t.mint, lp: t.lp, p: t.mainPool,
@@ -2605,7 +2634,7 @@ async function rejudge() {
   const inData = f => /(^|\/)data\//.test(String(f));
   if (!args.out || args.out === 'true' || inData(OUT)) throw new Error('--rejudge needs --out <file> outside data/');
   if (args['registry-out'] && inData(args['registry-out'])) throw new Error('--registry-out must be outside data/');
-  const old = JSON.parse(readFileSync(REJUDGE, 'utf8')), registry = loadRegistry();
+  const old = readSnapshot(REJUDGE), registry = loadRegistry();
   const now = Date.parse(old.generated_at), windowStart = Date.parse(old.window_start), W = old.window_days;
   const day = ts => +((ts - windowStart) / DAY).toFixed(4), abs = d => windowStart + d * DAY;
   // Each token back into the run's own shape. Liquidity as step 2 leaves it, from CoinGecko's figure: r where the
@@ -2698,9 +2727,8 @@ async function rejudge() {
     source: SOURCE, rules: RULES, run: { ...old.run, onchain: onchainRun, ...(marksRun ? { marks: marksRun } : {}) }, rule_check: rc,
     warning_signs: warningBlock(scene, old.warning_signs?.run), tokens: scene.map(t => tokenRecord(t, day)),
   };
-  mkdirSync(dirname(OUT), { recursive: true });
-  writeFileSync(OUT, JSON.stringify(snapshot));
-  console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens; ${dropped} no longer count as still trading, ${back} count as still trading again; ${rc.still_trading.all} still trading and ${rc.trading_liquidity_unknown.all} trading with liquidity unknown; ${onchainRun.rpc_calls} Solana RPC calls, no CoinGecko call.`);
+  const size = writeSnapshot(OUT, snapshot);
+  console.log(`Wrote ${OUT} (${size}): ${snapshot.tokens.length} tokens; ${dropped} no longer count as still trading, ${back} count as still trading again; ${rc.still_trading.all} still trading and ${rc.trading_liquidity_unknown.all} trading with liquidity unknown; ${onchainRun.rpc_calls} Solana RPC calls, no CoinGecko call.`);
   logRuleCheck(snapshot);
   logWarningSigns(snapshot);
   if (args['registry-out'] && args['registry-out'] !== 'true') {
@@ -2710,4 +2738,16 @@ async function rejudge() {
   }
 }
 
-(REJUDGE ? rejudge() : main()).catch(e => { console.error('\nFAILED: ' + redact(e.stack || e.message)); process.exit(1); });
+// --reformat <snapshot> --out <file>: an existing snapshot, in either form, written again by writeSnapshot, offline and
+// unchanged (the plain form it reads back from the file written is checked against the one read). For tests, and for
+// slimming a snapshot without waiting for a run. Never over its own input.
+async function reformat() {
+  if (!args.out || args.out === 'true') throw new Error('--reformat needs --out <file>');
+  if (resolve(OUT) === resolve(REFORMAT)) throw new Error('--reformat: --out must be another file than the input');
+  const s = readSnapshot(REFORMAT), size = writeSnapshot(OUT, s);
+  const same = JSON.stringify(readSnapshot(OUT)) === JSON.stringify(s);
+  console.log(`Wrote ${OUT} from ${REFORMAT} (${s.tokens.length} tokens): ${size} Read back the same: ${same ? 'yes' : 'NO'}.`);
+  if (!same) process.exit(1);
+}
+
+(REJUDGE ? rejudge() : REFORMAT ? reformat() : main()).catch(e => { console.error('\nFAILED: ' + redact(e.stack || e.message)); process.exit(1); });

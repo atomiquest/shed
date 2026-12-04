@@ -318,7 +318,12 @@ const R=mul(20261201);
 const gauss=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
 // one day of new pools per launchpad on CoinGecko (data/coverage.json, 2 Dec): only the launchpad rows' order comes from it
 const COVP=fetch('data/coverage.json').then(r=>r.ok?r.json():null).catch(()=>null);
-const snap=await fetch('data/snapshot.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+// the snapshot in either form: lib/snapshot-format.js reads the slim one (4 Dec) back into exactly the plain one, whose token
+// fields the page reads; the slim one keeps each token's main pool and logo in a cards folder, a part loaded when a card opens (CARDS)
+const SFMT=import('./lib/snapshot-format.js').catch(()=>null);
+const snapRaw=await fetch('data/snapshot.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),SF=await SFMT;
+const snap=(()=>{if(!snapRaw||!SF)return snapRaw&&Array.isArray(snapRaw.tokens)?snapRaw:null;try{return SF.unpackSnapshot(snapRaw)}catch(e){return null}})();
+const CARDS_AT=SF&&snapRaw?SF.cardsInfo(snapRaw):null;
 const LIVE=!!(snap&&Array.isArray(snap.tokens)&&snap.tokens.length);
 const SS30=await fetch('data/sample-30day-summary.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 const STEP=2,TAU=Math.PI*2,DAYMS=864e5;let DAYS=LIVE?(+snap.window_days||30):30,T0=LIVE?Date.parse(snap.window_start):Date.UTC(2026,10,1);
@@ -353,7 +358,7 @@ if(LIVE){
  // shrink and the gecko sheds more ends rather than a scale standing for several; a test file of 21,852 launches opened
  // and played). Past that the page keeps an even sample of the snapshot's, in launch order, and says so
  const src=snap.tokens.filter(x=>LPM[x.lp]&&x.L>=0&&x.L<=DAYS),cap=24000,stp=Math.max(1,src.length/cap);SAMPLED=src.length;
- for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)];const D=x.D==null?Infinity:+x.D;toks.push(mk(x,+x.L,D,looseAt(x,+x.L,D)))}
+ for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)];const D=x.D==null?Infinity:+x.D,t=mk(x,+x.L,D,looseAt(x,+x.L,D));if(CARDS_AT)t.cd=true;toks.push(t)}
 }else{
  for(let n=0;n<900;n++){
   let u=R(),lp=LP[LP.length-1];
@@ -1678,11 +1683,19 @@ function drawCard(t,logo){
  // Copy address: the short address on the button, the whole one in its name (hidden for sample data and tokens without one)
  {const ca=$('#copyaddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?short(mint):'';
   if(mint){ca.title=mint;ca.setAttribute('aria-label','Copy address '+mint)}else{ca.removeAttribute('title');ca.removeAttribute('aria-label')}}
- // the token on CoinGecko: its coin page if it has one, otherwise its main pool on GeckoTerminal (not in the picture)
- const vw=$('#view'),utm='?utm_source=shed&utm_medium=referral',live=!isSample();
+ viewLink(t)}
+// the token on CoinGecko: its coin page if it has one, otherwise its main pool on GeckoTerminal (not in the picture)
+function viewLink(t){cardFill(t);const vw=$('#view'),utm='?utm_source=shed&utm_medium=referral',live=!isSample();
  if(live&&t.cg){vw.href=`https://www.coingecko.com/en/coins/${t.cg}${utm}`;vw.textContent='View on CoinGecko';vw.hidden=false}
  else if(live&&t.pool){vw.href=`https://www.geckoterminal.com/solana/pools/${t.pool}${utm}`;vw.textContent='View on GeckoTerminal';vw.hidden=false}
  else{vw.removeAttribute('href');vw.hidden=true}}
+// the slim snapshot's cards folder (CARDS_AT): each scene token's main pool and logo, keyed by mint, in parts by mint; a part
+// is loaded once, at the first card that needs it (t.cd), and a failed load is tried again at the next card. cardFill puts
+// them on the token object the card is drawn from (a period's tokens are copies of the scene's, so each copy is filled
+// when its card opens)
+const CARDS=new Map(),CPART=new Map(),cPart=t=>SF.cardPart(t.mint,CARDS_AT.parts);
+function cardDetails(t){const i=cPart(t);if(!CARDS.has(i))CARDS.set(i,fetch(`data/${CARDS_AT.dir}/${i}.json`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{let m=null;try{m=j&&j.part===i?SF.cardMap(j):null}catch(e){}if(m)CPART.set(i,m);else CARDS.delete(i)}));return CARDS.get(i)}
+function cardFill(t){const m=t&&t.cd&&CPART.get(cPart(t));if(m){const e=m.get(t.mint)||{};t.img=logoUrl(e.img);t.pool=poolId(e.p);t.cd=false}}
 const MINT_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 function shareUrl(t){const base=location.origin+location.pathname,m=t&&!isSample()&&String(t.mint||'');
  const inScene=m&&MINT_RE.test(m)&&(MODE!=='wallet'||ALL.some(x=>x.mint===m)),q=[inScene?`t=${m}`:'',PH()?`p=${PERD.k}`:''].filter(Boolean).join('&');return q?`${base}?${q}`:base}
@@ -1727,13 +1740,14 @@ let cardPng={p:Promise.resolve(null),file:null,done:true},opener=null;
 const cardFile=()=>{if(CARD==='gecko')return `shed-solana-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':String(WADDR).replace(/[^A-Za-z0-9]/g,'').slice(0,4)}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
 function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
 function showCard(i,lg){drawCard(toks[i],lg);makePng()}
-async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Token card');const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const lp=loadLogo(t.img);
+async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Token card');const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const det=t.cd?cardDetails(t):null,lp=det?det.then(()=>{cardFill(t);return loadLogo(t.img)}):loadLogo(t.img);
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  if(!same())return;
  // a logo that is already loaded (or arrives within a moment) is drawn straight away, without a flash of the plain scale
  const lg=await Promise.race([lp,new Promise(r=>setTimeout(()=>r(undefined),150))]);if(!same())return;
  showCard(i,lg||null);$('#copied').textContent='';if(!dlg.open)dlg.showModal();
- if(lg===undefined)lp.then(im=>{if(im&&same()&&dlg.open)showCard(i,im)})}
+ if(lg===undefined)lp.then(im=>{if(im&&same()&&dlg.open)showCard(i,im)});
+ if(det)det.then(()=>{if(same()&&dlg.open)viewLink(t)})}
 /* ---------- the wallet card: the wallet's gecko at the end of its playback, its name and its counts ---------- */
 /* the gecko at the end of its playback, alone (no bark, pile, labels or band lines), drawn at SHOT px per scene unit on the
    stage canvas resized for the moment (as a window resize would), copied out trimmed to what was drawn, then the scene is

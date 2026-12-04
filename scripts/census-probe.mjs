@@ -42,6 +42,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { readSnapshotFile } from '../lib/snapshot-format.js';
 
 const HOUR = 3600e3, DAY = 24 * HOUR;
 export const SINCE = Date.parse('2026-11-01T00:00:00Z'); // the census counts launches from here
@@ -380,7 +381,8 @@ async function main() {
 
   // ---- inputs, all from the repo ----
   const readJson = f => JSON.parse(readFileSync(f, 'utf8'));
-  const snap = readJson('data/snapshot.json'), reg = readJson('data/registry.json').tokens || {}, s30 = readJson('data/sample-30day.json');
+  const snap = readSnapshotFile('data/snapshot.json', f => readFileSync(f, 'utf8'), { cards: 'need' }), // the main pools (p) are in its cards file
+     reg = readJson('data/registry.json').tokens || {}, s30 = readJson('data/sample-30day.json');
   const JUP_FILE = 'docs/research/jupiter-check-4-dec.txt';
   const jupiter = readFileSync(JUP_FILE, 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
     .map(l => l.split(/\s+/)).filter(p => isKey(p[0])).map(p => ({ mint: p[0], jupiter_launchpad: p.slice(2).join(' ') || null }));

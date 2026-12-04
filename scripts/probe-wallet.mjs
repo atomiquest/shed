@@ -17,6 +17,7 @@ import { gunzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readSnapshotFile } from '../lib/snapshot-format.js';
 
 function readEnv() {
   if (!existsSync('.env')) return {};
@@ -88,7 +89,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? 
 // 1. Pick test wallets
 // ------------------------------------------------------------------------------------------------
 async function pickWallets() {
-  const snap = JSON.parse(readFileSync('data/snapshot.json', 'utf8'));
+  const snap = readSnapshotFile('data/snapshot.json', f => readFileSync(f, 'utf8'), { cards: 'skip' });
   const pump = snap.tokens.filter(t => t.lp === 'pump-fun').sort((a, b) => b.pk - a.pk).slice(0, 1);
   const alive = snap.tokens.filter(t => t.D === null).sort((a, b) => b.v24 - a.v24).slice(0, 1);
   const out = [];
@@ -342,7 +343,7 @@ async function handlerCheck(wallets) {
 }
 
 const t0 = Date.now();
-const SNAP = JSON.parse(readFileSync('data/snapshot.json', 'utf8'));
+const SNAP = readSnapshotFile('data/snapshot.json', f => readFileSync(f, 'utf8'), { cards: 'skip' });
 const wallets = await pickWallets();
 say(`Test wallets: ${wallets.length}`, wallets.map(w => `${short(w.a)} (${w.why})`));
 // With a candidate handler, only the handler runs: the endpoint survey below was done in run 46999081087.

@@ -16,6 +16,7 @@ import {createServer, connect} from 'node:net';
 import {writeFileSync, mkdirSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {readSnapshotFile} from '../lib/snapshot-format.js';
 
 const {chromium} = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,7 +60,7 @@ const saveCanvas = async (page, file) => {
   await ctx.close();}
 
 // the token card: the dropped-off launch with the highest peak 4-hour volume and at least four candles, opened by its link
-{const snap = JSON.parse(readFileSync(path.join(ROOT, 'data', 'snapshot.json'), 'utf8'));
+{const snap = readSnapshotFile(path.join(ROOT, 'data', 'snapshot.json'), f => readFileSync(f, 'utf8'), {cards: 'skip'});
   const tok = snap.tokens.filter(t => t.D != null && t.c !== 'Never really traded' && (t.v || []).length >= 4).sort((a, b) => (b.pk || 0) - (a.pk || 0))[0];
   if (!tok) throw new Error('no dropped-off token in the snapshot');
   const ctx = await browser.newContext({viewport: {width: 1440, height: 900}, deviceScaleFactor: 1, reducedMotion: 'reduce'});
