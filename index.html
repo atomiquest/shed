@@ -192,6 +192,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
 .dmsg output{color:var(--ink)}.btn.share,.btn.view{display:inline-flex;align-items:center;text-decoration:none}
 [hidden]{display:none!important}
+.dcap{display:none;margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}@media(max-width:640px){.dcap:not([hidden]){display:block}}
 .dsrc{margin:6px 0 0;font-size:13px}.dsrc .attr{font-size:13px}
 .caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -273,6 +274,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  <button class="x" id="close" type="button" aria-label="Close card"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <canvas id="cc" width="1200" height="630"></canvas>
  <p class="sr" id="cardtxt"></p>
+ <p class="dcap" id="dcap" aria-hidden="true" hidden></p>
  <div class="dact"><a class="btn share" id="share" target="_blank" rel="noopener">Share on X</a><button class="btn ghost" id="cpimg" type="button" hidden>Copy image</button><button class="btn ghost" id="shimg" type="button" hidden>Share image</button><button class="btn ghost" id="svimg" type="button">Save image</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a></div>
  <p class="dmsg"><output id="copied"></output><span id="dhint" hidden>To post with the picture: Copy image, Share on X, then paste.</span></p>
  <p class="dsrc"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
@@ -1266,6 +1268,7 @@ function drawCard(t,logo){
  if(sl.length){// X counts a link as 23 characters; the post adds two short sentences after this text
   const nt=` SHED notes ${fmt(sl.length)} warning ${sl.length===1?'sign':'signs'}`,fits=x=>(cardTxt+x+' Watch the gecko shed. Data powered by @coingecko_api.').length+24<=280;
   cardTxt+=fits(nt+" in CoinGecko's data.")?nt+" in CoinGecko's data.":nt+'.'}
+ {const dc=$('#dcap');dc.hidden=!wl.length;dc.textContent=wl.length?`${WHD.replace(': ',", SHED's reading: ")}${wl.join(' · ')}`:''}
  $('#cardtxt').textContent=cardTxt+(sl.length?` Warning signs, SHED's reading of CoinGecko data: ${signLines(t,false).join('; ')}.`:'')+(ho?` Not measured, SHED's reading of CoinGecko data: ${ho}.`:'');
  // share on X: the composer gets the post text and the page's link (X can't take an attached image; the link preview does that later)
  $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(shareUrl(t));
@@ -1343,7 +1346,7 @@ function drawWalletCard(shot){
  {const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,600);c.drawImage(cgImg,40+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,600)}
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
  cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${fmt(alive.length)} ${alive.length===1?'is':'are'} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail.`;
- $('#cardtxt').textContent=cardTxt;
+ {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
  $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(location.origin+location.pathname);
  $('#caddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
 /* ---------- the gecko card: all of Solana at the end of its playback, the closing sentence, October's finding and the
@@ -1388,7 +1391,7 @@ function drawGeckoCard(shot){
  if(postText().length+24>280)cardTxt=cardTxt.replace(' random Pump.fun',' Pump.fun');
  if(postText().length+24>280)cardTxt=cardTxt.replace(' In an earlier week, ',' Earlier, ');
  if(postText().length+24>280)cardTxt=cardTxt.replace(/ Earlier, .*$/,'');
- $('#cardtxt').textContent=cardTxt;
+ {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
  $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(shareUrl(null));
  $('#caddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
 async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
@@ -1484,6 +1487,27 @@ function codeText(el,parts){el.replaceChildren(...parts.map((x,i)=>{if(i%2){cons
 const EP={mega:'/onchain/pools/megafilter',multi:'/onchain/networks/solana/tokens/multi',ohlcv:'/onchain/networks/solana/tokens/{address}/ohlcv'};
 // the rule in a few words, for the note next to the launchpad rows (the full rule is in "How we count")
 function ruleShort(){const ru=snap.rules||{};return ru.volume_24h_usd!=null?`its main pool holds at least $${fmt(ru.alive_reserve_usd)} and at least $${fmt(ru.volume_24h_usd)} traded in the last 24 hours`:`its main pool holds at least $${fmt(ru.alive_reserve_usd??1000)} and it traded at least $${fmt(ru.active_volume_usd??1000)} in a 4-hour window in the last 24 hours`}
+/* "How we count", day one within 4 hours of the 24-hour line (atomiquest, 4 Dec: state the margin, counted in code, no rule
+   change; data-analyst). Drop-offs are dated on 4-hour candles, so a launch that dropped off between 24 and 28 hours after
+   launch lasted a day by less than the clock's own margin. Counted over the launches the day-one rows count, as rule_check
+   counts lasted_day_rt: every launch in the snapshot at least a day old (L <= window - 1), only rt 1 where the snapshot marks
+   random-time picks. k: lasted a day (D null, or D - L over 1 day). near: of those, dropped off with D - L under 28 hours.
+   young: of those, still trading and under 28 hours old; it lasted a day but can't have passed 28 hours yet, so it is named
+   apart and never counted in near. Nothing is printed unless every launchpad's k equals its row's count, so the sentence
+   always adds up with the rows a visitor sees. The launchpad is named only when one holds more of them than any other */
+function dayMargin(){if(!LIVE||!H1)return '';const M4=1+4/24,by=new Map();let k=0,near=0,young=0;
+ for(const x of snap.tokens){if(!LPM[x.lp]||!(x.L>=0&&x.L<=WD0-1)||!(FS||x.f||x.L>=WD0-14)||(RTON&&x.rt!==1))continue;
+  const life=x.D==null?Infinity:+x.D-+x.L;if(!(life>1))continue;
+  const b=by.get(x.lp)||[0,0];by.set(x.lp,b);b[0]++;k++;
+  if(life<M4){b[1]++;near++}else if(life===Infinity&&WD0-x.L<M4)young++}
+ if(rowsH.some(r=>!r.kn||r.kn[0]!==(by.get(r.l.id)||[0])[0])||rowsH.reduce((s,r)=>s+r.kn[0],0)!==k)return '';
+ const S=' A launch lasted a day if it was still trading 24 hours after launch, and drop-off times are good to about 4 hours.',
+  SPAN='dropped off between 24 and 28 hours after launch, within that margin',YOUNG='still trading and under 28 hours old, too young to tell';
+ if(!k)return `${S} No launch in the rows has lasted a day, so none is within that margin.`;
+ if(k===1)return `${S} The one launch the rows count as lasting a day ${near?SPAN:young?`is ${YOUNG}`:'got past 28 hours, clear of that margin'}.`;
+ const top=[...by].filter(([,b])=>b[1]).sort((a,b)=>b[1][1]-a[1][1]),lead=top.length&&(top.length<2||top[0][1][1]>top[1][1][1])?top[0]:null,
+  where=!lead?'':near===1?`, on ${LPM[lead[0]].name}`:lead[1][1]===near?`, every one on ${LPM[lead[0]].name}`:`, ${fmt(lead[1][1])} of them on ${LPM[lead[0]].name}`;
+ return `${S} Of the ${fmt(k)} launches the rows count as lasting a day, ${!near?'none':near===k?`all ${fmt(k)}`:fmt(near)} ${SPAN}${where}.${young?` Of ${near?'the rest':'them'}, ${fmt(young)} ${young===1?'is':'are'} ${YOUNG}.`:''}`}
 // "How we count": the method behind every figure, with the endpoint names (the wallet part is plain HTML)
 function howNote(){
  if(!LIVE){
@@ -1497,7 +1521,7 @@ function howNote(){
    :[`A token counts as still trading if ${ruleShort()}. Liquidity comes from `,EP.multi,'.']);
   codeText($('#how3'),[ru.volume_24h_usd!=null?`Otherwise a token dropped off at the end of the last 4-hour candle that closed 24 hours with $${fmt(ru.volume_24h_usd)} of trading (one hour after launch if none did), or at the snapshot time if only its liquidity fell short. The candles come from `:'Otherwise a token dropped off at the end of its last 4-hour candle with that much trading. The candles come from ',EP.ohlcv,
    `, so times are good to about 4 hours.${ru.history_from?" Where a launch has more than one pool, each pool's own candles are added, the same pools on every refresh, and a drop-off is never dated before the last refresh that counted the token as still trading.":''}${lo.share_of_peak!=null&&lo.min_candle_usd!=null?` Its scale turns pale (loosening) from the end of its last 4-hour candle with at least $${fmt(lo.min_candle_usd)} traded and at least ${fmt(Math.round(lo.share_of_peak*100))}% of its busiest candle, and falls into the tail when it drops off.`:' Shortly before it drops off its scale turns pale (loosening), then falls into the tail.'}`])}
- $('#how4').textContent=`Each row is a launchpad as CoinGecko lists it, ${FS?`with up to ${fmt(FS.per_launchpad_per_hour)} launches an hour sampled from each`:'each sampled the same way'} and followed the same way.${H1&&RTON?` Day-one figures count only launches sampled at a random time in their hour${FS.random_time_from?` (from ${dayOf(Date.parse(FS.random_time_from))}; earlier hours were sampled again the same way where they were under ${fmt(FS.backfill_days)} days old)`:''}${$('#month').hidden?'':', as "A month later" samples a whole week at random'}. Before that, SHED took the newest launches of each hour, which made day one look better than it was; those launches still count in every other figure.`:''}${BYVOL&&COV.day_measured?` Rows run from the launchpad with the most new pools on CoinGecko in one day (${dayOf(COV.day_measured.from)} to ${dayOf(COV.day_measured.to)}) to the fewest, never by survival.`:''}${LIVE?` The line under the rows, when it shows, means every pair of 95% ranges overlaps and no two rows differ at the 5% level (Fisher's exact test).`:''}${LIVE?' There is no total for all launchpads: Pump.fun makes most launches, but SHED samples it no more often than the others, so a plain total would mostly count the smaller launchpads.':''}${!LIVE?'':H1?` Week-one figures wait until every launchpad has ${fmt(WEEK_MIN)} launches at least a week old${WK.at===null?'':WK.est?`, about ${dayOf(WK.at)} at the current sampling rate`:`: the launches sampled so far get there by ${wkHour(WK.at)}${WK.last?` (${WK.last.name} last)`:''}, and the rows switch at the next data refresh`}. With none lasting a week, ${fmt(WEEK_MIN)} launches give a 95% range of up to ${upTo(WEEK_MIN)}%, about as narrow as the day-one ranges; ${fmt(WEEK_MIN/2)} would give up to ${upTo(WEEK_MIN/2)}%.`:` Week-one figures started once every launchpad had ${fmt(WEEK_MIN)} launches at least a week old, and count every launch${RTON?', also those picked at the end of their hour: the 4-hour candle edge only shifts which 24 hours count as the first day':''}.`}${!MONTH&&MONTH_FROM?` 30-day figures for these launches start on ${dayOf(MONTH_FROM)}, when the first ones followed from birth are 30 days old${!$('#month').hidden?'; until then, "A month later" shows an earlier week':''}.`:''}`}
+ $('#how4').textContent=`Each row is a launchpad as CoinGecko lists it, ${FS?`with up to ${fmt(FS.per_launchpad_per_hour)} launches an hour sampled from each`:'each sampled the same way'} and followed the same way.${H1&&RTON?` Day-one figures count only launches sampled at a random time in their hour${FS.random_time_from?` (from ${dayOf(Date.parse(FS.random_time_from))}; earlier hours were sampled again the same way where they were under ${fmt(FS.backfill_days)} days old)`:''}${$('#month').hidden?'':', as "A month later" samples a whole week at random'}. Before that, SHED took the newest launches of each hour, which made day one look better than it was; those launches still count in every other figure.`:''}${dayMargin()}${BYVOL&&COV.day_measured?` Rows run from the launchpad with the most new pools on CoinGecko in one day (${dayOf(COV.day_measured.from)} to ${dayOf(COV.day_measured.to)}) to the fewest, never by survival.`:''}${LIVE?` The line under the rows, when it shows, means every pair of 95% ranges overlaps and no two rows differ at the 5% level (Fisher's exact test).`:''}${LIVE?' There is no total for all launchpads: Pump.fun makes most launches, but SHED samples it no more often than the others, so a plain total would mostly count the smaller launchpads.':''}${!LIVE?'':H1?` Week-one figures wait until every launchpad has ${fmt(WEEK_MIN)} launches at least a week old${WK.at===null?'':WK.est?`, about ${dayOf(WK.at)} at the current sampling rate`:`: the launches sampled so far get there by ${wkHour(WK.at)}${WK.last?` (${WK.last.name} last)`:''}, and the rows switch at the next data refresh`}. With none lasting a week, ${fmt(WEEK_MIN)} launches give a 95% range of up to ${upTo(WEEK_MIN)}%, about as narrow as the day-one ranges; ${fmt(WEEK_MIN/2)} would give up to ${upTo(WEEK_MIN/2)}%.`:` Week-one figures started once every launchpad had ${fmt(WEEK_MIN)} launches at least a week old, and count every launch${RTON?', also those picked at the end of their hour: the 4-hour candle edge only shifts which 24 hours count as the first day':''}.`}${!MONTH&&MONTH_FROM?` 30-day figures for these launches start on ${dayOf(MONTH_FROM)}, when the first ones followed from birth are 30 days old${!$('#month').hidden?'; until then, "A month later" shows an earlier week':''}.`:''}`}
 // "How we count", warning signs: the rule with its thresholds and counts, all read from the snapshot (data-analyst's wording, 3 Dec)
 // counted like the closing sentence and the legend (one way of counting, design edit 6): over every token trading now among
 // all the launches SHED follows, whatever period is picked, from each token's own ws in the snapshot
