@@ -5,6 +5,11 @@ name: Survivors census (one dated run)
 # and 6,000 Solana RPC calls (about 3,300). Writes data/census.json, which nothing on the page reads yet.
 on:
   workflow_dispatch:
+    inputs:
+      n_only:
+        description: 'Count N again for the dated run in data/census.json (its cut, same span and seed): Solana RPC only, no CoinGecko call; every field but N and completeness stays as it is'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -23,9 +28,18 @@ jobs:
       # Both secrets reach the script as environment variables only. SOLANA_RPC_URL holds a key in its URL: the script
       # never prints it, and nothing here echoes either secret. Empty SOLANA_RPC_URL means the public mainnet RPC.
       - name: Run the census against CoinGecko and Solana
+        if: ${{ !inputs.n_only }}
         run: node scripts/census.mjs
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+      # N alone, for the cut the dated run's file holds (the script refuses any other cut). No CoinGecko key is passed.
+      - name: Count N again for the dated run (Solana only)
+        if: ${{ inputs.n_only }}
+        run: |
+          CUT=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("data/census.json","utf8")).span.launched_before)')
+          node scripts/census.mjs --n-only --cut "$CUT" --in data/census.json --out data/census.json
+        env:
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
       - name: Commit the result
         # only on main, and only when the script wrote its file (it exits 0 only then); data/census.json alone
@@ -36,7 +50,7 @@ jobs:
           if [ ! -f data/census.json ]; then echo "The census wrote no result file."; exit 1; fi
           git add data/census.json
           git diff --cached --quiet && exit 0
-          git commit -m "Census result (one dated run)"
+          git commit -m "${{ inputs.n_only && 'Census N, counted again for the same cut' || 'Census result (one dated run)' }}"
           # main can move during the run: rebase the result commit onto it before pushing
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
           exit 1

@@ -46,6 +46,11 @@
 // Options: --cap 4800 (CoinGecko calls, never above 6000; the scope's estimate for this run)  --rpc-cap 6000 (Solana RPC calls, never above 12000)
 //          --sample 1000 (transactions read for N's creation share)  --max-minutes 150  --out data/census.json
 //          --no-count (skip N; the file then says it is not complete)
+//   node scripts/census.mjs --n-only --cut 2026-12-04T21:41:00Z --in data/census.json --out data/census.json
+//                                                    N alone again for the same cut (a fixed past span: the same count),
+//                                                    no CoinGecko call and no key needed: fills launches and the headline's
+//                                                    n, n_low, n_high, n_is_complete, complete and incomplete_because, and
+//                                                    leaves every other field byte-identical. Offline: add --rpc-base.
 //
 // Secrets: the CoinGecko key and SOLANA_RPC_URL (its URL holds a key) are never printed, logged or written: every line
 // logged and the output pass through redact(), and the output is checked for both before it is written. Exit 0 only
@@ -79,6 +84,15 @@ const PUMP_MINT_AUTHORITY = 'TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM'; // sc
 const PUMP_PROGRAM = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const COMMON_QUOTES = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']);
 const PUBLIC_RPC = 'https://api.mainnet-beta.solana.com';
+// getTransaction for N's sample. Version 1: the RPC answers -32015 (not supported by the requesting client) for every
+// version-1 transaction asked with 0, and most of the mint authority's transactions are version 1 now (public RPC, 4 Dec:
+// 11 of 12 recent ones; lib/onchain-marks.js asks with 1 for the same reason).
+const TX_OPTS = { encoding: 'json', maxSupportedTransactionVersion: 1, commitment: 'finalized' };
+// JSON-RPC error codes retried: the node or the provider busy, behind or rate limiting (in full), or a slot or history a
+// different node behind the provider may hold (twice). Any other code (-32015, -32602 ...) is an answer: not retried.
+const RPC_RETRY = [-32005, -32603, -32002, -32004, -32014, -32016, -32019, -32429];
+const RPC_RETRY_FEW = [-32001, -32007, -32009, -32011];
+const READ_SHARE = 0.9, WEEK_MIN_SAMPLED = 20; // N only when 90% of the sample is read, overall and in every week with 20 or more sampled
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const memo = f => { const c = new Map(); return k => { if (!c.has(k)) c.set(k, f(k)); return c.get(k); }; };
@@ -107,6 +121,7 @@ let redactOut = s => String(s ?? '').replace(/https?:\/\/\S+/g, '[url]'); // mai
 class Stop extends Error {}       // the call cap, the RPC cap, the time limit or a refused key: nothing more is asked of that service
 class StepStop extends Error {}   // this step's own budget: later steps still run
 class TokenFail extends Error {}  // one token could not be judged in full: it is left out of every count, with the reason
+class RpcFail extends Error { constructor(method, reason) { super(`${method}: ${reason}`); this.reason = reason; } } // reason: a status or a code, never a reply's text
 
 // ---------------------------------------------------------------------------------------------
 // The scene's functions, copied from scripts/fetch-snapshot.mjs (same names, same logic)
@@ -263,22 +278,26 @@ async function main() {
   const CAP = intArg('cap', 4800, HARD_CAP), RPC_CAP = intArg('rpc-cap', 6000, HARD_RPC_CAP), SAMPLE = intArg('sample', 1000, 3000);
   const MAX_MINUTES = intArg('max-minutes', 150, 170);
   const COUNT = args['no-count'] !== 'true';
+  const N_ONLY = args['n-only'] === 'true';
   const loopback = u => { try { const h = new URL(u).hostname; return h === '127.0.0.1' || h === 'localhost'; } catch { return false; } };
   const STUB = args.base && args.base !== 'true' ? args.base : null;
   const RPC_STUB = args['rpc-base'] && args['rpc-base'] !== 'true' ? args['rpc-base'] : null;
-  if (STUB || RPC_STUB) {
-    if (!STUB || !RPC_STUB || !loopback(STUB) || !loopback(RPC_STUB)) { console.error('--base and --rpc-base are for the offline test only: both, and both on 127.0.0.1 or localhost.'); process.exit(1); }
+  const TEST = !!(STUB || RPC_STUB);
+  if (TEST) {
+    // N alone calls no CoinGecko, so its offline test needs --rpc-base only
+    if ((!N_ONLY && !STUB) || !RPC_STUB || (STUB && !loopback(STUB)) || !loopback(RPC_STUB)) { console.error('--base and --rpc-base are for the offline test only: both (--rpc-base alone with --n-only), and both on 127.0.0.1 or localhost.'); process.exit(1); }
     if (!args.out || args.out === 'true' || /(^|\/)data\/census\.json$/.test(args.out)) { console.error('A test run needs --out, and never writes data/census.json.'); process.exit(1); }
   }
+  if (N_ONLY && (!COUNT || !args.cut || args.cut === 'true' || !args.in || args.in === 'true')) { console.error('--n-only needs --cut and --in (the dated run\'s file), and counts N: no --no-count.'); process.exit(1); }
   const BASE = STUB || 'https://pro-api.coingecko.com/api/v3';
   const OUT = args.out && args.out !== 'true' ? args.out : 'data/census.json';
-  const envFile = STUB ? {} : readEnvFile(); // against a stub, nothing from .env (a real key never leaves for a local port)
-  const KEY = process.env.COINGECKO_API_KEY || envFile.COINGECKO_API_KEY || '';
-  if (!KEY) { console.error('Missing COINGECKO_API_KEY. Copy .env.example to .env and add your key.'); process.exit(1); }
-  const RPC_SET = STUB ? RPC_STUB : String(process.env.SOLANA_RPC_URL || envFile.SOLANA_RPC_URL || '').trim();
-  const RPC_URL = STUB ? RPC_STUB : /^https:\/\/\S+$/.test(RPC_SET) ? RPC_SET : PUBLIC_RPC;
+  const envFile = TEST ? {} : readEnvFile(); // against a stub, nothing from .env (a real key never leaves for a local port)
+  const KEY = N_ONLY ? '' : process.env.COINGECKO_API_KEY || envFile.COINGECKO_API_KEY || ''; // N alone never calls CoinGecko
+  if (!KEY && !N_ONLY) { console.error('Missing COINGECKO_API_KEY. Copy .env.example to .env and add your key.'); process.exit(1); }
+  const RPC_SET = TEST ? RPC_STUB : String(process.env.SOLANA_RPC_URL || envFile.SOLANA_RPC_URL || '').trim();
+  const RPC_URL = TEST ? RPC_STUB : /^https:\/\/\S+$/.test(RPC_SET) ? RPC_SET : PUBLIC_RPC;
   const KEYED = RPC_URL !== PUBLIC_RPC;
-  const RPC_LABEL = STUB ? 'stub' : KEYED ? 'SOLANA_RPC_URL' : 'public';
+  const RPC_LABEL = TEST ? 'stub' : KEYED ? 'SOLANA_RPC_URL' : 'public';
   const keyInUrl = (() => { try { const u = new URL(RPC_SET); return u.searchParams.get('api-key') || u.searchParams.get('apikey') || ''; } catch { return ''; } })();
   const SECRETS = [KEY, RPC_SET, keyInUrl].filter(s => s && s.length >= 6 && s !== PUBLIC_RPC);
   // Strips the key, the RPC URL, anything shaped like an api-key query, every URL but the public RPC's and
@@ -294,7 +313,7 @@ async function main() {
   redactOut = redact;
 
   const T0 = Date.now(), DEADLINE = T0 + MAX_MINUTES * MIN;
-  const CUT = Math.floor(T0 / MIN) * MIN; // launches before this count; N counts the same span
+  const CUT = N_ONLY ? Date.parse(args.cut) : Math.floor(T0 / MIN) * MIN; // launches before this count; N counts the same span
   const mins = () => ((Date.now() - T0) / MIN).toFixed(1);
   const V = RULE.volume_24h_usd, R = RULE.alive_reserve_usd, U = RULE.liquidity_unknown_below_usd;
 
@@ -310,7 +329,7 @@ async function main() {
   } catch { /* not read: recorded */ }
   let registry = {};
   try { registry = JSON.parse(readFileSync('data/registry.json', 'utf8')).tokens || {}; } catch { /* the census runs without it */ }
-  say(`Census: Pump.fun launches from ${iso(SINCE)} to ${iso(CUT)}. CoinGecko cap ${CAP} calls, RPC cap ${RPC_CAP} (${RPC_LABEL}), ${MAX_MINUTES} min. Scene rules ${sceneCheck.match === true ? 'match' : `DO NOT MATCH (${sceneCheck.differences.join('; ') || (sceneCheck.read ? 'liquidity precedence' : 'snapshot not read')})`}.`);
+  if (!N_ONLY) say(`Census: Pump.fun launches from ${iso(SINCE)} to ${iso(CUT)}. CoinGecko cap ${CAP} calls, RPC cap ${RPC_CAP} (${RPC_LABEL}), ${MAX_MINUTES} min. Scene rules ${sceneCheck.match === true ? 'match' : `DO NOT MATCH (${sceneCheck.differences.join('; ') || (sceneCheck.read ? 'liquidity precedence' : 'snapshot not read')})`}.`);
 
   // ---- CoinGecko: one call, the probes' cg (pacing, retries, stops) ----
   let calls = 0, lastCall = 0, retries = 0, refusedInARow = 0, downInARow = 0, cgStopped = null;
@@ -359,39 +378,169 @@ async function main() {
   const left = () => Math.max(0, CAP - calls);
 
   // ---- Solana RPC: the counted fetch the liquidity module uses, and a client for N's listing ----
-  let rpcCalls = 0, rpcStopped = null;
+  let rpcCalls = 0, rpcStopped = null, rpcRefusedInARow = 0;
   const libFetch = (u, o) => {
     if (rpcCalls >= RPC_CAP) { rpcStopped = rpcStopped || `RPC call cap of ${RPC_CAP} reached`; return Promise.reject(new Error('cap')); }
     rpcCalls++; return fetch(u, o);
   };
-  const rpcSt = { calls: 0, failures: 0, rate_limited: 0, by_method: {} }, rpcLast = {};
+  // every attempt that did not answer, by method and reason (a status or a code; never the URL or a reply's text)
+  const rpcSt = { calls: 0, failures: 0, rate_limited: 0, by_method: {}, not_answered_by_reason: {} }, rpcLast = {};
   async function rpc(method, params, tries = 6) {
     let why = 'not sent';
+    const pause = a => sleep(TEST ? 10 : 2000 * 2 ** Math.min(a, 4));
     for (let a = 0; a < tries; a++) {
       if (rpcCalls >= RPC_CAP) { rpcStopped = rpcStopped || `RPC call cap of ${RPC_CAP} reached`; throw new Stop(rpcStopped); }
       if (Date.now() > DEADLINE) throw new Stop(`time limit of ${MAX_MINUTES} minutes reached`);
-      const k = KEYED ? '*' : method, gap = STUB ? 0 : KEYED ? 120 : 1100;
+      const k = KEYED ? '*' : method, gap = TEST ? 0 : KEYED ? 120 : 1100;
       const wait = (rpcLast[k] || 0) + gap - Date.now();
       if (wait > 0) await sleep(wait);
       rpcLast[k] = Date.now(); rpcCalls++; rpcSt.calls++; bump(rpcSt.by_method, method);
       let res, j = null;
       try {
         res = await fetch(RPC_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(90e3) });
+        rpcRefusedInARow = res.status === 401 || res.status === 403 ? rpcRefusedInARow + 1 : res.ok ? 0 : rpcRefusedInARow;
         if (res.status === 429 || res.status >= 500) {
           why = res.status === 429 ? 'rate limited' : `HTTP ${res.status}`; if (res.status === 429) rpcSt.rate_limited++; else rpcSt.failures++;
-          const ra = +res.headers.get('retry-after'); await sleep(STUB ? 10 : (ra > 0 ? ra * 1000 : 2000 * 2 ** Math.min(a, 4)) + 300); continue;
+          bump(rpcSt.not_answered_by_reason, `${method}: ${why}`);
+          const ra = +res.headers.get('retry-after'); await sleep(TEST ? 10 : (ra > 0 ? ra * 1000 : 2000 * 2 ** Math.min(a, 4)) + 300); continue;
         }
         try { j = JSON.parse(await res.text()); } catch { /* not JSON */ }
-      } catch (e) { why = e?.name === 'TimeoutError' ? 'timeout' : 'network error'; rpcSt.failures++; await sleep(STUB ? 10 : 2000 * 2 ** Math.min(a, 4)); continue; }
+      } catch (e) { why = e?.name === 'TimeoutError' ? 'timeout' : 'network error'; rpcSt.failures++; bump(rpcSt.not_answered_by_reason, `${method}: ${why}`); await pause(a); continue; }
       if (!res.ok || !j || j.error) {
         rpcSt.failures++;
-        why = `HTTP ${res.status}${j?.error?.code !== undefined ? `, code ${Number(j.error.code)}` : ''}${j ? '' : ', reply not JSON'}`;
-        if (res.ok && j?.error && [-32005, -32603, -32002, -32004].includes(j.error.code)) { await sleep(STUB ? 10 : 2000 * 2 ** Math.min(a, 4)); continue; }
-        break;
+        const code = j?.error && Number.isSafeInteger(Number(j.error.code)) ? Number(j.error.code) : null;
+        why = `HTTP ${res.status}${code !== null ? `, code ${code}` : j?.error ? ', error without a code' : ''}${j ? '' : ', reply not JSON'}`;
+        bump(rpcSt.not_answered_by_reason, `${method}: ${why}`);
+        if (res.ok && code !== null && (RPC_RETRY.includes(code) || (RPC_RETRY_FEW.includes(code) && a < 2))) { await pause(a); continue; }
+        break; // an answer: a 4xx, an error code that won't change, or a reply that is not JSON-RPC
       }
       return j.result;
     }
-    throw new Error(`${method}: ${why}`); // never the URL or a reply's text
+    throw new RpcFail(method, why); // never the URL or a reply's text
+  }
+
+  // ---- N on Solana: the count's object, and the count (the full run and --n-only share both) ----
+  const newCount = size => ({ method: `Every successful signature of Pump.fun's mint authority (${PUMP_MINT_AUTHORITY}) with a block time from ${iso(SINCE)} to ${iso(CUT)}, listed with getSignaturesForAddress (1,000 a page, newest first), times the creations per signature measured on a seeded random sample of those signatures (a reservoir of ${size}), each read in full with getTransaction: Pump.fun create or create_v2 instructions naming that authority. Failed signatures are dropped. The October method (scripts/sample-30day.mjs); the interval is the sample's.`,
+    reading: `getTransaction with maxSupportedTransactionVersion 1 (version-1 transactions are refused when asked with 0); busy, behind or rate-limiting replies retried with backoff, slot or history errors twice, a null result twice; every transaction left unread then tried once more after a pause. N is given only when at least ${READ_SHARE * 100}% of the sample is read, overall and in every week (7 days from ${iso(SINCE).slice(0, 10)}) with ${WEEK_MIN_SAMPLED} or more sampled: unreadable transactions bunched in time would bias the share. Why each one was not read: sample.unreadable_by_reason (a status or code, never a reply's text).`,
+    ran: false, complete: false, stopped: null, pages: 0, signatures_ok: 0, failed_dropped: 0, no_block_time: 0, listed_back_to: null, per_day: {},
+    sample: { size: 0, read: 0, unreadable: 0, creations: 0, not_creation: 0, more_than_one: 0, seed: `shed-census-${iso(CUT)}` },
+    n: null, n_low: null, n_high: null, interval: null, rpc: RPC_LABEL });
+  const weekOf = ms => iso(SINCE + Math.floor((ms - SINCE) / (7 * DAY)) * 7 * DAY).slice(0, 10);
+  // one sampled transaction: { cs: creations, version } or { why }
+  async function readOne(sig) {
+    for (let k = 0; ; k++) {
+      let tx;
+      try { tx = await rpc('getTransaction', [sig, TX_OPTS]); }
+      catch (e) { if (e instanceof Stop) throw e; return { why: e instanceof RpcFail ? e.reason : 'error' }; }
+      if (tx === null || tx === undefined) { if (k < 2) { await sleep(TEST ? 5 : 2000); continue; } return { why: 'null result' }; }
+      const cs = pumpCreationsIn(tx);
+      if (cs) return { cs, version: tx.version === undefined ? 'none' : String(tx.version).slice(0, 12) };
+      return { why: tx.meta?.err ? 'transaction failed (meta.err)' : 'reply without its transaction or meta' };
+    }
+  }
+  async function countLaunches(count, SIZE) {
+    count.ran = true;
+    const draw = rng(count.sample.seed, 'reservoir'), reservoir = [];
+    let seen = 0, before = undefined;
+    try {
+      for (;;) {
+        if (Date.now() > DEADLINE) throw new Stop(`time limit of ${MAX_MINUTES} minutes reached`);
+        const page = await rpc('getSignaturesForAddress', [PUMP_MINT_AUTHORITY, { limit: 1000, ...(before ? { before } : {}) }]);
+        count.pages++;
+        if (!Array.isArray(page) || !page.length) break;
+        for (const s of page) {
+          if (!s?.blockTime) { count.no_block_time++; continue; }
+          const ms = s.blockTime * 1000;
+          if (ms >= CUT || ms < SINCE) continue;
+          if (s.err) { count.failed_dropped++; continue; }
+          count.signatures_ok++; bump(count.per_day, iso(ms).slice(0, 10));
+          seen++; // reservoir sampling (Algorithm R), seeded: a uniform random sample of the successful signatures
+          const one = { sig: s.signature, ms };
+          if (reservoir.length < SIZE) reservoir.push(one); else { const j = Math.floor(draw() * seen); if (j < SIZE) reservoir[j] = one; }
+        }
+        const oldest = page[page.length - 1];
+        before = oldest.signature; count.listed_back_to = iso((oldest.blockTime || 0) * 1000);
+        if (oldest.blockTime && oldest.blockTime * 1000 < SINCE) break;
+        if (count.pages % 100 === 0) say(`  N: ${count.pages} pages, ${count.signatures_ok} successful signatures, back to ${count.listed_back_to} (${mins()} min)`);
+      }
+      count.listing_complete = true;
+      const S = count.sample, got = new Map(), per = [];
+      // a provider that refuses (401, 403) ten reads in a row is not asked for the rest: a plan or key matter, not chance
+      const read = async sig => (rpcRefusedInARow >= 10 ? { why: 'not asked: the RPC refused the 10 reads before it' } : readOne(sig));
+      try {
+        for (const one of reservoir) got.set(one.sig, await read(one.sig));
+        const firstWhy = {};
+        for (const r of got.values()) if (r.why) bump(firstWhy, r.why);
+        const again = reservoir.filter(one => got.get(one.sig).why);
+        S.second_try = { tried: again.length, read: 0, unreadable_at_first_by_reason: firstWhy };
+        if (again.length) {
+          await sleep(TEST ? 20 : 30000);
+          for (const one of again) { const r = await read(one.sig); got.set(one.sig, r); if (!r.why) S.second_try.read++; }
+        }
+      } finally { // tallied even when the cap or the time limit stopped the reading
+        S.unreadable_by_reason = {}; S.read_by_version = {}; S.by_week = {};
+        for (const [day, n] of Object.entries(count.per_day)) { const w = (S.by_week[weekOf(Date.parse(day))] ||= { signatures_ok: 0, sampled: 0, read: 0, unreadable: 0 }); w.signatures_ok += n; }
+        for (const one of reservoir) {
+          const r = got.get(one.sig) || { why: 'not asked: the reading stopped' }, w = S.by_week[weekOf(one.ms)];
+          w.sampled++;
+          if (r.why) { S.unreadable++; w.unreadable++; bump(S.unreadable_by_reason, r.why); continue; }
+          w.read++; bump(S.read_by_version, r.version);
+          per.push(r.cs.length);
+          if (r.cs.length === 0) S.not_creation++; else { S.creations += r.cs.length; if (r.cs.length > 1) S.more_than_one++; }
+        }
+        S.size = reservoir.length; S.read = per.length;
+      }
+      const shortWeeks = Object.entries(S.by_week).filter(([, w]) => w.sampled >= WEEK_MIN_SAMPLED && w.read < READ_SHARE * w.sampled).map(([k, w]) => `${k} (${w.read} of ${w.sampled})`);
+      const reasons = Object.entries(S.unreadable_by_reason).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}: ${n}`).join(', ');
+      const weeks = shortWeeks.length ? `under ${READ_SHARE * 100}% read in the week of ${shortWeeks.join(', ')}` : '';
+      const sh = creationShare(per);
+      if (sh && S.read >= READ_SHARE * S.size && !shortWeeks.length) {
+        Object.assign(count, { n: Math.round(count.signatures_ok * sh.mean), n_low: Math.floor(count.signatures_ok * sh.lo), n_high: Math.ceil(count.signatures_ok * sh.hi), interval: sh.interval, creations_per_signature: +sh.mean.toFixed(5) });
+        count.complete = true;
+      } else if (!count.signatures_ok) { Object.assign(count, { n: 0, n_low: 0, n_high: 0, complete: true }); }
+      else if (S.read < READ_SHARE * S.size) count.stopped = `only ${S.read} of the sample's ${S.size} transactions could be read${weeks ? `; ${weeks}` : ''} (unreadable: ${reasons})`;
+      else count.stopped = `${S.read} of the sample's ${S.size} transactions read, but ${weeks}: the unread ones are bunched in time (unreadable: ${reasons})`;
+    } catch (e) {
+      count.stopped = e instanceof Stop ? e.message : redact(e?.message || e).slice(0, 160);
+    }
+    const S = count.sample;
+    say(`N: ${count.signatures_ok} successful signatures in ${count.pages} pages (${count.failed_dropped} failed dropped, ${count.no_block_time} without a block time), back to ${count.listed_back_to}; sample ${S.read} read, ${S.not_creation} not creations, ${S.unreadable} unreadable${S.unreadable ? ` (${Object.entries(S.unreadable_by_reason || {}).map(([k, n]) => `${k}: ${n}`).join(', ')})` : ''}; versions read ${JSON.stringify(S.read_by_version || {})}; N ${count.n ?? 'not given'}${count.n !== null ? ` (${count.n_low} to ${count.n_high})` : ''}${count.stopped ? `; STOPPED: ${count.stopped}` : ''} (${mins()} min)`);
+    return count;
+  }
+
+  // ======================= N alone again, for the dated run's cut (--n-only) =======================
+  if (N_ONLY) {
+    const fail = m => { console.error(redact(m)); process.exit(1); };
+    let inText = null, prev = null;
+    try { inText = readFileSync(args.in, 'utf8'); prev = JSON.parse(inText); } catch { fail(`--in ${args.in}: not read as JSON.`); }
+    // the other fields are kept by writing the parsed file back: only safe when that gives back the same bytes
+    if (JSON.stringify(prev, null, 1) !== inText) fail(`--in ${args.in} is not as the census writes it: its other fields could not be kept byte-identical.`);
+    if (!prev.launches || !prev.headline || !prev.span || !Array.isArray(prev.incomplete_because)) fail(`--in ${args.in} is not a census result.`);
+    if (!Number.isFinite(CUT) || CUT % MIN || CUT !== Date.parse(prev.span.launched_before) || Date.parse(prev.span.launched_from) !== SINCE) fail(`--cut must be the dated run's cut, to the minute: its span.launched_before (${prev.span.launched_before}).`);
+    const size = args.sample && args.sample !== 'true' ? SAMPLE : Number.isSafeInteger(prev.launches.sample?.size) && prev.launches.sample.size > 0 ? prev.launches.sample.size : SAMPLE;
+    say(`Census, N alone for the cut ${iso(CUT)} (the dated run of ${prev.generated_at}): no CoinGecko call. RPC cap ${RPC_CAP} (${RPC_LABEL}), ${MAX_MINUTES} min, a sample of ${size}.`);
+    const count = await countLaunches(newCount(size), size);
+    const was = prev.launches;
+    count.recount = {
+      about: 'N counted again alone (--n-only) for the dated run\'s cut, with no CoinGecko call: the span is fixed and past, so the listing and the seeded sample are the dated run\'s (listing_matches_first_run checks it). Outside launches, only the headline\'s n, n_low, n_high and n_is_complete, complete and incomplete_because were rewritten; every other field is the dated run\'s.',
+      counted_at: iso(T0),
+      listing_matches_first_run: count.listing_complete === true && count.signatures_ok === was.signatures_ok && count.failed_dropped === was.failed_dropped && JSON.stringify(count.per_day) === JSON.stringify(was.per_day),
+      method_matches_first_run: count.method === prev.method?.launch_count,
+      rpc_calls: rpcCalls, rpc_cap: RPC_CAP, rpc_stopped: rpcStopped, rpc_listing: rpcSt, minutes: +((Date.now() - T0) / MIN).toFixed(1),
+      first_run: was.recount?.first_run ?? { stopped: was.stopped ?? null, signatures_ok: was.signatures_ok ?? null, pages: was.pages ?? null, sample: was.sample ?? null, rpc_listing: prev.api?.rpc_listing ?? null },
+    };
+    prev.launches = count;
+    Object.assign(prev.headline, { n: count.n, n_low: count.n_low, n_high: count.n_high, n_is_complete: !!count.complete });
+    const why = prev.incomplete_because, at = why.findIndex(x => /^N (not given|was not counted)/.test(x));
+    const mine = count.complete ? [] : [`N not given: ${count.stopped || 'the count stopped'}`];
+    if (at >= 0) why.splice(at, 1, ...mine); else why.push(...mine);
+    prev.complete = !why.length;
+    let text = JSON.stringify(prev, null, 1);
+    if (SECRETS.some(s => text.includes(s))) { for (const s of SECRETS) text = text.split(s).join('[redacted]'); say('A secret was found in the output and removed before writing: look at the error texts.'); }
+    mkdirSync(dirname(OUT), { recursive: true });
+    writeFileSync(OUT, text);
+    say(`Wrote ${OUT}: N ${count.complete ? `${count.n} (${count.n_low} to ${count.n_high})` : 'NOT GIVEN'}; the file is ${prev.complete ? 'COMPLETE' : `NOT COMPLETE (${why.join('; ')})`}. Listing ${count.recount.listing_matches_first_run ? 'matches' : 'DOES NOT MATCH'} the dated run's. ${rpcCalls} RPC calls of ${RPC_CAP}, ${count.recount.minutes} min.`);
+    return;
   }
 
   // ---- state ----
@@ -739,57 +888,8 @@ async function main() {
   say(`CoinGecko part done: ${calls} calls, ${still.length} still trading, ${unknown.length} trading with liquidity unknown (${mins()} min).`);
 
   // ======================= N on Solana =======================
-  const count = { method: `Every successful signature of Pump.fun's mint authority (${PUMP_MINT_AUTHORITY}) with a block time from ${iso(SINCE)} to ${iso(CUT)}, listed with getSignaturesForAddress (1,000 a page, newest first), times the creations per signature measured on a seeded random sample of those signatures (a reservoir of ${SAMPLE}), each read in full with getTransaction: Pump.fun create or create_v2 instructions naming that authority. Failed signatures are dropped. The October method (scripts/sample-30day.mjs); the interval is the sample's.`,
-    ran: false, complete: false, stopped: null, pages: 0, signatures_ok: 0, failed_dropped: 0, no_block_time: 0, listed_back_to: null, per_day: {},
-    sample: { size: 0, read: 0, unreadable: 0, creations: 0, not_creation: 0, more_than_one: 0, seed: `shed-census-${iso(CUT)}` },
-    n: null, n_low: null, n_high: null, interval: null, rpc: RPC_LABEL };
-  if (COUNT) {
-    count.ran = true;
-    const draw = rng(count.sample.seed, 'reservoir'), reservoir = [];
-    let seen = 0, before = undefined;
-    try {
-      for (;;) {
-        if (Date.now() > DEADLINE) throw new Stop(`time limit of ${MAX_MINUTES} minutes reached`);
-        const page = await rpc('getSignaturesForAddress', [PUMP_MINT_AUTHORITY, { limit: 1000, ...(before ? { before } : {}) }]);
-        count.pages++;
-        if (!Array.isArray(page) || !page.length) break;
-        for (const s of page) {
-          if (!s?.blockTime) { count.no_block_time++; continue; }
-          const ms = s.blockTime * 1000;
-          if (ms >= CUT || ms < SINCE) continue;
-          if (s.err) { count.failed_dropped++; continue; }
-          count.signatures_ok++; bump(count.per_day, iso(ms).slice(0, 10));
-          seen++; // reservoir sampling (Algorithm R), seeded: a uniform random sample of the successful signatures
-          if (reservoir.length < SAMPLE) reservoir.push(s.signature); else { const j = Math.floor(draw() * seen); if (j < SAMPLE) reservoir[j] = s.signature; }
-        }
-        const oldest = page[page.length - 1];
-        before = oldest.signature; count.listed_back_to = iso((oldest.blockTime || 0) * 1000);
-        if (oldest.blockTime && oldest.blockTime * 1000 < SINCE) break;
-        if (count.pages % 100 === 0) say(`  N: ${count.pages} pages, ${count.signatures_ok} successful signatures, back to ${count.listed_back_to} (${mins()} min)`);
-      }
-      count.listing_complete = true;
-      const per = [];
-      for (const sig of reservoir) {
-        let tx = null;
-        try { tx = await rpc('getTransaction', [sig, { encoding: 'json', maxSupportedTransactionVersion: 0, commitment: 'finalized' }]); }
-        catch (e) { if (e instanceof Stop) throw e; count.sample.unreadable++; continue; }
-        const cs = pumpCreationsIn(tx);
-        if (!cs) { count.sample.unreadable++; continue; }
-        per.push(cs.length);
-        if (cs.length === 0) count.sample.not_creation++; else { count.sample.creations += cs.length; if (cs.length > 1) count.sample.more_than_one++; }
-      }
-      count.sample.size = reservoir.length; count.sample.read = per.length;
-      const sh = creationShare(per);
-      if (sh && count.sample.read >= 0.9 * reservoir.length) {
-        Object.assign(count, { n: Math.round(count.signatures_ok * sh.mean), n_low: Math.floor(count.signatures_ok * sh.lo), n_high: Math.ceil(count.signatures_ok * sh.hi), interval: sh.interval, creations_per_signature: +sh.mean.toFixed(5) });
-        count.complete = true;
-      } else if (!count.signatures_ok) { Object.assign(count, { n: 0, n_low: 0, n_high: 0, complete: true }); }
-      else count.stopped = `only ${count.sample.read} of the sample's transactions could be read`;
-    } catch (e) {
-      count.stopped = e instanceof Stop ? e.message : redact(e?.message || e).slice(0, 160);
-    }
-    say(`N: ${count.signatures_ok} successful signatures in ${count.pages} pages (${count.failed_dropped} failed dropped, ${count.no_block_time} without a block time), back to ${count.listed_back_to}; sample ${count.sample.read} read, ${count.sample.not_creation} not creations; N ${count.n ?? 'not given'}${count.n !== null ? ` (${count.n_low} to ${count.n_high})` : ''}${count.stopped ? `; STOPPED: ${count.stopped}` : ''} (${mins()} min)`);
-  }
+  const count = newCount(SAMPLE);
+  if (COUNT) await countLaunches(count, SAMPLE);
 
   // ======================= the file =======================
   const weekAgo = CUT - 7 * DAY;
