@@ -1,0 +1,29 @@
+# Jupiter cross-check, 4 Dec 2026, about 12:25 UTC (OG SHED)
+# Tokens launched in the past 7 days on our launchpads that passed rule B on Jupiter (liquidity and 24 h volume both >= $5,000),
+# from Jupiter Tokens API v2 top traded, top organic score and top trending lists (24 h, 100 each). Evidence for the census test only;
+# Jupiter is never a source on the page. Columns: mint, symbol, Jupiter launchpad.
+AwkjRLtSeoJ3mjdxATSpkG2z9oW4JP9L9dheqTp2pump Jordglob pump.fun
+4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump Jesus pump.fun
+5PHwxowi88MhRLtHcVvCHBDaQK1uJhRzarrVC2PXn9LG LMEOW pump.fun
+9ebU8NAv26Sj5XpfVQc81pgfH33LizusJRYb81WYKXCh OPCAT pump.fun
+B2hcnpjxy68KAmUqZW3ijHfcwmkgkW3i6iEmGZoG5y3x SQL pump.fun
+qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump VIDA pump.fun
+FT7wJDH92J3mtwHmpX3RViUDRKdKvLAcmVXCz9Uupump SUZY pump.fun
+DERgiqWBynxd5sXLKqka1zqwDhFWREzgYBhk1piLpump ELON pump.fun
+GyLuCXcH18a2D44cfXZs1GUghxxbktLUnEzXTFdRpump HILLHOUSE pump.fun
+9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump SQI pump.fun
+F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4 Warren letsbonk.fun
+As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump Jellykit pump.fun
+6BtodjPi4BaFPecCpKFxvSiwXLtsh4PmLJKUGqSycvi3 QI stonkfun
+BMRBCyYbgpnzLqY6iivcj6o4r4Ac7oFTEPX6ivpmSTNK SC stonkfun
+J3YGucjN813yWeCER9FNKZhy8yLstFhitMn8CbAgpump Lucy pump.fun
+AUpmNmDVaBs5LZSef978pMwLmWSDXXjcxH23cC9kpump GROKAMI pump.fun
+FQftUUDNGYaBxMsnF4EABxpFiePrhzKRzYcQVauB8C5m QI pump.fun
+GXjSWDoMQkDEbhon9ALxz8chUUsVKg3x8V3NajjDpump MoonBoy pump.fun
+Fp2Gh2eG6LzEdmVUhdi9abSSmW3tfMmtgJmJgcj2pump FALQ pump.fun
+F3741WScS6TEpJNeMru887hWR8d4cwYxXQBwdcEdAbLP Suzy pump.fun
+6euiMba4aXULSgb8JDwhyqRd3UXqNe9kuA6fectKV9ZK BPAD stonkfun
+BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH OPCAT pump.fun
+AC5wyK4kKg4RxzaYa1jt1fgLhH7xNiHA9PJ67QJkpump WUDOLPH pump.fun
+FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat CEO raydium-launchlab
+B2HU7PEkoKmhkMhfZa5tFN3YJdwLeLq6Fg85saoo111 LEAN met-dbc
