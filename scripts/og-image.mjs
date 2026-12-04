@@ -88,7 +88,7 @@ try {
     g.addColorStop(0, `rgba(${rgb(P.deep)},.78)`); g.addColorStop(.7, `rgba(${rgb(P.deep)},.5)`); g.addColorStop(1, `rgba(${rgb(P.deep)},0)`);
     c.fillStyle = g; c.fillRect(0, 0, 640, 630);
     const x0 = 72, base = 300;
-    // the wordmark (docs/research/logo, version 6a): its S starts where the old S did, on the same baseline; capitals 76 px
+    // the wordmark (docs/research/logo; since 4 Dec the D has its hole and the eye sits in it): its S starts where the old S did, on the same baseline; capitals 76 px
     // tall, so it ends well short of the gecko's front foot
     window.__ogMark(c, x0 + 10, base, 76);
     c.textBaseline = 'alphabetic'; c.textAlign = 'left';
