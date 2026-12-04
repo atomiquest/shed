@@ -14,11 +14,11 @@ Research for design edit 7, pick C (the tail's end breaks off). OG SHED, 4 Dec 2
 
 ## What it means for SHED (designer's call on every look)
 
-- **Segments.** Draw the original tail as vertebra segments: a fixed number of scale rows per segment, with a faint line at each break plane. The break always falls on one of those lines, never through a scale.
+- **Segments.** Build the original tail as vertebra segments: a fixed number of scale rows per segment, with a break plane between two segments. The break always falls on a break plane, never through a scale. The planes are not drawn (design edit 10, atomiquest, 4 Dec: no line across the tail where it can break); at first a faint line marked each one.
 - **A base that never breaks.** The first five segments below the hips can't break. N (the period's dead per tail end) never reaches into them.
-- **Where it breaks.** The end breaks at the segment line just above the N-th dead scale, so it carries N dead or a few more scales of skin. The point differs by period, because N does.
+- **Where it breaks.** The end breaks at the break plane just above the N-th dead scale, so it carries N dead or a few more scales of skin. The point differs by period, because N does.
 - **The fallen piece twitches.** A short writhe after it lands (about a second), then still. None with reduced motion. It's part of the one orchestrated moment, not a new effect.
-- **The regrown end.** One plain piece: no segment lines, slightly narrower where it joins, scales a little plainer. It holds the next dead like any other skin.
+- **The regrown end.** One plain piece: no break planes, slightly narrower where it joins (a darker join line and a notch there), scales a little plainer. It holds the next dead like any other skin.
 - **Optional, true to life: each break one segment higher.** Because a regrown end can't break, the next break would sit one segment above the last, so the pieces get a little longer through a playback. N then rises by one segment's scales per drop, and "Each tail end holds N" names the current piece. Build only if C is done and clean with days to spare; the period's N and drop count stay computed in code. It stops one segment short of the base that never breaks.
 
 ## Sources

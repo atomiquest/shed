@@ -1093,7 +1093,7 @@ function draw(){
  if(crack>=0){const [x,y,nx,ny,h]=spAt(fK),i0=Math.ceil(fK+1e-6);ctx.beginPath();ctx.moveTo(x+nx*h,y+ny*h);for(let i=i0;i<M;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=M-1;i>=i0;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.lineTo(x-nx*h,y-ny*h);ctx.closePath();ctx.globalAlpha=smooth(crack);ctx.fillStyle=P.deadLine;ctx.fill();ctx.globalAlpha=1}
  placeTokens();
  skinTiles(end);
- segLines(end);
+ joinLine(end);
  skin(end);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
  head();
  if(!NOLAB)bands();
@@ -1299,10 +1299,10 @@ function ell(c,x,y,rx,ry,a){c.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));c.ellips
 /* A dropped tail end: as it falls (0 to 0.6 s) its curl relaxes into the nearly straight shape it will lie in; where it lands
    it twitches (fallPose), then lies still. It is dead all over (qa, 4 Dec): its pale scales stay pale, every scale that
    holds no token is dead skin, and the line between its scales and its outline are the dead line. The first end to fall is
-   a piece of the original tail and keeps its break planes; every later one grew back without. Its outline starts at the break plane, between
+   a piece of the original tail, every later one grew back; neither shows a line at a break plane (design edit 10). Its outline starts at the break plane, between
    two spine points (q0). Settled ends are drawn once into the pile canvas. */
 function droppedTail(c2,c,still,cut){
- const n=M-iK,e=cut===undefined?n-1:Math.max(0,Math.min(n-1,Math.floor(cut))),q0=e>0?fK-iK:0,rg=c.di>0;let cx,cy,nx,ny;
+ const n=M-iK,e=cut===undefined?n-1:Math.max(0,Math.min(n-1,Math.floor(cut))),q0=e>0?fK-iK:0;let cx,cy,nx,ny;
  if(still){cx=c.fx;cy=c.fy;nx=c.fnx;ny=c.fny}else{[cx,cy]=fallPose(c,p-c.drop);[nx,ny]=normalsOf(cx,cy)}
  const ed=(g,sg)=>{const a=Math.min(Math.max(0,n-2),Math.floor(g)),u=g-a,b=Math.min(n-1,a+1),h=(RW[iK+a]+(RW[iK+b]-RW[iK+a])*u)/2*sg;return[cx[a]+(cx[b]-cx[a])*u+(nx[a]+(nx[b]-nx[a])*u)*h,cy[a]+(cy[b]-cy[a])*u+(ny[a]+(ny[b]-ny[a])*u)*h]};
  c2.beginPath();c2.lineTo(...ed(q0,1));for(let q=1;q<=e;q++){const h=RW[iK+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=e;q>=1;q--){const h=RW[iK+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.lineTo(...ed(q0,-1));c2.closePath();
@@ -1324,8 +1324,6 @@ function droppedTail(c2,c,still,cut){
  if(lay){layFlush(lay,(pa,j)=>{const t=lay.ids[j],m=TI[t]-iK,[x,y]=tailAt(cx,cy,nx,ny,t,1),r=TR0[t]*.86;if(TCUT0[t]>=0)cutHex(pa,x,y,ny[m],-nx[m],r,TCUT0[t]);else hex(pa,x,y,ny[m],-nx[m],r)},endInk);
   if(lay.on){c2.save();c2.setTransform(1,0,0,1,0,0);c2.drawImage(lay.cv,lay.x0,lay.y0);c2.restore()}}
  c2.fillStyle=P.deadSkin;c2.fill(dead);c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.pile[1];c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
- // the break planes of a piece of the original tail (a Path2D, so the outline's path stays the current one)
- if(!rg){const sl=new Path2D();for(const s of SEGL){const g=s/STEP-iK;if(g<=q0+.5||g>=e-.5)continue;const [ax,ay]=ed(g,1),[bx,by]=ed(g,-1);sl.moveTo(ax,ay);sl.lineTo(bx,by)}c2.strokeStyle=tint(P.deadLine,SEGLN.a);c2.lineWidth=SEGLN.w;c2.stroke(sl)}
  // the outline last, over the cut edges (the path made above is still the current one)
  c2.strokeStyle=P.deadLine;c2.lineWidth=1.6;c2.stroke();
  if(!still&&PATCH>1)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],t=>tailAt(cx,cy,nx,ny,t,rl));SX[i]=x;SY[i]=y;VIS[i]=3}}
@@ -1416,17 +1414,16 @@ function bands(){
  ctx.lineWidth=1.6/k;ctx.strokeStyle=tint(P.band,.75);ctx.beginPath();
  for(let q=1;q<BANDS.length;q++){const f=bandS(q)/STEP,i=Math.round(f),a=Math.min(M-2,Math.floor(f)),x=X[a]+(X[a+1]-X[a])*(f-a),y=Y[a]+(Y[a+1]-Y[a])*(f-a),h=WA[i]/2-1.5;ctx.moveTo(x+NX[i]*h,y+NY[i]*h);ctx.lineTo(x-NX[i]*h,y-NY[i]*h)}
  ctx.stroke()}
-// the tail's break planes: a faint line between two segments, wherever the original tail could break. A regrown end has
-// none, so they stop at the stump, where one darker line marks the join
-const SEGLN={a:.5,w:1.1,ja:.85,jw:1.5};
-function segLines(end){const rg=curCyc>0,ln=g=>{const [x,y,nx,ny,h]=spAt(g);ctx.moveTo(x+nx*(h-1),y+ny*(h-1));ctx.lineTo(x-nx*(h-1),y-ny*(h-1))};
- ctx.beginPath();for(const s of SEGL){if(rg&&s>SK-1e-6)break;ln(s/STEP)}ctx.strokeStyle=tint(P.outline,SEGLN.a);ctx.lineWidth=SEGLN.w;ctx.stroke();
- if(rg&&end>fK+2){ctx.beginPath();ln(fK);ctx.strokeStyle=tint(P.outline,SEGLN.ja);ctx.lineWidth=SEGLN.jw;ctx.stroke()}}
+// the tail's break planes are not drawn (design edit 10, atomiquest, 4 Dec: no line across the tail where it can break). The one
+// line is where a regrown end joins the stump: the regrowth's join, drawn with the notch (skin), not a segment line
+const JOIN={a:.85,w:1.5};
+function joinLine(end){if(!(curCyc>0&&end>fK+2))return;const [x,y,nx,ny,h]=spAt(fK);
+ ctx.beginPath();ctx.moveTo(x+nx*(h-1),y+ny*(h-1));ctx.lineTo(x-nx*(h-1),y-ny*(h-1));ctx.strokeStyle=tint(P.outline,JOIN.a);ctx.lineWidth=JOIN.w;ctx.stroke()}
 function endLabel(){
  const fs=(W<640?12:13)/k;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
  const halo=(txt,x,y)=>{ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
  // how many dead each tail end holds: arithmetic, stated so the drops are never read as a finding. It stands at the break
- // plane, on the outer side of the tail (away from the curl's middle), with a short lead to the line. The words keep the
+ // plane, on the outer side of the tail (away from the curl's middle), with a short lead to the plane. The words keep the
  // place the tail's rest pose gives them, so they stand still while the tail sways; only the lead's near end follows the tail
  const i=Math.min(M-1,Math.round(fK));let mx=0,my=0;for(let j=ib;j<M;j++){mx+=BX[j];my+=BY[j]}mx/=M-ib;my/=M-ib;
  const sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,bx=BX[i]+ux*(h+22/k),by=BY[i]+uy*(h+22/k),rt=ux>=0;
