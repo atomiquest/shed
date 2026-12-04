@@ -197,14 +197,15 @@ dialog{width:min(820px,94vw);padding:16px;border:1px solid var(--line);border-ra
 dialog::backdrop{background:var(--scrim)}
 .x{position:absolute;top:6px;right:6px;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--bark);cursor:pointer}
 .x svg{width:20px;height:20px;fill:none;stroke:var(--shed);stroke-width:2.6;stroke-linecap:round}.x:hover{background:var(--line)}
-.dmsg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;min-height:1.5em;font-size:14px;color:var(--mute)}.dmsg [hidden]{display:none}#dhint{color:var(--hint)}
+.dmsg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;min-height:1.5em;font-size:14px;color:var(--mute)}.dmsg [hidden]{display:none}
 dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
-.dmsg output{color:var(--ink)}.btn.share,.btn.view{display:inline-flex;align-items:center;text-decoration:none}
+.dmsg output{color:var(--ink);overflow-wrap:anywhere}.btn.share,.btn.view{display:inline-flex;align-items:center;text-decoration:none}
+.btn.addr code{margin-left:.45em;font:500 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
+@media(max-width:560px){.dact .btn{flex:1 1 auto;justify-content:center}}
 [hidden]{display:none!important}
 .dcap{display:none;margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}@media(max-width:640px){.dcap:not([hidden]){display:block}}
 .dsrc{margin:6px 0 0;font-size:13px}.dsrc .attr{font-size:13px}
-.caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
 @media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
@@ -303,10 +304,10 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <canvas id="cc" width="1200" height="630"></canvas>
  <p class="sr" id="cardtxt"></p>
  <p class="dcap" id="dcap" aria-hidden="true" hidden></p>
- <div class="dact"><a class="btn share" id="share" target="_blank" rel="noopener">Share on X</a><button class="btn ghost" id="cpimg" type="button" hidden>Copy image</button><button class="btn ghost" id="shimg" type="button" hidden>Share image</button><button class="btn ghost" id="svimg" type="button">Save image</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a></div>
- <p class="dmsg"><output id="copied"></output><span id="dhint" hidden>To post with the picture: Copy image, Share on X, then paste.</span></p>
+ <div class="dact"><button class="btn share" id="share" type="button" aria-describedby="sharehow">Share on X</button><button class="btn ghost" id="svimg" type="button">Save image</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a><button class="btn ghost addr" id="copyaddr" type="button" hidden>Copy address <code id="mint"></code></button></div>
+ <p class="sr" id="sharehow">Copies the card picture, then opens a post on X in a new tab.</p>
+ <p class="dmsg"><output id="copied"></output></p>
  <p class="dsrc"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
- <p class="caddr" id="caddr" hidden><span>Contract address</span><code id="mint"></code><button class="btn ghost" id="copyaddr" type="button">Copy address</button><output id="addrout"></output></p>
 </dialog>
 <script>
 (async()=>{
@@ -407,6 +408,7 @@ function signLines(t,short){const w=t.w||{},o=[];for(const id of t.ws||[]){
  return o}
 // formatters made once (toLocaleDateString builds one on every call, which shows in a phone's frame time)
 const DF={};const dstr=d=>{const y=DAYS>300?1:DAYS<=1.5?2:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y===1?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:y===2?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(T0+d*DAYMS))+(y===2?' UTC':'')};
+const cash=s=>'$'+String(s??'').replace(/^\$+/,'');// a ticker with its $, once ($MFRG is a real ticker)
 const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d+(d===1?' day':' days')};
 const NEVER=t=>t.cause==='Never really traded',neverTxt=()=>{const v=snap&&snap.rules&&snap.rules.volume_24h_usd;return v!=null?`never had a day with $${fmt(v)} traded`:'never really traded'};
 // when a launch dropped off, in words: one that failed its 24-hour (or 7-day) liquidity test and is dated at or just before
@@ -1555,7 +1557,7 @@ function statText(np,nw){
  if(MODE==='wallet'){const list=filter?toks.filter(t=>t.lp.id===filter):toks;let n=0,al=0,best=null;
   for(const t of list)if(t.L<=T){n++;if(t.D>T){al++;if(!best||t.L<best.L)best=t}}
   const wl=WSAMPLE?'Sample wallet':WOWN?'Your wallet':'This wallet',tk=n===1?'token':'tokens';
-  if(T>=DAYS&&!HOLD)return `${wl}: ${fmt(n-al)} of ${fmt(n)} dropped\u00a0off.${best?` $${best.tick} has held on for ${ageStr(T-best.L)}.`:al?` ${fmt(al)} still trading.`:''}`;
+  if(T>=DAYS&&!HOLD)return `${wl}: ${fmt(n-al)} of ${fmt(n)} dropped\u00a0off.${best?` ${cash(best.tick)} has held on for ${ageStr(T-best.L)}.`:al?` ${fmt(al)} still trading.`:''}`;
   if(!n)return `${dstr(T)}. Waiting for the first launch.`;
   return `${dstr(T)}. ${wl}: ${fmt(n)} ${tk} launched so far, ${fmt(al)} still trading.`}
  const list=filter?toks.filter(t=>t.lp.id===filter):toks,nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0;
@@ -1623,13 +1625,17 @@ function drawCard(t,logo){
  else if(!logo&&!uk){c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[48,34,17],[-56,54,12],[64,-62,10],[-66,-34,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
  c.restore();
  logoMark(c,502,97,33.75);
- c.textBaseline='alphabetic';c.fillStyle=P.ink;fitFont(c,'$'+t.tick,640,88,800,'Anybody');c.fillText('$'+t.tick,500,205);
+ c.textBaseline='alphabetic';c.fillStyle=P.ink;{const tk=cash(t.tick);fitFont(c,tk,640,88,800,'Anybody');c.fillText(tk,500,205)}
  {const nk=tickCount(t.tick),tail=nk>1?` · one of ${fmt(nk)} launches called ${t.tick} ${MODE==='wallet'?'in this wallet':SAMPLED>N0?'among the launches shown':LIVE?'that SHED follows':'in our sample'}`:'';let name=t.name;
   // a long name is shortened with an ellipsis so the whole line fits at a readable size
   c.font='500 20px Figtree, sans-serif';while(name.length>4&&c.measureText(name+tail).width>640)name=name.slice(0,-2).trimEnd()+'…',name=name.replace(/……$/,'…');
   const nm=name+tail;c.fillStyle=P.mute;fitFont(c,nm,640,28,500,'Figtree');c.fillText(nm,500,248)}
- let pts=[],pk=0,pa=0,l2,now;
- if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});const miss=t.unk&&t.v24>0&&pts.slice(-6).reduce((a,v)=>a+v,0)<t.v24/2;l2=miss?`CoinGecko's ${MODE==='wallet'?'daily':'4-hour'} candles miss most of its trading`:`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;const lqs=t.unk?'liquidity unknown':`${money(t.reserve)} liquidity${t.lq==='chain'?' (read on Solana by SHED)':''}`;now=!dd?(t.v24!=null?(t.unk?`Last 24 hours: ${failN(t)?'liquidity unknown, ':''}${money(t.v24)} traded`:`Last 24 hours: ${lqs}, ${money(t.v24)} traded`):`Liquidity now: ${t.unk?'unknown':lqs}`):''}
+ let pts=[],pk=0,pa=0,l2,now,l5='';
+ if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});const miss=t.unk&&t.v24>0&&pts.slice(-6).reduce((a,v)=>a+v,0)<t.v24/2;l2=miss?`CoinGecko's ${MODE==='wallet'?'daily':'4-hour'} candles miss most of its trading`:`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;const lqs=t.unk?'liquidity unknown':`${money(t.reserve)} liquidity${t.lq==='chain'?' (read on Solana by SHED)':''}`;
+  // the 24-hour volume is CoinGecko's figure for the token across its pools (RULES.volume_24h_from in the script), and the card
+  // says so; the liquidity gets a line of its own, so neither shrinks to fit (design edit 14)
+  const vs=`Last 24 hours: ${money(t.v24)} traded in its pools on Solana`;now=!dd?(t.v24!=null?(t.unk?`${vs}${failN(t)?'; liquidity unknown':''}`:vs):`Liquidity now: ${t.unk?'unknown':lqs}`):'';
+  if(!dd&&t.v24!=null&&!t.unk)l5=`${money(t.reserve)} liquidity${t.lq==='chain'?', read on Solana by SHED':''}`}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
  const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}.`:/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${t.cause.replace(/ at .*$/,'').replace(/^P/,'p')}.`:`Dropped off ${offAfter(t)}. ${t.cause}.`):failN(t)?`${t.unk?'Trading':'Still trading'} after ${ageStr(a)}; ${failTest(t)}.`:t.unk?`Trading after ${ageStr(a)}, liquidity unknown.`:`Still trading after ${ageStr(a)}.`,l4=dd&&t.lq==='chain'&&!NEVER(t)?`${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}`:t.series?now:!dd?`${now} now`:'';
@@ -1643,30 +1649,35 @@ function drawCard(t,logo){
   for(let n=wl.length;n>0;n--){const cut=sl.length-Math.min(n,sl.length),items=cut?[...wl.slice(0,n),`and ${fmt(cut)} more`]:wl.slice(0,n);
    wr=lay(items,' · ');if(!wr||wr.length>2||!wr[0])wr=lay(items.join(' · ').split(' '),' ').map(x=>x.replace(/^· | ·$/g,''));if(wr.length<=2)break}
   wr=wr.slice(0,2)}
- const up=wr.length>1?34:wr.length?22:0;
- c.fillStyle=P.ink;fitFont(c,l1,640,30,500,'Figtree');c.fillText(l1,500,318-up);fitFont(c,l2,640,30,500,'Figtree');c.fillText(l2,500,362-up);
- c.fillStyle=dd?P.shed:P.skinLight;fitFont(c,l3,640,30,600,'Figtree');c.fillText(l3,500,406-up,640);
- if(l4){c.fillStyle=P.ink;fitFont(c,l4,640,26,500,'Figtree');c.fillText(l4,500,446-up,640)}
+ const up=wr.length>1?34:wr.length?22:0,
+  // with a liquidity line (l5) the lines sit a little closer, counted up from the warning signs or the chart; with two rows
+  // of signs as well, the signs and the chart move down 10 px and the first three lines get 2 px smaller
+  w2=l5&&wr.length>1,y5=wr.length?(wr.length>1?(l5?462:452):464)-28:458,Y=w2?[y5-136,y5-100,y5-64,y5-30]:l5?[y5-142,y5-104,y5-66,y5-30]:[318-up,362-up,406-up,446-up],big=w2?28:30;
+ c.fillStyle=P.ink;fitFont(c,l1,640,big,500,'Figtree');c.fillText(l1,500,Y[0]);fitFont(c,l2,640,big,500,'Figtree');c.fillText(l2,500,Y[1]);
+ c.fillStyle=dd?P.shed:P.skinLight;fitFont(c,l3,640,big,600,'Figtree');c.fillText(l3,500,Y[2],640);
+ if(l4){c.fillStyle=P.ink;fitFont(c,l4,640,26,500,'Figtree');c.fillText(l4,500,Y[3],640)}
+ if(l5){fitFont(c,l5,640,26,500,'Figtree');c.fillText(l5,500,y5,640)}
  // the label in ink, the facts quieter beside it; the chart gives up some height for them
- if(wr.length){c.font=`600 ${WSZ}${WF}`;c.fillStyle=P.ink;const y1=wr.length>1?452:464,hw=c.measureText(WHD).width;c.fillText(WHD,500,y1);c.font=`500 ${WSZ}${WF}`;c.fillStyle=P.mute;
+ if(wr.length){c.font=`600 ${WSZ}${WF}`;c.fillStyle=P.ink;const y1=wr.length>1?(w2?462:452):464,hw=c.measureText(WHD).width;c.fillText(WHD,500,y1);c.font=`500 ${WSZ}${WF}`;c.fillStyle=P.mute;
   wr.forEach((r,q)=>c.fillText(r,q?500:500+hw,y1+q*28,q?640:640-hw))}
- const x0=500,x1=1140,y0=540,hh=wr.length>1?40:wr.length?50:64,px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
+ const x0=500,x1=1140,y0=540,hh=wr.length>1?(w2?30:40):wr.length?50:64,px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=dd?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=dd?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
  c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
  c.font='500 19px Figtree, sans-serif';{const l=isSample()?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${MODE==='wallet'?nowStr():asOf}`;if(lqAll())fitFont(c,l,690,19,500,'Figtree');c.fillText(l,x1,600);c.font='500 19px Figtree, sans-serif'}c.textAlign='left';{const lbl='On-chain data powered by';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,60,600);c.drawImage(cgImg,60+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',60,600)}
- cardTxt=`$${t.tick} launched on ${t.lp.name} on ${dstr(t.L)} and ${dd?(NEVER(t)?neverTxt():`dropped off Solana's long tail ${offAfter(t)}`):t.unk?`is trading after ${ageStr(a)}, with liquidity unknown`:`is still hanging on after ${ageStr(a)}`}.${!dd&&failN(t)?` It ${failTest(t)}, so it doesn't count as lasting ${failN(t)===1?'a day':failN(t)===7?'a week':'30 days'}.`:''} ${l2}.`;
+ // the screen-reader text opens with the post's sentence, in the card's own names, and can run longer than the post
+ cardTxt=`${tokenLine(t,dd,a,false)} ${l2}.`;
  // why liquidity is unknown or CoinGecko's, in the card's text only (the post stays short); "did not get to read" where no read was tried (lqw "not read: ...")
  const lqU=lqRules().liquidity_unknown_below_usd,lqN=/^not read/.test(t.lqw||''),lqS=lqN?'SHED did not get to read its liquidity on Solana':'SHED could not read its liquidity on Solana',lqx=dd||isSample()?'':t.unk?(!lqAll()?(Number.isFinite(lqU)?` CoinGecko reports under $${fmt(lqU)} for its main pool${t.lqw?`, and ${lqS.replace(' its liquidity',' it')}`:''}.`:''):t.lqw?(Number.isFinite(lqU)&&t.reserve>=lqU?` ${lqS}; CoinGecko reports ${money(t.reserve)} for its main pool, a figure SHED does not use until it has checked it.`:` ${lqS}${Number.isFinite(lqU)?`, and CoinGecko reports under $${fmt(lqU)} for its main pool`:''}.`):''):lqAll()&&t.lq==='pool'&&t.lqw?` Its liquidity figure is CoinGecko's; SHED ${lqN?'did not get to check':'could not check'} it on Solana.`:'';
- if(sl.length){// X counts a link as 23 characters; the post adds two short sentences after this text
-  const nt=` SHED notes ${fmt(sl.length)} warning ${sl.length===1?'sign':'signs'}`,fits=x=>(cardTxt+x+' Watch the gecko shed. Data powered by @coingecko_api.').length+24<=280;
-  cardTxt+=fits(nt+" in CoinGecko's data.")?nt+" in CoinGecko's data.":nt+'.'}
+ if(sl.length)cardTxt+=` SHED notes ${fmt(sl.length)} warning ${sl.length===1?'sign':'signs'} in CoinGecko's data.`;
  {const dc=$('#dcap');dc.hidden=!wl.length;dc.textContent=wl.length?`${WHD.replace(': ',", SHED's reading: ")}${wl.join(' · ')}`:''}
  $('#cardtxt').textContent=cardTxt+lqx+(dd&&t.lq==='chain'&&!NEVER(t)?` Its pools held ${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}.`:'')+(sl.length?` Warning signs, SHED's reading of CoinGecko data: ${signLines(t,false).join('; ')}.`:'')+(ho?` Not measured, SHED's reading of CoinGecko data: ${ho}.`:'');
- // share on X: the composer gets the post text and the page's link (X can't take an attached image; the link preview does that later)
- $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(shareUrl(t));
- const ca=$('#caddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?mint.slice(0,4)+'…'+mint.slice(-4):'';$('#mint').title=mint;$('#addrout').textContent='';
+ // the post: one sentence, the token's own card link, the credit; sample data goes without a cashtag or the credit
+ setPost(isSample()?"A made-up token from SHED's sample data. The real launches are at the link.":tokenLine(t,dd,a,true),shareUrl(t),!isSample(),true);
+ // Copy address: the short address on the button, the whole one in its name (hidden for sample data and tokens without one)
+ {const ca=$('#copyaddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?short(mint):'';
+  if(mint){ca.title=mint;ca.setAttribute('aria-label','Copy address '+mint)}else{ca.removeAttribute('title');ca.removeAttribute('aria-label')}}
  // the token on CoinGecko: its coin page if it has one, otherwise its main pool on GeckoTerminal (not in the picture)
  const vw=$('#view'),utm='?utm_source=shed&utm_medium=referral',live=!isSample();
  if(live&&t.cg){vw.href=`https://www.coingecko.com/en/coins/${t.cg}${utm}`;vw.textContent='View on CoinGecko';vw.hidden=false}
@@ -1675,7 +1686,34 @@ function drawCard(t,logo){
 const MINT_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 function shareUrl(t){const base=location.origin+location.pathname,m=t&&!isSample()&&String(t.mint||'');
  const inScene=m&&MINT_RE.test(m)&&(MODE!=='wallet'||ALL.some(x=>x.mint===m)),q=[inScene?`t=${m}`:'',PH()?`p=${PERD.k}`:''].filter(Boolean).join('&');return q?`${base}?${q}`:base}
-const postText=()=>cardTxt+(CARD==='gecko'?'':' Watch the gecko shed.')+(isSample()?' This sample wallet is made up.':' Data powered by @coingecko_api.');
+/* ---------- posts on X (design edits 13 and 14; the words are the storyteller's, 4 Dec) ----------
+   one sentence, a blank line, the link, a blank line, the credit, all in the intent's text (with &url= X would put the link
+   after the credit). Launchpad names lose their dot so X doesn't turn them into links; the picture and the page keep the
+   real names. Sample data never travels as a cashtag or with CoinGecko's credit. Every figure is filled in here from the data. */
+const POSTNAME={'pump-fun':'Pumpfun','letsbonk-fun':'Bonkfun','boop-fun':'Boopfun'},postPad=l=>POSTNAME[l.id]||l.name.replace(/\.(?=[a-z])/gi,''),
+ PDATE=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),postDate=d=>PDATE.format(new Date(T0+d*DAYMS)),
+ CREDIT='Data: @coingecko_api',
+ // X's count: a link is 23; a character counts 1 up to U+10FF and in three punctuation ranges, 2 otherwise ("…", emoji, CJK)
+ xLen=s=>{let n=0;for(const ch of s.replace(/https?:\/\/\S+/g,()=>{n+=23;return ''}).normalize('NFC')){const c=ch.codePointAt(0);n+=c<=0x10FF||c>=0x2000&&c<=0x200D||c>=0x2010&&c<=0x201F||c>=0x2032&&c<=0x2037?1:2}return n},
+ // a ticker as the post names it: never a mention, a hashtag or a second $, never a web address (a dot becomes "·"), at most
+ // 20 characters (the page already cuts tickers to 12, so that is a guard). A ticker that is the token's own address (or the
+ // start of it), or a run of over 20 characters with no space, gives way to the token's name when that is short and not an
+ // address itself; an address with no such name is "This token"
+ tidy=s=>String(s??'').replace(/[\u0000-\u001f\u007f-\u009f​‌‎‏‪-‮⁠-⁤⁦-⁩﻿]/g,'').replace(/\s+/g,' ').trim().replace(/(^|\s)[$@#]+/g,'$1').replace(/\./g,'·').trim(),
+ postTick=t=>{const k=tidy(t.tick),ln=x=>[...x].length,addr=MINT_RE.test(k)||ln(k)>=12&&String(t.mint||'').toUpperCase().startsWith(k.toUpperCase());
+  if(addr||!k||ln(k)>20&&!/\s/.test(k)){const n=tidy(t.name);if(n&&ln(n)<=20&&!MINT_RE.test(n))return n;if(addr||!k)return 'This token'}
+  return '$'+(ln(k)>20?[...k].slice(0,19).join('')+'…':k)};
+// the token's one fact (storyteller's 1a to 1e): post gives the post's names, otherwise the card's (the screen-reader text)
+function tokenLine(t,dd,a,post){const on=`${post?postTick(t):cash(t.tick)} launched on ${post?postPad(t.lp):t.lp.name} on ${postDate(t.L)}`,pale="one more pale scale in the gecko's tail",n=failN(t);
+ if(dd)return NEVER(t)?`${on} and ${neverTxt()}: ${pale}.`:`${on} and dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${pale}.`;
+ if(n)return `${on} and still trades, but it failed SHED's ${n===1?'24-hour':`${n}-day`} liquidity test.`;
+ return t.unk?`${on} and is trading ${ageStr(a)} later. With its liquidity unknown, SHED doesn't count it as still trading.`:`${on} and still trades ${ageStr(a)} later: a red scale on SHED's gecko.`}
+let post={s:'',link:'',credit:false};
+const postOf=(s,link,credit)=>s+'\n\n'+link+(credit?'\n\n'+CREDIT:''),postText=()=>postOf(post.s,post.link,post.credit);
+// a guard that today's data never trips (the longest case is about 214): past X's 280, a token post loses the clause after
+// its colon, a card's post its last sentence
+function setPost(s,link,credit,tok){if(xLen(postOf(s,link,credit))>280){const k=tok?s.lastIndexOf(': '):-1,j=s.lastIndexOf('. ');s=k>0?s.slice(0,k)+'.':j>0?s.slice(0,j+1):s}
+ post={s,link,credit};$('#share').dataset.href='https://x.com/intent/post?text='+encodeURIComponent(postText())}
 const logos=new Map();
 // Logos come through api/logo.js, a same-origin copy limited to CoinGecko's and GeckoTerminal's image hosts, so the
 // card canvas can still be saved as a picture with the logo on it. A slow or failed logo is not remembered: the next
@@ -1684,7 +1722,7 @@ function loadLogo(url){if(!url)return Promise.resolve(null);
  if(!logos.has(url)){const p=new Promise(res=>{const im=new Image(),to=setTimeout(()=>{im.onload=im.onerror=null;res(null)},8000);im.onload=()=>{clearTimeout(to);res(im.naturalWidth>1?im:null)};im.onerror=()=>{clearTimeout(to);res(null)};im.src='/api/logo?u='+encodeURIComponent(url)}).then(im=>{if(!im&&logos.get(url)===p)logos.delete(url);return im});logos.set(url,p)}
  return logos.get(url)}
 // The card is drawn at once; if its logo arrives later, the card is drawn again while it's still open. Each drawing
-// also makes the PNG for Copy image, Save image and Share image, so the picture is the card exactly as shown.
+// also makes the PNG for Share on X (copied), Save image and Share (phones), so the picture is the card exactly as shown.
 let cardPng={p:Promise.resolve(null),file:null,done:true},opener=null;
 const cardFile=()=>{if(CARD==='gecko')return `shed-solana-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':String(WADDR).replace(/[^A-Za-z0-9]/g,'').slice(0,4)}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
 function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
@@ -1741,8 +1779,12 @@ function drawWalletCard(shot){
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
  cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${fmt(alive.length)} ${alive.length===1?'is':'are'} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail.`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
- $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(location.origin+location.pathname);
- $('#caddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
+ // the post (storyteller's 1g): the gecko it grew and one count, linked to the page, never to the wallet; the sample says it's made up
+ {const mo=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1),ar=/^[aeiou]/i.test(mo)?'an':'a',my=WOWN?'my':'its',My=WOWN?'My':'Its';
+  setPost(sample?`SHED's sample wallet is made up, and it grew ${ar} ${mo}. A real wallet grows its own.`
+   :`${WOWN?'My':'This'} wallet grew ${ar} ${mo}. ${n===1?`${My} one launchpad token ${dead?'dropped off':unk?'is trading now':'is still trading'}.`:`${dead?fmt(dead):'None'} of ${my} ${fmt(n)} launchpad tokens dropped off.`} What does yours look like?`,
+   location.origin+location.pathname,!sample,false)}
+ $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
 /* ---------- the gecko card: the launches SHED followed at the end of their playback, the closing sentence, October's finding and the
    snapshot time (freeze part 2, item 6). Every figure is computed here from the snapshot and the 30-day summary. ---------- */
 function wrapLines(c,txt,w){const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
@@ -1784,13 +1826,13 @@ function drawGeckoCard(shot){
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
  {const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,604);c.drawImage(cgImg,40+c.measureText(lbl).width+10,585,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,604)}
  cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
- // the post must fit X's 280 characters with the link (23): past that the October clause shortens, keeping "random" longest, then goes (the picture has it)
- if(postText().length+24>280)cardTxt=cardTxt.replace(' In an earlier week, ',' Earlier, ');
- if(postText().length+24>280)cardTxt=cardTxt.replace(' random Pump.fun',' Pump.fun');
- if(postText().length+24>280)cardTxt=cardTxt.replace(/ Earlier, .*$/,'');
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
- $('#share').href='https://x.com/intent/post?text='+encodeURIComponent(postText())+'&url='+encodeURIComponent(shareUrl(null));
- $('#caddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
+ // the post (storyteller's 1f): the closing count only, counted as the closing sentence counts it (October stays on the picture)
+ {let al=0,au=0,nn=0;for(const t of toks)if(t.L<=DAYS){nn++;if(t.D>DAYS){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
+  const k=al+au,vb=au?'trading now':'still trading',of=`the ${fmt(nn)} ${nn===1?'launch':'launches'} ${LIVE&&SAMPLED>N0?'shown':'SHED followed'}`;
+  setPost(sample?"Solana's long tail, drawn from SHED's made-up sample data. The real one is at the link."
+   :`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${k&&k<nn?' The rest dropped off.':''}`,shareUrl(null),!sample,false)}
+ $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
 async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('600 36px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  // the card is every launchpad SHED follows, so a picked launchpad is set aside for the picture and put back after
@@ -1810,7 +1852,7 @@ function pickable(){const c=[];for(let i=0;i<N;i++)if(p>=pB[i]&&i!==cur)c.push(i
 function pick(x,y){let best=-1,bd=Infinity;for(let i=0;i<N;i++){if(!VIS[i])continue;const d=(SX[i]-x)**2+(SY[i]-y)**2;if(VIS[i]!==1)continue;if(d<bd&&d<Math.max(8/k,CS[i]*.5)**2){bd=d;best=i}}return best}
 const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};hover=pick(ptr.x,ptr.y);cv.style.cursor=hover>=0?'pointer':'';
- if(hover>=0){const t=toks[hover];tip.textContent=`$${t.tick} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true});
+ if(hover>=0){const t=toks[hover];tip.textContent=`${cash(t.tick)} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true});
 stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
 cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
 play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=0;T=0;slider.value=0;pX=-Infinity}else if(pX===Infinity)pX=p;if(RM)pX=Infinity;playing=true}started=true;label()});
@@ -1832,24 +1874,30 @@ lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;co
 $('#rand').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('random-token');let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
 $('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-gecko');openGeckoCard()});
-$('#share').addEventListener('click',()=>window.gcEvent&&window.gcEvent('share-x'));
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
  dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(e.target===dlg&&downOut&&out(e))dlg.close();downOut=false})}
 dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus()});
-{const NOIMG="Couldn't make the image. Try Save image again.",msg=t=>{$('#copied').textContent=t};
+// the card's buttons (design edits 13 and 14): Share on X copies the picture and opens the post in one click; phones get
+// the system share sheet with the picture instead. Every message goes to the one line under the buttons
+{const NOIMG="Couldn't make the picture. Try Save image again.",msg=t=>{$('#copied').textContent=t},sh=$('#share');
  const CLIP=typeof ClipboardItem==='function'&&!!navigator.clipboard?.write;
  let SHARE=false;try{SHARE=typeof navigator.share==='function'&&!!navigator.canShare?.({files:[new File([new Uint8Array(8)],'shed.png',{type:'image/png'})]})}catch(e){}
- // phones share the picture through the share sheet; computers copy it and paste it into the post
  const PHONE=SHARE&&matchMedia('(pointer: coarse)').matches;
- $('#cpimg').hidden=PHONE||!CLIP;$('#shimg').hidden=!PHONE;$('#dhint').hidden=PHONE||!CLIP;
- $('#cpimg').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('copy-image');const pr=cardPng.p,png=pr.then(b=>{if(!b)throw new Error('no image');return b});
-  // the promise goes straight into ClipboardItem, so Safari keeps the click
-  navigator.clipboard.write([new ClipboardItem({'image/png':png})]).then(()=>msg('Copied. Paste it into your post.'),async()=>{msg(await pr?'Copying pictures is blocked here. Use Save image instead.':NOIMG);if(!await pr)makePng()})});
+ if(PHONE){sh.textContent='Share';sh.removeAttribute('aria-describedby')}
+ sh.addEventListener('click',()=>{
+  if(PHONE){window.gcEvent&&window.gcEvent('share-image');const c=cardPng;if(!c.file){if(c.done){msg(NOIMG);makePng()}else msg('Making the picture. Try again in a moment.');return}
+   navigator.share({files:[c.file],text:postText()}).then(()=>msg(''),e=>{if(e?.name==='AbortError')return msg('');msg(e?.name==='NotAllowedError'?'Sharing is blocked here. Use Save image instead.':NOIMG)});return}
+  window.gcEvent&&window.gcEvent('share-x');const url=sh.dataset.href;
+  // the copy starts inside the click, before the new tab takes focus (Chrome can refuse it after that); the promise goes
+  // straight into ClipboardItem, so Safari keeps the click as well
+  if(CLIP){const pr=cardPng.p,png=pr.then(b=>{if(!b)throw new Error('no picture');return b});let w;try{w=navigator.clipboard.write([new ClipboardItem({'image/png':png})])}catch(e){w=Promise.reject(e)}
+   w.then(()=>msg('Picture copied. Paste it into your post on X.'),async()=>{const b=await pr;msg(b?"The picture couldn't be copied here. Use Save image, then add the file to your post.":"Couldn't make the picture. The post opened without it; try Save image.");if(!b)makePng()})}
+  else msg("This browser can't copy pictures. Use Save image, then add the file to your post.");
+  if(url)window.open(url,'_blank','noopener')});
  $('#svimg').addEventListener('click',async()=>{window.gcEvent&&window.gcEvent('save-image');const b=await cardPng.p;if(!b){msg(NOIMG);makePng();return}
   const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=cardFile();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);msg(`Saved as ${a.download}.`)});
- $('#shimg').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-image');const c=cardPng;if(!c.file){if(c.done){msg(NOIMG);makePng()}else msg('Making the picture. Try again in a moment.');return}
-  navigator.share({files:[c.file],text:postText()+' '+shareUrl(toks[cur])}).then(()=>msg(''),e=>{if(e?.name==='AbortError')return;msg(e?.name==='NotAllowedError'?'Sharing is blocked here. Use Save image instead.':NOIMG)})})}
-$('#copyaddr').addEventListener('click',async()=>{const o=$('#addrout'),m=toks[cur]?.mint;try{await navigator.clipboard.writeText(String(m));o.textContent='Copied'}catch(e){o.textContent='Copying is blocked here: '+m}});
+ $('#copyaddr').addEventListener('click',async()=>{const m=String(toks[cur]?.mint||'');if(!m)return;window.gcEvent&&window.gcEvent('copy-address');
+  try{await navigator.clipboard.writeText(m);msg(`Address copied: ${short(m)}.`)}catch(e){msg(`Copying is blocked here. The address is ${m}.`)}})}
 
 
 /* ---------- the scrubber is the launch timeline: dates, and per launch day the tokens still trading now ----------
@@ -2055,7 +2103,7 @@ function wFacts(j,list,sample){
  const row=x=>{const li=document.createElement('li'),b=document.createElement('button'),i=toks.findIndex(t=>t.mint===x.m);
   b.type='button';b.className='linkbtn';b.textContent='$'+(String(unesc(x.s||'?')).trim().replace(/^\$+/,'')||'?');b.setAttribute('aria-label',`Open the card for ${b.textContent}`);if(i>=0)b.addEventListener('click',()=>openCard(i));else b.disabled=true;
   const lp=LPM[x.lp],sp=document.createElement('span');
-  sp.textContent=` ${lp?lp.name:''} · `+(x.D==null?(x.lq==='unknown'?'liquidity unknown':money(+x.r||0)+' liquidity'+(x.lq==='chain'?' (read on Solana by SHED)':''))+(Number.isFinite(+x.v24)&&x.v24!=null?', '+money(+x.v24)+' traded in 24 hours':''):'stopped '+dayOf(x.D))+(x.source==='traded'?' · no longer held':'');
+  sp.textContent=` ${lp?lp.name:''} · `+(x.D==null?(x.lq==='unknown'?'liquidity unknown':money(+x.r||0)+' liquidity'+(x.lq==='chain'?' (read on Solana by SHED)':''))+(Number.isFinite(+x.v24)&&x.v24!=null?', '+money(+x.v24)+' traded in its pools on Solana in 24 hours':''):'stopped '+dayOf(x.D))+(x.source==='traded'?' · no longer held':'');
   li.append(b,sp);return li};
  const MAX=12,fill=(ul,a,where)=>{ul.replaceChildren(...a.slice(0,MAX).map(row));if(a.length>MAX){const li=document.createElement('li');li.className='more';li.textContent=`and ${fmt(a.length-MAX)} more ${where}`;ul.append(li)}};
  // the heading says what its rows are: "still trading" only where every row's liquidity is known to pass

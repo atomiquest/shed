@@ -144,8 +144,8 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 - If the comparison paragraph isn't shown (it needs at least 5 of the wallet's tokens launched since SHED's data begins), drop the last clause: "... and the SOL still held in the stopped tokens' accounts."
 
 **Shot 4.6, 2:19–2:25**
-- Screen: the wallet card opens: the wallet's gecko, its name, the wallet's short address, the counts (launchpad tokens, still trading, dropped off) and "On-chain data powered by" with the lockup. Then X's post composer in a new tab, with the card's sentence and the link.
-- Clicks: **Show the wallet card**, then **Share on X**. Hold the composer for two seconds; close its tab without posting (or post, if you mean to). Close the card with **×**.
+- Screen: the wallet card opens: the wallet's gecko, its name, the wallet's short address, the counts (launchpad tokens, still trading, dropped off) and "On-chain data powered by" with the lockup. Then X's post composer in a new tab, with the card's sentence, the link and "Data: @coingecko_api"; the line under the card's buttons says "Picture copied. Paste it into your post on X."
+- Clicks: **Show the wallet card**, then **Share on X** (it copies the card picture and opens the post). Paste the picture into the composer (Ctrl+V or Cmd+V) and hold it for two seconds; close its tab without posting (or post, if you mean to). Close the card with **×**.
 - Say:
   > And a card to share.
 
