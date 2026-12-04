@@ -1,5 +1,9 @@
 <h1><img src="assets/shed-wordmark-on-bark.svg" alt="SHED" width="480"></h1>
 
+**Trending pages show the winners. Here is the rest.**
+
+Solana launchpads make new tokens all day (one day's count is under "Which launchpads"). Trending pages, screenshots and friends show the ones that took off, so nobody sees what usually happens: most launches soon stop trading. SHED follows launches from their first days and shows what became of each one, the dead included.
+
 Solana's long tail, drawn as a gecko.
 
 Live: https://shedgecko.vercel.app
@@ -9,6 +13,17 @@ A gecko clings head-up to a tree. Each scale on it is a Solana launchpad token t
 Most launches go quickly. In a random sample of 1,000 Pump.fun launches from 25 to 31 Oct, 7 were still trading a day after launch (SHED's rule, below; "A month later" on the page).
 
 Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Data & Media track).
+
+## Who it's for
+
+Four people, each with a question.
+
+- **Someone about to buy a new launch:** "What are the real odds this still trades tomorrow?" "Survival by launchpad" gives, for each launchpad, the share of its recent launches that were still trading a day after launch (a week after, once the page has enough week-old launches), with the sample size and a 95% range. The period picker replays the last day or the last week, and the closing sentence counts how many of those launches dropped off. The page computes every figure from `data/snapshot.json`. They say what happened to launches like it, not what this one will do.
+- **Someone looking at a survivor:** "Is it really alive?" A token can pass the bars and still look odd. SHED notes warning signs from CoinGecko's data, such as far more trading in a day than its pool holds, or a great many trades from very few wallets. The scale wears a dark edge and the card states each fact in plain words. A warning sign is a fact, not a verdict (see "Warning signs" below).
+- **Someone with a wallet:** "How did my picks do against everyone's?" Connect a wallet or paste any address. The gecko becomes that wallet's, and the page sets its tokens beside the launches SHED follows on the same launchpads, under the same rule (see "Check a wallet" below for when the comparison is shown).
+- **People who explain crypto:** "How do I show this in one picture?" The gecko at the end of the playback is the picture. A token, a wallet and the whole gecko each have a card to share, with the figures, the data's time and the attribution on it.
+
+"Still trading", "dropped off" and warning signs are SHED's labels, worked out from CoinGecko data. They are not CoinGecko's.
 
 ## What you can do
 

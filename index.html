@@ -103,6 +103,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 @keyframes shut{42%{opacity:1}60%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#pup{transition:none}.blink #lid,.blink #shut{animation:none}}
 .lede{margin:0;max-width:44ch;color:var(--mute);font-size:17px;text-wrap:pretty}
+/* the problem line (design edit 8): the wordmark's strapline, the first thing read after it. Display type in ink at a reading size,
+   so it stands over the muted lede and well under the closing sentence. One line where the column allows, otherwise one
+   sentence a line (each is a span that keeps to itself); on phones it costs the page one line of the lede (23 px) and no more.
+   No display is set on the paragraph, so the hidden attribute removes it whole for a wallet */
+.prob{margin:0 0 8px;color:var(--ink);font:500 21px/1.25 Anybody,sans-serif;font-stretch:90%}.prob span{display:inline-block}
 @keyframes arrive{from{opacity:0;transform:translateY(6px)}}.stat.arrive{animation:arrive .4s ease-out}
 .stat{margin:0;font-family:Anybody,sans-serif;font-weight:500;font-stretch:90%;font-size:clamp(22px,2.5vw,34px);line-height:1.18;text-wrap:balance;max-width:36ch;font-variant-numeric:tabular-nums}
 .stage{position:relative;height:clamp(600px,calc(100vh - 62px),1080px);height:clamp(600px,calc(100svh - 62px),1080px);border-radius:16px;overflow:hidden;background:var(--bark)}
@@ -147,7 +152,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .find{margin:10px 0 0;max-width:46ch;font-size:16px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;text-wrap:pretty}.gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}@media(min-width:861px){.gshare+.find{margin-top:-10px}}.find a,.lede a{color:var(--skin2);white-space:nowrap;padding:12px 0}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
-.srcnote a{color:var(--skin2);display:inline-flex;align-items:center;min-height:44px}
+.srcnote a{color:var(--skin2);white-space:nowrap;position:relative}.srcnote a::after{content:"";position:absolute;inset:-14px 0} /* a 44 px tap height that leaves the line's height and the focus ring alone (design edit 8: the line now wraps on a desktop) */
 .how{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
 .how summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none;color:var(--ink)}.how summary::-webkit-details-marker{display:none}
 .how summary::before{content:'';width:8px;height:8px;border:solid var(--skin2);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}.how[open] summary::before{transform:rotate(45deg)}
@@ -197,7 +202,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .caddr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:14px;color:var(--mute)}.caddr code{font-size:14px;color:var(--ink)}.caddr output{color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
-@media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.lede{font-size:15px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
+@media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
 </head>
@@ -206,6 +211,8 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  <div class="side">
   <header class="intro">
    <h1 class="word" aria-label="Shed"><svg id="logo" viewBox="0 60.8 651.9 117.2" aria-hidden="true" focusable="false"><path fill="#7AA820" d="M88.2 170.45Q120.6 170.45 140.55 162.35Q160.5 154.25 160.5 134.75Q160.5 120.95 147.675 115.025Q134.85 109.1 100.5 106.85Q82.2 105.8 67.8 104.675Q53.4 103.55 53.4 100.85000000000001Q53.4 98.3 63.075 96.5Q72.75 94.7 86.1 94.7Q97.64999999999999 94.7 107.85 97.25Q118.05 99.8 118.05 104.3H160.5Q160.5 85.55 139.725 76.625Q118.95 67.7 86.7 67.7Q54.449999999999996 67.7 33.9 75.875Q13.35 84.05 13.35 102.65Q13.35 117.2 26.85 123.57499999999999Q40.35 129.95 71.85 131.75Q91.5 132.95 105.525 133.85Q119.55 134.75 119.55 138.05Q119.55 140.75 109.875 142.1Q100.2 143.45 87.675 143.45Q75.14999999999999 143.45 65.32499999999999 140.825Q55.5 138.2 55.5 133.7H13.2Q13.2 152.9 33.525 161.675Q53.85 170.45 88.2 170.45Z M181.5 170.0H223.95V134.825H283.05V170.0H325.5V68.75H283.05V107.67500000000001H223.95V68.75H181.5Z M349.2 170.0H473.54999999999995V142.85H391.65V131.825H465.9V106.625H391.65V95.9H473.54999999999995V68.75H349.2Z"/><polygon fill="#7AA820" points="495.90,68.75 610.67,68.75 639.90,119.38 610.67,170.00 495.90,170.00"/><circle cx="581.44" cy="119.38" r="29.36" fill="#C2AE30"/><circle cx="581.44" cy="119.38" r="27.60" fill="none" stroke="#9C8A22" stroke-width="3.52"/><clipPath id="logo-iris"><circle cx="581.44" cy="119.38" r="29.36"/></clipPath><clipPath id="logo-eye"><circle cx="581.44" cy="119.38" r="30.16"/></clipPath><g clip-path="url(#logo-iris)"><g id="pup"><polygon fill="#2A2110" points="581.44,94.12 587.61,119.38 581.44,144.63 575.28,119.38"/><polygon fill="#F4EDC4" points="594.36,102.05 598.77,106.46 594.36,110.86 589.96,106.46"/></g></g><g clip-path="url(#logo-eye)"><path id="lid" fill="#7AA820" transform="translate(0 -40)" d="M551.42 122.31 A 30.16 30.16 0 1 1 611.46 122.31 Q 581.44 134.64 551.42 122.31 Z"/></g><g id="shut" opacity="0"><circle cx="581.44" cy="119.38" r="29.86" fill="#7AA820"/><path fill="none" stroke="#2A2110" stroke-width="2.94" stroke-linecap="round" opacity=".6" d="M557.95 122.32 Q581.44 131.71 604.93 122.32"/></g></svg></h1>
+   <!-- design edit 8: the problem line. Storyteller's copy, set in setLede() (PROB, PROB_PH); styled by .prob -->
+   <p class="prob" id="prob"><span>Trending pages show the winners.</span> <span>Here is the rest.</span></p>
    <p class="lede" id="lede">Each scale on this gecko is a Solana launchpad token. It climbs the back while the token keeps trading, turns pale shortly before it stops, and falls into the tail.</p>
   </header>
   <p class="stat" id="stat">The gecko is waking up.</p>
@@ -1544,7 +1551,13 @@ function ledeWhen(){if(PH())return PH();if(!FS)return `from the last ${Math.roun
  return `since ${dayOf(nb?snap.backfill_from:snap.followed_since)}`}
 const LEDE_TAIL=' It climbs the back while the token keeps trading, turns pale shortly before it stops, and falls into the tail. A full tail drops to the foot of the tree, and a new one grows.';
 // phones (≤640 px) get one short sentence; also called on resize, so crossing 640 px switches it
+// design edit 8: the problem line above the lede. One line on a desktop, a shorter one on phones (≤640 px) so the gecko
+// moves down one line at most; hidden for a wallet, whose gecko is that wallet's tokens. No figures in it
+const PROB='Trending pages show the winners. Here is the rest.',PROB_PH='The winners trend. The rest are here.';
 function setLede(){const w=MODE==='wallet',el=$('#lede'),f=findText();
+ {const pe=$('#prob'),pt=PHQ.matches?PROB_PH:PROB;pe.hidden=w;
+  // each sentence in its own span, so a narrow column breaks the line between the two sentences and nowhere else (.prob span)
+  if(pe.textContent!==pt)pe.replaceChildren(...pt.split('. ').flatMap((t,i,a)=>{const sp=document.createElement('span');sp.textContent=i<a.length-1?t+'.':t;return i?[' ',sp]:[sp]}))}
  const s=PHQ.matches?`${w?`Scales are ${WSAMPLE?"this sample wallet's made-up":"this wallet's"} launchpad tokens`:`Scales are Solana launches ${ledeWhen()}`}; those that stop trading fall into the tail.`
   :(w?`Each scale on this gecko is a launchpad token from this ${WSAMPLE?'sample wallet (made up)':'wallet'}.`:`Each scale on this gecko is a Solana launchpad token ${FS?'launched ':''}${ledeWhen()}.`)+LEDE_TAIL;
  if(PHQ.matches&&f){el.replaceChildren(`${s} ${f} `,howKnow());$('#find').hidden=true;return}
@@ -1747,7 +1760,11 @@ howNote();howWarn();
 // the source line next to the controls: where the data shown comes from, and a link to "How we count"
 function srcNote(){const src=$('#src1'),a=document.createElement('a'),txt=MODE==='wallet'?(WSAMPLE?'This sample wallet is made up for the preview; a real wallet is read from CoinGecko and Solana RPC.':"This wallet's launchpad tokens, from CoinGecko data and Solana RPC."):LIVE?`Live CoinGecko data as of ${asOf}.`:'This preview uses sample data, not real launches.';
  a.href='#how';a.textContent='How we count';a.addEventListener('click',()=>{$('#how').open=true});
- src.replaceChildren(document.createTextNode(txt+' '),a)}
+ // design edit 8: the period picker's note, a reason to look again. It names no refresh frequency (atomiquest, 4 Dec):
+ // "then" is the data's own time, printed just before it. Only with live data, outside the wallet view, when "Last day" is offered
+ const pn=document.createElement('span');pn.className='pernote';pn.id='pernote';
+ pn.textContent=LIVE&&MODE!=='wallet'&&PERIODS.some(x=>x.k==='1d')?'The last day counts back from then, so it holds newer launches after each data refresh. ':'';
+ src.replaceChildren(document.createTextNode(txt+' '),pn,a)}
 srcNote();
 // "A month later": 1-, 7- and 30-day survival from the onchain sample of one past week (scripts/sample-30day.mjs). Every
 // figure is read from the summary file; the launchpads the calibration hasn't checked yet come last, with a note
