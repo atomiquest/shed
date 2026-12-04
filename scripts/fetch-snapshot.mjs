@@ -9,12 +9,16 @@
 //   f: 2  backfilled: first sampled later, but under BACKFILL_DAYS old (the launches from the days before SHED
 //         started following, and any hours a missed run left for the next one)
 // Each run samples every full UTC hour of launches in the last BACKFILL_DAYS that the registry has not sampled yet:
-// per launchpad, PER_HOUR launches at seeded random times in that hour (RT, sampleHour; from 3 Dec).
+// per launchpad, PER_HOUR launches at seeded random times in that hour (RT, sampleHour; from 3 Dec). PER_HOUR is 6
+// from 4 Dec and was 2 before (RATE: the hours sampled at 2 that are still in reach get up to 6, once).
 //
-//   node scripts/fetch-snapshot.mjs                 full run: about 10 calls per hour sampled, 1 per 30 launches followed,
-//                                                   and 1 per launch whose history is fetched (quiet dropped-off tokens
-//                                                   are reused from a previous snapshot under 20 hours old with the same
-//                                                   rules): about 700 to 1,500 calls from 3,000 to 8,000 launches; every
+//   node scripts/fetch-snapshot.mjs                 full run: about 20 calls per hour sampled (1 to 7 per launchpad; about
+//                                                   10 at 2 an hour), 1 per 30 launches followed, and 1 per launch
+//                                                   whose history is fetched (quiet dropped-off tokens are reused
+//                                                   from a previous snapshot under 20 hours old with the same rules;
+//                                                   REUSE_AUDIT fetches a slice of them anyway): estimated on 4 Dec at
+//                                                   about 1,800 calls a run with 5,000 launches and 2,000 with 11,000
+//                                                   (517 to 706 a run at 2 an hour with 1,600); every
 //                                                   launch's history on the first run after a rule change; plus 1
 //                                                   call per fetched launch for its list of pools, and 1 per pool
 //                                                   of each fetched launch that has more than one pool (POOLS:
@@ -32,7 +36,8 @@
 //                                                   through the same functions a run uses (rejudge(), at the end).
 //                                                   Never writes into data/.
 //
-// Options: --per-hour 2  --backfill-days 6  --limit 0  --out data/snapshot.json  --registry data/registry.json
+// Options: --per-hour 6  --backfill-days 6  --limit 0  --out data/snapshot.json  --registry data/registry.json
+//          --rate-calls 6000 (tests: the most megafilter calls the one-off re-sample at the new rate may make in a run)
 //          --coverage (force the one-off coverage check)  --coverage-out data/coverage.json
 //          --deadpool (force the one-off dead-pool test)  --deadpool-out data/deadpool-test.json
 // The API key comes from COINGECKO_API_KEY in the environment or in .env. It is never written to the snapshot.
@@ -51,7 +56,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 const LIMIT = +(args.limit ?? 0);             // stop after this many launches (0 = no limit); a test run, registry not written
 const OUT = args.out ?? 'data/snapshot.json';
 const REGISTRY = args.registry ?? 'data/registry.json'; // every launch SHED follows; grows every run, never edited by hand
-const PER_HOUR = +(args['per-hour'] ?? args['fresh-per-hour'] ?? 2); // launches per launchpad per UTC hour of launches
+const PER_HOUR = +(args['per-hour'] ?? args['fresh-per-hour'] ?? 6); // launches per launchpad per UTC hour of launches (2 until 4 Dec: RATE)
 const BACKFILL_DAYS = +(args['backfill-days'] ?? 6);  // oldest launches sampled: listings start thinning at about 7 days
 const FROM_BIRTH_HOURS = 24;                           // first sampled within this many hours of launch: f: 1, else f: 2
 const REJUDGE = args.rejudge && args.rejudge !== 'true' ? args.rejudge : null; // offline: judge this snapshot again (rejudge())
@@ -245,7 +250,11 @@ const SIGNS = [
 const REUSE_MAX_CONTRADICTIONS = 0.005;
 // Reuse candidates fetched anyway to run that check on. If more than max_changed of them come out different
 // from last run (still trading, or another drop-off time), nothing is reused either.
-const REUSE_AUDIT = { share: 0.05, min: 50, max_changed: 0.02 };
+// max (data-analyst, 4 Dec, with the rate of 6 an hour): the slice is a check, not a measure, and at 5% it grows with every
+// launch ever followed (75 tokens of 1,591 on 4 Dec; about 520 of 10,800 by 15 Dec, 2.7 calls each, on every run). 150
+// evenly spread candidates still show at least one of a fault touching 2% of the reused tokens 19 times in 20 on one
+// run (0.98^150 = 0.05), and the run log prints the count ("should be 0").
+const REUSE_AUDIT = { share: 0.05, min: 50, max: 150, max_changed: 0.02 };
 
 // CoinGecko DEX ids are not all launch programs: it lists Bonk.fun ('letsbonk-fun') and StonkFun ('stonkfun')
 // pools under their own ids, so 'raydium-launchlab' holds only the LaunchLab pools it does not attribute to an
@@ -362,8 +371,12 @@ function loadPrevious(now) {
 }
 
 // data/registry.json: { started_at, tokens: { mint: { lp, launchPool, created, name, symbol, seen?, rt?, pools?, alive? } },
-// sampled: [{ from, to }], rt_from, resampled, alive_bars }. rt: 1 = sampled at a random time in its hour (RT); rt_from =
-// the first run that did; resampled = the one-off RESAMPLE jobs done, by id.
+// sampled: [{ from, to }], rt_from, resampled, alive_bars, rate?, resampling? }. rt: 1 = sampled at a random time in its
+// hour (RT); rt_from = the first run that did; resampled = the one-off RESAMPLE jobs done, by id.
+// rate (from 4 Dec, RATE): { per_hour, before, at: the first run at the new rate, hours_before: the hours ([{ from, to }])
+// sampled at the old rate }. rt: 2 on a launch = it was in the registry before that run and the re-sample at the new
+// rate drew it at a random time; it counts as rt everywhere and never changes which launches of its hour were kept.
+// resampling = the re-sample at the new rate while it is unfinished (the hours done so far); resampled once it is done.
 // pools (from 3 Dec; design edit 6): the pools besides launchPool whose candles a run read by address for this launch;
 // every later fetch of its history reads them again (step 3), so a history can't lose a pool from one run to the next.
 // alive: the time (ms) of the last run that counted the launch as still trading; its drop-off is never dated before it.
@@ -396,11 +409,13 @@ function gapsIn(sampled, a, b) {
   if (cur < b) out.push([cur, b]);
   return out;
 }
-function markSampled(reg, a, b) {
-  const all = [...reg.sampled.map(x => [Date.parse(x.from), Date.parse(x.to)]), [a, b]].sort((x, y) => x[0] - y[0]), merged = [];
+// ranges ([{ from, to }]) with [a, b) added, merged and in order.
+function addRange(ranges, a, b) {
+  const all = [...ranges.map(x => [Date.parse(x.from), Date.parse(x.to)]), [a, b]].sort((x, y) => x[0] - y[0]), merged = [];
   for (const iv of all) { const last = merged[merged.length - 1]; if (last && iv[0] <= last[1]) last[1] = Math.max(last[1], iv[1]); else merged.push([...iv]); }
-  reg.sampled = merged.map(([f, t]) => ({ from: new Date(f).toISOString(), to: new Date(t).toISOString() }));
+  return merged.map(([f, t]) => ({ from: new Date(f).toISOString(), to: new Date(t).toISOString() }));
 }
+function markSampled(reg, a, b) { reg.sampled = addRange(reg.sampled, a, b); }
 const fnv = s => { let x = 2166136261; for (const ch of String(s)) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return x >>> 0; };
 // A seeded uniform number in [0, 1) from a string: FNV-1a, then murmur3's finaliser to spread the bits.
 const rand01 = s => { let x = fnv(s); x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
@@ -423,6 +438,32 @@ const rand01 = s => { let x = fnv(s); x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b
 // the scene: they were never picked by outcome, and their minute moves only the first day.
 const RT = { seed: 'shed-random-time-2026-12-03' };
 const MEGA_PAGE = 20; // megafilter returns up to 20 pools per page (CoinGecko docs, "Megafilter for Pools")
+
+// The rate (atomiquest, 4 Dec; docs/PLAN.md item 0c): PER_HOUR launches per launchpad per hour, RATE.before until then.
+// Why: a check against Jupiter's lists found 25 launches of the past week still trading; SHED followed 1 of them. The
+// rule and the data held, the sample of 2 an hour was too small to show survivors.
+// What happens to the hours already sampled at RATE.before:
+//   - Every launch in the fair set at the old rate stays (kept): the first run at the new rate writes registry.rate, and
+//     from then on the old cap is applied, exactly as before, to the launches the registry held before that run. Nothing
+//     about those launches changes afterwards (rt: 2 is ignored there), so the kept set is the same on every later run.
+//   - Hours still under BACKFILL_DAYS old are drawn again, once, with the PER_HOUR seeded random times of any other hour
+//     (drawHour), oldest hours first because they pass out of reach first. A launchpad-hour gets the places it has left
+//     (PER_HOUR minus the launches it holds): from the draw's picks that are not in its fair set, in a seeded order
+//     (never by time in the hour, never by how they did). New launches are rt: 1 with f by their age at this first
+//     sighting (f: 2 when over FROM_BIRTH_HOURS old); a pick the registry already held is marked rt: 2. Where one page
+//     holds the whole hour, the first PER_HOUR of the seeded order contain the first RATE.before, so the old random-time
+//     picks are drawn again and the hour is simply filled up.
+//   - Hours over BACKFILL_DAYS old keep what they have, at most RATE.before: CoinGecko's listings thin from about 7
+//     days, so a later draw there would favour survivors (out of reach).
+//   - Launches the registry holds outside the fair set (left out on 2 and 3 Dec: picks from the end of their hour) stay
+//     out unless the draw picks them.
+// The job is resumable: registry.resampling[RATE.job].ranges lists the hours done, an hour is recorded whole or not at
+// all, and an hour done is never asked again. It stops for the run after max_calls megafilter calls or max_minutes, or
+// when a call fails; the next run goes on. Done, it moves to registry.resampled[RATE.job] and never runs again.
+// listing check (logged and kept with the job): in every launchpad-hour the job asks where one page holds the whole
+// hour, the launches the registry already holds for it should all still be listed. One that is not was dropped from
+// CoinGecko's listing since SHED sampled it: the sign that a re-sample at that age would miss the dead.
+const RATE = { before: 2, job: 'six-per-hour', max_calls: +(args['rate-calls'] ?? 6000), max_minutes: 40 };
 
 // One-off re-sampling with the random-time method, done once per id (registry.resampled records it), only for hours
 // still under BACKFILL_DAYS old; older hours are recorded as out of reach. A launchpad-hour that holds a launch
@@ -461,6 +502,26 @@ async function main() {
   // f: 1 followed from birth (first sampled within FROM_BIRTH_HOURS of launch; entries from before the registry
   // recorded seen were all sampled within 12 hours), f: 2 backfilled (first sampled later, under BACKFILL_DAYS old).
   const fOf = r => (Number.isFinite(r.seen) && r.seen - r.created >= FROM_BIRTH_HOURS * HOUR ? 2 : 1);
+  // The first run at the new rate (RATE) notes the hours sampled at the old one, before it samples any itself.
+  if (PER_HOUR > RATE.before && !registry.rate && registry.sampled.length)
+    registry.rate = { per_hour: PER_HOUR, before: RATE.before, at: new Date(now).toISOString(), hours_before: registry.sampled.map(x => ({ from: x.from, to: x.to })) };
+  const rate = registry.rate && Number.isFinite(Date.parse(registry.rate.at)) && Array.isArray(registry.rate.hours_before) ? registry.rate : null;
+  const rateAt = rate ? Date.parse(rate.at) : null;
+  if (rate && rate.per_hour !== PER_HOUR) console.log(`Note: the registry was raised to ${rate.per_hour} per launchpad per hour and this run asks for ${PER_HOUR}: the re-sample is not run, and launches kept at ${rate.before} stay.`);
+  // The fair set of one launchpad-hour, from the registry launches g of that hour ({ mint, ...entry }), never by how
+  // they did. Without registry.rate: the cap as it always was, at most PER_HOUR in capOrder (launches followed from
+  // birth, launches sampled at random times, the launches sampled first, then a hash of the mint). With it (RATE): the
+  // launches the registry held before the first run at the new rate, under the old cap in the same order (kept, so no
+  // launch once shown is dropped); then the random-time picks made since (new launches, and older ones the re-sample
+  // drew, rt: 2), followed from birth first, then first sampled, then by the hash; PER_HOUR in all.
+  const heldBefore = r => rateAt === null || !(r.seen >= rateAt);
+  const capOrder = (a, b) => fOf(a) - fOf(b) || (b.rt === 1 ? 1 : 0) - (a.rt === 1 ? 1 : 0) || (a.seen ?? 0) - (b.seen ?? 0) || fnv(a.mint) - fnv(b.mint);
+  const fairOf = g => {
+    if (!rate) return [...g].sort(capOrder).slice(0, PER_HOUR);
+    const kept = g.filter(heldBefore).sort(capOrder).slice(0, rate.before), isKept = new Set(kept);
+    const since = g.filter(r => !isKept.has(r) && r.rt && (!heldBefore(r) || r.rt === 2)).sort((a, b) => fOf(a) - fOf(b) || (a.seen ?? 0) - (b.seen ?? 0) || fnv(a.mint) - fnv(b.mint));
+    return [...kept, ...since.slice(0, Math.max(0, PER_HOUR - kept.length))];
+  };
   // One megafilter page: the newest pools of lp created in [a, b) and by now, newest first. full: the page held
   // MEGA_PAGE pools, so older pools in the window may be missing from it.
   const megaPage = async (lp, a, b) => {
@@ -479,10 +540,14 @@ async function main() {
   };
   // PER_HOUR launches of lp from the hour starting at s, at seeded random times (see RT). 1 call when one page holds
   // the whole hour; otherwise 1 more for each random time older than the hour's newest page.
-  const sampleHour = async (lp, s) => {
-    const key = `${RT.seed} ${lp.id} ${new Date(s).toISOString()}`;
+  // drawHour also returns listed: every pool of the hour when one page held them all, else null (the listing check).
+  const hourKey = (lp, s) => `${RT.seed} ${lp.id} ${new Date(s).toISOString()}`;
+  const seededOrder = (key, pools) => [...pools].sort((x, y) => rand01(`${key} ${x.pool.attributes?.address}`) - rand01(`${key} ${y.pool.attributes?.address}`));
+  const sampleHour = async (lp, s) => (await drawHour(lp, s)).picks;
+  const drawHour = async (lp, s) => {
+    const key = hourKey(lp, s);
     const whole = await megaPage(lp, s, s + HOUR);
-    if (!whole.full) return [...whole.pools].sort((x, y) => rand01(`${key} ${x.pool.attributes?.address}`) - rand01(`${key} ${y.pool.attributes?.address}`)).slice(0, PER_HOUR);
+    if (!whole.full) return { picks: seededOrder(key, whole.pools).slice(0, PER_HOUR), listed: whole.pools };
     const out = [], taken = new Set(), pageOldest = whole.pools.length ? whole.pools[whole.pools.length - 1].created : Infinity;
     for (let j = 0; j < PER_HOUR; j++) {
       const T = s + Math.floor(HOUR * (j + rand01(`${key} ${j}`)) / PER_HOUR);
@@ -490,7 +555,7 @@ async function main() {
       const pick = before.find(x => !taken.has(x.pool.id)) || whole.pools.find(x => !taken.has(x.pool.id)); // wrap to the hour's newest
       if (pick) { taken.add(pick.pool.id); out.push(pick); }
     }
-    return out;
+    return { picks: out, listed: null };
   };
   // Adds the picks to the registry (rt: 1). A pick already in the registry under the same launchpad is marked rt: 1:
   // the random draw chose it, and its first sighting (seen, hence f) stays as it was.
@@ -500,7 +565,7 @@ async function main() {
       const mint = addr(x.pool.relationships?.base_token?.data?.id);
       if (!mint) continue;
       const have = registry.tokens[mint];
-      if (have) { if (have.lp === lp.id && !have.rt) { have.rt = 1; repicked++; } continue; }
+      if (have) { if (have.lp === lp.id && !have.rt) { have.rt = rate && heldBefore(have) ? 2 : 1; repicked++; } continue; } // 2: held before the rate changed (RATE), so the kept launches stay the same
       registry.tokens[mint] = { lp: lp.id, launchPool: x.pool.attributes.address, created: x.created, name: x.token.name || x.pool.attributes.name, symbol: x.token.symbol || '', seen: now, rt: 1 };
       added++; addedBy[lp.id] = (addedBy[lp.id] || 0) + 1;
       if (LIMIT && added >= LIMIT) return true;
@@ -534,6 +599,71 @@ async function main() {
     if (!stopped) registry.resampled[job.id] = { at: new Date(now).toISOString(), from: job.from, to: job.to, launchpads: lps.map(lp => lp.id), ...resampleRun[job.id] };
     console.log(`Re-sampled ${job.id}: ${hours} hours in reach (${outOfReach} out of reach), ${skippedF1} launchpad-hours left alone (followed from birth), ${added - a0} launches added, ${repicked - r0} already in the registry, ${calls - c0} calls`);
   }
+  // The one-off re-sample of the hours sampled at the old rate (RATE): each hour still in reach is drawn once with the
+  // new rate's random times and filled up to PER_HOUR. Oldest hours first; an hour is recorded whole or not at all.
+  let rateRun = null;
+  if (rate && PER_HOUR === rate.per_hour && !registry.resampled[RATE.job] && !(LIMIT && added >= LIMIT)) {
+    const led = ((registry.resampling ??= {})[RATE.job] ??= { ranges: [], hours: 0, out_of_reach_hours: 0, launchpad_hours_asked: 0, launchpad_hours_full_already: 0, added: 0, repicked: 0, calls: 0, runs: 0, listing_check: {} });
+    const mintsBy = new Map(), keyOf = (lp, created) => `${lp} ${Math.floor(created / HOUR)}`;
+    for (const [mint, r] of Object.entries(registry.tokens)) { const k = keyOf(r.lp, r.created); if (!mintsBy.has(k)) mintsBy.set(k, []); mintsBy.get(k).push(mint); }
+    const group = (lp, s) => (mintsBy.get(keyOf(lp.id, s)) || []).map(mint => ({ mint, ...registry.tokens[mint] }));
+    const mintOf = x => addr(x.pool.relationships?.base_token?.data?.id);
+    // The hours of the old rate not done yet: in reach (oldest first), or out of reach for good.
+    const todo = []; let outOfReach = 0;
+    for (const x of rate.hours_before) for (const [a, b] of gapsIn(led.ranges, Date.parse(x.from), Date.parse(x.to))) for (let s = a; s < b; s += HOUR) { if (s < oldest) outOfReach++; else todo.push(s); }
+    todo.sort((x, y) => x - y);
+    const c0 = calls, t0 = Date.now(), a0 = added, r0 = repicked, check = {}; let hours = 0, asked = 0, fullAlready = 0, why = null;
+    for (const s of todo) {
+      if (calls - c0 >= RATE.max_calls) { why = `${RATE.max_calls} calls`; break; }
+      if (Date.now() - t0 >= RATE.max_minutes * 60e3) { why = `${RATE.max_minutes} minutes`; break; }
+      if (LIMIT && added >= LIMIT) { why = 'the --limit'; break; }
+      const draws = [];
+      try { // every launchpad's draw for the hour first: a call that fails leaves the hour untouched
+        for (const lp of LAUNCHPADS) {
+          const g = group(lp, s), sel = fairOf(g), need = PER_HOUR - sel.length;
+          if (need <= 0) { fullAlready++; continue; }
+          draws.push({ lp, g, sel, need, ...(await drawHour(lp, s)) });
+        }
+      } catch (e) { why = `a call that failed (${redact(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 120)})`; break; }
+      for (const d of draws) {
+        asked++;
+        if (d.listed) { // one page held the whole hour: are the launches SHED already holds for it still listed?
+          const names = new Set(d.listed.map(mintOf)), c = (check[Math.floor((now - s) / DAY)] ??= { launchpad_hours: 0, held: 0, listed: 0 });
+          c.launchpad_hours++; c.held += d.g.length; c.listed += d.g.filter(r => names.has(r.mint)).length;
+        }
+        const inSel = new Set(d.sel.map(r => r.mint)), key = hourKey(d.lp, s), seen = new Set(), cands = [];
+        for (const x of d.picks) {
+          const mint = mintOf(x), have = mint ? registry.tokens[mint] : null;
+          if (!mint || seen.has(mint) || (have && have.lp !== d.lp.id)) continue;
+          seen.add(mint);
+          if (inSel.has(mint)) { if (!have.rt) { have.rt = 2; repicked++; } continue; } // in the hour's fair set already: the draw marks it and no place is used
+          if (have && have.rt) continue;
+          cands.push({ x, mint, have, o: rand01(`${key} ${x.pool.attributes?.address}`) });
+        }
+        for (const c of cands.sort((a, b) => a.o - b.o).slice(0, d.need)) {
+          if (c.have) { c.have.rt = 2; repicked++; continue; } // held but left out until now: the draw brings it in
+          registry.tokens[c.mint] = { lp: d.lp.id, launchPool: c.x.pool.attributes.address, created: c.x.created, name: c.x.token.name || c.x.pool.attributes.name, symbol: c.x.token.symbol || '', seen: now, rt: 1 };
+          added++; addedBy[d.lp.id] = (addedBy[d.lp.id] || 0) + 1;
+          const k = keyOf(d.lp.id, c.x.created); if (!mintsBy.has(k)) mintsBy.set(k, []); mintsBy.get(k).push(c.mint);
+        }
+      }
+      led.ranges = addRange(led.ranges, s, s + HOUR); hours++;
+    }
+    for (const [age, c] of Object.entries(check)) { const t = (led.listing_check[age] ??= { launchpad_hours: 0, held: 0, listed: 0 }); for (const k of Object.keys(c)) t[k] += c[k]; }
+    led.hours += hours; led.out_of_reach_hours = outOfReach; led.launchpad_hours_asked += asked; led.launchpad_hours_full_already += fullAlready;
+    led.added += added - a0; led.repicked += repicked - r0; led.calls += calls - c0; led.runs++;
+    const left = todo.length - hours;
+    rateRun = { hours, hours_left: left, out_of_reach_hours: outOfReach, launchpad_hours_asked: asked, launchpad_hours_full_already: fullAlready, added: added - a0, repicked: repicked - r0, calls: calls - c0, stopped_by: why, done: left === 0, listing_check: check };
+    if (left === 0) {
+      const spans = rate.hours_before.map(x => [Date.parse(x.from), Date.parse(x.to)]);
+      registry.resampled[RATE.job] = { at: new Date(now).toISOString(), from: new Date(Math.min(...spans.map(x => x[0]))).toISOString(), to: new Date(Math.max(...spans.map(x => x[1]))).toISOString(), launchpads: LAUNCHPADS.map(lp => lp.id), ...led };
+      delete registry.resampling[RATE.job];
+      if (!Object.keys(registry.resampling).length) delete registry.resampling;
+    }
+    const chk = Object.entries(check).map(([age, c]) => `${age} to ${+age + 1} days old: ${c.listed} of ${c.held} in ${c.launchpad_hours} launchpad-hours`).join('; ');
+    console.log(`Rate ${rate.before} to ${PER_HOUR} per launchpad per hour (${RATE.job}): this run ${hours} hours (${asked} launchpad-hours asked, ${fullAlready} already held ${PER_HOUR}), ${added - a0} launches added, ${repicked - r0} already in the registry drawn again, ${calls - c0} calls${why ? `; stopped by ${why}` : ''}. ${left ? `${left} hours left for the next run` : `Done: ${led.hours} hours in ${led.runs} ${led.runs === 1 ? 'run' : 'runs'}, ${led.added} launches added, ${led.calls} calls`}; ${outOfReach} hours out of reach (over ${BACKFILL_DAYS} days old) keep at most ${rate.before}.`);
+    console.log(`  Listing check, launchpad-hours where one page held the whole hour, launches SHED already held that CoinGecko still lists: ${chk || 'none asked'} (should be all; a launch not listed was dropped from the listing since SHED sampled it).`);
+  }
 
   // The fair set: every registry launch, at most PER_HOUR per launchpad and UTC hour of launch. Hours sampled
   // before the registry recorded its hours (1 to 2 Dec) were sampled by overlapping runs, up to three times; and the
@@ -545,18 +675,45 @@ async function main() {
   const windowStart = Number.isFinite(sampledFrom) ? Math.min(sampledFrom, ...regAll.map(r => r.created)) : regAll.length ? Math.floor(Math.min(...regAll.map(r => r.created)) / HOUR) * HOUR : now;
   const byHour = new Map();
   for (const r of regAll) { const k = `${r.lp} ${Math.floor(r.created / HOUR)}`; if (!byHour.has(k)) byHour.set(k, []); byHour.get(k).push(r); }
-  let picks = [], thinned = 0, replaced = 0;
+  let picks = [], thinned = 0, replaced = 0, mostInAnHour = 0;
   for (const g of byHour.values()) {
-    g.sort((a, b) => fOf(a) - fOf(b) || (b.rt ? 1 : 0) - (a.rt ? 1 : 0) || (a.seen ?? 0) - (b.seen ?? 0) || fnv(a.mint) - fnv(b.mint));
-    picks.push(...g.slice(0, PER_HOUR)); thinned += Math.max(0, g.length - PER_HOUR);
-    if (g.some(r => r.rt)) replaced += g.slice(PER_HOUR).filter(r => !r.rt).length; // old picks a random-time re-sample took the place of
+    const sel = fairOf(g), isIn = new Set(sel);
+    picks.push(...sel); thinned += g.length - sel.length; mostInAnHour = Math.max(mostInAnHour, sel.length);
+    if (g.some(r => r.rt)) replaced += g.filter(r => !isIn.has(r) && !r.rt).length; // old picks a random-time re-sample took the place of
   }
+  // Checks on the fair set, in the run log and run.fair_check: no launchpad-hour over the cap, and no launch of the
+  // previous snapshot gone (a launch once shown stays).
+  const fairMints = new Set(picks.map(r => r.mint));
+  let prevShown = null, prevMissing = null;
+  try { if (existsSync(OUT)) { const pm = (JSON.parse(readFileSync(OUT, 'utf8')).tokens || []).map(t => t.m); prevShown = pm.length; prevMissing = pm.filter(m => !fairMints.has(m)).length; } } catch { /* no previous snapshot to compare */ }
+  // Launchpad-hours by what they hold (fair_set.launchpad_hours): hours at the new rate holding PER_HOUR or fewer (fewer
+  // launched, or fewer were still listed when the hour was re-sampled), and hours still at the old rate (out of reach
+  // of the re-sample, or waiting for it).
+  const rateDone = registry.resampled[RATE.job]?.ranges || registry.resampling?.[RATE.job]?.ranges || [];
+  const hoursOld = new Set();
+  if (rate) for (const x of rate.hours_before) for (const [a, b] of gapsIn(rateDone, Date.parse(x.from), Date.parse(x.to))) for (let s = a; s < b; s += HOUR) hoursOld.add(s);
+  const heldIn = new Map(); for (const r of picks) { const k = `${r.lp} ${Math.floor(r.created / HOUR)}`; heldIn.set(k, (heldIn.get(k) || 0) + 1); }
+  const lpHours = { all: null, by_launchpad: {} }, lpHoursOf = () => ({ hours: 0, at_rate: 0, holding_rate: 0, fewer_than_rate: 0, before_rate: 0 });
+  for (const lp of LAUNCHPADS) {
+    const o = (lpHours.by_launchpad[lp.id] = lpHoursOf());
+    for (const x of registry.sampled) for (let s = Date.parse(x.from); s < Date.parse(x.to); s += HOUR) {
+      const n = heldIn.get(`${lp.id} ${s / HOUR}`) || 0; o.hours++;
+      if (hoursOld.has(s)) o.before_rate++; else { o.at_rate++; if (n >= PER_HOUR) o.holding_rate++; else o.fewer_than_rate++; }
+    }
+  }
+  const lpWith = LAUNCHPADS.filter(lp => picks.some(r => r.lp === lp.id));
+  lpHours.all = lpWith.reduce((t, lp) => { for (const [k, v] of Object.entries(lpHours.by_launchpad[lp.id])) t[k] += v; return t; }, lpHoursOf());
+  lpHours.launchpads_counted = lpWith.map(lp => lp.id);
+  const rateFrom = !rate ? null : hoursOld.size ? Math.max(...hoursOld) + HOUR : registry.sampled.length ? Date.parse(registry.sampled[0].from) : null;
+  const rateInfo = { before: rate ? rate.before : null, from: Number.isFinite(rateFrom) ? new Date(rateFrom).toISOString() : null, changed_at: rate ? rate.at : null,
+    hours_before: hoursOld.size, hours_waiting: [...hoursOld].filter(s => s >= oldest).length, done: !rate || !!registry.resampled[RATE.job] };
   picks.sort((a, b) => a.created - b.created);
   if (LIMIT) picks = picks.slice(-LIMIT);
   const launches = new Map(picks.map(r => [r.mint, { mint: r.mint, lp: r.lp, launchPool: r.launchPool, created: r.created, name: r.name, symbol: r.symbol, followed: true, f: fOf(r), rt: r.rt ? 1 : 0,
     pools: Array.isArray(r.pools) ? r.pools.filter(p => typeof p === 'string' && p && p !== r.launchPool) : [], // read on earlier runs (registry)
     lastAlive: Number.isFinite(r.alive) && r.alive <= now ? r.alive : null }]));                                  // last run that counted it as still trading
-  console.log(`Registry: ${regAll.length} launches (${added} new this run: ${Object.entries(addedBy).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; ${repicked} already there, picked again at random times); fair set ${launches.size} (${[...launches.values()].filter(t => t.f === 1).length} followed from birth, ${[...launches.values()].filter(t => t.f === 2).length} backfilled; ${[...launches.values()].filter(t => t.rt).length} sampled at random times; ${thinned} over ${PER_HOUR} per launchpad-hour left out, ${replaced} of them old picks replaced by a random-time re-sample). Sampling took ${samplingCalls} calls for ${slots.length} hours; ${calls} calls so far`);
+  console.log(`Registry: ${regAll.length} launches (${added} new this run: ${Object.entries(addedBy).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; ${repicked} already there, picked again at random times); fair set ${launches.size} (${[...launches.values()].filter(t => t.f === 1).length} followed from birth, ${[...launches.values()].filter(t => t.f === 2).length} backfilled; ${[...launches.values()].filter(t => t.rt).length} sampled at random times; ${thinned} left out of the fair set, ${replaced} of them old picks replaced by a random-time re-sample). Sampling took ${samplingCalls} calls for ${slots.length} hours; ${calls} calls so far`);
+  console.log(`Fair set: at most ${PER_HOUR} per launchpad per hour${rate ? ` (${rate.before} until the run of ${rate.at}; every hour from ${rateInfo.from} holds up to ${PER_HOUR}; ${rateInfo.hours_before} earlier hours keep up to ${rate.before}, ${rateInfo.hours_waiting} of them still waiting for the re-sample)` : ''}. Launchpad-hours (${lpHours.launchpads_counted.length} launchpads with launches): ${lpHours.all.holding_rate} hold ${PER_HOUR}, ${lpHours.all.fewer_than_rate} hold fewer (fewer launched or listed), ${lpHours.all.before_rate} are from before the rate. Checks: most launches in one launchpad-hour ${mostInAnHour} (should be at most ${rate ? Math.max(PER_HOUR, rate.before) : PER_HOUR}); launches of the previous snapshot not in this fair set: ${prevMissing === null ? 'no previous snapshot' : `${prevMissing} of ${prevShown}`} (should be 0${LIMIT ? '; a --limit run shows only the newest' : ''}).`);
 
   // 2. Find each token's main pool today. A graduated token moves to a new DEX pool. The same call gives
   //    the token's image, its 24-hour volume and its pools' trade counts, at no extra cost.
@@ -795,10 +952,10 @@ async function main() {
     const p = prev.get(t.mint);
     return !!p && Number.isFinite(t.vol24) && Number.isFinite(p.v24) && p.v24 + 1 + t.vol24 < V; // +1: v24 is stored rounded
   };
-  // An audit slice of the candidates (5%, at least 50) is fetched anyway, so the check below always tests
+  // An audit slice of the candidates (5%, at least 50, at most REUSE_AUDIT.max) is fetched anyway, so the check below always tests
   // the very tokens being reused, even on a run where few others are fetched.
   const candidates = list.filter(canReuse);
-  const audit = new Set(evenly(candidates, Math.max(REUSE_AUDIT.min, Math.ceil(REUSE_AUDIT.share * candidates.length))));
+  const audit = new Set(evenly(candidates, Math.min(REUSE_AUDIT.max, Math.max(REUSE_AUDIT.min, Math.ceil(REUSE_AUDIT.share * candidates.length)))));
   const later = candidates.filter(t => !audit.has(t)), first = list.filter(t => !canReuse(t) || audit.has(t));
   let done = 0;
   const tick = () => { if (++done % 50 === 0) process.stdout.write(`\rHistories: ${done}/${list.length}, ${calls} calls`); };
@@ -925,15 +1082,20 @@ async function main() {
     window_days: W,
     source: SOURCE,
     fair_set: {
-      about: 'Every launch in tokens is in the fair set: sampled while CoinGecko still listed its pool, then followed on every run (data/registry.json). f 1 = followed from birth: first sampled within followed_from_birth_hours of launch. f 2 = backfilled: first sampled later, but under backfill_days old (listings start dropping dead pools at about 7 days). Each UTC hour of launches in sampled holds up to per_launchpad_per_hour launches per launchpad. rt 1 on a token = sampled at a seeded random time in its hour (from random_time_from; backfill hours still in reach then were re-sampled, see resampled); only these count toward day-one figures (rule_check.judged_day_rt, lasted_day_rt). Tokens without rt were sampled earlier, mostly from the last minute of their hour, which lifts day-one survival under 4-hour candles; they count toward every other figure. left_out = launches the registry holds beyond that rate (hours sampled by overlapping runs on 1 and 2 Dec, and old picks replaced by a re-sample), not shown and not counted.',
-      per_launchpad_per_hour: PER_HOUR, followed_from_birth_hours: FROM_BIRTH_HOURS, backfill_days: BACKFILL_DAYS,
+      about: 'Every launch in tokens is in the fair set: sampled while CoinGecko still listed its pool, then followed on every run (data/registry.json). f 1 = followed from birth: first sampled within followed_from_birth_hours of launch. f 2 = backfilled: first sampled later, but under backfill_days old (listings start dropping dead pools at about 7 days). Each UTC hour of launches in sampled holds up to per_launchpad_per_hour launches per launchpad; the rate was per_launchpad_per_hour_before until the run at rate_changed_at, and every hour from per_launchpad_per_hour_from on holds up to the new rate: the hours sampled at the old rate that were still under backfill_days old were drawn again at random times and filled up (resampled, or resampling while unfinished), keeping every launch they already held; the hours_before_rate earlier hours keep at most the old rate (hours_before_rate_waiting of them are still to be re-sampled). launchpad_hours counts the sampled launchpad-hours (all = the launchpads with launches): holding_rate hold per_launchpad_per_hour, fewer_than_rate hold fewer because fewer launched there in that hour or fewer were still listed when it was re-sampled, before_rate are from before the rate. So the launches are a sample, the same number an hour on each launchpad and not the same share of the launches made on each. rt 1 on a token = sampled at a seeded random time in its hour (from random_time_from; backfill hours still in reach then were re-sampled, see resampled); only these count toward day-one figures (rule_check.judged_day_rt, lasted_day_rt). Tokens without rt were sampled earlier, mostly from the last minute of their hour, which lifts day-one survival under 4-hour candles; they count toward every other figure. left_out = launches the registry holds outside the fair set (hours sampled by overlapping runs on 1 and 2 Dec, and old picks replaced by a re-sample), not shown and not counted.',
+      per_launchpad_per_hour: PER_HOUR, per_launchpad_per_hour_before: rateInfo.before, per_launchpad_per_hour_from: rateInfo.from, rate_changed_at: rateInfo.changed_at,
+      hours_before_rate: rateInfo.hours_before, hours_before_rate_waiting: rateInfo.hours_waiting, launchpad_hours: lpHours,
+      followed_from_birth_hours: FROM_BIRTH_HOURS, backfill_days: BACKFILL_DAYS,
       followed: scene.filter(t => t.f === 1).length, backfilled: scene.filter(t => t.f === 2).length, left_out: thinned, replaced,
       random_time: scene.filter(t => t.rt).length, random_time_from: registry.rt_from, random_time_seed: RT.seed,
-      sampled: registry.sampled, resampled: registry.resampled,
+      sampled: registry.sampled, resampled: registry.resampled, ...(registry.resampling ? { resampling: registry.resampling } : {}),
     },
     followed_since: registry.started_at,                // when SHED started following launches from birth
     backfill_from: new Date(windowStart).toISOString(), // earliest launch time in the backfill (= window_start)
-    backfill_to: iso(firstFollowed),                    // the first launch followed from birth; backfilled launches are older
+    // The launch time of the last backfilled launch. Until 4 Dec this was the first launch followed from birth, since every
+    // backfilled launch was older; the re-sample at the new rate (RATE) backfills later hours too, and the page's sentence
+    // "launched between backfill_from and backfill_to" must stay true.
+    backfill_to: iso(Math.max(-Infinity, ...scene.filter(t => t.f === 2).map(t => t.created))) || iso(firstFollowed),
     backfill_days: Number.isFinite(firstFollowed) ? +((firstFollowed - windowStart) / DAY).toFixed(1) : 0,
     week_from: iso(windowStart + 7 * DAY),              // the first fair launches are a week old: week-one figures start
     // 30-day figures need launches followed from birth for 30 days (CLAUDE.md, "Fair survival"; README): 30 days after
@@ -946,7 +1108,7 @@ async function main() {
     // that started in the last 24 hours (20 to 24 hours); with 'token', the run.h24_high.not_backed tokens still
     // use their candles (rules.h24_backed). reused = dropped-off tokens carried over without a history call.
     v24_source: v24Ok ? 'token' : 'candles',
-    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, pools: poolRun, onchain: onchainRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added, sampling_calls: samplingCalls, repicked, resample: resampleRun },
+    run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, pools: poolRun, onchain: onchainRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added, sampling_calls: samplingCalls, repicked, resample: resampleRun, rate: rateRun, fair_check: { most_in_a_launchpad_hour: mostInAnHour, previous_snapshot_launches: prevShown, previous_snapshot_launches_missing: prevMissing } },
     rule_check: ruleCheck(scene, { day, W }),
     warning_signs: warnBlock,
     tokens: scene.map(t => tokenRecord(t, day)),

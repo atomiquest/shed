@@ -17,7 +17,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 120   # a run that has to refetch every token must still commit its data
+    timeout-minutes: 350   # a run that has to refetch every token must still commit its data (at 6 launches an hour: about 30,000 calls by mid-December, over two hours)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
