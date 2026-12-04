@@ -8,28 +8,28 @@ Two rules for whoever edits this file. No figure is typed by hand: the few quote
 
 **Trending pages show the winners. Here is the rest.**
 
-Solana launchpads make new tokens all day. Trending pages, screenshots and friends show the ones that took off, so nobody sees what usually happens: most launches soon stop trading. SHED follows launches from their first days and shows what became of each one, the dead included. It describes what happened. It never says what to buy, sell or hold.
+Solana launchpads make new tokens all day. Trending pages, screenshots and friends show the ones that took off, so nobody sees what usually happens: most launches soon stop trading. SHED can't follow every launch, so it follows a sample of them from their first days, picked without looking at how they did, and shows what became of each one, the dead included. It describes what happened. It never says what to buy, sell or hold.
 
 ### What SHED is
 
 Solana's long tail, drawn as a gecko. A gecko clings head-up to a tree, and each scale on it is a Solana launchpad token. A new launch appears at the hips. While the token keeps trading, its scale climbs the back. Shortly before it stops, the scale turns pale. When it stops, the scale falls into the end of the tail. When that end is full of the dead, it breaks off, drops to the foot of the tree and grows back.
 
-Press play and the launches SHED has followed play back. At the end, the few still trading sit on the back, the dropped tail ends lie in a pile, and one sentence gives the count. Every scale opens a card for its token, and every card can be shared.
+Press play and the launches SHED has followed play back. At the end, the few still trading sit on the back, the dropped tail ends lie in a pile, and one sentence gives the count. The count is of the launches SHED followed, not of every launch: up to 6 an hour on each of five launchpads **[check on submission day: `data/snapshot.json`, `fair_set.per_launchpad_per_hour`]**, picked at random times in the hour (since 3 Dec). Every scale opens a card for its token, and every card can be shared.
 
-The finding so far, from a random sample of one past week's Pump.fun launches, listed from Solana itself so the dead are in it too: 7 of 1,000 were still trading a day after launch **[check on submission day: `data/sample-30day-summary.json`, `launchpads["pump-fun"].lasted["1"].unfound_left_out`, fields `k` and `n`; the week is `window.from` to `window.to`; the page shows the same under "A month later"]**.
+The finding so far, from a random sample of one past week's Pump.fun launches, listed from Solana itself so the dead are in it too: 7 of 1,000, picked from about 308,000 made that week, were still trading a day after launch **[check on submission day: `data/sample-30day-summary.json`, `launchpads["pump-fun"].lasted["1"].unfound_left_out`, fields `k` and `n`; the 308,000 is `launchpads["pump-fun"].estimated_period_total`; the week is `window.from` to `window.to`; the page shows the same under "A month later"]**.
 
 ### Who it's for
 
-- **Someone about to buy a new launch** asks: "What are the real odds this still trades tomorrow?" SHED gives each launchpad's share of recent launches that were still trading a day after launch, with its sample size and a 95% range, and replays the last day or the last week. These figures say what happened to launches like it, not what this one will do.
+- **Someone about to buy a new launch** asks: "What are the real odds this still trades tomorrow?" SHED gives, for each launchpad, the share of the launches it followed that were still trading a day after launch, with its sample size and a 95% range, and replays the last day or the last week. These figures say what happened to launches like it, not what this one will do.
 - **Someone looking at a survivor** asks: "Is it really alive?" SHED notes warning signs from CoinGecko's data, such as far more trading in a day than the pool holds, or a great many trades from very few wallets. Each is a fact stated in plain words, not a verdict.
-- **Someone with a wallet** asks: "How did my picks do against everyone's?" Connect a wallet or paste any address. The gecko becomes that wallet's, and the page sets its tokens beside the launches SHED follows, under the same rule.
+- **Someone with a wallet** asks: "How did my picks do against launches picked at random?" Connect a wallet or paste any address. The gecko becomes that wallet's, and the page sets its tokens beside the launches SHED follows, under the same rule.
 - **People who explain crypto** ask: "How do I show this in one picture?" The gecko at the end of the playback is the picture. A token, a wallet and the whole gecko each have a card to share, with the figures, the data's time and the attribution on it.
 
 ### How CoinGecko API is used
 
 Every figure on the page is computed in code from the CoinGecko API (Pro API, Analyst plan, mostly the onchain endpoints), apart from what Solana RPC gives. Nothing is typed by hand.
 
-- **Sampling launches:** `/onchain/pools/megafilter`, for each launchpad as CoinGecko lists it (Pump.fun, Bonk.fun, StonkFun, Raydium LaunchLab, Meteora DBC) and each hour, at a random time in the hour. `/onchain/networks/solana/dexes` confirms each launchpad's id first.
+- **Sampling launches:** `/onchain/pools/megafilter`, for each launchpad as CoinGecko lists it (Pump.fun, Bonk.fun, StonkFun, Raydium LaunchLab, Meteora DBC) and each hour, up to 6 launches at random times in the hour **[check on submission day: `data/snapshot.json`, `fair_set.per_launchpad_per_hour`]**. `/onchain/networks/solana/dexes` confirms each launchpad's id first.
 - **Where each token trades now:** `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` gives the main pool, its liquidity and the 24-hour volume. For every token that meets the trading bar, whatever liquidity it reports, SHED reads the pools on Solana itself (below) and prices their quote token with `/onchain/simple/networks/solana/token_price/{addresses}` **[check on submission day: `data/snapshot.json`, `rules.liquidity_onchain_scope` and `rules.liquidity_onchain_reader_pending`]**.
 - **When trading stopped:** 4-hour candles from `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4`, with `/onchain/networks/solana/tokens/{address}/pools` and `/onchain/networks/solana/pools/{address}/ohlcv/hour` for launches with more than one pool.
 - **Warning signs:** `/onchain/networks/solana/tokens/{address}/info` for each token trading now (holder count, mint and freeze authority), beside the trades, buyers and sellers of its pools.
@@ -37,7 +37,7 @@ Every figure on the page is computed in code from the CoinGecko API (Pro API, An
 
 A token counts as "still trading" when one of its pools holds at least $5,000 (SHED's own reading on Solana) and at least $5,000 of it traded in the last 24 hours **[check on submission day: `data/snapshot.json`, `rules.alive_reserve_usd` and `rules.volume_24h_usd`]**.
 
-CoinGecko's launch listings drop dead pools once launches are about a week old (SHED's dead-pool test, `data/deadpool-test.json`), so looking back flatters old launches. SHED therefore counts only launches it has followed from their first days, and says on the page when week-one and 30-day figures can start.
+CoinGecko's launch listings drop dead pools once launches are about a week old (SHED's dead-pool test, `data/deadpool-test.json`), so looking back flatters old launches. SHED therefore counts only launches it has followed from their first days, and says on the page when week-one and 30-day figures can start. A count across launchpads describes the launches SHED followed, not all launches on Solana; each launchpad's row is its own figure, and SHED gives no survival rate for all of them together.
 
 "Still trading", "dropped off", "liquidity unknown" and warning signs are SHED's labels, worked out from CoinGecko data (and, for the liquidity of tokens that meet the trading bar, from SHED's own reading on Solana). They are not CoinGecko fields, and the page says so beside the scene, on the cards and in each section. Onchain data is credited as "On-chain data powered by" with the official GeckoTerminal lockup, unmodified, linked to the CoinGecko API page, next to the data and on every card. SHED is an independent hackathon entry. It is not made, endorsed or sponsored by CoinGecko.
 
