@@ -1,9 +1,7 @@
 {
  "generated_at": "2026-12-04T21:41:28.314Z",
- "complete": false,
- "incomplete_because": [
-  "N not given: only 266 of the sample's transactions could be read"
- ],
+ "complete": true,
+ "incomplete_because": [],
  "purpose": "The survivors census, one dated run (docs/PLAN.md, item 0c): how many Pump.fun launches since 1 Nov were made (N, counted on Solana) and how many of them were still trading at this run (M, a lower bound) by SHED's rule B, the rule the scene uses. \"Still trading\" is SHED's label, from CoinGecko data and SHED's own reading of pools on Solana; it is not a CoinGecko field.",
  "attribution": "Trading data: CoinGecko API (GeckoTerminal onchain endpoints). Launch count: Pump.fun creation transactions on Solana mainnet (Solana RPC). Liquidity: read on Solana by SHED. Labels and counts: SHED's.",
  "span": {
@@ -19,11 +17,11 @@
   "a_week_or_less": 169,
   "trading_liquidity_unknown": 25,
   "m_with_warning_signs": 31,
-  "n": null,
-  "n_low": null,
-  "n_high": null,
+  "n": 1400361,
+  "n_low": 1392238,
+  "n_high": 1403142,
   "m_is_complete": true,
-  "n_is_complete": false
+  "n_is_complete": true
  },
  "rules": {
   "about": "Rule B as the scene applies it (scripts/fetch-snapshot.mjs, RULES, WARN), checked against data/snapshot.json at the start of the run (scene_check).",
@@ -288,14 +286,15 @@
  },
  "launches": {
   "method": "Every successful signature of Pump.fun's mint authority (TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM) with a block time from 2026-11-01T00:00:00.000Z to 2026-12-04T21:41:00.000Z, listed with getSignaturesForAddress (1,000 a page, newest first), times the creations per signature measured on a seeded random sample of those signatures (a reservoir of 1000), each read in full with getTransaction: Pump.fun create or create_v2 instructions naming that authority. Failed signatures are dropped. The October method (scripts/sample-30day.mjs); the interval is the sample's.",
+  "reading": "getTransaction with maxSupportedTransactionVersion 1 (version-1 transactions are refused when asked with 0); busy, behind or rate-limiting replies retried with backoff, slot or history errors twice, a null result twice; every transaction left unread then tried once more after a pause. N is given only when at least 90% of the sample is read, overall and in every week (7 days from 2026-11-01) with 20 or more sampled: unreadable transactions bunched in time would bias the share. Why each one was not read: sample.unreadable_by_reason (a status or code, never a reply's text).",
   "ran": true,
-  "complete": false,
-  "stopped": "only 266 of the sample's transactions could be read",
-  "pages": 1546,
+  "complete": true,
+  "stopped": null,
+  "pages": 1547,
   "signatures_ok": 1404575,
   "failed_dropped": 140252,
   "no_block_time": 0,
-  "listed_back_to": "2026-10-31T23:45:45.000Z",
+  "listed_back_to": "2026-10-31T23:47:19.000Z",
   "per_day": {
    "2026-12-04": 39031,
    "2026-12-03": 41469,
@@ -334,19 +333,109 @@
   },
   "sample": {
    "size": 1000,
-   "read": 266,
-   "unreadable": 734,
-   "creations": 263,
+   "read": 1000,
+   "unreadable": 0,
+   "creations": 997,
    "not_creation": 3,
    "more_than_one": 0,
-   "seed": "shed-census-2026-12-04T21:41:00.000Z"
+   "seed": "shed-census-2026-12-04T21:41:00.000Z",
+   "second_try": {
+    "tried": 0,
+    "read": 0,
+    "unreadable_at_first_by_reason": {}
+   },
+   "unreadable_by_reason": {},
+   "read_by_version": {
+    "0": 247,
+    "1": 734,
+    "legacy": 19
+   },
+   "by_week": {
+    "2026-11-29": {
+     "signatures_ok": 242636,
+     "sampled": 157,
+     "read": 157,
+     "unreadable": 0
+    },
+    "2026-11-22": {
+     "signatures_ok": 276326,
+     "sampled": 207,
+     "read": 207,
+     "unreadable": 0
+    },
+    "2026-11-15": {
+     "signatures_ok": 296778,
+     "sampled": 208,
+     "read": 208,
+     "unreadable": 0
+    },
+    "2026-11-08": {
+     "signatures_ok": 285613,
+     "sampled": 200,
+     "read": 200,
+     "unreadable": 0
+    },
+    "2026-11-01": {
+     "signatures_ok": 303222,
+     "sampled": 228,
+     "read": 228,
+     "unreadable": 0
+    }
+   }
   },
-  "n": null,
-  "n_low": null,
-  "n_high": null,
-  "interval": null,
+  "n": 1400361,
+  "n_low": 1392238,
+  "n_high": 1403142,
+  "interval": "Wilson 95%",
   "rpc": "SOLANA_RPC_URL",
-  "listing_complete": true
+  "listing_complete": true,
+  "creations_per_signature": 0.997,
+  "recount": {
+   "about": "N counted again alone (--n-only) for the dated run's cut, with no CoinGecko call: the span is fixed and past, so the listing and the seeded sample are the dated run's (listing_matches_first_run checks it). Outside launches, only the headline's n, n_low, n_high and n_is_complete, complete and incomplete_because were rewritten; every other field is the dated run's.",
+   "counted_at": "2026-12-04T22:17:44.840Z",
+   "listing_matches_first_run": true,
+   "method_matches_first_run": true,
+   "rpc_calls": 2697,
+   "rpc_cap": 6000,
+   "rpc_stopped": null,
+   "rpc_listing": {
+    "calls": 2697,
+    "failures": 0,
+    "rate_limited": 150,
+    "by_method": {
+     "getSignaturesForAddress": 1636,
+     "getTransaction": 1061
+    },
+    "not_answered_by_reason": {
+     "getSignaturesForAddress: rate limited": 89,
+     "getTransaction: rate limited": 61
+    }
+   },
+   "minutes": 8.4,
+   "first_run": {
+    "stopped": "only 266 of the sample's transactions could be read",
+    "signatures_ok": 1404575,
+    "pages": 1546,
+    "sample": {
+     "size": 1000,
+     "read": 266,
+     "unreadable": 734,
+     "creations": 263,
+     "not_creation": 3,
+     "more_than_one": 0,
+     "seed": "shed-census-2026-12-04T21:41:00.000Z"
+    },
+    "rpc_listing": {
+     "calls": 2681,
+     "failures": 734,
+     "rate_limited": 135,
+     "by_method": {
+      "getSignaturesForAddress": 1625,
+      "getTransaction": 1056
+     }
+    }
+   }
+  }
  },
  "api": {
   "coingecko_calls": 2725,
