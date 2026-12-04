@@ -68,6 +68,7 @@ import { gzipSync } from 'node:zlib';
 import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX } from '../lib/onchain-liquidity.js';
 import { readMarks, priceFromOhlcv, priceFromChart, PRICE_UNAVAILABLE, MARK_RULE } from '../lib/onchain-marks.js';
 import { packSnapshot, readSnapshotFile, cardsPathFor } from '../lib/snapshot-format.js';
+import { looserCount } from '../lib/looser-rule.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
@@ -234,6 +235,24 @@ const CANDLE = 4 * 3600e3, WINDOW = 24 * 3600e3; // candle width; the trailing w
 // that long to empty), so that lag shows as loosening. Loose from launch if no candle reached the bar. Never after
 // D. Only for tokens that dropped off; still-trading tokens are never loose. Display only.
 const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 };
+
+// The same data under a looser rule (docs/PLAN.md, design edit 12; atomiquest, 4 Dec): of the launches the page's "Last
+// week" headline counts (the fair set launched in the last window_days days; the whole window while it is shorter), how
+// many would count as still trading at liquidity_usd of liquidity and volume_24h_usd traded in 24 hours, with liquidity
+// as CoinGecko reports it (the main pool's reserve_in_usd from tokens/multi; no reading on Solana), beside rule B's own
+// count. Display only: it never changes rule B, a drop-off or any figure. Counted by lib/looser-rule.js on the tokens as
+// the snapshot writes them, so anyone can recount it (scripts/check-looser.mjs). No API call of its own.
+const LOOSER = { liquidity_usd: 1000, volume_24h_usd: 100, liquidity_source: 'coingecko', window_days: 7 };
+const looserBlock = (records, scene, { W, windowStart, at }) => {
+  try {
+    return {
+      about: `SHED's own launches under two rules, for the note in How we count. rule: a looser rule, rule.liquidity_usd of liquidity as CoinGecko reports it (the main pool's reserve_in_usd from tokens/multi top_pools: r on a token with lq pool or unknown, rg with lq chain; never total_reserve_in_usd, which is the token's own side of its pools only) and rule.volume_24h_usd traded in 24 hours (v24, rule B's own figure, rules.volume_24h_from). rule_b: SHED's rule (rules), with liquidity read on Solana for every token at its volume bar; its count is the script's verdict (D null, liquidity known), as rule_check.still_trading counts it. window: the launches the page's "Last week" counts (L >= window_days - window.days). n: those judged under both rules; not_measured: left out of both counts, by reason in not_measured_by_reason (a token can have more than one): no v24, no CoinGecko liquidity figure where the looser volume bar is met (coingecko_liquidity_missing lists the mints tokens/multi gave none for; r is 0 for them), or trading with liquidity unknown under rule B. looser_not_rule_b: the launches only the looser rule counts, by the first of rule B's bars they miss (volume; CoinGecko's own liquidity figure; SHED's reading on Solana while CoinGecko's figure was at the bar). Judged on the whole-dollar figures written on each token. at: when the figures were read (this snapshot's time). SHED's labels from CoinGecko data, not CoinGecko fields; display only, it changes no other figure`,
+      rule: { liquidity_usd: LOOSER.liquidity_usd, volume_24h_usd: LOOSER.volume_24h_usd, liquidity_source: LOOSER.liquidity_source },
+      rule_b: { liquidity_usd: RULES.alive_reserve_usd, volume_24h_usd: RULES.volume_24h_usd, liquidity_source: 'solana' },
+      ...looserCount(records, { windowDays: W, windowStart: new Date(windowStart).toISOString(), at, looser: LOOSER, ruleB: { liquidity_usd: RULES.alive_reserve_usd, volume_24h_usd: RULES.volume_24h_usd }, cgMissing: scene.filter(t => !Number.isFinite(t.liqCg)).map(t => t.mint) }),
+    };
+  } catch (e) { return { error: redact(e?.message || e).slice(0, 200) }; } // never in the way of the snapshot; the page then leaves the line out
+};
 
 // Warning signs on the tokens still trading (docs/PLAN.md, design edit 4; data-analyst, 3 Dec). Plain facts from
 // CoinGecko's data, read by SHED: SHED's labels, not CoinGecko fields. They never change who is "still trading" (rule
@@ -1218,6 +1237,7 @@ async function main() {
     console.log(`Warning signs left out of this snapshot: ${warnBlock.error}`);
   }
   const W = day(now), firstFollowed = Math.min(...scene.filter(t => t.f === 1).map(t => t.created));
+  const records = scene.map(t => tokenRecord(t, day));
   const snapshot = {
     generated_at: new Date(now).toISOString(),
     // The fair set's time span: window_start is the earliest launch time sampled (the backfill's first hour).
@@ -1253,14 +1273,16 @@ async function main() {
     v24_source: v24Ok ? 'token' : 'candles',
     run: { reused, h24_check: { tested: tested.length, contradictions: contradicts, trusted: h24Ok, audited: audit.size, audit_changed: auditWrong }, h24_high: h24HighRun, pools: poolRun, onchain: onchainRun, marks: marksRun, v24_from_token: fromH24, v24_from_candles: fromCandles, hours_sampled: slots.length, launches_added: added, sampling_calls: samplingCalls, repicked, resample: resampleRun, rate: rateRun, fair_check: { most_in_a_launchpad_hour: mostInAnHour, previous_snapshot_launches: prevShown, previous_snapshot_launches_missing: prevMissing } },
     rule_check: ruleCheck(scene, { day, W }),
+    looser: looserBlock(records, scene, { W, windowStart, at: new Date(now).toISOString() }),
     warning_signs: warnBlock,
-    tokens: scene.map(t => tokenRecord(t, day)),
+    tokens: records,
     api_calls: calls,
   };
   const size = writeSnapshot(OUT, snapshot);
   const rc0 = snapshot.rule_check;
   console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens (window ${W} days from ${snapshot.window_start}), ${rc0.still_trading.all} still trading and ${rc0.trading_liquidity_unknown.all} trading with liquidity unknown, ${calls} API calls, ${onchainRun.rpc_calls + (marksRun.rpc_calls || 0)} Solana RPC calls (${marksRun.rpc_calls || 0} of them at the marks). ${size}`);
   logRuleCheck(snapshot);
+  { const x = snapshot.looser; console.log(x?.error ? `Looser rule: not counted (${x.error}); the page leaves its line out.` : `Looser rule (design edit 12, display only): of ${x.launches} launches in the ${x.window.period} window, ${x.n} judged both ways: ${x.still_trading_looser} still trading at $${x.rule.liquidity_usd} liquidity (CoinGecko's figure) and $${x.rule.volume_24h_usd} in 24 hours, ${x.still_trading_rule_b} under rule B; only the looser rule: ${JSON.stringify(x.looser_not_rule_b)}, only rule B: ${x.rule_b_not_looser}; not measured ${x.not_measured} ${JSON.stringify(x.not_measured_by_reason)}. Recount: node scripts/check-looser.mjs`); }
   try { logWarningSigns(snapshot); } catch (e) { console.log(`Warning signs log check failed: ${redact(e?.message || e).slice(0, 200)}`); }
   // Liquidity check (log only): how often each source was used, how the token total compares with the main pool, and
   // what launchpad_details says about the tokens whose liquidity is unknown (still on the curve or not).
@@ -2641,9 +2663,11 @@ async function rejudge() {
   // snapshot says lq pool or unknown, rg where it says chain (a snapshot from before rg has none: CoinGecko reported
   // under the threshold for every token it read then). The reading from Solana itself is dropped and made again.
   const U = RULES.liquidity_unknown_below_usd;
+  // a token tokens/multi gave no figure for has r 0; the run listed those of the looser rule's window (looser block)
+  const cgNone = new Set(Array.isArray(old.looser?.coingecko_liquidity_missing) ? old.looser.coingecko_liquidity_missing : []);
   const scene = old.tokens.map(x => {
     const r = registry.tokens[x.m] || {};
-    let cg = x.lq === 'chain' ? (Number.isFinite(x.rg) ? +x.rg : NaN) : +x.r || 0;
+    let cg = x.lq === 'chain' ? (Number.isFinite(x.rg) ? +x.rg : NaN) : cgNone.has(x.m) ? NaN : +x.r || 0;
     // r is rounded: an unknown token showing the threshold or more, under the bar, had a figure just under the
     // threshold (at the threshold or over, and under the bar, it would be lq pool under every rule so far), unless its
     // read failed on a curve with no quote price (RULES.liquidity_unpriced_curve, lqw "<curve>: no quote price"),
@@ -2727,6 +2751,8 @@ async function rejudge() {
     source: SOURCE, rules: RULES, run: { ...old.run, onchain: onchainRun, ...(marksRun ? { marks: marksRun } : {}) }, rule_check: rc,
     warning_signs: warningBlock(scene, old.warning_signs?.run), tokens: scene.map(t => tokenRecord(t, day)),
   };
+  // the looser rule's counts again, on the tokens as re-judged (CoinGecko's figures are the original run's: at stays its time)
+  if (old.looser) snapshot.looser = looserBlock(snapshot.tokens, scene, { W, windowStart, at: old.looser.at ?? old.generated_at });
   const size = writeSnapshot(OUT, snapshot);
   console.log(`Wrote ${OUT} (${size}): ${snapshot.tokens.length} tokens; ${dropped} no longer count as still trading, ${back} count as still trading again; ${rc.still_trading.all} still trading and ${rc.trading_liquidity_unknown.all} trading with liquidity unknown; ${onchainRun.rpc_calls} Solana RPC calls, no CoinGecko call.`);
   logRuleCheck(snapshot);

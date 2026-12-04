@@ -330,6 +330,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <p><b>Which launches.</b> <span id="how1">This preview uses sample data, not real launches.</span></p>
  <p><b>Still trading.</b> <span id="how2"></span></p>
  <p id="how2b" hidden><b>When a read fails.</b> <span id="how2f"></span></p>
+ <p id="howl" hidden><b>Under a looser rule.</b> <span id="howlt"></span></p>
  <p><b>Dropped off and loosening.</b> <span id="how3"></span></p>
  <p id="howk" hidden><b>Liquidity at the 24-hour mark.</b> <span id="howkt"></span></p>
  <p><b>Survival by launchpad.</b> <span id="how4"></span></p>
@@ -2074,6 +2075,23 @@ function howMark(){const el=$('#howk');if(!MKR){el.hidden=true;return}const b=ma
  const read=b.passed+b.failed,ex=read&&N(b.exact)&&N(b.upper)&&b.exact+b.upper===read?` Of the ${fmt(read)} ${read===1?'reading':'readings'} with a verdict, ${b.exact===read?(read===1?'it is exact':'all are exact'):`${b.exact?fmt(b.exact):'none'} ${b.exact===1?'is':'are'} exact and ${fmt(b.upper)} ${b.upper===1?'is an upper bound':'are upper bounds'} (a pool's vault also holds fees not yet collected), so a launch passed on an upper bound may have held a little less`}.`:'';
  $('#howwm').hidden=false;codeText($('#howkt'),[`${markLine(1).trim()} The reading is the same figure as the live one, rebuilt as it stood at the mark: for each of the launch's pools, the balance left by the last Solana transaction at or before the mark (RPC `,'getSignaturesForAddress',' and ','getTransaction',`), the quote token priced for that hour by CoinGecko (SOL, USDC and USDT from `,'/coins/{id}/market_chart/range',`, any other from `,'/onchain/networks/solana/tokens/{address}/ohlcv/hour',` or its top pools' candles), and the largest pool counts.${ex} A launch could not be checked when its pools can't all be read after three refreshes (a pool type SHED doesn't decode, no price at the mark); one whose read failed on Solana RPC, or whose price could not be asked, waits and is read again.${(b.unknown||b.pending)&&Number.isFinite(b.lasted_if_unknown_failed)?` Counting those${b.pending?' and the ones waiting':''} as failed instead, ${fmt(b.lasted_if_unknown_failed)} of the ${fmt(b.judged)}${RTON?' day-one':''} ${b.judged===1?'launch':'launches'} judged lasted a day, not ${fmt(b.lasted)}; each launchpad row gives both counts where they differ.`:''}${w&&w.trading?markLine(7):''} Launches that failed are not removed: they did not last to that mark, even if they trade again later, and their drop-off is dated from Solana as above. The test, the reading and the labels are SHED's, not CoinGecko's.`]);
  el.hidden=false}
+// "How we count", the same launches under a looser rule (design edit 12, atomiquest, 4 Dec): every figure from snap.looser,
+// counted by the script (lib/looser-rule.js; recount: scripts/check-looser.mjs) over the launches the "Last week" sentence
+// counts. Hidden for a snapshot without it, or with any figure missing or not adding up
+function howLooser(){const el=$('#howl'),x=LIVE&&snap.looser,N=Number.isFinite;el.hidden=true;
+ if(!x||x.error||!x.rule||!x.rule_b||!x.window||!x.looser_not_rule_b)return;
+ const r=x.rule,b=x.rule_b,g=x.looser_not_rule_b,by=x.not_measured_by_reason||{},n=x.n,L=x.still_trading_looser,M=x.still_trading_rule_b,k=x.not_measured;
+ if(![n,L,M,k,x.launches,r.liquidity_usd,r.volume_24h_usd,b.liquidity_usd,b.volume_24h_usd,g.volume,g.coingecko_liquidity,g.solana_reading].every(N)||n+k!==x.launches||L>n||M>n)return;
+ const at=new Date(x.at),when=N(+at)?at.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC':null;if(!when)return;
+ const span=x.window.period!=='all'&&N(x.window.days)?`in the ${fmt(x.window.days)} days to ${when} (the "Last week" count)`:`since ${dayOf(Date.parse(x.window.from))}, up to ${when}`;
+ const same=b.liquidity_usd===b.volume_24h_usd,only=g.volume+g.coingecko_liquidity+g.solana_reading,
+  parts=[g.volume?`${fmt(g.volume)} traded under $${fmt(b.volume_24h_usd)} in the day`:'',g.coingecko_liquidity?`${fmt(g.coingecko_liquidity)} had under $${fmt(b.liquidity_usd)} of liquidity by CoinGecko's own figure`:'',g.solana_reading?`${fmt(g.solana_reading)} had $${fmt(b.liquidity_usd)} or more by CoinGecko's figure but less when SHED read the pools on Solana`:''].filter(Boolean),
+  list=a=>a.length>1?`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:a.join(''),
+  why=[by.rule_b_liquidity_unknown?`${fmt(by.rule_b_liquidity_unknown)} trading with liquidity unknown`:'',by.no_coingecko_liquidity?`${fmt(by.no_coingecko_liquidity)} with no liquidity figure from CoinGecko`:'',by.no_volume?`${fmt(by.no_volume)} with no 24-hour figure`:''].filter(Boolean);
+ $('#howlt').textContent=`Of the ${fmt(n)} launches SHED followed that were made ${span}, ${fmt(L)} would count as still trading with a looser rule, $${fmt(r.liquidity_usd)} of liquidity and $${fmt(r.volume_24h_usd)} traded in a day as CoinGecko reports them. SHED asks for ${same?`$${fmt(b.liquidity_usd)} of each`:`$${fmt(b.liquidity_usd)} of liquidity and $${fmt(b.volume_24h_usd)} traded`} and reads the liquidity on Solana: ${fmt(M)}.`
+  +(only&&only<=L?` Of the ${fmt(only)} only the looser rule counts, ${list(parts)}.`:'')
+  +(k?` ${fmt(k)} more could not be judged both ways${why.length?` (${list(why)})`:''} and are in neither count.`:'');
+ el.hidden=false}
 // "How we count", liquidity read on Solana (data-analyst, 4 Dec): the rest of the rule paragraph for a snapshot made under
 // rules.liquidity_onchain, as codeText parts (text, code, text). Every figure is the snapshot's: the factors and programs from rules, the counts from run.onchain.
 function howChain(ru,uk){const oc=(snap.run&&snap.run.onchain)||null,N=Number.isFinite,pf=ru.liquidity_onchain_pool_factor,cf=ru.liquidity_onchain_curve_factor,pr=Array.isArray(ru.liquidity_onchain_programs)?ru.liquidity_onchain_programs.filter(x=>typeof x==='string'):[],
@@ -2368,7 +2386,7 @@ setLede();
 try{monthView()}catch(e){$('#month').hidden=true;$('#howm').hidden=true}
 {const st=[];if(H1)st.push(`week-one figures start once each launchpad has ${fmt(WEEK_MIN)} launches a week old${WK.at===null?'':`, ${wkWhen()}`}`);if(!MONTH&&MONTH_FROM)st.push(`30\u2011day figures ${st.length?'on':'start on'} ${dayOf(MONTH_FROM)}`);
  $('#ptext').textContent=`${LIVE?`Of the launches ${SAMPLED>N0?'shown':'SHED followed'} on each launchpad, the share`:'Share of tokens'} still trading ${H1?'one day':MONTH?'one week and one month':'one week'} after launch${st.length?` (${st.join('; ')})`:''}. Pick a launchpad to light up its scales on the gecko.`}
-howNote();howMark();howWarn();
+howNote();howMark();howWarn();try{howLooser()}catch(e){$('#howl').hidden=true}
 // the source line next to the controls: where the data shown comes from, and a link to "How we count"
 function srcNote(){const src=$('#src1'),a=document.createElement('a'),txt=MODE==='wallet'?(WSAMPLE?'This sample wallet is made up for the preview; a real wallet is read from CoinGecko and Solana RPC.':"This wallet's launchpad tokens, from CoinGecko data and Solana RPC."):LIVE?`Live CoinGecko data as of ${asOf}.`:'This preview uses sample data, not real launches.';
  a.href='#how';a.textContent='How we count';a.addEventListener('click',()=>{$('#how').open=true});
