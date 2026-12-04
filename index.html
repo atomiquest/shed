@@ -210,6 +210,20 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 @media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
+<script>
+/* Visit counts with GoatCounter (totals only), on the live site alone: never on localhost or a Vercel preview.
+   The page's query string (a ?t= mint) is never sent: the visit is counted as "/" and count.js's own copy of
+   location.search is dropped. Named clicks go through gcEvent, queued until count.js has loaded; if it is blocked,
+   nothing happens. */
+(function(){var q=[];window.gcEvent=function(n){q&&q.push(n)};if(location.hostname!=='shedgecko.vercel.app'){q=null;return}
+window.goatcounter={no_onload:true,no_events:true};
+var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.setAttribute('data-goatcounter','https://shedgecko.goatcounter.com/count');
+s.onload=function(){var g=window.goatcounter;if(!g||typeof g.get_data!=='function'||typeof g.count!=='function'){q=null;return}
+ var gd=g.get_data;g.get_data=function(v){var d=gd(v);delete d.q;return d};
+ window.gcEvent=function(n){try{g.count({path:n,title:n,referrer:'',event:true})}catch(e){}};
+ try{g.count({path:'/'})}catch(e){}var w=q;q=null;w.forEach(window.gcEvent)};
+s.onerror=function(){q=null};document.head.appendChild(s)})();
+</script>
 </head>
 <body>
 <main class="hero">
@@ -1818,9 +1832,10 @@ lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;co
  const fit=()=>{light();if(!NARROW.matches)return;const lo=stage.getBoundingClientRect().bottom-innerHeight,hi=statEl.getBoundingClientRect().top-8,dy=lo<=hi?Math.min(hi,Math.max(lo,0)):hi;
   if(Math.abs(dy)>.5)scrollBy({top:dy,behavior:RM?'auto':'smooth'})};
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'end':'center'});if(RM)fit();else afterScroll(fit)});
-$('#rand').addEventListener('click',()=>{let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
+$('#rand').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('random-token');let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
-$('#wcard').addEventListener('click',openWalletCard);$('#gcard').addEventListener('click',openGeckoCard);
+$('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-gecko');openGeckoCard()});
+$('#share').addEventListener('click',()=>window.gcEvent&&window.gcEvent('share-x'));
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
  dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(e.target===dlg&&downOut&&out(e))dlg.close();downOut=false})}
 dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus()});
@@ -1830,12 +1845,12 @@ dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.
  // phones share the picture through the share sheet; computers copy it and paste it into the post
  const PHONE=SHARE&&matchMedia('(pointer: coarse)').matches;
  $('#cpimg').hidden=PHONE||!CLIP;$('#shimg').hidden=!PHONE;$('#dhint').hidden=PHONE||!CLIP;
- $('#cpimg').addEventListener('click',()=>{const pr=cardPng.p,png=pr.then(b=>{if(!b)throw new Error('no image');return b});
+ $('#cpimg').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('copy-image');const pr=cardPng.p,png=pr.then(b=>{if(!b)throw new Error('no image');return b});
   // the promise goes straight into ClipboardItem, so Safari keeps the click
   navigator.clipboard.write([new ClipboardItem({'image/png':png})]).then(()=>msg('Copied. Paste it into your post.'),async()=>{msg(await pr?'Copying pictures is blocked here. Use Save image instead.':NOIMG);if(!await pr)makePng()})});
- $('#svimg').addEventListener('click',async()=>{const b=await cardPng.p;if(!b){msg(NOIMG);makePng();return}
+ $('#svimg').addEventListener('click',async()=>{window.gcEvent&&window.gcEvent('save-image');const b=await cardPng.p;if(!b){msg(NOIMG);makePng();return}
   const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=cardFile();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);msg(`Saved as ${a.download}.`)});
- $('#shimg').addEventListener('click',()=>{const c=cardPng;if(!c.file){if(c.done){msg(NOIMG);makePng()}else msg('Making the picture. Try again in a moment.');return}
+ $('#shimg').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-image');const c=cardPng;if(!c.file){if(c.done){msg(NOIMG);makePng()}else msg('Making the picture. Try again in a moment.');return}
   navigator.share({files:[c.file],text:postText()+' '+shareUrl(toks[cur])}).then(()=>msg(''),e=>{if(e?.name==='AbortError')return;msg(e?.name==='NotAllowedError'?'Sharing is blocked here. Use Save image instead.':NOIMG)})})}
 $('#copyaddr').addEventListener('click',async()=>{const o=$('#addrout'),m=toks[cur]?.mint;try{await navigator.clipboard.writeText(String(m));o.textContent='Copied'}catch(e){o.textContent='Copying is blocked here: '+m}});
 
@@ -2123,6 +2138,7 @@ async function lookup(raw,own=false){
  if(!addr){wst.textContent='Paste a Solana wallet address first, or connect a wallet.';return}
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)){wst.textContent="That doesn't look like a Solana address. Check it and try again.";return}
  if(navigator.onLine===false){wst.textContent="You seem to be offline. Check your connection and try again.";return}
+ window.gcEvent&&window.gcEvent('wallet-lookup');
  wst.textContent='Reading the wallet and checking each token with CoinGecko. This usually takes under 30 seconds.';
  const ac=typeof AbortController==='function'?new AbortController():null,slow=setTimeout(()=>{if(me===LOOK)wst.textContent='Still checking. Wallets with many tokens take longer; this stops after 45 seconds.'},12000),stop=setTimeout(()=>ac&&ac.abort(),45000);
  try{const r=await fetch('/api/wallet?address='+encodeURIComponent(addr),ac?{signal:ac.signal}:{});let j=null;try{j=await r.json()}catch(e){}
@@ -2263,7 +2279,7 @@ document.fonts&&document.fonts.ready.then(()=>{setLede();statMin()});
 const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage);
 requestAnimationFrame(frame);
 {const q=new URLSearchParams(location.search).get('t'),i=q&&MINT_RE.test(q)?toks.findIndex(t=>t.mint===q):-1;
- if(i>=0){started=true;playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();openCard(i);
+ if(i>=0){window.gcEvent&&window.gcEvent('token-link');started=true;playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();openCard(i);
   dlg.addEventListener('close',()=>{const u=new URL(location.href);u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)},{once:true})}}
 // start playing once the scene is mostly on screen
 if(!RM){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(T<DAYS&&!started){started=true;playing=true;label()}}},{threshold:.5});io.observe(stage)}
