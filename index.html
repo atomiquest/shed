@@ -204,6 +204,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .mtab tr.unfit td b,.mtab tr.unfit th b{color:var(--mute)}
 .month>p.msrc{max-width:none}.msrc{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin:8px 0 0;font-size:13px;color:var(--mute)}
 @media(max-width:640px){.mtab thead tr,.mtab tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}.mtab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mtab td::before{content:attr(data-h);display:block;font-size:13px;color:var(--hint)}.mtab tbody th{grid-column:1/-1;width:auto;padding-bottom:2px}.mtab tbody td{border-top:0;padding-top:2px}.mtab td b{font-size:18px}}
+/* the survivors census: one band under the hero, its line the band's headline in the stat's display voice; on a desktop the
+   note and the lockup sit beside it, under the scene's column, so the band stays short. The heading is for screen readers */
+.census{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
+.cline{margin:0;max-width:40ch;color:var(--ink);font:500 clamp(21px,2.1vw,28px)/1.25 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-wrap:pretty}
+.cnote{margin:12px 0 0;max-width:72ch;color:var(--mute);font-size:15px;text-wrap:pretty}
+.census .msrc{margin-top:4px}.census .hlink{display:inline-flex;align-items:center;min-height:44px;color:var(--skin2);font-size:14px}
+@media(min-width:861px){.census{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 clamp(24px,4vw,56px);align-items:start}.cline{grid-row:1/3}.cnote{margin:4px 0 0}}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;max-width:1400px;margin:0 auto;font-size:14px;color:var(--mute)}
 .foot a{color:var(--skin2);display:inline-flex;align-items:center;min-height:44px}
 dialog{width:min(820px,94vw);padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--deep);color:var(--ink)}
@@ -295,6 +302,14 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <p class="msrc" id="wsrc"><span id="wsrct">"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
  </div>
 </section>
+<!-- the survivors census (docs/PLAN.md, item 0c): every Pump.fun launch, one dated run, from data/census.json only (censusLine).
+     Hidden unless both counts are complete; never in the survival panel, never a rate -->
+<section class="band census" id="census" aria-labelledby="cenh" hidden>
+ <h2 class="sr" id="cenh">All of Pump.fun</h2>
+ <p class="cline" id="cline"></p>
+ <p class="cnote" id="cnote"></p>
+ <p class="msrc"><a class="hlink" href="#how" id="chow">How we count</a><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+</section>
 <section class="band panel">
  <h2>Survival by launchpad</h2>
  <p id="ptext">Of the launches SHED followed on each launchpad, the share still trading one week after launch. Pick a launchpad to light up its scales on the gecko.</p>
@@ -321,6 +336,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <p id="howm" hidden><b>A month later.</b> <span id="howmt"></span></p>
  <p><b>Your wallet.</b> A lookup finds the tokens a wallet has traded with CoinGecko's <code>/onchain/wallets/{address}/pnl</code> (the token list only, never a profit figure) or <code>/onchain/networks/solana/wallets/{address}/trades</code>, and the tokens it holds from Solana RPC (<code>getTokenAccountsByOwner</code>). Each token is then checked with <code>/onchain/networks/solana/tokens/multi</code> and its 4-hour <code>/onchain/networks/solana/tokens/{address}/ohlcv</code> candles, under the same rule as the gecko above.<span id="howwm" hidden> The test of liquidity at the 24-hour mark is for the launches SHED follows only, so the wallet comparison leaves it out on both sides.</span> The SOL in a wallet's stopped token accounts is read from Solana RPC, and its dollar value uses CoinGecko's <code>/simple/price</code>.</p>
  <p id="howw" hidden><b>Warning signs.</b> <span id="howwt"></span></p>
+ <p id="howc" hidden><b>All of Pump.fun.</b> <span id="howct"></span></p>
  <p><b>Whose labels.</b> "Still trading", "dropped off", "liquidity unknown", "trading now" (those two together), warning signs, loosening, copycat notes (a card says how many launches in the data shown share its ticker; the contract address tells them apart) and the wallet comparison are SHED's own labels, worked out from <span id="wlfrom">CoinGecko data</span>. They are not CoinGecko fields. A liquidity figure marked "read on Solana by SHED" is SHED's own reading of a pool's accounts on Solana, not a CoinGecko figure.</p>
 </details>
 <footer class="band foot"><a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">Data powered by CoinGecko API</a><span>Built for the Long Tail hackathon on Solana</span></footer>
@@ -2395,6 +2411,26 @@ $('#psrc').hidden=!LIVE;
 $('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));$('#lgw').hidden=!WS;
 if(LIVE&&lqAll())$('#wlfrom').textContent="CoinGecko data and, for liquidity, SHED's own reading of pools on Solana";
 if(LIVE)$('#note').textContent=`A token is "still trading" while ${ruleShort()}. That label and "dropped off" are SHED's, from CoinGecko data${lqAll()?" and SHED's own reading of pools on Solana":''}, not CoinGecko fields; live data as of ${asOf}.${FS&&FS.per_launchpad_per_hour>0?` SHED follows up to ${fmt(FS.per_launchpad_per_hour)} launches an hour on every launchpad, so each row is that launchpad's own figure, and there is no rate for all of them together.`:''}${H1&&RTON?' Day-one figures count only launches sampled at a random time in their hour; How we count, below, says why.':H1&&!$('#month').hidden?' The day-one figures come from the newest launches of each hour and run high: when an hour ends on a 4-hour candle boundary, a launch\'s first-hour trading counts toward its first day. "A month later" picks launches at random across a whole week.':''}${markLine(H1?1:7)}`;
+/* the survivors census (docs/PLAN.md, item 0c, "N counted"): one dated run over every Pump.fun launch since the span's start, read
+   from data/census.json only. Shown only when the file loads with both counts complete, otherwise nothing at all. N comes from
+   Solana and M from CoinGecko's lists with every age mixed, so never a rate or a percentage; "still traded" is SHED's label */
+function censusLine(c){
+ const h=c&&c.headline,sp=c&&c.span,ru=c&&c.rules||{},L=c&&c.launches||{};
+ if(!h||h.m_is_complete!==true||h.n_is_complete!==true||!sp)return;
+ const ok=v=>Number.isFinite(v)&&v>=0,at=Date.parse(h.checked_at),from=Date.parse(sp.launched_from),cut=Date.parse(sp.launched_before);
+ if(![h.m,h.k,h.n,h.n_low,h.n_high].every(ok)||!(h.n>0)||h.k>h.m||!(h.n_low<=h.n&&h.n<=h.n_high)||[at,from,cut].some(Number.isNaN))return;
+ const S=' ',hm=v=>new Date(v).toISOString().slice(11,16),day=v=>dayOf(v).replace(' ',S),when=v=>`${day(v)}, ${hm(v)}${S}UTC`;
+ // "about": two significant figures, in millions from a million up
+ const about=n=>{if(n>=1e6)return `${Math.round(n/1e5)/10}${S}million`;const q=10**Math.max(0,Math.floor(Math.log10(n))-1);return fmt(Math.round(n/q)*q)};
+ const usd=v=>`$${fmt(v)}`,pct=(String(L.interval||'').match(/(\d+(?:\.\d+)?)%/)||[])[1],ns=L.sample&&ok(L.sample.size)?L.sample.size:null;
+ $('#cline').textContent=`Since ${day(from)}, about ${about(h.n)} tokens launched on Pump.fun. On ${when(at)}, ${h.m?`at least ${fmt(h.m)} of them still traded, ${h.k?fmt(h.k):'none'} of those more than a week old`:'none of them was found still trading'}.`;
+ const rule=ok(ru.alive_reserve_usd)&&ok(ru.volume_24h_usd)?`: at least ${usd(ru.alive_reserve_usd)} in liquidity and ${usd(ru.volume_24h_usd)} traded in the 24 hours before`:'';
+ $('#cnote').textContent=`"Still traded" is SHED's label, not a CoinGecko field, from CoinGecko data and SHED's reads of pools on Solana${rule}. The launch count is estimated from Pump.fun's creation transactions on Solana. "At least", because tokens trading only away from Pump.fun and PumpSwap are missed. Not a survival rate: the two counts come from different sources, and the survivors are of every age.`;
+ const un=ok(h.trading_liquidity_unknown)?h.trading_liquidity_unknown:null,wn=ok(h.m_with_warning_signs)?h.m_with_warning_signs:null;
+ codeText($('#howct'),[`One run: every Pump.fun launch from ${dayOf(from)} to ${when(cut)}, the run's start, judged on ${when(at)}. The launch count comes from Pump.fun's creation transactions on Solana: every successful transaction its mint authority signed in that span is listed with Solana RPC `,'getSignaturesForAddress',`, and ${ns?`a random sample of ${fmt(ns)}`:'a random sample'} of them is read in full with `,'getTransaction',` to see how many created a token. So the count is about ${fmt(h.n)}, with a ${pct?`${pct}% `:''}interval of ${fmt(h.n_low)} to ${fmt(h.n_high)}; the line above rounds it. The tokens still trading were found in CoinGecko's lists of Pump.fun and PumpSwap pools created in the span (`,EP.mega,`, every page, read twice), then judged by the rule the gecko uses: `,EP.multi,`, checked against 4-hour candles, with liquidity read on Solana by SHED. ${fmt(h.m)} is a lower bound: a token trading only on other exchanges, or one CoinGecko lists no Pump.fun curve for, is missed.${un!==null?` ${un?fmt(un):'No'} more traded with liquidity unknown and ${un===1?'is':'are'} not counted.`:''}${wn!==null&&h.m?` ${wn?fmt(wn):'None'} of the ${fmt(h.m)} show${wn===1?'s':''} warning signs.`:''} "More than a week old" means launched more than a week before the run and trading at it, not trading every day in between. There is no rate: the launch count comes from Solana and the survivors from CoinGecko's lists, of every age.`]);
+ $('#census').hidden=false;$('#howc').hidden=false}
+$('#chow').addEventListener('click',()=>{$('#how').open=true});
+fetch('data/census.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{try{censusLine(c)}catch(e){$('#census').hidden=true;$('#howc').hidden=true}});
 build();schedule();capSrc();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
 document.fonts&&document.fonts.ready.then(()=>{setLede();statMin()});
 const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage);

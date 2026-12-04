@@ -15,6 +15,7 @@ Decided 2 Dec 2026 by atomiquest: study C from `docs/research/motion-study/`. Th
 9. **The scrubber is the launch timeline** (kept from study A): dates along it, so you can still find which days left survivors.
 10. **Wallet view:** the same scene with the wallet's tokens, the tail sized to the wallet.
 11. **Attribution** stays right next to the scene.
+12. **All of Pump.fun** (the survivors census, 4 Dec): a band under the hero (under the wallet's facts when a wallet is shown), above "Survival by launchpad" and never inside it. One line in the stat's display type, every figure from `data/census.json`: "Since {launched_from}, about {N, rounded in code} tokens launched on Pump.fun. On {checked_at, UTC}, at least {M} of them still traded, {K} of those more than a week old." Beside it on a desktop (under the scene's column), below it on phones: a note that "still traded" is SHED's label from CoinGecko data and SHED's reads on Solana, why "about" and "at least", and that it is not a rate; then "How we count" and the GeckoTerminal lockup. Shown only when the file loads with `m_is_complete` and `n_is_complete` true; otherwise nothing, no placeholder. The heading ("All of Pump.fun") is for screen readers only; How we count has the method under the same name.
 
 ## Data mapping
 
