@@ -156,7 +156,7 @@ The hackathon added a Seeker Mobile Apps track (native Android only, wrapped web
 
 ## Note for the storyteller, 4 Dec: the crowd (OG SHED)
 
-At least nine other entries in our track are launchpad survival studies; all we read are dashboards (curves, tables), none draws anything, and most count a token alive on reported volume. SHED's two edges for the README, demo and post: the gecko (the only illustrated, shareable take found) and the strictest bar (reserves read on Solana; with item 0b answer 1, the 24-hour mark checked on-chain): "volume can be faked; an empty pool can't hide on-chain". Never name another entry. Details: `docs/research/competitors-4-dec.md`.
+Many other entries in our track are launchpad survival studies; the ones OG SHED looked at are dashboards (curves, tables), none draws anything, and most count a token alive on reported volume. SHED's two edges for the README, demo and post: the gecko (the only illustrated, shareable take found) and the strictest bar (reserves read on Solana; with item 0b answer 1, the 24-hour mark checked on-chain): "volume can be faked; an empty pool can't hide on-chain". Never name another entry, here or anywhere public. Details stay outside the repo, in the team's private project ("competitors-4-dec").
 
 ## Item 0d, a visit counter: GoatCounter (4 Dec, atomiquest: "wanna see how many people come when I make the post on X")
 
