@@ -16,19 +16,23 @@
 //                                                   10 at 2 an hour), 1 per 30 launches followed, and 1 per launch
 //                                                   whose history is fetched (quiet dropped-off tokens are reused
 //                                                   from a previous snapshot under 20 hours old with the same rules;
-//                                                   REUSE_AUDIT fetches a slice of them anyway): estimated on 4 Dec at
-//                                                   about 1,800 calls a run with 5,000 launches and 2,000 with 11,000
-//                                                   (517 to 706 a run at 2 an hour with 1,600); every
+//                                                   REUSE_AUDIT fetches a slice of them anyway): re-estimated from the
+//                                                   first run at 6 an hour (4 Dec 14:39: 24 launches an hour, 2.63
+//                                                   calls per history) at about 1,500 to 1,700 calls a run 6 hours
+//                                                   apart with 4,000 to 5,000 launches, 1,700 to 1,900 with 10,000,
+//                                                   about 500 more 12 hours apart (517 to 706 a run at 2 an hour with
+//                                                   1,600); every launch's history when the last snapshot is over 20
+//                                                   hours old, and every
 //                                                   launch's history on the first run after a rule change; plus 1
 //                                                   call per fetched launch for its list of pools, and 1 per pool
 //                                                   of each fetched launch that has more than one pool (POOLS:
 //                                                   about 2 for a launch that left its launch pool); plus 1
 //                                                   call per token still trading for its warning signs (WARN; about
 //                                                   20 to 50 a run, never more than WARN.max_calls)
-//                                                   plus, for the tokens CoinGecko reports under $10 of liquidity
-//                                                   that are at the volume bar (16 to 38 a run on 2 to 4 Dec), their
-//                                                   pools read on Solana: 2 to 6 RPC calls (getMultipleAccounts, 100
-//                                                   accounts a call) and 1 CoinGecko call for the quote tokens' prices
+//                                                   plus, for every token at the volume bar (158 in the 4 Dec 14:39
+//                                                   snapshot), its pools read on Solana: about 9 RPC calls for those
+//                                                   158 (getMultipleAccounts, 100 accounts a call) and 1 CoinGecko
+//                                                   call for the quote tokens' prices
 //   node scripts/fetch-snapshot.mjs --limit 40      quick test run: at most 40 launches, registry not written
 //   node scripts/fetch-snapshot.mjs --rejudge data/snapshot.json --out /tmp/x.json --quote-prices prices.json
 //                                                   offline check of a rule change, no CoinGecko call and no key: judges
@@ -78,9 +82,20 @@ const REJUDGE = args.rejudge && args.rejudge !== 'true' ? args.rejudge : null; /
 // pools hold. "Unknown" is left for a read that failed (lqw says why) on a token SHED has never read under the bar:
 // judged by the trading bar alone and labelled so. A failed read after a reading under the bar keeps that reading
 // (RULES.liquidity_remembered). Never a pass on liquidity from a figure SHED doesn't have.
-// Not changed (atomiquest's open decisions): where CoinGecko reports liquidity_unknown_below_usd or more its figure is
-// used as it is, although on 4 Dec it stood at $15,813 to $137,327 for six emptied pools and counts a curve's unsold
-// tokens; and no drop-off is dated from the chain (RULES.drop_off_liquidity).
+// Every token at the volume bar (atomiquest's answers 2 and 3, 4 Dec 13:45): CoinGecko's figure of
+// liquidity_unknown_below_usd or more can be wrong too, and always on the high side where SHED has measured it: on
+// 4 Dec it stood at $15,813 to $137,327 for six emptied PumpSwap pools, and on a curve it counts the unsold tokens (two
+// Meteora DBC curves CoinGecko put at $1,970 and $1,977 at 14:34 UTC had a quote reserve of 0 SOL within the hour, the
+// whole supply back on the curve; their quote vaults held 0.03 and 0.06 SOL, which the curve does not count as its
+// reserve). So step 3b now
+// reads every fetched token at the volume bar, whatever CoinGecko reports, and a reading that succeeds is rule B's
+// liquidity. What stands when the read fails is RULES.liquidity_precedence (judgeLiquidity in the module): a reading
+// SHED remembers under the bar; else CoinGecko's figure where it is under the bar (it can fail a token, never pass
+// it); else "liquidity unknown". One exception until the Pump.fun and LaunchLab curve readers exist (answer 4): a
+// token whose main pool is still on such a curve has nothing SHED can read, so CoinGecko's figure stands for it as it
+// did before, and run.onchain counts those tokens (no_reader_main_pool, no_reader). A curve's reserve is counted once
+// (answer 3: as built, ONCHAIN_RULE.curve_factor).
+// Not changed (answer 1, still to build): no drop-off is dated from the chain (RULES.drop_off_liquidity).
 // That 24-hour figure is the token's volume_usd.h24 from tokens/multi: it covers exactly 24 hours, it is
 // the figure the token card prints as "traded in the last 24 hours", and the wallet lookup uses the same one. Where
 // it is missing, or the run's check below finds it undercounting the candles, the 4-hour candles that started in
@@ -114,14 +129,17 @@ const REJUDGE = args.rejudge && args.rejudge !== 'true' ? args.rejudge : null; /
 const RULES = {
   alive_reserve_usd: 5000,
   volume_24h_usd: 5000,
-  liquidity_from: 'lq on each token. pool: the main pool reserve_in_usd (tokens/multi top_pools: the token\'s pool with the most liquidity now), where CoinGecko reports liquidity_unknown_below_usd or more. chain: SHED\'s own reading on Solana (liquidity_onchain), where CoinGecko reports less or nothing and the token is at volume_24h_usd. unknown: neither (liquidity_unknown)',
+  liquidity_from: 'lq on each token. chain: SHED\'s own reading on Solana (liquidity_onchain), made for every token at volume_24h_usd whatever CoinGecko reports; rg on such a token is CoinGecko\'s figure for the main pool, kept beside it and not used by the rule. pool: the main pool reserve_in_usd from CoinGecko (tokens/multi top_pools: the token\'s pool with the most liquidity now), of liquidity_unknown_below_usd or more: on a token under volume_24h_usd, which is not read; on a token at volume_24h_usd only when the read failed and liquidity_precedence lets the figure stand (lqw says why the read failed). unknown: neither (liquidity_unknown)',
   liquidity_unknown_below_usd: 10,
-  liquidity_onchain: `${ONCHAIN_RULE.text}; read on every run for each token CoinGecko reports under liquidity_unknown_below_usd (or not at all) whose 24-hour volume is at volume_24h_usd (a token under volume_24h_usd has dropped off whatever its pools hold, so it is not read); a reading under alive_reserve_usd is a measurement and the token fails rule B`,
+  liquidity_onchain: `${ONCHAIN_RULE.text}; read on every run for each token whose 24-hour volume is at volume_24h_usd, whatever CoinGecko reports for it (a token under volume_24h_usd has dropped off whatever its pools hold, so it is not read); the reading is rule B's liquidity: under alive_reserve_usd it is a measurement and the token fails`,
+  liquidity_onchain_scope: 'volume_24h_usd',
+  liquidity_precedence: ONCHAIN_RULE.precedence,
+  liquidity_onchain_reader_pending: ONCHAIN_RULE.reader_pending,
   liquidity_onchain_pool_factor: ONCHAIN_RULE.pool_factor,
   liquidity_onchain_curve_factor: ONCHAIN_RULE.curve_factor,
   liquidity_onchain_programs: ONCHAIN_RULE.programs,
-  liquidity_unknown: 'lq unknown: CoinGecko reports under liquidity_unknown_below_usd and SHED has no reading. On a token under volume_24h_usd it was not read: it has dropped off whatever its pools hold. On a token at volume_24h_usd the read on Solana failed (lqw says why) and no earlier read found it under alive_reserve_usd: it is judged by volume_24h_usd alone and shown as trading, liquidity unknown',
-  liquidity_remembered: 'a token whose read fails this run, and whose last successful read (liq in data/registry.json) was under alive_reserve_usd, keeps that reading (lq chain, lqm = when it was read, lqw = why this run\'s read failed) and stays dropped off while CoinGecko still reports under liquidity_unknown_below_usd; a remembered reading at alive_reserve_usd or over is never carried',
+  liquidity_unknown: 'lq unknown: SHED has no reading and no CoinGecko figure the rule may use. On a token under volume_24h_usd (not read: it has dropped off whatever its pools hold) CoinGecko reports under liquidity_unknown_below_usd or nothing. On a token at volume_24h_usd the read on Solana failed (lqw says why), no earlier read stands (liquidity_remembered), and CoinGecko reports either under liquidity_unknown_below_usd or alive_reserve_usd or more, which is not a pass without a reading (r is then CoinGecko\'s figure, not used): it is judged by volume_24h_usd alone and shown as trading, liquidity unknown',
+  liquidity_remembered: 'a token whose read fails this run, and whose last successful read (liq in data/registry.json) was under alive_reserve_usd, keeps that reading (lq chain, lqm = when it was read, lqw = why this run\'s read failed) and stays dropped off: while CoinGecko reports under alive_reserve_usd for its main pool, and also when CoinGecko reports alive_reserve_usd or more for a pool that reading covered: the pool it was made on (liq.pool) or CoinGecko\'s main pool at the time where the reading found it smaller or a closed curve (liq.main). SHED measured that pool; CoinGecko\'s figure for an emptied pool can stay high. Where CoinGecko reports alive_reserve_usd or more for a pool the reading did not cover, the old reading says nothing about that pool and the token is liquidity unknown. A remembered reading at alive_reserve_usd or over is never carried',
   volume_24h_from: 'tokens/multi volume_usd.h24 (token, all pools); the 4-hour candles that started in the last 24 hours where it is missing, fails the run check (v24_source), or is not backed by the candles (h24_max_over_candles)',
   h24_max_over_candles: 1.5,
   h24_backed: 'volume_usd.h24 at volume_24h_usd or more is believed only up to h24_max_over_candles times the 4-hour candles of the last 28 hours (history_from), after up to 3 more of its top pools are read where they were not yet; otherwise the candles are used',
@@ -132,15 +150,18 @@ const RULES = {
 // RULES keys that only say where liquidity comes from. A dropped-off token is reused from the previous snapshot only
 // when both runs' v24 together are under volume_24h_usd (canReuse), and what is reused is its drop-off from candles,
 // loosening, cause, peak and series: a liquidity cause needs v24 at the bar, so it is never reused, and nothing reused
-// depends on these keys. A change to them alone therefore keeps the history cache (4 Dec: the on-chain reading).
+// depends on these keys. A change to them alone therefore keeps the history cache (4 Dec: the on-chain reading, then
+// its reach to every token at the volume bar: those are never reused, so reading them changes no reused result).
 // drop_off itself is unchanged since 3 Dec and still compared.
-const RULES_NOT_HISTORY = ['liquidity_from', 'liquidity_onchain', 'liquidity_onchain_pool_factor', 'liquidity_onchain_curve_factor', 'liquidity_onchain_programs', 'liquidity_unknown', 'liquidity_remembered', 'drop_off_liquidity'];
+const RULES_NOT_HISTORY = ['liquidity_from', 'liquidity_onchain', 'liquidity_onchain_scope', 'liquidity_precedence', 'liquidity_onchain_reader_pending', 'liquidity_onchain_pool_factor', 'liquidity_onchain_curve_factor', 'liquidity_onchain_programs', 'liquidity_unknown', 'liquidity_remembered', 'drop_off_liquidity'];
 const historyRules = r => JSON.stringify(Object.fromEntries(Object.entries(r || {}).filter(([k]) => !RULES_NOT_HISTORY.includes(k))));
-// The read on Solana (step 3b). max_tokens: most tokens read in one run (the rest keep lq unknown, lqw "not read: over
-// the run limit"); max_seconds: the step's time limit; call_ms: one RPC call's timeout (one retry, in the module).
-const ONCHAIN = { max_tokens: 300, max_seconds: 120, call_ms: 10000, pause_public_ms: 450, pause_ms: 50 };
+// The read on Solana (step 3b). max_tokens: most tokens read in one run, the ones with most volume first (the rest are
+// judged as a failed read, lqw "not read: over the run limit"); max_seconds: the step's time limit; call_ms: one RPC
+// call's timeout (one retry, in the module). max_pools: most pools read for one token, a page of CoinGecko's pool
+// list (a token with more known pools has a pool unread, so no figure under the bar is given for it).
+const ONCHAIN = { max_tokens: 300, max_pools: 20, max_seconds: 120, call_ms: 10000, pause_public_ms: 450, pause_ms: 50 };
 // snapshot.source: where every figure comes from.
-const SOURCE = 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, the token\'s pool list, and pool OHLCV for launches with more than one pool; tokens info for warning signs; onchain simple token price for the quote tokens of pools read on Solana). Solana RPC (getMultipleAccounts): pool reserves read by SHED for tokens CoinGecko reports under rules.liquidity_unknown_below_usd (lq chain; rules.liquidity_onchain). That figure is SHED\'s, not CoinGecko\'s';
+const SOURCE = 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, the token\'s pool list, and pool OHLCV for launches with more than one pool; tokens info for warning signs; onchain simple token price for the quote tokens of pools read on Solana). Solana RPC (getMultipleAccounts): pool reserves read by SHED for every token at rules.volume_24h_usd (lq chain; rules.liquidity_onchain, rules.liquidity_precedence). That figure is SHED\'s, not CoinGecko\'s';
 // The pools of one launch read by address in step 3 (RULES.history_from). read_max: the launch pool and the pools
 // remembered are always read; its main pool and the pools CoinGecko lists for the token join, in CoinGecko's order,
 // while the launch has fewer than this many (the launch pool plus remember_max, so every pool read can be remembered).
@@ -381,7 +402,8 @@ function loadPrevious(now) {
 // every later fetch of its history reads them again (step 3), so a history can't lose a pool from one run to the next.
 // alive: the time (ms) of the last run that counted the launch as still trading; its drop-off is never dated before it.
 // liq (from 4 Dec): SHED's last successful read of the launch's liquidity on Solana (step 3b): { at: the run's time
-// (ms), usd, pool: the pool the figure is from, slot, under?: the time (ms) of the first run that read it under
+// (ms), usd, pool: the pool the figure is from, slot, main?: CoinGecko's main pool at the time, where it is another
+// pool the reading covered (smaller, or a closed curve), under?: the time (ms) of the first run that read it under
 // alive_reserve_usd, removed by a read at the bar or over }. Read back only by RULES.liquidity_remembered (a failed
 // read after a reading under the bar); under is data for a later decision on dating and is used by no figure.
 // alive_bars: the two bars of rule B those marks were made under; marks made under other bars are dropped.
@@ -767,11 +789,13 @@ async function main() {
       else imgCount.none++;
     }
   }
-  // The liquidity rule B judges (RULES.liquidity_from): CoinGecko's figure for the main pool where it is at
-  // liquidity_unknown_below_usd or over (lq 'pool'). Under that, or for a token tokens/multi leaves out, lq is
-  // 'unknown' for now: step 3b reads the pools on Solana for those at the volume bar (lq 'chain').
+  // The liquidity rule B judges (RULES.liquidity_from), as far as CoinGecko gives it: its figure for the main pool
+  // where it is at liquidity_unknown_below_usd or over (lq 'pool'); under that, or for a token tokens/multi leaves
+  // out, lq 'unknown'. That is final only for a token under the volume bar. Step 3b reads the pools on Solana for
+  // every fetched token at the volume bar and judges it again (lq 'chain', or RULES.liquidity_precedence if the read
+  // fails). liqCg keeps CoinGecko's figure beside whatever the rule ends up using.
   for (const t of list) {
-    t.liq = t.inMulti ? t.reserve : NaN;
+    t.liq = t.inMulti ? t.reserve : NaN; t.liqCg = t.liq;
     ({ lq: t.lq, liq: t.liq } = judgeLiquidity({ reported: t.liq, unknownBelow: RULES.liquidity_unknown_below_usd, bar: RULES.alive_reserve_usd }));
     t.lqw = null; t.lqm = null;
   }
@@ -974,7 +998,7 @@ async function main() {
     if (!h24High(t)) { h24HighRun.backed++; continue; }
     t.h24Unbacked = true; h24HighRun.not_backed++;
     h24HighRun.not_backed_by_launchpad[t.lp] = (h24HighRun.not_backed_by_launchpad[t.lp] || 0) + 1;
-    if (liqOk(t) && t.candle24 < V) { // still trading on volume_usd.h24, not on its candles (before step 3b: a token CoinGecko reports under $10 counts here whatever its pools hold)
+    if (liqOk(t) && t.candle24 < V) { // still trading on volume_usd.h24, not on its candles (before step 3b, so on CoinGecko's liquidity figure: a token it reports under $10 counts here whatever its pools hold)
       h24HighRun.no_longer_trading++;
       h24HighRun.no_longer_trading_by_launchpad[t.lp] = (h24HighRun.no_longer_trading_by_launchpad[t.lp] || 0) + 1;
     }
@@ -1021,14 +1045,24 @@ async function main() {
     else if (Number.isFinite(t.vol24)) { t.v24 = t.vol24; fromH24++; } // reused, so under the bar either way
     else t.v24 = null;
   }
-  // 3b. Liquidity read on Solana (RULES.liquidity_onchain), now that v24 is settled: for the fetched tokens CoinGecko
-  //     reports under liquidity_unknown_below_usd that are at the volume bar. Nothing here can stop the snapshot: on
-  //     any failure the tokens keep lq 'unknown' (or their last reading under the bar) and run.onchain says why.
+  // 3b. Liquidity read on Solana (RULES.liquidity_onchain), now that v24 is settled: for every fetched token at the
+  //     volume bar (a token at the bar is never reused, so that is every token at the bar). Nothing here can stop the
+  //     snapshot: a read that fails is judged by RULES.liquidity_precedence, and if the whole step stops, every token
+  //     at the bar is judged as a failed read (never a pass on CoinGecko's figure alone).
   let onchainRun;
   try { onchainRun = await onchainStep(list.filter(t => t.fetched), registry, now, { prices: quotePrices, pricesFrom: 'CoinGecko /onchain/simple/networks/solana/token_price' }); }
   catch (e) {
     onchainRun = { ...onchainBlank(), error: redact(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 160) };
-    console.log(`\nLiquidity on Solana: the step stopped, tokens keep the liquidity they had: ${onchainRun.error}`);
+    // every fetched token at the volume bar, also one the step had judged before it stopped: one way of counting
+    const why = 'not read: the read on Solana stopped';
+    for (const t of list) {
+      if (!t.fetched || !(Number.isFinite(t.v24) && t.v24 >= V)) continue;
+      const j = judgeLiquidity({ reported: t.liqCg, read: { ok: false, reason: why }, last: registry.tokens[t.mint]?.liq, mainPool: t.mainPool, unknownBelow: RULES.liquidity_unknown_below_usd, bar: RULES.alive_reserve_usd });
+      t.lq = j.lq; t.liq = j.liq; t.lqw = j.lqw ?? null; t.lqm = j.lqm ?? null;
+      onchainRun.at_volume_bar++; onchainRun.asked++; onchainRun.failed++; onchainRun.failed_by_reason[why] = (onchainRun.failed_by_reason[why] || 0) + 1;
+      if (j.lq === 'chain') onchainRun.remembered++; else if (j.lq === 'pool') onchainRun.coingecko_under_bar++; else onchainRun.unknown++;
+    }
+    console.log(`\nLiquidity on Solana: the step stopped (${onchainRun.error}); ${onchainRun.failed} tokens at the volume bar judged as a failed read: ${onchainRun.remembered} keep an earlier reading under the bar, ${onchainRun.coingecko_under_bar} stay under the bar on CoinGecko's figure, ${onchainRun.unknown} are liquidity unknown.`);
   }
   // Status, drop-off and loosening for every fetched token, judged on the same v24 the snapshot writes.
   for (const t of list) if (t.fetched) finalize(t);
@@ -1128,7 +1162,7 @@ async function main() {
     const by = a => Object.entries(a.reduce((m, t) => ((m[t.lp] = (m[t.lp] || 0) + 1), m), {})).map(([k, n]) => `${k} ${n}`).join(', ') || 'none';
     const unk = scene.filter(t => t.lq === 'unknown'), lpd = unk.map(t => t.launchpadDetails).filter(x => x && typeof x === 'object');
     console.log(`Liquidity: CoinGecko's main pool for ${scene.filter(t => t.lq === 'pool').length}, read on Solana for ${scene.filter(t => t.lq === 'chain').length} (${by(scene.filter(t => t.lq === 'chain'))}; ${scene.filter(t => t.lq === 'chain' && t.lqm).length} of them a reading remembered from an earlier run), unknown for ${unk.length} (${by(unk)}); token total under 99% of the main pool: ${scene.filter(t => Number.isFinite(t.totalReserve) && t.totalReserve < 0.99 * t.reserve).length}; total at least $${RULES.alive_reserve_usd} where the main pool is under it: ${scene.filter(t => t.totalReserve >= RULES.alive_reserve_usd && t.reserve < RULES.alive_reserve_usd).length}.`);
-    console.log(`  liquidity unknown and trading at the bar (a failed read, never read under the bar): ${unk.filter(t => t.alive).length} (${by(unk.filter(t => t.alive))})${unk.filter(t => t.alive).length ? ': ' + unk.filter(t => t.alive).slice(0, 30).map(t => `${t.mint.slice(0, 6)} ${t.lqw || 'no reason recorded'}`).join('; ') : ''}; launchpad_details on ${lpd.length} of the unknown: completed ${lpd.filter(x => x.completed === true).length}, not completed ${lpd.filter(x => x.completed === false).length}.`);
+    console.log(`  liquidity unknown and trading at the bar (a failed read, no earlier reading under the bar, and no CoinGecko figure under it): ${unk.filter(t => t.alive).length} (${by(unk.filter(t => t.alive))})${unk.filter(t => t.alive).length ? ': ' + unk.filter(t => t.alive).slice(0, 30).map(t => `${t.mint.slice(0, 6)} ${t.lqw || 'no reason recorded'}`).join('; ') : ''}; launchpad_details on ${lpd.length} of the unknown: completed ${lpd.filter(x => x.completed === true).length}, not completed ${lpd.filter(x => x.completed === false).length}.`);
   }
 
   // 5. One-off coverage check, after the snapshot is safely written. Skipped once data/coverage.json exists.
@@ -1631,13 +1665,15 @@ const liquidityCause = t => `${t.lq === 'pool' ? 'Main pool' : 'Pools'} under $$
 
 // One token as the snapshot writes it. r: liquidity in USD as rule B used it (lq 'pool': CoinGecko's figure for the
 // main pool; lq 'chain': SHED's reading on Solana, the last successful one when lqm is there); with lq 'unknown', the
-// figure CoinGecko reported (under rules.liquidity_unknown_below_usd, or 0 if none), which the rule does not use.
+// figure CoinGecko reported (0 if none), which the rule does not use. rg, with lq 'chain' only: CoinGecko's figure
+// for the main pool beside SHED's reading, for anyone comparing the two; the rule does not use it.
 // lqw: why this run's read on Solana failed. lqm: when the reading in r was made, if not on this run.
 function tokenRecord(t, day) {
   return {
     s: t.symbol, n: t.name, m: t.mint, lp: t.lp, p: t.mainPool,
     L: day(t.created), D: t.death === null ? null : day(t.death), S: t.loose === null ? null : day(t.loose),
     c: t.cause, pk: Math.round(t.peak), r: Math.round(Number.isFinite(t.liq) ? t.liq : 0), lq: t.lq,
+    ...(t.lq === 'chain' && Number.isFinite(t.liqCg) ? { rg: Math.round(t.liqCg) } : {}),
     ...(t.lqw ? { lqw: t.lqw } : {}),
     ...(Number.isFinite(t.lqm) ? { lqm: new Date(t.lqm).toISOString() } : {}),
     v: t.series.map(Math.round),
@@ -1654,56 +1690,87 @@ function tokenRecord(t, day) {
 
 // ---------------------------------------------------------------------------------------------
 // Step 3b: liquidity read on Solana (RULES.liquidity_onchain; lib/onchain-liquidity.js).
-// For each token given whose liquidity CoinGecko reports under liquidity_unknown_below_usd (lq 'unknown' after step 2)
-// and whose v24 is at the volume bar: every pool known for it is read in batches, and judgeLiquidity() decides what
-// rule B uses. Sets t.lq, t.liq, t.lqw and t.lqm, and records each successful read in the registry (liq: data only).
-// run.onchain: asked = tokens read this run; read = of those, read; under_bar / at_bar = how the readings stand
-// against alive_reserve_usd; failed = reads that failed, by reason in failed_by_reason; remembered = failed reads that
-// keep an earlier reading under the bar (RULES.liquidity_remembered); unknown = failed reads left unknown (judged by
-// trading alone); not_asked_over_limit = tokens beyond ONCHAIN.max_tokens, left unknown; rpc = 'SOLANA_RPC_URL' or
-// 'public' (never the URL); rpc_calls, rpc_failed; slot = the newest slot read; quote_mints = quote tokens that held a
-// balance; prices_asked / prices_received = their prices asked for and usable; prices_from = where from.
+// For each token given whose v24 is at the volume bar, whatever CoinGecko reports for it (atomiquest's answer 2,
+// 4 Dec): every pool known for it is read in batches, and judgeLiquidity() decides what rule B uses
+// (RULES.liquidity_precedence). Sets t.lq, t.liq, t.lqw and t.lqm, and records each successful read in the registry
+// (liq: data only). A token keeps CoinGecko's figure in t.liqCg whatever the rule uses.
+// Why reading one pool can't put a healthy token under the bar: the pools sent are the launch pool, CoinGecko's main
+// pool, every pool the registry remembers, every pool read by address this run and every pool CoinGecko lists; the
+// module gives a figure under the bar only when all of them were read (more than ONCHAIN.max_pools known counts as one
+// unread), and takes the largest. So a figure under the bar always includes a reading of CoinGecko's own main pool.
+// run.onchain: at_volume_bar = tokens at the volume bar; asked = of those, sent to the read (all, unless over
+// ONCHAIN.max_tokens: not_asked_over_limit); read = read; under_bar / at_bar = how the readings stand against
+// alive_reserve_usd. both_figures = tokens read for which CoinGecko also reports liquidity_unknown_below_usd or more;
+// of those, coingecko_at_bar_read_under = CoinGecko at alive_reserve_usd or over and SHED's reading under it (they
+// drop off by this rule), coingecko_under_bar_read_at = the other way round (they pass by it). failed = reads that
+// failed, by reason in failed_by_reason. What the failed reads and the tokens over the limit fall back on (these four
+// add up to failed + not_asked_over_limit): remembered = an earlier reading under the bar (RULES.liquidity_remembered);
+// coingecko_under_bar = CoinGecko's figure under the bar stands (dropped off); no_reader = CoinGecko's figure at the
+// bar stands because the token's main pool is on a curve SHED has no reader for yet (the only pass without a reading,
+// until the readers exist); unknown = liquidity unknown (judged by trading alone). no_reader_main_pool = failed reads
+// whose main pool is on such a curve, whatever CoinGecko reports (by launchpad in no_reader_main_pool_by_launchpad);
+// no_reader_any_pool = failed reads with any pool on such a curve. rpc = 'SOLANA_RPC_URL' or 'public' (never the
+// URL); rpc_calls, rpc_failed; slot = the newest slot read; quote_mints = quote tokens that held a balance;
+// prices_asked / prices_received = their prices asked for and usable; prices_from = where from.
 // ---------------------------------------------------------------------------------------------
-const onchainBlank = () => ({ asked: 0, read: 0, under_bar: 0, at_bar: 0, failed: 0, failed_by_reason: {}, remembered: 0, unknown: 0, not_asked_over_limit: 0, rpc: RPC_FROM, rpc_calls: 0, rpc_failed: 0, slot: null, quote_mints: 0, prices_asked: 0, prices_received: 0, prices_from: null, ms: 0, error: null });
+const onchainBlank = () => ({ at_volume_bar: 0, asked: 0, read: 0, under_bar: 0, at_bar: 0, both_figures: 0, coingecko_at_bar_read_under: 0, coingecko_under_bar_read_at: 0, failed: 0, failed_by_reason: {}, remembered: 0, coingecko_under_bar: 0, no_reader: 0, unknown: 0, no_reader_main_pool: 0, no_reader_main_pool_by_launchpad: {}, no_reader_any_pool: 0, not_asked_over_limit: 0, rpc: RPC_FROM, rpc_calls: 0, rpc_failed: 0, slot: null, quote_mints: 0, prices_asked: 0, prices_received: 0, prices_from: null, ms: 0, error: null });
 async function onchainStep(tokens, registry, now, { prices, pricesFrom }) {
   const run = { ...onchainBlank(), prices_from: pricesFrom };
   const R = RULES.alive_reserve_usd, U = RULES.liquidity_unknown_below_usd, V = RULES.volume_24h_usd;
-  const want = tokens.filter(t => t.lq === 'unknown' && Number.isFinite(t.v24) && t.v24 >= V).sort((a, b) => b.v24 - a.v24);
-  const ask = want.slice(0, ONCHAIN.max_tokens);
-  for (const t of want.slice(ONCHAIN.max_tokens)) t.lqw = 'not read: over the run limit';
-  run.asked = ask.length; run.not_asked_over_limit = want.length - ask.length;
-  if (!ask.length) { console.log(`\nLiquidity on Solana: no token CoinGecko reports under $${U} is at the volume bar; nothing read.`); return run; }
+  const usd = x => (Number.isFinite(x) ? `$${x < 100 ? x.toFixed(2) : Math.round(x)}` : 'none');
+  const want = tokens.filter(t => Number.isFinite(t.v24) && t.v24 >= V).sort((a, b) => b.v24 - a.v24);
+  const ask = want.slice(0, ONCHAIN.max_tokens), over = want.slice(ONCHAIN.max_tokens);
+  run.at_volume_bar = want.length; run.asked = ask.length; run.not_asked_over_limit = over.length;
+  if (!want.length) { console.log('\nLiquidity on Solana: no token is at the volume bar; nothing read.'); return run; }
   // every pool known for the launch: its launch pool, CoinGecko's main pool, the pools the registry remembers, the
   // pools read by address this run and the pools CoinGecko lists for it
   const poolsOf = t => [...new Set([t.launchPool, t.mainPool, ...(t.pools || []), ...(t.poolsRead || []), ...(Array.isArray(t.listed) ? t.listed.map(p => p.address) : [])].filter(Boolean))];
   const res = await readLiquidity({
     fetch, rpcUrl: RPC_URL, tokens: ask.map(t => ({ mint: t.mint, pools: poolsOf(t) })), prices, barUsd: R,
-    timeoutMs: ONCHAIN.call_ms, deadline: Date.now() + ONCHAIN.max_seconds * 1000, pauseMs: RPC_URL ? ONCHAIN.pause_ms : ONCHAIN.pause_public_ms, maxPools: POOLS.read_max,
+    timeoutMs: ONCHAIN.call_ms, deadline: Date.now() + ONCHAIN.max_seconds * 1000, pauseMs: RPC_URL ? ONCHAIN.pause_ms : ONCHAIN.pause_public_ms, maxPools: ONCHAIN.max_pools,
   });
   Object.assign(run, { rpc_calls: res.rpc_calls, rpc_failed: res.rpc_failed, slot: res.slot, quote_mints: res.quote_mints.length, prices_asked: res.prices_asked, prices_received: res.prices_received, ms: res.ms });
-  const lines = [];
-  for (const t of ask) {
-    const read = res.results.get(t.mint) || { ok: false, reason: 'not read' };
-    const reg = registry.tokens[t.mint], reported = t.liq;
-    const j = judgeLiquidity({ reported, read, last: reg?.liq, unknownBelow: U, bar: R });
+  const lines = [], differ = [];
+  for (const t of want) {
+    const asked = ask.includes(t);
+    const read = !asked ? { ok: false, reason: 'not read: over the run limit' } : res.results.get(t.mint) || { ok: false, reason: 'not read' };
+    const reg = registry.tokens[t.mint], reported = Number.isFinite(t.liqCg) ? t.liqCg : t.liq, real = Number.isFinite(reported) && reported >= U;
+    t.liqCg = reported;
+    const j = judgeLiquidity({ reported, read, last: reg?.liq, mainPool: t.mainPool, unknownBelow: U, bar: R });
     t.lq = j.lq; t.liq = j.liq; t.lqw = j.lqw ?? null; t.lqm = j.lqm ?? null;
+    const head = `  ${t.mint.slice(0, 6)} (${t.lp}) v24 $${Math.round(t.v24)}: `;
     if (read.ok) {
       run.read++; if (read.usd >= R) run.at_bar++; else run.under_bar++;
+      if (real) {
+        run.both_figures++;
+        if (reported >= R && read.usd < R) { run.coingecko_at_bar_read_under++; differ.push(`${head}CoinGecko ${usd(reported)}, on Solana ${usd(read.usd)} in ${read.program} ${String(read.pool).slice(0, 6)}${read.pool === t.mainPool ? ' (CoinGecko\'s main pool)' : ''}, ${read.pools_read} of ${read.pools_known} pools read: DROPS OFF by SHED's reading`); }
+        if (reported < R && read.usd >= R) { run.coingecko_under_bar_read_at++; differ.push(`${head}CoinGecko ${usd(reported)}, on Solana ${usd(read.usd)} in ${read.program} ${String(read.pool).slice(0, 6)}${read.pool === t.mainPool ? ' (CoinGecko\'s main pool)' : ''}: PASSES by SHED's reading`); }
+      }
       if (reg) { // data only: the last successful read, and the first run that read the launch under the bar
         const rec = { at: now, usd: +read.usd.toFixed(2), pool: read.pool, slot: res.slot };
         if (read.usd < R) rec.under = Number.isFinite(reg.liq?.under) ? reg.liq.under : now;
+        // CoinGecko's main pool, where the reading covered it without it being the largest (smaller, or a closed curve)
+        if (typeof t.mainPool === 'string' && t.mainPool !== read.pool && Array.isArray(read.pools_covered) && read.pools_covered.includes(t.mainPool)) rec.main = t.mainPool;
         reg.liq = rec;
       }
-      lines.push(`  ${t.mint.slice(0, 6)} (${t.lp}) v24 $${Math.round(t.v24)}: $${read.usd.toFixed(2)} in ${read.program} ${String(read.pool).slice(0, 6)} (${read.state}; ${read.pools_read} of ${read.pools_known} pools read, ${read.pools_closed} closed curves, ${read.pools_failed} failed); CoinGecko $${Number.isFinite(reported) ? Math.round(reported) : 'none'}`);
+      lines.push(`${head}${usd(read.usd)} in ${read.program} ${String(read.pool).slice(0, 6)} (${read.state}${read.pool === t.mainPool ? ', CoinGecko\'s main pool' : ''}; ${read.pools_read} of ${read.pools_known} pools read, ${read.pools_closed} closed curves, ${read.pools_failed} failed); CoinGecko ${usd(reported)}`);
     } else {
-      const why = String(read.reason || 'read failed').slice(0, 90);
-      run.failed++; run.failed_by_reason[why] = (run.failed_by_reason[why] || 0) + 1;
-      if (j.lq === 'chain') run.remembered++; else run.unknown++;
-      lines.push(`  ${t.mint.slice(0, 6)} (${t.lp}) v24 $${Math.round(t.v24)}: READ FAILED (${why}); ${j.lq === 'chain' ? `keeps its reading of ${new Date(j.lqm).toISOString()}, $${j.liq}` : 'liquidity unknown, judged by trading alone'}`);
+      const why = String(read.reason || 'read failed').slice(0, 90), nr = Array.isArray(read.no_reader_pools) ? read.no_reader_pools : [];
+      if (asked) { run.failed++; run.failed_by_reason[why] = (run.failed_by_reason[why] || 0) + 1; }
+      if (nr.length) run.no_reader_any_pool++;
+      if (nr.includes(t.mainPool)) { run.no_reader_main_pool++; run.no_reader_main_pool_by_launchpad[t.lp] = (run.no_reader_main_pool_by_launchpad[t.lp] || 0) + 1; }
+      const what = j.lq === 'chain' ? (run.remembered++, `keeps its reading of ${new Date(j.lqm).toISOString()}, ${usd(j.liq)}`)
+        : j.no_reader ? (run.no_reader++, `CoinGecko's ${usd(j.liq)} stands: its main pool is on a curve SHED has no reader for yet`)
+        : j.lq === 'pool' ? (run.coingecko_under_bar++, `CoinGecko's ${usd(j.liq)} stands, under the bar`)
+        : (run.unknown++, `liquidity unknown, judged by trading alone (CoinGecko ${usd(reported)}, not counted without a reading)`);
+      lines.push(`${head}READ FAILED (${why})${Number.isFinite(read.best_usd) ? `, largest pool read ${usd(read.best_usd)}` : ''}; ${what}`);
     }
   }
-  console.log(`\nLiquidity on Solana (SHED's own read; RPC: ${run.rpc === 'public' ? 'public endpoint' : 'SOLANA_RPC_URL'}): ${run.asked} tokens CoinGecko reports under $${U} are at the volume bar${run.not_asked_over_limit ? ` (${run.not_asked_over_limit} more over the run limit, not read)` : ''}; ${run.read} read (${run.under_bar} under $${R}, ${run.at_bar} at it or over), ${run.failed} failed${run.failed ? ` (${Object.entries(run.failed_by_reason).map(([k, n]) => `${k}: ${n}`).join('; ')}); of those ${run.remembered} keep an earlier reading under the bar and ${run.unknown} are left unknown` : ''}. ${run.rpc_calls} RPC calls (${run.rpc_failed} failed), slot ${run.slot}; quote prices ${run.prices_received} of ${run.prices_asked} from ${pricesFrom}; ${run.ms} ms.`);
-  lines.slice(0, 80).forEach(l => console.log(l));
+  const byLp = Object.entries(run.no_reader_main_pool_by_launchpad).map(([k, n]) => `${k} ${n}`).join(', ');
+  console.log(`\nLiquidity on Solana (SHED's own read; RPC: ${run.rpc === 'public' ? 'public endpoint' : 'SOLANA_RPC_URL'}): ${run.at_volume_bar} tokens are at the volume bar${run.not_asked_over_limit ? ` (${run.not_asked_over_limit} over the run limit, not read)` : ''}; ${run.read} read (${run.under_bar} under $${R}, ${run.at_bar} at it or over), ${run.failed} failed${run.failed ? ` (${Object.entries(run.failed_by_reason).map(([k, n]) => `${k}: ${n}`).join('; ')})` : ''}. Failed or not read: ${run.remembered} keep an earlier reading under the bar, ${run.coingecko_under_bar} stay under the bar on CoinGecko's figure, ${run.no_reader} pass on CoinGecko's figure because their main pool is on a curve SHED can't read yet, ${run.unknown} are liquidity unknown. Main pool on a curve with no reader: ${run.no_reader_main_pool}${byLp ? ` (${byLp})` : ''}; any pool on one: ${run.no_reader_any_pool}. ${run.rpc_calls} RPC calls (${run.rpc_failed} failed), slot ${run.slot}; quote prices ${run.prices_received} of ${run.prices_asked} from ${pricesFrom}; ${run.ms} ms.`);
+  console.log(`  both figures for ${run.both_figures} tokens read (CoinGecko reports $${U} or more): CoinGecko at the bar and SHED's reading under it ${run.coingecko_at_bar_read_under}; CoinGecko under the bar and SHED's reading at it ${run.coingecko_under_bar_read_at}.`);
+  differ.slice(0, 60).forEach(l => console.log(l));
+  lines.slice(0, 200).forEach(l => console.log(l));
   return run;
 }
 // The quote tokens' US-dollar prices from CoinGecko: GET /onchain/simple/networks/solana/token_price/{addresses}, up to
@@ -1753,7 +1820,7 @@ function ruleCheck(scene, { day, W }) {
   const fromLaunch = t => t.loose - t.created < 60e3, noPhase = t => !fromLaunch(t) && t.death - t.loose < 60e3; // a minute of slack: reused times are rounded
   const phase = dead.filter(t => !fromLaunch(t) && !noPhase(t)).map(t => (t.death - t.loose) / HOUR).sort((a, b) => a - b);
   return {
-    about: 'The still-trading rule in use (rules), counted by the script over the fair set (every token in the snapshot). still_trading: trading now with liquidity known to pass. trading_liquidity_unknown: trading at the bar now, liquidity unknown (lq unknown: CoinGecko reports under rules.liquidity_unknown_below_usd, SHED\'s read on Solana failed, and no earlier read found the token under the bar), so judged by trading alone; shown apart, never added to still_trading silently. Both have D null. judged_week / lasted_week: launches at least 7 days old (L <= window_days - 7), and how many were still trading 7 days after launch (D null or D - L > 7); judged_day / lasted_day the same for 1 day; judged_day_rt / lasted_day_rt the same over tokens with rt 1 only (sampled at a random time in their hour), the day-one figures to quote. judged_month_followed / lasted_month_followed: launches followed from birth (f 1) at least 30 days old, and how many were still trading 30 days after launch. failing_now: tokens not trading now, by which bar they miss (liquidity only counts known liquidity). drop_off: one_hour_after_launch = never held the volume bar (the one-hour rule, not a measured time); at_snapshot = dropped off at the snapshot time (tokens that fail only on liquidity); at_last_run_trading = dated at the last run that counted the launch as still trading, because its candles put the drop-off earlier (rules.drop_off). loosening: dropped-off tokens loose from launch, with no pale phase, or with a measured one. liquidity: which figure rule B used (lq): pool = CoinGecko\'s main pool; chain = read on Solana by SHED (chain_remembered of them from an earlier run, because this run\'s read failed); unknown = neither, of which unknown_read_failed were read this run and failed, the rest were not read because they are under the volume bar. run.onchain counts this run\'s reads.',
+    about: 'The still-trading rule in use (rules), counted by the script over the fair set (every token in the snapshot). still_trading: trading now with liquidity known to pass. trading_liquidity_unknown: trading at the bar now, liquidity unknown (lq unknown: SHED\'s read on Solana failed, no earlier read found the token under the bar, and CoinGecko reports either under rules.liquidity_unknown_below_usd or a figure at the bar that is not counted without a reading; rules.liquidity_precedence), so judged by trading alone; shown apart, never added to still_trading silently. Both have D null. judged_week / lasted_week: launches at least 7 days old (L <= window_days - 7), and how many were still trading 7 days after launch (D null or D - L > 7); judged_day / lasted_day the same for 1 day; judged_day_rt / lasted_day_rt the same over tokens with rt 1 only (sampled at a random time in their hour), the day-one figures to quote. judged_month_followed / lasted_month_followed: launches followed from birth (f 1) at least 30 days old, and how many were still trading 30 days after launch. failing_now: tokens not trading now, by which bar they miss (liquidity only counts known liquidity). drop_off: one_hour_after_launch = never held the volume bar (the one-hour rule, not a measured time); at_snapshot = dropped off at the snapshot time (tokens that fail only on liquidity); at_last_run_trading = dated at the last run that counted the launch as still trading, because its candles put the drop-off earlier (rules.drop_off). loosening: dropped-off tokens loose from launch, with no pale phase, or with a measured one. liquidity: which figure rule B used (lq): pool = CoinGecko\'s main pool (pool_read_failed of them at the volume bar, where the read on Solana failed and CoinGecko\'s figure stands; pool_trading_no_reader of those still trading on it, their main pool being on a curve SHED has no reader for yet: should fall to 0 once the readers exist); chain = read on Solana by SHED (chain_remembered of them from an earlier run, because this run\'s read failed; chain_coingecko_at_bar of them with CoinGecko\'s own figure, rg, at the bar while SHED\'s reading is under it); unknown = neither, of which unknown_read_failed were read this run and failed, the rest were not read because they are under the volume bar. run.onchain counts this run\'s reads.',
     scene: scene.length,
     fair: { followed: scene.filter(t => t.f === 1).length, backfilled: scene.filter(t => t.f === 2).length },
     still_trading: per(s => s.filter(t => t.alive && known(t)).length),
@@ -1786,7 +1853,9 @@ function ruleCheck(scene, { day, W }) {
     },
     liquidity: {
       total: scene.filter(t => t.lq === 'total').length, pool: scene.filter(t => t.lq === 'pool').length,
+      pool_read_failed: scene.filter(t => t.lq === 'pool' && t.lqw).length, pool_trading_no_reader: scene.filter(t => t.lq === 'pool' && t.lqw && t.alive).length,
       chain: scene.filter(t => t.lq === 'chain').length, chain_remembered: scene.filter(t => t.lq === 'chain' && Number.isFinite(t.lqm)).length,
+      chain_coingecko_at_bar: scene.filter(t => t.lq === 'chain' && t.liq < R && Number.isFinite(t.liqCg) && t.liqCg >= R).length,
       unknown: scene.filter(t => t.lq === 'unknown').length, unknown_read_failed: scene.filter(t => t.lq === 'unknown' && t.lqw).length,
       unknown_by_launchpad: Object.fromEntries(lps.map(lp => [lp, scene.filter(t => t.lp === lp && t.lq === 'unknown').length])),
       total_under_main_pool: scene.filter(t => Number.isFinite(t.totalReserve) && t.totalReserve < 0.99 * t.reserve).length,
@@ -1803,7 +1872,9 @@ function ruleCheck(scene, { day, W }) {
 // The log lines to check rule_check by: the snapshot's tokens, counted the way the page counts (days, rounded),
 // must reproduce the script's counts; every token must have L <= S <= D <= window_days (S and D null together),
 // an f of 1 or 2 and an lq (pool, chain or unknown; total is from before 2 Dec). A token trading with liquidity unknown
-// must carry lqw: under the rule of 4 Dec it is unknown only because its read on Solana failed.
+// must carry lqw: under the rule of 4 Dec it is unknown only because its read on Solana failed. A token still trading
+// on CoinGecko's figure (lq pool) must carry lqw too, and it must name a curve SHED has no reader for: every token at
+// the volume bar is read, so nothing else passes on CoinGecko's figure.
 function logRuleCheck(snapshot) {
   const rc = snapshot.rule_check, W = snapshot.window_days, r = snapshot.rules, T = snapshot.tokens;
   const count = f => Object.fromEntries(Object.keys(rc.still_trading).map(g => [g, T.filter(t => (g === 'all' || t.lp === g) && f(t)).length]));
@@ -1820,12 +1891,14 @@ function logRuleCheck(snapshot) {
   const badF = T.filter(t => t.f !== 1 && t.f !== 2).length, badLq = T.filter(t => !['total', 'pool', 'chain', 'unknown'].includes(t.lq)).length;
   const unkNoWhy = T.filter(t => t.D === null && t.lq === 'unknown' && !t.lqw).length, chainAlive = T.filter(t => t.D === null && t.lq === 'chain').length;
   const chainOdd = T.filter(t => t.lq === 'chain' && ((t.D === null && t.r < r.alive_reserve_usd - 1) || (typeof t.lqm === 'string' && !t.lqw))).length;
+  const pending = Array.isArray(r.liquidity_onchain_reader_pending) ? r.liquidity_onchain_reader_pending : [];
+  const poolAlive = T.filter(t => t.D === null && t.lq === 'pool'), poolAliveOdd = poolAlive.filter(t => !(typeof t.lqw === 'string' && pending.some(p => t.lqw.includes(p)))).length;
   const all = k => rc[k].all, byLp = (a, b) => Object.keys(rc[a]).filter(g => g !== 'all').map(g => `${g} ${rc[a][g]}${b ? `/${rc[b][g]}` : ''}`).join(', ');
-  console.log(`Rule B ($${r.alive_reserve_usd}+ liquidity, $${r.volume_24h_usd}+ traded in 24 hours) over the fair set (${rc.fair.followed} followed from birth, ${rc.fair.backfilled} backfilled): ${all('still_trading')} of ${rc.scene} still trading, ${all('trading_liquidity_unknown')} more trading with liquidity unknown; ${all('lasted_day')} of ${all('judged_day')} launches at least a day old lasted a day; ${all('lasted_week')} of ${all('judged_week')} at least 7 days old lasted a week. Snapshot reproduces these: ${diff.length ? `NO (${diff.join(', ')})` : 'yes'}. Tokens breaking L <= S <= D: ${bad} (should be 0). Without f 1 or 2: ${badF}; without lq: ${badLq} (should be 0). Trading with liquidity unknown and no failed read recorded (lqw): ${unkNoWhy}; read on Solana and still trading under the bar, or a remembered reading without its reason: ${chainOdd} (both should be 0); still trading on a reading from Solana: ${chainAlive}.`);
+  console.log(`Rule B ($${r.alive_reserve_usd}+ liquidity, $${r.volume_24h_usd}+ traded in 24 hours) over the fair set (${rc.fair.followed} followed from birth, ${rc.fair.backfilled} backfilled): ${all('still_trading')} of ${rc.scene} still trading, ${all('trading_liquidity_unknown')} more trading with liquidity unknown; ${all('lasted_day')} of ${all('judged_day')} launches at least a day old lasted a day; ${all('lasted_week')} of ${all('judged_week')} at least 7 days old lasted a week. Snapshot reproduces these: ${diff.length ? `NO (${diff.join(', ')})` : 'yes'}. Tokens breaking L <= S <= D: ${bad} (should be 0). Without f 1 or 2: ${badF}; without lq: ${badLq} (should be 0). Trading with liquidity unknown and no failed read recorded (lqw): ${unkNoWhy}; read on Solana and still trading under the bar, or a remembered reading without its reason: ${chainOdd} (both should be 0); still trading on a reading from Solana: ${chainAlive}; still trading on CoinGecko's figure: ${poolAlive.length}, of which ${poolAliveOdd} without a failed read that names a curve SHED has no reader for (should be 0).`);
   console.log(`  by launchpad, still trading: ${byLp('still_trading')}; liquidity unknown and trading: ${byLp('trading_liquidity_unknown')}; lasted a day: ${byLp('lasted_day', 'judged_day')}; lasted a day, sampled at random times: ${byLp('lasted_day_rt', 'judged_day_rt')}; followed from birth, lasted a month: ${byLp('lasted_month_followed', 'judged_month_followed')}; lasted a week: ${byLp('lasted_week', 'judged_week')}`);
   const f = rc.failing_now, d = rc.drop_off, l = rc.loosening, a = rc.alive_now, q = rc.liquidity;
   console.log(`  not trading now: ${f.liquidity_only} fail only on liquidity (${Object.entries(f.by_launchpad_liquidity_only).map(([g, n]) => `${g} ${n}`).join(', ')}), ${f.volume_only} only on volume, ${f.both} on both. Drop-offs one hour after launch (never held the bar): ${d.one_hour_after_launch}; at the snapshot time: ${d.at_snapshot}; held at the last run that counted the launch as still trading: ${d.at_last_run_trading}.`);
-  console.log(`  liquidity from CoinGecko's main pool ${q.pool}, read on Solana by SHED ${q.chain ?? 0} (${q.chain_remembered ?? 0} remembered from an earlier run), unknown ${q.unknown} (${q.unknown_read_failed ?? 0} after a failed read; ${Object.entries(q.unknown_by_launchpad).map(([g, n]) => `${g} ${n}`).join(', ')}); token total under the main pool: ${q.total_under_main_pool}.`);
+  console.log(`  liquidity from CoinGecko's main pool ${q.pool} (${q.pool_read_failed ?? 0} at the volume bar after a failed read, ${q.pool_trading_no_reader ?? 0} of them still trading on it), read on Solana by SHED ${q.chain ?? 0} (${q.chain_remembered ?? 0} remembered from an earlier run; ${q.chain_coingecko_at_bar ?? 0} under the bar where CoinGecko reports the bar or more), unknown ${q.unknown} (${q.unknown_read_failed ?? 0} after a failed read; ${Object.entries(q.unknown_by_launchpad).map(([g, n]) => `${g} ${n}`).join(', ')}); token total under the main pool: ${q.total_under_main_pool}.`);
   console.log(`  loosening: ${l.from_launch} loose from launch, ${l.no_phase} with no pale phase, ${l.measured} measured (median ${l.measured_median_hours} hours, ${l.measured_a_day_or_more} a day or more).`);
   console.log(`  still trading now (${a.n}), 10/25/50/75/90th percentiles: liquidity ${a.liquidity_usd?.join(' / ')}; v24 ${a.v24_usd?.join(' / ')}; trades24 ${a.trades24?.join(' / ') ?? 'unknown'} (${a.trades_unknown} unknown)`);
 }
@@ -2168,7 +2241,9 @@ function downsample(a, n) {
 // liquidityCause, ruleCheck, warningSignsOf, warningBlock, tokenRecord and the two log checks. What a snapshot can't
 // give back is the candles, so one thing differs from a run and is said in snapshot.rejudged: a token that stops
 // counting as still trading gets the snapshot time as its drop-off (RULES.drop_off for a token failing only on
-// liquidity whose candles hold the bar) and no pale phase, where a run would read both from its candles.
+// liquidity whose candles hold the bar) and no pale phase, where a run would read both from its candles. A token that
+// had dropped off only on liquidity and passes under this rule counts as still trading again (its warning signs not
+// checked: that needs CoinGecko).
 // ---------------------------------------------------------------------------------------------
 async function rejudge() {
   const inData = f => /(^|\/)data\//.test(String(f));
@@ -2177,16 +2252,22 @@ async function rejudge() {
   const old = JSON.parse(readFileSync(REJUDGE, 'utf8')), registry = loadRegistry();
   const now = Date.parse(old.generated_at), windowStart = Date.parse(old.window_start), W = old.window_days;
   const day = ts => +((ts - windowStart) / DAY).toFixed(4), abs = d => windowStart + d * DAY;
-  // Each token back into the run's own shape. Liquidity as step 2 leaves it: CoinGecko's figure where the snapshot
-  // says lq pool, otherwise unknown (r is then CoinGecko's figure under the threshold; a reading from Solana is dropped).
+  // Each token back into the run's own shape. Liquidity as step 2 leaves it, from CoinGecko's figure: r where the
+  // snapshot says lq pool or unknown, rg where it says chain (a snapshot from before rg has none: CoinGecko reported
+  // under the threshold for every token it read then). The reading from Solana itself is dropped and made again.
+  const U = RULES.liquidity_unknown_below_usd;
   const scene = old.tokens.map(x => {
     const r = registry.tokens[x.m] || {};
+    let cg = x.lq === 'chain' ? (Number.isFinite(x.rg) ? +x.rg : NaN) : +x.r || 0;
+    // r is rounded: an unknown token showing the threshold or more, under the bar, had a figure just under the
+    // threshold (at the threshold or over, and under the bar, it would be lq pool under every rule so far)
+    if (x.lq === 'unknown' && cg >= U && cg < RULES.alive_reserve_usd) cg = U - 0.01;
     return {
       mint: x.m, symbol: x.s, name: x.n, lp: x.lp, mainPool: x.p, launchPool: r.launchPool || null, pools: Array.isArray(r.pools) ? r.pools : [],
       created: abs(x.L), death: x.D === null ? null : abs(x.D), loose: x.S === null ? null : abs(x.S), alive: x.D === null, held: false,
       cause: x.c, peak: +x.pk || 0, series: x.v || [], v24: Number.isFinite(x.v24) ? x.v24 : null, img: x.img, cg: x.cg, f: x.f, rt: x.rt ? 1 : 0,
-      liq: x.lq === 'pool' ? +x.r : x.lq === 'chain' ? NaN : +x.r || 0, lq: x.lq === 'pool' ? 'pool' : 'unknown', lqw: null, lqm: null,
-      reserve: x.lq === 'chain' ? 0 : +x.r || 0, totalReserve: NaN, listed: null, trades24: Number.isFinite(x.w?.t24) ? x.w.t24 : NaN, busiest: null,
+      liq: cg, liqCg: cg, lq: Number.isFinite(cg) && cg >= U ? 'pool' : 'unknown', lqw: null, lqm: null,
+      reserve: Number.isFinite(cg) ? cg : 0, totalReserve: NaN, listed: null, trades24: Number.isFinite(x.w?.t24) ? x.w.t24 : NaN, busiest: null,
       w: x.w && typeof x.w === 'object' ? { ...x.w } : null, ws: Array.isArray(x.ws) ? [...x.ws] : null, wu: Array.isArray(x.wu) ? [...x.wu] : null,
     };
   });
@@ -2203,10 +2284,14 @@ async function rejudge() {
     pricesFrom: priceFile ? 'a test file given to --rejudge, not CoinGecko' : 'nowhere: --rejudge without --quote-prices',
   });
   // Rule B again. A token that no longer counts as still trading drops off at the snapshot time (see the header).
-  let dropped = 0;
+  // A token that had dropped off while at the volume bar failed only on liquidity (RULES.drop_off): if it passes now it
+  // is still trading again; if not, its cause says whose figure fails it now ("Main pool" CoinGecko's, "Pools" SHED's).
+  let dropped = 0, back = 0;
   for (const t of scene) {
-    const alive = t.alive && stillTrading(t);
+    const alive = stillTrading(t);
     if (t.alive && !alive) { t.alive = false; t.death = now; t.loose = now; t.cause = liquidityCause(t); t.w = null; t.ws = null; t.wu = null; dropped++; }
+    else if (!t.alive && alive) { t.alive = true; t.death = null; t.loose = null; t.cause = null; t.w = null; t.ws = null; t.wu = null; back++; }
+    else if (!t.alive && Number.isFinite(t.v24) && t.v24 >= RULES.volume_24h_usd) t.cause = liquidityCause(t);
     else if (t.alive && t.w && Array.isArray(t.ws)) { // the signs again from the facts: vol_liq is measurable once liquidity is known
       const r = Math.round(t.liq), v24 = Math.round(t.v24);
       if (t.lq !== 'unknown' && r > 0 && Number.isFinite(v24)) t.w.vl = Math.round(v24 / r * 10) / 10; else delete t.w.vl;
@@ -2221,14 +2306,14 @@ async function rejudge() {
     ...old,
     rejudged: {
       about: 'A TEST snapshot, never published: an existing snapshot judged again offline under the liquidity rule of scripts/fetch-snapshot.mjs (--rejudge). Every token keeps what the original run read from CoinGecko; only liquidity is read again, on Solana, at the time below. A token that no longer counts as still trading has the snapshot time as its drop-off and no pale phase (a run reads both from its candles).',
-      from_snapshot: old.generated_at, read_at: new Date().toISOString(), dropped_off_by_this_rule: dropped,
+      from_snapshot: old.generated_at, read_at: new Date().toISOString(), dropped_off_by_this_rule: dropped, still_trading_again_by_this_rule: back,
     },
     source: SOURCE, rules: RULES, run: { ...old.run, onchain: onchainRun }, rule_check: rc,
     warning_signs: warningBlock(scene, old.warning_signs?.run), tokens: scene.map(t => tokenRecord(t, day)),
   };
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(snapshot));
-  console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens; ${dropped} no longer count as still trading; ${rc.still_trading.all} still trading and ${rc.trading_liquidity_unknown.all} trading with liquidity unknown; ${onchainRun.rpc_calls} Solana RPC calls, no CoinGecko call.`);
+  console.log(`Wrote ${OUT}: ${snapshot.tokens.length} tokens; ${dropped} no longer count as still trading, ${back} count as still trading again; ${rc.still_trading.all} still trading and ${rc.trading_liquidity_unknown.all} trading with liquidity unknown; ${onchainRun.rpc_calls} Solana RPC calls, no CoinGecko call.`);
   logRuleCheck(snapshot);
   logWarningSigns(snapshot);
   if (args['registry-out'] && args['registry-out'] !== 'true') {
