@@ -1,0 +1,3880 @@
+{
+ "generated_at": "2026-12-04T20:44:57.467Z",
+ "purpose": "One-off follow-up to the census test (docs/PLAN.md, item 0c): gate 3 decided again with a window wide enough for megafilter's age filter and a search through the pages the census would read, and the age filter measured. Read-only. Nothing here is on the page; Jupiter's list is evidence for this test only.",
+ "method": [
+  "Every request is listed in requests with its endpoint, its parameters (never the key), the time it was made, the HTTP status and any error text (redacted). Lists of addresses are left out of the endpoint and given as a count.",
+  "windows: megafilter on the pool's dex with h24_volume_usd_min 2500, sorted by creation time, asked for pools created within 300 seconds of the pool looked for (pool_created_hour_min and _max, hours before each call), page after page to a short one (3 at most). steps.windows.requests keeps, for every page, the call's time, the window asked and every row's address and creation time.",
+  "pages: the whole list the census would page (the dex, the floor, created since 2026-11-01T00:00:00.000Z, by creation time), searched for one pool by reading pages and halving toward the page whose rows span its creation second; pages already read for another pool only narrow where to start, never decide. \"not in the list\" needs the pages round that second read twice, each time in page order, without the pool on them. A pool the window held is searched the same way as a control.",
+  "Rule B is recorded on CoinGecko's figures only, as in the first test. What is looked for does not depend on it: megafilter's floor is on a pool's 24-hour volume, so any Pump.fun or PumpSwap pool of a launch over $2500 should be listed.",
+  "by_volume: the PumpSwap list with the same floor sorted by 24-hour volume, at three deep pages. Recorded only.",
+  "gate.jupiter_25 is gate 3 decided again; age_filter is the measure. Each verdict is pass, fail or can't tell, with its rule."
+ ],
+ "settings": {
+  "cap": 160,
+  "hard_cap": 160,
+  "max_minutes": 10,
+  "since": "2026-11-01T00:00:00.000Z",
+  "bar_usd": 5000,
+  "census_floor_usd": 2500,
+  "clearly_over_the_floor_usd": 3750,
+  "window_seconds_each_side": 300,
+  "window_pages_max": 3,
+  "search_calls_max": 20,
+  "controls": 3,
+  "min_to_look_for": 5,
+  "outside_beyond_seconds": 5,
+  "volume_pages": [
+   50,
+   100,
+   150
+  ],
+  "page_size": 20,
+  "gap_ms": 150,
+  "stub": false
+ },
+ "inputs": {
+  "jupiter_file": "docs/research/jupiter-check-4-dec.txt",
+  "jupiter_mints": 25,
+  "first_test": {
+   "file": "data/census-test.json",
+   "generated_at": "2026-12-04T15:23:10.555Z",
+   "gate_3": "fail",
+   "verdicts": {
+    "found": 10,
+    "missed": 8,
+    "outside the cut": 6,
+    "under the bar now": 1
+   }
+  }
+ },
+ "api": {
+  "calls": 49,
+  "cap": 160,
+  "cap_reached": false,
+  "stopped": null,
+  "retries": 0,
+  "calls_not_answered_200": 0,
+  "seconds": 19,
+  "by_step": {
+   "tokens": 2,
+   "windows": 30,
+   "pages": 14,
+   "by_volume": 3
+  }
+ },
+ "gate": {
+  "about": "Gate 3 of the census test, decided again. can't tell is not a pass.",
+  "jupiter_25": {
+   "result": "pass",
+   "evidence": "19 found in the window, 0 found in the pages, 0 absent from both, 6 not Pump.fun launches since 1 Nov, 0 under the floor now, 0 can't tell, of 25; 3 of the window's finds also found by page as controls",
+   "rule": "Looked for: every Pump.fun launch since 1 Nov among the 25 (CoinGecko lists its derived curve as a pump-fun pool) whose busiest Pump.fun or PumpSwap pool traded $2500 or more in 24 hours. First in a window of 300 seconds either side of that pool's creation (its dex, the floor, paged to a short page); if not there, in the whole list read by page as the census would. pass: every one found, at least 5 looked for, no control contradicted. fail: only a pool at 1.5 times the floor or more, before the search and after, that two readings of the pages round its creation second do not hold, while the page search found other pools and missed no control. Explained, not counted: not a Pump.fun launch since 1 Nov; no Pump.fun or PumpSwap pool over the floor and rule B not passed. Anything else is can't tell: a token CoinGecko does not return, a survivor whose volume is on another dex, a pool near the floor, a search that ran out of calls."
+  }
+ },
+ "age_filter": {
+  "about": "Each window request asked megafilter for pools created within 300 seconds of one pool's creation. A row counts as outside beyond 5 seconds. older_by_s_max: how far the oldest row lies before the window's old edge; newer_by_s_max: how far the newest lies after its new edge. These are lower bounds on the filter's lag: the next pool beyond the edge may be seconds further. Per request: steps.windows.requests.",
+  "requests": 30,
+  "requests_with_rows": 29,
+  "rows": 220,
+  "rows_outside": 11,
+  "rows_older": 11,
+  "rows_newer": 0,
+  "requests_with_older_rows": 9,
+  "requests_with_newer_rows": 0,
+  "older_by_s_max": 41,
+  "older_by_s_median_where_any": 26,
+  "newer_by_s_max": 0,
+  "direction": "older than the window asked (the filter's clock runs behind)",
+  "evidence": "11 of 220 rows in 29 window requests were created outside the window asked (5 s allowed): 11 older (up to 41 s, in 9 requests), 0 newer (up to 0 s, in 0 requests)",
+  "centre_pool_on_first_page": "25 of 25 windows held the pool they were centred on, on the first page"
+ },
+ "by_volume": {
+  "about": "Recorded only: whether megafilter sorted by 24-hour volume answers deep pages, for a second pass in another order.",
+  "evidence": "page 50: 20 pools, $168387 to $163318; page 100: 20 pools, $29252 to $28168; page 150: 20 pools, $2803 to $2634",
+  "in_order_across_pages": true
+ },
+ "first_test_misses": {
+  "about": "The tokens the first test called missed, and what this run says of each.",
+  "count": 8,
+  "now": {
+   "found in the window": 8
+  },
+  "tokens": [
+   {
+    "mint": "5PHwxowi88MhRLtHcVvCHBDaQK1uJhRzarrVC2PXn9LG",
+    "symbol": "LMEOW",
+    "verdict": "found in the window",
+    "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+   },
+   {
+    "mint": "9ebU8NAv26Sj5XpfVQc81pgfH33LizusJRYb81WYKXCh",
+    "symbol": "OPCAT",
+    "verdict": "found in the window",
+    "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+   },
+   {
+    "mint": "B2hcnpjxy68KAmUqZW3ijHfcwmkgkW3i6iEmGZoG5y3x",
+    "symbol": "SQL",
+    "verdict": "found in the window",
+    "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+   },
+   {
+    "mint": "qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump",
+    "symbol": "VIDA",
+    "verdict": "found in the window",
+    "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+   },
+   {
+    "mint": "9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump",
+    "symbol": "SQI",
+    "verdict": "found in the window",
+    "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+   },
+   {
+    "mint": "J3YGucjN813yWeCER9FNKZhy8yLstFhitMn8CbAgpump",
+    "symbol": "Lucy",
+    "verdict": "found in the window",
+    "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+   },
+   {
+    "mint": "FQftUUDNGYaBxMsnF4EABxpFiePrhzKRzYcQVauB8C5m",
+    "symbol": "QI",
+    "verdict": "found in the window",
+    "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+   },
+   {
+    "mint": "AC5wyK4kKg4RxzaYa1jt1fgLhH7xNiHA9PJ67QJkpump",
+    "symbol": "WUDOLPH",
+    "verdict": "found in the window",
+    "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+   }
+  ]
+ },
+ "tokens": [
+  {
+   "mint": "AwkjRLtSeoJ3mjdxATSpkG2z9oW4JP9L9dheqTp2pump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "Jordglob",
+   "v24": 4183355,
+   "reserve": 12760,
+   "top_pool": {
+    "address": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR",
+    "dex": "pumpswap",
+    "created": "2026-12-04T01:05:27.000Z",
+    "v24": 3596858
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-04T00:51:04.000Z",
+    "v24": 61534,
+    "moved_to": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR"
+   },
+   "looked_for": {
+    "pool": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR",
+    "dex": "pumpswap",
+    "created": "2026-12-04T01:05:27.000Z",
+    "v24_before": 3596858,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR",
+    "dex": "pumpswap",
+    "created": "2026-12-04T01:05:27.000Z",
+    "window_from": "2026-12-04T01:00:27.000Z",
+    "window_to": "2026-12-04T01:10:27.000Z",
+    "pages": 2,
+    "rows": 22,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "Jesus",
+   "v24": 5304669,
+   "reserve": 72741,
+   "top_pool": {
+    "address": "6QBZTrQjWFe5o57yVivdHbjizXoWRV4pw5nZ9iCSgBby",
+    "dex": "pumpswap",
+    "created": "2026-12-04T05:32:38.000Z",
+    "v24": 4176003
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-04T00:33:20.000Z",
+    "v24": 95052,
+    "moved_to": "6QBZTrQjWFe5o57yVivdHbjizXoWRV4pw5nZ9iCSgBby"
+   },
+   "looked_for": {
+    "pool": "6QBZTrQjWFe5o57yVivdHbjizXoWRV4pw5nZ9iCSgBby",
+    "dex": "pumpswap",
+    "created": "2026-12-04T05:32:38.000Z",
+    "v24_before": 4176003,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "6QBZTrQjWFe5o57yVivdHbjizXoWRV4pw5nZ9iCSgBby",
+    "dex": "pumpswap",
+    "created": "2026-12-04T05:32:38.000Z",
+    "window_from": "2026-12-04T05:27:38.000Z",
+    "window_to": "2026-12-04T05:37:38.000Z",
+    "pages": 1,
+    "rows": 16,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "5PHwxowi88MhRLtHcVvCHBDaQK1uJhRzarrVC2PXn9LG",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "missed",
+   "read": "returned",
+   "symbol": "LMEOW",
+   "v24": 84435,
+   "reserve": 9817,
+   "top_pool": {
+    "address": "5ZCKPK4iH6n1MdYWj7Addg4AmEUjgZEi49Yn3EB72ren",
+    "dex": "pumpswap",
+    "created": "2026-12-03T14:34:17.000Z",
+    "v24": 84224
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T14:32:27.000Z",
+    "v24": 0,
+    "moved_to": "5ZCKPK4iH6n1MdYWj7Addg4AmEUjgZEi49Yn3EB72ren"
+   },
+   "looked_for": {
+    "pool": "5ZCKPK4iH6n1MdYWj7Addg4AmEUjgZEi49Yn3EB72ren",
+    "dex": "pumpswap",
+    "created": "2026-12-03T14:34:17.000Z",
+    "v24_before": 84224,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": false,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "5ZCKPK4iH6n1MdYWj7Addg4AmEUjgZEi49Yn3EB72ren",
+    "dex": "pumpswap",
+    "created": "2026-12-03T14:34:17.000Z",
+    "window_from": "2026-12-03T14:29:17.000Z",
+    "window_to": "2026-12-03T14:39:17.000Z",
+    "pages": 1,
+    "rows": 2,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "9ebU8NAv26Sj5XpfVQc81pgfH33LizusJRYb81WYKXCh",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "missed",
+   "read": "returned",
+   "symbol": "OPCAT",
+   "v24": 2262289,
+   "reserve": 19782,
+   "top_pool": {
+    "address": "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP",
+    "dex": "pumpswap",
+    "created": "2026-12-03T21:20:16.000Z",
+    "v24": 2111183
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T18:22:57.000Z",
+    "v24": 58496,
+    "moved_to": "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP"
+   },
+   "looked_for": {
+    "pool": "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP",
+    "dex": "pumpswap",
+    "created": "2026-12-03T21:20:16.000Z",
+    "v24_before": 2111183,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": false,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP",
+    "dex": "pumpswap",
+    "created": "2026-12-03T21:20:16.000Z",
+    "window_from": "2026-12-03T21:15:16.000Z",
+    "window_to": "2026-12-03T21:25:16.000Z",
+    "pages": 1,
+    "rows": 19,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "control": {
+    "pool": "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP",
+    "dex": "pumpswap",
+    "created": "2026-12-03T21:20:16.000Z",
+    "control": true,
+    "calls": 5,
+    "outcome": "found",
+    "why": null,
+    "page": 124,
+    "pages_read": [
+     {
+      "page": 64,
+      "at": "2026-12-04T20:45:12.342Z",
+      "rows": 20,
+      "newest": "2026-12-04T09:00:12.000Z",
+      "oldest": "2026-12-04T08:43:25.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 96,
+      "at": "2026-12-04T20:45:12.604Z",
+      "rows": 20,
+      "newest": "2026-12-04T02:26:21.000Z",
+      "oldest": "2026-12-04T02:16:27.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 125,
+      "at": "2026-12-04T20:45:12.895Z",
+      "rows": 20,
+      "newest": "2026-12-03T21:19:18.000Z",
+      "oldest": "2026-12-03T21:08:26.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 110,
+      "at": "2026-12-04T20:45:13.359Z",
+      "rows": 20,
+      "newest": "2026-12-04T00:03:11.000Z",
+      "oldest": "2026-12-03T23:48:57.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 124,
+      "at": "2026-12-04T20:45:13.651Z",
+      "rows": 20,
+      "newest": "2026-12-03T21:28:17.000Z",
+      "oldest": "2026-12-03T21:19:48.000Z",
+      "in_order": true,
+      "has_pool": true
+     }
+    ]
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "B2hcnpjxy68KAmUqZW3ijHfcwmkgkW3i6iEmGZoG5y3x",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "missed",
+   "read": "returned",
+   "symbol": "SQL",
+   "v24": 104555,
+   "reserve": 5771,
+   "top_pool": {
+    "address": "6n7f8EY6rFqfZFttRcQpksUpbpnMsk27uZQF98tbYxYT",
+    "dex": "pumpswap",
+    "created": "2026-12-03T16:36:05.000Z",
+    "v24": 104110
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T16:35:52.000Z",
+    "v24": 0,
+    "moved_to": "6n7f8EY6rFqfZFttRcQpksUpbpnMsk27uZQF98tbYxYT"
+   },
+   "looked_for": {
+    "pool": "6n7f8EY6rFqfZFttRcQpksUpbpnMsk27uZQF98tbYxYT",
+    "dex": "pumpswap",
+    "created": "2026-12-03T16:36:05.000Z",
+    "v24_before": 104110,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "6n7f8EY6rFqfZFttRcQpksUpbpnMsk27uZQF98tbYxYT",
+    "dex": "pumpswap",
+    "created": "2026-12-03T16:36:05.000Z",
+    "window_from": "2026-12-03T16:31:05.000Z",
+    "window_to": "2026-12-03T16:41:05.000Z",
+    "pages": 1,
+    "rows": 3,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "missed",
+   "read": "returned",
+   "symbol": "VIDA",
+   "v24": 1091117,
+   "reserve": 2094035,
+   "top_pool": {
+    "address": "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR",
+    "dex": "pumpswap",
+    "created": "2026-12-02T08:17:09.000Z",
+    "v24": 1091453
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-02T08:17:09.000Z",
+    "v24": null,
+    "moved_to": "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR"
+   },
+   "looked_for": {
+    "pool": "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR",
+    "dex": "pumpswap",
+    "created": "2026-12-02T08:17:09.000Z",
+    "v24_before": 1091453,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR",
+    "dex": "pumpswap",
+    "created": "2026-12-02T08:17:09.000Z",
+    "window_from": "2026-12-02T08:12:09.000Z",
+    "window_to": "2026-12-02T08:22:09.000Z",
+    "pages": 1,
+    "rows": 1,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "FT7wJDH92J3mtwHmpX3RViUDRKdKvLAcmVXCz9Uupump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "SUZY",
+   "v24": 1205179,
+   "reserve": 13638,
+   "top_pool": {
+    "address": "BL6vf2rAhnfmEQabVEH3nCScX3fJmF8LzhDbBLPCUwaQ",
+    "dex": "pumpswap",
+    "created": "2026-12-03T19:06:32.000Z",
+    "v24": 1202604
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T17:12:53.000Z",
+    "v24": 0,
+    "moved_to": "BL6vf2rAhnfmEQabVEH3nCScX3fJmF8LzhDbBLPCUwaQ"
+   },
+   "looked_for": {
+    "pool": "BL6vf2rAhnfmEQabVEH3nCScX3fJmF8LzhDbBLPCUwaQ",
+    "dex": "pumpswap",
+    "created": "2026-12-03T19:06:32.000Z",
+    "v24_before": 1202604,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "BL6vf2rAhnfmEQabVEH3nCScX3fJmF8LzhDbBLPCUwaQ",
+    "dex": "pumpswap",
+    "created": "2026-12-03T19:06:32.000Z",
+    "window_from": "2026-12-03T19:01:32.000Z",
+    "window_to": "2026-12-03T19:11:32.000Z",
+    "pages": 1,
+    "rows": 5,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "DERgiqWBynxd5sXLKqka1zqwDhFWREzgYBhk1piLpump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "ELON",
+   "v24": 1063272,
+   "reserve": 6726,
+   "top_pool": {
+    "address": "HTdwhUnhvNFwYjZNVrvtFZGY2fkcuk6vd7R2bL7PcXZg",
+    "dex": "pumpswap",
+    "created": "2026-12-04T04:25:36.000Z",
+    "v24": 877171
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-04T04:20:12.000Z",
+    "v24": 68708,
+    "moved_to": "HTdwhUnhvNFwYjZNVrvtFZGY2fkcuk6vd7R2bL7PcXZg"
+   },
+   "looked_for": {
+    "pool": "HTdwhUnhvNFwYjZNVrvtFZGY2fkcuk6vd7R2bL7PcXZg",
+    "dex": "pumpswap",
+    "created": "2026-12-04T04:25:36.000Z",
+    "v24_before": 877171,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": false,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "HTdwhUnhvNFwYjZNVrvtFZGY2fkcuk6vd7R2bL7PcXZg",
+    "dex": "pumpswap",
+    "created": "2026-12-04T04:25:36.000Z",
+    "window_from": "2026-12-04T04:20:36.000Z",
+    "window_to": "2026-12-04T04:30:36.000Z",
+    "pages": 1,
+    "rows": 18,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "GyLuCXcH18a2D44cfXZs1GUghxxbktLUnEzXTFdRpump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "HILLHOUSE",
+   "v24": 820556,
+   "reserve": 11137,
+   "top_pool": {
+    "address": "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP",
+    "dex": "pumpswap",
+    "created": "2026-12-03T22:10:52.000Z",
+    "v24": 739421
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T21:49:58.000Z",
+    "v24": 77479,
+    "moved_to": "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP"
+   },
+   "looked_for": {
+    "pool": "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP",
+    "dex": "pumpswap",
+    "created": "2026-12-03T22:10:52.000Z",
+    "v24_before": 739421,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP",
+    "dex": "pumpswap",
+    "created": "2026-12-03T22:10:52.000Z",
+    "window_from": "2026-12-03T22:05:52.000Z",
+    "window_to": "2026-12-03T22:15:52.000Z",
+    "pages": 2,
+    "rows": 21,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "missed",
+   "read": "returned",
+   "symbol": "SQI",
+   "v24": 538162,
+   "reserve": 18670,
+   "top_pool": {
+    "address": "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo",
+    "dex": "pumpswap",
+    "created": "2026-12-03T17:37:11.000Z",
+    "v24": 537819
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T17:36:39.000Z",
+    "v24": 0,
+    "moved_to": "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo"
+   },
+   "looked_for": {
+    "pool": "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo",
+    "dex": "pumpswap",
+    "created": "2026-12-03T17:37:11.000Z",
+    "v24_before": 537819,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo",
+    "dex": "pumpswap",
+    "created": "2026-12-03T17:37:11.000Z",
+    "window_from": "2026-12-03T17:32:11.000Z",
+    "window_to": "2026-12-03T17:42:11.000Z",
+    "pages": 1,
+    "rows": 1,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4",
+   "jupiter_launchpad": "letsbonk.fun",
+   "first_test": "outside the cut",
+   "read": "returned",
+   "symbol": "Warren",
+   "v24": 415750,
+   "reserve": 67054,
+   "top_pool": {
+    "address": "3xwCGDWimy9xYBiWBbjwfhsSMsVbVdGMFeapBBbve391",
+    "dex": "raydium",
+    "created": "2026-12-01T23:17:45.000Z",
+    "v24": 348967
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": null,
+   "verdict": "outside the cut",
+   "why": "no pump-fun pool at its derived curve address (Jupiter: letsbonk.fun)",
+   "window_for_the_record": {
+    "pool": "3xwCGDWimy9xYBiWBbjwfhsSMsVbVdGMFeapBBbve391",
+    "dex": "raydium",
+    "created": "2026-12-01T23:17:45.000Z",
+    "window_from": "2026-12-01T23:12:45.000Z",
+    "window_to": "2026-12-01T23:22:45.000Z",
+    "pages": 1,
+    "rows": 2,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   }
+  },
+  {
+   "mint": "As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "Jellykit",
+   "v24": 290886,
+   "reserve": 32823,
+   "top_pool": {
+    "address": "uGJxymSRLaYrFMk2PKM4x9Q2oCFmYt3cKaQDvtcjwBU",
+    "dex": "pumpswap",
+    "created": "2026-12-02T07:46:35.000Z",
+    "v24": 271603
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-02T07:05:02.000Z",
+    "v24": 0,
+    "moved_to": "uGJxymSRLaYrFMk2PKM4x9Q2oCFmYt3cKaQDvtcjwBU"
+   },
+   "looked_for": {
+    "pool": "uGJxymSRLaYrFMk2PKM4x9Q2oCFmYt3cKaQDvtcjwBU",
+    "dex": "pumpswap",
+    "created": "2026-12-02T07:46:35.000Z",
+    "v24_before": 271603,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "uGJxymSRLaYrFMk2PKM4x9Q2oCFmYt3cKaQDvtcjwBU",
+    "dex": "pumpswap",
+    "created": "2026-12-02T07:46:35.000Z",
+    "window_from": "2026-12-02T07:41:35.000Z",
+    "window_to": "2026-12-02T07:51:35.000Z",
+    "pages": 1,
+    "rows": 1,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "6BtodjPi4BaFPecCpKFxvSiwXLtsh4PmLJKUGqSycvi3",
+   "jupiter_launchpad": "stonkfun",
+   "first_test": "outside the cut",
+   "read": "returned",
+   "symbol": "QI",
+   "v24": 95766,
+   "reserve": 4478,
+   "top_pool": {
+    "address": "GUC5PKEEn8YDGHhPzhPDg6ZyNjquWWN5Yoh2ZdmEBpsh",
+    "dex": "raydium",
+    "created": "2026-12-03T11:39:27.000Z",
+    "v24": 95311
+   },
+   "rule_b": "under the liquidity bar",
+   "pump_fun_curve": null,
+   "verdict": "outside the cut",
+   "why": "no pump-fun pool at its derived curve address (Jupiter: stonkfun)",
+   "window_for_the_record": {
+    "pool": "GUC5PKEEn8YDGHhPzhPDg6ZyNjquWWN5Yoh2ZdmEBpsh",
+    "dex": "raydium",
+    "created": "2026-12-03T11:39:27.000Z",
+    "window_from": "2026-12-03T11:34:27.000Z",
+    "window_to": "2026-12-03T11:44:27.000Z",
+    "pages": 1,
+    "rows": 2,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   }
+  },
+  {
+   "mint": "BMRBCyYbgpnzLqY6iivcj6o4r4Ac7oFTEPX6ivpmSTNK",
+   "jupiter_launchpad": "stonkfun",
+   "first_test": "outside the cut",
+   "read": "returned",
+   "symbol": "SC",
+   "v24": 359850,
+   "reserve": 6464,
+   "top_pool": {
+    "address": "6pUDJ6q91B2qrNTDzppvpiJ3oHWLewMWBrmmuCokq2Q4",
+    "dex": "raydium",
+    "created": "2026-12-03T22:49:31.000Z",
+    "v24": 334169
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": null,
+   "verdict": "outside the cut",
+   "why": "no pump-fun pool at its derived curve address (Jupiter: stonkfun)",
+   "window_for_the_record": {
+    "pool": "6pUDJ6q91B2qrNTDzppvpiJ3oHWLewMWBrmmuCokq2Q4",
+    "dex": "raydium",
+    "created": "2026-12-03T22:49:31.000Z",
+    "window_from": "2026-12-03T22:44:31.000Z",
+    "window_to": "2026-12-03T22:54:31.000Z",
+    "pages": 1,
+    "rows": 1,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   }
+  },
+  {
+   "mint": "J3YGucjN813yWeCER9FNKZhy8yLstFhitMn8CbAgpump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "missed",
+   "read": "returned",
+   "symbol": "Lucy",
+   "v24": 688427,
+   "reserve": 17993,
+   "top_pool": {
+    "address": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+    "dex": "pumpswap",
+    "created": "2026-12-04T10:59:10.000Z",
+    "v24": 521553
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T20:35:49.000Z",
+    "v24": 166792,
+    "moved_to": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV"
+   },
+   "looked_for": {
+    "pool": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+    "dex": "pumpswap",
+    "created": "2026-12-04T10:59:10.000Z",
+    "v24_before": 521553,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+    "dex": "pumpswap",
+    "created": "2026-12-04T10:59:10.000Z",
+    "window_from": "2026-12-04T10:54:10.000Z",
+    "window_to": "2026-12-04T11:04:10.000Z",
+    "pages": 1,
+    "rows": 11,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "control": {
+    "pool": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+    "dex": "pumpswap",
+    "created": "2026-12-04T10:59:10.000Z",
+    "control": true,
+    "calls": 3,
+    "outcome": "found",
+    "why": null,
+    "page": 54,
+    "pages_read": [
+     {
+      "page": 32,
+      "at": "2026-12-04T20:45:14.053Z",
+      "rows": 20,
+      "newest": "2026-12-04T15:17:06.000Z",
+      "oldest": "2026-12-04T15:07:21.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 48,
+      "at": "2026-12-04T20:45:14.986Z",
+      "rows": 20,
+      "newest": "2026-12-04T12:22:14.000Z",
+      "oldest": "2026-12-04T12:11:48.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 54,
+      "at": "2026-12-04T20:45:15.283Z",
+      "rows": 20,
+      "newest": "2026-12-04T11:08:28.000Z",
+      "oldest": "2026-12-04T10:55:44.000Z",
+      "in_order": true,
+      "has_pool": true
+     }
+    ]
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "AUpmNmDVaBs5LZSef978pMwLmWSDXXjcxH23cC9kpump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "GROKAMI",
+   "v24": 362463,
+   "reserve": 25408,
+   "top_pool": {
+    "address": "Fwp2NqcjVWCA86mXXZwtCCAN2G3RgW25SQcGf7wedjRi",
+    "dex": "pumpswap",
+    "created": "2026-12-02T18:18:33.000Z",
+    "v24": 334687
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-02T00:52:10.000Z",
+    "v24": 0,
+    "moved_to": "Fwp2NqcjVWCA86mXXZwtCCAN2G3RgW25SQcGf7wedjRi"
+   },
+   "looked_for": {
+    "pool": "Fwp2NqcjVWCA86mXXZwtCCAN2G3RgW25SQcGf7wedjRi",
+    "dex": "pumpswap",
+    "created": "2026-12-02T18:18:33.000Z",
+    "v24_before": 334687,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "Fwp2NqcjVWCA86mXXZwtCCAN2G3RgW25SQcGf7wedjRi",
+    "dex": "pumpswap",
+    "created": "2026-12-02T18:18:33.000Z",
+    "window_from": "2026-12-02T18:13:33.000Z",
+    "window_to": "2026-12-02T18:23:33.000Z",
+    "pages": 1,
+    "rows": 3,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "FQftUUDNGYaBxMsnF4EABxpFiePrhzKRzYcQVauB8C5m",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "missed",
+   "read": "returned",
+   "symbol": "QI",
+   "v24": 22317,
+   "reserve": 1969,
+   "top_pool": {
+    "address": "5P8yrZ2oTj95dQ6G7A983obDNUY3mXFNvN3pbtJ38uwq",
+    "dex": "pumpswap",
+    "created": "2026-12-03T12:56:22.000Z",
+    "v24": 22319
+   },
+   "rule_b": "under the liquidity bar",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T12:56:21.000Z",
+    "v24": 0,
+    "moved_to": "5P8yrZ2oTj95dQ6G7A983obDNUY3mXFNvN3pbtJ38uwq"
+   },
+   "looked_for": {
+    "pool": "5P8yrZ2oTj95dQ6G7A983obDNUY3mXFNvN3pbtJ38uwq",
+    "dex": "pumpswap",
+    "created": "2026-12-03T12:56:22.000Z",
+    "v24_before": 22319,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "5P8yrZ2oTj95dQ6G7A983obDNUY3mXFNvN3pbtJ38uwq",
+    "dex": "pumpswap",
+    "created": "2026-12-03T12:56:22.000Z",
+    "window_from": "2026-12-03T12:51:22.000Z",
+    "window_to": "2026-12-03T13:01:22.000Z",
+    "pages": 1,
+    "rows": 2,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "GXjSWDoMQkDEbhon9ALxz8chUUsVKg3x8V3NajjDpump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "MoonBoy",
+   "v24": 179084,
+   "reserve": 79006,
+   "top_pool": {
+    "address": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
+    "dex": "pumpswap",
+    "created": "2026-11-27T20:39:24.000Z",
+    "v24": 160923
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-11-27T20:38:41.000Z",
+    "v24": 0,
+    "moved_to": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1"
+   },
+   "looked_for": {
+    "pool": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
+    "dex": "pumpswap",
+    "created": "2026-11-27T20:39:24.000Z",
+    "v24_before": 160923,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": false,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
+    "dex": "pumpswap",
+    "created": "2026-11-27T20:39:24.000Z",
+    "window_from": "2026-11-27T20:34:24.000Z",
+    "window_to": "2026-11-27T20:44:24.000Z",
+    "pages": 1,
+    "rows": 1,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "control": {
+    "pool": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
+    "dex": "pumpswap",
+    "created": "2026-11-27T20:39:24.000Z",
+    "control": true,
+    "calls": 6,
+    "outcome": "found",
+    "why": null,
+    "page": 142,
+    "pages_read": [
+     {
+      "page": 128,
+      "at": "2026-12-04T20:45:10.037Z",
+      "rows": 20,
+      "newest": "2026-12-03T20:45:05.000Z",
+      "oldest": "2026-12-03T20:33:44.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 160,
+      "at": "2026-12-04T20:45:10.815Z",
+      "rows": 0,
+      "newest": null,
+      "oldest": null,
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 144,
+      "at": "2026-12-04T20:45:11.055Z",
+      "rows": 20,
+      "newest": "2026-11-25T14:09:19.000Z",
+      "oldest": "2026-11-23T23:15:30.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 136,
+      "at": "2026-12-04T20:45:11.483Z",
+      "rows": 20,
+      "newest": "2026-12-02T18:01:17.000Z",
+      "oldest": "2026-12-02T03:34:25.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 141,
+      "at": "2026-12-04T20:45:11.802Z",
+      "rows": 20,
+      "newest": "2026-11-29T13:27:53.000Z",
+      "oldest": "2026-11-28T14:26:56.000Z",
+      "in_order": true,
+      "has_pool": false
+     },
+     {
+      "page": 142,
+      "at": "2026-12-04T20:45:12.074Z",
+      "rows": 20,
+      "newest": "2026-11-28T13:18:02.000Z",
+      "oldest": "2026-11-27T05:31:29.000Z",
+      "in_order": true,
+      "has_pool": true
+     }
+    ]
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "Fp2Gh2eG6LzEdmVUhdi9abSSmW3tfMmtgJmJgcj2pump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "FALQ",
+   "v24": 379501,
+   "reserve": 14735,
+   "top_pool": {
+    "address": "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD",
+    "dex": "pumpswap",
+    "created": "2026-12-03T22:22:43.000Z",
+    "v24": 304893
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T22:17:16.000Z",
+    "v24": 74679,
+    "moved_to": "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD"
+   },
+   "looked_for": {
+    "pool": "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD",
+    "dex": "pumpswap",
+    "created": "2026-12-03T22:22:43.000Z",
+    "v24_before": 304893,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD",
+    "dex": "pumpswap",
+    "created": "2026-12-03T22:22:43.000Z",
+    "window_from": "2026-12-03T22:17:43.000Z",
+    "window_to": "2026-12-03T22:27:43.000Z",
+    "pages": 2,
+    "rows": 27,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "F3741WScS6TEpJNeMru887hWR8d4cwYxXQBwdcEdAbLP",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "under the bar now",
+   "read": "returned",
+   "symbol": "Suzy",
+   "v24": 294554,
+   "reserve": 1859,
+   "top_pool": {
+    "address": "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn",
+    "dex": "pumpswap",
+    "created": "2026-12-04T03:36:12.000Z",
+    "v24": 220886
+   },
+   "rule_b": "under the liquidity bar",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-04T02:35:05.000Z",
+    "v24": 73666,
+    "moved_to": "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn"
+   },
+   "looked_for": {
+    "pool": "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn",
+    "dex": "pumpswap",
+    "created": "2026-12-04T03:36:12.000Z",
+    "v24_before": 220886,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn",
+    "dex": "pumpswap",
+    "created": "2026-12-04T03:36:12.000Z",
+    "window_from": "2026-12-04T03:31:12.000Z",
+    "window_to": "2026-12-04T03:41:12.000Z",
+    "pages": 2,
+    "rows": 22,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "6euiMba4aXULSgb8JDwhyqRd3UXqNe9kuA6fectKV9ZK",
+   "jupiter_launchpad": "stonkfun",
+   "first_test": "outside the cut",
+   "read": "returned",
+   "symbol": "BPAD",
+   "v24": 97322,
+   "reserve": 5887,
+   "top_pool": {
+    "address": "6xPGh7KQxheCYmjXiRpNSMjvWTapmGhCT15qQycrkFPf",
+    "dex": "raydium",
+    "created": "2026-12-03T13:04:26.000Z",
+    "v24": 97338
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": null,
+   "verdict": "outside the cut",
+   "why": "no pump-fun pool at its derived curve address (Jupiter: stonkfun)",
+   "window_for_the_record": {
+    "pool": "6xPGh7KQxheCYmjXiRpNSMjvWTapmGhCT15qQycrkFPf",
+    "dex": "raydium",
+    "created": "2026-12-03T13:04:26.000Z",
+    "window_from": "2026-12-03T12:59:26.000Z",
+    "window_to": "2026-12-03T13:09:26.000Z",
+    "pages": 1,
+    "rows": 1,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   }
+  },
+  {
+   "mint": "BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "found",
+   "read": "returned",
+   "symbol": "OPCAT",
+   "v24": 680319,
+   "reserve": 50797,
+   "top_pool": {
+    "address": "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR",
+    "dex": "pumpswap",
+    "created": "2026-12-03T21:46:48.000Z",
+    "v24": 653647
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T21:45:00.000Z",
+    "v24": 30496,
+    "moved_to": "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR"
+   },
+   "looked_for": {
+    "pool": "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR",
+    "dex": "pumpswap",
+    "created": "2026-12-03T21:46:48.000Z",
+    "v24_before": 653647,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": false,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR",
+    "dex": "pumpswap",
+    "created": "2026-12-03T21:46:48.000Z",
+    "window_from": "2026-12-03T21:41:48.000Z",
+    "window_to": "2026-12-03T21:51:48.000Z",
+    "pages": 2,
+    "rows": 20,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "AC5wyK4kKg4RxzaYa1jt1fgLhH7xNiHA9PJ67QJkpump",
+   "jupiter_launchpad": "pump.fun",
+   "first_test": "missed",
+   "read": "returned",
+   "symbol": "WUDOLPH",
+   "v24": 236192,
+   "reserve": 19244,
+   "top_pool": {
+    "address": "77N6ddCVdKZQN1eTvER2hrHi5rd6eAxxGUgLPiNzGRf7",
+    "dex": "pumpswap",
+    "created": "2026-12-03T23:36:03.000Z",
+    "v24": 185979
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": {
+    "dex": "pump-fun",
+    "created": "2026-12-03T21:09:10.000Z",
+    "v24": 50313,
+    "moved_to": "77N6ddCVdKZQN1eTvER2hrHi5rd6eAxxGUgLPiNzGRf7"
+   },
+   "looked_for": {
+    "pool": "77N6ddCVdKZQN1eTvER2hrHi5rd6eAxxGUgLPiNzGRf7",
+    "dex": "pumpswap",
+    "created": "2026-12-03T23:36:03.000Z",
+    "v24_before": 185979,
+    "clearly_over_the_floor": true,
+    "is_derived_pumpswap_pool": true,
+    "is_curve": false
+   },
+   "window": {
+    "pool": "77N6ddCVdKZQN1eTvER2hrHi5rd6eAxxGUgLPiNzGRf7",
+    "dex": "pumpswap",
+    "created": "2026-12-03T23:36:03.000Z",
+    "window_from": "2026-12-03T23:31:03.000Z",
+    "window_to": "2026-12-03T23:41:03.000Z",
+    "pages": 1,
+    "rows": 17,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   },
+   "verdict": "found in the window",
+   "why": "megafilter lists its pumpswap pool within 300 seconds of its creation (page 1)"
+  },
+  {
+   "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+   "jupiter_launchpad": "raydium-launchlab",
+   "first_test": "outside the cut",
+   "read": "returned",
+   "symbol": "CEO",
+   "v24": 41835,
+   "reserve": 52608,
+   "top_pool": {
+    "address": "BEkAQKhTwmozKZcswjDmpq7eg1Gk4hm3nfoH6XgPHAPb",
+    "dex": "raydium",
+    "created": "2026-11-28T19:32:05.000Z",
+    "v24": 41845
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": null,
+   "verdict": "outside the cut",
+   "why": "no pump-fun pool at its derived curve address (Jupiter: raydium-launchlab)",
+   "window_for_the_record": {
+    "pool": "BEkAQKhTwmozKZcswjDmpq7eg1Gk4hm3nfoH6XgPHAPb",
+    "dex": "raydium",
+    "created": "2026-11-28T19:32:05.000Z",
+    "window_from": "2026-11-28T19:27:05.000Z",
+    "window_to": "2026-11-28T19:37:05.000Z",
+    "pages": 1,
+    "rows": 1,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   }
+  },
+  {
+   "mint": "B2HU7PEkoKmhkMhfZa5tFN3YJdwLeLq6Fg85saoo111",
+   "jupiter_launchpad": "met-dbc",
+   "first_test": "outside the cut",
+   "read": "returned",
+   "symbol": "LEAN",
+   "v24": 301561,
+   "reserve": 63000,
+   "top_pool": {
+    "address": "6VxucyJRTbi6WzX3wSZe4bpW5eHHC4EeJrCcsJXhynPw",
+    "dex": "meteora-damm-v2",
+    "created": "2026-11-28T00:02:10.000Z",
+    "v24": 155287
+   },
+   "rule_b": "passes",
+   "pump_fun_curve": null,
+   "verdict": "outside the cut",
+   "why": "no pump-fun pool at its derived curve address (Jupiter: met-dbc)",
+   "window_for_the_record": {
+    "pool": "6VxucyJRTbi6WzX3wSZe4bpW5eHHC4EeJrCcsJXhynPw",
+    "dex": "meteora-damm-v2",
+    "created": "2026-11-28T00:02:10.000Z",
+    "window_from": "2026-11-27T23:57:10.000Z",
+    "window_to": "2026-11-28T00:07:10.000Z",
+    "pages": 1,
+    "rows": 1,
+    "outcome": "listed",
+    "why": null,
+    "found_on_page": 1,
+    "read_to_its_end": true
+   }
+  }
+ ],
+ "steps": {
+  "tokens": {
+   "budget": 8,
+   "calls": 2,
+   "stopped": null,
+   "tokens_multi_status": 200,
+   "returned": 25,
+   "pools_multi_status": 200,
+   "curves_returned": 19,
+   "derived_pumpswap_pools_returned": 14,
+   "seconds": 1.5,
+   "to_look_for": 19,
+   "by_first_test_verdict": {
+    "found": 10,
+    "missed": 8,
+    "under the bar now": 1
+   }
+  },
+  "windows": {
+   "budget": 70,
+   "calls": 30,
+   "stopped": null,
+   "window_seconds_each_side": 300,
+   "requests": [
+    {
+     "token": "AwkjRL",
+     "pool": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:44:59.044Z",
+     "hour_min": "19.57527",
+     "hour_max": "19.74253",
+     "window_from": "2026-12-04T01:00:27.000Z",
+     "window_to": "2026-12-04T01:10:27.000Z",
+     "status": 200,
+     "rows": 20,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-04T01:09:41.000Z",
+     "oldest": "2026-12-04T01:01:41.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "DsvHvsotX9yrNWSAY5EnGKRE4cDT5J9xWKZcVbDbMwL1",
+       "2026-12-04T01:09:41.000Z"
+      ],
+      [
+       "EJYidJN6cEsSdYfpfuMVWhWZvhndRbqQ9oHL5HGsVudM",
+       "2026-12-04T01:09:41.000Z"
+      ],
+      [
+       "DAx8ymJr1dZ5973m86RnoFRAwkNEaYtiU724afFiUuJ2",
+       "2026-12-04T01:09:38.000Z"
+      ],
+      [
+       "iqTPCYxzK6h5BvE89ymFAcDv1GJ6Ho9PqXBEEdB4y5A",
+       "2026-12-04T01:08:45.000Z"
+      ],
+      [
+       "5ok5yLXjiY7Gw7GEnfdXN62CKTZgo3wJbcKJ58yzdRur",
+       "2026-12-04T01:08:42.000Z"
+      ],
+      [
+       "EZPpqmnaWnqETStkimySbFVe17yVubGCc5PA24kdodqo",
+       "2026-12-04T01:07:24.000Z"
+      ],
+      [
+       "9kWa9do24gFnTXDkgXLGEurCqdM653yd6uBHy8aBejtV",
+       "2026-12-04T01:07:08.000Z"
+      ],
+      [
+       "7RbiWHqnqM7RhZ9VujxL4XssqjjvqQDeSdw4ZdtEAEDP",
+       "2026-12-04T01:05:59.000Z"
+      ],
+      [
+       "FEeCaowCdVewwn31gb6r39yR5ZzJKcPtPPvG4FeHzzEG",
+       "2026-12-04T01:05:46.000Z"
+      ],
+      [
+       "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR",
+       "2026-12-04T01:05:27.000Z"
+      ],
+      [
+       "GqGyces4wYswfpD5E9Mwn96bMnwdaWxCGg9gmRFNgidi",
+       "2026-12-04T01:05:18.000Z"
+      ],
+      [
+       "Gy5kM4ifcsqQsUjhab28jZZVPmWBDJkhi8yzXtvoBWYD",
+       "2026-12-04T01:05:08.000Z"
+      ],
+      [
+       "AZ2uwbAay18V4Tt82aCTcefRoBCUWRRMMd1gPEvNB15m",
+       "2026-12-04T01:04:57.000Z"
+      ],
+      [
+       "BwK6jPTs7mhN8kpvfeduuVmvbK2iZRoVkzSuTD4fcNu3",
+       "2026-12-04T01:04:32.000Z"
+      ],
+      [
+       "4Luso4AVAnCWwtjXvcy9J7WUqNqfstKHMvZHSw7fxjty",
+       "2026-12-04T01:04:25.000Z"
+      ],
+      [
+       "4T2WZStotMyKqHe1NJ3LAgvHt17Y5Rf4E2MJVsy1g2Da",
+       "2026-12-04T01:03:04.000Z"
+      ],
+      [
+       "AckdZQKkPj4UjaS5yGTHYM7QbpQafeRMWd2gbPFUhPfc",
+       "2026-12-04T01:02:47.000Z"
+      ],
+      [
+       "EGAHgEDwWpv99JwxCKUWAqyC8jEu4JKaWUjcMijFaG8b",
+       "2026-12-04T01:02:12.000Z"
+      ],
+      [
+       "2kT99Jr89fnqLAHa7jG4M3eiPLDrrgKnuGGSEneAdz4h",
+       "2026-12-04T01:01:50.000Z"
+      ],
+      [
+       "3YyS3XjP5Fie1vMMrK8MtTZBiD8MsE6yQGQuV2nB2j9L",
+       "2026-12-04T01:01:41.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "AwkjRL",
+     "pool": "EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR",
+     "dex": "pumpswap",
+     "page": 2,
+     "at": "2026-12-04T20:44:59.717Z",
+     "hour_min": "19.57545",
+     "hour_max": "19.74272",
+     "window_from": "2026-12-04T01:00:27.000Z",
+     "window_to": "2026-12-04T01:10:27.000Z",
+     "status": 200,
+     "rows": 2,
+     "has_pool": false,
+     "older_rows": 2,
+     "older_by_s_max": 18,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-04T01:00:12.000Z",
+     "oldest": "2026-12-04T01:00:09.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "HApi4DWKZRe62Ftkjysn4C6kuxmt8qFAPnQehsqiHQvd",
+       "2026-12-04T01:00:12.000Z"
+      ],
+      [
+       "4xxWme45wZaWnAE2XUYKNcVgf4wDvby79venh2Lypd5D",
+       "2026-12-04T01:00:09.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "4nudep",
+     "pool": "6QBZTrQjWFe5o57yVivdHbjizXoWRV4pw5nZ9iCSgBby",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:00.346Z",
+     "hour_min": "15.12257",
+     "hour_max": "15.28984",
+     "window_from": "2026-12-04T05:27:38.000Z",
+     "window_to": "2026-12-04T05:37:38.000Z",
+     "status": 200,
+     "rows": 16,
+     "has_pool": true,
+     "older_rows": 1,
+     "older_by_s_max": 26,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-04T05:36:55.000Z",
+     "oldest": "2026-12-04T05:27:12.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "7Q3tcFECs1N8b1aietW9T8bDueHjYBvv8xMSf8LsazzL",
+       "2026-12-04T05:36:55.000Z"
+      ],
+      [
+       "GgCfhxLDUus6xXGobAaf7DnwXdJ6G94PBoCHMeksDZXy",
+       "2026-12-04T05:36:32.000Z"
+      ],
+      [
+       "FEPQG7n2GAAZh5PS44ZQnEELn8L1uLgRm47RDvScmbUi",
+       "2026-12-04T05:35:50.000Z"
+      ],
+      [
+       "6ujgPxzK4dENSLZPfZfxWNeAyma4LAoyYJ6thFQMoXo7",
+       "2026-12-04T05:35:22.000Z"
+      ],
+      [
+       "GJp2poB3fGALfLZpzX2BzzfchS8xKDTDwa7tCzKMu3YD",
+       "2026-12-04T05:35:02.000Z"
+      ],
+      [
+       "DtSezFi9qp7TbF842LUjXgZzoNZP4xvBjWmXK2pzYhod",
+       "2026-12-04T05:34:41.000Z"
+      ],
+      [
+       "6wen7wMDRPcrEpnrxMxuNQYb6cDDUYcukcGrYu1DAP1B",
+       "2026-12-04T05:33:18.000Z"
+      ],
+      [
+       "6QBZTrQjWFe5o57yVivdHbjizXoWRV4pw5nZ9iCSgBby",
+       "2026-12-04T05:32:38.000Z"
+      ],
+      [
+       "A2XfqFtZLxP2646WRppRoctND9B5w1A8jnMtvs5yk1mR",
+       "2026-12-04T05:32:04.000Z"
+      ],
+      [
+       "8pnaWamSxGpKpUPLfJyYEV6i1gQWL1y81TCNMZ481Ch",
+       "2026-12-04T05:31:29.000Z"
+      ],
+      [
+       "A5bjHqck4acX5xhKeJjHCCLZa1FwnqaZthn2zyaVyzuP",
+       "2026-12-04T05:31:12.000Z"
+      ],
+      [
+       "Bzf5enD8CzUfG3apVR47EN4xawSYmCTyK5sdq8Nfcj7V",
+       "2026-12-04T05:28:50.000Z"
+      ],
+      [
+       "61dnnRe2Qgx67FUh7u3wVKWrj4nHfuATPKwFPBSKpsFt",
+       "2026-12-04T05:28:41.000Z"
+      ],
+      [
+       "58oYLkJhepSTxzc5b52WLnxQaQ95EDYTvkjypoq4MQYx",
+       "2026-12-04T05:28:34.000Z"
+      ],
+      [
+       "4AeteZf2s2vJ18891QaX7cNwQUSyLBDK8Po93HZSnMDh",
+       "2026-12-04T05:27:45.000Z"
+      ],
+      [
+       "F6A7hMqfu5hBYzEGh1W3bXf9prdELoqE7m5Wk5iiSMRs",
+       "2026-12-04T05:27:12.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "5PHwxo",
+     "pool": "5ZCKPK4iH6n1MdYWj7Addg4AmEUjgZEi49Yn3EB72ren",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:01.245Z",
+     "hour_min": "30.09532",
+     "hour_max": "30.26259",
+     "window_from": "2026-12-03T14:29:17.000Z",
+     "window_to": "2026-12-03T14:39:17.000Z",
+     "status": 200,
+     "rows": 2,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T14:34:17.000Z",
+     "oldest": "2026-12-03T14:30:20.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "5ZCKPK4iH6n1MdYWj7Addg4AmEUjgZEi49Yn3EB72ren",
+       "2026-12-03T14:34:17.000Z"
+      ],
+      [
+       "ANzzyL4wJ9HjX26iYF7ToxwyUn2mFKgrvbcQMBTAvDPK",
+       "2026-12-03T14:30:20.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "9ebU8N",
+     "pool": "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:02.693Z",
+     "hour_min": "23.32934",
+     "hour_max": "23.49660",
+     "window_from": "2026-12-03T21:15:16.000Z",
+     "window_to": "2026-12-03T21:25:16.000Z",
+     "status": 200,
+     "rows": 19,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T21:24:58.000Z",
+     "oldest": "2026-12-03T21:15:13.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "6vephMTm4fV5LbSFBVmh6676EFQf8fr39ujkLnS2b6yy",
+       "2026-12-03T21:24:58.000Z"
+      ],
+      [
+       "A91Poz74we6HyGQxX613ERwP1aYkJAvHrAD3qmMq2oe7",
+       "2026-12-03T21:23:32.000Z"
+      ],
+      [
+       "BbvBJE7Bv3kH7LEFn98FCZPp1rebWVBtoSgjQbp5dPT2",
+       "2026-12-03T21:23:17.000Z"
+      ],
+      [
+       "GtNa3nTgs9vVMdJsrtLcxP12UpfBoa1NcMJxK9zZsgCw",
+       "2026-12-03T21:23:15.000Z"
+      ],
+      [
+       "fv3YJE8EqxumyjtoGZ5qSNDYWhAtiVcTe8N1RLhRLTQ",
+       "2026-12-03T21:22:38.000Z"
+      ],
+      [
+       "AZzHkju7iRmqT8m753veh7DUFY5pUUhJmBa8NYg4V1Mc",
+       "2026-12-03T21:21:46.000Z"
+      ],
+      [
+       "AcGDyAQzUXQ8tdjn2S2yGwx63uyCQowEm1TM1XzkX8dx",
+       "2026-12-03T21:20:46.000Z"
+      ],
+      [
+       "9XSyrp3m1yySj9og2sYyMjvXhrhhmUJJ3GxmmMfLEoBk",
+       "2026-12-03T21:20:43.000Z"
+      ],
+      [
+       "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP",
+       "2026-12-03T21:20:16.000Z"
+      ],
+      [
+       "75TfJUQUvYuSHzuFzeKFPMsoCnkTasGZWcXgvhy5EzXr",
+       "2026-12-03T21:20:00.000Z"
+      ],
+      [
+       "FJPL6ZoKL9ACqivJzSeeyL4o8WCoFHePv1MQxzYVya52",
+       "2026-12-03T21:19:48.000Z"
+      ],
+      [
+       "5kY3U748Lm4xbp4ya2NgzTZfgkAyCkFEvsgNjWWs7Jub",
+       "2026-12-03T21:19:18.000Z"
+      ],
+      [
+       "GNqj2XoPojKrtPiweKrVfcEneotk3U6RmXA6UgZEeMDP",
+       "2026-12-03T21:18:33.000Z"
+      ],
+      [
+       "5snfKxgZc8kRzJfKeCW4qfFay7PjfHCQpXcajnZTtpVF",
+       "2026-12-03T21:18:09.000Z"
+      ],
+      [
+       "FBhAWjsLeBQEy1FXAX38tQnqUDCw9YeWACffva9NJsuz",
+       "2026-12-03T21:18:01.000Z"
+      ],
+      [
+       "BwvQPUamnRKAdSgxaVgXymDmmYL7cjoTEgDYGxRTNomZ",
+       "2026-12-03T21:16:29.000Z"
+      ],
+      [
+       "2CiSAdNPXH9pmzeU31sekZxKaDXaRdRJYgcvyts6ZRkj",
+       "2026-12-03T21:15:50.000Z"
+      ],
+      [
+       "B5ZU3cSm5yHHwC8D1AAiWWrPUJw9dzUoQFJLHBzSiAeB",
+       "2026-12-03T21:15:42.000Z"
+      ],
+      [
+       "2abnx7g73oBAcifATTvgD7iSjTxJLhW7hQSMDj1FYnMR",
+       "2026-12-03T21:15:13.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "B2hcnp",
+     "pool": "6n7f8EY6rFqfZFttRcQpksUpbpnMsk27uZQF98tbYxYT",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:03.309Z",
+     "hour_min": "28.06590",
+     "hour_max": "28.23316",
+     "window_from": "2026-12-03T16:31:05.000Z",
+     "window_to": "2026-12-03T16:41:05.000Z",
+     "status": 200,
+     "rows": 3,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T16:40:28.000Z",
+     "oldest": "2026-12-03T16:35:21.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "5UfvxnZdZVCi7uFi99o1qFzvTmWd36iaEgNzqrv8XwGv",
+       "2026-12-03T16:40:28.000Z"
+      ],
+      [
+       "6n7f8EY6rFqfZFttRcQpksUpbpnMsk27uZQF98tbYxYT",
+       "2026-12-03T16:36:05.000Z"
+      ],
+      [
+       "8wXyZZYRGg1VFS8Z8X8qduZkh7eSY5d4MoSEuFVZjKa5",
+       "2026-12-03T16:35:21.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "qLqDwU",
+     "pool": "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:03.593Z",
+     "hour_min": "60.38153",
+     "hour_max": "60.54880",
+     "window_from": "2026-12-02T08:12:09.000Z",
+     "window_to": "2026-12-02T08:22:09.000Z",
+     "status": 200,
+     "rows": 1,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-02T08:17:09.000Z",
+     "oldest": "2026-12-02T08:17:09.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR",
+       "2026-12-02T08:17:09.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "FT7wJD",
+     "pool": "BL6vf2rAhnfmEQabVEH3nCScX3fJmF8LzhDbBLPCUwaQ",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:03.887Z",
+     "hour_min": "25.55856",
+     "hour_max": "25.72582",
+     "window_from": "2026-12-03T19:01:32.000Z",
+     "window_to": "2026-12-03T19:11:32.000Z",
+     "status": 200,
+     "rows": 5,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T19:10:42.000Z",
+     "oldest": "2026-12-03T19:01:45.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "DbtSs93VQUz41qBD5vDBtxLNvRguMinmSDMuXXwhp8hR",
+       "2026-12-03T19:10:42.000Z"
+      ],
+      [
+       "9d3msSjedf889AHoeYy8AuTGhG3YTYNaPPNbNJ5t9a3q",
+       "2026-12-03T19:10:29.000Z"
+      ],
+      [
+       "BL6vf2rAhnfmEQabVEH3nCScX3fJmF8LzhDbBLPCUwaQ",
+       "2026-12-03T19:06:32.000Z"
+      ],
+      [
+       "BJaZRzxSrTaCVjd1PGAgTupXUJ37dSSmbcfdZQVQySun",
+       "2026-12-03T19:05:31.000Z"
+      ],
+      [
+       "GbWYKQGbLr5Jd4iqDwLoXkc4TVQxMLYKcTWV8XMCo2hd",
+       "2026-12-03T19:01:45.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "DERgiq",
+     "pool": "HTdwhUnhvNFwYjZNVrvtFZGY2fkcuk6vd7R2bL7PcXZg",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:04.262Z",
+     "hour_min": "16.24088",
+     "hour_max": "16.40815",
+     "window_from": "2026-12-04T04:20:36.000Z",
+     "window_to": "2026-12-04T04:30:36.000Z",
+     "status": 200,
+     "rows": 18,
+     "has_pool": true,
+     "older_rows": 1,
+     "older_by_s_max": 28,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-04T04:29:55.000Z",
+     "oldest": "2026-12-04T04:20:08.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "DrsDzhkiupxqgQH85gS6zFAjJtnfxZVr6fc7K8NRnSvj",
+       "2026-12-04T04:29:55.000Z"
+      ],
+      [
+       "5aCPZNJ2a9rL2zkrBVBaQpCRgsmbMMZYz25GuFsRgjK4",
+       "2026-12-04T04:29:47.000Z"
+      ],
+      [
+       "D62dQhAyH1cN1KG8ZoP2xqFwEYDf8zZrgRct4ZHPNvdY",
+       "2026-12-04T04:28:06.000Z"
+      ],
+      [
+       "pWoANviAXtb8sBnxPq4ZSKG3iMnjSss5tPqEuYXrRhs",
+       "2026-12-04T04:27:08.000Z"
+      ],
+      [
+       "8mpj3ngmAHSmViUt6z7uxjx9Guf3kWThr1xgtddfHvSE",
+       "2026-12-04T04:27:05.000Z"
+      ],
+      [
+       "2iVpG5biX4S8yLSam5o6nvWUC13iDsg55PSr4G16JcmU",
+       "2026-12-04T04:26:43.000Z"
+      ],
+      [
+       "sCx4Bf2WTyB4pWHfELBmm1ygjSsnkct3GPhX1WmWvDM",
+       "2026-12-04T04:26:42.000Z"
+      ],
+      [
+       "2LqFcocKhWXgGT3HMM1r6uHt54SGZwk7Ha2zqyUXvied",
+       "2026-12-04T04:26:34.000Z"
+      ],
+      [
+       "HTdwhUnhvNFwYjZNVrvtFZGY2fkcuk6vd7R2bL7PcXZg",
+       "2026-12-04T04:25:36.000Z"
+      ],
+      [
+       "ATN7YhAhBEMtZmBhnhVhPdb9aMd9armxXUCnSK6KWE1m",
+       "2026-12-04T04:25:24.000Z"
+      ],
+      [
+       "2naS9MosYa8hsJXuuFJ153zF7nVPssVX3WSjtcV2rFWD",
+       "2026-12-04T04:24:43.000Z"
+      ],
+      [
+       "F2VnsH8wPGs4ZKLXgXC1Wb6bodHjzoRVZbPmiwoXSYPk",
+       "2026-12-04T04:24:12.000Z"
+      ],
+      [
+       "7CFB8AfLTHTUuPa8nhgdcrXuTZCXXjtbJ48p7egBFCis",
+       "2026-12-04T04:24:02.000Z"
+      ],
+      [
+       "FrJX8Twn2JJYRpM4g9XbVXkCTxs6A84ZT2VwmUKa9NUn",
+       "2026-12-04T04:23:04.000Z"
+      ],
+      [
+       "7C3a6tGQYnAU33jsYWexR9AQqURLshhgVmNx287FynK9",
+       "2026-12-04T04:22:36.000Z"
+      ],
+      [
+       "34uXUJP8NhDPrf36wMLnTRVwBPqb94dAZGxGcvgmzvUb",
+       "2026-12-04T04:21:15.000Z"
+      ],
+      [
+       "ECFR3GTt6ceEzFtn38TapK8XJ6UDaQ7rKMxxHekDmp6a",
+       "2026-12-04T04:21:01.000Z"
+      ],
+      [
+       "HUbMGyGbrnBmRbyLdyyxx6sfCUT4kFug8FWHsrKp5nzc",
+       "2026-12-04T04:20:08.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "GyLuCX",
+     "pool": "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:04.528Z",
+     "hour_min": "22.48651",
+     "hour_max": "22.65378",
+     "window_from": "2026-12-03T22:05:52.000Z",
+     "window_to": "2026-12-03T22:15:52.000Z",
+     "status": 200,
+     "rows": 20,
+     "has_pool": true,
+     "older_rows": 1,
+     "older_by_s_max": 33,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T22:14:42.000Z",
+     "oldest": "2026-12-03T22:05:19.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "5NFXfFeJEB4r5Zq2cdXPaSqEuVPdfSH2Xs88aFxryxSa",
+       "2026-12-03T22:14:42.000Z"
+      ],
+      [
+       "2siZcu8hKvBp3gGQiRhLQkYoi9GJ4NuwpTc9mSmkoYrM",
+       "2026-12-03T22:14:13.000Z"
+      ],
+      [
+       "E2YXd6FGSsEW2YNP4p4o1ojiCY3QuB9YfNg1eHs8NRvd",
+       "2026-12-03T22:13:54.000Z"
+      ],
+      [
+       "47a3tXr62S9jUd73s6jqbdjA79Qz2mbUQYoasV8Kus88",
+       "2026-12-03T22:13:21.000Z"
+      ],
+      [
+       "9xnvCMHh49vDXYy3us8YC62QxhHE9jDuKs5XCs84W873",
+       "2026-12-03T22:13:11.000Z"
+      ],
+      [
+       "2WvYUnRe7ej6KL8JYwfTUisHt6vqX6TDPif6y13QcoKE",
+       "2026-12-03T22:12:21.000Z"
+      ],
+      [
+       "HNs7pECCaGhhjnntzAvnwtKQgtFYoDdzLXJWGXs5b93Q",
+       "2026-12-03T22:11:56.000Z"
+      ],
+      [
+       "F1Eemkj8218FTXYLMdh7JkdEX9TRzj18XEHqDErv11Y7",
+       "2026-12-03T22:11:47.000Z"
+      ],
+      [
+       "9TeA5ZVUYHHCrCtEAsZYwkugz12YWgiCbbh8t7ynApZS",
+       "2026-12-03T22:11:36.000Z"
+      ],
+      [
+       "D59oGAToHwXE76xL5y8BrU4NpUeZaLHqBTN6iKmaTrPf",
+       "2026-12-03T22:11:13.000Z"
+      ],
+      [
+       "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP",
+       "2026-12-03T22:10:52.000Z"
+      ],
+      [
+       "9xASpCSz4EcpnDoCP9h4QdgM3wenGZoCrGnt8foPmixh",
+       "2026-12-03T22:10:04.000Z"
+      ],
+      [
+       "APFNbaW9Ngwu73gxRmBCLwM84SXhHZheRiKJujtcXY3D",
+       "2026-12-03T22:09:17.000Z"
+      ],
+      [
+       "Gz8zgQAuDwZuYpDHKhoP5uwsiZevFVYyZ1pXFiM7wSeP",
+       "2026-12-03T22:08:57.000Z"
+      ],
+      [
+       "74bLxfZhPt8gJJyEdBQParYNLyCjzMVBguambkcG8ykg",
+       "2026-12-03T22:07:31.000Z"
+      ],
+      [
+       "8vwipth4MCr6e8uLFztUDeheFmcDGSDK128bg5y1kAGG",
+       "2026-12-03T22:07:20.000Z"
+      ],
+      [
+       "AU5w7Ynubohk4bHeM5VxgfXiA1k3mbB7bhUpUW8KtpGr",
+       "2026-12-03T22:06:42.000Z"
+      ],
+      [
+       "31VMJLz3ZVHkfSir5vWtXRZHPJfCggjfTi11bxmxK6Yr",
+       "2026-12-03T22:06:21.000Z"
+      ],
+      [
+       "B8BRUjoMKC3RCVJ4s9qxN7Kw3ddr6RAg7tkpQDYEXFXZ",
+       "2026-12-03T22:05:58.000Z"
+      ],
+      [
+       "2ixcx33BT6yJYEWxQ9BuYX897ur3KxieXvMAv6f1iYVx",
+       "2026-12-03T22:05:19.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "GyLuCX",
+     "pool": "3AAM1pa7DJ7t1Koe5JKTEZGnP99TWpDfHCGcGaiJkwFP",
+     "dex": "pumpswap",
+     "page": 2,
+     "at": "2026-12-04T20:45:04.868Z",
+     "hour_min": "22.48661",
+     "hour_max": "22.65387",
+     "window_from": "2026-12-03T22:05:52.000Z",
+     "window_to": "2026-12-03T22:15:52.000Z",
+     "status": 200,
+     "rows": 1,
+     "has_pool": false,
+     "older_rows": 1,
+     "older_by_s_max": 41,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T22:05:11.000Z",
+     "oldest": "2026-12-03T22:05:11.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "434BAZtENtDSvgFaFMSnbPprfvFEmD2cbjC73QCsNP4v",
+       "2026-12-03T22:05:11.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "9NrYqx",
+     "pool": "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:05.050Z",
+     "hour_min": "27.04805",
+     "hour_max": "27.21531",
+     "window_from": "2026-12-03T17:32:11.000Z",
+     "window_to": "2026-12-03T17:42:11.000Z",
+     "status": 200,
+     "rows": 1,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T17:37:11.000Z",
+     "oldest": "2026-12-03T17:37:11.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo",
+       "2026-12-03T17:37:11.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "As3rxG",
+     "pool": "uGJxymSRLaYrFMk2PKM4x9Q2oCFmYt3cKaQDvtcjwBU",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:05.208Z",
+     "hour_min": "60.89142",
+     "hour_max": "61.05869",
+     "window_from": "2026-12-02T07:41:35.000Z",
+     "window_to": "2026-12-02T07:51:35.000Z",
+     "status": 200,
+     "rows": 1,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-02T07:46:35.000Z",
+     "oldest": "2026-12-02T07:46:35.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "uGJxymSRLaYrFMk2PKM4x9Q2oCFmYt3cKaQDvtcjwBU",
+       "2026-12-02T07:46:35.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "J3YGuc",
+     "pool": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:05.442Z",
+     "hour_min": "9.68177",
+     "hour_max": "9.84903",
+     "window_from": "2026-12-04T10:54:10.000Z",
+     "window_to": "2026-12-04T11:04:10.000Z",
+     "status": 200,
+     "rows": 11,
+     "has_pool": true,
+     "older_rows": 1,
+     "older_by_s_max": 9,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-04T11:03:38.000Z",
+     "oldest": "2026-12-04T10:54:01.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "ACcEW4JjAzMxUoncmXxFq2crFUHR6Fb98SztwEoKKHpt",
+       "2026-12-04T11:03:38.000Z"
+      ],
+      [
+       "BnSBUzJQkT7fR61NLX5bqqBGKmzgekUjPhN6QtjVqU2y",
+       "2026-12-04T11:02:51.000Z"
+      ],
+      [
+       "FRgdkpqtPidpUvEqwGRUu5niJPHiEgGAAchRtov6yP8h",
+       "2026-12-04T11:02:35.000Z"
+      ],
+      [
+       "7eWcfkC4KGeRfgvU9kGPwThmM7taBaANpy5aQ6WZPGgr",
+       "2026-12-04T10:59:29.000Z"
+      ],
+      [
+       "GvwY4Vg81vfTkh613uBPxPcUddrWSoJDV3RsoWEfjcNg",
+       "2026-12-04T10:59:18.000Z"
+      ],
+      [
+       "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+       "2026-12-04T10:59:10.000Z"
+      ],
+      [
+       "94vehqPLyJzfFk5B8R1dNuN4Fq9dYsLS2qqkry4s8jK4",
+       "2026-12-04T10:58:58.000Z"
+      ],
+      [
+       "G6d3oqazhTkiVF2ooBzoPh8MBHpWn9qKAZRbYnhE7FgZ",
+       "2026-12-04T10:58:26.000Z"
+      ],
+      [
+       "AJJXd5E3bprBm7STxyrBcpiFKFNRFdMREQKdsrX5dTA9",
+       "2026-12-04T10:55:44.000Z"
+      ],
+      [
+       "95iMPKMrSDCitEk8oc8LpTFpQRb3YQB36R7NN8bpeKXC",
+       "2026-12-04T10:54:19.000Z"
+      ],
+      [
+       "9QiGzEQh9YJ86jsppZnK2qjVUZUfyLWZaoiXZX1ExAbv",
+       "2026-12-04T10:54:01.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "AUpmNm",
+     "pool": "Fwp2NqcjVWCA86mXXZwtCCAN2G3RgW25SQcGf7wedjRi",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:05.635Z",
+     "hour_min": "50.35877",
+     "hour_max": "50.52603",
+     "window_from": "2026-12-02T18:13:33.000Z",
+     "window_to": "2026-12-02T18:23:33.000Z",
+     "status": 200,
+     "rows": 3,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-02T18:20:19.000Z",
+     "oldest": "2026-12-02T18:15:35.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "8qdwTmEjzD89tCH51APoQz4mTHKWBxkVNBsne9D1yx7e",
+       "2026-12-02T18:20:19.000Z"
+      ],
+      [
+       "Fwp2NqcjVWCA86mXXZwtCCAN2G3RgW25SQcGf7wedjRi",
+       "2026-12-02T18:18:33.000Z"
+      ],
+      [
+       "61dr4rMQ5FbREwqdjLajunCC7M8hLkdCsbveu6yUq1ys",
+       "2026-12-02T18:15:35.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "FQftUU",
+     "pool": "5P8yrZ2oTj95dQ6G7A983obDNUY3mXFNvN3pbtJ38uwq",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:05.823Z",
+     "hour_min": "31.72854",
+     "hour_max": "31.89581",
+     "window_from": "2026-12-03T12:51:22.000Z",
+     "window_to": "2026-12-03T13:01:22.000Z",
+     "status": 200,
+     "rows": 2,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T12:56:41.000Z",
+     "oldest": "2026-12-03T12:56:22.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "GUyeFj3BFBfrL8EdzhqEVR2Hsk6vQR7K84Tw3PpeRb5u",
+       "2026-12-03T12:56:41.000Z"
+      ],
+      [
+       "5P8yrZ2oTj95dQ6G7A983obDNUY3mXFNvN3pbtJ38uwq",
+       "2026-12-03T12:56:22.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "GXjSWD",
+     "pool": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:06.021Z",
+     "hour_min": "168.01137",
+     "hour_max": "168.17864",
+     "window_from": "2026-11-27T20:34:24.000Z",
+     "window_to": "2026-11-27T20:44:24.000Z",
+     "status": 200,
+     "rows": 1,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-11-27T20:39:24.000Z",
+     "oldest": "2026-11-27T20:39:24.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
+       "2026-11-27T20:39:24.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "Fp2Gh2",
+     "pool": "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:06.422Z",
+     "hour_min": "22.28954",
+     "hour_max": "22.45681",
+     "window_from": "2026-12-03T22:17:43.000Z",
+     "window_to": "2026-12-03T22:27:43.000Z",
+     "status": 200,
+     "rows": 20,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T22:26:47.000Z",
+     "oldest": "2026-12-03T22:20:41.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "53Phc3uTZMGJMa3sY5cL32zCthESVhRCW4XW3qVbBnZb",
+       "2026-12-03T22:26:47.000Z"
+      ],
+      [
+       "FnXLUimahLTyUyPv4WQ1ZJ9SxsJBuKJTkQgRiFKDWcSH",
+       "2026-12-03T22:26:24.000Z"
+      ],
+      [
+       "224ay2WbNRfnDspgLhSYsuZanB31H5T1KK98TPPVExGF",
+       "2026-12-03T22:26:11.000Z"
+      ],
+      [
+       "9YfGg7kAMRjM2axpBtUHX4vvxhoFobQ3wkr4syEbYSUs",
+       "2026-12-03T22:26:10.000Z"
+      ],
+      [
+       "9c97eyWDW38b4hdx6JFm2Jxv2cMJuH7rej5Kgq5huujN",
+       "2026-12-03T22:25:55.000Z"
+      ],
+      [
+       "97JX5owvwZkaK9Jvt3SJ9dmt7LTLHKctmh1zEyqgfaax",
+       "2026-12-03T22:25:39.000Z"
+      ],
+      [
+       "2AbQBLxup34h85N9nBAPgKCtbhmB5vADrhR554FRi7DY",
+       "2026-12-03T22:25:35.000Z"
+      ],
+      [
+       "4FzPvKnUJpR8Tq9MAgsqGTymcHVQiEyRTKqetjb5UezN",
+       "2026-12-03T22:25:13.000Z"
+      ],
+      [
+       "2311p3bG7makaGYkGwMzrzohmiq7q1oWHoJi2yKh2oMF",
+       "2026-12-03T22:25:01.000Z"
+      ],
+      [
+       "2N3XcMBVzykxi7QmMSspdaRQicKUGf5Wpe8a2orWExhT",
+       "2026-12-03T22:24:14.000Z"
+      ],
+      [
+       "JB9puYUZR1dVfPi2LT4jm5p37cCGuzJhyKYQEuDxcheC",
+       "2026-12-03T22:23:20.000Z"
+      ],
+      [
+       "6wp6JvCippEYizqvooz2z9T6ppxSdh5MSL52cQB9Ttts",
+       "2026-12-03T22:22:47.000Z"
+      ],
+      [
+       "8qCihSaSjTi3SPX6GVDf6CgdYLA3DTBZymZkfT58bWS1",
+       "2026-12-03T22:22:47.000Z"
+      ],
+      [
+       "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD",
+       "2026-12-03T22:22:43.000Z"
+      ],
+      [
+       "E1e4MWLtSevpsHeDW9uhuJgr4nunJFXqSVmRKSbsNWzS",
+       "2026-12-03T22:22:35.000Z"
+      ],
+      [
+       "67puodf3DUXPB2HTaqZ4JkmfooAhqBhdgzh8uJfbA7Ww",
+       "2026-12-03T22:22:32.000Z"
+      ],
+      [
+       "72qxgyzhmqewrUZ2NznJhiMU7WGNGpMwhNEADdwByu9e",
+       "2026-12-03T22:21:36.000Z"
+      ],
+      [
+       "BMoCoRZqY3dCvKLYWHJdnKye8TKWD2nRjKtkGWXQNABJ",
+       "2026-12-03T22:21:34.000Z"
+      ],
+      [
+       "8qNPNoRRjJnam7YZM2PWU9JXikCJXiQPq7uF1pkhmNR4",
+       "2026-12-03T22:21:19.000Z"
+      ],
+      [
+       "6KPFmEccAq1xrSWuQo4FqUYvkSDD5FcoGAoHLfUTDdEB",
+       "2026-12-03T22:20:41.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "Fp2Gh2",
+     "pool": "CSMnxon8fnnMfE28ZLiUyeRPkwBb4xVurmktWwiNn5DD",
+     "dex": "pumpswap",
+     "page": 2,
+     "at": "2026-12-04T20:45:06.697Z",
+     "hour_min": "22.28962",
+     "hour_max": "22.45688",
+     "window_from": "2026-12-03T22:17:43.000Z",
+     "window_to": "2026-12-03T22:27:43.000Z",
+     "status": 200,
+     "rows": 7,
+     "has_pool": false,
+     "older_rows": 1,
+     "older_by_s_max": 19,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T22:20:23.000Z",
+     "oldest": "2026-12-03T22:17:24.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "DSeE2DEmEJr1ncvQacbgU66ZHNAq4P1MBFQTt57bjfW4",
+       "2026-12-03T22:20:23.000Z"
+      ],
+      [
+       "JBR6Fvh8fkFRT6Q1DAQW2hqmBnWj2zHv6azvaNNdQSa9",
+       "2026-12-03T22:19:40.000Z"
+      ],
+      [
+       "UmMSTqYgRi7PD7h1pgPxhNZEDcLjK9maBBETcXQgvpL",
+       "2026-12-03T22:19:21.000Z"
+      ],
+      [
+       "7ybC7UDdYPmhZrbA1SafoR5DTXawmTMM7XG1QywctY1A",
+       "2026-12-03T22:19:15.000Z"
+      ],
+      [
+       "4iiupXkHNBb6E7V9nHanWNCgeWmMDoKEjL3bMq7okDAa",
+       "2026-12-03T22:18:00.000Z"
+      ],
+      [
+       "56Bi1UUdDLwa6MmmToXKn2YutGtQapb7nhEHgPrTrsru",
+       "2026-12-03T22:17:44.000Z"
+      ],
+      [
+       "DjkBi6Xctqy8X7hyNDtchuaTQGTso839REB8YGKzgZD1",
+       "2026-12-03T22:17:24.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "F3741W",
+     "pool": "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:07.116Z",
+     "hour_min": "17.06501",
+     "hour_max": "17.23228",
+     "window_from": "2026-12-04T03:31:12.000Z",
+     "window_to": "2026-12-04T03:41:12.000Z",
+     "status": 200,
+     "rows": 20,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-04T03:40:53.000Z",
+     "oldest": "2026-12-04T03:31:28.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "6Zq3XRvrx4UvkTngnfb4DiweMkL5XX2fHyb2ExundTFd",
+       "2026-12-04T03:40:53.000Z"
+      ],
+      [
+       "BLke9vPSLBram8XvqoSAS82Hv1H6gQaZxji2RqvVVmfT",
+       "2026-12-04T03:39:59.000Z"
+      ],
+      [
+       "AN7LBksCzxSYYgXBzUh6wFk7fy7GV2z7niHopLiksv6X",
+       "2026-12-04T03:39:28.000Z"
+      ],
+      [
+       "GGxkFKQPvfRsPQiR6kd1LXVvt62p7Wbfei6koXxwY48x",
+       "2026-12-04T03:38:39.000Z"
+      ],
+      [
+       "HqBumLasEWzuXwVWR3q3nMTngTie9V9bcB6hwoqKKU7j",
+       "2026-12-04T03:36:58.000Z"
+      ],
+      [
+       "5mf1UZHxBMfZfsocg39egudXg24LXXvNkNPYHn7eBGqG",
+       "2026-12-04T03:36:41.000Z"
+      ],
+      [
+       "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn",
+       "2026-12-04T03:36:12.000Z"
+      ],
+      [
+       "ARH9mx2o8amJgAW8ynfq3zWwHXCr9LnQhUpFNT4X1For",
+       "2026-12-04T03:35:23.000Z"
+      ],
+      [
+       "HXDrmkCy47QqRPafcUPZ4gwb6Fc3s2EAW88AdaMxdzJG",
+       "2026-12-04T03:34:06.000Z"
+      ],
+      [
+       "B5N96KdvnyT8RUZJF4Lb4PU7qCGTroRkLTsr418nZKWH",
+       "2026-12-04T03:33:58.000Z"
+      ],
+      [
+       "GSStJThi2LbWbeHKJjVzVT2rk569tin4hFYRkTVv3HGP",
+       "2026-12-04T03:33:54.000Z"
+      ],
+      [
+       "F7FDiu68jiLQLXuNmLfi6zoeHy1Ta5roARdeyT294hBf",
+       "2026-12-04T03:33:32.000Z"
+      ],
+      [
+       "5tmLNbNDKZEPYhu6wSSupgb6NhWAPvg6TqYLtguVgKNw",
+       "2026-12-04T03:33:25.000Z"
+      ],
+      [
+       "58AoT5mmNhz7RGu9Gr71SLym6nisyomeMvGguPckqdFi",
+       "2026-12-04T03:32:50.000Z"
+      ],
+      [
+       "AP7znhtuVophHvvVTadzDwK2GR55rtWvUzKnwPmGwrjf",
+       "2026-12-04T03:32:27.000Z"
+      ],
+      [
+       "3Y33b5mrBpqfnEFLPj8vHsDKTYHjntkzQPDi4nHuZc3T",
+       "2026-12-04T03:32:27.000Z"
+      ],
+      [
+       "nhawuVVbUuag7VjKr43TPmj8wwbe2pL5CWr9Tfcyk7x",
+       "2026-12-04T03:32:20.000Z"
+      ],
+      [
+       "G3WfLN8ADJEUxC58VsawXGQ7e3Lp69NRfx5rauFRUp1Z",
+       "2026-12-04T03:32:16.000Z"
+      ],
+      [
+       "Hfzk8QGsE1obKGr4uhefP9Xx7fLi6ucExxgK9WV7n4iD",
+       "2026-12-04T03:31:58.000Z"
+      ],
+      [
+       "59THtieYzkqqE4SUUEVwyPkEp85HaL6CoaCgAfiabQXs",
+       "2026-12-04T03:31:28.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "F3741W",
+     "pool": "2x6yFNUQdqseuCZA65vc99KugPLoc17PCknkUyrMMbNn",
+     "dex": "pumpswap",
+     "page": 2,
+     "at": "2026-12-04T20:45:07.424Z",
+     "hour_min": "17.06510",
+     "hour_max": "17.23236",
+     "window_from": "2026-12-04T03:31:12.000Z",
+     "window_to": "2026-12-04T03:41:12.000Z",
+     "status": 200,
+     "rows": 2,
+     "has_pool": false,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-04T03:31:21.000Z",
+     "oldest": "2026-12-04T03:31:09.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "9EgVkAPfDfyHty85V3MBXJoCg7Ay67QBBxb6tqdiQusA",
+       "2026-12-04T03:31:21.000Z"
+      ],
+      [
+       "GUcW8BHwcYcX2PGLsLikSyVb6BRrkVvp4Nnm57Hu7EpB",
+       "2026-12-04T03:31:09.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "BJL6Ug",
+     "pool": "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:07.655Z",
+     "hour_min": "22.88849",
+     "hour_max": "23.05576",
+     "window_from": "2026-12-03T21:41:48.000Z",
+     "window_to": "2026-12-03T21:51:48.000Z",
+     "status": 200,
+     "rows": 20,
+     "has_pool": true,
+     "older_rows": 2,
+     "older_by_s_max": 38,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T21:50:55.000Z",
+     "oldest": "2026-12-03T21:41:10.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "BKsnvMtckbTRjXgFR951o9mLAFJSdgXorKgv6TSgkKDY",
+       "2026-12-03T21:50:55.000Z"
+      ],
+      [
+       "9azahY3226cc7ne6iyaSNNdVjhc3Ym2yxQQtxAdrfTux",
+       "2026-12-03T21:50:26.000Z"
+      ],
+      [
+       "E3T1kJ2XUU7siobnLCmsqdn6nxBGUqjEF6LuKzwXTVRE",
+       "2026-12-03T21:48:58.000Z"
+      ],
+      [
+       "Gk3XHvE5UteFZZbA54bJJ8rx6Sn3SegYv9WDkrnUqVV",
+       "2026-12-03T21:48:37.000Z"
+      ],
+      [
+       "3Cb3jPv5Hg3JK2Cg67uchixdEYxNju81uQMb2UGjNr2A",
+       "2026-12-03T21:48:29.000Z"
+      ],
+      [
+       "8M8tJn1H91H7gh1v5RoEZvCh1HP71MCCosGZVGSqdjLd",
+       "2026-12-03T21:48:25.000Z"
+      ],
+      [
+       "GxWZAJHmmLnee9NqTHPSKZfi3KVhhoZy5eobraTHfRVY",
+       "2026-12-03T21:48:25.000Z"
+      ],
+      [
+       "3Sf2k5cKsiFTDPiEduhvuPiLrRPjzP87dCeAhSF2r72r",
+       "2026-12-03T21:47:17.000Z"
+      ],
+      [
+       "6hPQRUjsLMJQqCi2fTxpyyf41wSubM49Tqe1Kf6oNp4N",
+       "2026-12-03T21:46:56.000Z"
+      ],
+      [
+       "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR",
+       "2026-12-03T21:46:48.000Z"
+      ],
+      [
+       "36eAqfkU6m4yXuwXEhTkUGd2fCBYVXb426a3xpg5tyqx",
+       "2026-12-03T21:46:37.000Z"
+      ],
+      [
+       "EHiAVGM96e1brcF4WTqcJtV7EVeEtkFfDL8gUDXHyJrn",
+       "2026-12-03T21:46:25.000Z"
+      ],
+      [
+       "86YiUKtMQCoftMXvwUMYrhRGNhfkXBtiHJ9W6UXba6rB",
+       "2026-12-03T21:45:38.000Z"
+      ],
+      [
+       "4LBi47yfahBBjaPBo9R9e73vcMD34KUVNhJPDX9qQk5c",
+       "2026-12-03T21:45:29.000Z"
+      ],
+      [
+       "YbGwd7J1vzeKZa1fQe9jnwhPm8jCYQ9oqg5muf22yFU",
+       "2026-12-03T21:43:37.000Z"
+      ],
+      [
+       "HwaRdoTPDDNR2xmPFdwTwsoJLhmKjocwG7DE3yfqTReh",
+       "2026-12-03T21:43:22.000Z"
+      ],
+      [
+       "C4MVRMwuwrcNSrhJu9RD7HHwU2FoDC8owErfvmRbaTwK",
+       "2026-12-03T21:42:10.000Z"
+      ],
+      [
+       "9Mg1MLsByr6YeouCMxKaiu6fs79WSQTPieGGNuWRNaYg",
+       "2026-12-03T21:42:07.000Z"
+      ],
+      [
+       "D3T13waisevumAAfQ7cg9RvSQREw18GrFw2xzxFrxu4N",
+       "2026-12-03T21:41:41.000Z"
+      ],
+      [
+       "AJ8qZvkGqzCdmgp2wkkpvjPuNoNjQ9jzbpJPhcVmGdog",
+       "2026-12-03T21:41:10.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "BJL6Ug",
+     "pool": "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR",
+     "dex": "pumpswap",
+     "page": 2,
+     "at": "2026-12-04T20:45:07.900Z",
+     "hour_min": "22.88856",
+     "hour_max": "23.05583",
+     "window_from": "2026-12-03T21:41:48.000Z",
+     "window_to": "2026-12-03T21:51:48.000Z",
+     "status": 200,
+     "rows": 0,
+     "has_pool": false,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": null,
+     "oldest": null,
+     "no_creation_time": 0,
+     "row_list": []
+    },
+    {
+     "token": "AC5wyK",
+     "pool": "77N6ddCVdKZQN1eTvER2hrHi5rd6eAxxGUgLPiNzGRf7",
+     "dex": "pumpswap",
+     "page": 1,
+     "at": "2026-12-04T20:45:08.030Z",
+     "hour_min": "21.06776",
+     "hour_max": "21.23503",
+     "window_from": "2026-12-03T23:31:03.000Z",
+     "window_to": "2026-12-03T23:41:03.000Z",
+     "status": 200,
+     "rows": 17,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T23:40:38.000Z",
+     "oldest": "2026-12-03T23:31:14.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "5Kid6VatmBW37AL9a7BSaEHgV7CmYzpJuDPat3HiWxEx",
+       "2026-12-03T23:40:38.000Z"
+      ],
+      [
+       "jPwesvdW9QZesjXey4164Kbq79oVf2FeUr2c4yMDx8p",
+       "2026-12-03T23:40:07.000Z"
+      ],
+      [
+       "6ABiBCPd2QKUDf25tG8JGMz6CD3zqm9mwqYdQQ3KBB8Q",
+       "2026-12-03T23:39:27.000Z"
+      ],
+      [
+       "Ftu6VLAd8Ms5qj3f95moBH4X4BMGTauTtDvW85GME1Ey",
+       "2026-12-03T23:38:27.000Z"
+      ],
+      [
+       "3ZG9brX3v9JZKVmyAxcYWJWJtyL2vWErcYMT31ZyZzMG",
+       "2026-12-03T23:37:48.000Z"
+      ],
+      [
+       "CvJAvwF4p5D644uFP76gx1mPt6Ggv3AU6gofbTRBkRho",
+       "2026-12-03T23:36:44.000Z"
+      ],
+      [
+       "6eLwi2ZPiPaugV12ktPqAy2KJzzh5PTZRtSXJ9c6Gigm",
+       "2026-12-03T23:36:41.000Z"
+      ],
+      [
+       "AE4f1zwjvGopcQhyr44RrrdLZVJLF6gW4T7hx3WWA9Ey",
+       "2026-12-03T23:36:19.000Z"
+      ],
+      [
+       "BmPW3v6iSv2BfHeNiCE2gKrR4cEdVUc7jqNwH1qYCm6G",
+       "2026-12-03T23:36:12.000Z"
+      ],
+      [
+       "77N6ddCVdKZQN1eTvER2hrHi5rd6eAxxGUgLPiNzGRf7",
+       "2026-12-03T23:36:03.000Z"
+      ],
+      [
+       "HyDBm1tYEYJKEyNDMtGzJYg4fE8iLSivsSBg7d3QSQKt",
+       "2026-12-03T23:35:06.000Z"
+      ],
+      [
+       "3SjeRn8GjvKK8zDivggrT4ssEVU5eZmkafPJ1irSTnQm",
+       "2026-12-03T23:34:40.000Z"
+      ],
+      [
+       "8GVKTaz4iMqEZ3XK7w1pRkm7Uz8Zc3Gc44iwT7NAKHBr",
+       "2026-12-03T23:33:47.000Z"
+      ],
+      [
+       "7WMi1BjBUCazmhLNNrU5hzYjahdcvZDPeZkD9McaVaMz",
+       "2026-12-03T23:33:43.000Z"
+      ],
+      [
+       "C3oLt1GVDU47FojF8cLhYPxMBhLRrsWaCRoBGnoC5br9",
+       "2026-12-03T23:32:47.000Z"
+      ],
+      [
+       "AEPhNS7M5ZKth4yUGDhpNZZVFRmKxU2k61qRxDTQ62Ga",
+       "2026-12-03T23:31:32.000Z"
+      ],
+      [
+       "9FFhbSBRxjiZRR3k4oxLs7WQmJpmxN3QXrzsjm1CLH6D",
+       "2026-12-03T23:31:14.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "F48FcV",
+     "pool": "3xwCGDWimy9xYBiWBbjwfhsSMsVbVdGMFeapBBbve391",
+     "dex": "raydium",
+     "page": 1,
+     "at": "2026-12-04T20:45:08.509Z",
+     "hour_min": "69.37290",
+     "hour_max": "69.54016",
+     "window_from": "2026-12-01T23:12:45.000Z",
+     "window_to": "2026-12-01T23:22:45.000Z",
+     "status": 200,
+     "rows": 2,
+     "has_pool": true,
+     "older_rows": 1,
+     "older_by_s_max": 13,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-01T23:17:45.000Z",
+     "oldest": "2026-12-01T23:12:32.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "3xwCGDWimy9xYBiWBbjwfhsSMsVbVdGMFeapBBbve391",
+       "2026-12-01T23:17:45.000Z"
+      ],
+      [
+       "DPDqyV1QkLyewKg738PKHoGEqXcYhjpjWsGhhYaARzuE",
+       "2026-12-01T23:12:32.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "6Btodj",
+     "pool": "GUC5PKEEn8YDGHhPzhPDg6ZyNjquWWN5Yoh2ZdmEBpsh",
+     "dex": "raydium",
+     "page": 1,
+     "at": "2026-12-04T20:45:08.739Z",
+     "hour_min": "33.01129",
+     "hour_max": "33.17856",
+     "window_from": "2026-12-03T11:34:27.000Z",
+     "window_to": "2026-12-03T11:44:27.000Z",
+     "status": 200,
+     "rows": 2,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T11:41:36.000Z",
+     "oldest": "2026-12-03T11:39:27.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "5coVwBt9CdeNJ6hrhLh1tttArjiyckGjGhaC5Yc6aPAB",
+       "2026-12-03T11:41:36.000Z"
+      ],
+      [
+       "GUC5PKEEn8YDGHhPzhPDg6ZyNjquWWN5Yoh2ZdmEBpsh",
+       "2026-12-03T11:39:27.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "BMRBCy",
+     "pool": "6pUDJ6q91B2qrNTDzppvpiJ3oHWLewMWBrmmuCokq2Q4",
+     "dex": "raydium",
+     "page": 1,
+     "at": "2026-12-04T20:45:08.922Z",
+     "hour_min": "21.84357",
+     "hour_max": "22.01083",
+     "window_from": "2026-12-03T22:44:31.000Z",
+     "window_to": "2026-12-03T22:54:31.000Z",
+     "status": 200,
+     "rows": 1,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T22:49:31.000Z",
+     "oldest": "2026-12-03T22:49:31.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "6pUDJ6q91B2qrNTDzppvpiJ3oHWLewMWBrmmuCokq2Q4",
+       "2026-12-03T22:49:31.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "6euiMb",
+     "pool": "6xPGh7KQxheCYmjXiRpNSMjvWTapmGhCT15qQycrkFPf",
+     "dex": "raydium",
+     "page": 1,
+     "at": "2026-12-04T20:45:09.310Z",
+     "hour_min": "31.59506",
+     "hour_max": "31.76233",
+     "window_from": "2026-12-03T12:59:26.000Z",
+     "window_to": "2026-12-03T13:09:26.000Z",
+     "status": 200,
+     "rows": 1,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-12-03T13:04:26.000Z",
+     "oldest": "2026-12-03T13:04:26.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "6xPGh7KQxheCYmjXiRpNSMjvWTapmGhCT15qQycrkFPf",
+       "2026-12-03T13:04:26.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "FfpFYB",
+     "pool": "BEkAQKhTwmozKZcswjDmpq7eg1Gk4hm3nfoH6XgPHAPb",
+     "dex": "raydium",
+     "page": 1,
+     "at": "2026-12-04T20:45:09.480Z",
+     "hour_min": "145.13428",
+     "hour_max": "145.30154",
+     "window_from": "2026-11-28T19:27:05.000Z",
+     "window_to": "2026-11-28T19:37:05.000Z",
+     "status": 200,
+     "rows": 1,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-11-28T19:32:05.000Z",
+     "oldest": "2026-11-28T19:32:05.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "BEkAQKhTwmozKZcswjDmpq7eg1Gk4hm3nfoH6XgPHAPb",
+       "2026-11-28T19:32:05.000Z"
+      ]
+     ]
+    },
+    {
+     "token": "B2HU7P",
+     "pool": "6VxucyJRTbi6WzX3wSZe4bpW5eHHC4EeJrCcsJXhynPw",
+     "dex": "meteora-damm-v2",
+     "page": 1,
+     "at": "2026-12-04T20:45:09.796Z",
+     "hour_min": "164.63298",
+     "hour_max": "164.80024",
+     "window_from": "2026-11-27T23:57:10.000Z",
+     "window_to": "2026-11-28T00:07:10.000Z",
+     "status": 200,
+     "rows": 1,
+     "has_pool": true,
+     "older_rows": 0,
+     "older_by_s_max": 0,
+     "newer_rows": 0,
+     "newer_by_s_max": 0,
+     "newest": "2026-11-28T00:02:10.000Z",
+     "oldest": "2026-11-28T00:02:10.000Z",
+     "no_creation_time": 0,
+     "row_list": [
+      [
+       "6VxucyJRTbi6WzX3wSZe4bpW5eHHC4EeJrCcsJXhynPw",
+       "2026-11-28T00:02:10.000Z"
+      ]
+     ]
+    }
+   ],
+   "seconds": 11,
+   "looked_for": 19,
+   "listed": 19,
+   "not_in_the_window": 0,
+   "for_the_record": {
+    "about": "tokens that are not Pump.fun launches, looked for the same way on their top pool's dex: measured, not judged",
+    "looked_for": 6,
+    "listed": 6,
+    "by_dex": {
+     "raydium: listed": 5,
+     "meteora-damm-v2: listed": 1
+    }
+   }
+  },
+  "pages": {
+   "budget": 124,
+   "calls": 14,
+   "stopped": null,
+   "to_search": 0,
+   "controls_planned": 3,
+   "seconds": 5.5,
+   "searched": 0,
+   "found": 0,
+   "not_in_the_list": 0,
+   "controls_run": 3,
+   "controls_found": 3,
+   "searches": [
+    {
+     "pool": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
+     "dex": "pumpswap",
+     "control": true,
+     "outcome": "found",
+     "page": 142,
+     "calls": 6
+    },
+    {
+     "pool": "8P3j8nWHiiHN1dNM1fj4qEzET9WbjXDHDgN6z6qnWvEP",
+     "dex": "pumpswap",
+     "control": true,
+     "outcome": "found",
+     "page": 124,
+     "calls": 5
+    },
+    {
+     "pool": "9oWeideRd9yfyCfXQ5pcS6JSiMFoz9DwncLGC475ESEV",
+     "dex": "pumpswap",
+     "control": true,
+     "outcome": "found",
+     "page": 54,
+     "calls": 3
+    }
+   ]
+  },
+  "by_volume": {
+   "budget": 6,
+   "calls": 3,
+   "stopped": null,
+   "list": "pumpswap, $2500 floor, created since 1 Nov, sorted by 24-hour volume",
+   "pages": [
+    {
+     "page": 50,
+     "status": 200,
+     "rows": 20,
+     "top_v24": 168387,
+     "last_v24": 163318,
+     "in_descending_order": true,
+     "under_floor": 0
+    },
+    {
+     "page": 100,
+     "status": 200,
+     "rows": 20,
+     "top_v24": 29252,
+     "last_v24": 28168,
+     "in_descending_order": true,
+     "under_floor": 0
+    },
+    {
+     "page": 150,
+     "status": 200,
+     "rows": 20,
+     "top_v24": 2803,
+     "last_v24": 2634,
+     "in_descending_order": true,
+     "under_floor": 0
+    }
+   ],
+   "seconds": 0.9
+  }
+ },
+ "requests": [
+  {
+   "step": "tokens",
+   "endpoint": "/onchain/networks/solana/tokens/multi/{addresses}",
+   "params": {
+    "include": "top_pools"
+   },
+   "status": 200,
+   "rows": 25,
+   "addresses": 25
+  },
+  {
+   "step": "tokens",
+   "endpoint": "/onchain/networks/solana/pools/multi/{addresses}",
+   "params": {},
+   "status": 200,
+   "rows": 33,
+   "addresses": 50,
+   "derived": "Pump.fun curves and PumpSwap pools"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "19.57527",
+    "pool_created_hour_max": "19.74253",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:44:59.044Z",
+   "looking_for": "EsghL3"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "19.57545",
+    "pool_created_hour_max": "19.74272",
+    "h24_volume_usd_min": 2500,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "at": "2026-12-04T20:44:59.717Z",
+   "looking_for": "EsghL3"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "15.12257",
+    "pool_created_hour_max": "15.28984",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 16,
+   "at": "2026-12-04T20:45:00.346Z",
+   "looking_for": "6QBZTr"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "30.09532",
+    "pool_created_hour_max": "30.26259",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 2,
+   "at": "2026-12-04T20:45:01.245Z",
+   "looking_for": "5ZCKPK"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "23.32934",
+    "pool_created_hour_max": "23.49660",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 19,
+   "at": "2026-12-04T20:45:02.693Z",
+   "looking_for": "8P3j8n"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "28.06590",
+    "pool_created_hour_max": "28.23316",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 3,
+   "at": "2026-12-04T20:45:03.309Z",
+   "looking_for": "6n7f8E"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "60.38153",
+    "pool_created_hour_max": "60.54880",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "at": "2026-12-04T20:45:03.593Z",
+   "looking_for": "BX46tr"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "25.55856",
+    "pool_created_hour_max": "25.72582",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 5,
+   "at": "2026-12-04T20:45:03.887Z",
+   "looking_for": "BL6vf2"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "16.24088",
+    "pool_created_hour_max": "16.40815",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 18,
+   "at": "2026-12-04T20:45:04.262Z",
+   "looking_for": "HTdwhU"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "22.48651",
+    "pool_created_hour_max": "22.65378",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:04.528Z",
+   "looking_for": "3AAM1p"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "22.48661",
+    "pool_created_hour_max": "22.65387",
+    "h24_volume_usd_min": 2500,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 1,
+   "at": "2026-12-04T20:45:04.868Z",
+   "looking_for": "3AAM1p"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "27.04805",
+    "pool_created_hour_max": "27.21531",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "at": "2026-12-04T20:45:05.050Z",
+   "looking_for": "4TKzNP"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "60.89142",
+    "pool_created_hour_max": "61.05869",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "at": "2026-12-04T20:45:05.208Z",
+   "looking_for": "uGJxym"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "9.68177",
+    "pool_created_hour_max": "9.84903",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 11,
+   "at": "2026-12-04T20:45:05.442Z",
+   "looking_for": "9oWeid"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "50.35877",
+    "pool_created_hour_max": "50.52603",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 3,
+   "at": "2026-12-04T20:45:05.635Z",
+   "looking_for": "Fwp2Nq"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "31.72854",
+    "pool_created_hour_max": "31.89581",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 2,
+   "at": "2026-12-04T20:45:05.823Z",
+   "looking_for": "5P8yrZ"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "168.01137",
+    "pool_created_hour_max": "168.17864",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "at": "2026-12-04T20:45:06.021Z",
+   "looking_for": "DkNJBo"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "22.28954",
+    "pool_created_hour_max": "22.45681",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:06.422Z",
+   "looking_for": "CSMnxo"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "22.28962",
+    "pool_created_hour_max": "22.45688",
+    "h24_volume_usd_min": 2500,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 7,
+   "at": "2026-12-04T20:45:06.697Z",
+   "looking_for": "CSMnxo"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "17.06501",
+    "pool_created_hour_max": "17.23228",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:07.116Z",
+   "looking_for": "2x6yFN"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "17.06510",
+    "pool_created_hour_max": "17.23236",
+    "h24_volume_usd_min": 2500,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "at": "2026-12-04T20:45:07.424Z",
+   "looking_for": "2x6yFN"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "22.88849",
+    "pool_created_hour_max": "23.05576",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:07.655Z",
+   "looking_for": "GjTpwa"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "22.88856",
+    "pool_created_hour_max": "23.05583",
+    "h24_volume_usd_min": 2500,
+    "page": 2
+   },
+   "status": 200,
+   "rows": 0,
+   "at": "2026-12-04T20:45:07.900Z",
+   "looking_for": "GjTpwa"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "21.06776",
+    "pool_created_hour_max": "21.23503",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 17,
+   "at": "2026-12-04T20:45:08.030Z",
+   "looking_for": "77N6dd"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "69.37290",
+    "pool_created_hour_max": "69.54016",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 2,
+   "at": "2026-12-04T20:45:08.509Z",
+   "looking_for": "3xwCGD"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "33.01129",
+    "pool_created_hour_max": "33.17856",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 2,
+   "at": "2026-12-04T20:45:08.739Z",
+   "looking_for": "GUC5PK"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "21.84357",
+    "pool_created_hour_max": "22.01083",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "at": "2026-12-04T20:45:08.922Z",
+   "looking_for": "6pUDJ6"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "31.59506",
+    "pool_created_hour_max": "31.76233",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "at": "2026-12-04T20:45:09.310Z",
+   "looking_for": "6xPGh7"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "raydium",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "145.13428",
+    "pool_created_hour_max": "145.30154",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "at": "2026-12-04T20:45:09.480Z",
+   "looking_for": "BEkAQK"
+  },
+  {
+   "step": "windows",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "meteora-damm-v2",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_min": "164.63298",
+    "pool_created_hour_max": "164.80024",
+    "h24_volume_usd_min": 2500,
+    "page": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "at": "2026-12-04T20:45:09.796Z",
+   "looking_for": "6Vxucy"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75309",
+    "h24_volume_usd_min": 2500,
+    "page": 128
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:10.037Z",
+   "looking_for": "DkNJBo",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75330",
+    "h24_volume_usd_min": 2500,
+    "page": 160
+   },
+   "status": 200,
+   "rows": 0,
+   "at": "2026-12-04T20:45:10.815Z",
+   "looking_for": "DkNJBo",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75337",
+    "h24_volume_usd_min": 2500,
+    "page": 144
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:11.055Z",
+   "looking_for": "DkNJBo",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75349",
+    "h24_volume_usd_min": 2500,
+    "page": 136
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:11.483Z",
+   "looking_for": "DkNJBo",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75358",
+    "h24_volume_usd_min": 2500,
+    "page": 141
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:11.802Z",
+   "looking_for": "DkNJBo",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75365",
+    "h24_volume_usd_min": 2500,
+    "page": 142
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:12.074Z",
+   "looking_for": "DkNJBo",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75373",
+    "h24_volume_usd_min": 2500,
+    "page": 64
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:12.342Z",
+   "looking_for": "8P3j8n",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75380",
+    "h24_volume_usd_min": 2500,
+    "page": 96
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:12.604Z",
+   "looking_for": "8P3j8n",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75388",
+    "h24_volume_usd_min": 2500,
+    "page": 125
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:12.895Z",
+   "looking_for": "8P3j8n",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75401",
+    "h24_volume_usd_min": 2500,
+    "page": 110
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:13.359Z",
+   "looking_for": "8P3j8n",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75409",
+    "h24_volume_usd_min": 2500,
+    "page": 124
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:13.651Z",
+   "looking_for": "8P3j8n",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75420",
+    "h24_volume_usd_min": 2500,
+    "page": 32
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:14.053Z",
+   "looking_for": "9oWeid",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75446",
+    "h24_volume_usd_min": 2500,
+    "page": 48
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:14.986Z",
+   "looking_for": "9oWeid",
+   "search": "control"
+  },
+  {
+   "step": "pages",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "pool_created_at_desc",
+    "pool_created_hour_max": "812.75455",
+    "h24_volume_usd_min": 2500,
+    "page": 54
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:15.283Z",
+   "looking_for": "9oWeid",
+   "search": "control"
+  },
+  {
+   "step": "by_volume",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "812.75463",
+    "h24_volume_usd_min": 2500,
+    "page": 50
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:15.577Z"
+  },
+  {
+   "step": "by_volume",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "812.75469",
+    "h24_volume_usd_min": 2500,
+    "page": 100
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:15.803Z"
+  },
+  {
+   "step": "by_volume",
+   "endpoint": "/onchain/pools/megafilter",
+   "params": {
+    "networks": "solana",
+    "dexes": "pumpswap",
+    "sort": "h24_volume_usd_desc",
+    "pool_created_hour_max": "812.75478",
+    "h24_volume_usd_min": 2500,
+    "page": 150
+   },
+   "status": 200,
+   "rows": 20,
+   "at": "2026-12-04T20:45:16.124Z"
+  }
+ ]
+}
