@@ -604,7 +604,7 @@ Dropped 3 Dec (feature freeze): minting the gecko as an NFT.
 
 - [ ] Accessibility and edge cases (empty wallet, API errors, slow networks). Edge cases done 3 Dec: a blank field, an invalid address, offline, a failed request ("Couldn't reach SHED's server"), an API error, a slow lookup ("Still checking" after 12 s, a stop after 45 s), an empty wallet (back to all of Solana, saying why) and a huge one (only part read, saying so) each get a plain message. Still to do: a full accessibility pass
 - [ ] README: 2 to 4 screenshots or GIFs, final numbers checked by the data-analyst
-- [ ] Post on X tagging @coingecko_api and @superteam (you, drafted by the storyteller), once the product is ready to show (atomiquest, 3 Dec). It's on the kit's "Before you submit" checklist, so before 14 Dec; aim for about 12 Dec, after the link preview image and the final checks, with a card picture or a short clip of the gecko
+- [ ] Post on X tagging @coingecko_api and @superteam (you, drafted by the storyteller), once the product is ready to show (atomiquest, 3 Dec). Hook for the storyteller (OG SHED, 4 Dec): on 4 Dec @coingecko_api announced that its wallet data supports Solana (balances, trades, transfers, PnL). SHED's wallet gecko already runs on two of those endpoints (`/onchain/wallets/{address}/pnl` for the token list, `/onchain/networks/solana/wallets/{address}/trades`), so the post can show a wallet's gecko as a use of it. Never a profit figure, never "partnered with": a use, plainly said. It's on the kit's "Before you submit" checklist, so before 14 Dec; aim for about 12 Dec, after the link preview image and the final checks, with a card picture or a short clip of the gecko
 
 ## Phase 4: ship (12 to 14 Dec)
 
