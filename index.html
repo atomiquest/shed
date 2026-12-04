@@ -542,7 +542,7 @@ let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WA
    size; carryPlan). pileL: the heap's left edge. */
 const TAIL={rows:3,base:5,ends:7,tip:3,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2,long:.68,pace:1.8,fast:.6};
 // KEEP: ends left lying (CARRY.keep, 2 where they are LONG); BAKE: scales are drawn into layers ("baked scales"); SKV: counts the skins laid out
-let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,gK=Infinity,gS=Infinity,SEGL=[],PL=[],TSS=new Float32Array(0),ND=0,WP=1,B0=0,NEND=1,pileL=0;
+let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,gK=Infinity,gS=Infinity,SEGL=[],PL=[],TSS=new Float32Array(0),ND=0,WP=1,B0=0,NEND=1,pileL=0,ELB=null;
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0,wasP=false,lastPlay=0;
 let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,blinkD=.18,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
@@ -1498,22 +1498,27 @@ function bands(){
 function endLabel(){
  const fs=(W<640?12:13)/k;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
  const halo=(txt,x,y)=>{ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
- // how many dead the end filling now holds when full: arithmetic, stated so the drops are never read as a finding. Ends
- // differ (design edit 17: each breaks a segment higher, so each holds more), so it names this one. It stands at its break
+ // how many dead the end filling now holds, of how many it holds when it breaks off: arithmetic, stated so the drops are
+ // never read as a finding. Ends differ (design edit 17: each breaks a segment higher, so each has room for as many or
+ // more), so it names this one, and the first number counts the dead that have landed in it, the pale scales on it, so it
+ // is true at every frame (analyst, 4 Dec: the end's room alone read as what it held). Its place goes by the widest the
+ // words get (room of room), so they never shift as the count grows. ELB: the words' box, for the count by the pile. It stands at its break
  // plane, on the outer side of the tail (away from the curl's middle), with a short lead to the plane. The words keep the
  // place the tail's rest pose gives them, so they stand still while the tail sways; only the lead's near end follows the tail.
  // Under the curl (the plane's outer side faces down, as it does for the ends near the tip since design edit 17) the words
  // hung down into the heap's height: there the lead goes out to the side, longer and a little down, and the words stand
  // beside it, clear of the curl and of the ends lying below. The words never leave the stage: at its edge they and the
- // lead's end move in (a wallet's tail that curls to the left, on a phone)
+ // lead's end move in (a wallet's tail that curls to the left, on a phone). At the curl's lowest point the lead goes to the side the rest of the tail lies on (qa, 4 Dec: the
+ // other side came within 2 px of an end lying there on a 360 px phone)
  const i=Math.min(M-1,Math.round(fK));let mx=0,my=0;for(let j=ib;j<M;j++){mx+=BX[j];my+=BY[j]}mx/=M-ib;my/=M-ib;
  const sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,un=uy>.5,
-  s=ux<-.15?-1:ux>.15?1:BX[i]<mx?-1:1,dx=un?s*.9:ux,dy=un?.45:uy,ll=(un?34:22)/k,by=BY[i]+uy*h+dy*ll,rt=dx>=0,
-  l1='This end holds',l2=`${fmt(CAP)} dead ${CAP===1?'token':'tokens'}`,tw=Math.max(ctx.measureText(l1).width,ctx.measureText(l2).width);
+  s=ux<-.15?-1:ux>.15?1:BX[i]<mx?1:-1,dx=un?s*.9:ux,dy=un?.45:uy,ll=(un?34:22)/k,by=BY[i]+uy*h+dy*ll,rt=dx>=0,
+  dt=`dead ${CAP===1?'token':'tokens'}`,l1='This end holds',tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)} ${dt}`).width);
+ let nh=0;for(const j of cycList[curCyc]||[])if(p>=arrT(j))nh++;const l2=`${fmt(Math.min(nh,CAP))} of ${fmt(CAP)} ${dt}`;
  let bx=BX[i]+ux*h+dx*ll;if(rt)bx=Math.min(bx,(W-ox-4)/k-tw-5/k);else bx=Math.max(bx,(4-ox)/k+tw+5/k);
  ctx.strokeStyle=tint(P.mute,.55);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
  ctx.textAlign=rt?'left':'right';ctx.fillStyle=tint(P.mute,.95);const tx=bx+(rt?5:-5)/k,ty=by+(un?-fs*.65:uy<-.5?-fs*1.9:-fs*.65);
- halo(l1,tx,ty);halo(l2,tx,ty+fs*1.3);
+ halo(l1,tx,ty);halo(l2,tx,ty+fs*1.3);ELB=[rt?tx:tx-tw,ty-fs*.6,rt?tx+tw:tx,ty+fs*1.9];
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 function labels(){
  const fs=(W<640?12:13)/k,x0=250-128;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
@@ -1536,7 +1541,10 @@ function labels(){
   // none has been dropped (design edit 7: a view with fewer dead than a tail holds, the last day, used to count them by empty ground). The bracket
   // runs down the straight of the tail and stops short of the curl
   // (a small heap away from the scene's left edge gets its count right beside it, a little above the ground: the ants walk along the foot of the scene)
-  if(pileTop<G.ground){const side=pileL>G.w*.3,px=side?pileL-16/k:16,ya=side?G.ground-32/k:pileTop-30/k,yb=side?G.ground-14/k:pileTop-12/k;if(side)ctx.textAlign='right';
+  // (on a narrow phone the words by the break plane can stand just above a count at the scene's left: the count then
+  // steps down to stand clear of them; qa, 4 Dec, 360 px: 2 px apart, read as one block)
+  if(pileTop<G.ground){const side=pileL>G.w*.3,px=side?pileL-16/k:16;let ya=side?G.ground-32/k:pileTop-30/k,yb=side?G.ground-14/k:pileTop-12/k;if(side)ctx.textAlign='right';
+   else if(ELB){ctx.font=`600 ${big}px Anybody, sans-serif`;let wc=ctx.measureText(fmt(n-al-au)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;wc=Math.max(wc,ctx.measureText('dropped off').width);if(ELB[0]<px+wc+8/k&&ELB[2]>px-8/k&&ELB[3]+10/k>ya-big*.75&&ELB[1]<yb){const d=ELB[3]+10/k+big*.75-ya;ya+=d;yb+=d}}
    ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),px,ya);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',px,yb);ctx.textAlign='left'}
   else{let yc=1e9;for(let j=ib;j<M;j++)if(Math.max(LXa[j],RXa[j])>xr-40)yc=Math.min(yc,LYa[j],RYa[j]);const ya=Y[ib]+8/k,yb=Math.max(ya+big+small*1.6,Math.min(yc,Y[M-1])-16/k);
    ctx.strokeStyle=tint(P.pale,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,ya);ctx.lineTo(xr-8,ya);ctx.lineTo(xr-8,yb);ctx.lineTo(xr-14,yb);ctx.stroke();
