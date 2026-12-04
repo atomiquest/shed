@@ -8,7 +8,7 @@ Solana's long tail, drawn as a gecko.
 
 Live: https://shedgecko.vercel.app
 
-A gecko clings head-up to a tree. Each scale on it is a Solana launchpad token that SHED has followed since its first days. A new launch appears at the hips. While the token keeps trading, its scale climbs the back: the longer it lasts, the higher it sits, on a log scale with faint labelled bands for 1 hour, 6 hours and 1 day (1 week and 1 month once the launches are that old). Shortly before a token stops trading, its scale turns pale and loosens. When it stops, the scale falls into the tail. When the tail is full of the dead, the gecko drops it at the foot of the tree and grows a new one. Press play and every launch SHED has followed plays back; at the end, the few still trading sit on the back and the dropped tails lie in a pile.
+A gecko clings head-up to a tree. Each scale on it is a Solana launchpad token that SHED has followed since its first days. A new launch appears at the hips. While the token keeps trading, its scale climbs the back: the longer it lasts, the higher it sits, on a log scale with faint labelled bands for 1 hour, 6 hours and 1 day (1 week and 1 month once the launches are that old). Shortly before a token stops trading, its scale turns pale and loosens. When it stops, the scale falls into the end of the tail. When that end is full of the dead, it breaks off, drops to the foot of the tree and grows back. Press play and every launch SHED has followed plays back; at the end, the few still trading sit on the back and the dropped tail ends lie in a pile.
 
 Most launches go quickly. In a random sample of 1,000 Pump.fun launches from 25 to 31 Oct, 7 were still trading a day after launch (SHED's rule, below; "A month later" on the page).
 

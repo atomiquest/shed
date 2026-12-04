@@ -59,10 +59,10 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
   > Each scale is one Solana launchpad token, followed from its first days. A launch appears at the hips. While it keeps trading, its scale climbs the back. Shortly before it stops, it turns pale. Then it falls into the tail.
 
 **Shot 2.3, about 0:31–0:50**
-- Screen: the speed label says "speeding up", then [read from the page: "N days a second"]. The tail fills. The label left of the tail reads "Each tail holds [read from the page] dead tokens". When it is full, the tail cracks at the base, falls to the foot of the tree and lies there; the gecko turns its head to watch; a new tail grows back with a pointed tip. This repeats, and the pile of shed tails grows.
+- Screen: the speed label says "speeding up", then [read from the page: "N days a second"]. The end of the tail fills. The label beside the tail reads "Each tail end holds [read from the page] dead tokens". When the end is full, it cracks off along one of the faint lines across the tail, falls to the foot of the tree, twitches for a moment and lies still; the gecko turns its head to watch; a plainer end grows back. This repeats, and the pile of shed tail ends grows.
 - Clicks: none.
 - Say, when the first tail cracks (time it on the day):
-  > When the tail is full, the gecko drops it at the foot of the tree and grows a new one. Real geckos shed a tail to escape. This one sheds them because they're full.
+  > When the end of the tail is full, it breaks off, drops to the foot of the tree and grows back. Real geckos break their tails along built-in lines to escape. This one sheds because the end is full.
 - Then let the scene play in silence until the end.
 
 **Shot 2.4, about 0:50–0:56 (the playback ends)**
@@ -122,7 +122,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
   > SHED reads the wallet's token accounts from Solana RPC and its trades from CoinGecko, then judges each launchpad token by the same rule.
 
 **Shot 4.3, 1:58–2:05**
-- Screen: the gecko is now the wallet's: its own pattern, its own tokens as scales, a tail sized to the wallet. The playback runs; scales fall and the tail drops. The status line under the wallet form names the gecko: "Your gecko: [read from the page]".
+- Screen: the gecko is now the wallet's: its own pattern, its own tokens as scales, a tail sized to the wallet. The playback runs; scales fall and the end of the tail drops. The status line under the wallet form names the gecko: "Your gecko: [read from the page]".
 - Clicks: none.
 - Say:
   > Now the scales are yours. Your gecko gets its own pattern, drawn from your address, and a name: [read the name from the page].
@@ -176,7 +176,7 @@ Square brackets: read from the screen in that take.
 >
 > Each scale is one Solana launchpad token, followed from its first days. A launch appears at the hips. While it keeps trading, its scale climbs the back. Shortly before it stops, it turns pale. Then it falls into the tail.
 >
-> When the tail is full, the gecko drops it at the foot of the tree and grows a new one. Real geckos shed a tail to escape. This one sheds them because they're full.
+> When the end of the tail is full, it breaks off, drops to the foot of the tree and grows back. Real geckos break their tails along built-in lines to escape. This one sheds because the end is full.
 >
 > [X of Y launches dropped off. Z are still trading.] The red scales by the shoulders are the few still trading. The pile is the rest. ([W] more are trading where SHED can't measure the liquidity, so they're counted apart.)
 >
@@ -219,7 +219,7 @@ About 425 words, read calmly with the pauses the playback needs.
 ## Reduced motion and fallback takes
 
 - **With reduced motion on,** the page opens on the end state: survivors at their heights, the pile at the foot of the tree, the headline and the two labels, and the button reads **Replay**. Replay then runs the timeline in data time, without the pale beat, the arcs or the falling tails (the tails appear where they end up). For the demo, record with reduced motion off.
-- **If the playback stutters on the recording machine** (the page lowers its drawing sharpness on slow frames): close other tabs and apps and record again. If it still stutters, record beat 2 by dragging the timeline thumb slowly from the left end to the right over about 30 seconds. Scales climb and fall and the pile builds in data time, with full tails appearing in the pile instead of falling. The words stay the same.
+- **If the playback stutters on the recording machine** (the page lowers its drawing sharpness on slow frames): close other tabs and apps and record again. If it still stutters, record beat 2 by dragging the timeline thumb slowly from the left end to the right over about 30 seconds. Scales climb and fall and the pile builds in data time, with full tail ends appearing in the pile instead of falling. The words stay the same.
 - **If the wallet won't connect on camera,** paste the same address into the field and click **Show this wallet**; say "or paste any address" over it.
 - **If no real wallet fits** (too few launchpad tokens, or you'd rather not show one), click **Try a sample wallet** under the wallet form. It is labelled "Showing a sample wallet with N made-up launchpad tokens" and reaches the comparison. Then change the words in 4.1 to 4.5: "This one is a made-up sample wallet; a real one is read from Solana RPC and CoinGecko." Its facts don't include the SOL line (the page says a real wallet shows it), so drop that clause too.
 

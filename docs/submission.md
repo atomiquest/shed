@@ -12,9 +12,9 @@ Solana launchpads make new tokens all day. Trending pages, screenshots and frien
 
 ### What SHED is
 
-Solana's long tail, drawn as a gecko. A gecko clings head-up to a tree, and each scale on it is a Solana launchpad token. A new launch appears at the hips. While the token keeps trading, its scale climbs the back. Shortly before it stops, the scale turns pale. When it stops, the scale falls into the tail. When the tail is full of the dead, the gecko drops it at the foot of the tree and grows a new one.
+Solana's long tail, drawn as a gecko. A gecko clings head-up to a tree, and each scale on it is a Solana launchpad token. A new launch appears at the hips. While the token keeps trading, its scale climbs the back. Shortly before it stops, the scale turns pale. When it stops, the scale falls into the end of the tail. When that end is full of the dead, it breaks off, drops to the foot of the tree and grows back.
 
-Press play and the launches SHED has followed play back. At the end, the few still trading sit on the back, the dropped tails lie in a pile, and one sentence gives the count. Every scale opens a card for its token, and every card can be shared.
+Press play and the launches SHED has followed play back. At the end, the few still trading sit on the back, the dropped tail ends lie in a pile, and one sentence gives the count. Every scale opens a card for its token, and every card can be shared.
 
 The finding so far, from a random sample of one past week's Pump.fun launches, listed from Solana itself so the dead are in it too: 7 of 1,000 were still trading a day after launch **[check on submission day: `data/sample-30day-summary.json`, `launchpads["pump-fun"].lasted["1"].unfound_left_out`, fields `k` and `n`; the week is `window.from` to `window.to`; the page shows the same under "A month later"]**.
 
