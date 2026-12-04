@@ -502,7 +502,7 @@ const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib
    tail relaxes into; and, where the outline cuts it, the corners of what is left (TCUT: where they start in CUTS, or -1
    for a whole scale; TCUT0 for the tail lying straight). TE lists the tail's cut scales; KAP is how much the rest pose
    bends at each point of the spine, HK how much more the neck bends right now as the head turns. */
-let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],PATCH=1,occ,tokTile;
+let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],occ,tokTile;
 let TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE=[],KAP,HK,NBR=[];
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
 let MORPH=null,SKC=P.scales;
@@ -522,22 +522,27 @@ let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WA
    TAIL.heap times the hips' width tall. A short end also keeps TAIL.gap clear of every end still lying there, the one the
    ants are taking included (a long end has no room to: it counts only the ends that stay). The end game (schedule): what stops in the last TAIL.rushS seconds of the timeline
    moves faster, down to TAIL.rush of each time.
-   Where it breaks: the plane whose end holds nearest to dropN whole scales, so CAP, the number on the page, is that end's
-   real scale count. dropN: the period's dead over TAIL.per, rounded to the nearest 5 under 100, the nearest 50 under
-   1,000 and the nearest 500 above, so a period sheds about 4 to 7 ends. A wallet's end is everything below the base (its dead take patches there).
+   Where it breaks (design edit 17, atomiquest, 4 Dec; docs/research/tail-anatomy.md point 7): a regrown end is cartilage with
+   no break planes, so each break comes one segment higher than the one before, in the original tail. The first end of a
+   period breaks at b0, a short way from the tip (never in the last TAIL.tip segments, which have no plane, as in some
+   species); end k at plane b0 - k; once that reaches the base that never breaks, every later end breaks at the base's own
+   plane, the highest allowed. b0 is the plane nearest the tip from which TAIL.ends rising ends hold the period's dead, so a
+   period sheds 6 or 7 ends that grow by a segment each. Each end holds what fills it: one dead token a whole scale (a wallet's
+   dead each take a patch of WP scales, so its first ends hold one or two), and the label names the end that is filling.
    Three times the launches (item 0c, 4 Dec; schedule, tiles, simulateDrops, carryPlan): the tail's scales shrink until the
-   largest end holds dropN (SKIN.tailFloor at the least). Past that the gecko sheds more ends than 7, and the playback
+   TAIL.ends ends that end at the base hold the period's dead (SKIN.tailFloor at the least). Past that the gecko sheds more ends than 7, and the playback
    runs no faster than leaves TAIL.pace seconds from one full end to the next, its crack, bare stump, regrowth and
    twitch taking TAIL.fast of their time (FAST, TWT). An end longer than TAIL.long of the scene's width (LONG) has no room beside another
    of its kind: two lie at the foot of the tree instead of three (KEEP), on two ground lines a heap apart, and the ants
    have the older one away by the time the next breaks off.
-   SK: the break plane, along the spine (fK in spine steps; iK, the spine point a fallen end starts from); SEGL: every break
-   plane from the base to the tip; TEND: 1 for a scale of the end (ENDQ: its whole scales, as places in TT; ENDC: its cut ones); pileL: the heap's left edge; antN and antSecs: the ants
-   that carry an end off and how long they take, by its size (carryPlan). */
-const TAIL={rows:3,base:5,per:5.5,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2,long:.68,pace:1.8,fast:.6};
-const dropN=d=>{const raw=d/TAIL.per,st=Math.max(1,10**Math.floor(Math.log10(Math.max(1,raw)))/2);return Math.max(1,Math.round(raw/st)*st)};
+   SEGL: every break plane from the base to the tip; PL: each plane's end (s: the plane along the spine, f in spine steps, i
+   the spine point a fallen end starts from; q: its whole scales, tip first; c: its cut ones); SK, fK, iK: the plane of the end
+   on the gecko now, gS and gK: the plane its regrown part grew from (tailNow). Each cycle in CY carries its end (b, cap, K, tl:
+   the slot's scales, K to a slot), its twitch (twk) and its ants (an, as: how many carry it off and how long they take, by its
+   size; carryPlan). pileL: the heap's left edge. */
+const TAIL={rows:3,base:5,ends:7,tip:3,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2,long:.68,pace:1.8,fast:.6};
 // KEEP: ends left lying (CARRY.keep, 2 where they are LONG); BAKE: scales are drawn into layers ("baked scales"); SKV: counts the skins laid out
-let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,SEGL=[],TEND=new Uint8Array(0),ENDQ=[],ENDC=[],TWK=[0,0],pileL=0,antN=0,antSecs=3;
+let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,gK=Infinity,gS=Infinity,SEGL=[],PL=[],TSS=new Float32Array(0),ND=0,WP=1,B0=0,NEND=1,pileL=0;
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0,wasP=false,lastPlay=0;
 let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,blinkD=.18,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
@@ -563,17 +568,17 @@ const clamp01=v=>v<0?0:v>1?1:v,easeOut=v=>1-(1-v)*(1-v),smooth=v=>v*v*(3-2*v),ea
 const sHip=()=>iHip*STEP,sSh=()=>iSh*STEP,sAt=h=>sHip()+(sSh()-sHip())*h;
 function schedule(){
  clock();
- // the tail's end holds CAP dead tokens (docs/specs/hourglass.md, "The tail's end" and rule 4). For all of Solana that is one
- // for every whole scale of the end: tiles() sizes the tail's scales for dropN, picks the break plane whose end holds nearest
- // to it and counts its scales; a wallet's end is sized to the wallet and each of its dead takes a patch of scales
+ // the tail's ends hold the period's dead, ND (docs/specs/hourglass.md, "The tail's end" and rule 4). For all of Solana one
+ // for every whole scale of an end: tiles() sizes the tail's scales so that TAIL.ends rising ends hold them and picks where
+ // the first breaks (B0; each later one a segment higher, design edit 17); a wallet's dead each take a patch of WP scales
  {let nd=0,late=0;for(const t of toks)if(Number.isFinite(t.D)){nd++;if(t.D>2)late++}
-  CAP=MODE==='wallet'?Math.max(5,Math.ceil(N/3)):dropN(nd);
+  ND=nd;
   tiles();
-  // Where the end can't hold what dropN asks (the scales are at their floor), the gecko sheds more often. The playback
+  // Where the ends can't hold the dead in TAIL.ends (the scales are at their floor), the gecko sheds more often. The playback
   // then runs no faster than lets a full end and the next break off TAIL.pace seconds apart (going by the dead per day
-  // after the second day), and the crack, the bare stump, the regrowth and the twitch take TAIL.fast of their time (FAST, TWT)
-  FAST=false;if(MODE!=='wallet'&&DAYS>2&&late){const v=Math.floor(CAP/(late/(DAYS-2))/TAIL.pace*24)/24;if(v<V2){V2=Math.max(V1*2,v);p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS);FAST=true}}
-  LONG=MODE!=='wallet'&&(M-iK-1)*STEP>G.w*TAIL.long;KEEP=LONG?2:CARRY.keep;TWT=TAIL.twitch*(FAST?TAIL.fast:1);BAKE=MODE!=='wallet'&&dTail<SKIN.tailMin-1e-6}
+  // after the second day and the period's ends on average), and the crack, the bare stump, the regrowth and the twitch take TAIL.fast of their time (FAST, TWT)
+  FAST=false;if(MODE!=='wallet'&&DAYS>2&&late){const v=Math.floor(ND/NEND/(late/(DAYS-2))/TAIL.pace*24)/24;if(v<V2){V2=Math.max(V1*2,v);p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS);FAST=true}}
+  LONG=MODE!=='wallet'&&(M-PL[endAt(NEND-1)].i-1)*STEP>G.w*TAIL.long;KEEP=LONG?2:CARRY.keep;TWT=TAIL.twitch*(FAST?TAIL.fast:1);BAKE=MODE!=='wallet'&&dTail<SKIN.tailMin-1e-6}
  P_END=P_DAYS;
  // the end game (qa, 4 Dec): what stops trading in the last TAIL.rushS seconds of the timeline moves faster, down to
  // TAIL.rush of every time below at its very end (the pale beat, the flake's fall, the crack, the bare stump, the regrowth),
@@ -592,44 +597,45 @@ function schedule(){
   const used=new Array(13).fill(0);for(const j of live)used[Q[j]]++;let q=0;for(let z=1;z<13;z++)if(used[z]<used[q])q=z;Q[i]=q;live.push(i)}}
  const dead=[];for(let i=0;i<N;i++){cycOf[i]=-1;if(Number.isFinite(pD[i]))dead.push(i)}
  dead.sort((a,b)=>toks[a].D-toks[b].D||pDet[a]-pDet[b]);
- const freeSlots=()=>[...Array(CAP).keys()];
- CY=[{start:0,n:0,full:0,free:freeSlots()}];cycList=[[]];
- const grownAt=(c0,a)=>a<c0.grow?fK:a<c0.grown?fK+(M-1-fK)*smooth((a-c0.grow)/(c0.grown-c0.grow)):M-1;
- for(const i of dead){const c=CY[CY.length-1],t=toks[i];let q=c.free.splice(Math.floor(hsh(t.mint+'|slot|'+(CY.length-1))*c.free.length),1)[0];
-  // falls from its height on the back to its slot; while a new end grows back, it waits pale on the back until its slot has grown
-  const nb=Math.round(sAt(ht((t.D-t.L)*24))/STEP),tp=tempo(pD[i]),fd=tp*Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TI[TT[q*PATCH]]]-BY[nb])/2200)));
+ // end k of the period (design edit 17): its plane, how many dead fill it, and its slots, K scales to a slot
+ CY=[newCyc(0,0)];cycList=[[]];
+ const grownAt=(c0,a)=>a<c0.grow?c0.fK:a<c0.grown?c0.fK+(M-1-c0.fK)*smooth((a-c0.grow)/(c0.grown-c0.grow)):M-1;
+ for(const i of dead){const c=CY[CY.length-1],t=toks[i];let q=slotFor(c,t,CY.length-1);
+  // falls from its height on the back to its slot; while a new end grows back, it waits pale on the back until its slot has
+  // grown (a slot in the original tail above the last break is there all along)
+  const nb=Math.round(sAt(ht((t.D-t.L)*24))/STEP),tp=tempo(pD[i]),fd=tp*Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TI[c.tl[q*c.K]]]-BY[nb])/2200)));
   let arr=pDet[i]+fd;
-  if(CY.length>1&&arr<c.start){const c0=CY[CY.length-2];let s=0;for(let j=0;j<PATCH;j++)s=Math.max(s,TI[TT[q*PATCH+j]]);const has=a=>{const g0=grownAt(c0,a);return(g0<M-1?g0-Math.min(24,g0-fK)-1:g0)>=s};
+  if(CY.length>1&&arr<c.start){const c0=CY[CY.length-2];let s=0,rg=false;for(let j=0;j<c.K;j++){const u=c.tl[q*c.K+j];s=Math.max(s,TI[u]);if(TSS[u]>c0.SK)rg=true}const has=a=>{if(!rg)return true;const g0=grownAt(c0,a);return(g0<M-1?g0-Math.min(24,g0-c0.fK)-1:g0)>=s};
    let a0=c0.grow,a1=c.start;if(!has(a0)){for(let k=0;k<24;k++){const m=(a0+a1)/2;if(has(m))a1=m;else a0=m}a0=a1}
    // (those that waited set off up to 0.2 s apart, seeded by the token, so they rain into the new end instead of flying as one clump)
    a0=Math.max(a0,c0.drop+fd)+.2*tp*hsh(t.mint+'|wait');if(arr<a0){arr=a0;pDet[i]=arr-fd}}
   pArr[i]=arr;cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;c.full=Math.max(c.full,arr);c.eDrop=Math.max(c.eDrop||0,pD[i]);P_END=Math.max(P_END,arr+.5);
   // a full end cracks, breaks off and grows back, a short end sooner than a long one (sh: its share of the tail's length), so
   // a period that sheds small ends often, like the last day, doesn't keep its dead waiting on the back
-  if(c.n===CAP){const sh=(M-1-fK)/(M-1-iB),tc=tempo(c.eDrop)*(FAST?TAIL.fast:1);c.drop=c.full+(.35+.25*sh)*tc;c.grow=c.drop+.15*tc;c.grown=c.grow+(.35+.75*sh)*tc;c.settle=c.drop+3;CY.push({start:c.grown,n:0,full:0,free:freeSlots()});cycList.push([])}}
+  if(c.n===c.cap){const sh=(M-1-c.fK)/(M-1-iB),tc=tempo(c.eDrop)*(FAST?TAIL.fast:1);c.drop=c.full+(.35+.25*sh)*tc;c.grow=c.drop+.15*tc;c.grown=c.grow+(.35+.75*sh)*tc;c.settle=c.drop+3;CY.push(newCyc(CY.length,c.grown));cycList.push([])}}
  // dropped ends fall under gravity with a random spin and push, bounce, slide and settle across each other (precomputed, seeded);
  // the ground sits low enough that a tail breaking off starts clear of it (simulateDrops says by how much), and that the
  // tails lie clear of the curl: for that it moves down by at most half the hips' width a pass, so one odd landing can't push
  // the foot of the tree far from the gecko (a heap of every tail ever dropped once pushed it 370 units down in one pass, and
  // the next pass, with the tails lying flat again, left that much bare bark)
- const drops=CY.filter(c=>c.drop!==undefined),n=M-iK;
+ const drops=CY.filter(c=>c.drop!==undefined);
  // (how many ants take an end and how long they need, by its size: the throws below go by which ends still lie there)
- antN=Math.max(CARRY.min,Math.min(CARRY.ants,Math.round(CAP*PATCH/CARRY.per)));antSecs=Math.max(CARRY.secsMin,Math.min(CARRY.secs,antN*CARRY.gap));
+ for(const c of drops){c.an=Math.max(CARRY.min,Math.min(CARRY.ants,Math.round(c.cap*c.K/CARRY.per)));c.as=Math.max(CARRY.secsMin,Math.min(CARRY.secs,c.an*CARRY.gap))}
  let ground=Math.round(gMaxY+16+HIPW*1.2);
  for(let pass=0;pass<4;pass++){G.ground=ground;let dy=simulateDrops(drops);
   if(dy){ground+=Math.ceil(dy);continue}
-  for(const c of drops)for(let q=0;q<n;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[iK+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[iK+q]/2*sg;for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
+  for(const c of drops)for(let q=0;q<M-c.iK;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[c.iK+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[c.iK+q]/2*sg;for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
   if(dy<=0)break;ground+=Math.ceil(Math.min(dy,HIPW/2))}
  G.h=G.ground+14;
  // an end lies still once it has landed and its twitch is over
  for(const c of drops){c.settle=c.drop+Math.max(c.T,c.tL+TWT);P_END=Math.max(P_END,c.settle+.3);
-  for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],t=>tailAt(c.fx,c.fy,c.fnx,c.fny,t,1));PX[i]=x;PY[i]=y}}
+  for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(c,slotOf[i],t=>tailAt(c.fx,c.fy,c.fnx,c.fny,t,1,c.iK));PX[i]=x;PY[i]=y}}
  // the ants' plan: which tail each landing sends them for, and when each of its scales leaves (design edit 3)
  DROPS=drops;carryPlan();
  // the heap the closing figure stands clear of (pileTop, pileL): the ends that lie there at the end, and any the ants are
  // still taking when the figure comes up in a played run (qa, 4 Dec: the last day's figure stood on an end the ants had not
  // finished). One place for the figure however the visitor got to the end
- pileTop=G.ground;pileL=1e9;drops.forEach((c,ci)=>{if(ci<drops.length-KEEP&&!(c.e1>P_END-.5))return;for(let q=0;q<n;q++)for(const sg of [1,-1]){pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[iK+q]/2*sg);pileL=Math.min(pileL,c.fx[q]+c.fnx[q]*RW[iK+q]/2*sg)}});
+ pileTop=G.ground;pileL=1e9;drops.forEach((c,ci)=>{if(ci<drops.length-KEEP&&!(c.e1>P_END-.5))return;for(let q=0;q<M-c.iK;q++)for(const sg of [1,-1]){pileTop=Math.min(pileTop,c.fy[q]+c.fny[q]*RW[c.iK+q]/2*sg);pileL=Math.min(pileL,c.fx[q]+c.fnx[q]*RW[c.iK+q]/2*sg)}});
  // which pile scales are hidden under a newer tail: the first later tail that covers it (1 + its number). Every later tail
  // counts, not just the next CARRY.keep: where tails drop close together one can land on a tail still being carried (qa, 3 Dec)
  // (an end that breaks off after the ants have taken this one away, c.e1, can't cover it; and a point outside an end's box
@@ -638,7 +644,7 @@ function schedule(){
  HID=new Uint8Array(N);drops.forEach((c,ci)=>{for(const i of cycList[c.di]){const x=PX[i],y=PY[i];for(let cj=ci+1;cj<drops.length&&drops[cj].drop<c.e1;cj++){const b=box[cj];if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&inside(x,y,outl[cj])){HID[i]=cj+1;break}}}});
  pileKey=''}
 // the outline of an end lying on the ground, a little outside its own, and whether a point is inside one
-function endOutline(c){const n=M-iK,o=[];for(let q=0;q<n;q++)o.push([c.fx[q]+c.fnx[q]*(RW[iK+q]/2+.6),c.fy[q]+c.fny[q]*(RW[iK+q]/2+.6)]);for(let q=n-1;q>=0;q--)o.push([c.fx[q]-c.fnx[q]*(RW[iK+q]/2+.6),c.fy[q]-c.fny[q]*(RW[iK+q]/2+.6)]);return o}
+function endOutline(c){const iK=c.iK,n=M-iK,o=[];for(let q=0;q<n;q++)o.push([c.fx[q]+c.fnx[q]*(RW[iK+q]/2+.6),c.fy[q]+c.fny[q]*(RW[iK+q]/2+.6)]);for(let q=n-1;q>=0;q--)o.push([c.fx[q]-c.fnx[q]*(RW[iK+q]/2+.6),c.fy[q]-c.fny[q]*(RW[iK+q]/2+.6)]);return o}
 function inPoly(x,y,o){let a=false;for(let u=0,v=o.length-1;u<o.length;v=u++){const [xu,yu]=o[u],[xv,yv]=o[v];if((yu>y)!==(yv>y)&&x<(xv-xu)*(y-yu)/(yv-yu)+xu)a=!a}return a}
 // the direction of a line at each point, unwrapped so a curl's turning adds up
 function angles(x,y){const n=x.length,a=new Float64Array(n);for(let q=0;q<n;q++){const u=Math.min(n-1,q+1),v=Math.max(0,u-1);let t=Math.atan2(y[u]-y[v],x[u]-x[v]);if(q){while(t-a[q-1]>Math.PI)t-=TAU;while(t-a[q-1]<-Math.PI)t+=TAU}a[q]=t}return a}
@@ -656,8 +662,19 @@ function simulateDrops(drops){
  // clear, below). Measured for the whole tail as well as for the end that breaks off, so the scene keeps one size in every
  // period, wherever the tail breaks. Asked first: the ends are thrown only once the ground is low enough
  const hang=b=>{const n=M-b;let sw=0,ss=0,hx=0,hy=0;for(let q=0;q<n;q++){const w=RW[b+q];sw+=w;ss+=q*STEP*w;hx+=BX[b+q]*w;hy+=BY[b+q]*w}hx/=sw;hy/=sw;return hy+((n-1)*STEP-ss/sw)*Math.sin(Math.atan2(hy-BY[b],hx-BX[b]))+RW[M-1]/2};
- const low=Math.max(0,Math.max(hang(iK),hang(iB))+34-G.ground);if(low)return low;
- const n=M-iK,len=(n-1)*STEP,wq=q=>RW[iK+q];let sw=0,ss=0;for(let q=0;q<n;q++){sw+=wq(q);ss+=q*STEP*wq(q)}const sc=ss/sw;
+ let low=hang(iB);for(const c of drops)low=Math.max(low,hang(c.iK));low=Math.max(0,low+34-G.ground);if(low)return low;
+ // the four ground lines: three quarters of the thickest end's thickness apart, less where the heap would rise over TAIL.heap
+ // times the hips' width (each end of a period breaks at its own plane, design edit 17: one set of lines for all of them)
+ let W0=0;for(const c of drops)W0=Math.max(W0,RW[c.iK]);const sp=Math.max(0,Math.min(.75*W0,(HIPW*TAIL.heap-W0)/3.3));
+ // where the whole scales of an end lie on the ground, and how many of them, in the ends still lying there as a new one
+ // breaks off (the CARRY.keep before it, and any older one the ants have not finished: ends can drop faster than the ants
+ // work), the new one would cover or, for a short end, come within TAIL.gap of. The new end is marked on a coarse grid of
+ // the foot of the tree (cells CW across: every half step along it, across its width), so its bend and curl count
+ const spots=c=>{const o=new Float32Array(c.q.length*2);c.q.forEach((t,z)=>{const [x,y]=tailAt(c.fx,c.fy,c.fnx,c.fny,t,1,c.iK);o[z*2]=x;o[z*2+1]=y});return o};
+ const CW=1.5,gw=Math.ceil((G.w+40)/CW),gh=Math.ceil(320/CW),gy0=G.ground-300,grid=new Uint8Array(gw*gh),cell=(x,y)=>{const a=Math.floor((x+20)/CW),b=Math.floor((y-gy0)/CW);return a>=0&&a<gw&&b>=0&&b<gh?b*gw+a:-1};
+ drops.forEach((c,ci)=>{
+ // this end's own shape: from its break plane to the tip
+ const iK=c.iK,n=M-iK,len=(n-1)*STEP,wq=q=>RW[iK+q];let sw=0,ss=0;for(let q=0;q<n;q++){sw+=wq(q);ss+=q*STEP*wq(q)}const sc=ss/sw;
  // the curled rest shape about its centre
  let rx=0,ry=0;for(let q=0;q<n;q++){rx+=BX[iK+q]*wq(q);ry+=BY[iK+q]*wq(q)}rx/=sw;ry/=sw;
  const th0=Math.atan2(ry-BY[iK],rx-BX[iK]);const c0=Math.cos(-th0),s0=Math.sin(-th0);
@@ -665,12 +682,9 @@ function simulateDrops(drops){
  const thc=angles(cxl,cyl);
  // the twitch (fallPose): a bend 2.4 times as long as the end, so the whole end flicks from side to side, turning as far as it
  // can without the scales on the inside of the bend meeting (bend x half the width at most 0.11), and never over 0.5 rad.
- // TWK: that angle, and the bend's turn per spine step
- {const kw=TAU/(2.4*Math.max(len,STEP));TWK=[Math.min(.5,.11/(wq(0)/2)/kw),kw*STEP]}
+ // twk: that angle, and the bend's turn per spine step
+ {const kw=TAU/(2.4*Math.max(len,STEP));c.twk=[Math.min(.5,.11/(wq(0)/2)/kw),kw*STEP]}
  const I=len*len/12;
- // the four ground lines: three quarters of the end's thickness apart, less where the heap would rise over TAIL.heap times
- // the hips' width
- const sp=Math.max(0,Math.min(.75*wq(0),(HIPW*TAIL.heap-wq(0))/3.3));
  // an end too long to lie beside another (over TAIL.wide of the scene's width) goes to the edge of the scene, thick end
  // first: to the left on the first and third line, to the right on the second and fourth, so that each lies where its
  // neighbours are thin. Shorter ends are pushed to their own part of the foot of the tree (under the tail, then
@@ -741,24 +755,18 @@ function simulateDrops(drops){
   // where it lies
   const ca=Math.cos(th),sa=Math.sin(th);o.fx=new Float32Array(n);o.fy=new Float32Array(n);for(let q=0;q<n;q++){o.fx[q]=x+lx[q]*ca-ly[q]*sa;o.fy[q]=y+lx[q]*sa+ly[q]*ca}
   [o.fnx,o.fny]=normalsOf(o.fx,o.fy);return o};
- // where the whole scales of an end lie on the ground, and how many of them, in the ends still lying there as a new one
- // breaks off (the CARRY.keep before it, and any older one the ants have not finished: ends can drop faster than the ants
- // work), the new one would cover or, for a short end, come within TAIL.gap of. The new end is marked on a coarse grid of
- // the foot of the tree (cells CW across: every half step along it, across its width), so its bend and curl count
- const spots=c=>{const o=new Float32Array(ENDQ.length*2);ENDQ.forEach((q,z)=>{const [x,y]=tailAt(c.fx,c.fy,c.fnx,c.fny,TT[q],1);o[z*2]=x;o[z*2+1]=y});return o};
- const lies=(cj,ci)=>{if(LONG)return cj>=ci-KEEP+1;const t=drops[cj+KEEP];return cj>=ci-KEEP||!wide&&t.drop+Math.max(t.T,t.tL+TWT)+antSecs>drops[ci].drop},mg=wide?.6:TAIL.gap;
- const CW=1.5,gw=Math.ceil((G.w+40)/CW),gh=Math.ceil(320/CW),gy0=G.ground-300,grid=new Uint8Array(gw*gh),cell=(x,y)=>{const a=Math.floor((x+20)/CW),b=Math.floor((y-gy0)/CW);return a>=0&&a<gw&&b>=0&&b<gh?b*gw+a:-1};
+ const lies=(cj,ci)=>{if(LONG)return cj>=ci-KEEP+1;const t=drops[cj+KEEP];return cj>=ci-KEEP||!wide&&t.drop+Math.max(t.T,t.tL+TWT)+drops[cj].as>drops[ci].drop},mg=wide?.6:TAIL.gap;
  const cover=(o,ci)=>{let k=0,any=false;for(let cj=Math.max(0,ci-KEEP-3);cj<ci;cj++)if(lies(cj,ci))any=true;if(!any)return 0;
   grid.fill(0);for(let h=0;h<2*n-1;h++){const q=h>>1,b=q+(h&1),x=(o.fx[q]+o.fx[b])/2,y=(o.fy[q]+o.fy[b])/2,nx=(o.fnx[q]+o.fnx[b])/2,ny=(o.fny[q]+o.fny[b])/2,hw=(wq(q)+wq(b))/4+mg;
    for(let u=-hw;;u+=CW/2){if(u>hw)u=hw;const g=cell(x+nx*u,y+ny*u);if(g>=0)grid[g]=1;if(u>=hw)break}}
   for(let cj=Math.max(0,ci-KEEP-3);cj<ci;cj++){if(!lies(cj,ci))continue;const S=drops[cj].spots;for(let z=0;z<S.length;z+=2){const g=cell(S[z],S[z+1]);if(g>=0&&grid[g])k++}}return k};
- drops.forEach((c,ci)=>{
+ {
   // of up to TAIL.tries seeded throws, the first that covers no scale of the ends before it, or else the one that covers
   // fewest; one that stands on end for over TAIL.stand seconds after it touches down, before it topples, only if no other will do (qa, 4 Dec). Each is thrown with its whole curl first and, while that covers a scale, with less of it (TAIL.curl.less): a tip
   // curls as far as it has room. A long end keeps to its side and its way round unless another throw covers clearly fewer (by over 3 in 100
   // of an end's scales), and a throw that covers 1 in 100 or fewer will do: the next ends count on finding it there
-  const tol=wide?ENDQ.length/100:0;let best=null,bc=Infinity;for(let j=0;j<TAIL.tries&&bc>tol;j++)for(const f of TAIL.curl.less){const o=lay(ci,j,f),k=cover(o,ci)+(o.bad?1e6:0)+(o.up>TAIL.stand?1e5:0)+(j>1?3*tol:0);if(k<bc){bc=k;best=o}if(!(k>0))break}
-  Object.assign(c,best,{cxl,cyl,thc,sc});c.spots=spots(c)});
+  const tol=wide?c.q.length/100:0;let best=null,bc=Infinity;for(let j=0;j<TAIL.tries&&bc>tol;j++)for(const f of TAIL.curl.less){const o=lay(ci,j,f),k=cover(o,ci)+(o.bad?1e6:0)+(o.up>TAIL.stand?1e5:0)+(j>1?3*tol:0);if(k<bc){bc=k;best=o}if(!(k>0))break}
+  Object.assign(c,best,{cxl,cyl,thc,sc});c.spots=spots(c)}});
  return 0
 }
 // a falling tail end at time dt after it breaks off: its path's centre and angle, and its shape unrolling from the curl to the relaxed line.
@@ -767,47 +775,49 @@ function simulateDrops(drops){
 // motion or after a scrub, where an end lies still the moment it drops
 function fallPose(c,dt){const f=Math.min(c.path.length/3-1,dt*60),a=Math.floor(f),b=Math.min(c.path.length/3-1,a+1),u=f-a,P=c.path;
  const x=P[a*3]+(P[b*3]-P[a*3])*u,y=P[a*3+1]+(P[b*3+1]-P[a*3+1])*u,th=P[a*3+2]+(P[b*3+2]-P[a*3+2])*u,e=easeOut(clamp01(dt/.7)),n=c.lx.length;
- const tu=(dt-c.tL)/TWT,tw=tu>0&&tu<1?TWK[0]*Math.min(1,tu/.06)*(1-tu*tu)**2:0,ph=TAU*4.5*(dt-c.tL);let tm=0;
+ const TWK=c.twk,tu=(dt-c.tL)/TWT,tw=tu>0&&tu<1?TWK[0]*Math.min(1,tu/.06)*(1-tu*tu)**2:0,ph=TAU*4.5*(dt-c.tL);let tm=0;
  if(tw){for(let q=1;q<n;q++)tm+=Math.sin(TWK[1]*q-ph);tm/=Math.max(1,n-1)}
  const lx=new Float32Array(n),ly=new Float32Array(n);lx[0]=c.cxl[0]+(c.lx[0]-c.cxl[0])*e;ly[0]=c.cyl[0]+(c.ly[0]-c.cyl[0])*e;
  for(let q=1;q<n;q++){const t=c.thc[q-1]+(c.ths[q-1]-c.thc[q-1])*e+(tw?tw*(Math.sin(TWK[1]*q-ph)-tm):0);lx[q]=lx[q-1]+STEP*Math.cos(t);ly[q]=ly[q-1]+STEP*Math.sin(t)}
- let mx=0,my=0,sw=0;for(let q=0;q<n;q++){const w=RW[iK+q];mx+=lx[q]*w;my+=ly[q]*w;sw+=w}mx/=sw;my/=sw;
+ let mx=0,my=0,sw=0;for(let q=0;q<n;q++){const w=RW[c.iK+q];mx+=lx[q]*w;my+=ly[q]*w;sw+=w}mx/=sw;my/=sw;
  const ca=Math.cos(th),sa=Math.sin(th),cx=new Float32Array(n),cy=new Float32Array(n);for(let q=0;q<n;q++){const ax=lx[q]-mx,ay=ly[q]-my;cx[q]=x+ax*ca-ay*sa;cy[q]=y+ax*sa+ay*ca}return[cx,cy]}
 function normalsOf(x,y){const n=x.length,nx=new Float32Array(n),ny=new Float32Array(n);for(let q=0;q<n;q++){const a=Math.max(0,q-1),b=Math.min(n-1,q+1),tx=x[b]-x[a],ty=y[b]-y[a],l=Math.hypot(tx,ty)||1;nx[q]=-ty/l;ny[q]=tx/l}return[nx,ny]}
-// the centre of a tail slot (one tile, or a patch of tiles in a wallet), given a mapping from (spine index, offset) to a point
 // a wallet's tail (freeze queue item 6): each dead token's patch is a compact round spot instead of a run of tiles in row
-// order, which read as bands across the tail. Only the end's scales (below the base that never breaks). Rows under 4 whole tiles wide (the thin end of the curl; 3 of the bigger tiles
-// before design edit 7) stay skin. CAP centres are
+// order, which read as bands across the tail. Laid out for each end on its own scales (design edit 17: every end breaks at
+// its own plane), tl, cap spots of up to P scales. Rows under 4 whole tiles wide (the thin end of the curl) stay skin while
+// the rest has room. cap centres are
 // spread over the rest (farthest point first, then three rounds of moving each to the middle of its tiles); each takes the
 // tiles nearest to it and to no other centre, closest first, keeping 1.2 tiles clear of every other spot, and all spots are
 // cut to the smallest one's size (at most 70% of an even share, so skin shows between them; on a small wallet's wide tiles,
-// at most half the tail's width squared, so a spot never becomes a bar across the tail). Same layout on every tail. No
-// randomness here: which spot a token gets is already its random slot (QA, 3 Dec)
-function clusterTail(all){
- const rowN=new Map();for(const t of TT){const r=all[t][4];rowN.set(r,(rowN.get(r)||0)+1)}
- const keep=TT.filter(t=>TEND[t]&&rowN.get(all[t][4])>=4),thin=TT.filter(t=>TEND[t]&&rowN.get(all[t][4])<4),base=TT.filter(t=>!TEND[t]);
- const n=keep.length,U=keep.map(t=>all[t][4]),V=keep.map(t=>all[t][1]),d2=(a,b)=>(U[a]-U[b])**2+(V[a]-V[b])**2;
- if(n<CAP)return;
- const wide=Math.max(...rowN.values());let K0=Math.max(1,Math.floor(PATCH*.7));if(CAP<=10)K0=Math.max(1,Math.min(K0,Math.floor(wide*wide/2)));
+// at most half the end's width squared, so a spot never becomes a bar across the tail). Same layout on every tail. No
+// randomness here: which spot a token gets is already its random slot (QA, 3 Dec). Gives the spots' scales, K to a spot
+function clusterTail(tl,cap,P){
+ const rowN=new Map();for(const t of tl){const r=TSS[t];rowN.set(r,(rowN.get(r)||0)+1)}
+ const wide=Math.max(...rowN.values());let K0=Math.max(1,Math.floor(P*.7));if(cap<=10)K0=Math.max(1,Math.min(K0,Math.floor(wide*wide/2)));
+ let keep=tl.filter(t=>rowN.get(TSS[t])>=4);if(keep.length<cap*K0)keep=tl;
+ const n=keep.length,U=keep.map(t=>TSS[t]),V=keep.map(t=>TU[t]),d2=(a,b)=>(U[a]-U[b])**2+(V[a]-V[b])**2;
+ if(n<cap||!cap)return{tl:Int32Array.from(tl.slice(0,cap)),K:1};
  let st=0;{const um=(Math.min(...U)+Math.max(...U))/2;for(let a=1;a<n;a++)if(Math.abs(U[a]-um)+Math.abs(V[a])<Math.abs(U[st]-um)+Math.abs(V[st]))st=a}
  const seeds=[st],md=new Float64Array(n).fill(Infinity);
- while(seeds.length<CAP){const z=seeds[seeds.length-1];let far=0,fd=-1;for(let a=0;a<n;a++){md[a]=Math.min(md[a],d2(a,z));if(md[a]>fd){fd=md[a];far=a}}seeds.push(far)}
+ while(seeds.length<cap){const z=seeds[seeds.length-1];let far=0,fd=-1;for(let a=0;a<n;a++){md[a]=Math.min(md[a],d2(a,z));if(md[a]>fd){fd=md[a];far=a}}seeds.push(far)}
  const own=new Int32Array(n);
- for(let it=0;it<4;it++){const su=new Float64Array(CAP),sv=new Float64Array(CAP),sn=new Float64Array(CAP);
-  for(let a=0;a<n;a++){let k=0,kd=Infinity;for(let c=0;c<CAP;c++){const d=d2(a,seeds[c]);if(d<kd){kd=d;k=c}}own[a]=k;su[k]+=U[a];sv[k]+=V[a];sn[k]++}
+ for(let it=0;it<4;it++){const su=new Float64Array(cap),sv=new Float64Array(cap),sn=new Float64Array(cap);
+  for(let a=0;a<n;a++){let k=0,kd=Infinity;for(let c=0;c<cap;c++){const d=d2(a,seeds[c]);if(d<kd){kd=d;k=c}}own[a]=k;su[k]+=U[a];sv[k]+=V[a];sn[k]++}
   if(it===3)break;
-  for(let c=0;c<CAP;c++){if(!sn[c])continue;const cu=su[c]/sn[c],cv=sv[c]/sn[c];let b=seeds[c],bd=Infinity;for(let a=0;a<n;a++){const d=(U[a]-cu)**2+(V[a]-cv)**2;if(d<bd){bd=d;b=a}}seeds[c]=b}}
+  for(let c=0;c<cap;c++){if(!sn[c])continue;const cu=su[c]/sn[c],cv=sv[c]/sn[c];let b=seeds[c],bd=Infinity;for(let a=0;a<n;a++){const d=(U[a]-cu)**2+(V[a]-cv)**2;if(d<bd){bd=d;b=a}}seeds[c]=b}}
  const ord=[...Array(n).keys()].sort((x,y)=>d2(x,seeds[own[x]])-d2(y,seeds[own[y]])||x-y);
- const got=Array.from({length:CAP},()=>[]),used=new Uint8Array(n),g2=(1.2*dTail)**2;
- for(const a of ord){const c=own[a];if(got[c].length>=K0)continue;let ok=true;for(let c2=0;c2<CAP&&ok;c2++)if(c2!==c)for(const b of got[c2])if(d2(a,b)<g2){ok=false;break}if(!ok)continue;used[a]=1;got[c].push(a)}
+ const got=Array.from({length:cap},()=>[]),g2=(1.2*dTail)**2;
+ for(const a of ord){const c=own[a];if(got[c].length>=K0)continue;let ok=true;for(let c2=0;c2<cap&&ok;c2++)if(c2!==c)for(const b of got[c2])if(d2(a,b)<g2){ok=false;break}if(!ok)continue;got[c].push(a)}
  const K=Math.max(1,Math.min(K0,...got.map(g=>g.length)));
- for(const g of got)for(const a of g.splice(K))used[a]=0;
- const rest=[];for(let a=0;a<n;a++)if(!used[a])rest.push(keep[a]);
- TT=got.flatMap(g=>g.map(a=>keep[a])).concat(rest,thin,base);PATCH=K}
-function patchCentre(q,f){let x=0,y=0;for(let j=0;j<PATCH;j++){const [a,b]=f(TT[q*PATCH+j]);x+=a;y+=b}return[x/PATCH,y/PATCH]}
+ // (a spot that found no room at all takes the free scale nearest its centre)
+ const used=new Uint8Array(n);for(const g of got){g.splice(K);for(const a of g)used[a]=1}
+ for(const [c,g] of got.entries())while(g.length<K){let b=-1,bd=Infinity;for(let a=0;a<n;a++)if(!used[a]){const d=d2(a,seeds[c]);if(d<bd){bd=d;b=a}}if(b<0)break;used[b]=1;g.push(b)}
+ return{tl:Int32Array.from(got.flatMap(g=>g.map(a=>keep[a]))),K}}
+// the centre of a tail slot (one tile, or a patch of tiles in a wallet), given a mapping from (spine index, offset) to a point
+function patchCentre(c,q,f){let x=0,y=0;for(let j=0;j<c.K;j++){const [a,b]=f(c.tl[q*c.K+j]);x+=a;y+=b}return[x/c.K,y/c.K]}
 // where tail scale t is on a tail that is off the gecko: along the line (cx, cy) with normals (nx, ny), its curl relaxed by e
 // (0: places and sizes as on the curled tail; 1: the straight lattice's own, as the tail lies on the ground)
-function tailAt(cx,cy,nx,ny,t,e){const m=TI[t]-iK,l=TLT[t]+(TU[t]-TLT[t])*e,d=TDS[t]+(TDS0[t]-TDS[t])*e;return[cx[m]+nx[m]*l+ny[m]*d,cy[m]+ny[m]*l-nx[m]*d]}
+function tailAt(cx,cy,nx,ny,t,e,iK){const m=TI[t]-iK,l=TLT[t]+(TU[t]-TLT[t])*e,d=TDS[t]+(TDS0[t]-TDS[t])*e;return[cx[m]+nx[m]*l+ny[m]*d,cy[m]+ny[m]*l-nx[m]*d]}
 /* Lay the skin out once per data set (design edit 7, atomiquest, 3 Dec: bigger on the back, smaller on the tail, and clean).
    Every scale is a regular hexagon, the logo's scale, with its points along the spine so that rows run straight across the
    body. Two lattices, both rigid on the gecko lying straight (along the spine × across): one over the head and body, a finer
@@ -853,10 +863,10 @@ function tiles(){
  const room=n=>{const rp=step/n,R=rp/1.5,d=R*S3,c=new Array(BANDS.length).fill(0),cm=Math.ceil(60/d);for(let j=0;;j++){const s=s0-(j+.5)*rp;if(s<s1-1e-6)break;const b=bandOf((s0-s)/(s0-s1));for(let q=-cm;q<=cm;q++)if(tok(s,(q+(j&1)/2)*d,R))c[b]++}return c};
  let nr=Math.max(2,Math.ceil(step/(S3/2*SKIN.max)-1e-9));for(let it=0;it<12&&!room(nr).every((v,b)=>v>=Math.ceil(peak[b]*SKIN.spare));it++)nr++;
  const rp=step/nr,RB=rp/1.5,sCut=iB*STEP;dBody=RB*S3;dTail=Math.min(dBody,Math.max(dBody*SKIN.tail,SKIN.tailMin));
- // The tail's scales get smaller when the period's dead need it (item 0c, 4 Dec: three times the launches). A tail end
- // should hold CAP as it comes in (dropN). While the largest end, everything below the base that never breaks, holds that
- // many at the usual size, nothing changes. Past that the scales shrink until the largest end holds them, but never
- // under SKIN.tailFloor across (3 CSS px on a 390 px phone); past the floor the end holds what it holds and the gecko
+ // The tail's scales get smaller when the period's dead need it (item 0c, 4 Dec: three times the launches). The period's
+ // TAIL.ends ends should hold its dead, ND, rising a segment at a time to the base (design edit 17). While those ends hold
+ // them at the usual size, nothing changes. Past that the scales shrink until they do, but never
+ // under SKIN.tailFloor across (3 CSS px on a 390 px phone); past the floor the ends hold what they hold and the gecko
  // sheds more often. A scale never stands for more than one token. A wallet's tail keeps the usual size.
  // segRow: the row a segment starts at. Segments keep their length whatever the scale size (TAIL.rows rows of the usual
  // scales), so smaller scales make more rows to a segment and the break planes stay where they were.
@@ -864,8 +874,10 @@ function tiles(){
  const rowS=(j,RT)=>sCut+SKIN.seam+RT*.86+j*RT*1.5,segRow=(g,RT)=>Math.round(g*TAIL.rows*SKIN.tailMin/S3/RT-1e-6);
  const endsAt=RT=>{const d=RT*S3,r=RT*.86,cm=Math.ceil(50/d),rows=[];for(let j=0;;j++){const s=rowS(j,RT);if(s-RT>Ltot)break;let n=0;if(s-r>=sCut+SKIN.seam&&s+r<=Ltot)for(let q=-cm;q<=cm;q++)if(fits(s,(q+(j&1)/2)*d,r,.5))n++;rows.push(n)}
   const cnt=[];for(let g=TAIL.base;segRow(g,RT)<rows.length;g++){let z=0;for(let j=segRow(g,RT);j<rows.length;j++)z+=rows[j];if(!z)break;cnt.push(z)}return cnt};
+ // (most: what those ends hold, from the plane TAIL.ends - 1 above the base, or the highest one a short way from the tip, down to the base)
+ const most=c=>{const b=Math.min(Math.max(0,c.length-1-TAIL.tip),TAIL.ends-1);let z=0;for(let k=0;k<TAIL.ends;k++)z+=c[Math.max(0,b-k)];return z};
  if(MODE!=='wallet'){const fl=Math.min(dTail,SKIN.tailFloor),c0=endsAt(dTail/S3);
-  if(c0.length&&c0[0]<CAP){if(endsAt(fl/S3)[0]<=CAP)dTail=fl;else{let lo=fl,hi=dTail;for(let it=0;it<16;it++){const m=(lo+hi)/2;if(endsAt(m/S3)[0]>=CAP)lo=m;else hi=m}dTail=lo}}}
+  if(c0.length&&most(c0)<ND){if(most(endsAt(fl/S3))<=ND)dTail=fl;else{let lo=fl,hi=dTail;for(let it=0;it<16;it++){const m=(lo+hi)/2;if(most(endsAt(m/S3))>=ND)lo=m;else hi=m}dTail=lo}}}
  const RT=dTail/S3;
  // one scale of a lattice at (s, u), cell radius R, between lo and hi along the spine: whole, cut along the outline, or left out
  const all=[],cuts=[];
@@ -888,10 +900,10 @@ function tiles(){
   for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dTail,RT,2,sCut+SKIN.seam,Ltot,false)}
  const tl=all.splice(L);tl.sort((a,b)=>b[4]-a[4]||a[1]-b[1]);for(const a of tl)all.push(a);
  const R2=mul(91);tileN=all.length;
- TI=new Int32Array(tileN);TKD=new Uint8Array(tileN);TSH=new Uint8Array(tileN);TCUT=new Int32Array(tileN);TCUT0=new Int32Array(tileN);occ=new Int32Array(tileN);tokTile=new Int32Array(N);
+ TI=new Int32Array(tileN);TSS=new Float32Array(tileN);TKD=new Uint8Array(tileN);TSH=new Uint8Array(tileN);TCUT=new Int32Array(tileN);TCUT0=new Int32Array(tileN);occ=new Int32Array(tileN);tokTile=new Int32Array(N);
  [TLT,TRD,TDS,TU,TR0,TDS0]=Array.from({length:6},()=>new Float32Array(tileN));
  const wx=new Float32Array(tileN),wy=new Float32Array(tileN);
- all.forEach(([i,u,R,kind,s,ct],q)=>{TI[q]=i;TU[q]=u;TR0[q]=R;TDS0[q]=s-i*STEP;TKD[q]=kind;TCUT[q]=TCUT0[q]=ct;TSH[q]=R2()*3|0;
+ all.forEach(([i,u,R,kind,s,ct],q)=>{TI[q]=i;TSS[q]=s;TU[q]=u;TR0[q]=R;TDS0[q]=s-i*STEP;TKD[q]=kind;TCUT[q]=TCUT0[q]=ct;TSH[q]=R2()*3|0;
   const [lat,g]=kind===2?bend(s,u):[u,1];TLT[q]=lat;TRD[q]=R*g;TDS[q]=TDS0[q]*g;wx[q]=BX[i]+BNX[i]*lat+BNY[i]*TDS[q];wy[q]=BY[i]+BNY[i]*lat-BNX[i]*TDS[q]});
  // on the curled tail no whole scale may reach its neighbour, however the spine bends between two rows: at most 0.95 of the way
  for(let q=L;q<tileN;q++){if(TCUT[q]>=0)continue;let d=1e9;for(let z=L;z<tileN;z++)if(z!==q)d=Math.min(d,(wx[z]-wx[q])**2+(wy[z]-wy[q])**2);TRD[q]=Math.min(TRD[q],.95*Math.sqrt(d)/(S3*.86))}
@@ -903,20 +915,21 @@ function tiles(){
  // the tail's whole scales, tip first
  TT=[];TE=[];for(let q=L;q<tileN;q++)(TCUT[q]<0?TT:TE).push(q);
  // break planes (design edit 7, pick C): one between every two segments of TAIL.rows rows, from the end of the base that
- // never breaks to the tip, each with the number of whole scales in the end below it. The tail breaks at the plane whose
- // end holds nearest to CAP as it comes in (dropN; the longer end if two are as near); a wallet's at the first, so its
- // end is everything below the base. CAP becomes that end's real scale count (a wallet keeps its own, if the end has room)
+ // never breaks to the tip, each with the whole scales in the end below it (PL). Where the period's ends break (design
+ // edit 17): the first at B0, end k at B0 - k, then at the base's own plane (endAt). B0 is the plane nearest the tip, never
+ // in the last TAIL.tip segments, from which TAIL.ends rising ends hold the period's dead; NEND ends hold them all
  {const cnt=[];SEGL=[];
   for(let g=TAIL.base;rowS(segRow(g,RT),RT)-RT<=Ltot;g++){const s=rowS(segRow(g,RT),RT)-RT*.75;let z=0;while(z<TT.length&&all[TT[z]][4]>s)z++;if(!z)break;SEGL.push(s);cnt.push(z)}
-  let b=0;if(MODE!=='wallet')for(let q=1;q<cnt.length;q++)if(Math.abs(cnt[q]-CAP)<Math.abs(cnt[b]-CAP))b=q;
   // (no break plane at all, on a tail too short for a base: it breaks at the seam, whole, as it did before)
-  const room=SEGL.length?cnt[b]:TT.length;SK=SEGL.length?SEGL[b]:sCut;fK=SK/STEP;iK=Math.floor(fK+1e-9);
-  CAP=MODE==='wallet'?Math.min(CAP,room):room;
-  TEND=new Uint8Array(tileN);for(let q=L;q<tileN;q++)if(all[q][4]>SK)TEND[q]=1;
-  // slots: the end's whole scales; for all of Solana each holds one dead token, a wallet's dead each take a patch of them
-  PATCH=MODE==='wallet'?Math.max(1,Math.floor(room/CAP)):1}
- if(PATCH>1)clusterTail(all);
- ENDQ=[];TT.forEach((t,q)=>{if(TEND[t])ENDQ.push(q)});ENDC=TE.filter(t=>TEND[t]);
+  if(!SEGL.length){SEGL.push(sCut);cnt.push(TT.length)}
+  PL=SEGL.map((s,j)=>({s,f:s/STEP,i:Math.floor(s/STEP+1e-9),n:cnt[j],q:TT.slice(0,cnt[j]),c:TE.filter(t=>TSS[t]>s),e:null}));
+  const top=Math.max(0,PL.length-1-TAIL.tip),hold=(b,P)=>{let z=0;for(let k=0;k<TAIL.ends;k++)z+=Math.floor(PL[Math.max(0,b-k)].n/P);return z};
+  // slots: an end's whole scales; for all of Solana each holds one dead token. A wallet's dead each take a patch of WP
+  // scales: the most that lets TAIL.ends ends from the first plane hold them, but no more than that first end has, so its
+  // first ends hold a dead token or two (10 dead make several small pieces)
+  WP=1;if(MODE==='wallet')for(let P=PL[top].n;P>1;P--)if(hold(top,P)>=ND){WP=P;break}
+  B0=Math.min(top,TAIL.ends-1);for(let b=top;b>=0;b--)if(hold(b,WP)>=ND){B0=b;break}
+  NEND=1;for(let z=0;;NEND++){z+=Math.floor(PL[endAt(NEND-1)].n/WP);if(z>=ND||NEND>1e5)break}}
  // rows on the back, each with its scales from one side to the other. A token's place across (Q, 0 to 12) is a lane: one of
  // thirteen, evenly spaced over the back's width there, odd places to one side of the spine and even to the other. Places 0
  // to 6 are every second lane, the spine first and then outward, and places 7 to 12 the lanes between them, so tokens launched
@@ -929,6 +942,15 @@ function tiles(){
   const lane=(hwAt(r.s)-dBody/2)/6;r.pref=[];for(let q=0;q<13;q++){const want=(q%2?1:-1)*(q<7?2*Math.ceil(q/2):2*Math.ceil((q-6)/2)-1)*lane;let best=0;for(let z=1;z<r.t.length;z++)if(Math.abs(TLT[r.t[z]]-want)<Math.abs(TLT[r.t[best]]-want))best=z;r.pref.push(best)}}
  // the scales that touch each scale of the back
  NBR=[];ROWS.forEach((r,ri)=>{for(const t of r.t){NBR[t]=[];for(const rr of [ri-1,ri,ri+1])if(ROWS[rr])for(const z of ROWS[rr].t)if(z!==t&&Math.hypot(TLT[z]-TLT[t],ROWS[rr].s-r.s)<dBody*1.1)NBR[t].push(z)}})}
+// the ends of a period (design edit 17): end k breaks at plane endAt(k), one segment higher than end k - 1, until the base's
+// own plane, which every later end keeps to. endOf(j): what the end at plane j holds (cap dead tokens) and its slots (tl, K
+// scales to a slot: one for all of Solana, a spot of a wallet's patch), laid out once. A cycle (CY) is one end filling
+function endAt(k){return Math.max(0,B0-k)}
+function endOf(j){const P=PL[j];if(!P.e){const cap=Math.floor(P.n/WP);P.e=WP>1?{cap,...clusterTail(P.q,cap,WP)}:{cap,tl:P.q,K:1}}return P.e}
+function newCyc(k,start){const j=endAt(k),P=PL[j],e=endOf(j);return{start,n:0,full:0,k,b:j,SK:P.s,fK:P.f,iK:P.i,q:P.q,cc:P.c,cap:e.cap,K:e.K,tl:e.tl,free:[...Array(e.cap).keys()]}}
+// which free slot of end c (the period's k-th) a dead token takes: one at random, seeded by its mint and k, so a replay fills
+// it the same way. The one place an end's fill order is decided (design edit 11's tail patterns replace it)
+function slotFor(c,t,k){return c.free.splice(Math.floor(hsh(t.mint+'|slot|'+k)*c.free.length),1)[0]}
 // the row on the back for a height: the nearest row in the token's own band, so heights never cross a band line
 function rowFor(h){const b=bandOf(h),s=sAt(h);let best=-1,bd=1e9;for(let r=0;r<ROWS.length;r++){if(ROWS[r].b!==b)continue;const d=Math.abs(ROWS[r].s-s);if(d<bd){bd=d;best=r}}return best<0?0:best}
 /* ---------- the wallet gecko: a pattern of its own (docs/specs/hourglass.md, "Wallet gecko") ----------
@@ -1011,9 +1033,11 @@ function paintMorph(){
 // in exact mode (after scrubbing, and with reduced motion) a tail end drops and lies still the moment its last token stops trading
 const dropT=c=>c.eDrop<=pX?c.eDrop:c.drop,settleT=c=>c.eDrop<=pX?c.eDrop:c.settle,arrT=i=>pD[i]<=pX?pD[i]:pArr[i];
 // the tail now: which cycle is on the gecko, how far its end has grown back, and whether it is cracking. tailEnd is the break
-// plane itself (fK, between two spine points) while the stump is bare, then a spine point as the new end grows
+// plane the last end broke at (gK, between two spine points) while the stump is bare, then a spine point as the new end grows.
+// The end filling now breaks one segment higher (SK, fK, iK; design edit 17), and holds CAP dead tokens when full
 function tailNow(){curCyc=0;for(let q=0;q<CY.length;q++)if(CY[q].drop!==undefined&&p>=dropT(CY[q]))curCyc=q+1;
- tailEnd=M-1;if(curCyc>0&&!(CY[curCyc-1].eDrop<=pX)){const c=CY[curCyc-1];tailEnd=p<c.grow?fK:p<c.grown?Math.min(M-1,Math.max(Math.ceil(fK),Math.round(fK+(M-1-fK)*smooth((p-c.grow)/(c.grown-c.grow))))):M-1}
+ {const e=CY[curCyc]||CY[CY.length-1],g=curCyc>0?CY[curCyc-1]:null;if(e){SK=e.SK;fK=e.fK;iK=e.iK;CAP=e.cap;gS=g?g.SK:Infinity;gK=g?g.fK:Infinity}}
+ tailEnd=M-1;if(curCyc>0&&!(CY[curCyc-1].eDrop<=pX)){const c=CY[curCyc-1];tailEnd=p<c.grow?gK:p<c.grown?Math.min(M-1,Math.max(Math.ceil(gK),Math.round(gK+(M-1-gK)*smooth((p-c.grow)/(c.grown-c.grow))))):M-1}
  const c=CY[curCyc];crack=c&&c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.full?clamp01((p-c.full)/(c.drop-c.full)):-1;
  // a gecko that watches (designer, 3 Dec): it looks at its tail from the crack until just after the tail lands, and takes one deep breath after the break
  WATCH=null;SINCE=Infinity;if(RM)return;const d=curCyc>0&&!(CY[curCyc-1].eDrop<=pX)?CY[curCyc-1]:null;if(d)SINCE=p-d.drop;
@@ -1100,7 +1124,7 @@ function spAt(g){const a=Math.max(0,Math.min(M-2,Math.floor(g))),u=g-a;return[X[
 // the gecko's outline from the snout to b along the spine: a spine point, or the break plane between two (a bare stump ends
 // there, cut straight across). Where a regrown end joins the stump the outline pinches in by TAIL.notch, a notch as long
 // as the gap between the two rows at the break plane's edge, so it cuts no whole scale
-function skin(b){const e=Math.floor(b),J=curCyc>0&&b>fK+2?fK:-9,jw=1.1*dTail/SKIN.tailMin/STEP,pt=(g,sg,nar)=>{const [x,y,nx,ny,h]=spAt(g);ctx.lineTo(x+nx*(h-nar)*sg,y+ny*(h-nar)*sg)};
+function skin(b){const e=Math.floor(b),J=curCyc>0&&b>gK+2?gK:-9,jw=1.1*dTail/SKIN.tailMin/STEP,pt=(g,sg,nar)=>{const [x,y,nx,ny,h]=spAt(g);ctx.lineTo(x+nx*(h-nar)*sg,y+ny*(h-nar)*sg)};
  ctx.beginPath();
  for(let i=0,d=0;i<=e;i++){if(i>J-jw){if(!d&&J>0){pt(J-jw,1,0);pt(J,1,TAIL.notch);pt(J+jw,1,0);d=1}if(i<J+jw)continue}const h=WO[i]/2;ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}
  if(b-e>1e-6&&e<M-1){pt(b,1,0);pt(b,-1,0)}
@@ -1133,7 +1157,7 @@ function draw(){
  if(!NOLAB)endLabel();
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
  const br=RM?0:Math.sin(time*2.1)*.035*(1+(SINCE>=0&&SINCE<3?Math.sin(Math.PI*SINCE/3):0)),end=tailEnd;
- for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i>fK&&i<=end&&end-i<Math.min(24,end-fK))WO[i]*=Math.max(.06,(end-i)/Math.min(24,end-fK));LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
+ for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i>gK&&i<=end&&end-i<Math.min(24,end-gK))WO[i]*=Math.max(.06,(end-i)/Math.min(24,end-gK));LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
  ctx.save();ctx.translate(4,9);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();ctx.restore();
  legs();
  // the skin: the line between scales underneath, then every scale, coloured by what it holds
@@ -1142,7 +1166,6 @@ function draw(){
  if(crack>=0){const [x,y,nx,ny,h]=spAt(fK),i0=Math.ceil(fK+1e-6);ctx.beginPath();ctx.moveTo(x+nx*h,y+ny*h);for(let i=i0;i<M;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=M-1;i>=i0;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.lineTo(x-nx*h,y-ny*h);ctx.closePath();ctx.globalAlpha=smooth(crack);ctx.fillStyle=P.deadLine;ctx.fill();ctx.globalAlpha=1}
  placeTokens();
  skinTiles(end);
- joinLine(end);
  skin(end);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
  head();
  if(!NOLAB)bands();
@@ -1151,7 +1174,7 @@ function draw(){
  // hovered or clicked where it lay; its link (?t=) and a wallet's lists still open its card, as for a scale under a newer end
  for(const c of DROPS)if(p>=settleT(c)){const g=carried(c);for(const i of cycList[c.di]){
   if(g>=1||g>0&&p+antOver>=pCar[i]){VIS[i]=4;if(i===hover){hover=-1;tip.hidden=true;cv.style.cursor=''}continue}
-  SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[TT[slotOf[i]*PATCH]]*1.7*Math.sqrt(PATCH);VIS[i]=HID[i]&&p>=settleT(DROPS[HID[i]-1])?0:1}}
+  SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[c.tl[slotOf[i]*c.K]]*1.7*Math.sqrt(c.K);VIS[i]=HID[i]&&p>=settleT(DROPS[HID[i]-1])?0:1}}
  // the crack runs across the break plane, a zigzag between the two rows on either side of it
  if(crack>=0){const [bx,by,nx,ny,h]=spAt(fK),w=h+1,zz=Math.min(2.5,dTail*.3);ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8+2.4*clamp01((crack-.7)/.3);ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?zz:-zz,x=bx+nx*off+ny*z,y=by+ny*off-nx*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
  {const h=hover>=0?hover:NOLAB?-1:aHL;if(h>=0&&VIS[h]===1){ctx.beginPath();ctx.arc(SX[h],SY[h],Math.max(CS[h]*.75,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}}
@@ -1234,40 +1257,44 @@ function rested(f){const s=[X,Y,NX,NY,WA];X=BX;Y=BY;NX=BNX;NY=BNY;WA=RW;try{f()}
 // belongs to a piece only if every spine point it is placed by moves with the piece: a whole scale by its own point and
 // the two beside it, a scale cut by the outline of the head or body by the points under each of its corners
 const BK={sway:24,shiver:8,head:.4,br:[.35,.95],fine:2};
+// The tail's two pieces part at the plane of the end on the gecko now (SK), which moves a segment up with every end (design
+// edit 17): then only those two layers are laid out again (bakeTail), once an end
 function bakeSetup(){
- const key=[SKV,W,H,dpr,k,ox,oy].join();if(key===bakeKey)return;bakeKey=key;
+ const key=[SKV,W,H,dpr,k,ox,oy].join(),tk=key+'|'+SK;if(tk===bakeKey)return;const only=bakeKey.startsWith(key+'|');bakeKey=tk;
  const ih=Math.floor(BK.head*ipv),i0=Math.floor(BK.br[0]*Lb/STEP),i1=Math.ceil(BK.br[1]*Lb/STEP),ids=LAY.map(()=>[]);
- TG=new Uint8Array(tileN);TJ=new Int32Array(tileN);
+ if(!only){TG=new Uint8Array(tileN);TJ=new Int32Array(tileN)}
  for(let t=0;t<tileN;t++){const n=TI[t],ct=TCUT[t];let g=0,a=n,b=n;
-  if(TKD[t]===2){if(n>ib+BK.sway)g=TEND[t]?2:1}
+  if(only&&TKD[t]!==2)continue;
+  if(TKD[t]===2){if(n>ib+BK.sway)g=TSS[t]>SK?2:1}
   else if(TKD[t]===0){if(ct>=0){const r=TRD[t]*.86,s=n*STEP+TDS[t];a=M;b=0;for(let q=ct+1,e=ct+1+CUTS[ct]*2;q<e;q+=2){const f=Math.max(0,Math.min(M-1.001,(s+CUTS[q]*r)/STEP))|0;a=Math.min(a,f);b=Math.max(b,f+1)}}
    g=a>ipv&&b<=i0?3:a>=i1&&b<ib?4:b<ih-1?5:0}
   if(g){TG[t]=g;TJ[t]=ids[g].length;ids[g].push(t)}}
- rested(()=>{for(let g=1;g<6;g++){const L=LAY[g];L.ids=ids[g];laySet(L,ids[g].length,j=>{const t=L.ids[j],[x,y]=tat(t),r=TRD[t]*.86+.6;return[x-r,y-r,x+r,y+r]},g===3||g===4||dpr>=BK.fine?1:2)}})}
+ rested(()=>{for(let g=1;g<(only?3:6);g++){const L=LAY[g];L.ids=ids[g];laySet(L,ids[g].length,j=>{const t=L.ids[j],[x,y]=tat(t),r=TRD[t]*.86+.6;return[x-r,y-r,x+r,y+r]},g===3||g===4||dpr>=BK.fine?1:2)}})}
 const bakeAdd=L=>(pa,j)=>{const t=L.ids[j],ct=TCUT[t];if(ct>=0&&TKD[t]!==2){cutLive(pa,t,ct);return}const [x,y,tx,ty]=tat(t),r=TRD[t]*.86;if(ct>=0)cutHex(pa,x,y,tx,ty,r,ct);else hex(pa,x,y,tx,ty,r)};
 // states of a scale on the gecko: 1 + shade for skin, 100 and 101 for the two pales, 110 + shade for a scale the filter dims
 const bakeInk=s=>s<100?[[s,SKC[s-1]]]:s<110?[[s+100,s>100?P.pile[1]:P.pale]]:[[s-109,SKC[s-110]],[300,tint(P.pale,.35)]];
 // states of a scale of an end on the ground: 1 dead skin, 2 and 3 the two pales, 4 a dead token the filter dims
 const endInk=s=>s===1?[[0,P.deadSkin]]:s<4?[[198+s,s>2?P.pile[1]:P.pale]]:[[0,P.deadSkin],[300,tint(P.pale,.3)]];
 function endLayer(c){
- if(!c.lay||c.lay.key!==bakeKey){const L=c.lay=mkLay();L.key=bakeKey;L.ids=ENDQ.map(q=>TT[q]).concat(ENDC);
-  laySet(L,L.ids.length,j=>{const t=L.ids[j],[x,y]=tailAt(c.fx,c.fy,c.fnx,c.fny,t,1),r=TR0[t]*.86+.6;return[x-r,y-r,x+r,y+r]})}
+ if(!c.lay||c.lay.key!==bakeKey){const L=c.lay=mkLay();L.key=bakeKey;L.ids=c.q.concat(c.cc);
+  laySet(L,L.ids.length,j=>{const t=L.ids[j],[x,y]=tailAt(c.fx,c.fy,c.fnx,c.fny,t,1,c.iK),r=TR0[t]*.86+.6;return[x-r,y-r,x+r,y+r]})}
  return c.lay}
 function skinTiles(end){
  const WMW=1.4/k,green=SKC.map(()=>new Path2D()),red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),wmk=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),dead=new Path2D(),mixed=[];
- const filled=new Int32Array(TT.length).fill(-1);
- for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<PATCH;j++)filled[slotOf[i]*PATCH+j]=i;
- const tq=new Int32Array(tileN).fill(-1);TT.forEach((t,q)=>tq[t]=q);
- // the end of the tail: none of it on a bare stump (end is the break plane), only what has grown on a growing one; and a
- // regrown end is plainer than the tail it grew from, one shade of skin for every scale
- const bare=end<M-1&&end<=fK+1e-6,rg=curCyc>0;
+ // the dead in the end filling now, by the scale they take (filled)
+ const ce=CY[curCyc]||CY[CY.length-1],K=ce.K,filled=new Int32Array(tileN).fill(-1);
+ for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<K;j++)filled[ce.tl[slotOf[i]*K+j]]=i;
+ // the regrown part of the tail (beyond gS, where the last end broke off): none of it on a bare stump (end is that break
+ // plane), only what has grown on a growing one; and plainer than the tail it grew from, one shade of skin for every scale.
+ // The end filling now (beyond SK) reaches a segment further up, into the original tail (design edit 17)
+ const bare=end<M-1&&end<=gK+1e-6;
  const bk=BAKE&&!NOLAB,put=(t,s)=>layPut(LAY[TG[t]],TJ[t],s);
- for(let t=0;t<tileN;t++){const n=TI[t],te=TEND[t],lg=bk?TG[t]:0;if(te&&(bare||n>end)){if(lg)put(t,0);continue}const ct=TCUT[t],sh=te&&rg?TAIL.plain:TSH[t],dk=te&&crack>=0;
+ for(let t=0;t<tileN;t++){const n=TI[t],tr=TSS[t]>gS,te=TSS[t]>SK&&TKD[t]===2,lg=bk?TG[t]:0;if(tr&&(bare||n>end)){if(lg)put(t,0);continue}const ct=TCUT[t],sh=tr?TAIL.plain:TSH[t],dk=te&&crack>=0;
   // a baked scale (see above): only its state is worked out here, by the same rules as the shapes below. One the shiver of
   // a crack bends, one popping in and one the filter dims on a cracking end are shapes for as long as that lasts
   if(lg&&!(dk&&n<=iK+BK.shiver)){const r=TRD[t]*.86;
-   if(te&&end<M-1){const nn=Math.min(end,n+Math.ceil(r/STEP));if(end-nn<Math.min(24,end-fK)&&(ct>=0||Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r>WO[nn]/2)){put(t,0);continue}}
-   const i=ct<0&&tq[t]>=0&&tq[t]<CAP*PATCH?filled[tq[t]]:-1;
+   if(tr&&end<M-1){const nn=Math.min(end,n+Math.ceil(r/STEP));if(end-nn<Math.min(24,end-gK)&&(ct>=0||Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r>WO[nn]/2)){put(t,0);continue}}
+   const i=ct<0?filled[t]:-1;
    if(i<0){put(t,1+sh);if(dk){const [x,y,tx,ty]=tat(t);if(ct>=0)cutHex(dead,x,y,tx,ty,r,ct);else hex(dead,x,y,tx,ty,r)}continue}
    const off=filter&&toks[i].lp.id!==filter;
    if((RM||pX===Infinity||p-arrT(i)>=.1)&&!(off&&dk)){put(t,off?110+sh:100+(toks[i].j*2|0));const [x,y]=tat(t);SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;continue}
@@ -1277,14 +1304,14 @@ function skinTiles(end){
   // where the neck bends as the head turns, a scale on the inside of the bend makes room (HK, from pose)
   const hk=n<ipv?HK[n]*TLT[t]:0,r=TRD[t]*.86*(hk>0?Math.max(.45,1-hk):1);
   // on a tail growing back, only the scales that lie whole inside its tapering tip (its width where the scale ends)
-  if(te&&end<M-1){const nn=Math.min(end,n+Math.ceil(r/STEP));if(end-nn<Math.min(24,end-fK)&&(ct>=0||Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r>WO[nn]/2))continue}
+  if(tr&&end<M-1){const nn=Math.min(end,n+Math.ceil(r/STEP));if(end-nn<Math.min(24,end-gK)&&(ct>=0||Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r>WO[nn]/2))continue}
   // a scale the outline cuts is skin, never a token's
   if(ct>=0){if(TKD[t]===2){cutHex(green[sh],x,y,tx,ty,r,ct);if(dk)cutHex(dead,x,y,tx,ty,r,ct)}else cutLive(green[sh],t,ct);continue}
-  const i=TKD[t]===2?(tq[t]>=0&&tq[t]<CAP*PATCH?filled[tq[t]]:-1):occ[t],RR0=r;
+  const i=TKD[t]===2?filled[t]:occ[t],RR0=r;
   if(i<0){hex(green[sh],x,y,tx,ty,r);if(dk)hex(dead,x,y,tx,ty,r);continue}
   const off=filter&&toks[i].lp.id!==filter;
   if(off){hex(green[sh],x,y,tx,ty,r);if(dk)hex(dead,x,y,tx,ty,r)}
-  if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,rr);if(i>=0&&slotOf[i]*PATCH===tq[t]){if(PATCH>1)[SX[i],SY[i]]=patchCentre(slotOf[i],tat);else{SX[i]=x;SY[i]=y}CS[i]=r*2*Math.sqrt(PATCH);VIS[i]=1}continue}
+  if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,rr);if(i>=0&&ce.tl[slotOf[i]*K]===t){if(K>1)[SX[i],SY[i]]=patchCentre(ce,slotOf[i],tat);else{SX[i]=x;SY[i]=y}CS[i]=r*2*Math.sqrt(K);VIS[i]=1}continue}
   if(!off)hex(green[sh],x,y,tx,ty,r);
   let gx=x,gy=y,gtx=tx,gty=ty,gs=1;const nf=n+TDS[t]/STEP;
   EMT[i]=p;if(!RM&&pX!==Infinity&&playing){if(!(Math.abs(EM[i]-nf)*STEP<26)){EM[i]=nf;EL[i]=TLT[t]}else{const e=1-Math.exp(-FDT/.06);EM[i]+=(nf-EM[i])*e;EL[i]+=(TLT[t]-EL[i])*e}
@@ -1336,7 +1363,7 @@ function falling(){
  // (a flake's shadow is an ellipse; where the tail's scales had to shrink, BAKE, there are three times the flakes and it is a hexagon, a third of the work and the same smudge at that size)
  if(pX===Infinity)return;const sh=new Path2D(),fl=[];
  for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),ri=rowFor(h),r0=ROWS[ri],L=r0.t,t0=LAST[i]>=0&&TROW[LAST[i]]===ri?LAST[i]:L[r0.pref[Q[i]]];
-  const [x0,y0,tx0,ty0]=EMT[i]<=p&&EMT[i]>=pD[i]-.1&&Number.isFinite(EM[i])?atF(EM[i],EL[i]):tat(t0),R0=TRD[t0]*.86,tt=TT[slotOf[i]*PATCH],[,,tx1,ty1]=tat(tt),[x1,y1]=PATCH>1?patchCentre(slotOf[i],tat):tat(tt),R1=TRD[tt]*.86;
+  const [x0,y0,tx0,ty0]=EMT[i]<=p&&EMT[i]>=pD[i]-.1&&Number.isFinite(EM[i])?atF(EM[i],EL[i]):tat(t0),R0=TRD[t0]*.86,ce=CY[cycOf[i]],tt=ce.tl[slotOf[i]*ce.K],[,,tx1,ty1]=tat(tt),[x1,y1]=ce.K>1?patchCentre(ce,slotOf[i],tat):tat(tt),R1=TRD[tt]*.86;
   // the beat: it rises 3 px and tilts 6 degrees once; the fall: an arc out to its side and up a little before it drops,
   // turning the short way (plus one sixth of a turn) so it lands with its corners matching the tail scale's
   const u=p<pDet[i]?0:clamp01((p-pDet[i])/(pArr[i]-pDet[i])),b=RM?1:easeOut(clamp01((p-pD[i])/.25)),sd=TLT[t0]<0?-1:1;
@@ -1349,41 +1376,41 @@ function ell(c,x,y,rx,ry,a){c.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));c.ellips
 /* A dropped tail end: as it falls (0 to 0.6 s) its curl relaxes into the nearly straight shape it will lie in; where it lands
    it twitches (fallPose), then lies still. It is dead all over (qa, 4 Dec): its pale scales stay pale, every scale that
    holds no token is dead skin, and the line between its scales and its outline are the dead line. The first end to fall is
-   a piece of the original tail, every later one grew back; neither shows a line at a break plane (design edit 10). Its outline starts at the break plane, between
+   a piece of the original tail, every later one a segment of it and the end that grew back (design edit 17); none shows a line at a break plane (design edit 10). Its outline starts at the break plane, between
    two spine points (q0). Settled ends are drawn once into the pile canvas. */
 function droppedTail(c2,c,still,cut){
- const n=M-iK,e=cut===undefined?n-1:Math.max(0,Math.min(n-1,Math.floor(cut))),q0=e>0?fK-iK:0;let cx,cy,nx,ny;
+ const iK=c.iK,n=M-iK,e=cut===undefined?n-1:Math.max(0,Math.min(n-1,Math.floor(cut))),q0=e>0?c.fK-iK:0;let cx,cy,nx,ny;
  if(still){cx=c.fx;cy=c.fy;nx=c.fnx;ny=c.fny}else{[cx,cy]=fallPose(c,p-c.drop);[nx,ny]=normalsOf(cx,cy)}
  const ed=(g,sg)=>{const a=Math.min(Math.max(0,n-2),Math.floor(g)),u=g-a,b=Math.min(n-1,a+1),h=(RW[iK+a]+(RW[iK+b]-RW[iK+a])*u)/2*sg;return[cx[a]+(cx[b]-cx[a])*u+(nx[a]+(nx[b]-nx[a])*u)*h,cy[a]+(cy[b]-cy[a])*u+(ny[a]+(ny[b]-ny[a])*u)*h]};
  c2.beginPath();c2.lineTo(...ed(q0,1));for(let q=1;q<=e;q++){const h=RW[iK+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=e;q>=1;q--){const h=RW[iK+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.lineTo(...ed(q0,-1));c2.closePath();
  c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.deadLine;c2.fill();
- const own=new Int32Array(TT.length).fill(-1);for(const i of cycList[CY.indexOf(c)])for(let j=0;j<PATCH;j++)own[slotOf[i]*PATCH+j]=i;
+ const own=new Map();for(const i of cycList[CY.indexOf(c)])for(let j=0;j<c.K;j++)own.set(c.tl[slotOf[i]*c.K+j],i);
  const dead=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D();
  // as the curl relaxes (rl: 0 curled, 1 straight) each scale goes from its place and size on the curled tail to the straight
  // lattice's own; a scale at the end the ants are cutting shrinks so it never passes the cut
  const rl=still?1:easeOut(clamp01((p-c.drop)/.7)),shr=(t,m)=>cut===undefined?1:Math.max(0,Math.min(1,.3+(cut-m)/4,(cut-m)*STEP/TR0[t])),rad=(t,m)=>(TRD[t]+(TR0[t]-TRD[t])*rl)*.86*shr(t,m);
  // the end the ants are taking apart, where scales are baked (see "baked scales"): its whole scales are in its layer, and
  // only those shrinking at the cut are shapes
- const lay=cut!==undefined&&BAKE&&c2===ctx&&PATCH===1?endLayer(c):null;let lj=0;
- for(const q of ENDQ){const t=TT[q],m=TI[t]-iK,i=own[q];
+ const lay=cut!==undefined&&BAKE&&c2===ctx&&c.K===1?endLayer(c):null;let lj=0;
+ for(const t of c.q){const m=TI[t]-iK,i=own.has(t)?own.get(t):-1;
   if(lay){const s=m>e||shr(t,m)<1?0:i<0?1:filter&&toks[i].lp.id!==filter?4:2+(toks[i].j*2|0);layPut(lay,lj++,s);if(s)continue}
-  if(m>e)continue;const [x,y]=tailAt(cx,cy,nx,ny,t,rl),r=rad(t,m);if(i>=0&&!still&&PATCH===1){SX[i]=x;SY[i]=y;VIS[i]=3}
+  if(m>e)continue;const [x,y]=tailAt(cx,cy,nx,ny,t,rl,iK),r=rad(t,m);if(i>=0&&!still&&c.K===1){SX[i]=x;SY[i]=y;VIS[i]=3}
   if(i<0)hex(dead,x,y,ny[m],-nx[m],r);else if(filter&&toks[i].lp.id!==filter){hex(dead,x,y,ny[m],-nx[m],r);hex(dim,x,y,ny[m],-nx[m],r)}else hex(pale[toks[i].j*2|0],x,y,ny[m],-nx[m],r)}
  // the scales its outline cuts hold no token: dead skin, like every scale of a dropped end that isn't a token's
- for(const t of ENDC){const m=TI[t]-iK;if(lay){const s=m>e||shr(t,m)<1?0:1;layPut(lay,lj++,s);if(s)continue}if(m>e)continue;const [x,y]=tailAt(cx,cy,nx,ny,t,rl);cutHex(dead,x,y,ny[m],-nx[m],rad(t,m),rl<.5?TCUT[t]:TCUT0[t])}
- if(lay){layFlush(lay,(pa,j)=>{const t=lay.ids[j],m=TI[t]-iK,[x,y]=tailAt(cx,cy,nx,ny,t,1),r=TR0[t]*.86;if(TCUT0[t]>=0)cutHex(pa,x,y,ny[m],-nx[m],r,TCUT0[t]);else hex(pa,x,y,ny[m],-nx[m],r)},endInk);
+ for(const t of c.cc){const m=TI[t]-iK;if(lay){const s=m>e||shr(t,m)<1?0:1;layPut(lay,lj++,s);if(s)continue}if(m>e)continue;const [x,y]=tailAt(cx,cy,nx,ny,t,rl,iK);cutHex(dead,x,y,ny[m],-nx[m],rad(t,m),rl<.5?TCUT[t]:TCUT0[t])}
+ if(lay){layFlush(lay,(pa,j)=>{const t=lay.ids[j],m=TI[t]-iK,[x,y]=tailAt(cx,cy,nx,ny,t,1,iK),r=TR0[t]*.86;if(TCUT0[t]>=0)cutHex(pa,x,y,ny[m],-nx[m],r,TCUT0[t]);else hex(pa,x,y,ny[m],-nx[m],r)},endInk);
   if(lay.on){c2.save();c2.setTransform(1,0,0,1,0,0);c2.drawImage(lay.cv,lay.x0,lay.y0);c2.restore()}}
  c2.fillStyle=P.deadSkin;c2.fill(dead);c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.pile[1];c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
  // the outline last, over the cut edges (the path made above is still the current one)
  c2.strokeStyle=P.deadLine;c2.lineWidth=1.6;c2.stroke();
- if(!still&&PATCH>1)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(slotOf[i],t=>tailAt(cx,cy,nx,ny,t,rl));SX[i]=x;SY[i]=y;VIS[i]=3}}
+ if(!still&&c.K>1)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(c,slotOf[i],t=>tailAt(cx,cy,nx,ny,t,rl,iK));SX[i]=x;SY[i]=y;VIS[i]=3}}
 /* The pile. Tails lying whole are drawn once into the pile canvas; a tail the ants are carrying off is the oldest there, so it is
    drawn straight onto the scene first, under the others, cut short from its tip (design edit 3; called with no transform set). */
 function paintPile(){let key=filter+'|'+W+'x'+H;
  // the ants' clock runs on past the end of the playback (the one exception in the ants' note below)
  antOver=p>=P_END&&!RM&&pX!==Infinity?antOver+FDT:0;
  for(const c of DROPS)if(p>=settleT(c)){const g=carried(c);key+=g>0?'|':'|'+c.di;
-  if(g>0&&g<1){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);droppedTail(ctx,c,true,(M-iK-1)*(1-g));ctx.setTransform(1,0,0,1,0,0)}else c.lay=null}
+  if(g>0&&g<1){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);droppedTail(ctx,c,true,(M-c.iK-1)*(1-g));ctx.setTransform(1,0,0,1,0,0)}else c.lay=null}
  if(key===pileKey)return;pileKey=key;
  pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(const c of DROPS)if(p>=settleT(c)&&carried(c)===0)droppedTail(pc,c,true)}
@@ -1406,20 +1433,20 @@ function paintPile(){let key=filter+'|'+W+'x'+H;
    cut end's, or the ants would walk in as one clump); lead: the longest an ant takes from the stage's edge to the scene's
    (it hurries on a wide stage); ants: the most per end carried, half as many on phones.
    Since design edit 7 (pick C) what they carry is the end of a tail, and their number goes by its size: one ant for about
-   every CARRY.per pale scales in it, at least CARRY.min and at most CARRY.ants (antN), and they take CARRY.gap seconds an
-   ant, at least CARRY.secsMin and at most CARRY.secs (antSecs), so a small end goes quickly and a few ants never straggle. */
+   every CARRY.per pale scales in it, at least CARRY.min and at most CARRY.ants (c.an), and they take CARRY.gap seconds an
+   ant, at least CARRY.secsMin and at most CARRY.secs (c.as), so a small end goes quickly and a few ants never straggle. */
 const CARRY={keep:3,secs:3,speed:280,lead:.8,ants:20,per:10,min:3,gap:.15,secsMin:1.2};
 let DROPS=[],pCar=new Float64Array(0),antOver=0;
 function carryPlan(){
- const n=M-iK,len=(n-1)*STEP;pCar=new Float64Array(N).fill(Infinity);
- DROPS.forEach((c,di)=>{c.di=di;c.e0=c.e1=Infinity;c.car=null;c.secs=antSecs;const t=DROPS[di+KEEP];if(!t)return;
+ pCar=new Float64Array(N).fill(Infinity);
+ DROPS.forEach((c,di)=>{const n=M-c.iK,len=(n-1)*STEP;c.di=di;c.e0=c.e1=Infinity;c.car=null;c.secs=c.as;const t=DROPS[di+KEEP];if(!t)return;
   // the ants set out as the new tail end comes down and start on the old one once the new one lies still. Where the ends
   // are the longest (LONG) the new one needs the old one's place: the ants have it away as the new one breaks off, and
   // start once the end before that has landed (in at least CARRY.secsMin, however close the two)
-  if(LONG){const pv=DROPS[di+KEEP-1];c.e1=t.drop;c.secs=Math.max(CARRY.secsMin,Math.min(antSecs,c.e1-pv.drop-pv.tL));c.e0=c.e1-c.secs}
-  else{c.e0=t.settle;c.e1=c.e0+antSecs}
+  if(LONG){const pv=DROPS[di+KEEP-1];c.e1=t.drop;c.secs=Math.max(CARRY.secsMin,Math.min(c.as,c.e1-pv.drop-pv.tL));c.e0=c.e1-c.secs}
+  else{c.e0=t.settle;c.e1=c.e0+c.as}
   c.v=Math.max(CARRY.speed,1.6*len/c.secs);
-  for(const i of cycList[di]){let m=0;for(let j=0;j<PATCH;j++)m+=TI[TT[slotOf[i]*PATCH+j]];pCar[i]=c.e0+c.secs*(1-(m/PATCH-iK)/Math.max(1,n-1))}
+  for(const i of cycList[di]){let m=0;for(let j=0;j<c.K;j++)m+=TI[c.tl[slotOf[i]*c.K+j]];pCar[i]=c.e0+c.secs*(1-(m/c.K-c.iK)/Math.max(1,n-1))}
   c.car=cycList[di].slice().sort((a,b)=>pCar[a]-pCar[b])})}
 // how much of a dropped tail has been carried off at p (plus the ants' time after the end): 0 none, 1 all of it
 function carried(c){const t=DROPS[c.di+KEEP];if(!t)return 0;if(t.eDrop<=pX)return p>=t.eDrop?1:0;return p+antOver<=c.e0?0:Math.min(1,(p+antOver-c.e0)/c.secs)}
@@ -1430,8 +1457,8 @@ function carried(c){const t=DROPS[c.di+KEEP];if(!t)return 0;if(t.eDrop<=pX)retur
 const ANT=new Float32Array(64*6);
 function ants(){
  if(NOLAB||RM||pX===Infinity||DROPS.length<=KEEP)return;
- const tp=p+antOver,n=M-iK,na=PHQ.matches?Math.max(2,Math.round(antN/2)):antN,yg=G.ground+7;let m=0;
- for(const c of DROPS){if(!DROPS[c.di+KEEP]||DROPS[c.di+KEEP].eDrop<=pX||tp<c.e0-3||tp>c.e1+5)continue;
+ const tp=p+antOver,yg=G.ground+7;let m=0;
+ for(const c of DROPS){if(!DROPS[c.di+KEEP]||DROPS[c.di+KEEP].eDrop<=pX||tp<c.e0-3||tp>c.e1+5)continue;const n=M-c.iK,na=PHQ.matches?Math.max(2,Math.round(c.an/2)):c.an;
   const os=c.fx[n-1]<G.w/2?-1:1,xb=os<0?0:G.w,xe=os<0?-ox/k-14:(W-ox)/k+14,tm=Math.min(CARRY.lead,Math.abs(xe-xb)/c.v);
   for(let a=0;a<na&&m<64;a++){const u=(a+.5)/na,dt=tp-(c.e0+u*c.secs),d=Math.abs(dt),f=(n-1)*(1-u),q=Math.max(0,Math.min(n-2,Math.floor(f))),
     X=c.fx[q]+(c.fx[q+1]-c.fx[q])*(f-q),Y=c.fy[q]+(c.fy[q+1]-c.fy[q])*(f-q),tc=Math.abs(yg-Y)/c.v,ti=Math.abs(xb-X)/c.v;let x=X,y=yg,hx=os,hy=0;
@@ -1464,22 +1491,29 @@ function bands(){
  ctx.lineWidth=1.6/k;ctx.strokeStyle=tint(P.band,.75);ctx.beginPath();
  for(let q=1;q<BANDS.length;q++){const f=bandS(q)/STEP,i=Math.round(f),a=Math.min(M-2,Math.floor(f)),x=X[a]+(X[a+1]-X[a])*(f-a),y=Y[a]+(Y[a+1]-Y[a])*(f-a),h=WA[i]/2-1.5;ctx.moveTo(x+NX[i]*h,y+NY[i]*h);ctx.lineTo(x-NX[i]*h,y-NY[i]*h)}
  ctx.stroke()}
-// the tail's break planes are not drawn (design edit 10, atomiquest, 4 Dec: no line across the tail where it can break). The one
-// line is where a regrown end joins the stump: the regrowth's join, drawn with the notch (skin), not a segment line
-const JOIN={a:.85,w:1.5};
-function joinLine(end){if(!(curCyc>0&&end>fK+2))return;const [x,y,nx,ny,h]=spAt(fK);
- ctx.beginPath();ctx.moveTo(x+nx*(h-1),y+ny*(h-1));ctx.lineTo(x-nx*(h-1),y-ny*(h-1));ctx.strokeStyle=tint(P.outline,JOIN.a);ctx.lineWidth=JOIN.w;ctx.stroke()}
+// the tail's break planes are not drawn (design edit 10, atomiquest, 4 Dec: no line across the tail where it can break). Nor is
+// a line where a regrown end joins the stump (design edit 17): the next break now comes a segment higher, so that line sat in
+// the middle of the end filling, a rule across it of the kind edit 10 took away. The join shows as a real one does: the
+// outline pinches in there (TAIL.notch, skin) and the regrown scales are one plain shade (TAIL.plain, skinTiles)
 function endLabel(){
  const fs=(W<640?12:13)/k;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
  const halo=(txt,x,y)=>{ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
- // how many dead each tail end holds: arithmetic, stated so the drops are never read as a finding. It stands at the break
+ // how many dead the end filling now holds when full: arithmetic, stated so the drops are never read as a finding. Ends
+ // differ (design edit 17: each breaks a segment higher, so each holds more), so it names this one. It stands at its break
  // plane, on the outer side of the tail (away from the curl's middle), with a short lead to the plane. The words keep the
- // place the tail's rest pose gives them, so they stand still while the tail sways; only the lead's near end follows the tail
+ // place the tail's rest pose gives them, so they stand still while the tail sways; only the lead's near end follows the tail.
+ // Under the curl (the plane's outer side faces down, as it does for the ends near the tip since design edit 17) the words
+ // hung down into the heap's height: there the lead goes out to the side, longer and a little down, and the words stand
+ // beside it, clear of the curl and of the ends lying below. The words never leave the stage: at its edge they and the
+ // lead's end move in (a wallet's tail that curls to the left, on a phone)
  const i=Math.min(M-1,Math.round(fK));let mx=0,my=0;for(let j=ib;j<M;j++){mx+=BX[j];my+=BY[j]}mx/=M-ib;my/=M-ib;
- const sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,bx=BX[i]+ux*(h+22/k),by=BY[i]+uy*(h+22/k),rt=ux>=0;
+ const sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,un=uy>.5,
+  s=ux<-.15?-1:ux>.15?1:BX[i]<mx?-1:1,dx=un?s*.9:ux,dy=un?.45:uy,ll=(un?34:22)/k,by=BY[i]+uy*h+dy*ll,rt=dx>=0,
+  l1='This end holds',l2=`${fmt(CAP)} dead ${CAP===1?'token':'tokens'}`,tw=Math.max(ctx.measureText(l1).width,ctx.measureText(l2).width);
+ let bx=BX[i]+ux*h+dx*ll;if(rt)bx=Math.min(bx,(W-ox-4)/k-tw-5/k);else bx=Math.max(bx,(4-ox)/k+tw+5/k);
  ctx.strokeStyle=tint(P.mute,.55);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
- ctx.textAlign=rt?'left':'right';ctx.fillStyle=tint(P.mute,.95);const tx=bx+(rt?5:-5)/k,ty=by+(uy>.5?fs*.6:uy<-.5?-fs*1.9:-fs*.65);
- halo('Each tail end holds',tx,ty);halo(`${fmt(CAP)} dead tokens`,tx,ty+fs*1.3);
+ ctx.textAlign=rt?'left':'right';ctx.fillStyle=tint(P.mute,.95);const tx=bx+(rt?5:-5)/k,ty=by+(un?-fs*.65:uy<-.5?-fs*1.9:-fs*.65);
+ halo(l1,tx,ty);halo(l2,tx,ty+fs*1.3);
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 function labels(){
  const fs=(W<640?12:13)/k,x0=250-128;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';

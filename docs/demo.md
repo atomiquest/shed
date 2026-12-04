@@ -62,7 +62,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 - If the lede reads "picked by launch time, never by how they did" on recording day (while launches picked before 3 Dec are in view), say that in place of "picked at random times".
 
 **Shot 2.3, about 0:31–0:50**
-- Screen: the speed label says "speeding up", then [read from the page: "N days a second"]. The end of the tail fills. The label beside the tail reads "Each tail end holds [read from the page] dead tokens". When the end is full, it cracks off between two rows of scales, falls to the foot of the tree, twitches for a moment and lies still; the gecko turns its head to watch; a plainer end grows back. This repeats, and the pile of shed tail ends grows.
+- Screen: the speed label says "speeding up", then [read from the page: "N days a second"]. The end of the tail fills. The label beside the tail reads "This end holds [read from the page] dead tokens". When the end is full, it cracks off between two rows of scales, falls to the foot of the tree, twitches for a moment and lies still; the gecko turns its head to watch; a plainer end grows back, and the label moves one segment up the tail with a bigger number: the next end breaks a segment higher. This repeats, each piece a little longer, and the pile of shed tail ends grows.
 - Clicks: none.
 - Say, when the first tail cracks (time it on the day):
   > When the end of the tail is full, it breaks off, drops to the foot of the tree and grows back. Real geckos break their tails along built-in lines to escape. This one sheds because the end is full.
