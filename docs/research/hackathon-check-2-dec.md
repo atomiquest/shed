@@ -35,3 +35,11 @@ OG SHED read the hackathon page, all four track listings, the FAQ, the Analytics
 - Querying onchain data: https://docs.coingecko.com/docs/querying-onchain-data
 - Excluded countries: https://support.coingecko.com/hc/en-us/articles/51759637961881-Excluded-Countries-List
 - Builders Telegram: https://t.me/+uEoXo_kXpe84NjM9
+
+## Update, 4 Dec 2026 (OG SHED, read in the browser at about 17:20 UTC)
+
+- **A fifth track: Seeker Mobile Apps** (sponsored by Solana Mobile): https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data. Native Android only (Expo, React Native or Kotlin, started from an official Solana Mobile template); wrapped web apps and PWAs are rejected; the wallet flow must work through Mobile Wallet Adapter or Seeker Connect when judges install the APK. Prizes: 1st $3,000 USDC + 3 Seekers + a 1-year Analyst plan, down to 4th and 5th a Seeker + a 6-month plan; USDC and devices from Solana Mobile after KYC. Total pool now $125,000+, five tracks, 25 winners.
+- **SHED can't enter it**, and shouldn't: it's a web app, and the rule is still "One project, one track. A team may enter several tracks with different projects and win once per track." A phone version of SHED would count as the same project entered twice ("one project entered in several tracks" is not considered for prizes).
+- **Our track is crowded now:** the Analytics listing showed **98 submissions** (17 on 2 Dec). Prizes and rules unchanged.
+- **The free Analyst key ends on 31 Dec** ("free until 31 Dec"; 500k calls, 500 RPM). Judging ends 22 Dec, so it covers the hackathon, but after 31 Dec the scheduled refresh will fail unless a plan is kept. The page must keep showing the last good snapshot with its "as of" time, and a failed run must not commit broken data.
+- **Access form deadline:** 12 Dec, 23:59 UTC (we already have access).
