@@ -1,0 +1,37 @@
+name: Census test (one-off)
+# The test before the survivors census is built (docs/PLAN.md, item 0c, "Census scope"): about 180 read-only
+# CoinGecko calls, never more than 200. Started by hand only; never by a push or a schedule.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  # the refresh's group: the two never call CoinGecko at the same time, and never push at the same time
+  group: refresh-data
+  cancel-in-progress: false
+jobs:
+  census-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15   # the probe stops itself after 10 minutes or 200 calls and writes what it has
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the census test against CoinGecko
+        run: node scripts/census-probe.mjs
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      - name: Commit the result
+        # only on main: a run started by hand from another branch tests and logs, but never commits or pushes
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "shed-bot"
+          git config user.email "shed-bot@users.noreply.github.com"
+          if [ ! -f data/census-test.json ]; then echo "The probe wrote no result file."; exit 1; fi
+          git add data/census-test.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Census test result (one-off)"
+          # main can move during the run: rebase the result commit onto it before pushing
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          exit 1
