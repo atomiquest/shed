@@ -1,14 +1,10 @@
 name: 30-day sample
 # One-off job (docs/PLAN.md, "30-day sample"): draws a seeded random sample of launchpad creations from 25 Oct to
 # 1 Nov from Solana mainnet, calibrates the method on December, and judges the sample with CoinGecko by address.
-# Writes data/sample-30day.json and, once complete, data/sample-30day-summary.json for the page. Runs when the script or this file changes on main, or by hand.
+# Writes data/sample-30day.json and, once complete, data/sample-30day-summary.json for the page. Runs by hand only
+# (atomiquest, 5 Dec): a push that touched the script restarted the finished 280-minute job on 4 Dec.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - scripts/sample-30day.mjs
-      - .github/workflows/sample-30day.yml
 permissions:
   contents: write
 concurrency:
