@@ -92,7 +92,7 @@ const mixHex=(a,b,m)=>{const x=rgb(a),y=rgb(b);return'#'+x.map((v,i)=>Math.round
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 clamp(24px,4vw,56px);max-width:1400px;margin:0 auto;padding:0 max(5vw,16px)}
-.side{display:flex;flex-direction:column;justify-content:flex-start;gap:24px;padding:clamp(32px,8vh,96px) 0 32px}
+.side{display:flex;flex-direction:column;justify-content:flex-start;gap:18px;padding:clamp(32px,4vh,96px) 0 32px}@media(min-width:861px){#src1{margin-top:-6px}}
 .scene{margin:0;padding-top:12px}
 /* the wordmark (design edits 5 and 9): the logo's own outlines and colours (docs/research/logo, olive #7AA820), never the palette's.
    Since 4 Dec the D has the hole the font's own D has (one path, even-odd, so whatever is behind shows through) and the eye sits in the hole, no outline.
@@ -125,7 +125,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .scrub{grid-column:1/-1}
 /* the period: a quiet segmented choice sunk into the bark, right-aligned to the timeline's end ("now", where every period ends);
    the pressed segment is raised in bark brown, never the skin green of Play. Each segment's hit area runs the track's full height */
-.per{display:flex;width:fit-content;margin:8px 0 8px auto;padding:3px;gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--deep)}
+.per{display:flex;width:fit-content;margin:0 0 0 auto;padding:3px;gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--deep)}
 .per button{position:relative;flex:0 0 auto;font:500 14px Figtree,sans-serif;white-space:nowrap;min-height:30px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);cursor:pointer;transition:background-color .15s,color .15s}
 .per button::after{content:"";position:absolute;inset:-4px 0}.per button:hover{color:var(--ink)}.per button:focus-visible{outline-offset:1px}
 .per button[aria-pressed=true]{background:var(--line);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--skin2)}
@@ -168,6 +168,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .attr img{width:auto;height:24px;flex:none}
 .attr:hover span,.attr:focus-visible span{text-decoration:underline}
 .wform{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px;max-width:900px}
+/* design edit 16: the wallet check in the left column, under the timeline and "How we count"; the problem line's type for its heading */
+.whead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.whead h2{margin:0;color:var(--ink);font:500 21px/1.25 Anybody,sans-serif;font-stretch:90%}.whead p{margin:0;font-size:15px;color:var(--mute);text-wrap:pretty}
+.wcheck .wform{margin-top:10px}.wcheck .wform input{flex:1 1 180px;min-width:0}.wcheck .wstatus{margin:8px 0 0;min-height:0;font-size:15px}.wcheck .wstatus:empty{margin:0}
+.wcheck .wact{gap:4px 6px;margin-top:6px;font-size:15px;color:var(--mute)}#demo{position:relative;min-height:0;font-size:15px}#demo::after{content:"";position:absolute;inset:-11px 0}.wcheck #wact:not([hidden]){margin-right:10px}
+/* the still-trading count by the shoulders, as a button (design edit 16): the canvas draws the words, the button lies over them;
+   "See which" under them says it opens, and the list drops below it, over the bark */
+.alive{position:absolute;z-index:1;display:flex;align-items:flex-end;justify-content:flex-start;min-width:44px;min-height:44px;padding:0 4px;border:0;border-radius:8px;background:transparent;color:var(--skin2);font:600 13px/1 Figtree,sans-serif;cursor:pointer}
+.alive:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.alive .ahint{padding:0 0 6px 12px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.alive[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.alist{position:absolute;z-index:3;overflow:auto;width:min(320px,calc(100% - 24px));padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
+.alist h3{margin:0 0 2px;font:600 15px/1.3 Figtree,sans-serif}.alist h3+ul{margin-bottom:8px}.alist ul{list-style:none;margin:0;padding:0}.alist li{border-top:1px solid var(--line)}.alist li:first-child{border-top:0}
+.alist li button{display:block;width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--mute);font:inherit;text-align:start;cursor:pointer}.alist li button:hover{color:var(--ink)}.alist li b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.alist p{margin:0 0 8px;color:var(--mute)}.alist .own{margin:4px 0 0;font-size:13px;color:var(--hint)}
 .wform input{flex:1 1 260px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--deep);color:var(--ink);font:16px Figtree,sans-serif}
 .wform input::placeholder{color:var(--hint)}
 .wstatus{margin:12px 0 0;min-height:1.5em;color:var(--mute);max-width:70ch}
@@ -207,8 +220,8 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dcap{display:none;margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}@media(max-width:640px){.dcap:not([hidden]){display:block}}
 .dsrc{margin:6px 0 0;font-size:13px}.dsrc .attr{font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}}
-@media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}#rand{grid-column:1/-1;justify-self:start}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
+@media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1}.wcheck .wform input{flex-basis:260px}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
 <script>
@@ -241,17 +254,43 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <div class="controls">
    <button class="btn" id="play" type="button">Play</button>
    <p class="when"><output class="day" id="day">1 Nov</output><span class="speed" id="speed"></span></p>
-   <button class="btn ghost" id="rand" type="button">Open a random token</button>
-   <div class="scrub"><div class="per" id="per" role="group" aria-label="Period shown" hidden></div><svg class="strip" id="strip" viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true"></svg><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
+   <div class="per" id="per" role="group" aria-label="Period shown" hidden></div>
+   <div class="scrub"><svg class="strip" id="strip" viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true"></svg><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
     <p class="key" id="key"><span class="kp" id="k1p"><i id="k1"></i><span id="k1t">launches sampled each day</span></span><span class="kp"><i id="k2"></i><span id="k2t">of those, still trading</span></span></p></div>
   </div>
   <p class="srcnote" id="src1"></p>
+  <!-- design edit 16: the wallet check, moved up from its own band (one on the page). In a wallet's view it offers another wallet,
+       the wallet card and the way back; the wallet's facts below the hero (#wres) -->
+  <section class="wcheck" id="wcheck" aria-labelledby="wch">
+   <div class="whead"><h2 id="wch">Check your own wallet</h2> <p id="wsign">SHED only reads it and never asks you to sign.</p></div>
+   <form class="wform" id="wform">
+    <button class="btn" id="connect" type="button">Connect wallet</button>
+    <label class="sr" for="addr">Solana wallet address</label>
+    <input id="addr" name="addr" type="text" autocomplete="off" spellcheck="false" placeholder="or paste a Solana address">
+    <button class="btn ghost" type="submit">Show this wallet</button>
+   </form>
+   <p class="wstatus" id="wstatus" aria-live="polite"></p>
+   <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to SHED's launches</button></span><span class="wwhat" id="wwhat">Its launchpad tokens become the gecko's scales.</span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
+  </section>
  </div>
  <figure class="scene">
-  <section class="stage" id="stage"><canvas id="cv" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="tip" id="tip" hidden></div></section>
+  <section class="stage" id="stage"><canvas id="cv" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="tip" id="tip" hidden></div>
+   <!-- design edit 16: the way into the cards without tapping a scale. A button over the "N still trading" words the end of the
+        playback draws by the shoulders; it lists the tokens still trading (and those trading with liquidity unknown), each opening its card -->
+   <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
+   <div class="alist" id="alist" role="region" aria-labelledby="alivet" hidden></div></section>
   <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading <i class="sw p"></i>Pale: about to stop, or stopped<span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
 </main>
+<section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
+ <h2 id="wrh">The wallet's launchpad tokens</h2>
+ <div class="wfacts" id="wfacts" hidden>
+  <p class="wvs" id="wvs"></p>
+  <div class="wlists"><div><h3 id="wlh"></h3><ul class="wl" id="wlive"></ul></div><div><h3 id="wdh"></h3><ul class="wl" id="wdead"></ul><p class="wacc" id="wacc"></p></div></div>
+  <p class="wcap" id="wcap"></p>
+  <p class="msrc" id="wsrc"><span id="wsrct">"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+ </div>
+</section>
 <section class="band panel">
  <h2>Survival by launchpad</h2>
  <p id="ptext">Of the launches SHED followed on each launchpad, the share still trading one week after launch. Pick a launchpad to light up its scales on the gecko.</p>
@@ -266,24 +305,6 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <p class="note" id="mnote"></p>
   <p class="msrc"><span id="msrc"></span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
  </div>
-</section>
-<section class="band wallet">
- <h2>Check your own wallet</h2>
- <p>Connect a Solana wallet or paste any address; SHED only reads it and never asks you to sign. Its launchpad tokens become the gecko's scales, and the ones that stopped trading fall into its tail.</p>
- <form class="wform" id="wform">
-  <button class="btn" id="connect" type="button">Connect wallet</button>
-  <label class="sr" for="addr">Solana wallet address</label>
-  <input id="addr" name="addr" type="text" autocomplete="off" spellcheck="false" placeholder="or paste a Solana address">
-  <button class="btn ghost" type="submit">Show this wallet</button>
- </form>
- <p class="wstatus" id="wstatus" aria-live="polite"></p>
- <div class="wfacts" id="wfacts" hidden>
-  <p class="wvs" id="wvs"></p>
-  <div class="wlists"><div><h3 id="wlh"></h3><ul class="wl" id="wlive"></ul></div><div><h3 id="wdh"></h3><ul class="wl" id="wdead"></ul><p class="wacc" id="wacc"></p></div></div>
-  <p class="wcap" id="wcap"></p>
-  <p class="msrc" id="wsrc"><span id="wsrct">"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
- </div>
- <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to SHED's launches</button></span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
 </section>
 <details class="band how" id="how">
  <summary><h2>How we count</h2></summary>
@@ -1106,14 +1127,15 @@ function draw(){
  if(!NOLAB)bands();
  falling();
  // scales in the tails on the ground. One the ants have carried off has no place on the scene any more (VIS 4): it can't be
- // hovered or clicked where it lay; "Open a random token" still finds it, as it does a scale under a newer end (pickable)
+ // hovered or clicked where it lay; its link (?t=) and a wallet's lists still open its card, as for a scale under a newer end
  for(const c of DROPS)if(p>=settleT(c)){const g=carried(c);for(const i of cycList[c.di]){
   if(g>=1||g>0&&p+antOver>=pCar[i]){VIS[i]=4;if(i===hover){hover=-1;tip.hidden=true;cv.style.cursor=''}continue}
   SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[TT[slotOf[i]*PATCH]]*1.7*Math.sqrt(PATCH);VIS[i]=HID[i]&&p>=settleT(DROPS[HID[i]-1])?0:1}}
  // the crack runs across the break plane, a zigzag between the two rows on either side of it
  if(crack>=0){const [bx,by,nx,ny,h]=spAt(fK),w=h+1,zz=Math.min(2.5,dTail*.3);ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8+2.4*clamp01((crack-.7)/.3);ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?zz:-zz,x=bx+nx*off+ny*z,y=by+ny*off-nx*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
- if(hover>=0&&VIS[hover]===1){ctx.beginPath();ctx.arc(SX[hover],SY[hover],Math.max(CS[hover]*.75,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}
+ {const h=hover>=0?hover:NOLAB?-1:aHL;if(h>=0&&VIS[h]===1){ctx.beginPath();ctx.arc(SX[h],SY[h],Math.max(CS[h]*.75,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}}
  if(!NOLAB)labels();
+ if(!NOLAB)aliveSync();
 }
 /* Every token on the back takes a scale in the row at its height: its own place across (Q) if free, else the nearest free
    scale in that row, else in the nearest row of the same band. Oldest first, so the patterns stay put from frame to frame.
@@ -1351,7 +1373,7 @@ function paintPile(){let key=filter+'|'+W+'x'+H;
    front, and the tail shortens. On screen there are far fewer ants than scales, so the cut end moves at its own steady pace
    and each ant stands for several scales. Every count stays whole: the number by the pile and every figure still count all
    the tokens that dropped off. A token whose scale was carried off can't be hovered or clicked on the ground any more;
-   "Open a random token", its link and a wallet's lists still open its card.
+   its link (?t=) and a wallet's lists still open its card (the still-trading list holds only the living).
    Everything here is a function of the playback position p. carryPlan() (from schedule) gives each tail that will be carried
    the times its carrying starts and ends (e0, e1) and each of its tokens the moment its scale leaves (pCar). After scrubbing
    and with reduced motion (exact mode, as for the drops) there are no ants: a tail is gone the moment the tail that sends
@@ -1452,7 +1474,9 @@ function labels(){
   const big=(W<640?24:30)/k,small=(W<640?12:14)/k,xr=G.w/2+104;
   if(al+au&&y1>=y0){ctx.strokeStyle=tint(P.ink,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,y0);ctx.lineTo(xr-8,y0);ctx.lineTo(xr-8,y1);ctx.lineTo(xr-14,y1);ctx.stroke()}
   const yt=al+au?y0:G.h*.25;ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xr,yt+big*.35);
-  ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('still trading',xr,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xr,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xr,yt+big*.35+small*4.3)}
+  {const wN=ctx.measureText(fmt(al)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;let w=Math.max(wN,ctx.measureText('still trading').width);if(au)w=Math.max(w,ctx.measureText(`+ ${fmt(au)} trading,`).width,ctx.measureText('liquidity unknown').width);
+   ALV={a,al,au,x0:xr-16,x1:xr+w+4,y0:yt+big*.35-big*.85,y1:yt+big*.35+small*(au?4.8:1.8)}}
+  ctx.fillStyle=P.mute;halo('still trading',xr,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xr,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xr,yt+big*.35+small*4.3)}
   // the dead are counted where they are: by the pile when a tail lies at the foot of the tree, and beside the tail that still holds them all when
   // none has been dropped (design edit 7: a view with fewer dead than a tail holds, the last day, used to count them by empty ground). The bracket
   // runs down the straight of the tail and stops short of the curl
@@ -1462,7 +1486,7 @@ function labels(){
   else{let yc=1e9;for(let j=ib;j<M;j++)if(Math.max(LXa[j],RXa[j])>xr-40)yc=Math.min(yc,LYa[j],RYa[j]);const ya=Y[ib]+8/k,yb=Math.max(ya+big+small*1.6,Math.min(yc,Y[M-1])-16/k);
    ctx.strokeStyle=tint(P.pale,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,ya);ctx.lineTo(xr-8,ya);ctx.lineTo(xr-8,yb);ctx.lineTo(xr-14,yb);ctx.stroke();
    ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),xr,ya+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',xr,ya+big*.35+small*1.3)}
-  ctx.globalAlpha=1;ctx.restore()}
+  ctx.globalAlpha=1;ctx.restore()}else ALV=null
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
 /* ---------- words ---------- */
@@ -1855,9 +1879,38 @@ async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CA
 async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  drawWalletCard(geckoShot());makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
-// "Open a random token" draws from every token launched by the time shown, wherever its scale is: on the back, in the
-// tail, in the air, on the ground (under a newer end or not) or carried off by the ants
-function pickable(){const c=[];for(let i=0;i<N;i++)if(p>=pB[i]&&i!==cur)c.push(i);return c}
+/* ---------- the still-trading list (design edit 16): the way into the cards without tapping a scale ----------
+   "Open a random token" went (atomiquest, 4 Dec). The "N still trading" words the end of the playback draws by the shoulders
+   carry a button (#alive) laid over them, there while they are (ALV, set in labels()). It lists the tokens trading at the time
+   shown, for the launchpad picked if one is: still trading first, then trading with liquidity unknown, each oldest first (as
+   they sit on the back, top down), every one a button that opens its card. With none, it says so. Every word is the data's. */
+let ALV=null,aHL=-1,aKey='';
+const aliveBtn=$('#alive'),alist=$('#alist');
+function aliveSync(){const v=ALV&&ALV.a>=.5&&G?ALV:null;
+ const key=v?[Math.round(ox+v.x0*k),Math.round(oy+v.y0*k),Math.round((v.x1-v.x0)*k),Math.round((v.y1-v.y0)*k),v.al,v.au,filter,MODE,N].join():'';
+ if(key===aKey)return;aKey=key;const had=alist.contains(document.activeElement);aliveClose(false);aliveBtn.hidden=!v;if(!v)return;if(had)aliveBtn.focus({preventScroll:true});
+ const hint=v.al+v.au>0,h=Math.round((v.y1-v.y0)*k)+(hint?20:0),top=Math.round(oy+v.y0*k);
+ Object.assign(aliveBtn.style,{left:Math.round(ox+v.x0*k)+'px',top:top+'px',width:Math.round((v.x1-v.x0)*k)+'px',height:Math.max(44,h)+'px'});
+ $('#ahint').hidden=!hint;
+ $('#alivet').textContent=`${fmt(v.al)} still trading${v.au?`, ${fmt(v.au)} more trading with liquidity unknown`:''}${hint?': see which':''}`;
+ alist.style.top=(top+Math.max(44,h)+6)+'px';alist.style.right='12px';alist.style.maxHeight=`calc(100% - ${top+Math.max(44,h)+18}px)`}
+function aliveClose(back=true){if(aliveBtn.getAttribute('aria-expanded')!=='true')return;
+ aliveBtn.setAttribute('aria-expanded','false');alist.hidden=true;alist.replaceChildren();aHL=-1;if(back&&!aliveBtn.hidden)aliveBtn.focus()}
+function aliveOpen(){window.gcEvent&&window.gcEvent('still-trading-list');
+ const live=[],unk=[];for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter)continue;if(t.D>DAYS)(t.unk?unk:live).push(i)}
+ const by=(a,b)=>toks[a].L-toks[b].L,row=i=>{const t=toks[i],li=document.createElement('li'),b=document.createElement('button'),tk=document.createElement('b');
+  b.type='button';tk.textContent=cash(t.tick);b.append(tk,` ${t.lp.name} · ${ageStr(T-t.L)} old${t.warn?' · shows warning signs':''}`);
+  b.addEventListener('click',()=>openCard(i));const on=()=>{aHL=i},off=()=>{if(aHL===i)aHL=-1};
+  for(const [e,f] of [['focus',on],['pointerenter',on],['blur',off],['pointerleave',off]])b.addEventListener(e,f);li.append(b);return li};
+ const group=(title,ids)=>{const h=document.createElement('h3'),ul=document.createElement('ul');h.textContent=title;ul.append(...ids.sort(by).map(row));return[h,ul]};
+ const out=[];if(live.length)out.push(...group(`Still trading (${fmt(live.length)})`,live));if(unk.length)out.push(...group(`Trading, liquidity unknown (${fmt(unk.length)})`,unk));
+ if(!out.length){const q=document.createElement('p');q.textContent=MODE==='wallet'?"None of this wallet's launchpad tokens is trading now.":filter?`None of these ${LPM[filter]?LPM[filter].name+' ':''}launches is trading now.`:'None of these launches is trading now.';out.push(q)}
+ else{const q=document.createElement('p');q.className='own';q.textContent=isSample()?(MODE==='wallet'?'Made-up sample wallet, not CoinGecko data.':'Sample data for the design preview, not CoinGecko data.'):lqAll()?"These labels are SHED's, from CoinGecko data and SHED's reads on Solana.":"These labels are SHED's, from CoinGecko data.";out.push(q)}
+ alist.replaceChildren(...out);alist.hidden=false;alist.scrollTop=0;aliveBtn.setAttribute('aria-expanded','true')}
+aliveBtn.addEventListener('click',()=>{if(aliveBtn.getAttribute('aria-expanded')==='true')aliveClose();else aliveOpen()});
+alist.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();aliveClose()}});
+aliveBtn.addEventListener('keydown',e=>{if(e.key==='Escape'&&aliveBtn.getAttribute('aria-expanded')==='true'){e.preventDefault();aliveClose()}});
+document.addEventListener('pointerdown',e=>{if(dlg.open||aliveBtn.getAttribute('aria-expanded')!=='true'||aliveBtn.contains(e.target)||alist.contains(e.target))return;aliveClose(false)});
 
 /* ---------- input ---------- */
 // (as on main: the nearest token's scale within reach, at least 8 px. For a while on 4 Dec a tap on a scale that holds no
@@ -1865,7 +1918,7 @@ function pickable(){const c=[];for(let i=0;i<N;i++)if(p>=pB[i]&&i!==cur)c.push(i
 // still never gets a ring or a tooltip of its own: only a token is ever picked)
 function pick(x,y){let best=-1,bd=Infinity;for(let i=0;i<N;i++){if(!VIS[i])continue;const d=(SX[i]-x)**2+(SY[i]-y)**2;if(VIS[i]!==1)continue;if(d<bd&&d<Math.max(8/k,CS[i]*.5)**2){bd=d;best=i}}return best}
 const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};hover=pick(ptr.x,ptr.y);cv.style.cursor=hover>=0?'pointer':'';
+stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};hover=e.target===cv?pick(ptr.x,ptr.y):-1;cv.style.cursor=hover>=0?'pointer':'';
  if(hover>=0){const t=toks[hover];tip.textContent=`${cash(t.tick)} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true});
 stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
 cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
@@ -1885,7 +1938,6 @@ lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;co
  const fit=()=>{light();if(!NARROW.matches)return;const lo=stage.getBoundingClientRect().bottom-innerHeight,hi=statEl.getBoundingClientRect().top-8,dy=lo<=hi?Math.min(hi,Math.max(lo,0)):hi;
   if(Math.abs(dy)>.5)scrollBy({top:dy,behavior:RM?'auto':'smooth'})};
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'end':'center'});if(RM)fit();else afterScroll(fit)});
-$('#rand').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('random-token');let c=pickable();if(!c.length){playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();tailNow();pose();draw();c=pickable()}if(c.length)openCard(c[Math.random()*c.length|0])});
 $('#close').addEventListener('click',()=>dlg.close());
 $('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-gecko');openGeckoCard()});
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
@@ -2183,16 +2235,17 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  const now=Date.now(),ok=list.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L));
  const capped=cnt&&cnt.total>cnt.checked?` (checked ${fmt(cnt.checked)} of its ${fmt(cnt.total)} token accounts, those ending in pump or bonk first)`:'';
  if(!ok.length){const why=j&&j.accounts&&j.accounts.capped==='size'?` This wallet has more token accounts than SHED can read at once, so only part of it was checked.`:j&&j.degraded?' Some CoinGecko reads were slow, so try again in a few minutes.':'';
-  if(MODE==='wallet')backToSolana();$('#wfacts').hidden=true;wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}.${why} Showing the launches SHED follows; try another wallet.`;return}
+  if(MODE==='wallet')backToSolana();$('#wfacts').hidden=true;$('#wres').hidden=true;wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}.${why} Showing the launches SHED follows; try another wallet.`;return}
  // the scene spans at least 7 days (the playback and the timeline are built for days) and always ends now, so a token's
  // age (DAYS - L) is its real age: a young wallet's span starts before its first launch instead of running past now
  const t0=Math.min(Math.min(...ok.map(x=>+x.L))-DAYMS/24,now-7*DAYMS);
  if(MODE!=='wallet')SOL={per:PERD?PERD.k:'all'};
  MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;WRULES=j&&j.rules&&typeof j.rules==='object'?j.rules:null;WADDR=sample?'':addr;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
  useData(ok.map(x=>{const D=x.D==null?Infinity:(x.D-t0)/DAYMS;return mk(x,(x.L-t0)/DAYMS,D,Number.isFinite(D)?D:null)}),(now-t0)/DAYMS,t0);
- wact.hidden=false;
+ wact.hidden=false;wHead();
  wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
  try{wFacts(j,ok,sample)}catch(e){$('#wfacts').hidden=true}
+ $('#wres').hidden=$('#wfacts').hidden;$('#wrh').textContent=sample?"The sample wallet's launchpad tokens":WOWN?'Your launchpad tokens':"This wallet's launchpad tokens";
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
 let LOOK=0;
 async function lookup(raw,own=false){
@@ -2217,7 +2270,9 @@ $('#connect').addEventListener('click',async()=>{
  catch(e){wst.textContent="The wallet didn't connect. Try again, or paste the address instead."}});
 $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value)});
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
-function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=null;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true}
+function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=null;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
+// the wallet check's heading (design edit 16): in a wallet's view the same place checks another
+function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet':'Check your own wallet';$('#wwhat').hidden=w}
 $('#back').addEventListener('click',()=>{if(!SOL)return;backToSolana();wst.textContent='Showing the launches SHED follows again.'});
 // read-only, for tests and the console: the morph any address would get, and the current gecko's name
 window.SHED={morphOf:k=>morphOf(String(k)),morphName};

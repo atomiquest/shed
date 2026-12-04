@@ -78,7 +78,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 **Shot 2.5, about 0:56–1:02**
 - Screen: point at a red scale on the back (the one picked before recording). The tooltip shows its ticker, launchpad and status. Click it. The token card opens: the token's logo in a hexagon, its launchpad and launch date, its busiest 4-hour volume, how long it has lasted, its liquidity and trading in the last 24 hours, the 4-hour volume chart, and "On-chain data powered by" with the GeckoTerminal lockup.
 - Clicks: the red scale; then, after the line, the **×** in the card's top-right corner.
-- Fallback if hitting a small scale is fiddly: **Open a random token** under the timeline (it may open a dropped-off token; re-take if the name isn't fit to broadcast).
+- Fallback if hitting a small scale is fiddly: click the **still trading** count beside the gecko's shoulders (its "See which" line); it lists the tokens still trading, and a click on the picked one opens the same card. Its scale gets a ring while the pointer is on its name.
 - Say:
   > Every scale is a real token with its own card and its own link, straight from CoinGecko's data.
 - Option, for the person asking "is it really alive?": if a red scale with a dark edge is fit to broadcast, pick that one, so its card shows the "Warning signs" line, and say instead (about 2 seconds longer, inside the spare time): "Every scale is a real token with its own card. A dark edge marks warning signs: SHED's label, read from CoinGecko's data, and a fact, not a verdict."
@@ -105,7 +105,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
   > Thirty-day figures start on 31 December. Until then, a week in October, listed from Solana's own creation transactions so the dead are in it too. Of 1,000 Pump.fun launches, 1 was still trading after 30 days.
 
 **Shot 3.4, 1:36–1:43**
-- Screen: scroll past "Check your own wallet" to "How we count" and click it open. Frame "Which launches", "Still trading" and "Dropped off and loosening", where the endpoints show in code type: `/onchain/pools/megafilter`, `/onchain/networks/solana/tokens/multi`, `/onchain/networks/solana/tokens/{address}/ohlcv`.
+- Screen: scroll down to "How we count" and click it open. Frame "Which launches", "Still trading" and "Dropped off and loosening", where the endpoints show in code type: `/onchain/pools/megafilter`, `/onchain/networks/solana/tokens/multi`, `/onchain/networks/solana/tokens/{address}/ohlcv`.
 - Clicks: **How we count** (the heading opens the section).
 - Say:
   > The data is CoinGecko's onchain API: megafilter for the launches, tokens multi for pools and liquidity, and four-hour candles for when trading stopped.
@@ -113,7 +113,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 ### Beat 4. You (1:43–2:25)
 
 **Shot 4.1, 1:43–1:50**
-- Screen: scroll up to "Check your own wallet" (just above "How we count"). Its intro says SHED only reads the wallet and never asks you to sign.
+- Screen: scroll back to the top. "Check your own wallet" sits in the left column under the timeline, on the first screen; beside its heading, SHED says it only reads the wallet and never asks you to sign.
 - Clicks: **Connect wallet**. The wallet's pop-up asks to connect; click its **Connect** button. There is no signing step.
 - Say:
   > Now you. Connect a Solana wallet, or paste any address. SHED only reads it; it never asks you to sign.
@@ -137,7 +137,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
   > [Read the end sentence, in the form "Your wallet: X of Y dropped off. $TICKER has held on for Z."]
 
 **Shot 4.5, 2:10–2:19**
-- Screen: scroll down to the wallet facts: the comparison paragraph (the wallet against the launches SHED follows), the lists "Still trading (n)" and "Stopped trading (n)", the line about token accounts and the SOL in them, and the source line with "On-chain data powered by".
+- Screen: scroll down to the wallet facts, right under the gecko: the comparison paragraph (the wallet against the launches SHED follows), the lists "Still trading (n)" and "Stopped trading (n)", the line about token accounts and the SOL in them, and the source line with "On-chain data powered by".
 - Clicks: scroll only.
 - Say:
   > Below: what still trades, what stopped, the SOL still held in the stopped tokens' accounts, and SHED's comparison of these tokens with every launch it follows, under the same rule.
@@ -145,7 +145,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 
 **Shot 4.6, 2:19–2:25**
 - Screen: the wallet card opens: the wallet's gecko, its name, the wallet's short address, the counts (launchpad tokens, still trading, dropped off) and "On-chain data powered by" with the lockup. Then X's post composer in a new tab, with the card's sentence, the link and "Data: @coingecko_api"; the line under the card's buttons says "Picture copied. Paste it into your post on X."
-- Clicks: **Show the wallet card**, then **Share on X** (it copies the card picture and opens the post). Paste the picture into the composer (Ctrl+V or Cmd+V) and hold it for two seconds; close its tab without posting (or post, if you mean to). Close the card with **×**.
+- Clicks: **Show the wallet card** (under the wallet form, in the left column), then **Share on X** (it copies the card picture and opens the post). Paste the picture into the composer (Ctrl+V or Cmd+V) and hold it for two seconds; close its tab without posting (or post, if you mean to). Close the card with **×**.
 - Say:
   > And a card to share.
 
