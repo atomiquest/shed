@@ -12,7 +12,7 @@ Checklist for every run:
 3. Zero console errors and page errors.
 4. Playback runs to the end; the headline sentence, timeline labels, launchpad rows and the note all render with real values.
 5. Hover and click a scale on the tail and one in the pile; the token card opens, draws, and its buttons work; Esc closes it.
-6. Wallet view: the sample wallet loads, the headline switches, "Back to all of Solana" restores everything; a malformed address shows a clear error.
+6. Wallet view: the sample wallet loads, the headline switches, "Back to SHED's launches" restores everything; a malformed address shows a clear error.
 7. Keyboard: every control reachable with Tab, visible focus, 44px targets.
 8. Attribution visible next to the data and on the card; the GeckoTerminal logo is unmodified.
 9. Nothing widens the page at 360px.
