@@ -227,6 +227,9 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 </style>
 <script>
 /* Visit counts with GoatCounter (totals only), on the live site alone: never on localhost or a Vercel preview.
+   count.js marks a visit as a bot (b=150) when window.phantom exists, a check for the old PhantomJS headless browser;
+   the Phantom wallet sets window.phantom.solana on every page, so in that one case count.js's other checks are run
+   instead (Nightmare 151, Selenium 152, webdriver 153, else 0); PhantomJS's own callPhantom or _phantom keep 150.
    The page's query string (a ?t= mint) is never sent: the visit is counted as "/", count.js's own copy of
    location.search is dropped, and the referrer is cut to its site (none when it is this site). Named clicks go through gcEvent, queued until count.js has loaded; if it is blocked,
    nothing happens. */
@@ -234,7 +237,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 window.goatcounter={no_onload:true,no_events:true};
 var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.setAttribute('data-goatcounter','https://shedgecko.goatcounter.com/count');
 s.onload=function(){var g=window.goatcounter;if(!g||typeof g.get_data!=='function'||typeof g.count!=='function'){q=null;return}
- var gd=g.get_data;g.get_data=function(v){var d=gd(v);delete d.q;if(d.r){try{var u=new URL(d.r);d.r=u.hostname===location.hostname?'':u.origin}catch(e){d.r=''}}return d};
+ var gd=g.get_data;g.get_data=function(v){var d=gd(v);delete d.q;if(d.b===150&&!window.callPhantom&&!window._phantom&&window.phantom&&window.phantom.solana){var D=document;d.b=window.__nightmare?151:D.__selenium_unwrapped||D.__webdriver_evaluate||D.__driver_evaluate?152:navigator.webdriver?153:0}if(d.r){try{var u=new URL(d.r);d.r=u.hostname===location.hostname?'':u.origin}catch(e){d.r=''}}return d};
  window.gcEvent=function(n){try{g.count({path:n,title:n,referrer:'',event:true})}catch(e){}};
  try{g.count({path:'/'})}catch(e){}var w=q;q=null;w.forEach(window.gcEvent)};
 s.onerror=function(){q=null};document.head.appendChild(s)})();
