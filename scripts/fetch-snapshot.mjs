@@ -59,7 +59,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX } from '../lib/onchain-liquidity.js';
-import { readMarks, priceFromOhlcv, MARK_RULE } from '../lib/onchain-marks.js';
+import { readMarks, priceFromOhlcv, priceFromChart, PRICE_UNAVAILABLE, MARK_RULE } from '../lib/onchain-marks.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
@@ -189,15 +189,19 @@ const ONCHAIN = { max_tokens: 300, max_pools: 20, max_seconds: 120, call_ms: 100
 // (one mark per launch per run; the rest wait for the next run), max_calls RPC calls and max_seconds, so a slow RPC
 // can't stall the run; a launch is started only with max_per_launch calls left. call_ms: one call's timeout (two
 // retries in the module). pause_ms after each call on SOLANA_RPC_URL (about 8 a second, under Helius's free 10),
-// pause_public_ms on the public endpoint. price_calls: CoinGecko OHLCV calls for quote prices in a run (one per quote
-// token, cached for the run); price_gap_hours: the newest hourly candle before the mark must have ended within this
-// many hours of it, otherwise no price and no verdict. stop_after_rpc_failures: launches in a row whose read failed on
-// the RPC itself before the step stops (those are not counted as a try).
+// pause_public_ms on the public endpoint. price_calls: CoinGecko calls for quote prices in a run (markPrice: about one
+// per quote token, cached for the run; past the cap a launch waits, not counted as a try); price_gap_hours: the newest
+// hourly price before the mark must be within this many hours of it, otherwise no price and no verdict. price_pools:
+// top pools of a quote token tried when the token's own OHLCV has no candle at the mark, each holding at least
+// price_pool_min_usd now. price_version: raised when the price source is fixed, so a launch whose tries ran out only for
+// want of a price is read again with fresh tries (reopened; 2: 4 Dec, SOL from /coins/solana/market_chart/range after
+// the token OHLCV of wSOL's most liquid pool reached back only a day). stop_after_rpc_failures: launches in a row whose
+// read failed on the RPC itself before the step stops (those are not counted as a try).
 // Measured on the trial of 4 Dec (82 launches, public RPC): 5 calls a launch (196 signature pages, 165 transactions, up
 // to 43 calls to find a block at a mark), 303 seconds at a pause of 350 ms.
 const MARK = { days: RULES.liquidity_at_mark_days, settle_minutes: RULES.liquidity_at_mark_settle_minutes, tries: RULES.liquidity_at_mark_tries,
   max_launches: 150, max_calls: 2500, max_seconds: 900, max_per_launch: 60, call_ms: 15000, pause_ms: 110, pause_public_ms: 350,
-  price_calls: 40, price_gap_hours: 6, stop_after_rpc_failures: 5 };
+  price_calls: 60, price_gap_hours: 6, price_pools: 3, price_pool_min_usd: 10000, price_version: 2, stop_after_rpc_failures: 5 };
 // snapshot.source: where every figure comes from.
 const SOURCE = 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, the token\'s pool list, and pool OHLCV for launches with more than one pool; tokens info for warning signs; onchain simple token price for the quote tokens of pools read on Solana; token OHLCV by the hour for those quote tokens\' prices at a launch\'s marks). Solana RPC (getMultipleAccounts): pool reserves read by SHED for every token at rules.volume_24h_usd (lq chain; rules.liquidity_onchain, rules.liquidity_precedence). Solana RPC (getSignaturesForAddress, getTransaction, getBlockTime, getBlock): each launch\'s pools as they were at its 24-hour, 7-day and 30-day marks (m1, m7, m30; rules.liquidity_at_mark). Those figures are SHED\'s, not CoinGecko\'s';
 // The pools of one launch read by address in step 3 (RULES.history_from). read_max: the launch pool and the pools
@@ -1140,7 +1144,7 @@ async function main() {
   //     dated again: a fetched launch through finalize(), a reused one fetched first.
   let marksRun;
   try {
-    marksRun = await markStep(list, registry, now, { dayOf: ts => +((ts - windowStart) / DAY).toFixed(4), price: markPrice, priceFrom: 'CoinGecko /onchain/networks/solana/tokens/{address}/ohlcv/hour' });
+    marksRun = await markStep(list, registry, now, { dayOf: ts => +((ts - windowStart) / DAY).toFixed(4), price: (mint, at) => markPrice(mint, at), priceFrom: 'CoinGecko: /coins/{id}/market_chart/range for SOL, USDC and USDT; /onchain/networks/solana/tokens/{address}/ohlcv/hour, then the OHLCV of its top pools, for any other quote token' });
   } catch (e) {
     marksRun = { ...markBlank(), error: redactUrl(e) };
     console.log(`\nLiquidity at the marks: the step stopped (${marksRun.error}); no launch was given a new reading this run.`);
@@ -1906,7 +1910,11 @@ const markRecordsOf = r => {
 };
 // 1 passed, 0 failed, -1 read with no verdict, undefined not read (a record of RPC failures only is not a read)
 // -1 only once the tries are used up: a launch still being tried (or whose RPC failed) is pending, like one not read yet
-const markVal = (t, n) => { const m = t.marks?.[markKey(n)]; return !m ? undefined : m.ok === 1 ? 1 : m.ok === 0 ? 0 : m.tries >= MARK.tries ? -1 : undefined; };
+// A mark with no verdict whose tries ran out only for want of a price, under an older price source (pv under
+// MARK.price_version), is read again with fresh tries: never settled while the price source was the broken one.
+const markReopened = m => !!m && m.ok == null && (m.pv || 1) < MARK.price_version && /no price/.test(m.why || '');
+const markSettled = m => !!m && (m.ok === 0 || m.ok === 1 || (m.tries >= MARK.tries && !markReopened(m)));
+const markVal = (t, n) => { const m = t.marks?.[markKey(n)]; return !m ? undefined : m.ok === 1 ? 1 : m.ok === 0 ? 0 : markSettled(m) ? -1 : undefined; };
 const markFields = t => Object.fromEntries(MARK.days.map(n => [markKey(n), markVal(t, n)]).filter(([, v]) => v !== undefined));
 // Lasted n days needs every mark up to n not failed (a launch that failed its 24-hour mark lasted no week either).
 const marksOk = (t, n) => MARK.days.filter(d => d <= n).every(d => markVal(t, d) !== 0);
@@ -1933,13 +1941,16 @@ const redactUrl = e => redact(e?.message || e).replace(/https?:\/\/\S+/g, '[url]
 // sent to the read (the oldest MARK.max_launches; over_limit wait); read = given a result; passed / failed / unknown (no
 // verdict this run; unknown_final of them for good); rpc_failed_launches = no verdict because the RPC failed (not a try,
 // never settles a launch: read again on later runs); pending = due and still without a reading after this run
-// (over_limit + not_reached + rpc_failed_launches); retrying = no verdict, to be tried again;
+// (over_limit + not_reached + rpc_failed_launches + price_down_launches); retrying = no verdict, to be tried again;
+// price_down_launches = no verdict because a quote price could not be asked (a failed CoinGecko call or the run's cap;
+// not a try); reopened = launches read again with fresh tries (markReopened); price_sources = prices found, by source;
+// prices_missing_by_quote = quote mints asked at a mark and not priced (the source answered), with a count;
 // not_reached = asked but the step ran out of time or calls first (stopped says why); exact / upper = how the figures
 // that passed or failed were read; found_from_migration = pools found in a migrated curve's last transactions;
 // pumpswap_derived = canonical PumpSwap pools added; rpc = 'SOLANA_RPC_URL' or 'public' (never the URL); rpc_calls,
-// rpc_failed, by_method; anchors = blocks found at a mark; prices_asked / prices_missing; price_calls = CoinGecko OHLCV
+// rpc_failed, by_method; anchors = blocks found at a mark; prices_asked / prices_missing; price_calls = CoinGecko price
 // calls; redated = drop-offs dated again after the step; refetched = reused launches fetched again for it.
-const markBlank = () => ({ candidates: 0, asked: 0, over_limit: 0, pending: 0, retrying: 0, by_mark: {}, read: 0, passed: 0, failed: 0, unknown: 0, unknown_final: 0, rpc_failed_launches: 0, not_reached: 0, exact: 0, upper: 0, by_launchpad: {}, reasons: {},
+const markBlank = () => ({ candidates: 0, asked: 0, over_limit: 0, pending: 0, retrying: 0, reopened: 0, by_mark: {}, read: 0, passed: 0, failed: 0, unknown: 0, unknown_final: 0, rpc_failed_launches: 0, price_down_launches: 0, price_sources: {}, prices_missing_by_quote: {}, not_reached: 0, exact: 0, upper: 0, by_launchpad: {}, reasons: {},
   found_from_migration: 0, pumpswap_derived: 0, rpc: RPC_FROM, rpc_calls: 0, rpc_failed: 0, by_method: {}, anchors: 0, signature_pages: 0, transactions: 0, events: 0,
   prices_asked: 0, prices_missing: 0, price_calls: 0, prices_from: null, ms: 0, stopped: null, error: null, redated: 0, refetched: 0, refetch_failed: 0 });
 // tokens: the run's launches ({ mint, lp, created, death, launchPool, mainPool, pools, poolsRead?, listed?, marks });
@@ -1948,7 +1959,7 @@ const markBlank = () => ({ candidates: 0, asked: 0, over_limit: 0, pending: 0, r
 async function markStep(tokens, registry, now, { dayOf, price, priceFrom }) {
   const run = { ...markBlank(), prices_from: priceFrom };
   const t0 = Date.now(), settle = MARK.settle_minutes * 60e3, R = RULES.alive_reserve_usd;
-  const final = m => !!m && (m.ok === 0 || m.ok === 1 || m.tries >= MARK.tries);
+  const final = markSettled;
   const lastedTrade = (t, n) => t.death === null || dayOf(t.death) - dayOf(t.created) > n;
   const cands = [];
   for (const t of tokens) {
@@ -1968,6 +1979,9 @@ async function markStep(tokens, registry, now, { dayOf, price, priceFrom }) {
   run.candidates = cands.length; run.asked = ask.length; run.over_limit = cands.length - ask.length;
   for (const c of cands) run.by_mark[markKey(c.n)] = (run.by_mark[markKey(c.n)] || 0) + 1;
   if (!ask.length) { console.log('\nLiquidity at the marks: no launch has a mark due; nothing read.'); return run; }
+  markPrices.window = [Math.min(...ask.map(c => c.at)), Math.max(...ask.map(c => c.at))]; markPrices.started = Date.now();
+  markPrices.missing = {}; markPrices.sources = {};
+  run.reopened = ask.filter(c => markReopened(c.prev)).length;
   // every pool known for the launch, its launch pool first (the reader derives a Pump.fun launch's PumpSwap pool from it)
   const poolsOf = (t, reg) => [...new Set([t.launchPool, t.mainPool, ...(t.pools || []), ...(t.poolsRead || []), ...(Array.isArray(t.listed) ? t.listed.map(p => p.address) : []), reg.liq?.pool, reg.liq?.main].filter(p => typeof p === 'string' && p))];
   const res = await readMarks({
@@ -1987,12 +2001,13 @@ async function markStep(tokens, registry, now, { dayOf, price, priceFrom }) {
     if (!r) { run.not_reached++; continue; }
     const lp = (run.by_launchpad[c.t.lp] ??= { passed: 0, failed: 0, unknown: 0 });
     let rec;
-    if (r.transient) { // the RPC failed: not counted as a try, never settles the launch; read again on a later run
-      run.rpc_failed_launches++;
-      rec = { ...old, at: c.at, ok: null, read_at: now, tries: old.tries || 0, rpc_fails: (old.rpc_fails || 0) + 1, why: String(r.reason || 'RPC failed').slice(0, 120) };
-      lines.push(`${head}RPC FAILED (${rec.why}), read again next run`);
+    const tries0 = markReopened(old) ? 0 : old.tries || 0; // fresh tries under a fixed price source
+    if (r.transient) { // the RPC failed, or a quote price could not be asked: not a try, never settles the launch; read again later
+      if (r.price_down) run.price_down_launches++; else run.rpc_failed_launches++;
+      rec = { ...old, at: c.at, ok: null, read_at: now, tries: tries0, pv: MARK.price_version, ...(r.price_down ? {} : { rpc_fails: (old.rpc_fails || 0) + 1 }), why: String(r.reason || 'RPC failed').slice(0, 120) };
+      lines.push(`${head}${r.price_down ? 'QUOTE PRICE NOT ASKED' : 'RPC FAILED'} (${rec.why}), read again next run`);
     } else {
-      rec = { at: c.at, ok: r.ok, read_at: now, tries: (old.tries || 0) + 1, pools: r.pools, ...(r.found ? { found: r.found } : {}), ...(old.rpc_fails ? { rpc_fails: old.rpc_fails } : {}) };
+      rec = { at: c.at, ok: r.ok, read_at: now, tries: tries0 + 1, pv: MARK.price_version, pools: r.pools, ...(r.found ? { found: r.found } : {}), ...(old.rpc_fails ? { rpc_fails: old.rpc_fails } : {}) };
       if (r.ok === null) { rec.why = String(r.reason || 'no verdict').slice(0, 120); if (Number.isFinite(r.usd)) rec.usd = +r.usd.toFixed(2); }
       else {
         rec.usd = +r.usd.toFixed(2); rec.b = r.bound === 'exact' ? 'exact' : 'upper';
@@ -2016,36 +2031,80 @@ async function markStep(tokens, registry, now, { dayOf, price, priceFrom }) {
   run.price_calls = markPrices.calls; run.ms = Date.now() - t0;
   // pending: launches with a mark due and no reading after this run (over the limit, not reached, or the RPC failed);
   // retrying: read with no verdict, to be tried again (under MARK.tries)
-  run.pending = run.over_limit + run.not_reached + run.rpc_failed_launches; run.retrying = run.unknown - run.unknown_final;
-  console.log(`\nLiquidity at the marks (SHED's own read on Solana; RPC: ${run.rpc === 'public' ? 'public endpoint' : 'SOLANA_RPC_URL'}): ${run.candidates} launches have a mark due (${Object.entries(run.by_mark).map(([k, n]) => `${k} ${n}`).join(', ')}), ${run.asked} asked${run.over_limit ? ` (${run.over_limit} over the run limit, next run)` : ''}; ${run.read} read: ${run.passed} passed, ${run.failed} failed (${run.exact} exact, ${run.upper} upper bounds), ${run.unknown} no verdict (${Object.entries(run.reasons).map(([k, n]) => `${k}: ${n}`).join('; ') || 'none'}; ${run.unknown_final} for good); ${run.rpc_failed_launches} RPC failures (not counted as a try); ${run.not_reached} not reached${run.stopped ? ` (stopped: ${run.stopped})` : ''}; ${run.pending} still pending, ${run.retrying} to be tried again. ${run.pumpswap_derived} PumpSwap pools derived, ${run.found_from_migration} pools found from a migration. ${run.rpc_calls} RPC calls (${run.rpc_failed} failed; ${Object.entries(run.by_method).map(([k, n]) => `${k} ${n}`).join(', ')}), ${run.anchors} blocks found at a mark; quote prices asked ${run.prices_asked}, missing ${run.prices_missing}, ${run.price_calls} OHLCV calls from ${priceFrom}; ${run.ms} ms.`);
+  run.pending = run.over_limit + run.not_reached + run.rpc_failed_launches + run.price_down_launches; run.retrying = run.unknown - run.unknown_final;
+  run.price_sources = { ...markPrices.sources }; run.prices_missing_by_quote = { ...markPrices.missing };
+  console.log(`\nLiquidity at the marks (SHED's own read on Solana; RPC: ${run.rpc === 'public' ? 'public endpoint' : 'SOLANA_RPC_URL'}): ${run.candidates} launches have a mark due (${Object.entries(run.by_mark).map(([k, n]) => `${k} ${n}`).join(', ')}), ${run.asked} asked${run.over_limit ? ` (${run.over_limit} over the run limit, next run)` : ''}; ${run.read} read: ${run.passed} passed, ${run.failed} failed (${run.exact} exact, ${run.upper} upper bounds), ${run.unknown} no verdict (${Object.entries(run.reasons).map(([k, n]) => `${k}: ${n}`).join('; ') || 'none'}; ${run.unknown_final} for good); ${run.rpc_failed_launches} RPC failures (not counted as a try); ${run.not_reached} not reached${run.stopped ? ` (stopped: ${run.stopped})` : ''}; ${run.price_down_launches} waiting for a quote price that could not be asked; ${run.pending} still pending, ${run.retrying} to be tried again${run.reopened ? `; ${run.reopened} read again with fresh tries (price_version ${MARK.price_version})` : ''}. Quote prices found by source: ${Object.entries(run.price_sources).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; not found, by quote mint: ${Object.entries(run.prices_missing_by_quote).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}. ${run.pumpswap_derived} PumpSwap pools derived, ${run.found_from_migration} pools found from a migration. ${run.rpc_calls} RPC calls (${run.rpc_failed} failed; ${Object.entries(run.by_method).map(([k, n]) => `${k} ${n}`).join(', ')}), ${run.anchors} blocks found at a mark; quote prices asked ${run.prices_asked}, missing ${run.prices_missing}, ${run.price_calls} CoinGecko price calls from ${priceFrom}; ${run.ms} ms.`);
   lines.slice(0, 200).forEach(l => console.log(l));
   return run;
 }
-// A quote token's US-dollar price at a mark, from CoinGecko's hourly OHLCV for the token (one call per quote token a
-// run, at most MARK.price_calls; priceFromOhlcv in the module). The reply's shape is logged once, on the first reply.
-// No price (no candle in MARK.price_gap_hours before the mark, a failed call, the cap): null, and the verdict is unknown.
-// reply: (mint) -> the OHLCV reply (the run's CoinGecko call; --rejudge passes a test file instead).
-// 1,000 hourly candles reach about 41 days back: a mark older than 40 days gets its own call, ending at the end of the
-// 30-day span it falls in (before_timestamp), cached by mint and span.
-const markPrices = { replies: new Map(), calls: 0, failed: 0, logged: false };
-const ohlcvReply = (mint, before) => cg(`/onchain/networks/solana/tokens/${mint}/ohlcv/hour`, { aggregate: 1, limit: 1000, currency: 'usd', ...(before ? { before_timestamp: Math.floor(before / 1000) } : {}) });
-async function markPrice(mint, atMs, reply = ohlcvReply) {
+// A quote token's US-dollar price at a mark (markStep -> readMarks), from CoinGecko, at most MARK.price_calls calls a run,
+// every reply cached for the run. get(path, params) -> JSON or null (404): the run's cg(); --rejudge passes a test file.
+//   SOL, USDC, USDT (MARK_COINS): /coins/{id}/market_chart/range over the marks this run reads (markPrices.window, plus
+//     price_gap_hours before), split into spans of MARK_CHART_DAYS so CoinGecko returns hourly prices (it does for 1 to
+//     90 days); the last price at or before the mark (priceFromChart). One call per coin per run. Not the token OHLCV:
+//     that reads the token's most liquid pool, and wSOL's reached back only a day on 4 Dec (18 hourly rows), so 48
+//     launches with older marks had no price.
+//   Any other quote token: its token OHLCV (/onchain/networks/solana/tokens/{address}/ohlcv/hour, 1,000 hourly candles,
+//     with before_timestamp for a mark older than 40 days); where no candle covers the mark, the OHLCV of its top pools
+//     (/onchain/networks/solana/tokens/{address}/pools, then /onchain/networks/solana/pools/{pool}/ohlcv/hour with
+//     token = the quote mint), up to MARK.price_pools pools holding at least price_pool_min_usd now.
+// Returns US$, null (the sources answered and none has a price at the mark: no verdict, a try) or PRICE_UNAVAILABLE (a
+// call failed or the cap is reached: the launch waits, not a try). No price never passes a launch.
+const MARK_COINS = { So11111111111111111111111111111111111111112: 'solana', EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 'usd-coin', Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: 'tether' };
+const MARK_CHART_DAYS = 85;
+const markPrices = { replies: new Map(), calls: 0, failed: 0, logged: {}, window: null, started: null, missing: {}, sources: {} };
+async function markGet(get, kind, path, params) { // cached; undefined = could not ask (cap or failed call)
+  const ck = `${path}?${new URLSearchParams(params)}`;
+  if (markPrices.replies.has(ck)) return markPrices.replies.get(ck);
+  if (markPrices.calls >= MARK.price_calls) return undefined;
+  markPrices.calls++;
+  let res;
+  try { res = (await get(path, params)) ?? null; }
+  catch (e) { markPrices.failed++; if (markPrices.failed <= 3) console.log(`\nQuote price at a mark: a CoinGecko call failed (${kind}); the launches it was for wait for a later run: ${redactUrl(e)}`); return undefined; }
+  if (!markPrices.logged[kind]) { markPrices.logged[kind] = true; console.log(`\n${kind} reply for the quote prices: ${markShape(res)}.`); } // field names checked, not guessed
+  markPrices.replies.set(ck, res);
+  return res;
+}
+function markShape(res) {
+  if (res === null) return 'none (404)';
+  const t = v => (Array.isArray(v) ? `array of ${v.length}` : typeof v), when = s => (Number.isFinite(+s) ? new Date(+s > 1e12 ? +s : +s * 1000).toISOString() : '?');
+  if (Array.isArray(res?.prices)) { const r = res.prices; return `top-level keys ${JSON.stringify(Object.keys(res))}; prices ${r.length} rows, first ${JSON.stringify((r[0] || []).map(v => typeof v))}, oldest ${when(r[0]?.[0])}, newest ${when(r[r.length - 1]?.[0])}`; }
+  const a = res?.data?.attributes, rows = a?.ohlcv_list;
+  if (Array.isArray(rows)) return `top-level keys ${JSON.stringify(Object.keys(res))}; attributes keys ${JSON.stringify(Object.keys(a))}; ohlcv_list ${rows.length} rows, first ${JSON.stringify((rows[0] || []).map(v => typeof v))}, newest ${when(rows[0]?.[0])}, oldest ${when(rows[rows.length - 1]?.[0])}`;
+  if (Array.isArray(res?.data)) return `top-level keys ${JSON.stringify(Object.keys(res))}; data ${res.data.length} items, first item keys ${JSON.stringify(Object.keys(res.data[0] || {}))}, attributes keys ${JSON.stringify(Object.keys(res.data[0]?.attributes || {}))}`;
+  return `top-level keys ${JSON.stringify(Object.keys(res || {}))}; data ${t(res?.data)}`;
+}
+async function markPrice(mint, atMs, get = cg) {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(mint)) || !Number.isFinite(atMs)) return null;
-  const SPAN = 30 * DAY, before = atMs < Date.now() - 40 * DAY ? Math.ceil((atMs + 1) / SPAN) * SPAN : null, ck = before ? `${mint}@${before}` : mint;
-  if (!markPrices.replies.has(ck)) {
-    if (markPrices.calls >= MARK.price_calls) return null;
-    markPrices.calls++;
-    let res = null, answered = false;
-    try { res = await reply(mint, before); answered = true; }
-    catch (e) { markPrices.failed++; if (markPrices.failed <= 3) console.log(`\nQuote price at a mark: the CoinGecko call failed, so marks quoted in ${mint.slice(0, 6)} have no verdict this run: ${redactUrl(e)}`); }
-    if (!markPrices.logged && answered) { // field names checked, not guessed
-      const a = res?.data?.attributes, rows = a?.ohlcv_list, row = Array.isArray(rows) ? rows[0] : null;
-      console.log(`\nToken OHLCV (hour) reply for the quote prices: ${res === null ? 'none (404)' : `top-level keys ${JSON.stringify(Object.keys(res || {}))}; data keys ${JSON.stringify(Object.keys(res?.data || {}))}; attributes keys ${JSON.stringify(Object.keys(a || {}))}; ohlcv_list ${Array.isArray(rows) ? `${rows.length} rows, first row ${Array.isArray(row) ? `${row.length} fields, ${JSON.stringify(row.map(v => typeof v))}, newest ${Number.isFinite(+row[0]) ? new Date(+row[0] * 1000).toISOString() : '?'}` : 'not an array'}, oldest ${Array.isArray(rows[rows.length - 1]) && Number.isFinite(+rows[rows.length - 1][0]) ? new Date(+rows[rows.length - 1][0] * 1000).toISOString() : '?'}` : 'missing'}; meta keys ${JSON.stringify(Object.keys(res?.meta || {}))}`}.`);
-      markPrices.logged = true;
-    }
-    markPrices.replies.set(ck, res ?? null);
+  const gap = MARK.price_gap_hours, found = (src, v) => { markPrices.sources[src] = (markPrices.sources[src] || 0) + 1; return v; };
+  const miss = () => { markPrices.missing[mint] = (markPrices.missing[mint] || 0) + 1; return null; };
+  const coin = MARK_COINS[mint];
+  if (coin) {
+    const [w0, w1] = markPrices.window || [atMs, atMs], span = MARK_CHART_DAYS * DAY, k = Math.floor((atMs - w0) / span);
+    // span k of the window: [w0 + k span, w0 + (k + 1) span), from price_gap_hours + 1 before it to an hour after its last
+    // mark (never past the time the step started): under 90 days, so hourly prices, and the same range for every mark in it
+    const from = w0 + k * span - (gap + 1) * HOUR, to = Math.min(markPrices.started || Date.now(), Math.min(w1, w0 + (k + 1) * span) + HOUR);
+    const res = await markGet(get, 'Coin market chart (range)', `/coins/${coin}/market_chart/range`, { vs_currency: 'usd', from: Math.floor(from / 1000), to: Math.ceil(to / 1000) });
+    if (res === undefined) return PRICE_UNAVAILABLE;
+    const v = priceFromChart(res, atMs, gap);
+    return v ? found(`coin:${coin}`, v) : miss();
   }
-  return priceFromOhlcv(markPrices.replies.get(ck), atMs, MARK.price_gap_hours);
+  const before = atMs < Date.now() - 40 * DAY ? Math.ceil((atMs + 1) / (30 * DAY)) * 30 * DAY : null, bt = before ? { before_timestamp: Math.floor(before / 1000) } : {};
+  const res = await markGet(get, 'Token OHLCV (hour)', `/onchain/networks/solana/tokens/${mint}/ohlcv/hour`, { aggregate: 1, limit: 1000, currency: 'usd', ...bt });
+  if (res === undefined) return PRICE_UNAVAILABLE;
+  const v = priceFromOhlcv(res, atMs, gap);
+  if (v) return found('token_ohlcv', v);
+  const list = await markGet(get, 'Token pools', `/onchain/networks/solana/tokens/${mint}/pools`, { page: 1 });
+  if (list === undefined) return PRICE_UNAVAILABLE;
+  const pools = (Array.isArray(list?.data) ? list.data : []).map(x => ({ a: String(x?.attributes?.address || addr(x?.id)), r: +x?.attributes?.reserve_in_usd }))
+    .filter(x => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.a) && x.r >= MARK.price_pool_min_usd).slice(0, MARK.price_pools);
+  for (const pl of pools) {
+    const r2 = await markGet(get, 'Pool OHLCV (hour)', `/onchain/networks/solana/pools/${pl.a}/ohlcv/hour`, { aggregate: 1, limit: 1000, currency: 'usd', token: mint, ...bt });
+    if (r2 === undefined) return PRICE_UNAVAILABLE;
+    const v2 = priceFromOhlcv(r2, atMs, gap);
+    if (v2) return found('pool_ohlcv', v2);
+  }
+  return miss();
 }
 
 function lastQualified(series, now) {
@@ -2525,7 +2584,8 @@ function downsample(a, n) {
 //   --registry-out <file>   write the registry with this run's readings there (never under data/)
 //   --marks                 also read the launches with a mark due at their marks (step 3c, markStep) and date
 //                           drop-offs from the chain (RULES.drop_off_chain)
-//   --mark-prices <file>    with --marks: the quote tokens' CoinGecko OHLCV replies ({ mint: reply }), a test fixture
+//   --mark-prices <file>    with --marks: CoinGecko replies for the quote prices, a test fixture ({ path: reply }, the
+//                           path as markPrice asks it, e.g. /coins/solana/market_chart/range; any other path: 404)
 // The same functions as a run: onchainStep (the read on Solana, judgeLiquidity, the registry record), stillTrading,
 // liquidityCause, ruleCheck, warningSignsOf, warningBlock, tokenRecord and the two log checks. What a snapshot can't
 // give back is the candles, so one thing differs from a run and is said in snapshot.rejudged: a token that stops
@@ -2598,7 +2658,7 @@ async function rejudge() {
   if (args.marks === 'true') {
     const file = args['mark-prices'] && args['mark-prices'] !== 'true' ? args['mark-prices'] : null, replies = file ? JSON.parse(readFileSync(file, 'utf8')) : {};
     const priceFrom = file ? 'a test file given to --rejudge (--mark-prices), not CoinGecko' : 'nowhere: --rejudge --marks without --mark-prices';
-    try { marksRun = await markStep(scene, registry, now, { dayOf: day, price: (mint, at) => markPrice(mint, at, async m => (Object.hasOwn(replies, m) ? replies[m] : null)), priceFrom }); }
+    try { marksRun = await markStep(scene, registry, now, { dayOf: day, price: (mint, at) => markPrice(mint, at, async path => (Object.hasOwn(replies, path) ? replies[path] : null)), priceFrom }); }
     catch (e) { marksRun = { ...markBlank(), prices_from: priceFrom, error: redactUrl(e) }; console.log(`\nLiquidity at the marks: the step stopped (${marksRun.error}); no launch was given a new reading.`); }
     try {
       let redated = 0;
