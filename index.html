@@ -1458,10 +1458,17 @@ const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2
    by headA toward T, its eyes shut, the only pose where they are), its limbs set from its body's own line (rel: 0 straight out,
    toward the head positive), a gold ['zzz', anchor, x, y, size] rising from its snout
    Design edit 35 (5 Dec) adds six from a second concept sheet (reference only), by the same rules; they join the seeded set.
+   lean: the whole gecko tipped about its hips, radians toward T. wide: a wide pose is kept CARD_STAND.wide px wide at most on
+   the card, clear of the words.
+   head.front: the head turned to the viewer, both eyes showing (figFront): tilt, s (size), dx and dy (its place over the neck),
+   jaw, grin (how far the mouth's line dips: its corners up), wince (a short wavy mouth), hid (the eye a hand covers), lid, brow
+   (the lids' slant, down toward the nose only), eye, pupil. In profile, smirk turns the shut mouth up at its back corner.
    A limb may hold one digit out (pt: which toe; pl: its reach; the others curl to curl of theirs, a small fist at its base);
-   a gold mark's anchor may be that digit's tip (the limb and p); head.front: the head turned to the viewer, both eyes
-   showing (figFront); rw: a wrist or fist wider than the
-   forearm; wide: a wide pose is kept CARD_STAND.wide px wide at most on the card, clear of the words */
+   lie on the gecko itself (to: [where on the body or the head, the hand's angle, which elbow]); be drawn over the body (over: 1)
+   or over the head too (over: 2): the red marks keep clear of it (FIG.cover, poseSpread); start elsewhere across the body (att:
+   in half widths, .55 its own side) and bend the other way (el: 1 the lower knee or elbow, -1 the higher), for a crouch seen
+   from the side; rw: a wrist or palm wider than the forearm.
+   gold: an anchor may be a held-out digit's tip (the limb and p); ['shh', anchor, x, y, height] writes a small gold "shh" */
 const POSES=[
  {name:'cheering and waving',anchor:.55,bend:[[.28,.58,-.3],[.6,.9,.42],[1,1.4,.3]],
   head:{face:'O',a:38,jaw:.62,lid:.06},
@@ -1519,7 +1526,12 @@ const POSES=[
   head:{face:'T',a:16,jaw:0,lid:.36,brow:-.16,smirk:1},
   limbs:{fT:{a:[-48,-128,-150],L:2.1,spr:.7,z:1.1,W:[28,17]},fO:{to:[[.4,.2],128],L:1.75,spr:1.15,z:1.35,W:[27,17],over:1},
    hT:{g:[30,-150],L:1.6,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[78,-22],L:1.65,spr:1.1,z:1.3,W:[30,18]}},
-  gold:[['spark','head',130,-104,22],['spark','head',170,-52,12],['rays','head',-60,-108,18,46,100,165,3]]}];
+  gold:[['spark','head',130,-104,22],['spark','head',170,-52,12],['rays','head',-60,-108,18,46,100,165,3]]},
+ {name:'sneaking in a low crouch, one finger to its lips',anchor:.5,stand:66,wide:1,sh:null,lean:-1.1,bend:[[.3,.7,-.2],[.84,1.12,.35],[1.2,1.95,2.3]],
+  head:{face:'O',front:1,tilt:.1,dx:26,dy:10,jaw:0,grin:16,lid:.2,brow:.14},
+  limbs:{fO:{to:[[0,6,46],92,1],L:1.5,z:1.5,spr:1,pt:2,pl:1.25,curl:.4,W:[27,17],over:2},fT:{g:[-30,190],att:-.35,el:-1,L:1.5,spr:1.1,z:1.3,W:[27,17]},
+   hO:{g:[0,-8],el:-1,L:1.3,spr:1.1,z:1.3,W:[30,18],over:1},hT:{g:[-120,188],att:-.35,el:-1,L:1.6,spr:1.1,z:1.3,W:[30,18]}},
+  gold:[['shh','head',112,-70,24],['rays','head',100,-104,14,40,30,110,3]]}];
 let POSE=null,WPOSE=0,HD0=0;
 // what a pose's parts share while it is drawn: the tail's side on screen (ts), the way it faces (fs), the ground line (gy) and
 // each wrist or ankle (at)
