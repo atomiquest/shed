@@ -636,6 +636,35 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - **Same everywhere the gecko is drawn:** the main scene, wallet scenes, the four poses on the wallet card, the gecko share card, `og-image.png` if it shows the body (retake only if it changes).
    - **The rules that can't bend:** height still means age (bands keep even spacing, only the span changes), one scale one token, every tap opens the right card, no scale jumps sideways, every count and text unchanged; tail ends hold the same tokens in the same slots order.
    - **Stills:** today against the new layout, at the week's end and mid-week, 1,440 × 810, 1,440 × 900 and 390, the sample wallet and one wallet card pose; together with edit 22's (A) and (B) on the new layout, so atomiquest picks both at once.
+   - **Stills for edits 22 and 23, 5 Dec (designer; prototype in scratch, nothing built):** the contact sheet is in the coder's scratch (`e2223/sheet.png`, sent to atomiquest in the session), along with every still.
+     - **Edit 23 as drawn:**
+       - **Tail base:** still five segments that never break, now 26 units in all instead of 78 (one scale row each). The tail starts right behind the hind legs: the vent from 1.00 to 0.955 of the body length, and the hind legs from 0.86 to 0.90.
+       - **Bands:** "At launch" sits just above the hind knee at 0.84 (was 0.80), so the bands span the hind to the front legs, 9.5% longer than today, and stay evenly spaced.
+       - **Labels:** leaders keep today's gap to the knee. "This end holds" steps below the hind foot when an end breaks near the base.
+       - **Proportions:** tail 1.01 times the body (was 1.07); scene 971 units tall (was 1,047).
+       - **Unchanged:** the breakable tail, its 473-scale capacity, the ends and every count, in every view.
+       - **Changed:** the back's scales re-tile slightly, because the band span grew (week 5.35 to 5.30 units, wallet 7.95 to 8.76).
+     - **The trade, for atomiquest:**
+       - **What a shorter scene buys:** the shorter scene alone doesn't bring the pile up at 1,440 × 810. What does is fitting the stage to the screen (desktop height `min(100cqw × ar, 100svh − 80px)`).
+       - **What it costs:** the gecko is drawn 16% smaller on desktop: scale 0.893 to 0.752 at 1,440 × 810, 1.001 to 0.844 at 1,440 × 900. That is still bigger than before edit 15a (0.80) at 900.
+       - **The result:** head, tail tip, pile and the "dropped off" number all on the first screen at both sizes. Phones keep scrolling (390: 728 px tall, was 785).
+       - **Pick:** take edit 23 with the smaller gecko, or keep today's size and scroll.
+     - **Edit 22 as drawn:**
+       - **When markings open:** with 12 or fewer trading, closing again only at 17 or more (hysteresis), worked out once from the data so a played run, a scrub and reduced motion agree.
+       - **On this snapshot:** every view crosses only in its last instant (the week goes from 17 trading to 5 at day 7; the last day crosses at day 0.992 with 12), so the markings open as part of the end beat. Mid-week (174 trading at day 4.35; the plan's "48" was an older snapshot) stays single scales.
+       - **(A):** a rosette of 7 scales.
+       - **(B):** survivors in the view's top band open into a bar of 17 scales instead. atomiquest's rule, older than a week (a day in "Last day"), never applies in the week or last-day views, because no launch there is older than the period; the top band is the designer's stand-in.
+       - **Rules that hold:** each token's own scale stays exactly where it is today, a marking takes only free scales, only red survivors grow one, and every red scale is a token still trading.
+       - **Legend:** "Red: still trading, one mark a token".
+       - **Taps:** taps on a marking's centre or edge opened its own card, 5 of 5 per case.
+       - **Designer's pick:** (A) for the main scene (the band already says the age; a bigger mark can read as a bigger token). (B) reads clearly too and looks more like a giant day gecko.
+     - **Risks for the build by 9 Dec (designer):**
+       - The three wallet-card poses other than climbing need edit 19's overlap check.
+       - Morph markings shift slightly.
+       - Frame time with the baked layers.
+       - A short grow when markings open in a played run (the prototype snaps).
+       - Two survivors launched close together get trimmed marks (5 scales).
+       - The spec ("Proportions", the tail) and the README stills follow the build.
 
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
