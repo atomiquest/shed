@@ -2665,7 +2665,7 @@ function wFacts(j,list,sample){
   const hM=one?0:mix(mine,()=>true,held),dM=one?0:mix(mJ,x=>day(x,snapNow)&&(!RTON||x.rt),lasted),nE=one?0:ev.filter(x=>lpCount[x.lp]).length,nJ=one?0:eJ.filter(x=>lpCount[x.lp]).length,their=who==='your'?'your':sample?"this sample wallet's":"this wallet's";
   $('#wvs').textContent=(sample?"This sample wallet's tokens are made up; SHED's side is real, from CoinGecko data. ":'')+((one?!ev.length:hM==null)?`SHED follows none of the launchpads ${their} tokens come from, so there is nothing to compare them with.`
    :`Of ${who} ${fmt(mine.length)} launchpad tokens launched since ${dayOf(from)}, ${fmt(mH)} had a day with at least $${fmt(snap.rules.volume_24h_usd)} traded; ${one?`of the ${fmt(ev.length)} ${LPM[one].name} launches SHED follows, ${fmt(eH)} did (${pct(eH,ev.length)})`:`of the ${fmt(nE)} launches SHED follows on the same launchpads, ${pct(hM,1)} did, weighted to ${their} mix of launchpads`}.`
-   +(mJ.length&&(one||dM!=null)?` Still trading a day after launch: ${fmt(mL)} of ${fmt(mJ.length)}, against ${one?`${fmt(eL)} of ${fmt(eJ.length)} (${pct(eL,eJ.length)})`:`${pct(dM,1)} of the ${fmt(nJ)} a day old, weighted the same way`}.`:'')
+   +(mJ.length&&(one||dM!=null)?` Still trading a day after launch, by trading alone: ${fmt(mL)} of ${fmt(mJ.length)}, against ${one?`${fmt(eL)} of ${fmt(eJ.length)} (${pct(eL,eJ.length)})`:`${pct(dM,1)} of the ${fmt(nJ)} a day old, weighted the same way`}.`:'')
    +(sample?'':` SHED's comparison, from CoinGecko data.`))}
  // what the lookup couldn't cover
  const c=j&&j.capped,bits=[];
