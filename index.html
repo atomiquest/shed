@@ -394,7 +394,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <!-- two tabs (aria-pressed buttons): the launches SHED follows, and the onchain sample of one past week ("A month later" until edit 21) -->
  <div class="tabs" id="stabs" role="group" aria-label="Which launches" hidden><button type="button" id="tabf" aria-pressed="true" aria-controls="tpf">Launches SHED follows</button><button type="button" id="tabm" aria-pressed="false" aria-controls="month">A month later</button></div>
  <div id="tpf">
-  <p id="ptext">Of the launches SHED followed on each launchpad, the share still trading one week after launch. Pick a launchpad to light up its scales on the gecko.</p>
+  <p id="ptext">Of the launches SHED followed on each launchpad, the share still trading one week after launch. Pick a launchpad to light up its scales.</p>
   <div class="lps" id="lps"></div>
   <p class="ovl" id="povl" hidden></p>
   <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
@@ -1944,7 +1944,7 @@ function markLine(w){const b=markCounts(w);if(!b)return '';const bar=`$${fmt(sna
   tl=b.tested?`${b.tested===b.trading&&b.tested>1?'all ':''}${fmt(b.tested)} ${b.tested===1?`has been tested: ${one}`:`have been tested: ${pl}`}`:'none has been tested yet';
  const wait=b.pending?`; ${fmt(b.pending)} ${b.pending===1?'waits':'wait'} for a later refresh`:'';
  const still=b.unknown||b.pending?` ${b.unknown&&b.pending?'Those not checked and those waiting count':b.unknown?(b.unknown===1?'The one not checked counts':'Those not checked count'):(b.pending===1?'The one waiting counts':'Those waiting count')} as lasting, as before the test.`:'';
- if(early)return `${lead}${fmt(early)} ${early===1?'was':'were'} read under ${bar} earlier in their first day; ${b.tested===b.trading?`the other ${fmt(b.trading)} ${b.trading===1?`was tested at the mark: ${one}`:`were tested at the mark: ${pl}`}`:`of the other ${fmt(b.trading)}, ${tl}`}${wait}.${still}`;
+ if(early)return `${lead}${fmt(early)} ${early===1?'was':'were'} read under ${bar} earlier in their first day; ${b.tested===b.trading?`the other ${fmt(b.trading)} ${b.trading===1?`was tested: ${one}`:`were tested: ${pl}`}`:`of the other ${fmt(b.trading)}, ${tl}`}${wait}.${still}`;
  return `${head} Of the ${fmt(b.trading)}${who} ${b.trading===1?'launch':'launches'} that traded for ${span}, ${tl}${wait}.${still}`}
 const wilson=(k,n)=>{const z=1.959964,p=k/n,z2=z*z,den=1+z2/n,c=(p+z2/(2*n))/den,h=z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/den;return[Math.max(0,c-h),Math.min(1,c+h)]},
  pc1=v=>{const x=v*100;return x===0?'0':x<.05?'under 0.1':x.toFixed(1)},rng1=(k,n,k0=k)=>{const lo=wilson(k0,n)[0],hi=wilson(k,n)[1],dn=Math.floor(lo*1000+1e-9)/10,up=Math.ceil(hi*1000-1e-9)/10;return dn===0?`95%: up to ${up.toFixed(1)}%`:`95%: ${dn.toFixed(1)}–${up.toFixed(1)}%`};
@@ -2019,7 +2019,7 @@ function statText(np,nw){
   const wl=WSAMPLE?'Sample wallet':WOWN?'Your wallet':'This wallet',tk=n===1?'token':'tokens';
   if(T>=DAYS&&!HOLD)return `${wl}: ${fmt(n-al)} of ${fmt(n)} dropped\u00a0off.${best?` ${cash(best.tick)} has held on for ${ageStr(T-best.L)}.`:al?` ${fmt(al)} still trading.`:''}`;
   if(!n)return `${dstr(T)}. Waiting for the first launch.`;
-  return `${dstr(T)}. ${wl}: ${fmt(n)} ${tk} launched so far, ${fmt(al-lo)} still trading${lo?`, ${fmt(lo)} about to stop`:''}.`}
+  return `${dstr(T)}. ${wl}: ${fmt(n)} ${tk} launched so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}.`}
  const nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0,lo=0;
  let au=0,wa=0;for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||!(t.L<=T))continue;n++;if(t.D>T){if(t.unk&&!Number.isFinite(t.D))au++;else{al++;if(loosening(i))lo++}if(t.warn)wa++}}
  // one way of counting (design edit 6; storyteller, 3 Dec): warning signs are checked on every token trading now, still
@@ -2044,7 +2044,7 @@ function statText(np,nw){
   if(pl)return `${lead}of ${fmt(n)} launched, ${fmt(dd)}${dro}; ${stl}${wt}.`;
   return `${lead}${fmt(dd)} of ${fmt(n)} ${what}${wt?' dropped\u00a0off':' dropped off'}; ${stl}${wt}.${sv}`}
  if(!n)return `${dstr(T)}. The tail is about to grow.`;
- return `${dstr(T)}. ${filter?`${nm}: `:''}${fmt(n)} ${LIVE?`${lch} ${thin?'shown':'followed'}`:what} so far, ${fmt(al-lo)} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}.`}
+ return `${dstr(T)}. ${filter?`${nm}: `:''}${fmt(n)} ${LIVE?`${lch} ${thin?'shown':'followed'}`:what} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}.`}
 let lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',HOLD=false;
 // the legend's warning-signs line: of the tokens trading at the time shown (still trading and liquidity unknown), how many show signs
 // the signs are read once, at the snapshot, so the count is of the tokens trading now and shows only at the end of the playback
@@ -2403,7 +2403,7 @@ function aliveOpen(){window.gcEvent&&window.gcEvent('still-trading-list');
  const group=(title,ids)=>{const h=document.createElement('h3'),ul=document.createElement('ul');h.textContent=title;ul.append(...ids.sort(by).map(row));return[h,ul]};
  const out=[];if(live.length)out.push(...group(`Still trading (${fmt(live.length)})`,live));if(unk.length)out.push(...group(`Trading, liquidity unknown (${fmt(unk.length)})`,unk));
  if(!out.length){const q=document.createElement('p');q.textContent=MODE==='wallet'?"None of this wallet's launchpad tokens is trading now.":filter?`None of these ${LPM[filter]?LPM[filter].name+' ':''}launches is trading now.`:'None of these launches is trading now.';out.push(q)}
- else{const q=document.createElement('p');q.className='own';q.textContent=isSample()?(MODE==='wallet'?'Made-up sample wallet, not CoinGecko data.':'Sample data for the design preview, not CoinGecko data.'):lqAll()?"These labels are SHED's, from CoinGecko data and SHED's reads on Solana.":"These labels are SHED's, from CoinGecko data.";out.push(q)}
+ else{const q=document.createElement('p');q.className='own';q.textContent=isSample()?(MODE==='wallet'?'Made-up sample wallet, not CoinGecko data.':'Sample data for the design preview, not CoinGecko data.'):lqAll()?"These labels are SHED's, from CoinGecko and Solana data.":"These labels are SHED's, from CoinGecko data.";out.push(q)}
  alist.replaceChildren(...out);alist.hidden=false;alist.scrollTop=0;aliveBtn.setAttribute('aria-expanded','true');alist.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
 aliveBtn.addEventListener('click',()=>{if(aliveBtn.getAttribute('aria-expanded')==='true')aliveClose();else aliveOpen()});
 alist.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();aliveClose()}});
@@ -2724,7 +2724,7 @@ function wFacts(j,list,sample){
 const wst=$('#wstatus'),wact=$('#wact'),demo=$('#demo'),addrEl=$('#addr');
 const short=a=>a.slice(0,4)+'…'+a.slice(-4);
 const OFFLINE='Wallet lookups run on the live site, which checks each token with CoinGecko on its server. Try the sample wallet to see how it looks.';
-function capSrc(){const sm=isSample();$('#srcattr').hidden=sm;$('#lgown').hidden=sm;$('#lgown').textContent=lqAll()?"These labels are SHED's, from CoinGecko data and SHED's reads on Solana":"These labels are SHED's, from CoinGecko data";const m=$('#madeup');m.hidden=!sm;
+function capSrc(){const sm=isSample();$('#srcattr').hidden=sm;$('#lgown').hidden=sm;$('#lgown').textContent=lqAll()?"These labels are SHED's, from CoinGecko and Solana data":"These labels are SHED's, from CoinGecko data";const m=$('#madeup');m.hidden=!sm;
  m.textContent=MODE==='wallet'?'Made-up sample wallet, not CoinGecko data':'Sample data for the design preview, not CoinGecko data'}
 function useData(list,days,t0){
  toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
@@ -2866,7 +2866,7 @@ function tabTo(m){m=!!m&&MV;$('#tabf').setAttribute('aria-pressed',String(!m));$
 try{monthView()}catch(e){MV=false;$('#howm').hidden=true}
 tabTo(false);$('#stabs').hidden=!MV;$('#stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabTo(b.id==='tabm')});
 {const span=H1?'one day':MONTH?'one week and one month':'one week';
- $('#ptext').textContent=LIVE?`Share of the launches ${SAMPLED>N0?'shown':'SHED followed'} still trading ${span} after launch, with the 95% range where the true share very likely falls. Pick a launchpad to light up its scales on the gecko.`:`Share of tokens still trading ${span} after launch. Pick a launchpad to light up its scales on the gecko.`}
+ $('#ptext').textContent=LIVE?`Share of the launches ${SAMPLED>N0?'shown':'SHED followed'} still trading ${span} after launch, with the 95% range where the true share very likely falls. Pick a launchpad to light up its scales.`:`Share of tokens still trading ${span} after launch. Pick a launchpad to light up its scales.`}
 howNote();howMark();howWarn();try{howLooser()}catch(e){$('#howl').hidden=true}
 // the source line next to the controls: where the data shown comes from, and a link to "How we count"
 const WTXT0=()=>WSAMPLE?'This sample wallet is made up for the preview; a real wallet is read from CoinGecko and Solana RPC.':"This wallet's launchpad tokens, from CoinGecko data and Solana RPC.";
@@ -2935,7 +2935,7 @@ function censusLine(c){
  // "about": two significant figures, in millions from a million up
  const about=n=>{if(n>=1e6)return `${Math.round(n/1e5)/10}${S}million`;const q=10**Math.max(0,Math.floor(Math.log10(n))-1);return fmt(Math.round(n/q)*q)};
  const usd=v=>`$${fmt(v)}`,pct=(String(L.interval||'').match(/(\d+(?:\.\d+)?)%/)||[])[1],ns=L.sample&&ok(L.sample.size)?L.sample.size:null;
- const src=" Not a survival rate: the launches are counted on Solana, the survivors, of every age, in CoinGecko's lists.";
+ const src=" Not a survival rate: launches counted on Solana, survivors of every age in CoinGecko's lists.";
  findSet(1,`Since ${day(from)}, about ${about(h.n)} tokens launched on Pump.fun. On ${day(at)}, ${h.m?`at least ${fmt(h.m)} of them still traded`:'none of them was found still trading'}.`,
   [h.m?`Counted at ${hm(at)}${S}UTC; ${h.k?fmt(h.k):'none'} of the ${fmt(h.m)} ${h.k===1?'was':'were'} more than a week old.${src}`:`Counted at ${hm(at)}${S}UTC.${src}`]);
  const rule=ok(ru.alive_reserve_usd)&&ok(ru.volume_24h_usd)?`: at least ${usd(ru.alive_reserve_usd)} in liquidity and ${usd(ru.volume_24h_usd)} traded in the 24 hours before`:'';
@@ -2955,7 +2955,7 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
  {const R2=rowsH.filter(r=>r.kn&&r.kn[1]>=WEEK_MIN);let s=null,n=[];
   if(LIVE&&R2.length>=2){const lo=Math.min(...R2.map(r=>(r.knl?r.knl[0]:r.kn[0])/r.kn[1])),hi=Math.max(...R2.map(r=>r.w)),j=R2.map(r=>r.kn[1]);
    s=`Of the launches ${SAMPLED>N0&&!RC?'shown':'SHED followed'}, ${pc1(lo)}% to ${pc1(hi)}% were still trading ${H1?'a day later':'a week later'}, ${ROWSPLIT[0]===true?'depending on the launchpad':'launchpad by launchpad'}.`;
-   n=[`Across ${wd(R2.length)} launchpads, with ${fmt(Math.min(...j))} to ${fmt(Math.max(...j))} launches judged on each.${ROWSPLIT[0]===false?" At these sample sizes, no launchpad's launches clearly last longer than another's.":''} `,tabLink('Survival by launchpad',false),' has every row.']}
+   n=[tabLink(`Across ${wd(R2.length)} launchpads, with ${fmt(Math.min(...j))} to ${fmt(Math.max(...j))} launches judged on each.${ROWSPLIT[0]===false&&ROWSPLIT.some(v=>v!==false)?" At these sample sizes, no launchpad's launches clearly last longer than another's.":''}`,false)]}
   findSet(2,s,n)}
  // 3. the same launches under a looser rule: How we count's figures (looserFigs)
  {const F=looserFigs();let s=null,n=[];
