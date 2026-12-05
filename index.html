@@ -1991,6 +1991,11 @@ function head(){
  if(!RM){if(time>nextBlink){blinkT=time;blinkD=.18;nextBlink=time+2.5+Math.random()*4}const b=(time-blinkT)/blinkD;if(b<1)lid=Math.sin(b*Math.PI);if(crack>=0&&crack<.45)lid=Math.max(lid,Math.sin(crack/.45*Math.PI))}
  const cov0=RM?.3:lidB+(1-lidB)*lid,lk=look();
  for(const sg of [1,-1]){const cov=POSE?1:cov0;const ux=NX[ie]*sg,uy=NY[ie]*sg,h=WA[ie]/2-11,ex=X[ie]+ux*h,ey=Y[ie]+uy*h;
+  // asleep (a card pose; the edit 33 fix): no eyeball at all, no ring, iris, pupil or glint, so it can't read as an open eye at
+  // thumbnail size; a soft lid in the skin's own lid colour and the shut eye as one thick dark curve, sagging gently outward
+  if(POSE){ctx.beginPath();ctx.ellipse(ex,ey,15,13,ea,0,TAU);ctx.fillStyle=lk.lid;ctx.fill();
+   const cx=Math.cos(ea)*13,cy=Math.sin(ea)*13;ctx.beginPath();ctx.moveTo(ex-cx-ux*2,ey-cy-uy*2);ctx.quadraticCurveTo(ex+ux*9,ey+uy*9,ex+cx-ux*2,ey+cy-uy*2);
+   ctx.strokeStyle=lk.dark?lk.edge:tint(P.outline,.95);ctx.lineWidth=3.6;ctx.lineCap='round';ctx.stroke();continue}
   // orbit (its inner half reads as the brow ridge), rim, iris, vertical slit pupil, glint, then the upper lid sliding outward
   ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,0,TAU);ctx.fillStyle=lk.ring||lk.orbit;ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,sg>0?-.35:Math.PI-.35,sg>0?Math.PI+.35:TAU+.35);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
   ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
@@ -2001,8 +2006,6 @@ function head(){
   ctx.beginPath();ctx.arc(ex+ux*4-NY[ie]*4,ey+uy*4+NX[ie]*4,2,0,TAU);ctx.fillStyle=tint(P.glint,.85);ctx.fill();
   ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.clip();const r=14,RR=1.9*r,d=RR+r*(1-2*cov);
   ctx.beginPath();ctx.arc(ex-ux*d,ey-uy*d,RR,0,TAU);ctx.fillStyle=lk.lid;ctx.fill();ctx.strokeStyle=tint(P.eyeRim,.9);ctx.lineWidth=1.8;ctx.stroke();
-  // asleep (a card pose): the shut lids meet in a dark line along the eye
-  if(POSE){const cx=Math.cos(ea)*12,cy=Math.sin(ea)*12;ctx.beginPath();ctx.moveTo(ex-cx,ey-cy);ctx.quadraticCurveTo(ex+ux*7,ey+uy*7,ex+cx,ey+cy);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.stroke()}
   ctx.restore()}}
 // flakes: the pale beat after a token stops trading (lifted just off the back), then the fall into its scale in the tail,
 // changing from its own shape and size to the tail scale's as it lands
