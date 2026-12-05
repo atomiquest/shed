@@ -2424,6 +2424,11 @@ $('#close').addEventListener('click',()=>dlg.close());
 $('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-gecko');openGeckoCard()});
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
  dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(e.target===dlg&&downOut&&out(e))dlg.close();downOut=false})}
+// focus stays in an open card (judge review #3, pick 7): showModal() makes the page inert, but Tab past the card's last control
+// (or Shift+Tab past its first) still left it for the browser's own toolbar; here it wraps to the other end instead
+dlg.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey)return;
+ const f=[...dlg.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.getClientRects().length);if(!f.length)return;
+ const a=document.activeElement,i=f.indexOf(a);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}});
 dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus()});
 // the card's buttons (design edits 13 and 14): Share on X copies the picture and opens the post in one click; phones get
 // the system share sheet with the picture instead. Every message goes to the one line under the buttons
