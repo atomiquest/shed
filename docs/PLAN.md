@@ -676,6 +676,12 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - **One touch of the end beat:** when the markings open at the end of a played run (edit 22), the bracket draws along its span with them, part of the one orchestrated moment; with reduced motion it is simply there.
    - **qa-tester:** 1,440 × 810, 1,440 × 900, 1,024, 390, 360; hover, open, keyboard focus; the six trees (contrast of the words over each, at least 4.5:1); taps still open the list; nothing else moves.
 
+25. **Scaled legs and real day-gecko toes** (atomiquest, 5 Dec 16:32, with two photos of gecko feet, a tokay's lamellae toes and a scaly foot, beside a crop of ours: flat green legs and plain pale round toe pads: "also fix our gecko's feet, as they gotta be scaled too"). **Designer, a 2× crop for atomiquest, then build; with edits 22 to 24, last in line (the first to drop if 9 Dec runs short).**
+   - **True to the giant day gecko (Phelsuma):** toe pads made of tiny lamellae, and the inner toe on each foot vestigial (Wikipedia, Phelsuma); toes clawless or with vestigial needle-like claws (EvoDevo 2015, on claw loss in geckos); each toe scaled at its base, then widening into a disc-like pad crossed by undivided transverse lamellae (Loveridge's key to the genus). The tokay photo has claws and divided pads; don't copy those.
+   - **Draw:** legs (upper and lower) tiled with the body's skin scales, smaller, in the same skin colour (and each wallet morph's); four toes per foot plus a tiny inner stub; each toe slim and scaled at the base, ending in a rounded pad, slightly paler, with fine crisp lines across it for the lamellae; no claws. Flat and crisp like the trees, no blur. The pads keep today's pale so the feet still read on dark bark.
+   - **The rules:** leg and toe scales are skin, never tokens: never red, never tappable, never counted; taps on a token near a foot still open the right card. Same in the main scene, wallet scenes, all four card poses (edit 19's overlap check), the share card and `og-image.png` only if it is retaken anyway. Frame time no worse (bake the legs into the body layer).
+   - **qa-tester:** every text and count unchanged; 1,440 and 390, played and reduced motion; the four poses on the card; frame time.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
