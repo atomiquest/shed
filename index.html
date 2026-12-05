@@ -1497,31 +1497,103 @@ function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;
 // HLEG: the box round each hind leg as last drawn in the scene (left, right), for the words by a break plane near the base
 let HLEG=[null,null];
 function legs(){
- ctx.lineCap='round';ctx.lineJoin='round';const pads=[],lk=look();
+ const lk=look(),px=k*dpr;let slot=0;
  for(const [tf,front] of [[.37,1],[HIND.leg,0]])for(const sg of [1,-1]){
   const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.025*Math.sin(time*1.3+tf*9+sg);
   const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
-  const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55;
-  // diagonal stride: same-side front and hind legs are posed opposite; widths taper from upper limb to wrist. The open side
-  // (arm reaching forward, leg back) is the left, where the band labels are, so they sit clear of the elbow and knee
-  let [u,l,hd,L1,L2,TLn,W1,W2,ang,len]=front?[dir(.35-.25*sg+wob,tx,ty),dir(1.15+.15*sg-wob,-tx,-ty),dir(.75,-tx,-ty),36,31,21,26,16,[-1.2,-.6,0,.6,1.15],[.62,.92,1,.95,.7]]
-   :[dir(.3-.25*sg+wob,-tx,-ty),dir(1.2-.15*sg-wob,tx,ty),dir(.7,tx,ty),42,35,23,26,16,[-1.1,-.5,.05,.55,1.05],[.6,.88,1,1.05,.72]];
-  // a pose sets the limb's own angles (POSES)
-  const pl=POSE&&POSE.legs&&POSE.legs[(front?'f':'h')+(sg>0?'L':'R')],spr=pl?pl[4]:1;
-  if(pl){const V=a=>[ux*Math.cos(a)-tx*Math.sin(a),uy*Math.cos(a)-ty*Math.sin(a)];u=V(pl[0]);l=V(pl[1]);hd=V(pl[2]);L1*=pl[3];L2*=pl[3]}
-  const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
-  for(let q=0;q<5;q++){const a=ang[q]*sg*spr,c=Math.cos(a),s=Math.sin(a),dx=hd[0]*c-hd[1]*s,dy=hd[0]*s+hd[1]*c,ln=TLn*len[q];toes.push([wx+dx*ln*.9,wy+dy*ln*.9,Math.atan2(dy,dx)]);pads.push(toes[q])}
-  if(!front&&!NOLAB){const xs=[sx,ex,wx,...toes.map(t=>t[0])],ys=[sy,ey,wy,...toes.map(t=>t[1])];HLEG[sx<X[i]?0:1]=[Math.min(...xs)-8,Math.min(...ys)-13,Math.max(...xs)+8,Math.max(...ys)+8]}
-  for(const [col,e] of [[lk.limbEdge,4],[lk.limb,0]]){ctx.strokeStyle=col;ctx.fillStyle=col;
-   ctx.lineWidth=W1+e;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
-   ctx.beginPath();ctx.ellipse((sx+ex)/2,(sy+ey)/2,L1*.55+e/2,15+e/2,Math.atan2(u[1],u[0]),0,TAU);ctx.fill()
-   ctx.lineWidth=W2+e;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();
-   ctx.beginPath();ctx.arc(wx,wy,7.5+e/2,0,TAU);ctx.fill();
-   ctx.lineWidth=4.6+e*.55;ctx.beginPath();for(const [px,py] of toes){ctx.moveTo(wx,wy);ctx.lineTo(px,py)}ctx.stroke()}}
- // toe pads: broad flattened tips, with lamellae when they are big enough to see
- ctx.beginPath();for(const [px,py,a] of pads){ctx.moveTo(px+6.2*Math.cos(a),py+6.2*Math.sin(a));ctx.ellipse(px,py,6.2,5.2,a,0,TAU)}
- ctx.fillStyle=lk.pad;ctx.fill();ctx.strokeStyle=tint(lk.limbEdge,.8);ctx.lineWidth=1.1;ctx.stroke();
- if(k*Math.min(2,devicePixelRatio||1)>=1.2){ctx.beginPath();for(const [px,py,a] of pads){const c=Math.cos(a),s=Math.sin(a);for(const o of [-1.6,.6]){const cx=px+c*o,cy=py+s*o;ctx.moveTo(cx+s*3.2,cy-c*3.2);ctx.lineTo(cx-s*3.2,cy+c*3.2)}}ctx.strokeStyle=tint(lk.limbEdge,.2);ctx.lineWidth=.8;ctx.stroke()}}
+  const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55,pl=POSE&&POSE.legs&&POSE.legs[(front?'f':'h')+(sg>0?'L':'R')],spr=pl?pl[4]:1;
+  // the limb's joints and foot with a sway of wb: diagonal stride, same-side front and hind legs posed opposite; widths taper
+  // from upper limb to wrist. The open side (arm reaching forward, leg back) is the left, where the band labels are, so they
+  // sit clear of the elbow and knee
+  const geo=wb=>{let [u,l,hd,L1,L2]=front?[dir(.35-.25*sg+wb,tx,ty),dir(1.15+.15*sg-wb,-tx,-ty),dir(.75,-tx,-ty),36,31]:[dir(.3-.25*sg+wb,-tx,-ty),dir(1.2-.15*sg-wb,tx,ty),dir(.7,tx,ty),42,35];
+   // a pose sets the limb's own angles (POSES)
+   if(pl){const V=a=>[ux*Math.cos(a)-tx*Math.sin(a),uy*Math.cos(a)-ty*Math.sin(a)];u=V(pl[0]);l=V(pl[1]);hd=V(pl[2]);L1*=pl[3];L2*=pl[3]}
+   const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2;return{J:[[sx,sy],[ex,ey],[wx,wy]],T:footToes(wx,wy,hd[0],hd[1],sg,front,spr),L1,u}};
+  const g=geo(wob),o={lk,W:[26,16],mu:[g.L1*.55,15],r:legR(),seed:(front?1:3)+(sg>0?0:1),px};
+  if(!front&&!NOLAB){const xs=g.J.map(j=>j[0]),ys=g.J.map(j=>j[1]);for(const t of g.T){const d=t.R-LIMB.padL/2;xs.push(t.x+t.dx*d);ys.push(t.y+t.dy*d)}HLEG[sx<X[i]?0:1]=[Math.min(...xs)-8,Math.min(...ys)-13,Math.max(...xs)+8,Math.max(...ys)+8]}
+  if(NOLAB){limbDraw(ctx,g.J,g.T,o);continue}
+  // the live scene: the leg at rest as a picture made once (legSprite), turned about the shoulder or hip by its sway
+  const r0=wob?geo(0):g,Dx=(sx*k+ox)*dpr,Dy=(sy*k+oy)*dpr,L=legSprite(slot++,[k,dpr,ox,oy,o.r,tx.toFixed(5),ty.toFixed(5),MORPH?MORPH.seed:'',JSON.stringify(pl||0)].join(),r0.J,r0.T,o,Dx,Dy);
+  ctx.save();ctx.setTransform(1,0,0,1,Dx,Dy);if(wob)ctx.rotate(Math.atan2(g.u[1],g.u[0])-Math.atan2(r0.u[1],r0.u[0]));ctx.drawImage(L.cv,-L.ax,-L.ay);ctx.restore()}}
+// the live scene's legs, each a picture of the leg at rest (key: what it depends on), made in the scene's own pixel grid with
+// the shoulder or hip where it falls within its device pixel (Dx, Dy), so a leg that isn't swaying is copied without resampling.
+// A leg's scales are hundreds of small shapes, too many to draw every frame (design edit 25: frame time no worse); the
+// sway turns the whole leg a little (it turned the upper and lower limb apart, by at most 1.4 degrees)
+const LEGC=[];
+function legSprite(slot,key,J,T,o,Dx,Dy){let L=LEGC[slot];if(L&&L.key===key)return L;
+ const s=k*dpr,[sx,sy]=J[0],m=Math.max(o.W[0]/2,o.mu?o.mu[1]:0)+(o.e??4)+2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const [x,y,r] of [...J.map(([x,y])=>[x,y,m]),...T.map(t=>[t.x+t.dx*t.R,t.y+t.dy*t.R,LIMB.padW*t.z])]){x0=Math.min(x0,x-r);y0=Math.min(y0,y-r);x1=Math.max(x1,x+r);y1=Math.max(y1,y+r)}
+ const ax=Math.ceil((sx-x0)*s)+2+Dx-Math.floor(Dx),ay=Math.ceil((sy-y0)*s)+2+Dy-Math.floor(Dy);
+ L=LEGC[slot]={key,cv:document.createElement('canvas'),ax,ay};L.cv.width=Math.ceil(ax+(x1-sx)*s)+2;L.cv.height=Math.ceil(ay+(y1-sy)*s)+2;
+ const g=L.cv.getContext('2d');g.setTransform(s,0,0,s,ax-sx*s,ay-sy*s);limbDraw(g,J,T,o);return L}
+/* ---------- limbs and feet (design edit 25: scaled legs, a day gecko's toes) ----------
+   As on a giant day gecko (Phelsuma), a leg wears the body's skin scales, smaller, in the same shades (a wallet's morph's
+   three base shades), and each foot has four toes and a vestigial inner one (digit I), a stub. A toe is slim and scaled at
+   its base and widens into a rounded pad, a little paler, crossed by undivided transverse lamellae; no claws. Leg and toe
+   scales are skin, never tokens: never red, never hit, never counted. Flat and crisp like the trees.
+   Built to be called for any limb in any pose (a card's hands and feet up close): footToes() lays out a foot from the wrist
+   or ankle, limbDraw() draws the limb from its three joints and that foot. All sizes are scene units; a size z scales a foot. */
+const LIMB={r:2,toeR:2.2,shaft:4.4,padL:10,padW:9.8,lam:2.3},
+ TOES={f:{ang:[-1.2,-.6,0,.6,1.12],len:[.8,.97,1,.85,.48],stub:4,reach:28},h:{ang:[-1.02,-.5,.05,.55,1.05],len:[.45,.8,.96,1.05,.85],stub:0,reach:30}};
+// a leg scale's size: two thirds of the body's (whose size follows how many tokens the gecko holds), at least three across a
+// lower limb
+const legR=()=>Math.min(3.6,Math.max(1.8,.66*dBody/S3));
+// a foot's toes from the wrist or ankle (wx,wy): the way the foot points (unit hx,hy), its side (sg: 1 the gecko's left, -1 its
+// right, as in legs()), front or hind, the fan's spread (spr) and a size (z). The stub, digit I, is on the side toward the
+// body's midline: the last of a front foot's fan, the first of a hind foot's. Each toe: base (x,y), direction (dx,dy), reach R
+function footToes(wx,wy,hx,hy,sg,front,spr=1,z=1){const F=TOES[front?'f':'h'],o=[];
+ for(let q=0;q<5;q++){const a=F.ang[q]*sg*spr,c=Math.cos(a),s=Math.sin(a);o.push({x:wx,y:wy,dx:hx*c-hy*s,dy:hx*s+hy*c,R:F.reach*F.len[q]*z,stub:q===F.stub,z})}
+ return o}
+// the shape of a limb segment from joint a to joint b (radii ra and rb), with its muscle (an ellipse of half length and half
+// width mu round the middle) and a wrist (radius rw at b), grown by g, added to path c; every part turns the same way, so the
+// parts join (nonzero)
+function segShape(c,ax,ay,bx,by,ra,rb,mu,rw,g){const th=Math.atan2(by-ay,bx-ax),H=Math.PI/2;
+ c.moveTo(ax+Math.cos(th+H)*(ra+g),ay+Math.sin(th+H)*(ra+g));c.arc(ax,ay,ra+g,th+H,th+3*H);c.arc(bx,by,rb+g,th-H,th+H);c.closePath();
+ if(mu){const mx=(ax+bx)/2,my=(ay+by)/2;c.moveTo(mx+Math.cos(th)*(mu[0]+g),my+Math.sin(th)*(mu[0]+g));c.ellipse(mx,my,mu[0]+g,mu[1]+g,th,0,TAU)}
+ if(rw){c.moveTo(bx+rw+g,by);c.arc(bx,by,rw+g,0,TAU)}}
+// a honeycomb of small scales in a segment's own frame (x along it from its first joint, length L; y across, to H), pointed
+// along the segment as the body's are along the spine: one path per skin shade, made once for each size and kept
+const LGRID=new Map();
+function limbGrid(L,H,r,seed){const key=[Math.ceil(L),Math.ceil(H),r,seed].join();let g=LGRID.get(key);if(g)return g;
+ g=[new Path2D(),new Path2D(),new Path2D()];const dx=1.5*r,dy=S3*r,X1=Math.ceil(L)+H+r,Y1=H+r;
+ for(let i=Math.floor(-Y1/dx);i*dx<=X1;i++)for(let j=Math.floor(-Y1/dy)-1;j*dy<=Y1;j++)hex(g[shadeAt(seed,i,j)],i*dx,(j+(i&1)/2)*dy,1,0,r*.88);
+ LGRID.set(key,g);return g}
+// which of the three skin shades a leg or toe scale takes: fixed by its place, so it never flickers
+function shadeAt(s,i,j){let h=Math.imul(i,0x27d4eb2d)^Math.imul(j,0x165667b1)^Math.imul(s+1,0x9e3779b1);h=Math.imul(h^h>>>15,0x85ebca6b);h^=h>>>13;return(h>>>0)%3}
+// a segment's skin: the line between scales, then its scales, cut by its outline as the body's are
+function segScales(c,J0,J1,ra,rb,mu,rw,lk,cols,r,seed){const [ax,ay]=J0,[bx,by]=J1,H=Math.max(ra,rb,mu?mu[1]:0,rw||0);
+ c.save();c.beginPath();segShape(c,ax,ay,bx,by,ra,rb,mu,rw,0);c.fillStyle=lk.line;c.fill();c.clip();
+ c.translate(ax,ay);c.rotate(Math.atan2(by-ay,bx-ax));const g=limbGrid(Math.hypot(bx-ax,by-ay),H,r,seed);for(let q=0;q<3;q++){c.fillStyle=cols[q];c.fill(g[q])}c.restore()}
+// a limb from its joints J ([shoulder or hip, elbow or knee, wrist or ankle]) and its foot (footToes). o: lk (a look()), cols
+// (skin shades; SKC), W ([upper, lower] widths), mu (the upper limb's muscle), rw (a wrist wider than the lower limb), r (the
+// scales' size), seed, px (device pixels per scene unit, for how many lamellae can show), e (the outline's width)
+function limbDraw(c,J,T,o){const lk=o.lk,cols=o.cols||SKC,[W1,W2]=o.W,e=o.e??4,r=o.r||LIMB.r,[[sx,sy],[ex,ey],[wx,wy]]=J,s=o.seed|0;
+ c.lineCap='round';c.lineJoin='round';
+ // the outline under it all: the limb grown by half its width, and each toe's base
+ c.beginPath();segShape(c,sx,sy,ex,ey,W1/2,W1/2,o.mu,0,e/2);segShape(c,ex,ey,wx,wy,W2/2,W2/2,null,o.rw||0,e/2);c.fillStyle=lk.limbEdge;c.fill();
+ c.beginPath();for(const t of T){const d=t.R-(t.stub?3.4:LIMB.padL)*t.z+1;c.moveTo(t.x,t.y);c.lineTo(t.x+t.dx*d,t.y+t.dy*d)}c.strokeStyle=lk.limbEdge;c.lineWidth=(LIMB.shaft+2.2)*(T[0]?T[0].z:1);c.stroke();
+ segScales(c,J[0],J[1],W1/2,W1/2,o.mu,0,lk,cols,r,s*2);
+ segScales(c,J[1],J[2],W2/2,W2/2,null,o.rw||0,lk,cols,r,s*2+1);
+ toesDraw(c,T,lk,cols,o.px||1,s,J[2],W2/2)}
+// a foot's toes: each base a row of small scales from the wrist's edge (radius w0 round J), then the pad, the foot's pale
+// (look().pad), crossed by fine lamellae, as many as the pixels can hold (none on the stub)
+function toesDraw(c,T,lk,cols,px,seed,J,w0){
+ const base=new Path2D(),sc=[new Path2D(),new Path2D(),new Path2D()],pad=new Path2D(),lam=new Path2D(),H=Math.PI/2;let z=1;
+ for(let q=0;q<T.length;q++){const t=T[q],{x,y,dx,dy}=t,nx=-dy,ny=dx;z=t.z;
+  const PL=(t.stub?3.4:LIMB.padL)*z,hw=(t.stub?1.9:LIMB.padW/2)*z,hs=(t.stub?1.6:LIMB.shaft/2*.92)*z,pb=t.R-PL,cx=PL-hw,b0=Math.min(w0-1,pb),r=LIMB.toeR*z,P=(u,v)=>[x+dx*u+nx*v,y+dy*u+ny*v];
+  // the base, slim, and its scales, pointed across the toe so a row of them fills it, the first under the pad
+  base.moveTo(...P(b0,0));base.lineTo(...P(pb+1,0));
+  for(let u=pb,m=0;u>=b0+r*.3;u-=S3*r,m++){const [hx,hy]=P(u,0);hex(sc[shadeAt(seed*7+q,m,0)],hx,hy,nx,ny,r*.86)}
+  // the pad: flaring from the base to its widest, then round at the tip
+  const th=Math.atan2(dy,dx),[c0x,c0y]=P(pb+cx,0);pad.moveTo(...P(pb,-hs));pad.quadraticCurveTo(...P(pb+cx*.5,-hw),...P(pb+cx,-hw));pad.arc(c0x,c0y,hw,th-H,th+H);pad.quadraticCurveTo(...P(pb+cx*.5,hw),...P(pb,hs));pad.closePath();
+  // lamellae: undivided, edge to edge, bowed a little toward the tip
+  const n=t.stub?0:Math.min(5,Math.floor(PL*.64*px/LIMB.lam));
+  if(n>=2)for(let j=0;j<n;j++){const uu=PL*(.24+.62*j/(n-1)),f=uu<cx?uu/cx:1,h=(uu<cx?hs*(1-f)**2+hw*(1-(1-f)**2):Math.sqrt(Math.max(0,hw*hw-(uu-cx)**2)))-.45*z;
+   if(h<.8*z)continue;lam.moveTo(...P(pb+uu,-h));lam.quadraticCurveTo(...P(pb+uu+1.1*z,0),...P(pb+uu,h))}}
+ c.lineCap='butt';c.strokeStyle=lk.line;c.lineWidth=LIMB.shaft*z;c.stroke(base);c.lineCap='round';
+ for(let q=0;q<3;q++){c.fillStyle=cols[q];c.fill(sc[q])}
+ c.fillStyle=lk.pad;c.fill(pad);c.strokeStyle=tint(lk.limbEdge,.8);c.lineWidth=1.1*z;c.stroke(pad);
+ c.strokeStyle=mixHex(lk.pad,lk.line,.34);c.lineWidth=.9/px;c.stroke(lam)}
 // a point of the live spine between two of its points (g in spine steps): place, normal and half the outline's width there
 function spAt(g){const a=Math.max(0,Math.min(M-2,Math.floor(g))),u=g-a;return[X[a]+(X[a+1]-X[a])*u,Y[a]+(Y[a+1]-Y[a])*u,NX[a]+(NX[a+1]-NX[a])*u,NY[a]+(NY[a+1]-NY[a])*u,(WO[a]+(WO[a+1]-WO[a])*u)/2]}
 // the gecko's outline from the snout to b along the spine: a spine point, or the break plane between two (a bare stump ends
