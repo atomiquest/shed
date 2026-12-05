@@ -1511,8 +1511,8 @@ const POSES=[
    hT:{g:[2,-50],L:1.8,spr:1.15,z:1.3,W:[30,18],over:1},hO:{a:[58,-96,-70],L:1.7,spr:1.2,z:1.3,W:[30,18]}},
   gold:[['rays','fOp',0,0,16,48,-10,100,5],['spark','fT',52,-50,20],['spark','head',-110,-80,13]]},
  {name:"covering one eye, an arm across its chest: it can't look",anchor:.5,stand:94,wide:1,sh:null,lean:.14,bend:[[.3,.66,.2],[.84,1.12,1.75],[1.2,1.6,.5]],
-  head:{face:'O',front:1,tilt:-.16,jaw:0,grin:5,lid:.05,eye:1.08,pupil:[.8,.8]},
-  limbs:{fO:{to:[[0,41,-13],100],L:1.75,spr:.95,z:1.45,rw:15,W:[27,18],over:2,cov:1},fT:{to:[[.47,-.55],172,1],L:1.6,spr:.8,z:1.3,W:[27,17],over:1,cov:1},
+  head:{face:'O',front:1,tilt:-.16,s:1.08,wince:1,hid:1,lid:.03,eye:1.06,pupil:[.8,.8]},
+  limbs:{fO:{to:[[0,37,-16],98],L:1.8,spr:1.05,z:1.75,rw:17,W:[27,19],over:2,cov:1},fT:{to:[[.47,-.72],176,1],L:1.85,spr:.9,z:1.35,W:[27,17],over:1,cov:1},
    hT:{g:[62,-26],L:1.6,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[74,-26],L:1.6,spr:1.1,z:1.3,W:[30,18]}},
   gold:[['rays','head',-74,-96,20,54,95,170,4],['spark','head',120,-120,18],['spark','head',150,-70,11]]}];
 let POSE=null,WPOSE=0,HD0=0;
@@ -1585,16 +1585,16 @@ function legSprite(slot,key,J,T,o,Dx,Dy){let L=LEGC[slot];if(L&&L.key===key)retu
 function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
  const ih=Math.round(HIND.leg*Lb/STEP);FIG.gy=Y[ih]+(POSE.stand||0);if(!over)FIG.cover=[];
  for(const [f,tf,front] of [['h',HIND.leg,0],['f',.37,1]])for(const sg of [1,-1]){
-  const i=Math.round(tf*Lb/STEP),w=WA[i]/2,sd=Math.sign(NX[i]*sg)||1,key=f+(sd===FIG.ts?'T':'O'),q=POSE.limbs[key],sx=X[i]+NX[i]*sg*w*.55,sy=Y[i]+NY[i]*sg*w*.55;if((q.over|0)!==over&&!(q.cov&&!over))continue;
+  const i=Math.round(tf*Lb/STEP),w=WA[i]/2,sd=Math.sign(NX[i]*sg)||1,key=f+(sd===FIG.ts?'T':'O'),q=POSE.limbs[key],at=q.att??.55,sx=X[i]+NX[i]*sg*w*at,sy=Y[i]+NY[i]*sg*w*at;if((q.over|0)!==over&&!(q.cov&&!over))continue;
   const D=POSE.rel?a=>[NX[i]*sg*Math.cos(a*D2)-NY[i]*Math.sin(a*D2),NY[i]*sg*Math.cos(a*D2)+NX[i]*Math.sin(a*D2)]:a=>[sd*Math.cos(a*D2),-Math.sin(a*D2)],L1=(front?36:42)*(q.L||1),L2=(front?31:35)*(q.L||1),hd=D(q.g?q.g[1]:q.to?q.to[1]:q.a[2]),toes=(x,y)=>footToes(x,y,hd[0],hd[1],sg,front,q.spr||1,q.z||1);
   let ex,ey,wx,wy,T;
   if(q.g){wx=sx+sd*q.g[0];wy=FIG.gy;T=toes(wx,wy);let low=-1e9;for(const t of T)low=Math.max(low,t.y+t.dy*(t.R-LIMB.padW/2*t.z)+LIMB.padW/2*t.z);
    wy-=low-FIG.gy;const m=L1+L2-1;let dx=wx-sx,dy=wy-sy;if(Math.hypot(dx,dy)>m){dx=sd*Math.sqrt(Math.max(0,m*m-dy*dy));wx=sx+dx}
    const d=Math.hypot(dx,dy)||1,a=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),b=Math.atan2(dy,dx),e=[b+a,b-a].map(t=>[sx+Math.cos(t)*L1,sy+Math.sin(t)*L1]);
-   [ex,ey]=sd*e[0][0]>sd*e[1][0]?e[0]:e[1];T=toes(wx,wy)}
+   [ex,ey]=(q.el?q.el*e[0][1]>q.el*e[1][1]:sd*e[0][0]>sd*e[1][0])?e[0]:e[1];T=toes(wx,wy)}
   // a hand laid on the gecko itself (to: [where, the hand's angle, the elbow: 1 the lower, -1 the higher, else the outer]; where:
   // [share along the spine, across it in half widths, toward T positive], or on the head turned to us, [x, y] in figFront's own units)
-  else if(q.to){const [p,,el]=q.to;if(p.length>2){const H=POSE.head,hz=1.18,ta=(H.tilt||0)*FIG.fs,hx=(p[1]+(H.dx||0))*hz*FIG.fs,hy=(p[2]-20)*hz;wx=X[HD0]+hx*Math.cos(ta)-hy*Math.sin(ta);wy=Y[HD0]+hx*Math.sin(ta)+hy*Math.cos(ta)}
+  else if(q.to){const [p,,el]=q.to;if(p.length>2){const H=POSE.head,hz=1.18*(H.s||1),ta=(H.tilt||0)*FIG.fs,hx=(p[1]+(H.dx||0))*hz*FIG.fs,hy=(p[2]-20+(H.dy||0))*hz;wx=X[HD0]+hx*Math.cos(ta)-hy*Math.sin(ta);wy=Y[HD0]+hx*Math.sin(ta)+hy*Math.cos(ta)}
    else{const j=Math.round(p[0]*Lb/STEP),sT=Math.sign(NX[j])===FIG.ts?1:-1,l=p[1]*sT*WA[j]/2;wx=X[j]+NX[j]*l;wy=Y[j]+NY[j]*l}
    const m=L1+L2-1;let dx=wx-sx,dy=wy-sy,d=Math.hypot(dx,dy)||1;if(d>m){wx=sx+dx*m/d;wy=sy+dy*m/d;dx=wx-sx;dy=wy-sy;d=m}
    const a=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),b=Math.atan2(dy,dx),e=[b+a,b-a].map(t=>[sx+Math.cos(t)*L1,sy+Math.sin(t)*L1]);
@@ -1603,7 +1603,7 @@ function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
   // one digit held out (pt; pl: how far), the others curled in to a small fist at its base
   if(q.pt!==undefined)for(let n=0;n<5;n++){if(n!==q.pt)T[n].R*=q.curl||.5;else{T[n].R*=q.pl||1;FIG.at[key+'p']=[wx+T[n].dx*T[n].R,wy+T[n].dy*T[n].R,sd]}}
   // (cov: a limb laid over the back; what it hides, so no red mark is put under it: poseSpread)
-  if(q.cov&&!over){const W=q.W||[26,16],C=FIG.cover;for(const [ax,ay,bx,by,r] of [[sx,sy,ex,ey,W[0]/2+3],[ex,ey,wx,wy,W[1]/2+3]])for(let u=0;u<=1;u+=.1)C.push([ax+(bx-ax)*u,ay+(by-ay)*u,r]);
+  if(q.cov&&!over){const W=q.W||[26,16],C=FIG.cover;for(const [ax,ay,bx,by,r] of [[sx,sy,ex,ey,Math.max(W[0]/2,q.mu?q.mu[1]:15)+3],[ex,ey,wx,wy,Math.max(W[1]/2,q.rw||0)+3]])for(let u=0;u<=1;u+=.1)C.push([ax+(bx-ax)*u,ay+(by-ay)*u,r]);
    for(const t of T)for(const u of [.35,.7,1])C.push([t.x+t.dx*(t.R-LIMB.padL*t.z/2)*u,t.y+t.dy*(t.R-LIMB.padL*t.z/2)*u,LIMB.padW*.6*t.z])}
   FIG.at[key]=[wx,wy,sd];if((q.over|0)!==over)continue;
   limbDraw(ctx,[[sx,sy],[ex,ey],[wx,wy]],T,{lk,W:q.W||[26,16],mu:[L1*(q.mu?q.mu[0]:.55),q.mu?q.mu[1]:15],rw:q.rw,r:legR(),seed:(front?1:3)+(sg>0?0:1),px});}}
@@ -1663,8 +1663,8 @@ function figHead(part){if(POSE.head.front)return figFront(part);const H=POSE.hea
 // each bulging past the crown, vertical pupils, nostrils over a wide mouth; the lower jaw drops (jaw) over the same dark inside,
 // no tongue, no teeth. grin: how far the mouth's line dips in the middle, its corners up; brow: the lids' slant, down toward
 // the nose (sly), never down at the outer corners (that reads as sad); tilt: radians toward the way it faces; cover: a hand goes over one eye (drawn by its limb, over: 2)
-function figFront(part){const H=POSE.head,lk=look(),i0=HD0,z=1.18,c=ctx,jd=(H.jaw||0)*30,ez=(H.eye||1)*.84,R0=WA[i0]/2/z+1.5;
- c.save();c.translate(X[i0],Y[i0]);c.rotate((H.tilt||0)*FIG.fs);c.scale(z*FIG.fs,z);c.translate(H.dx||0,-20);c.lineJoin='round';c.lineCap='round';
+function figFront(part){const H=POSE.head,lk=look(),i0=HD0,z=1.18*(H.s||1),c=ctx,jd=(H.jaw||0)*30,ez=(H.eye||1)*.84,R0=WA[i0]/2/z+1.5;
+ c.save();c.translate(X[i0],Y[i0]);c.rotate((H.tilt||0)*FIG.fs);c.scale(z*FIG.fs,z);c.translate(H.dx||0,-20+(H.dy||0));c.lineJoin='round';c.lineCap='round';
  const up=new Path2D(),jw=new Path2D(),nk=new Path2D(),gape=new Path2D(),orb=new Path2D(),lipU=new Path2D(),lipJ=new Path2D(),lu=H.grin??18,ly=lu+jd*1.3;
  up.moveTo(-52,4);up.bezierCurveTo(-58,-24,-40,-45,0,-46);up.bezierCurveTo(40,-45,58,-24,52,4);up.bezierCurveTo(34,lu,-34,lu,-52,4);up.closePath();
  jw.moveTo(-52,4);jw.bezierCurveTo(-34,ly,34,ly,52,4);jw.bezierCurveTo(54,26+jd*.8,26,37+jd,0,37+jd);jw.bezierCurveTo(-26,37+jd,-54,26+jd*.8,-52,4);jw.closePath();
@@ -1679,15 +1679,21 @@ function figFront(part){const H=POSE.head,lk=look(),i0=HD0,z=1.18,c=ctx,jd=(H.ja
  const scales=(p,x0,x1,y0,y1)=>{const dx=1.5*r,dy=S3*r,by=new Map();for(let i=Math.floor(x0/dx);i*dx<=x1;i++)for(let j=Math.floor(y0/dy)-1;j*dy<=y1;j++){const x=i*dx,y=(j+(i&1)/2)*dy,sh=shade(x,y);let g=by.get(sh);if(!g)by.set(sh,g=new Path2D());hex(g,x,y,1,0,r*.86)}
   c.save();c.fillStyle=lk.line;c.fill(p);c.clip(p);for(const [sh,g] of by){c.fillStyle=SKC[sh];c.fill(g)}c.restore()};
  const lip=lk.dark?lk.edge:lk.lid;
+ // (wince: the mouth shut tight, a short wavy line pulled down at its corners; the face is one piece, with no line from jaw to jaw)
+ if(H.wince){const f=new Path2D();f.moveTo(-52,4);f.bezierCurveTo(-58,-24,-40,-45,0,-46);f.bezierCurveTo(40,-45,58,-24,52,4);f.bezierCurveTo(54,26,26,37,0,37);f.bezierCurveTo(-26,37,-54,26,-52,4);f.closePath();
+  scales(nk,-R0,R0,22-R0,22+R0);scales(f,-58,58,-48,40);c.strokeStyle=lk.dark?lk.edge:tint(lk.edge,.9);c.lineWidth=2.6/z;c.beginPath();c.moveTo(-23,21);c.quadraticCurveTo(-19,13,-12,15);c.quadraticCurveTo(-6,18,0,15);c.quadraticCurveTo(6,12,12,15);c.quadraticCurveTo(19,13,23,21);c.stroke()}
+ else{
  scales(nk,-R0,R0,22-R0,22+R0);scales(jw,-56,56,2,40+jd);
  if(jd>.6){c.strokeStyle=edge;c.lineWidth=1.5/z;c.stroke(jw);c.fillStyle=lk.dark?P.morph.slate[1]:mixHex(P.tip,P.line,.3);c.fill(gape);c.strokeStyle=lip;c.lineWidth=2.4/z;c.stroke(lipJ)}
  scales(up,-58,58,-48,16);
- if(jd>.6){c.strokeStyle=lip;c.lineWidth=2.4/z}else{c.strokeStyle=lk.dark?lk.edge:lk.line;c.lineWidth=1.6/z}c.stroke(lipU);
+ if(jd>.6){c.strokeStyle=lip;c.lineWidth=2.4/z}else{c.strokeStyle=lk.dark?lk.edge:lk.line;c.lineWidth=1.6/z}c.stroke(lipU)}
  // the head's own markings: the stripe from each nostril toward its eye, the nostrils
  c.strokeStyle=tint(P.redHi,.85);c.lineWidth=2.6/z;c.beginPath();for(const sg of [-1,1]){c.moveTo(sg*12,-3);c.lineTo(sg*19,-10)}c.stroke();
  c.fillStyle=P.nostril;c.beginPath();for(const sg of [-1,1]){c.moveTo(sg*8+1.9,2);c.arc(sg*8,2,1.9,0,TAU)}c.fill();
  // the eyes, as in profile: orbit, rim, iris, vertical slit pupil (turned a little inward: it looks at us), glint, upper lid
  for(const sg of [-1,1]){c.save();c.translate(sg*33,-27);c.scale(ez,ez);
+  // (hid: the eye a hand is laid over, 1 the one on the side it faces: its lid alone, so nothing of the eye shows between the toes)
+  if(H.hid===sg){c.beginPath();c.ellipse(0,0,21,19.5,0,0,TAU);c.fillStyle=lk.lid;c.fill();c.strokeStyle=tint(P.outline,.8);c.lineWidth=1.4;c.stroke();c.restore();continue}
   c.beginPath();c.ellipse(0,0,21,19.5,0,0,TAU);c.fillStyle=lk.ring||lk.orbit;c.fill();c.strokeStyle=tint(P.outline,.8);c.lineWidth=1.4;c.stroke();
   c.beginPath();c.ellipse(0,0,17,16,0,0,TAU);c.fillStyle=P.eyeRim;c.fill();
   const g=c.createRadialGradient(0,0,2,0,0,14.5);g.addColorStop(0,P.iris);g.addColorStop(.75,P.iris);g.addColorStop(1,P.irisShade);
@@ -1707,6 +1713,10 @@ function figMarks(){const c=ctx,D2=Math.PI/180;c.save();c.fillStyle=c.strokeStyl
   // (the letters keep their own way round on a mirrored gecko; FIG.mb: the box they take, so the moss is laid under the gecko alone)
   if(kind==='zzz'){const [s]=v;c.scale(sd,1);c.lineJoin='miter';c.lineCap='butt';for(const [m,u,w] of [[.6,0,0],[.8,.95,-.9],[1,2.1,-1.95]]){const e=s*m/2,ox=sd*u*s,oy=w*s;c.lineWidth=s*m*.24;c.beginPath();c.moveTo(ox-e,oy-e);c.lineTo(ox+e,oy-e);c.lineTo(ox-e,oy+e);c.lineTo(ox+e,oy+e);c.stroke()}
    c.beginPath();const cx=ax+sd*x,cy=ay+y,xa=cx-sd*.5*s,xb=cx+sd*2.8*s;FIG.mb=[Math.min(xa,xb),cy-2.7*s,Math.max(xa,xb),cy+.5*s]}
+  // "shh" in small gold letters, drawn as strokes, the same way round on a mirrored gecko
+  if(kind==='shh'){const [h]=v;c.scale(sd,1);c.lineJoin='round';c.lineCap='round';c.lineWidth=h*.17;c.beginPath();
+   c.moveTo(h*.42,-h*.5);c.bezierCurveTo(h*.1,-h*.72,-h*.12,-h*.38,h*.2,-h*.3);c.bezierCurveTo(h*.52,-h*.2,h*.26,.12*h,-h*.02,-h*.08);
+   for(const x of [.72,1.42]){c.moveTo(h*x,-h);c.lineTo(h*x,0);c.moveTo(h*x,-h*.34);c.bezierCurveTo(h*(x+.1),-h*.66,h*(x+.44),-h*.66,h*(x+.44),-h*.3);c.lineTo(h*(x+.44),0)}c.stroke();c.beginPath()}
   c.fill();c.restore()}c.restore()}
 /* ---------- limbs and feet (design edit 25: scaled legs, a day gecko's toes) ----------
    As on a giant day gecko (Phelsuma), a leg wears the body's skin scales, smaller, in the same shades (a wallet's morph's
@@ -1899,8 +1909,8 @@ function placeTokens(){
    more tokens on the back than can stand apart, those left over keep their own scales */
 const POSE_GAP={one:2.3,ring:4.3};
 function poseSpread(){const keep=tokTile.slice(),on=ORD.filter(i=>tokTile[i]>=0),cv0=FIG.cover||[];if(on.length<(cv0.length?1:2))return keep;
- const S=z=>ROWS[TROW[z]].s,pm=MK>1,all=[];// (free: not under a limb laid over the back, with room for a mark's ring)
- const free=z=>{const [x,y]=tat(z),g=dBody*1.7;for(const [cx,cy,r] of cv0)if((x-cx)**2+(y-cy)**2<(r+g)**2)return false;return true};
+ const S=z=>ROWS[TROW[z]].s,pm=MK>1,all=[];// (free: not under a limb laid over the back, nor at the outline, with room for the whole of a mark's ring)
+ const free=z=>{const [x,y]=tat(z),g=dBody*1.7;if(Math.abs(TLT[z])>RW[TI[z]]/2-dBody*1.8)return false;for(const [cx,cy,r] of cv0)if((x-cx)**2+(y-cy)**2<(r+g)**2)return false;return true};
  for(const r of ROWS)for(const z of r.t)if(TCUT[z]<0&&(!cv0.length||free(z)))all.push(z);
  const lay=(D,strict)=>{const at=new Map(),used=[];
   for(const i of on){const c=keep[i],b=ROWS[TROW[c]].b;let best=-1,bc=1e9;
