@@ -196,7 +196,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .bw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(24px,4vw,48px)}
 .bw h3{margin:0 0 4px;font:600 15px Figtree,sans-serif;color:var(--ink)}.bw p{margin:0;max-width:46ch}.bw code{font-size:13px;color:var(--ink)}
 .foot h2{margin:0 0 16px;font:600 20px/1.2 Anybody,sans-serif;color:var(--ink)}.fend{margin:20px 0 0}.fend span{display:block}
-@media(max-width:860px){.fgrid,.folds,.bw{grid-template-columns:minmax(0,1fr)}.fgrid{gap:26px}}
+/* judge review #3, pick 5: with five findings, the 24-hour mark sits beside the looser rule (the two that say what SHED's rule
+   does) and the last one shown, October's earlier week, runs across both columns with its note beside it (findSync) */
+.fgrid>.fwide:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px);align-items:end}.fwide .fn{margin:0}#f5n a{position:relative}#f5n a::after{content:"";position:absolute;inset:-13px 0}
+@media(max-width:860px){.fgrid,.folds,.bw{grid-template-columns:minmax(0,1fr)}.fgrid{gap:26px}.fgrid>.fwide:not([hidden]){display:block}.fwide .fn{margin:10px 0 0}}
 .panel>p{margin:0;max-width:62ch;color:var(--mute);text-wrap:pretty}#tpf>#ptext{margin:16px 0 0;max-width:62ch;color:var(--mute);text-wrap:pretty}.panel>p.ovl{margin:12px 0;color:var(--ink);font-size:15px}
 .lps{max-width:1004px;margin:18px -12px 0;border-bottom:1px solid var(--line)}
 .lp,.lph{display:grid;grid-template-columns:minmax(0,1fr) 240px auto;grid-template-areas:"t s v";align-items:center;column-gap:24px;width:100%;padding:10px 12px}
@@ -381,6 +384,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <div id="f1" hidden><p class="fs" id="f1s"></p><p class="fn" id="f1n"></p></div>
   <div id="f2" hidden><p class="fs" id="f2s"></p><p class="fn" id="f2n"></p></div>
   <div id="f3" hidden><p class="fs" id="f3s"></p><p class="fn" id="f3n"></p></div>
+  <div id="f5" hidden><p class="fs" id="f5s"></p><p class="fn" id="f5n"></p></div>
   <div id="f4" hidden><p class="fs" id="f4s"></p><p class="fn" id="f4n"></p></div>
  </div>
  <p class="msrc"><span id="flab"></span><a class="hlink" href="#hw-labels">How we count</a><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
@@ -1930,12 +1934,17 @@ function markCounts(w){if(!MKR)return null;const b=w===7?MKR.week_mark&&MKR.week
 // one or two sentences: the test, and how it stands on this snapshot
 function markLine(w){const b=markCounts(w);if(!b)return '';const bar=`$${fmt(snap.rules.alive_reserve_usd)}`,m=w===7?'7-day':'24-hour',span=w===7?'a week':'a day',who=w===7?'':RTON?' day-one':'';
  const head=` A launch counts as lasting ${span} only if its pools also held ${bar} at its ${m} mark, which SHED reads on Solana itself.`;
+ // the 24-hour mark finding counts by trading alone (dayMark's N), so it also holds the launches read under the bar earlier in their
+ // first day (early), never tested at the mark: the fold names both, so "kept trading for a day" is one figure on the page
+ const dm=w===1?dayMark():null,early=dm&&dm.early>0?dm.early:0,lead=early?`${head} Of the ${fmt(dm.N)}${who} ${dm.N===1?'launch':'launches'} that kept trading for ${span} by trading alone, `:'';
+ if(early&&!b.trading)return `${lead}${dm.N===1?'it was':`all ${fmt(dm.N)} were`} read under ${bar} earlier in their first day.`;
  if(!b.trading)return `${head} No${who} launch has traded for ${span} yet.`;
  const parts=[`${b.passed?fmt(b.passed):'none'} passed`,`${b.failed?fmt(b.failed):'none'} failed`,...(b.unknown?[`${fmt(b.unknown)} could not be checked`]:[])],
-  one=b.passed?'it passed':b.failed?'it failed':'it could not be checked',
-  tl=b.tested?`${b.tested===b.trading&&b.tested>1?'all ':''}${fmt(b.tested)} ${b.tested===1?`has been tested: ${one}`:`have been tested: ${parts.length>2?`${parts[0]}, ${parts[1]} and ${parts[2]}`:parts.join(' and ')}`}`:'none has been tested yet';
+  one=b.passed?'it passed':b.failed?'it failed':'it could not be checked',pl=parts.length>2?`${parts[0]}, ${parts[1]} and ${parts[2]}`:parts.join(' and '),
+  tl=b.tested?`${b.tested===b.trading&&b.tested>1?'all ':''}${fmt(b.tested)} ${b.tested===1?`has been tested: ${one}`:`have been tested: ${pl}`}`:'none has been tested yet';
  const wait=b.pending?`; ${fmt(b.pending)} ${b.pending===1?'waits':'wait'} for a later refresh`:'';
  const still=b.unknown||b.pending?` ${b.unknown&&b.pending?'Those not checked and those waiting count':b.unknown?(b.unknown===1?'The one not checked counts':'Those not checked count'):(b.pending===1?'The one waiting counts':'Those waiting count')} as lasting, as before the test.`:'';
+ if(early)return `${lead}${fmt(early)} ${early===1?'was':'were'} read under ${bar} earlier in their first day; ${b.tested===b.trading?`the other ${fmt(b.trading)} ${b.trading===1?`was tested at the mark: ${one}`:`were tested at the mark: ${pl}`}`:`of the other ${fmt(b.trading)}, ${tl}`}${wait}.${still}`;
  return `${head} Of the ${fmt(b.trading)}${who} ${b.trading===1?'launch':'launches'} that traded for ${span}, ${tl}${wait}.${still}`}
 const wilson=(k,n)=>{const z=1.959964,p=k/n,z2=z*z,den=1+z2/n,c=(p+z2/(2*n))/den,h=z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/den;return[Math.max(0,c-h),Math.min(1,c+h)]},
  pc1=v=>{const x=v*100;return x===0?'0':x<.05?'under 0.1':x.toFixed(1)},rng1=(k,n,k0=k)=>{const lo=wilson(k0,n)[0],hi=wilson(k,n)[1],dn=Math.floor(lo*1000+1e-9)/10,up=Math.ceil(hi*1000-1e-9)/10;return dn===0?`95%: up to ${up.toFixed(1)}%`:`95%: ${dn.toFixed(1)}–${up.toFixed(1)}%`};
@@ -2336,14 +2345,19 @@ function drawGeckoCard(shot){
  c.fillStyle=P.ink;y+=18;for(const l of wrapLines(c,line,W0)){c.fillText(l,40,y+=Math.round(fz*1.17))}
  // the callout's own split of "trading now", as by the gecko's back
  if(unk){const u=`${fmt(trading-unk)} still trading + ${fmt(unk)} trading, liquidity unknown`;c.fillStyle=P.mute;fitFont(c,u,W0,20,500,'Figtree');c.fillText(u,40,y+=30)}
+ // the 24-hour mark finding, in one line (judge review #3, pick 5), only where October's block still ends clear of the labels line
+ // with it (its lowest baseline at 530 at most, against 568): today 515; a liquidity-unknown line (+30) or a two-line subtitle (+22) hides it
+ const e=oct?pfEst():null,hd=oct?`In an earlier week, ${oct.span}, SHED picked ${fmt(oct.n)}${e?` of ${e}`:''} Pump.fun launches at random. Still trading:`:'';
+ c.font='500 20px Figtree, sans-serif';const octH=oct?30+wrapLines(c,hd,W0).length*26+64+26:0;
+ const dm=sample?null:dayMark(),dmOn=markShown(dm)&&y+30+octH<=530;
+ if(dmOn){const l=`Since ${dayOf(snap.window_start)}: ${fmt(dm.N)} kept trading a day, ${fmt(dm.b.passed)} still held ${dm.bar}.`;c.fillStyle=P.mute;fitFont(c,l,W0,20,500,'Figtree');c.fillText(l,40,y+=30)}
  // October's finding: one earlier week, followed onchain for 30 days
  if(oct){c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(40,y+24.5);c.lineTo(40+W0,y+24.5);c.stroke();
-  const e=pfEst(),hd=`In an earlier week, ${oct.span}, SHED picked ${fmt(oct.n)}${e?` of ${e}`:''} Pump.fun launches at random. Still trading:`;
   c.fillStyle=P.mute;c.font='500 20px Figtree, sans-serif';y+=30;for(const l of wrapLines(c,hd,W0))c.fillText(l,40,y+=26);
   y+=64;[[oct.k1,'a day later'],[oct.k7,'a week later'],[oct.k30,'30 days later']].forEach(([v,l],q)=>{const cx=40+q*178;c.fillStyle=P.skinLight;fitFont(c,fmt(v),165,60,800,'Anybody');c.fillText(fmt(v),cx,y);c.fillStyle=P.mute;fitFont(c,l,165,20,500,'Figtree');c.fillText(l,cx,y+26)})}
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
  {const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,604);c.drawImage(cgImg,40+c.measureText(lbl).width+10,585,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,604)}
- cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
+ cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` ${markSay(dm)}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#dsrc').hidden=false;$('#cardtxt').textContent=cardTxt;
  // the post (storyteller's 1f): the closing count only, counted as the closing sentence counts it (October stays on the picture)
  {let al=0,au=0,nn=0;for(const t of toks)if(t.L<=DAYS){nn++;if(t.D>DAYS){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
@@ -2642,6 +2656,17 @@ const pfEst=()=>{const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],v=r&
 const pct=(a,b)=>b?(100*a/b).toFixed(a/b<.1?1:0)+'%':'none';
 const T0s=()=>LIVE?Date.parse(snap.window_start):0;
 const SNAP_ALL=LIVE?snap.tokens.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L)).map(x=>({lp:x.lp,L:T0s()+x.L*DAYMS,D:x.D==null?null:T0s()+(x.Dt??x.D)*DAYMS,rt:x.rt===1})):[];
+// a day old at a time, and lasted a day by trading alone (D is Dt where the chain dated the drop-off earlier): the wallet comparison's
+// test, and the 24-hour mark finding's count of launches that kept trading a day
+const snapDay=(x,at)=>x.L<=at-DAYMS,snapLasted=x=>x.D==null||x.D-x.L>DAYMS;
+/* the 24-hour mark finding (judge review #3, pick 5; data-analyst's wording, 5 Dec): N day-one launches (rt 1) at least a day
+   old at the snapshot that lasted a day by trading alone, on SNAP_ALL's basis, against rule_check's counts at the mark (b);
+   early: those read under the bar before their mark, so never tested at it. null without the test or the day-one sample;
+   markShown: the finding and the gecko card's line show only on enough launches read, few waiting, and counts that agree */
+function dayMark(){const b=RTON?markCounts(1):null;if(!b)return null;const at=Date.parse(snap.generated_at),N=SNAP_ALL.filter(x=>x.rt&&snapDay(x,at)&&snapLasted(x)).length;
+ return Number.isFinite(at)?{b,N,early:N-b.trading,bar:`$${fmt(snap.rules.alive_reserve_usd)}`}:null}
+const markShown=m=>!!m&&m.b.tested>=30&&m.b.pending<=m.b.tested/10&&m.early>=0,
+ markSay=m=>`Of the ${fmt(m.N)} launches ${SAMPLED>N0&&!RC?'shown':'SHED followed'} that kept trading for a day, ${fmt(m.b.passed)} still held ${m.bar} in their pools at the 24-hour mark.`;
 /* ---------- the wallet, in facts: what's still trading, what stopped and the SOL in its accounts, and the wallet against
    everyone SHED follows (SHED's comparison under the same rule, computed here from the lookup and the snapshot). SHED's
    launches are judged here as the wallet's tokens are, by trading: their drop-off from trading alone (Dt where the chain
@@ -2674,7 +2699,7 @@ function wFacts(j,list,sample){
  $('#wsrc').hidden=!!sample&&mine.length<5;$('#wsrct').textContent=sample?"This sample wallet's tokens are made up. \"Still trading\" and \"stopped trading\" are SHED's labels; SHED's side of the comparison is from CoinGecko data.":`"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data${lqAll()?" and SHED's reads of pools on Solana":''}; the SOL figure is read from Solana RPC.`;
  if(sample&&mine.length<5)$('#wvs').textContent='These tokens and figures are made up. For a real wallet, SHED compares its launchpad tokens with the launches SHED follows on the same launchpads, under the same rule.';
  else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with the launches it follows once at least 5 of them launched since ${dayOf(from)} on launchpads SHED follows; ${who==='your'?'you have':'this wallet has'} ${fmt(mine.length)}.`;
- else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&Math.abs(x.D-x.L-H)<9e4),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>x.L<=at-DAYMS,lasted=x=>x.D==null||x.D-x.L>DAYMS;
+ else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&Math.abs(x.D-x.L-H)<9e4),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>snapDay(x,at),lasted=snapLasted;
   const mH=mine.filter(held).length,mJ=mine.filter(x=>day(x)),mL=mJ.filter(lasted).length,eH=ev.filter(held).length,eJ=ev.filter(x=>day(x,snapNow)&&(!RTON||x.rt)),eL=eJ.filter(lasted).length;
   // tokens from several launchpads: each launchpad's share among the launches SHED follows, weighted by this wallet's tokens there (SHED samples every launchpad at the same number an hour, so a plain total would not match the wallet's mix)
   const by={};for(const x of ev)(by[x.lp]??=[]).push(x);
@@ -2917,7 +2942,9 @@ function censusLine(c){
    October tab use, with their guards (data-analyst's corrections, 5 Dec). Each hides on its own; the section and its links
    in the top bar hide when all four do. They are about the launches SHED follows, so a wallet's view keeps them */
 function findSet(i,s,n=[]){const box=$('#f'+i);box.hidden=!s;if(!s)return;$(`#f${i}s`).textContent=s;$(`#f${i}n`).replaceChildren(...n)}
-function findSync(){const any=[1,2,3,4].some(i=>!$('#f'+i).hidden);$('#findings').hidden=!any;for(const a of document.querySelectorAll('.navf'))a.hidden=!any}
+function findSync(){const on=[...document.querySelectorAll('.fgrid>div')].filter(d=>!d.hidden),any=on.length>0;$('#findings').hidden=!any;
+ // an odd one out, in document order, runs across both columns rather than leave half a row empty
+ for(const d of document.querySelectorAll('.fgrid>div'))d.classList.toggle('fwide',on.length%2===1&&on.length>1&&d===on[on.length-1]);for(const a of document.querySelectorAll('.navf'))a.hidden=!any}
 const tabLink=(txt,m)=>{if(m&&!MV)return document.createTextNode(txt);const a=document.createElement('a');a.href='#survival';a.textContent=txt;a.addEventListener('click',()=>tabTo(m));return a};
 function findings(){const wd=n=>['','one','two','three','four','five','six','seven','eight','nine'][n]||fmt(n),vb=v=>v===1?'was':'were';
  // 2. the rows' first column, over launchpads with at least WEEK_MIN launches judged: the low end where a row shows a range
@@ -2932,6 +2959,13 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
    s=`A looser rule would count ${fmt(L)} of the ${fmt(m)} launches SHED followed that were ${when} as still trading. SHED's rule counts ${fmt(M)}.`;
    n=[`Looser: $${fmt(r.liquidity_usd)} of liquidity and $${fmt(r.volume_24h_usd)} traded in a day, as CoinGecko reports them. SHED's: ${same?`$${fmt(b.liquidity_usd)} of each`:`$${fmt(b.liquidity_usd)} of liquidity and $${fmt(b.volume_24h_usd)} traded`}, with liquidity read on Solana.${k?` ${fmt(k)} more couldn't be judged both ways and are in neither count.`:''}`]}
   findSet(3,s,n)}
+ // 5. liquidity at the 24-hour mark (judge review #3, pick 5): of the launches that lasted a day by trading alone, how many still
+ // held the bar in their pools at the mark; How we count's fold (markLine) tells the same counts the same way
+ {const m=dayMark();let s=null,n=[];
+  if(markShown(m)){const {b,N,early,bar}=m,lf=b.lasted_if_unknown_failed,a=document.createElement('a');a.href='#howk';a.textContent='Liquidity at the 24-hour mark';
+   s=markSay(m);
+   n=[`${fmt(b.failed)} held less at the mark${early?`, and ${fmt(early)} ${early===1?'was':'were'} read under ${bar} earlier in their first day`:''}${b.unknown?`; ${fmt(b.unknown)} couldn't be checked`:''}${b.pending?`; ${fmt(b.pending)} ${b.pending===1?'waits':'wait'} to be read`:''}. By trading alone ${fmt(N)} of the ${fmt(b.judged)} would count as lasting a day; with the test, ${fmt(b.lasted)}${Number.isFinite(lf)&&lf<b.lasted?` (${fmt(lf)} if those not checked failed)`:''}. Launches picked at a random time in their hour; pools read on Solana by SHED. `,a,' in How we count.']}
+  findSet(5,s,n)}
  // 4. October's week, Pump.fun: launches CoinGecko couldn't find count as dropped off, and both ways of counting must agree on who lasted
  {const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],K=['1','7','30'],A=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_as_dead,g=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_left_out;let s=null,n=[];
   if(r&&r.fit_for_page===true&&SS30.window&&K.every(a=>A(a)&&g(a)&&A(a).n>0&&g(a).n>0&&A(a).k===g(a).k)){
@@ -2941,7 +2975,7 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
   findSet(4,s,n)}
  $('#flab').textContent=`"Still trading" and "dropped off" are SHED's labels from CoinGecko data${LIVE&&snap.rules&&snap.rules.liquidity_onchain_scope==='volume_24h_usd'?" and SHED's reads of pools on Solana":''}, not CoinGecko fields.`;
  findSync()}
-try{findings()}catch(e){for(const i of [2,3,4])findSet(i,null);findSync()}
+try{findings()}catch(e){for(const i of [2,3,4,5])findSet(i,null);findSync()}
 // a link to one of How we count's folds opens it, and the browser then scrolls to it (the top bar's link leaves the folds as they are)
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t=a&&document.getElementById(a.getAttribute('href').slice(1));if(t&&t.localName==='details'&&!t.hidden)t.open=true});
 // the top bar's "Check your wallet" (design edit 21): brings the wallet check into view, if it isn't, and puts the cursor in the
