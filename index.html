@@ -43,6 +43,8 @@ const SPECIES={
   // the ants that carry old tails away (design edit 3): bark browns, the body in the darkest, the legs and a thin rim in a
   // mid brown so an ant still reads on the dark foot of the tree; never red (still trading) and never pale (dead)
   ant:'#140B05',antLeg:'#4A341C',antSheen:'#6B4F2C',
+  // the wallet card's poses (design edit 19): warm sun on the bark under the push-up, the shaft of light behind the dramatic pose
+  sun:'#B98A3A',
   // the gecko: three shades of scale, the line between scales, limbs, eyes, toe pads
   scales:['#7AA820','#709D18','#669114'],tileLine:'#3E5A0B',outline:'#2A3D07',limb:'#709D18',limbEdge:'#3E5A0B',
   nostril:'#24340A',eyeRim:'#3A3206',iris:'#C2AE30',irisShade:'#877616',pupil:'#120804',glint:'#FFFDE8',pad:'#CDD490',
@@ -364,7 +366,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <canvas id="cc" width="1200" height="630"></canvas>
  <p class="sr" id="cardtxt"></p>
  <p class="dcap" id="dcap" aria-hidden="true" hidden></p>
- <div class="dact"><button class="btn share" id="share" type="button" aria-describedby="sharehow">Share on X</button><button class="btn ghost" id="svimg" type="button">Save image</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a><button class="btn ghost addr" id="copyaddr" type="button" hidden>Copy address <code id="mint"></code></button></div>
+ <div class="dact"><button class="btn share" id="share" type="button" aria-describedby="sharehow">Share on X</button><button class="btn ghost" id="svimg" type="button">Save image</button><button class="btn ghost" id="posebtn" type="button" hidden>Change pose</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a><button class="btn ghost addr" id="copyaddr" type="button" hidden>Copy address <code id="mint"></code></button></div>
  <p class="sr" id="sharehow">Copies the card picture, then opens a post on X in a new tab.</p>
  <p class="dmsg"><output id="copied"></output></p>
  <p class="dsrc"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
@@ -1195,7 +1197,7 @@ function build(){
 }
 
 /* ---------- canvases ---------- */
-const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),bgc=bg.getContext('2d'),pile=document.createElement('canvas'),pc=pile.getContext('2d');
+const stage=$('#stage'),cv=$('#cv');let ctx=cv.getContext('2d');const bg=document.createElement('canvas'),bgc=bg.getContext('2d'),pile=document.createElement('canvas'),pc=pile.getContext('2d');
 function leaf(c,x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(l*.3,-w,l*.72,-w*.8,l,0);c.bezierCurveTo(l*.72,w*.8,l*.3,w,0,0);c.fillStyle=col;c.fill();c.strokeStyle=tint(P.vein,.08);c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.lineTo(l*.96,0);for(let i=1;i<7;i++){const p=l*i/7,v=w*.55*Math.sin(Math.PI*i/7);c.moveTo(p,0);c.lineTo(p+l*.08,-v);c.moveTo(p,0);c.lineTo(p+l*.08,v)}c.stroke();c.restore()}
 function paintBg(){const c=bgc,r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=P.bark;c.fillRect(0,0,W,H);
  // bark: bands of the three bark browns, fine wavy grain with a few highlights, dark fissures, leaves at the edges, litter at the foot
@@ -1216,18 +1218,66 @@ function resize(){
 // the shoulders, so the neck has to swing out and bend back to meet it: this is the gentlest way, one even bend out and one
 // even bend back. A share growing at a steady rate left a kink at the widest part of the head, where scales overlapped
 const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2+q*(t-q)-(t-q)*(t-q)/2)/t:1};
+/* the wallet card's poses (design edit 19, atomiquest's picks on round 10, 5 Dec). Card only: the main scene and a wallet's scene keep
+   the upright climber, since height on the back is age there. Each pose bends our own gecko's spine and limbs, so the skin, the
+   morph and the red and pale scales go with it scale by scale; nothing is traced or copied. The address picks the first (seeded as
+   the morph is); "Change pose" steps through them. Nothing about a pose is stored or sent.
+   bend: [from, to, radians] spread evenly along the spine in body lengths (snout 0, vent 1, tail tip about 2.07), laid out again from
+   anchor so every segment keeps its length. headA: the head's turn. legs: [upper limb, forearm or shin, hand or foot] as angles from
+   straight out (0) toward the head (+) or the tail (-), a length factor (a reach) and the toes' spread. eyes: lid cover, left and
+   right. sh: the shadow's offset (the light). lift: the chest raised off the bark (push-up), its shadow reaching lift times further
+   at the head. marks: motion marks, [from, to, side, count] lines beside the spine. card: the angle on the card, a patch of sun,
+   a shaft of light, no leaf (am: the angle when mirrored). Every pose passes the overlap check at 1, 11 and 60 tokens (docs/PLAN.md, design edit 19) */
+const POSES=[{name:'climbing'},
+ {name:'doing a push-up display',sh:[-10,-2],lift:3.5,liftA:.6,liftTo:.75,eyes:[.1,.1],
+  legs:{fL:[.15,.15,.6,1.35,1.3],fR:[.15,.15,.6,1.35,1.3],hL:[.6,-1.3,-.9,1,1],hR:[.6,-1.3,-.9,1,1]},card:{a:-.8,sun:[860,300,300],leaf:false}},
+ {name:'waving its tail',anchor:.45,bend:[[.3,.85,.45],[1,1.3,-1.5],[1.3,1.66,2.9],[1.66,2.07,.4]],headA:.6,marks:[[1.08,1.32,1,3],[1.42,1.68,-1,3]],card:{a:-.9,am:-.45}},
+ {name:'striking a dramatic pose',anchor:.55,bend:[[.28,.6,.6],[.6,.95,-.75],[1,1.5,1.1],[1.5,2.07,-.3]],headA:-.6,eyes:[.4,.4],
+  legs:{fR:[1.25,1.45,1.55,1.5,1.7],fL:[-.5,-1.7,-2,1.25,1.3],hL:[.7,-.9,-.5,1.3,1.4],hR:[-.95,-1.2,-1.35,1.45,1.3]},card:{a:-.3,leaf:false,shaft:true}}];
+let POSE=null,WPOSE=0;
+const poseStart=key=>mul(hsh('shed-pose|'+key)*4294967296|0)()*POSES.length|0;
+// the pose on the wallet card; a gecko whose tail curls the other way (MORPH.curl) strikes it mirrored, so no bend runs into the curl
+function cardPose(){const z=WPOSE?POSES[WPOSE]:null,L=z&&z.legs;if(!z||!(MORPH&&MORPH.curl<0))return z;
+ return{...z,card:{...z.card,a:z.card.am??z.card.a},bend:z.bend&&z.bend.map(([a,b,r])=>[a,b,-r]),headA:-(z.headA||0),eyes:z.eyes&&[z.eyes[1],z.eyes[0]],marks:z.marks&&z.marks.map(([a,b,sg,n])=>[a,b,-sg,n]),legs:L&&{fL:L.fR,fR:L.fL,hL:L.hR,hR:L.hL}}}
 function pose(){
  const px=BX[ipv],py=BY[ipv];
  for(let i=0;i<M;i++){let x=BX[i],y=BY[i];if(i<ipv){const a=headA*neck(Math.min(1,(ipv-i)/(ipv*.6))),c=Math.cos(a),s=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*s;y=py+dx*s+dy*c}X[i]=x;Y[i]=y}
+ if(POSE&&POSE.bend)bendSpine();
  // the tail sways by turning slightly about the vent (a sideways push point by point would bend the curl out of shape); as it
  // cracks, its end shivers about the break plane
- if(!RM){const turn=(i0,a0,ease)=>{const vx=X[i0],vy=Y[i0];for(let i=i0+1;i<M;i++){const a=a0*smooth(Math.min(1,(i-i0)/ease)),c=Math.cos(a),s=Math.sin(a),dx=X[i]-vx,dy=Y[i]-vy;X[i]=vx+dx*c-dy*s;Y[i]=vy+dx*s+dy*c}};
+ if(!RM&&!POSE){const turn=(i0,a0,ease)=>{const vx=X[i0],vy=Y[i0];for(let i=i0+1;i<M;i++){const a=a0*smooth(Math.min(1,(i-i0)/ease)),c=Math.cos(a),s=Math.sin(a),dx=X[i]-vx,dy=Y[i]-vy;X[i]=vx+dx*c-dy*s;Y[i]=vy+dx*s+dy*c}};
   turn(ib,.022*Math.sin(time*.9),24);if(crack>=0)turn(iK,.02*Math.sin(time*22*TAU),8)}
  for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=X[b]-X[a],ty=Y[b]-Y[a],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}
- // HK: how much more than at rest the neck bends at each point as the head turns, for the scales there (skinTiles)
- for(let i=1;i<ipv;i++)HK[i]=headA?((NX[i-1]*NY[i+1]-NY[i-1]*NX[i+1])-(BNX[i-1]*BNY[i+1]-BNY[i-1]*BNX[i+1]))/(2*STEP):0;
+ // HK: how much more than at rest the neck bends at each point as the head turns, for the scales there (skinTiles); with a pose,
+ // all along the spine
+ for(let i=1;i<(POSE?M-1:ipv);i++)HK[i]=headA||POSE?((NX[i-1]*NY[i+1]-NY[i-1]*NX[i+1])-(BNX[i-1]*BNY[i+1]-BNY[i-1]*BNX[i+1]))/(2*STEP):0;
 }
+// a pose's bends, each spread evenly over its stretch of the spine, laid out again from the anchor so every segment keeps its length
+function bendSpine(){const th=new Float32Array(M),dl=new Float32Array(M),nx=new Float32Array(M),ny=new Float32Array(M),a0=Math.round((POSE.anchor??.5)*Lb/STEP);
+ for(let i=0;i<M-1;i++){th[i]=Math.atan2(Y[i+1]-Y[i],X[i+1]-X[i]);dl[i]=Math.hypot(X[i+1]-X[i],Y[i+1]-Y[i])}
+ const kap=i=>{let q=0;const s=(i+.5)*STEP;for(const [s0,s1,a] of POSE.bend){const A=s0*Lb,B=s1*Lb;if(s>=A&&s<B)q+=a/(B-A)}return q*STEP};
+ nx[a0]=X[a0];ny[a0]=Y[a0];
+ for(let i=a0,A=0;i<M-1;i++){const k0=kap(i),a=th[i]+A+k0/2;nx[i+1]=nx[i]+Math.cos(a)*dl[i];ny[i+1]=ny[i]+Math.sin(a)*dl[i];A+=k0}
+ for(let i=a0-1,A=0;i>=0;i--){const k0=kap(i),a=th[i]+A-k0/2;nx[i]=nx[i+1]-Math.cos(a)*dl[i];ny[i]=ny[i+1]-Math.sin(a)*dl[i];A-=k0}
+ X.set(nx);Y.set(ny)}
 /* ---------- drawing ---------- */
+// a pose's motion marks, as a field sketch marks a movement: short lines beside the outline, on the side it moves from, each a
+// little further out and shorter than the one before; in the page's hint colour, darker than the pale of the dead
+function poseMarks(){ctx.save();ctx.strokeStyle=P.hint;ctx.lineCap='round';ctx.lineJoin='round';
+ for(const [f0,f1,sg,n] of POSE.marks){const i0=Math.round(f0*Lb/STEP),i1=Math.min(tailEnd,Math.round(f1*Lb/STEP));
+  for(let q=0;q<n;q++){const cut=(i1-i0)*q*.17,a=Math.round(i0+cut),b=Math.round(i1-cut*.6),d=12+q*13;ctx.lineWidth=5-q;ctx.beginPath();
+   for(let i=a;i<=b;i++){const h=(WA[i]||RW[i])/2+d;i===a?ctx.moveTo(X[i]+NX[i]*h*sg,Y[i]+NY[i]*h*sg):ctx.lineTo(X[i]+NX[i]*h*sg,Y[i]+NY[i]*h*sg)}ctx.stroke()}}
+ ctx.restore()}
+// the push-up's raised chest throws a longer shadow, swept from the hips (still on the bark) to the head and arms. It is drawn in
+// one colour on a canvas of its own, then softened by drawing it small and scaling it up (ctx.filter's blur is missing before
+// Safari 18)
+function liftShadow(sh){const L=POSE.lift,ip=Math.round(POSE.liftTo*Lb/STEP),c0=ctx,o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;
+ ctx=o.getContext('2d');ctx.setTransform(c0.getTransform());
+ try{for(let q=0;q<=16;q++){const f=q/16;ctx.save();ctx.translate(sh[0]*(1+f*L),sh[1]*(1+f*L));skin(Math.round(ip*(1-.75*f)));ctx.fill();ctx.restore()}
+  ctx.translate(sh[0]*(1+.75*L),sh[1]*(1+.75*L));legs();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-in';ctx.fillStyle=P.shadow;ctx.fillRect(0,0,o.width,o.height)}
+ finally{ctx=c0}
+ const z=4,s=document.createElement('canvas');s.width=Math.ceil(o.width/z);s.height=Math.ceil(o.height/z);const g=s.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(o,0,0,s.width,s.height);
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=POSE.liftA;ctx.imageSmoothingQuality='high';ctx.drawImage(s,0,0,o.width,o.height);ctx.restore()}
 function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=b;i>=a;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.closePath()}
 function legs(){
  ctx.lineCap='round';ctx.lineJoin='round';const pads=[],lk=look();
@@ -1237,10 +1287,13 @@ function legs(){
   const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55;
   // diagonal stride: same-side front and hind legs are posed opposite; widths taper from upper limb to wrist. The open side
   // (arm reaching forward, leg back) is the left, where the band labels are, so they sit clear of the elbow and knee
-  const [u,l,hd,L1,L2,TLn,W1,W2,ang,len]=front?[dir(.35-.25*sg+wob,tx,ty),dir(1.15+.15*sg-wob,-tx,-ty),dir(.75,-tx,-ty),36,31,21,26,16,[-1.2,-.6,0,.6,1.15],[.62,.92,1,.95,.7]]
+  let [u,l,hd,L1,L2,TLn,W1,W2,ang,len]=front?[dir(.35-.25*sg+wob,tx,ty),dir(1.15+.15*sg-wob,-tx,-ty),dir(.75,-tx,-ty),36,31,21,26,16,[-1.2,-.6,0,.6,1.15],[.62,.92,1,.95,.7]]
    :[dir(.3-.25*sg+wob,-tx,-ty),dir(1.2-.15*sg-wob,tx,ty),dir(.7,tx,ty),42,35,23,26,16,[-1.1,-.5,.05,.55,1.05],[.6,.88,1,1.05,.72]];
+  // a pose sets the limb's own angles (POSES)
+  const pl=POSE&&POSE.legs&&POSE.legs[(front?'f':'h')+(sg>0?'L':'R')],spr=pl?pl[4]:1;
+  if(pl){const V=a=>[ux*Math.cos(a)-tx*Math.sin(a),uy*Math.cos(a)-ty*Math.sin(a)];u=V(pl[0]);l=V(pl[1]);hd=V(pl[2]);L1*=pl[3];L2*=pl[3]}
   const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
-  for(let q=0;q<5;q++){const a=ang[q]*sg,c=Math.cos(a),s=Math.sin(a),dx=hd[0]*c-hd[1]*s,dy=hd[0]*s+hd[1]*c,ln=TLn*len[q];toes.push([wx+dx*ln*.9,wy+dy*ln*.9,Math.atan2(dy,dx)]);pads.push(toes[q])}
+  for(let q=0;q<5;q++){const a=ang[q]*sg*spr,c=Math.cos(a),s=Math.sin(a),dx=hd[0]*c-hd[1]*s,dy=hd[0]*s+hd[1]*c,ln=TLn*len[q];toes.push([wx+dx*ln*.9,wy+dy*ln*.9,Math.atan2(dy,dx)]);pads.push(toes[q])}
   for(const [col,e] of [[lk.limbEdge,4],[lk.limb,0]]){ctx.strokeStyle=col;ctx.fillStyle=col;
    ctx.lineWidth=W1+e;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
    ctx.beginPath();ctx.ellipse((sx+ex)/2,(sy+ey)/2,L1*.55+e/2,15+e/2,Math.atan2(u[1],u[0]),0,TAU);ctx.fill()
@@ -1290,7 +1343,7 @@ function draw(){
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
  const br=RM?0:Math.sin(time*2.1)*.035*(1+(SINCE>=0&&SINCE<3?Math.sin(Math.PI*SINCE/3):0)),end=tailEnd;
  for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i>gK&&i<=end&&end-i<Math.min(24,end-gK))WO[i]*=Math.max(.06,(end-i)/Math.min(24,end-gK));LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
- ctx.save();ctx.translate(4,9);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();ctx.restore();
+ {const sh=POSE&&POSE.sh||[4,9];ctx.save();ctx.translate(sh[0],sh[1]);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();ctx.restore();if(POSE&&POSE.lift)liftShadow(sh)}
  legs();
  // the skin: the line between scales underneath, then every scale, coloured by what it holds
  skin(end);ctx.fillStyle=look().line;ctx.fill();
@@ -1300,6 +1353,7 @@ function draw(){
  skinTiles(end);
  skin(end);ctx.strokeStyle=tint(look().edge,.8);ctx.lineWidth=1.4;ctx.stroke();
  head();
+ if(POSE&&POSE.marks)poseMarks();
  if(!NOLAB)bands();
  falling();
  // scales in the tails on the ground. One the ants have carried off has no place on the scene any more (VIS 4): it can't be
@@ -1447,8 +1501,9 @@ function skinTiles(end){
    put(t,0)}
   else if(lg)put(t,0);
   const [x,y,tx,ty]=tat(t);
-  // where the neck bends as the head turns, a scale on the inside of the bend makes room (HK, from pose)
-  const hk=n<ipv?HK[n]*TLT[t]:0,r=TRD[t]*.86*(hk>0?Math.max(.45,1-hk):1);
+  // where the neck bends as the head turns, a scale on the inside of the bend makes room (HK, from pose). A pose's gentler bends
+  // fit in the room the scales keep between them, so with a pose a scale gives way only to a bend beyond 0.1
+  const hk=POSE?HK[n]*TLT[t]-.1:n<ipv?HK[n]*TLT[t]:0,r=TRD[t]*.86*(hk>0?Math.max(.45,1-hk):1);
   // on a tail growing back, only the scales that lie whole inside its tapering tip (its width where the scale ends)
   if(tr&&end<M-1){const nn=Math.min(end,n+Math.ceil(r/STEP));if(end-nn<Math.min(24,end-gK)&&(ct>=0||Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r>WO[nn]/2))continue}
   // a scale the outline cuts is skin, never a token's
@@ -1495,8 +1550,8 @@ function head(){
  for(const sg of [1,-1]){let h=WA[ino]*.3*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU);h=(WA[iea]/2-6)*sg;x=X[iea]+NX[iea]*h;y=Y[iea]+NY[iea]*h;ctx.moveTo(x+3.2*Math.cos(eaa),y+3.2*Math.sin(eaa));ctx.ellipse(x,y,3.2,2.2,eaa,0,TAU)}ctx.fill();
  let lid=0;
  if(!RM){if(time>nextBlink){blinkT=time;blinkD=.18;nextBlink=time+2.5+Math.random()*4}const b=(time-blinkT)/blinkD;if(b<1)lid=Math.sin(b*Math.PI);if(crack>=0&&crack<.45)lid=Math.max(lid,Math.sin(crack/.45*Math.PI))}
- const cov=RM?.3:lidB+(1-lidB)*lid,lk=look();
- for(const sg of [1,-1]){const ux=NX[ie]*sg,uy=NY[ie]*sg,h=WA[ie]/2-11,ex=X[ie]+ux*h,ey=Y[ie]+uy*h;
+ const cov0=RM?.3:lidB+(1-lidB)*lid,lk=look();
+ for(const sg of [1,-1]){const cov=POSE&&POSE.eyes?POSE.eyes[sg>0?0:1]:cov0;const ux=NX[ie]*sg,uy=NY[ie]*sg,h=WA[ie]/2-11,ex=X[ie]+ux*h,ey=Y[ie]+uy*h;
   // orbit (its inner half reads as the brow ridge), rim, iris, vertical slit pupil, glint, then the upper lid sliding outward
   ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,0,TAU);ctx.fillStyle=lk.ring||lk.orbit;ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,sg>0?-.35:Math.PI-.35,sg>0?Math.PI+.35:TAU+.35);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
   ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
@@ -1922,6 +1977,7 @@ function drawCard(t,logo){
  // the post: one sentence, the token's own card link, the credit; sample data goes without a cashtag or the credit
  setPost(isSample()?"A made-up token from SHED's sample data. The real launches are at the link.":tokenLine(t,dd,a,true),shareUrl(t),!isSample(),true);
  // Copy address: the short address on the button, the whole one in its name (hidden for sample data and tokens without one)
+ $('#posebtn').hidden=true;
  {const ca=$('#copyaddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?short(mint):'';
   if(mint){ca.title=mint;ca.setAttribute('aria-label','Copy address '+mint)}else{ca.removeAttribute('title');ca.removeAttribute('aria-label')}}
  viewLink(t)}
@@ -1994,10 +2050,11 @@ async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Tok
    stage canvas resized for the moment (as a window resize would), copied out trimmed to what was drawn, then the scene is
    put back and redrawn. Eyes open, head straight. */
 const SHOT=1.15;
-function geckoShot(){
+// pz: a pose for the wallet card (POSES), set only while the picture is drawn
+function geckoShot(pz=null){
  playing=false;if(DQ<1){DQ=1;slowN=0;resize()}started=true;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();hover=-1;tip.hidden=true;
- const keep={w:cv.width,h:cv.height,dpr,k,ox,oy,headA,blinkT};headA=0;blinkT=-9;tailNow();pose();
- let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<M;i++){const h=(RW[i]||0)/2+110;x0=Math.min(x0,X[i]-h);x1=Math.max(x1,X[i]+h);y0=Math.min(y0,Y[i]-h);y1=Math.max(y1,Y[i]+h)}
+ const keep={w:cv.width,h:cv.height,dpr,k,ox,oy,headA,blinkT};POSE=pz;headA=pz&&pz.headA||0;blinkT=-9;tailNow();pose();
+ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<M;i++){const h=(RW[i]||0)/2+(pz?190:110);x0=Math.min(x0,X[i]-h);x1=Math.max(x1,X[i]+h);y0=Math.min(y0,Y[i]-h);y1=Math.max(y1,Y[i]+h)}
  const o=document.createElement('canvas');
  try{cv.width=Math.ceil((x1-x0)*SHOT);cv.height=Math.ceil((y1-y0)*SHOT);dpr=1;k=SHOT;ox=-x0*SHOT;oy=-y0*SHOT;NOLAB=true;draw();
   // trim to the drawn pixels
@@ -2005,7 +2062,7 @@ function geckoShot(){
   for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4+3]>8){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>e)e=y}
   if(c<a){a=0;b=0;c=cv.width-1;e=cv.height-1}
   o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height)}
- finally{NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
+ finally{POSE=null;NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
  return o}
 // the wallet card's tail line (edit 18): the ends this wallet's gecko dropped by the end of its playback, DROPS as built by schedule()
 function endsTxt(){const e=DROPS.length;return e?`It has shed ${fmt(e)} tail ${e===1?'end':'ends'}.`:"It hasn't shed a tail end yet."}
@@ -2013,9 +2070,14 @@ function drawWalletCard(shot){
  const c=c2,now=Date.now(),n=toks.length,alive=toks.filter(t=>!(t.D<=DAYS)),unk=alive.filter(t=>t.unk).length,dead=n-alive.length,sample=WSAMPLE;
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  const g=c.createRadialGradient(880,315,10,880,315,460);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
- leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
+ // the pose on screen (design edit 19): its angle, and a patch of sun on the bark (push-up) or a shaft of light (the dramatic pose)
+ const pc=cardPose()?.card||{};
+ if(pc.leaf!==false)leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
+ if(pc.sun){const [x,y,r]=pc.sun,sg=c.createRadialGradient(x,y,r*.1,x,y,r);sg.addColorStop(0,tint(P.sun,.34));sg.addColorStop(.55,tint(P.sun,.16));sg.addColorStop(1,tint(P.sun,0));
+  c.save();c.translate(x,y);c.scale(1.35,1);c.translate(-x,-y);c.fillStyle=sg;c.fillRect(0,0,1200,630);c.restore()}
+ if(pc.shaft){c.save();c.translate(930,250);c.rotate(-.55);const sg=c.createLinearGradient(-150,0,150,0);sg.addColorStop(0,tint(P.sun,0));sg.addColorStop(.5,tint(P.sun,.2));sg.addColorStop(1,tint(P.sun,0));c.fillStyle=sg;c.fillRect(-150,-700,300,1400);c.restore()}
  // the gecko, as large as the right of the card allows, laid on the diagonal like the link preview: head up toward the words
- {const a=-.8,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),rx=575,ry=14,rw=612,rh=602,w=shot.width,h=shot.height,
+ {const a=pc.a??-.8,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),rx=575,ry=14,rw=612,rh=602,w=shot.width,h=shot.height,
    s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca));
   c.save();c.imageSmoothingQuality='high';c.translate(rx+rw/2,ry+rh/2);c.rotate(a);c.drawImage(shot,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
  logoMark(c,42,89,33.75);
@@ -2037,13 +2099,13 @@ function drawWalletCard(shot){
  {const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,600);c.drawImage(cgImg,40+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,600)}
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
  cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${fmt(alive.length)} ${alive.length===1?'is':'are'} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail. ${endsTxt()}`;
- {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
+ {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
  // the post (storyteller's 1g): the gecko it grew and one count, linked to the page, never to the wallet; the sample says it's made up
  {const mo=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1),ar=/^[aeiou]/i.test(mo)?'an':'a',my=WOWN?'my':'its',My=WOWN?'My':'Its';
   setPost(sample?`SHED's sample wallet is made up, and it grew ${ar} ${mo}. A real wallet grows its own.`
    :`${WOWN?'My':'This'} wallet grew ${ar} ${mo}. ${n===1?`${My} one launchpad token ${dead?'dropped off':unk?'is trading now':'is still trading'}.`:`${dead?fmt(dead):'None'} of ${my} ${fmt(n)} launchpad tokens dropped off.`} What does yours look like?`,
    location.origin+location.pathname,!sample,false)}
- $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
+ $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=false}
 /* ---------- the gecko card: the launches SHED followed at the end of their playback, the closing sentence, October's finding and the
    snapshot time (freeze part 2, item 6). Every figure is computed here from the snapshot and the 30-day summary. ---------- */
 function wrapLines(c,txt,w){const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
@@ -2091,7 +2153,7 @@ function drawGeckoCard(shot){
   const k=al+au,vb=au?'trading now':'still trading',of=`the ${fmt(nn)} ${nn===1?'launch':'launches'} ${LIVE&&SAMPLED>N0?'shown':'SHED followed'}`;
   setPost(sample?"Solana's long tail, drawn from SHED's made-up sample data. The real one is at the link."
    :`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${k&&k<nn?' The rest dropped off.':''}`,shareUrl(null),!sample,false)}
- $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href')}
+ $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=true}
 async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('600 36px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  // the card is every launchpad SHED follows, so a picked launchpad is set aside for the picture and put back after
@@ -2099,7 +2161,7 @@ async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CA
  drawGeckoCard(shot);makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
 async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
- drawWalletCard(geckoShot());makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
+ drawWalletCard(geckoShot(cardPose()));makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
 /* ---------- the still-trading list (design edit 16): the way into the cards without tapping a scale ----------
    "Open a random token" went (atomiquest, 4 Dec). The "N still trading" words the end of the playback draws by the shoulders
    carry a button (#alive) laid over them, there while they are (ALV, set in labels()). It lists the tokens trading at the time
@@ -2186,6 +2248,9 @@ dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.
   if(url)window.open(url,'_blank','noopener')});
  $('#svimg').addEventListener('click',async()=>{window.gcEvent&&window.gcEvent('save-image');const b=await cardPng.p;if(!b){msg(NOIMG);makePng();return}
   const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=cardFile();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);msg(`Saved as ${a.download}.`)});
+ // the wallet card's next pose (design edit 19): the picture, Save image and Share on X all use the pose on screen
+ $('#posebtn').addEventListener('click',()=>{if(CARD!=='wallet'||MODE!=='wallet')return;window.gcEvent&&window.gcEvent('change-pose');WPOSE=(WPOSE+1)%POSES.length;
+  drawWalletCard(geckoShot(cardPose()));makePng();msg(`Pose ${WPOSE+1} of ${POSES.length}: ${POSES[WPOSE].name}.`)});
  $('#copyaddr').addEventListener('click',async()=>{const m=String(toks[cur]?.mint||'');if(!m)return;window.gcEvent&&window.gcEvent('copy-address');
   try{await navigator.clipboard.writeText(m);msg(`Address copied: ${short(m)}.`)}catch(e){msg(`Copying is blocked here. The address is ${m}.`)}})}
 
@@ -2481,7 +2546,7 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  // age (DAYS - L) is its real age: a young wallet's span starts before its first launch instead of running past now
  const t0=Math.min(Math.min(...ok.map(x=>+x.L))-DAYMS/24,now-7*DAYMS);
  if(MODE!=='wallet')SOL={per:PERD?PERD.k:'all'};
- MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;WRULES=j&&j.rules&&typeof j.rules==='object'?j.rules:null;WADDR=sample?'':addr;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
+ MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;WRULES=j&&j.rules&&typeof j.rules==='object'?j.rules:null;WADDR=sample?'':addr;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);WPOSE=poseStart(sample?SAMPLE_MORPH:addr);
  useData(ok.map(x=>{const D=x.D==null?Infinity:(x.D-t0)/DAYMS;return mk(x,(x.L-t0)/DAYMS,D,Number.isFinite(D)?D:null)}),(now-t0)/DAYMS,t0);
  wact.hidden=false;wHead();
  wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
