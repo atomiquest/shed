@@ -1456,16 +1456,16 @@ const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2
    plant (design edit 26); stand: upright on a mossy rock or a fallen branch at the foot of its tree (cardGround) */
 const POSES=[
  {name:'cheering and waving',anchor:.55,bend:[[.28,.58,-.3],[.6,.9,.42],[1,1.4,.3]],
-  head:{face:'O',a:76,jaw:.36,lid:.06},
-  limbs:{fO:{a:[16,50,48],L:2,spr:1.4,z:1.6,W:[27,17]},fT:{a:[24,66,46],L:1.05},hO:{a:[-12,-64,-38],L:1.05},hT:{a:[-24,-74,-46],L:1.05}},
-  gold:[['rays','fO',46,-58,24,62,10,90,4]],card:{a:-.5}},
+  head:{face:'O',a:38,jaw:.62,lid:.06},
+  limbs:{fT:{a:[30,64,58],L:2,spr:1.4,z:1.6,W:[27,17]},fO:{a:[-4,50,30],L:1.05},hO:{a:[-12,-64,-38],L:1.05},hT:{a:[-24,-74,-46],L:1.05}},
+  gold:[['rays','fT',44,-64,24,62,15,95,4]],card:{a:-.5}},
  {name:'flexing',when:'third',anchor:.5,stand:98,sh:null,bend:[[.3,.62,-.22],[.84,1.12,1.9],[1.2,1.55,.3]],
   head:{face:'O',a:50,jaw:0,lid:.3,brow:.24},
   limbs:{fT:{a:[2,106,170],L:1.8,spr:.6,z:1.15,W:[31,19],mu:[.5,26]},fO:{a:[-2,104,168],L:1.8,spr:.6,z:1.15,W:[31,19],mu:[.5,26]},
    hT:{g:[60,-24],L:1.5,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[66,-24],L:1.5,spr:1.1,z:1.3,W:[30,18]}},
   gold:[['spark','head',150,-120,26],['spark','head',186,-70,13],['rays','fT',40,-70,18,40,10,70,3]]},
  {name:'shocked',when:'none',anchor:.5,stand:92,sh:null,bend:[[.3,.7,-.3],[.84,1.12,1.75],[1.15,1.5,-.5]],
-  head:{face:'O',a:44,jaw:.62,lid:0,pupil:[.75,.5],eye:1.2},
+  head:{face:'O',a:30,jaw:.85,lid:0,pupil:[.75,.5],eye:1.2},
   limbs:{fT:{a:[30,70,58],L:1.7,spr:1.6,z:1.45,W:[26,16]},fO:{a:[10,56,44],L:1.7,spr:1.6,z:1.45,W:[26,16]},
    hT:{g:[76,-30],L:1.5,spr:1.35,z:1.3,W:[28,17],over:1},hO:{g:[84,-30],L:1.5,spr:1.35,z:1.3,W:[28,17]}},
   gold:[['bang','head',-40,-170,58,.2],['rays','head',80,-10,124,152,20,95,5]]}];
@@ -1547,39 +1547,49 @@ function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
   else{const u=D(q.a[0]),l=D(q.a[1]);ex=sx+u[0]*L1;ey=sy+u[1]*L1;wx=ex+l[0]*L2;wy=ey+l[1]*L2;T=toes(wx,wy)}
   limbDraw(ctx,[[sx,sy],[ex,ey],[wx,wy]],T,{lk,W:q.W||[26,16],mu:[L1*(q.mu?q.mu[0]:.55),q.mu?q.mu[1]:15],r:legR(),seed:(front?1:3)+(sg>0?0:1),px});
   FIG.at[key]=[wx,wy,sd]}}
-// its head, in profile on the neck (the body's outline and scales start there, HD0): the skull and upper jaw, the lower jaw
-// turned open about its hinge, the nape; hex scales in the shades the morph gives the head (each takes the shade of the nearest
-// scale of the head seen from above), the eye with its vertical pupil, lid and ring, the far eye's orbit over the skull, the
-// nostril, the ear opening and the stripe from nostril to eye. part: 'edge', its outline, drawn under the body; 'sil', its
-// shape alone (for the shadow); otherwise the head itself
-function figHead(part){const H=POSE.head,lk=look(),i0=HD0,fs=FIG.fs,ha=H.a*Math.PI/180,z=1.18,c=ctx,jo=H.jaw||0,hx=17,hy=9,ez=H.eye||1,R0=WA[i0]/2/z+1.5;
+// its head, in profile on the neck (the body's outline and scales start there, HD0), as wide as the scene's: a broad skull, round
+// at the back, a deep cheek, a short blunt snout; the lower jaw is its own shape, in skin with its own scales and outline, dropped
+// about its hinge under the eye, so the mouth opens forward along the jaw line: a dark warm brown inside (slate on a dark skin),
+// a thin lighter lip either side, no tongue, no teeth, never red or pale. Hex scales in the shades the morph gives the head (each
+// takes the shade of the nearest scale of the head seen from above), the eye with its vertical pupil, lid and ring, the far eye's
+// orbit over the skull, the nostril, the ear opening and the stripe from nostril to eye. part: 'edge', its outline, drawn under
+// the body; 'sil', its shape alone (for the shadow); otherwise the head itself
+function figHead(part){const H=POSE.head,lk=look(),i0=HD0,fs=FIG.fs,ha=H.a*Math.PI/180,z=1.18,c=ctx,jo=H.jaw||0,hx=30,hy=11,ez=H.eye||1,R0=WA[i0]/2/z+1.5;
  c.save();c.translate(X[i0],Y[i0]);c.rotate(fs>0?-ha:Math.PI+ha);c.scale(z,z*fs);c.lineJoin='round';c.lineCap='round';
- const up=new Path2D(),jw=new Path2D(),nk=new Path2D(),far=new Path2D();
- up.moveTo(-6,-27);up.bezierCurveTo(8,-40,30,-45,48,-41);up.bezierCurveTo(68,-37,90,-25,105,-13);up.bezierCurveTo(113,-8,114,3,106,7);up.quadraticCurveTo(64,15,hx,hy);up.lineTo(-14,12);up.bezierCurveTo(-20,0,-16,-18,-6,-27);up.closePath();
- jw.moveTo(hx,hy);jw.quadraticCurveTo(64,15,106,7);jw.bezierCurveTo(110,10,107,19,98,21);jw.bezierCurveTo(70,28,40,32,12,31);jw.lineTo(-10,26);jw.lineTo(-14,10);jw.closePath();
- nk.arc(-2,0,R0,0,TAU);far.ellipse(51,-40,13*ez,9.5*ez,-.1,0,TAU);
+ const up=new Path2D(),jw=new Path2D(),nk=new Path2D(),far=new Path2D(),lipU=new Path2D(),lipJ=new Path2D();
+ // the skull and cheek: crown, brow, the blunt snout, the upper lip back to the hinge, the cheek's round corner, the throat, the nape
+ up.moveTo(-24,-4);up.bezierCurveTo(-24,-32,-4,-47,20,-47);up.bezierCurveTo(40,-47,58,-40,70,-27);up.bezierCurveTo(79,-21,84,-12,84,-3);up.bezierCurveTo(84,3,82,7,78,9);up.quadraticCurveTo(58,15,hx,hy);
+ up.bezierCurveTo(34,24,28,34,14,37);up.bezierCurveTo(-6,40,-24,26,-24,-4);up.closePath();
+ // the lower jaw: its lip from the hinge to the chin, a blunt chin, its underside back into the cheek
+ jw.moveTo(hx-8,hy+1);jw.lineTo(hx,hy);jw.quadraticCurveTo(58,15,78,9);jw.bezierCurveTo(83,11,84,18,79,23);jw.bezierCurveTo(64,31,40,35,18,34);jw.closePath();
+ lipU.moveTo(78,9);lipU.quadraticCurveTo(58,15,hx,hy);lipJ.moveTo(hx,hy);lipJ.quadraticCurveTo(58,15,78,9);
+ nk.arc(-2,0,R0,0,TAU);far.ellipse(40,-46,13*ez,9.5*ez,-.05,0,TAU);
  const jawT=()=>{c.translate(hx,hy);c.rotate(jo);c.translate(-hx,-hy)},cj=Math.cos(jo),sj=Math.sin(jo),rot=(x,y)=>[hx+(x-hx)*cj-(y-hy)*sj,hy+(x-hx)*sj+(y-hy)*cj];
- const gape=new Path2D();gape.moveTo(hx,hy);gape.quadraticCurveTo(64,15,106,7);gape.lineTo(...rot(106,7));gape.quadraticCurveTo(...rot(64,15),hx,hy);gape.closePath();
- if(part){if(part==='edge'){c.fillStyle=c.strokeStyle=lk.dark?lk.edge:tint(lk.edge,.8);c.lineWidth=(lk.dark?4:3)/z;c.stroke(far);c.stroke(nk);c.stroke(up);c.stroke(gape)}
+ const gape=new Path2D();gape.moveTo(hx,hy);gape.quadraticCurveTo(58,15,78,9);gape.lineTo(...rot(78,9));gape.quadraticCurveTo(...rot(58,15),hx,hy);gape.closePath();
+ const edge=lk.dark?lk.edge:tint(lk.edge,.8);
+ if(part){if(part==='edge'){c.fillStyle=c.strokeStyle=edge;c.lineWidth=(lk.dark?4:3)/z;c.stroke(far);c.stroke(nk);c.stroke(up);c.stroke(gape)}
   c.fill(nk);c.fill(up);c.fill(gape);c.save();jawT();if(part==='edge')c.stroke(jw);c.fill(jw);c.restore();c.restore();return}
  // the head's scales as the morph paints them seen from above: s along the head, lat across
  const sN=i0*STEP,ht=[],rr=[];for(let t=0;t<tileN;t++){if(TKD[t]===2)continue;const s=TI[t]*STEP+TDS[t];if(s<sN){ht.push(s,Math.abs(TLT[t]),TSH[t]);rr.push(TRD[t])}}
  rr.sort((a,b)=>a-b);const r=(rr[rr.length>>1]||dBody/S3)/z;
- const shade=(x,y)=>{const s=(1-Math.max(0,Math.min(1,(x+12)/124)))*sN,l=Math.max(0,Math.min(1,(y+42)/74))*RW[Math.min(M-1,Math.round(s/STEP))]/2;let b=1,bd=1e9;for(let j=0;j<ht.length;j+=3){const d=(ht[j]-s)**2+(ht[j+1]-l)**2;if(d<bd){bd=d;b=ht[j+2]}}return b};
+ const shade=(x,y)=>{const s=(1-Math.max(0,Math.min(1,(x+24)/108)))*sN,l=Math.max(0,Math.min(1,(y+47)/84))*RW[Math.min(M-1,Math.round(s/STEP))]/2;let b=1,bd=1e9;for(let j=0;j<ht.length;j+=3){const d=(ht[j]-s)**2+(ht[j+1]-l)**2;if(d<bd){bd=d;b=ht[j+2]}}return b};
  const scales=(p,x0,x1,y0,y1)=>{const dx=1.5*r,dy=S3*r,by=new Map();for(let i=Math.floor(x0/dx);i*dx<=x1;i++)for(let j=Math.floor(y0/dy)-1;j*dy<=y1;j++){const x=i*dx,y=(j+(i&1)/2)*dy,s=shade(x,y);let g=by.get(s);if(!g)by.set(s,g=new Path2D());hex(g,x,y,1,0,r*.86)}
   c.save();c.fillStyle=lk.line;c.fill(p);c.clip(p);for(const [s,g] of by){c.fillStyle=SKC[s];c.fill(g)}c.restore()};
- // the far eye's orbit, the nape, the open mouth (dark, never red), the lower jaw, the skull
+ // the far eye's orbit, the nape, the inside of the mouth, the dropped jaw with its outline and lip, then the skull over its hinge
  c.fillStyle=lk.ring||lk.orbit;c.fill(far);
  scales(nk,-2-R0,-2+R0,-R0,R0);
- if(jo>.02){c.fillStyle=lk.dark?P.morph.slate[1]:P.tip;c.fill(gape)}
- c.save();jawT();scales(jw,-16,112,4,34);c.restore();scales(up,-20,116,-46,16);
- // the line of the mouth
- c.strokeStyle=lk.dark?lk.edge:lk.line;c.lineWidth=1.5/z;c.beginPath();c.moveTo(106,7);c.quadraticCurveTo(64,15,hx,hy);if(jo>.02){c.quadraticCurveTo(...rot(64,15),...rot(106,7))}c.stroke();
+ const lip=lk.dark?lk.edge:lk.lid;
+ if(jo>.02){c.fillStyle=lk.dark?P.morph.slate[1]:mixHex(P.tip,P.line,.3);c.fill(gape);
+  c.save();jawT();scales(jw,20,88,6,38);c.strokeStyle=edge;c.lineWidth=1.5/z;c.stroke(jw);c.strokeStyle=lip;c.lineWidth=2.4/z;c.stroke(lipJ);c.restore()}
+ else scales(jw,20,88,6,38);
+ scales(up,-26,86,-49,40);
+ // the line of the mouth: the upper lip, lighter over an open mouth
+ if(jo>.02){c.strokeStyle=lip;c.lineWidth=2.4/z}else{c.strokeStyle=lk.dark?lk.edge:lk.line;c.lineWidth=1.6/z}c.stroke(lipU);
  // the head's own markings, as seen from above (head)
- c.strokeStyle=tint(P.redHi,.85);c.lineWidth=2.6/z;c.beginPath();c.moveTo(95,-10);c.lineTo(72,-21);c.stroke();
- c.fillStyle=P.nostril;c.beginPath();c.arc(100,-7,1.9,0,TAU);c.ellipse(3,-3,2.4,3.5,0,0,TAU);c.fill();
+ c.strokeStyle=tint(P.redHi,.85);c.lineWidth=2.6/z;c.beginPath();c.moveTo(72,-17);c.lineTo(61,-24);c.stroke();
+ c.fillStyle=P.nostril;c.beginPath();c.arc(77,-13,1.9,0,TAU);c.ellipse(-4,-6,2.6,3.8,0,0,TAU);c.fill();
  // the eye: orbit, rim, iris, vertical slit pupil, glint, then the upper lid coming down
- c.translate(47,-17);c.scale(ez,ez);
+ c.translate(36,-19);c.scale(ez,ez);
  c.beginPath();c.ellipse(0,0,21,19.5,0,0,TAU);c.fillStyle=lk.ring||lk.orbit;c.fill();c.strokeStyle=tint(P.outline,.8);c.lineWidth=1.4;c.stroke();
  c.beginPath();c.ellipse(0,0,17,16,0,0,TAU);c.fillStyle=P.eyeRim;c.fill();
  const g=c.createRadialGradient(0,0,2,0,0,14.5);g.addColorStop(0,P.iris);g.addColorStop(.75,P.iris);g.addColorStop(1,P.irisShade);
@@ -2659,8 +2669,8 @@ function cardGround(c,F,T){const r=mul(hsh('shed-card-plant|'+T)*4294967296|0),o
  if(T==='forest'){q.fillStyle=P.bark;q.fillRect(0,top-4,1200,h+12);q.save();q.translate(520,top+h+6);q.rotate(-Math.PI/2);barkTex(q,r,h+12,720);q.restore()}
  else if(T==='bamboo'){q.fillStyle=P.culm[1];q.fillRect(0,top-4,1200,h+12);
   for(let n=0;n<40;n++){const y=top+r()*h;q.strokeStyle=tint(n%2?P.culm[4]:P.culm[2],.14+r()*.18);q.lineWidth=.5+r()*1.2;q.beginPath();q.moveTo(520,y);q.lineTo(1240,y+(r()-.5)*3);q.stroke()}
-  // a node either side of where it stands, never under its feet
-  for(const x of [A-70-r()*30,B+80+r()*40]){q.fillStyle=tint(P.culm[3],.7);q.fillRect(x-6,top-4,5.4,h+12);q.fillStyle=tint(P.culm[2],.55);q.fillRect(x,top-4,4.2,h+12)}}
+  // its round face: a lighter band along the top, darker underneath
+  {const g=q.createLinearGradient(0,top,0,top+h);g.addColorStop(0,tint(P.culm[4],.75));g.addColorStop(.16,tint(P.culm[4],.3));g.addColorStop(.45,tint(P.culm[4],0));q.fillStyle=g;q.fillRect(0,top-4,1200,h+12)}}
  else{q.fillStyle=P.stone[0];q.fillRect(0,0,1200,630);
   // flat facets: a lighter face under the top edge, a darker foot, a few cracks
   q.fillStyle=P.stone[1];q.beginPath();for(let x=xa;x<=xb;x+=6)q.lineTo(x,ty(x));for(let x=xb;x>=xa;x-=6)q.lineTo(x,ty(x)+13+7*Math.sin(x/67+ph));q.fill();
@@ -2670,6 +2680,9 @@ function cardGround(c,F,T){const r=mul(hsh('shed-card-plant|'+T)*4294967296|0),o
   for(let x=xa+r()*20;x<xb;x+=13+r()*24){if(r()<.22)continue;const w=11+r()*17;q.fillStyle=r()<.5?P.moss:P.mossTop;q.beginPath();q.ellipse(x,ty(x)+2,w,4.5+r()*6,0,0,TAU);q.fill()}}
  // shade toward its underside, then the flat shadow under the feet
  {const g=q.createLinearGradient(0,top,0,top+(log?h:90));g.addColorStop(0,tint(P.dusk,0));g.addColorStop(1,tint(P.dusk,log?.55:.4));q.fillStyle=g;q.fillRect(0,top-4,1200,300)}
+ // a fallen culm's nodes, ring after ring along it (a dark groove, a lighter ridge, the sheath scar's shade), none under its feet
+ if(T==='bamboo'){const xs=[];for(let x=A-64-r()*20;x>500;x-=150+r()*40)xs.push(x);for(let x=B+70+r()*20;x<1230;x+=150+r()*40)xs.push(x);
+  for(const x of xs){q.fillStyle=tint(P.culm[3],.95);q.fillRect(x-4,top-4,4.5,h+12);q.fillStyle=tint(P.culm[4],.8);q.fillRect(x+.5,top-4,3.5,h+12);q.fillStyle=tint(P.culm[3],.3);q.fillRect(x+4,top-4,9,h+12)}}
  q.fillStyle=tint(P.shadow,.42);q.beginPath();q.ellipse((fa+fb)/2,top+6,(fb-fa)/2+12,5,0,0,TAU);q.fill();q.restore();
  q.strokeStyle=T==='forest'?P.barkFissure:T==='bamboo'?P.culm[3]:P.stone[3];q.lineWidth=2;q.lineJoin='round';q.stroke(p);
  const m=q.createLinearGradient(x0,0,x1,0);m.addColorStop(0,'#000');m.addColorStop(1,'rgba(0,0,0,0)');
