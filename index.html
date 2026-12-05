@@ -2356,9 +2356,10 @@ function drawGeckoCard(shot){
   c.fillStyle=P.mute;c.font='500 20px Figtree, sans-serif';y+=30;for(const l of wrapLines(c,hd,W0))c.fillText(l,40,y+=26);
   y+=64;[[oct.k1,'a day later'],[oct.k7,'a week later'],[oct.k30,'30 days later']].forEach(([v,l],q)=>{const cx=40+q*178;c.fillStyle=P.skinLight;fitFont(c,fmt(v),165,60,800,'Anybody');c.fillText(fmt(v),cx,y);c.fillStyle=P.mute;fitFont(c,l,165,20,500,'Figtree');c.fillText(l,cx,y+26)})}
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
- {const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,604);c.drawImage(cgImg,40+c.measureText(lbl).width+10,585,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,604)}
+ // no GeckoTerminal credit when the figures are made up (no snapshot loaded), as on the sample wallet's cards (pick 7)
+ if(!sample){const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,604);c.drawImage(cgImg,40+c.measureText(lbl).width+10,585,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,604)}
  cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` ${markSay(dm)}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
- {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#dsrc').hidden=false;$('#cardtxt').textContent=cardTxt;
+ {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#dsrc').hidden=sample;$('#cardtxt').textContent=cardTxt;
  // the post (storyteller's 1f): the closing count only, counted as the closing sentence counts it (October stays on the picture)
  {let al=0,au=0,nn=0;for(const t of toks)if(t.L<=DAYS){nn++;if(t.D>DAYS){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
   const k=al+au,vb=au?'trading now':'still trading',of=`the ${fmt(nn)} ${nn===1?'launch':'launches'} ${LIVE&&SAMPLED>N0?'shown':'SHED followed'}`;
