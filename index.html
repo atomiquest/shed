@@ -168,11 +168,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .per button{position:relative;flex:0 0 auto;font:500 14px Figtree,sans-serif;white-space:nowrap;min-height:30px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);cursor:pointer;transition:background-color .15s,color .15s}
 .per button::after{content:"";position:absolute;inset:-4px 0}.per button:hover{color:var(--ink)}.per button:focus-visible{outline-offset:1px}
 .per button[aria-pressed=true]{background:var(--line);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--skin2)}
-.scrub input{width:100%;height:44px;margin:0;accent-color:var(--skin);cursor:pointer}
-.strip{display:block;width:100%;height:16px;margin:0 0 -8px}
-.ends{position:relative;height:1.5em;margin-top:-8px;font-size:13px;color:var(--mute)}.ends span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.ends span:first-child{transform:none}.ends span:last-child{transform:translateX(-100%)}
-.key{margin:2px 0 0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.key i{display:inline-block;width:10px;height:10px;margin:0 6px 0 0;border-radius:2px;vertical-align:-1px}.key i+span{margin-right:14px}.key .kp{display:inline-block}
-.when{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.day,.speed{white-space:nowrap}.day{font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}.speed{font-size:14px;color:var(--mute);transition:color .6s}.speed.flash{color:var(--skin2)}
+/* the timeline (design edit 27, (b) plain): a scrubber whose played part is filled, day ticks under it, the speed in a line below.
+   No bars on the track: what is still trading shows on the gecko. The fill follows --f (set each frame) in WebKit, the progress in Firefox */
+.scrub input{width:100%;height:44px;margin:-12px 0 0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;--f:1}
+.scrub input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--skin) calc(9px + (100% - 18px)*var(--f)),var(--line) 0)}
+.scrub input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--skin2);box-shadow:0 0 0 3px var(--bg)}
+.scrub input::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.scrub input::-moz-range-progress{height:6px;border-radius:3px;background:var(--skin)}
+.scrub input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--skin2);box-shadow:0 0 0 3px var(--bg)}
+.ends{position:relative;height:28px;margin:-17px 9px 0;font-size:13px;color:var(--mute)}.ends span{position:absolute;top:9px;white-space:nowrap}
+.ends .tk{position:absolute;top:0;width:1px;height:5px;margin-left:-.5px;background:var(--hint)}.ends .tk.mj{height:8px}
+.pace{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.when{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.day{white-space:nowrap;font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 :focus-visible{outline:3px solid var(--skin2);outline-offset:3px}
 .wallet,.panel{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
 .wallet>p{margin:0;max-width:62ch;color:var(--mute)}
@@ -338,10 +345,10 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <p class="gshare" id="gshare"><button class="btn ghost" id="gcard" type="button">Share this gecko</button></p>
   <div class="controls">
    <button class="btn" id="play" type="button">Play</button>
-   <p class="when"><output class="day" id="day">1 Nov</output><span class="speed" id="speed"></span></p>
+   <p class="when"><output class="day" id="day">1 Nov</output></p>
    <div class="per" id="per" role="group" aria-label="Period shown" hidden></div>
-   <div class="scrub"><svg class="strip" id="strip" viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true"></svg><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
-    <p class="key" id="key"><span class="kp" id="k1p"><i id="k1"></i><span id="k1t">launches sampled each day</span></span><span class="kp"><i id="k2"></i><span id="k2t">of those, still trading</span></span></p></div>
+   <div class="scrub"><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
+    <p class="pace" id="pace"></p></div>
   </div>
   <p class="srcnote" id="src1"></p>
   <!-- design edit 16: the wallet check, moved up from its own band (one on the page). In a wallet's view it offers another wallet,
@@ -2077,7 +2084,7 @@ function statText(np,nw){
   return `${lead}${fmt(dd)} of ${fmt(n)} ${what}${wt?' dropped\u00a0off':' dropped off'}; ${stl}${wt}.${sv}`}
  if(!n)return `${dstr(T)}. The tail is about to grow.`;
  return `${dstr(T)}. ${filter?`${nm}: `:''}${fmt(n)} ${LIVE?`${lch} ${thin?'shown':'followed'}`:what} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}.`}
-let lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',HOLD=false;
+let lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOLD=false;
 // the legend's warning-signs line: of the tokens trading at the time shown (still trading and liquidity unknown), how many show signs
 // the signs are read once, at the snapshot, so the count is of the tokens trading now and shows only at the end of the playback
 const warnTxt=()=>{let a=0,w=0,nc=0;if(T>=DAYS)for(const t of toks)if((!filter||t.lp.id===filter)&&!Number.isFinite(t.D)){a++;if(t.warn)w++;else if(!Array.isArray(t.ws))nc++}
@@ -2090,9 +2097,14 @@ function texts(){
  HOLD=playing&&!RM&&p<P_END-.5;const s=statText(),u=unkTxt();if(u!==lastU){$('#lgun').textContent=u;lastU=u}
  if(WS&&MODE!=='wallet'){const w=warnTxt();if(w!==lastW){$('#lgwn').textContent=w;lastW=w}}
  {const gs=MODE==='wallet'?'w':T>=DAYS&&!HOLD?'on':'off';if(gs!==lastG){const el=$('#gshare');el.hidden=gs==='w';el.toggleAttribute('data-off',gs==='off');$('#gcard').disabled=gs!=='on';lastG=gs}}
- if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; each scale is one of ${WOWN?'your':'its'} launchpad tokens. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s);lastS=s}const d=dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
- // how fast the playback runs: slow through the first day, then faster; the change is labelled and briefly highlighted
- const v=p<p1||DAYS<=1+1e-9?rate(V1):p<p2?'speeding up':rate(V2);if(v!==lastV){const el=$('#speed');el.textContent=v;if(lastV&&!RM&&playing){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),600)}lastV=v}}
+ if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; each scale is one of ${WOWN?'your':'its'} launchpad tokens. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s);lastS=s}
+ // the readout (design edit 27): the date alone while playing (the hour in the last day), the window's end time at the end
+ const d=T>=DAYS-1e-9?endTxt():dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
+ // how fast the playback runs, in a line under the slider: slow through the first day, then faster
+ const vv=p<p1||DAYS<=1+1e-9?V1:p<p2?null:V2,v=(vv===null?`Speeding up to ${rate(V2)}.`:`Each second plays ${rate(vv).replace(/ a second$/,'')}.`)+' Drag to go to any moment.';
+ if(v!==lastV){$('#pace').textContent=v;lastV=v}
+ // the played part of the track (WebKit; Firefox fills it with its range progress)
+ const f=Math.max(0,Math.min(1,T/DAYS)).toFixed(4);if(f!==lastF){slider.style.setProperty('--f',f);lastF=f}}
 const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
 
 /* ---------- shed card ---------- */
@@ -2507,38 +2519,26 @@ dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.
   try{await navigator.clipboard.writeText(m);msg(`Address copied: ${short(m)}.`)}catch(e){msg(`Copying is blocked here. The address is ${m}.`)}})}
 
 
-/* ---------- the scrubber is the launch timeline: dates, and per launch day the tokens still trading now ----------
-   SHED follows the same number of launches an hour on every launchpad (fair_set.per_launchpad_per_hour), so its launches per day are flat by design and get no bar
-   (judge review #2, fix 7); a wallet's launches per day do vary, so there they stay, behind their survivors. Linear heights, so
-   the red is the true share of the bar. "Still trading" leaves out tokens whose liquidity is unknown, as the scene's red does */
-function timeline(){
- const hr=DAYS<=1.5,u=hr?1/24:1,days=Math.ceil(DAYS/u-1e-6),L=new Array(days).fill(0),A=new Array(days).fill(0),W=MODE==='wallet';
- for(const t of toks){const d=Math.min(days-1,Math.max(0,Math.floor(t.L/u+1e-9)));L[d]++;if(!(t.D<=DAYS)&&!t.unk)A[d]++}
- const mA=Math.max(...A),top=W?Math.max(1,...L):Math.max(1,mA),w=1000*u/DAYS,hOf=n=>Math.max(3,16*n/top).toFixed(1);let svg='';
- for(let d=0;d<days;d++){const x=(d*w).toFixed(1),bw=Math.max(1,w*.8).toFixed(1);
-  if(W&&L[d]){const h=hOf(L[d]);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.line}"/>`}
-  if(A[d]){const h=hOf(A[d]);svg+=`<rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="${h}" fill="${P.red}"/><rect x="${x}" y="${(16-h).toFixed(1)}" width="${bw}" height="1.5" fill="${P.redHi}"/>`}}
- $('#strip').innerHTML=svg;const k1=$('#k1'),k2=$('#k2');k1.style.background=P.line;k2.style.background=P.red;k2.style.boxShadow=`inset 2px 2px 0 ${P.redHi}`;
- $('#k1p').style.display=W?'':'none';k2.style.display=mA?'':'none';
- $('#k1t').textContent=`${WSAMPLE?"this sample wallet's":WOWN?'your':"this wallet's"} tokens, by launch day`;
- $('#k2t').textContent=!mA?(W?'none of them is still trading now':'none of these launches is still trading')
-  :W?'of\u00a0those,\u00a0still\u00a0trading\u00a0now':`${LIVE?'followed launches':'launches'} still trading, by launch ${hr?'hour':'day'} (most\u00a0in\u00a0${hr?'an\u00a0hour':'a\u00a0day'}:\u00a0${fmt(mA)})`;marks()}
-// dates under the slider: the window's ends and the first of each month between them, dropping any that would crowd
-// months at an even step (every 1, 2, 3, 6 or 12, on the calendar) chosen as the smallest that fits, measured as drawn
+/* ---------- the scrubber is the launch timeline (design edit 27, (b) plain): the track, day ticks and dates, no bars ----------
+   What is still trading shows on the gecko and in "See which", so the track carries only time (atomiquest, 5 Dec) */
+// the end of the window as the readout shows it: the snapshot's time for SHED's launches, the window's end for a wallet or sample data
+const endTxt=()=>LIVE&&MODE!=='wallet'&&asOf?asOf:new Date(T0+DAYS*DAYMS).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'})+' UTC';
+function timeline(){lastF='';marks()}
+// ticks under the track, inset by the thumb's half width so they line up with where it goes: one a day at UTC midnight (every
+// 6 hours in the last day; in a long window, a tick each Monday and a taller one each 1st of the month). Labels are sparse: a day's
+// label sits centred on its day, an hour's or a month's on its tick, at the smallest even step (1, 2, 3, ... days) whose labels clear each other
 function marks(){
- const st=new Date(T0),ends=$('#ends'),GAP=12,mo=[];
- for(let m=new Date(Date.UTC(st.getUTCFullYear(),st.getUTCMonth()+1,1));(m-T0)/DAYMS<DAYS;m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,1)))mo.push(m);
- const put=k=>{const out=[[0,dstr(0)]];for(const m of mo)if((m.getUTCFullYear()*12+m.getUTCMonth())%k===0)out.push([(m-T0)/DAYMS,dstr((m-T0)/DAYMS)]);out.push([DAYS,dstr(DAYS)]);
-  ends.innerHTML=out.map(([d,t])=>`<span style="left:${(d/DAYS*100).toFixed(2)}%">${t}</span>`).join('');return [...ends.children].map(s=>s.getBoundingClientRect())};
- const clash=(a,b)=>a.width&&b.width&&b.left<a.right+GAP;
- // a month that would touch the first or last date goes; the rest must clear each other at that step
- for(const k of [1,2,3,6,12]){const r=put(k),sp=[...ends.children],n=r.length,keep=[];
-  for(let i=1;i<n-1;i++)if(clash(r[0],r[i])||clash(r[i],r[n-1]))sp[i].remove();else keep.push(r[i]);
-  if(keep.every((x,i)=>!i||!clash(keep[i-1],x))&&!(keep.length===0&&n>2&&k<12))return}
- // still crowded at a year: drop any label that touches its neighbour or the end date
- const sp=[...ends.children],last=sp[sp.length-1].getBoundingClientRect();let prev=sp[0].getBoundingClientRect();
- for(const s of sp.slice(1,-1)){const r=s.getBoundingClientRect();if(clash(prev,r)||clash(r,last))s.remove();else prev=r}
- if(sp.length>1&&clash(sp[0].getBoundingClientRect(),last))sp[0].remove()}
+ const ends=$('#ends'),w=ends.clientWidth;if(!w||!DAYS)return;
+ const t1=T0+DAYS*DAYMS,fr=t=>(t-T0)/(DAYS*DAYMS),hr=DAYS<=1.5,H6=6*36e5,tk=[],lb=[];
+ if(hr){for(let t=Math.ceil(T0/H6)*H6;t<t1-6e4;t+=H6){const h=new Date(t).getUTCHours();tk.push([fr(t),h?0:1]);lb.push([fr(t),h?String(h).padStart(2,'0')+':00':dayOf(t)])}}
+ else if(w/DAYS>=6){for(let t=Math.floor(T0/DAYMS)*DAYMS;t<t1;t+=DAYMS){if(t>T0)tk.push([fr(t),0]);const a=Math.max(t,T0),b=Math.min(t+DAYMS,t1);if((b-a)/DAYMS>=.45)lb.push([(fr(a)+fr(b))/2,dayOf(t)])}}
+ else{for(let t=Math.ceil(T0/DAYMS)*DAYMS;t<t1;t+=DAYMS){const d=new Date(t);if(d.getUTCDate()===1){tk.push([fr(t),1]);lb.push([fr(t),dstr(fr(t)*DAYS)])}else if(d.getUTCDay()===1)tk.push([fr(t),0])}}
+ ends.innerHTML=tk.map(([f,m])=>`<b class="tk${m?' mj':''}" style="left:${(f*100).toFixed(3)}%"></b>`).join('')+lb.map(([f,s])=>`<span data-f="${f}">${s}</span>`).join('');
+ const sp=[...ends.querySelectorAll('span')],ws=sp.map(s=>s.offsetWidth),GAP=10;
+ // every k-th label, counted back from the last (the newest stays), each kept inside the track
+ const place=k=>{let prev=-1e9,ok=true;const n=sp.length;for(let j=n-1;j>=0;j--){const on=(n-1-j)%k===0;sp[j].hidden=!on;if(on)sp[j].style.left=Math.max(0,Math.min(w-ws[j],+sp[j].dataset.f*w-ws[j]/2))+'px'}
+  for(const [j,s] of sp.entries()){if(s.hidden)continue;const x=parseFloat(s.style.left);if(x<prev+GAP)ok=false;prev=x+ws[j]}return ok};
+ for(const k of [1,2,3,4,6,7,14,30,60])if(place(k))break}
 
 // text with endpoint names: odd parts become <code>, the rest plain text (all set as text, never as HTML)
 function codeText(el,parts){el.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
