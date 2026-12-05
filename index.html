@@ -228,6 +228,13 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dsrc{margin:6px 0 0;font-size:13px}.dsrc .attr{font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.find{order:1}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
+/* design edit 15a, a bigger gecko (atomiquest's pick on round 9): the stage is as tall as the scene at the column's full width
+   (--ar, the scene's height over its width, set in schedule()), but no taller than 1.25 screens less the margin, so at
+   1,440 x 900 the gecko is drawn 25% bigger and the pile at its foot comes up with the first scroll. On phones the scene
+   fills the width (12% bigger at 390). Without container units the stage keeps the height above */
+@supports (height:1cqw) and (height:1svh){.scene{container-type:inline-size}
+ .stage{height:clamp(600px,min(calc(100cqw*var(--ar,2.01)),calc(1.25*(100svh - 62px))),1350px)}
+ @media(max-width:860px){.stage{height:max(540px,min(calc(100cqw*var(--ar,2.01)),calc(1.25*(100svh - 140px))))}}}
 @media(max-width:1100px){.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1;margin:0}}
 @media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1}.wcheck .wform input{flex-basis:260px}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.find{font-size:15px;margin-top:6px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
@@ -504,10 +511,14 @@ const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib
    bends at each point of the spine, HK how much more the neck bends right now as the head turns. */
 let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],occ,tokTile;
 let TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE=[],KAP,HK,NBR=[];
+/* a token's mark on the back (design edit 15b): MK scales, 7, 3 or 1 (tiles() picks it); PNB, the scales a mark round each
+   scale may take; PO, whose mark holds a scale this frame; PZ and PN, the scales of each token's mark besides its own;
+   MKF, how near a scale is to a mark already placed this frame */
+let MK=1,PNB=[],PO=new Int32Array(0),PZ=new Int32Array(0),PN=new Uint8Array(0),MKF=new Uint8Array(0);
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
 let MORPH=null,SKC=P.scales;
 /* the tail: CAP dead per tail end; cycles of filling and dropping; the tail now */
-let CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WATCH=null,SINCE=Infinity;
+let pileY=0,CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WATCH=null,SINCE=Infinity;
 /* The tail's end breaks off (design edit 7, atomiquest's pick C, 4 Dec; docs/research/tail-anatomy.md and the spec's "The
    tail's end"). The tail is a chain of vertebra segments, TAIL.rows rows of scales each, with a break plane between two
    segments. The first TAIL.base segments below the hips have none (a gecko's pygal vertebrae): that base never breaks.
@@ -634,6 +645,8 @@ function schedule(){
   for(const c of drops)for(let q=0;q<M-c.iK;q+=2)for(const sg of [1,-1]){const x=c.fx[q]+c.fnx[q]*RW[c.iK+q]/2*sg,y=c.fy[q]+c.fny[q]*RW[c.iK+q]/2*sg;for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
   if(dy<=0)break;ground+=Math.ceil(Math.min(dy,HIPW/2))}
  G.h=G.ground+14;
+ // the stage's height follows the scene's shape (design edit 15a, the CSS by .stage)
+ stage.style.setProperty('--ar',(G.h/G.w).toFixed(4));
  // an end lies still once it has landed and its twitch is over
  for(const c of drops){c.settle=c.drop+Math.max(c.T,c.tL+TWT);P_END=Math.max(P_END,c.settle+.3);
   for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(c,slotOf[i],t=>tailAt(c.fx,c.fy,c.fnx,c.fny,t,1,c.iK));PX[i]=x;PY[i]=y}}
@@ -848,8 +861,9 @@ function tailAt(cx,cy,nx,ny,t,e,iK){const m=TI[t]-iK,l=TLT[t]+(TU[t]-TLT[t])*e,d
    smallest they shrink to when a period's dead need more scales than the end has at tailMin (item 0c, 4 Dec; 4.5 units is
    3 CSS px on a 390 px phone; tiles() says how they shrink); spare, room kept over a band's
    busiest moment; mark, room for the dark warning edge (its width on a stage half the scene's size); sliver, the smallest
-   share of a scale worth drawing at an edge; seam, half the gap between the body's skin and the tail's. */
-const S3=Math.sqrt(3),SKIN={max:9,tail:.6,tailMin:6,tailFloor:4.5,spare:1.08,mark:2.8,sliver:.2,seam:.5};
+   share of a scale worth drawing at an edge; seam, half the gap between the body's skin and the tail's; patch, how much
+   of a band's scales the marks may fill at its busiest moment for a token's mark to grow (design edit 15b, below). */
+const S3=Math.sqrt(3),SKIN={max:9,tail:.6,tailMin:6,tailFloor:4.5,spare:1.08,mark:2.8,sliver:.2,seam:.5,patch:.3};
 function tiles(){
  // the most tokens ever alive at once in each band
  // (counted token by token over the instants it is alive at, the same 1,601 instants: with every token tested at every
@@ -869,6 +883,12 @@ function tiles(){
  const s0=sHip(),s1=sSh(),step=HS*(s0-s1),tok=(s,u,R)=>fits(s,u,R*.97+SKIN.mark,0);
  const room=n=>{const rp=step/n,R=rp/1.5,d=R*S3,c=new Array(BANDS.length).fill(0),cm=Math.ceil(60/d);for(let j=0;;j++){const s=s0-(j+.5)*rp;if(s<s1-1e-6)break;const b=bandOf((s0-s)/(s0-s1));for(let q=-cm;q<=cm;q++)if(tok(s,(q+(j&1)/2)*d,R))c[b]++}return c};
  let nr=Math.max(2,Math.ceil(step/(S3/2*SKIN.max)-1e-9));for(let it=0;it<12&&!room(nr).every((v,b)=>v>=Math.ceil(peak[b]*SKIN.spare));it++)nr++;
+ // Few tokens, bigger marks (design edit 15b, atomiquest's pick on round 9): a token's mark on the back is a patch of 7
+ // scales (its own and the six round it) if 7 scales for every token alive at once still fill at most SKIN.patch of each
+ // band's scales at its busiest moment, else a bar of 3 (its own and the two beside it in its row) if 3 do, else its one
+ // scale. All of Solana's thousands get 1; a wallet of a dozen tokens gets 7. It looks at how full a band gets, not at
+ // the number of tokens: 14 tokens in one short band as bars of 3 would run together into one block
+ {const rm=room(nr);MK=[7,3].find(m=>peak.every((v,b)=>v*m<=SKIN.patch*rm[b]))||1}
  const rp=step/nr,RB=rp/1.5,sCut=iB*STEP;dBody=RB*S3;dTail=Math.min(dBody,Math.max(dBody*SKIN.tail,SKIN.tailMin));
  // The tail's scales get smaller when the period's dead need it (item 0c, 4 Dec: three times the launches). The period's
  // TAIL.ends ends should hold its dead, ND, rising a segment at a time to the base (design edit 17). While those ends hold
@@ -951,7 +971,11 @@ function tiles(){
  for(const r of ROWS){r.b=bandOf(r.h);r.t.sort((a,b)=>TLT[a]-TLT[b]);
   const col=Math.max(dBody,(hwAt(r.s)-dBody/2)/2);r.pref=[];for(let q=0;q<13;q++){const want=(q%2?1:-1)*(col+BACK.off[(q>>1)%3]*dBody);let best=0;for(let z=1;z<r.t.length;z++)if(Math.abs(TLT[r.t[z]]-want)<Math.abs(TLT[r.t[best]]-want))best=z;r.pref.push(best)}}
  // the scales that touch each scale of the back
- NBR=[];ROWS.forEach((r,ri)=>{for(const t of r.t){NBR[t]=[];for(const rr of [ri-1,ri,ri+1])if(ROWS[rr])for(const z of ROWS[rr].t)if(z!==t&&Math.hypot(TLT[z]-TLT[t],ROWS[rr].s-r.s)<dBody*1.1)NBR[t].push(z)}})}
+ NBR=[];ROWS.forEach((r,ri)=>{for(const t of r.t){NBR[t]=[];for(const rr of [ri-1,ri,ri+1])if(ROWS[rr])for(const z of ROWS[rr].t)if(z!==t&&Math.hypot(TLT[z]-TLT[t],ROWS[rr].s-r.s)<dBody*1.1)NBR[t].push(z)}})
+ // the scales a mark round each scale may take: of its neighbours, those in its own band (7) or its own row (3), so a mark
+ // never crosses a band line and reaches at most a row up or down: height still means age
+ PNB=[];for(const r of ROWS)for(const t of r.t)PNB[t]=MK<2?[]:NBR[t].filter(z=>MK===7?ROWS[TROW[z]].b===r.b:TROW[z]===TROW[t]);
+ PO=new Int32Array(tileN).fill(-1);MKF=new Uint8Array(tileN);PZ=new Int32Array(N*6);PN=new Uint8Array(N)}
 // the ends of a period (design edit 17): end k breaks at plane endAt(k), one segment higher than end k - 1, until the base's
 // own plane, which every later end keeps to. endOf(j): what the end at plane j holds (cap dead tokens) and its slots (tl, K
 // scales to a slot: one for all of Solana, a spot of a wallet's patch), laid out once. A cycle (CY) is one end filling
@@ -1192,7 +1216,7 @@ function cutLive(c,t,o){const r=TRD[t]*.86,s=TI[t]*STEP+TDS[t],u=TLT[t],e=o+1+CU
 let NOLAB=false,CARD='token',WADDR='';
 function draw(){
  if(BAKE&&!NOLAB)bakeSetup();
- ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{ctx.drawImage(bg,0,0);paintPile();ctx.drawImage(pile,0,0)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{ctx.drawImage(bg,0,0);paintPile();if(pileY<pile.height)ctx.drawImage(pile,0,pileY,pile.width,pile.height-pileY,0,pileY,pile.width,pile.height-pileY)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(let i=0;i<N;i++)VIS[i]=0;
  ants();
  // the words by the break plane lie on the bark, under everything that moves: a falling end passes in front of them (qa, 4 Dec)
@@ -1233,7 +1257,12 @@ function draw(){
    cost 1.25 scales, which spread them out.) */
 const BACK={off:[0,.5,-.5],pull:.6,push:1.25};
 function placeTokens(){
- occ.fill(-1);const cost=(z,wl)=>{let n=0;for(const a of NBR[z])if(occ[a]>=0)n++;return Math.abs(TLT[z]-wl)+(n===0?0:n<=2?-BACK.pull*dBody*n:BACK.push*dBody*n)};
+ // (with marks of 3 or 7, design edit 15b, a scale costs instead BACK.push of a scale for every scale its mark would share
+ // with a mark already placed, twice over, and once for every one beside such a mark, so marks keep a scale of skin
+ // between them; and the marks take their scales once every token has its own, so a mark never moves a token)
+ const pm=MK>1;occ.fill(-1);if(pm){PO.fill(-1);MKF.fill(0);PN.fill(0)}
+ const cost=pm?(z,wl)=>{let n=MKF[z];for(const a of PNB[z])n+=MKF[a];return Math.abs(TLT[z]-wl)+BACK.push*dBody*n}:(z,wl)=>{let n=0;for(const a of NBR[z])if(occ[a]>=0)n++;return Math.abs(TLT[z]-wl)+(n===0?0:n<=2?-BACK.pull*dBody*n:BACK.push*dBody*n)};
+ const near=c=>{const f=[c,...PNB[c]];for(const z of f){MKF[z]=Math.min(250,MKF[z]+2);for(const a of NBR[z])if(!f.includes(a))MKF[a]=Math.min(250,MKF[a]+1)}};
  for(const i of ORD){const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
   // a token keeps last frame's scale while it is still in the right row and free, so patterns only move as they climb
   let r=rowFor(h),tile=prev>=0&&TROW[prev]===r&&occ[prev]<0?prev:-1;const b=ROWS[r].b;
@@ -1251,7 +1280,9 @@ function placeTokens(){
    if(tile>=0)break}
   if(tile<0){let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd)continue;for(const t of ROWS[rr].t)if(occ[t]<0){tile=t;bd=d;break}}}
   if(tile<0)continue;
-  occ[tile]=i;tokTile[i]=tile;LAST[i]=tile}}
+  occ[tile]=i;tokTile[i]=tile;LAST[i]=tile;if(pm)near(tile)}
+ // each mark takes the free scales round its token's, oldest token first
+ if(pm)for(const i of ORD){const c=tokTile[i];if(c<0)continue;for(const z of PNB[c])if(occ[z]<0&&PO[z]<0){PO[z]=i;PZ[i*6+PN[i]++]=z}}}
 /* ---------- baked scales (item 0c, 4 Dec: three times the launches) ----------
    Drawing every scale as its own shape every frame is what a frame costs, and a tail of smaller scales has three times
    as many. So where the tail's scales had to shrink (BAKE; at their usual size nothing here runs and every scale is drawn
@@ -1362,20 +1393,23 @@ function skinTiles(end){
   if(off){hex(green[sh],x,y,tx,ty,r);if(dk)hex(dead,x,y,tx,ty,r)}
   if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,rr);if(i>=0&&ce.tl[slotOf[i]*K]===t){if(K>1)[SX[i],SY[i]]=patchCentre(ce,slotOf[i],tat);else{SX[i]=x;SY[i]=y}CS[i]=r*2*Math.sqrt(K);VIS[i]=1}continue}
   if(!off)hex(green[sh],x,y,tx,ty,r);
-  let gx=x,gy=y,gtx=tx,gty=ty,gs=1;const nf=n+TDS[t]/STEP;
+  let gx=x,gy=y,gtx=tx,gty=ty,gs=1,gl=false;const nf=n+TDS[t]/STEP;
   EMT[i]=p;if(!RM&&pX!==Infinity&&playing){if(!(Math.abs(EM[i]-nf)*STEP<26)){EM[i]=nf;EL[i]=TLT[t]}else{const e=1-Math.exp(-FDT/.06);EM[i]+=(nf-EM[i])*e;EL[i]+=(TLT[t]-EL[i])*e}
-   if(Math.abs(EM[i]-nf)>.02||Math.abs(EL[i]-TLT[t])>.05)[gx,gy,gtx,gty]=atF(EM[i],EL[i]);const ag=(p-pB[i])/.15;if(ag<1)gs=Math.max(0,easeOutBack(clamp01(ag),1.1))}
+   if(Math.abs(EM[i]-nf)>.02||Math.abs(EL[i]-TLT[t])>.05){gl=true;[gx,gy,gtx,gty]=atF(EM[i],EL[i])}const ag=(p-pB[i])/.15;if(ag<1)gs=Math.max(0,easeOutBack(clamp01(ag),1.1))}
   else{EM[i]=nf;EL[i]=TLT[t]}
-  {const x=gx,y=gy,tx=gtx,ty=gty,r=RR0*gs;
-  SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;
-  if(off){hex(dim,x,y,tx,ty,r);continue}
+  // a token's mark (design edit 15b): its own scale and, when tokens are few, the scales round it its mark took (PZ). The
+  // mark moves as one piece: while the token glides to a new scale every scale of its mark keeps its place beside it
+  const mr=RR0*gs,pn=PN[i],f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0,ulq=toks[i].unk&&!Number.isFinite(toks[i].D);
+  // (a mark of several scales is picked anywhere on it: its reach is a scale beyond its middle one, whatever the stage's size)
+  SX[i]=gx;SY[i]=gy;CS[i]=pn?2*(dBody*gs+mr):mr*2;VIS[i]=1;
+  for(let q=-1;q<pn;q++){let x=gx,y=gy,tx=gtx,ty=gty;if(q>=0){const z=PZ[i*6+q];[x,y,tx,ty]=gl?atF(EM[i]+(TSS[z]-TSS[t])/STEP,EL[i]+TLT[z]-TLT[t]):tat(z)}
+  if(off){hex(dim,x,y,tx,ty,mr);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place
-  const f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0;
-  if(f>=1)hex(pale[0],x,y,tx,ty,r);else if(f>0)mixed.push([x,y,tx,ty,r,f]);else if(toks[i].unk&&!Number.isFinite(toks[i].D)){const R0=r;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=r;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
+  if(f>=1)hex(pale[0],x,y,tx,ty,mr);else if(f>0)mixed.push([x,y,tx,ty,mr,f]);else if(ulq){const R0=mr;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=mr;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
   // warning signs: a dark edge all round the scale, outside the red (so it reads the same on a full scale and a ringed one);
   // about a pixel and a half on screen whatever the scale's size, so it still shows where a scale is only a few pixels across. It is
   // stroked after the reds, so a marked scale keeps its whole outline where trading scales sit side by side (qa, 3 Dec)
-  if(f<=0&&toks[i].warn){hex(wmk,x,y,tx,ty,r+WMW*Math.min(1,gs)/2);wmk.closePath()}}}
+  if(f<=0&&toks[i].warn){hex(wmk,x,y,tx,ty,mr+WMW*Math.min(1,gs)/2);wmk.closePath()}}}
  green.forEach((g,j)=>{ctx.fillStyle=SKC[j];ctx.fill(g)});
  if(bk){rested(()=>{for(let g=1;g<6;g++)layFlush(LAY[g],bakeAdd(LAY[g]),bakeInk)});
   ctx.setTransform(1,0,0,1,0,0);layBlit(LAY[3]);layBlit(LAY[4]);layBlit(LAY[5],0,Math.floor(BK.head*ipv));layBlit(LAY[1],ib+BK.sway,iK);layBlit(LAY[2],iK+BK.shiver,M-1);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy)}
@@ -1412,7 +1446,8 @@ function falling(){
  // (a flake's shadow is an ellipse; where the tail's scales had to shrink, BAKE, there are three times the flakes and it is a hexagon, a third of the work and the same smudge at that size)
  if(pX===Infinity)return;const sh=new Path2D(),fl=[];
  for(let i=0;i<N;i++){if(pD[i]<=pX||p<pD[i]||p>=pArr[i])continue;const t=toks[i],h=ht((t.D-t.L)*24),ri=rowFor(h),r0=ROWS[ri],L=r0.t,t0=LAST[i]>=0&&TROW[LAST[i]]===ri?LAST[i]:L[r0.pref[Q[i]]];
-  const [x0,y0,tx0,ty0]=EMT[i]<=p&&EMT[i]>=pD[i]-.1&&Number.isFinite(EM[i])?atF(EM[i],EL[i]):tat(t0),R0=TRD[t0]*.86,ce=CY[cycOf[i]],tt=ce.tl[slotOf[i]*ce.K],[,,tx1,ty1]=tat(tt),[x1,y1]=ce.K>1?patchCentre(ce,slotOf[i],tat):tat(tt),R1=TRD[tt]*.86;
+  const [x0,y0,tx0,ty0]=EMT[i]<=p&&EMT[i]>=pD[i]-.1&&Number.isFinite(EM[i])?atF(EM[i],EL[i]):tat(t0),R0=TRD[t0]*.86*Math.sqrt(MK),ce=CY[cycOf[i]],tt=ce.tl[slotOf[i]*ce.K],[,,tx1,ty1]=tat(tt),[x1,y1]=ce.K>1?patchCentre(ce,slotOf[i],tat):tat(tt),R1=TRD[tt]*.86;
+  // (a mark of 3 or 7 scales, design edit 15b, lifts off as one flake as big as the mark, shrinking to its tail scale as it falls)
   // the beat: it rises 3 px and tilts 6 degrees once; the fall: an arc out to its side and up a little before it drops,
   // turning the short way (plus one sixth of a turn) so it lands with its corners matching the tail scale's
   const u=p<pDet[i]?0:clamp01((p-pDet[i])/(pArr[i]-pDet[i])),b=RM?1:easeOut(clamp01((p-pD[i])/.25)),sd=TLT[t0]<0?-1:1;
@@ -1462,7 +1497,10 @@ function paintPile(){let key=filter+'|'+W+'x'+H;
   if(g>0&&g<1){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);droppedTail(ctx,c,true,(M-c.iK-1)*(1-g));ctx.setTransform(1,0,0,1,0,0)}else c.lay=null}
  if(key===pileKey)return;pileKey=key;
  pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
- for(const c of DROPS)if(p>=settleT(c)&&carried(c)===0)droppedTail(pc,c,true)}
+ // (pileY: the highest device pixel a tail lying there reaches, its shadow and scales included; draw() copies the layer from
+ // there down, not the whole stage: on a stage 1.25 screens tall, design edit 15a, a frame copies a third less)
+ let y0=Infinity;for(const c of DROPS)if(p>=settleT(c)&&carried(c)===0){droppedTail(pc,c,true);for(let q=0;q<M-c.iK;q++)y0=Math.min(y0,c.fy[q]-RW[c.iK+q])}
+ pileY=Number.isFinite(y0)?Math.max(0,Math.floor((oy+y0*k)*dpr)-4):pile.height}
 /* ---------- ants (design edit 3, atomiquest, 3 Dec): old tails are carried away ----------
    The newest CARRY.keep dropped tails stay at the foot of the tree. When another lands, a thin trail of ants comes in along the
    ground from the scene's edge and carries the oldest one off scale by scale, from its tip to its base: each ant walks in
@@ -2038,6 +2076,9 @@ play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=
 // a scrub seats the tokens afresh (design edit 7), so a moment looks the same however the visitor got to it
 slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;tokTile.fill(-1);T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
 let lpWant;const NARROW=matchMedia('(max-width:860px)');
+// where to bring the scene into view: its middle, or where it is taller than the screen (design edit 15a: 1.25 screens at
+// 1,440 x 900) its top, the whole gecko from the snout to the curl, with the pile one short scroll below
+const stageAt=()=>stage.offsetHeight>innerHeight?'start':'center';
 const afterScroll=f=>{let done=false,y=scrollY,n=0;const go=()=>{if(done)return;done=true;removeEventListener('scrollend',go);f()};addEventListener('scrollend',go);
  const tick=()=>{if(done)return;if(Math.abs(scrollY-y)<.5){if(++n>8)return go()}else{n=0;y=scrollY}requestAnimationFrame(tick)};requestAnimationFrame(tick);setTimeout(go,1500)};
 lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;const w0=lpWant===undefined?filter:lpWant,id=w0===b.dataset.id?null:b.dataset.id;lpWant=id;
@@ -2049,7 +2090,7 @@ lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;co
  // short for both, the sentence wins over the foot of the scene
  const fit=()=>{light();if(!NARROW.matches)return;const lo=stage.getBoundingClientRect().bottom-innerHeight,hi=statEl.getBoundingClientRect().top-8,dy=lo<=hi?Math.min(hi,Math.max(lo,0)):hi;
   if(Math.abs(dy)>.5)scrollBy({top:dy,behavior:RM?'auto':'smooth'})};
- stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'end':'center'});if(RM)fit();else afterScroll(fit)});
+ stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'end':stageAt()});if(RM)fit();else afterScroll(fit)});
 $('#close').addEventListener('click',()=>dlg.close());
 $('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-gecko');openGeckoCard()});
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
@@ -2375,7 +2416,7 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
  try{wFacts(j,ok,sample)}catch(e){$('#wfacts').hidden=true}
  $('#wres').hidden=$('#wfacts').hidden;$('#wrh').textContent=sample?"The sample wallet's launchpad tokens":WOWN?'Your launchpad tokens':"This wallet's launchpad tokens";
- stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
+ stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()})}
 let LOOK=0;
 async function lookup(raw,own=false){
  const addr=String(raw||'').trim(),me=++LOOK;
