@@ -124,7 +124,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .bar-in{display:flex;align-items:center;gap:0 12px;max-width:1400px;height:calc(var(--barh) - 1px);margin:0 auto;padding:0 max(5vw,16px)}
 .bar-home{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:0 8px 0 -7px;border-radius:8px}.bar-home svg{display:block;width:30px;height:30px}
 .bnav{display:flex;gap:0 2px;font:500 15px Figtree,sans-serif}
-.bnav a{display:inline-flex;align-items:center;flex:none;min-height:44px;padding:0 10px;border-radius:8px;color:var(--mute);text-decoration:none;white-space:nowrap}.bnav a:hover{color:var(--ink)}
+.bnav a{display:inline-flex;align-items:center;flex:none;min-height:44px;padding:0 10px;border-radius:8px;color:var(--mute);text-decoration:none;white-space:nowrap}.bnav a:hover{color:var(--ink)}.bnav a[aria-current=true]{color:var(--ink)}
 .bar .btn{display:inline-flex;align-items:center;flex:none;padding:0 18px;font-size:14px;text-decoration:none;white-space:nowrap}.bar .bar-gh{margin-left:auto}
 .bnav.ph{display:none}
 @media(max-width:1000px){.bar-in .bnav{display:none}.bnav.ph{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 max(5vw,16px) 0 calc(max(5vw,16px) - 10px);border-bottom:1px solid var(--line)}.bnav.ph::-webkit-scrollbar{display:none}.bnav.ph a:focus-visible{outline-offset:-3px}}
@@ -320,12 +320,12 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 <header class="bar" id="bar">
  <div class="bar-in">
   <a class="bar-home" href="#top" aria-label="SHED, back to the top"><svg viewBox="-62.5 -62.5 124.9 124.9" aria-hidden="true" focusable="false"><polygon points="58.46,0.00 29.23,50.62 -29.23,50.63 -58.46,0.00 -29.23,-50.62 29.23,-50.62" fill="#7AA820"/><circle r="29.36" fill="#C2AE30"/><polygon points="0.00,-25.25 7.05,0.00 0.00,25.25 -7.05,0.00" fill="#2A2110"/></svg></a>
-  <nav class="bnav" aria-label="Sections"><a href="#gecko">The gecko</a><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a></nav>
+  <nav class="bnav" aria-label="Sections"><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a></nav>
   <a class="btn ghost bar-gh" href="https://github.com/atomiquest/shed" aria-label="Code on GitHub"><span class="gh-l">Code on&nbsp;</span>GitHub</a>
   <a class="btn bar-w" id="barw" href="#wcheck">Check your wallet</a>
  </div>
 </header>
-<nav class="bnav ph" aria-label="Sections"><a href="#gecko">The gecko</a><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a></nav>
+<nav class="bnav ph" aria-label="Sections"><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a></nav>
 <main class="hero" id="gecko">
  <div class="side">
   <header class="intro">
@@ -364,6 +364,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
         playback draws by the shoulders; it lists the tokens still trading (and those trading with liquidity unknown), each opening its card -->
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
+  <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
   <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
 </main>
@@ -373,7 +374,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <p class="wvs" id="wvs"></p>
   <div class="wlists"><div><h3 id="wlh"></h3><ul class="wl" id="wlive"></ul></div><div><h3 id="wdh"></h3><ul class="wl" id="wdead"></ul><p class="wacc" id="wacc"></p></div></div>
   <p class="wcap" id="wcap"></p>
-  <p class="msrc" id="wsrc"><span id="wsrct">"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+  <p class="msrc" id="wsrc"><span id="wsrct">"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
 </section>
 <!-- design edit 21: "What SHED found", four findings the page computes (findings() and censusLine()); it replaces the census band
@@ -388,7 +389,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <div id="f5" hidden><p class="fs" id="f5s"></p><p class="fn" id="f5n"></p></div>
   <div id="f4" hidden><p class="fs" id="f4s"></p><p class="fn" id="f4n"></p></div>
  </div>
- <p class="msrc"><span id="flab"></span><a class="hlink" href="#hw-labels">How we count</a><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+ <p class="msrc"><span id="flab"></span><a class="hlink" href="#hw-labels">How we count</a><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
 </section>
 <section class="band panel" id="survival" aria-labelledby="sh">
  <h2 id="sh">Survival by launchpad</h2>
@@ -399,13 +400,13 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <div class="lps" id="lps"></div>
   <p class="ovl" id="povl" hidden></p>
   <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
-  <p class="msrc" id="psrc"><a class="hlink" href="#hw-labels">SHED's labels: how we count</a><a class="attr" id="psrca" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+  <p class="msrc" id="psrc"><a class="hlink" href="#hw-labels">SHED's labels: how we count</a><a class="attr" id="psrca" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
  <div class="month" id="month" hidden>
   <p id="mtext"></p>
   <table class="mtab" aria-labelledby="tabm"><thead><tr><th scope="col">Launchpad</th><th scope="col">1 day</th><th scope="col">7 days</th><th scope="col">30 days</th></tr></thead><tbody id="mrows"></tbody></table>
   <p class="note" id="mnote"></p>
-  <p class="msrc"><span id="msrc"></span><a class="hlink" href="#howm">How we count</a><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
+  <p class="msrc"><span id="msrc"></span><a class="hlink" href="#howm">How we count</a><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
 </section>
 <!-- How we count (design edit 21): every rule and caveat once, a fold each, closed on load; a "How we count" link elsewhere opens its fold -->
@@ -3025,6 +3026,13 @@ requestAnimationFrame(frame);
 {const q=new URLSearchParams(location.search).get('t'),i=q&&MINT_RE.test(q)?toks.findIndex(t=>t.mint===q):-1;
  if(i>=0){window.gcEvent&&window.gcEvent('token-link');started=true;playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();openCard(i);
   dlg.addEventListener('close',()=>{const u=new URL(location.href);u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)},{once:true})}}
+// the top bar marks the section in view (design edit 28): the last one whose top has passed a line a third of the way down
+// the screen below the bar; none while the gecko's first screen holds that line. Clicking a marked link still scrolls to it.
+{const navs=[...document.querySelectorAll('.bnav a[href^="#"]')],bar=$('#bar');let raf=0;
+ const spy=()=>{raf=0;const line=bar.getBoundingClientRect().bottom+innerHeight/3;let cur=null;
+  for(const id of ['findings','survival','how']){const el=document.getElementById(id);if(!el||el.hidden)continue;const r=el.getBoundingClientRect();if(r.top<=line&&r.bottom>0)cur=id}
+  for(const a of navs){const on=a.getAttribute('href')==='#'+cur;if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}};
+ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(spy)},{passive:true});addEventListener('resize',()=>{if(!raf)raf=requestAnimationFrame(spy)});spy()}
 // start playing once the scene is mostly on screen
 // the playback starts once 40% of the stage, or of the screen where the stage is taller, is in view (edit 15a made the stage
 // taller than a small phone's screen, and half of it no longer showed on load: qa, 5 Dec)
