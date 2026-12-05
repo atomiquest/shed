@@ -8,15 +8,16 @@
 //   figure. Its pages are ranked by profit (default sort realized_pnl_usd_desc), so the list is used only when one page
 //   holds all of it (total_tokens <= 300); a partial page would pick the wallet's tokens by how they paid off.
 // - CoinGecko's wallet trades endpoint (/onchain/networks/solana/wallets/{address}/trades): the last 7 days, newest
-//   first, 300 trades a page. Gives the last trade time per token and, from pool_dex, launchpad pools. For a wallet
-//   whose PnL list doesn't fit on one page, up to LIMITS.trade_pages pages of it are the history instead (recent first).
+//   first, 300 trades a page. Gives the last trade time per token and, from pool_dex, launchpad pools: a trade on one
+//   marks only the token that is the pool's base (tradeBase), never the token it was paid with. For a wallet whose PnL
+//   list doesn't fit on one page, up to LIMITS.trade_pages pages of it are the history instead (recent first).
 // - Solana RPC getTokenAccountsByOwner: every token account the wallet still has (held or empty), with its lamports.
 //   The fallback when CoinGecko's wallet endpoints fail, and the source of the account counts and rent deposits.
 //   The reply is read up to LIMITS.rpc_bytes: one wallet's reply passed 512 MB (probe) and crashed the function.
 // - Solana RPC getMultipleAccounts (lib/onchain-liquidity.js, from 4 Dec): the pool reserves of the listed tokens that
 //   may be at the volume bar, whatever CoinGecko reports for them, as the scene's script reads them (chainStep).
 
-import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX, PUBLIC_RPC } from '../lib/onchain-liquidity.js';
+import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX, PUBLIC_RPC, KEY_HELPERS } from '../lib/onchain-liquidity.js';
 
 const CG = 'https://pro-api.coingecko.com/api/v3';
 const RPC = process.env.SOLANA_RPC_URL || PUBLIC_RPC; // can hold a key: never logged, never in a reply
@@ -30,6 +31,19 @@ const LAUNCHPADS = ['pump-fun', 'letsbonk-fun', 'stonkfun', 'raydium-launchlab',
 const SUFFIX = [['pump', 'pump-fun'], ['bonk', 'letsbonk-fun'], ['boop', 'boop-fun']];
 // The other side of most trades, never a launchpad token: wrapped SOL, USDC, USDT.
 const QUOTES = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']);
+// A launchpad token is one with positive evidence that it is the base of a launchpad pool (data-analyst, 4 Dec): a
+// launchpad pool can be quoted in another token (tokenized stocks, wrapped coins, hSOL, USELESS... on StonkFun and
+// Pump.fun), and that token is not a launch of the pool. Evidence, in order: a launchpad pool in tokens/multi's top
+// pools that names the token as its base_token (sideOf); a trade of this wallet on a launchpad pool whose base it is
+// (tradeBase); a launchpad's vanity suffix (SUFFIX). Without any, the token is left out (undercount, never overcount).
+// The curve addresses are program-derived from the base mint, so a trade's pool address proves which side is the base
+// without another call. Checked on 4 Dec against data/registry.json: the launch pool of all 1,343 Pump.fun launches is
+// ['bonding-curve', mint] under the Pump.fun program; for LaunchLab (Bonk.fun, StonkFun, Raydium LaunchLab) it is
+// ['pool', base mint, quote mint] under the LaunchLab program (1,267 of 2,308 match with wrapped SOL or USD1 as the
+// quote; so did 90 of 90 of the others sampled, with the quote mint read from each curve account).
+const PUMP_PROGRAM = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
+const LAUNCHLAB_PROGRAM = 'LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj';
+const LAUNCHLAB_DEXES = ['letsbonk-fun', 'stonkfun', 'raydium-launchlab'];
 // "Still trading", rule B, exactly as in scripts/fetch-snapshot.mjs: the main pool holds at least alive_reserve_usd
 // of liquidity and at least volume_24h_usd of the token traded in the last 24 hours (volume_usd.h24, believed only up
 // to h24_max_over_candles times the 4-hour candles of the last 28 hours, else the candles). Liquidity (lq on each
@@ -65,6 +79,8 @@ const LIMITS = {
   listed: 40,        // launchpad tokens judged on their candles and returned, newest first
   alive_extra: 20,   // plus older ones that may still be trading
   trade_pages: 3,    // pages of 300 trades, only when the PnL list doesn't fit on one page
+  base_checks: 300,  // trades on a launchpad pool with no SOL, USDC or USDT side whose curve address is derived (2 ms at most
+                     // each, in the function's own thread); past this such a trade marks no launch (trades_side_unknown)
   rpc_bytes: 24e6,   // about 40,000 token accounts
   rpc_ms: 6000,
   history_ms: 6000,  // the PnL and trades reads give up after this long (the RPC read is the fallback)
@@ -121,6 +137,15 @@ const coinId = v => (typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(v
 const imageUrl = v => (typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length <= 300 && !/missing\.png/i.test(v) ? v : null);
 const sum = a => a.reduce((n, x) => n + x, 0);
 const NONE = Object.freeze({}); // a 404 from CoinGecko: no such data
+// Which side of a pool CoinGecko names the token as: 'base', 'quote' or null. A pool's relationships carry base_token
+// and quote_token as 'solana_<mint>' (CoinGecko docs: tokens/multi with include=top_pools, and tokens/{address}/pools).
+// Defensive: a pool that names only its quote, as another token, is the token's own (it is listed for the token);
+// one that names neither is null, and is never taken as the token's launch pool.
+function sideOf(p, mint) {
+  const id = k => { const v = p?.relationships?.[k]?.data?.id; return typeof v === 'string' ? v.replace(/^solana_/, '') : null; };
+  const b = id('base_token'), q = id('quote_token');
+  return b === mint ? 'base' : q === mint ? 'quote' : b === null && q !== null ? 'base' : null;
+}
 
 // Runs fn over items, at most n at a time, keeping the order.
 async function each(items, n, fn) {
@@ -220,9 +245,34 @@ async function readPnl(owner, ctx) {
   return { total, addresses, complete: list.length >= total };
 }
 
-// The wallet's recent trades, newest first: per token its last trade time and any launchpad pool it was traded on.
+// Which token of a trade on a launchpad pool is the pool's base (the launch), or null when that can't be told.
+// pool_dex says only which DEX the pool is on, and kind (buy or sell) isn't documented as relative to the pool's base,
+// so: on a Pump.fun or LaunchLab curve, the side whose program-derived curve address is the pool's address; otherwise
+// (Meteora DBC, Boop.fun, or a pool that isn't such a curve) the other side when exactly one side is wrapped SOL, USDC
+// or USDT; otherwise null, and the trade marks no launch (a launch traded only that way is found by its top pools or
+// its suffix, or not at all).
+function tradeBase(a, memo) {
+  const pool = a.pool_address, dex = a.pool_dex, from = a.from_token_address, to = a.to_token_address;
+  if (!LAUNCHPADS.includes(dex) || !isAddr(from) || !isAddr(to) || from === to) return null;
+  const qf = QUOTES.has(from), qt = QUOTES.has(to);
+  if (qf !== qt) return qf ? to : from;
+  if (qf || !isAddr(pool)) return null;
+  const k = `${pool} ${from} ${to}`;
+  if (memo.has(k)) return memo.get(k);
+  if (memo.size >= LIMITS.base_checks) return null;
+  const { pda, unb58 } = KEY_HELPERS;
+  let base = null;
+  if (dex === 'pump-fun') base = [from, to].find(m => pda([Buffer.from('bonding-curve'), unb58(m)], PUMP_PROGRAM) === pool) || null;
+  else if (LAUNCHLAB_DEXES.includes(dex)) base = [[from, to], [to, from]].find(([b, q]) => pda([Buffer.from('pool'), unb58(b), unb58(q)], LAUNCHLAB_PROGRAM) === pool)?.[0] || null;
+  memo.set(k, base);
+  return base;
+}
+
+// The wallet's recent trades, newest first: per token its last trade time and, from a trade on a launchpad pool whose
+// base it is, that launchpad.
 async function readTrades(owner, ctx, pnlP) {
-  const out = { pages: 0, trades: 0, more: false, oldest: null, tokens: new Map() };
+  const out = { pages: 0, trades: 0, more: false, oldest: null, tokens: new Map(), side_unknown: 0 };
+  const memo = new Map();
   let pnl;
   pnlP.then(p => { pnl = p; }, () => {});
   let cursor = null;
@@ -234,11 +284,13 @@ async function readTrades(owner, ctx, pnlP) {
       const a = d?.attributes || {}, ts = Date.parse(a.block_timestamp);
       out.trades++;
       if (Number.isFinite(ts)) out.oldest = out.oldest === null ? ts : Math.min(out.oldest, ts);
+      const base = tradeBase(a, memo);
+      if (!base && LAUNCHPADS.includes(a.pool_dex)) out.side_unknown++;
       for (const m of [a.from_token_address, a.to_token_address]) {
         if (!isAddr(m) || QUOTES.has(m)) continue;
         const x = out.tokens.get(m) || { last: null, dex: null };
         if (Number.isFinite(ts)) x.last = Math.max(x.last ?? 0, ts);
-        if (LAUNCHPADS.includes(a.pool_dex)) x.dex = a.pool_dex;
+        if (m === base) x.dex = a.pool_dex; // only the pool's base: the token paid with is no launch of this pool
         out.tokens.set(m, x);
       }
     }
@@ -302,11 +354,14 @@ async function lookup(address, ctx) {
       if (!c) continue;
       c.multi = true;
       const mine = (tok.relationships?.top_pools?.data || []).map(ref => pools.get(ref.id)).filter(Boolean);
-      const lpPool = mine.find(p => LAUNCHPADS.includes(p.relationships?.dex?.data?.id)) || null;
+      // Only a launchpad pool that names the token as its base is its launch pool (a launchpad pool quoted in this
+      // token is someone else's launch); then a trade of this wallet on a launchpad pool whose base it is; then a suffix.
+      const lpPool = mine.find(p => LAUNCHPADS.includes(p.relationships?.dex?.data?.id) && sideOf(p, mint) === 'base') || null;
       const lp = lpPool?.relationships.dex.data.id || c.dex || SUFFIX.find(([s]) => mint.endsWith(s))?.[1];
       if (!lp || !mine.length) continue;
       const main = mine.reduce((a, b) => (+b.attributes.reserve_in_usd > +a.attributes.reserve_in_usd ? b : a));
-      const created = Math.min(...mine.map(p => Date.parse(p.attributes.pool_created_at)).filter(Number.isFinite));
+      // The launch time from the token's own pools only (never one where it is the quote); none: left out.
+      const created = Math.min(...mine.filter(p => sideOf(p, mint) !== 'quote').map(p => Date.parse(p.attributes.pool_created_at)).filter(Number.isFinite));
       if (!Number.isFinite(created)) continue;
       // As far as CoinGecko gives it: its figure where it is liquidity_unknown_below_usd or more, else unknown. Final
       // only for a token under the volume bar; chainStep reads the listed tokens that may be at it and judges them again.
@@ -315,7 +370,8 @@ async function lookup(address, ctx) {
       const liqFails = lq === 'pool' && liq < RULES.alive_reserve_usd;
       found.push({
         c, mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, img: imageUrl(tok.attributes?.image_url), cg: coinId(tok.attributes?.coingecko_coin_id),
-        main: main.attributes.address, mainDex: main.relationships?.dex?.data?.id, launchPool: lpPool?.attributes?.address || null,
+        // mainDex: the main pool's DEX where the token is its base (a launchpad pool quoted in it is not its curve)
+        main: main.attributes.address, mainDex: sideOf(main, mint) === 'quote' ? null : main.relationships?.dex?.data?.id, launchPool: lpPool?.attributes?.address || null,
         pools: mine.map(p => p.attributes?.address).filter(isAddr), // every pool tokens/multi names for it
         created, liq, lq, vol24,
         // Known to have stopped without reading candles: under the bar traded in 24 hours, or liquidity under the bar by
@@ -390,6 +446,7 @@ async function lookup(address, ctx) {
       launchpad_found: found.length,                                     // launchpad tokens found, any source
       launchpad_traded: found.filter(t => t.c.pnl || t.c.trade).length,  // of those, seen in its trading history
       trades_read: tr.trades, trades_from: tr.oldest, trades_more: tr.more,
+      trades_side_unknown: tr.side_unknown, // trades on a launchpad pool whose base couldn't be told (mark no launch)
       calls: ctx.calls, // CoinGecko calls for this lookup
     },
     accounts: {
@@ -545,7 +602,7 @@ async function judge(t, ctx, now) {
   const pools = list === null ? undefined : list; // the list failed for a token whose launch pool is known: judged on its chart, as before
   let created = t.created, launchPool = t.launchPool;
   for (const p of pools?.data || []) {
-    if (!LAUNCHPADS.includes(p.relationships?.dex?.data?.id)) continue;
+    if (!LAUNCHPADS.includes(p.relationships?.dex?.data?.id) || sideOf(p, t.mint) !== 'base') continue; // its own launch pools only
     const at = Date.parse(p.attributes?.pool_created_at);
     if (Number.isFinite(at) && at <= created) { created = at; launchPool = p.attributes.address; }
   }
