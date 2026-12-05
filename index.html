@@ -1514,7 +1514,12 @@ const POSES=[
   head:{face:'O',front:1,tilt:-.16,s:1.08,wince:1,hid:1,lid:.03,eye:1.06,pupil:[.8,.8]},
   limbs:{fO:{to:[[0,37,-16],98],L:1.8,spr:1.05,z:1.75,rw:17,W:[27,19],over:2,cov:1},fT:{to:[[.47,-.72],176,1],L:1.85,spr:.9,z:1.35,W:[27,17],over:1,cov:1},
    hT:{g:[62,-26],L:1.6,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[74,-26],L:1.6,spr:1.1,z:1.3,W:[30,18]}},
-  gold:[['rays','head',-74,-96,20,54,95,170,4],['spark','head',120,-120,18],['spark','head',150,-70,11]]}];
+  gold:[['rays','head',-74,-96,20,54,95,170,4],['spark','head',120,-120,18],['spark','head',150,-70,11]]},
+ {name:'looking back over its shoulder, a hand on its chest and one on its hip',anchor:.5,stand:100,wide:1,sh:null,lean:-.06,bend:[[.3,.66,.3],[.84,1.12,1.7],[1.2,1.6,.7]],
+  head:{face:'T',a:32,jaw:0,lid:.36,brow:-.16},
+  limbs:{fT:{a:[-48,-128,-150],L:2.1,spr:.7,z:1.1,W:[28,17]},fO:{to:[[.4,.2],128],L:1.75,spr:1.15,z:1.35,W:[27,17],over:1,cov:1},
+   hT:{g:[30,-150],L:1.6,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[78,-22],L:1.65,spr:1.1,z:1.3,W:[30,18]}},
+  gold:[['spark','head',130,-104,22],['spark','head',170,-52,12],['rays','head',-60,-108,18,46,100,165,3]]}];
 let POSE=null,WPOSE=0,HD0=0;
 // what a pose's parts share while it is drawn: the tail's side on screen (ts), the way it faces (fs), the ground line (gy) and
 // each wrist or ankle (at)
