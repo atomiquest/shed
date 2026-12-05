@@ -54,7 +54,7 @@ python3 -m http.server 8000                           # view the page; wallet lo
 ## Design system
 
 - Voice: a naturalist's field note about one strange creature, told with real numbers. Plain words, sentence case, no hype.
-- Palette: the giant day gecko, covered in small tiled scales: olive leaf green skin, deep red scales for tokens still trading (never decorative red on the body), pale for the dead, bark-brown ground. Values in `docs/specs/hourglass.md` ("Skin"); they live in one palette object in `index.html`. Never CoinGecko's brand green.
+- Palette: the giant day gecko, covered in small tiled scales: olive leaf green skin, deep red scales for tokens still trading (never decorative red on the body), pale for the dead, bark-brown ground. Values in `docs/specs/hourglass.md` ("Skin"); they live in one palette object in `index.html`. Never CoinGecko's brand green: wallet morph colours stay at least CIEDE2000 15 from `#8DC63F`; the main gecko's olive `#7AA820`, its pale and the page's greens stay as picked (atomiquest, 5 Dec).
 - Proportions: wide head and stout body with an ordinary tapered tail, about as long as the body, whose thin end curls. Never a swollen tail. Details in the spec's "Proportions" section.
 - Type: Anybody (display; the wordmark tapers by width and weight like a tail) and Figtree (reading). Tabular numbers for figures.
 - Motion: one orchestrated moment (the month playing back). Everything else answers a visitor's action. Respect `prefers-reduced-motion`.
