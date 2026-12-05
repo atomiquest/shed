@@ -1463,8 +1463,8 @@ const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2
    head.front: the head turned to the viewer, both eyes showing (figFront): tilt, s (size), dx and dy (its place over the neck),
    jaw, grin (how far the mouth's line dips: its corners up), wince (a short wavy mouth), hid (the eye a hand covers), lid, brow
    (the lids' slant, down toward the nose only), eye, pupil. In profile, smirk turns the shut mouth up at its back corner.
-   Hands and feet are card paws (design edit 36; pawLay): a wrist, a palm, long slim digits apart, round pale pads. cu curls
-   the digits (0 open, about .45 relaxed, 1 a loose fist); pt holds one out of the fist (which digit; pl: its reach);
+   Hands and feet are card paws (design edit 36): a hand built like a person's with a gecko's fingers (handLay: spr, cu, pt, pl,
+   th, ta), a foot a flattened fan of toes (pawLay); z their size;
    lie on the gecko itself (to: [where on the body or the head, the hand's angle, which elbow]); be drawn over the body (over: 1)
    or over the head too (over: 2): the red marks keep clear of it (FIG.cover, poseSpread); start elsewhere across the body (att:
    in half widths, .55 its own side) and bend the other way (el: 1 the lower knee or elbow, -1 the higher), for a crouch seen
@@ -1492,7 +1492,7 @@ const POSES=[
   gold:[['rays','fOp',0,0,16,48,-30,86,5]]},
  {name:'standing proud, hands on hips',anchor:.5,stand:98,sh:null,bend:[[.3,.62,-.16],[.84,1.12,1.85],[1.2,1.55,.3]],
   head:{face:'O',a:30,jaw:0,lid:.25},
-  limbs:{fT:{to:[[.52,1.3],-158],L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},fO:{to:[[.52,-1.3],-158],L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},
+  limbs:{fT:{to:[[.52,1.3],-158],att:.9,L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},fO:{to:[[.52,-1.3],-158],att:.9,L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},
    hT:{g:[52,-52],L:1.5,z:1.4,W:[30,18],over:1},hO:{g:[58,-52],L:1.5,z:1.4,W:[30,18]}},
   gold:[['spark','head',140,-110,24],['spark','head',-70,-120,17],['spark','head',176,-40,12]]},
  {name:'celebrating, arms wide',anchor:.5,stand:96,sh:null,bend:[[.3,.66,-.28],[.84,1.12,1.8],[1.15,1.5,.2]],
@@ -1505,7 +1505,7 @@ const POSES=[
   gold:[['zzz','head',46,-46,26]]},
  {name:'pointing straight at you, a hand on its hip',anchor:.5,stand:88,wide:1,sh:null,bend:[[.3,.62,-.2],[.84,1.12,1.85],[1.2,1.55,.3]],
   head:{face:'O',front:1,tilt:.12,jaw:.42,grin:26,lid:.08,brow:.1},
-  limbs:{fO:{a:[-30,-18,-27],L:1.5,W:[28,18],z:1.9,pt:2,pl:1.1},fT:{to:[[.52,1.3],-158],L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},
+  limbs:{fO:{a:[-30,-18,-27],L:1.5,W:[28,18],z:1.9,pt:2,pl:1.1},fT:{to:[[.52,1.3],-158],att:.9,L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},
    hT:{g:[78,-52],L:1.75,z:1.4,W:[30,18],over:1},hO:{g:[86,-52],L:1.75,z:1.4,W:[30,18]}},
   gold:[['rays','fOp',0,0,16,46,-95,50,5]]},
  {name:'leaning far back in surprise, arms flung out',anchor:.5,stand:80,wide:1,sh:null,lean:.56,bend:[[.3,.7,.4],[.84,1.12,1.95],[1.45,1.95,1.7]],
@@ -1520,18 +1520,18 @@ const POSES=[
   gold:[['rays','fOp',0,0,16,48,-10,100,5],['spark','fT',52,-50,20],['spark','head',-110,-80,13]]},
  {name:"covering one eye, an arm across its chest: it can't look",anchor:.5,stand:94,wide:1,sh:null,lean:.14,bend:[[.3,.66,.2],[.84,1.12,1.75],[1.2,1.6,.5]],
   head:{face:'O',front:1,tilt:-.16,s:1.08,wince:1,hid:1,lid:.03,eye:1.06,pupil:[.8,.8]},
-  limbs:{fO:{to:[[0,37,-16],98],L:1.8,spr:.85,z:1.55,W:[27,19],over:2},fT:{to:[[.47,-.72],176,1],L:1.85,spr:.9,z:1.45,W:[27,17],over:1},
+  limbs:{fO:{to:[[0,37,-16],98],L:1.8,spr:.85,z:1.55,W:[27,19],over:2},fT:{to:[[.47,-.3],176,1],L:1.85,spr:.5,cu:.12,ta:.8,z:1.4,W:[27,17],over:1},
    hT:{g:[62,-52],L:1.6,z:1.4,W:[30,18],over:1},hO:{g:[74,-52],L:1.6,z:1.4,W:[30,18]}},
   gold:[['rays','head',-74,-96,20,54,95,170,4],['spark','head',120,-120,18],['spark','head',150,-70,11]]},
  {name:'looking back over its shoulder, a hand on its chest and one on its hip',anchor:.5,stand:100,wide:1,sh:null,lean:-.06,bend:[[.3,.66,.3],[.84,1.12,1.7],[1.2,1.6,.7]],
   head:{face:'T',a:16,jaw:0,lid:.36,brow:-.16,smirk:1},
-  limbs:{fT:{to:[[.52,1.3],-158],L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},fO:{to:[[.4,.2],128],L:1.75,spr:1,z:1.45,W:[27,17],over:1},
+  limbs:{fT:{to:[[.52,1.3],-158],att:.9,L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},fO:{to:[[.4,.2],128],L:1.75,spr:.45,cu:.15,ta:.8,z:1.45,W:[27,17],over:1},
    hT:{g:[30,-128],L:1.6,z:1.4,W:[30,18],over:1},hO:{g:[78,-50],L:1.65,z:1.4,W:[30,18]}},
   gold:[['spark','head',130,-104,22],['spark','head',170,-52,12],['rays','head',-60,-108,18,46,100,165,3]]},
  {name:'sneaking in a low crouch, one finger to its lips',anchor:.5,stand:66,wide:1,sh:null,lean:-1.1,bend:[[.3,.7,-.2],[.84,1.12,.35],[1.2,1.95,2.3]],
   head:{face:'O',front:1,tilt:.1,dx:26,dy:10,jaw:0,grin:16,lid:.2,brow:.14},
   limbs:{fO:{to:[[0,6,46],92,1],L:1.5,z:1.5,pt:2,pl:.95,W:[27,17],over:2},fT:{g:[-30,190],att:-.35,el:-1,L:1.5,z:1.4,W:[27,17]},
-   hO:{g:[0,-8],el:-1,L:1.3,z:1.4,W:[30,18],over:1},hT:{g:[-120,188],att:-.35,el:-1,L:1.6,z:1.4,W:[30,18]}},
+   hO:{g:[26,-14],el:-1,L:1.05,z:1.4,W:[30,18],over:1},hT:{g:[-120,194],att:-.35,el:-1,L:1.8,z:1.4,W:[30,18]}},
   gold:[['shh','head',112,-70,24],['rays','head',100,-104,14,40,30,110,3]]}];
 let POSE=null,WPOSE=0,HD0=0;
 // what a pose's parts share while it is drawn: the tail's side on screen (ts), the way it faces (fs), the ground line (gy) and
@@ -1815,13 +1815,12 @@ function toesDraw(c,T,lk,cols,px,seed,J,w0){
  c.fillStyle=lk.pad;c.fill(pad);c.strokeStyle=tint(lk.limbEdge,.8);c.lineWidth=1.1*z;c.stroke(pad);
  c.strokeStyle=mixHex(lk.pad,lk.line,.34);c.lineWidth=.9/px;c.stroke(lam)}
 /* ---------- card paws (design edit 36: hands and feet like the concept sheets, on the wallet card's poses only) ----------
-   The scene's gecko keeps edit 25's feet (footToes, toesDraw); a card pose's limbs are drawn by pawLimb() with a hand or foot
-   from pawLay(): a forearm or shin that narrows to a thin wrist or ankle, a palm in the limb's scales, and four long digits
-   and the tiny inner stub, clearly apart. A digit is one smooth tube of skin, a little narrower toward its end, with the
-   limb's outline, ending in a round bulb in the toe-pad pale; no claws, no lamellae, never red. Bigger against the body than
-   edit 25's, so a gesture reads in a thumbnail. Digits can curl (cu: 0 open, about .45 relaxed, 1 a fist: four knuckles side
-   by side over the palm, no pads showing but the thumb's); pt holds one out of the fist, the boldest digit (pl: its reach).
-   A planted foot (g) lies on the ground: its fan flattened (PAW.sq), evenly spread, the bulbs round. Scene units, times z. */
+   The scene's gecko keeps edit 25's feet (footToes, toesDraw); a card pose's limbs are drawn by pawLimb(): a forearm or shin
+   that narrows to a thin wrist or ankle, a palm in the limb's scales, and digits clearly apart. A digit is one smooth stalk
+   of skin, narrower toward its end, with the limb's outline, ending in a round bulb in the toe-pad pale; no claws, no
+   lamellae, never red. Bigger against the body than edit 25's, so a gesture reads in a thumbnail.
+   A foot (pawLay) has four long toes and the tiny inner stub; planted (g) it lies on the ground, its fan flattened (PAW.sq)
+   and evenly spread, the bulbs round; cu curls a foot that hangs free. A hand is handLay()'s. Scene units, times the size z. */
 const PAW={L:25,shaft:4.3,taper:.66,pad:4.9,stub:[.4,3.2],palm:[7,8],fist:1.22,wrist:.5,sq:.6,edge:1.7,pt:[1.15,1.22]};
 /* a card pose's hand (atomiquest, 5 Dec: built like a person's hand, with a gecko's fingers): a palm, four fingers that bend at
    the knuckle and the middle joint, and a thumb set apart on the inner side, opposing them: five digits, each a gecko's,
@@ -1863,7 +1862,7 @@ function pawLay(wx,wy,hx,hy,sg,front,q={}){if(front)return handLay(wx,wy,hx,hy,s
  const [px,py]=at(cx,cy);o.palm={x:px,y:py,a:Math.atan2(hy*sq,hx),rl:rl*(sq<1?.9:1),rw:rw*(sq<1?.8:1)};return o}
 // the circles a paw takes ([x, y, radius]): its palm, and along each digit to its bulb
 function pawPts(Pw){const o=[[Pw.palm.x,Pw.palm.y,Math.max(Pw.palm.rl,Pw.palm.rw)]];for(const f of Pw.F){const r=Math.max(f.pr,f.w0/2);for(const u of [.5,1])o.push([f.K[0]+(f.M[0]-f.K[0])*u,f.K[1]+(f.M[1]-f.K[1])*u,r],[f.M[0]+(f.T[0]-f.M[0])*u,f.M[1]+(f.T[1]-f.M[1])*u,r])}return o}
-// a card pose's limb from its joints J and its paw (pawLay); o as limbDraw()'s. Open digits come out from under the palm;
+// a card pose's limb from its joints J and its paw (pawLay); o as limbDraw()'s. Open digits come out from under the palm, over the limb;
 // a fist's knuckles and thumb lie over it
 function pawLimb(c,J,Pw,o){const lk=o.lk,cols=o.cols||SKC,[W1,W2]=o.W,e=o.e??4,r=o.r||LIMB.r,[[sx,sy],[ex,ey],[wx,wy]]=J,s=o.seed|0,z=Pw.z,pm=Pw.palm,wr=Math.min(W2/2*PAW.wrist,pm.rw*.7),g=PAW.edge*Math.sqrt(z);
  // a digit's tube, grown by d: two parts that narrow from the knuckle to the bulb, round at the joint; and its bulb
@@ -1873,9 +1872,9 @@ function pawLimb(c,J,Pw,o){const lk=o.lk,cols=o.cols||SKC,[W1,W2]=o.W,e=o.e??4,r
    c.fillStyle=cols[1];for(const f of fs){tube(f,0);c.fill()}c.fillStyle=lk.pad;for(const f of fs)if(f.pr){bulb(f,0);c.fill()}};
  // the outline under it all: the limb, narrowing to the wrist, and the palm
  c.beginPath();segShape(c,sx,sy,ex,ey,W1/2,W1/2,o.mu,0,e/2);segShape(c,ex,ey,wx,wy,W2/2,wr,null,0,e/2);c.moveTo(pm.x+Math.cos(pm.a)*(pm.rl+e/2),pm.y+Math.sin(pm.a)*(pm.rl+e/2));c.ellipse(pm.x,pm.y,pm.rl+e/2,pm.rw+e/2,pm.a,0,TAU);c.fillStyle=lk.limbEdge;c.fill();
- digits(Pw.F.filter(f=>!f.fold));
  segScales(c,J[0],J[1],W1/2,W1/2,o.mu,0,lk,cols,r,s*2);
  segScales(c,J[1],J[2],W2/2,wr,null,0,lk,cols,r,s*2+1);
+ digits(Pw.F.filter(f=>!f.fold));
  // the palm's skin, in the limb's scales
  c.save();c.beginPath();c.ellipse(pm.x,pm.y,pm.rl,pm.rw,pm.a,0,TAU);c.fillStyle=lk.line;c.fill();c.clip();c.translate(pm.x,pm.y);c.rotate(pm.a);c.translate(-pm.rl,0);{const G=limbGrid(2*pm.rl,pm.rw,r,s*2+1);for(let q=0;q<3;q++){c.fillStyle=cols[q];c.fill(G[q])}}c.restore();
  for(const n of [1,2])for(const f of Pw.F)if(f.fold===n)digits([f])}
