@@ -2589,7 +2589,9 @@ requestAnimationFrame(frame);
  if(i>=0){window.gcEvent&&window.gcEvent('token-link');started=true;playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();openCard(i);
   dlg.addEventListener('close',()=>{const u=new URL(location.href);u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)},{once:true})}}
 // start playing once the scene is mostly on screen
-if(!RM){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(T<DAYS&&!started){started=true;playing=true;label()}}},{threshold:.5});io.observe(stage)}
+// the playback starts once 40% of the stage, or of the screen where the stage is taller, is in view (edit 15a made the stage
+// taller than a small phone's screen, and half of it no longer showed on load: qa, 5 Dec)
+if(!RM){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting&&e.intersectionRect.height>=.4*Math.min(e.boundingClientRect.height,innerHeight))){io.disconnect();if(T<DAYS&&!started){started=true;playing=true;label()}}},{threshold:Array.from({length:21},(_,i)=>i/20)});io.observe(stage)}
 })();
 </script>
 </body>
