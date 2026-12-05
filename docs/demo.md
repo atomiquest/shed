@@ -41,7 +41,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
   > A token launched on Solana a minute ago. What are the odds it still trades tomorrow?
 
 **Shot 1.2, 0:06–0:15**
-- Screen: cut to the first screen. Top: the bar (the icon, "The gecko", "What SHED found", "Survival", "How we count", "Code on GitHub", "Check your wallet"). Left: the SHED wordmark, the problem line ("Trending pages show the winners. Here is the rest."), the lede ("Each scale is one Solana launch. It climbs the gecko's back while the token keeps trading and falls into the tail when it stops."), the **Play** button, the period picker, the timeline at its left end, the line on how launches are picked and the data's time, and "Check your own wallet". Right: the gecko on the bark, its back bare, tail empty.
+- Screen: cut to the first screen. Top: the bar (the icon, "What SHED found", "Survival", "How we count", "Code on GitHub", "Check your wallet"). Left: the SHED wordmark, the problem line ("Trending pages show the winners. Here is the rest."), the lede ("Each scale is one Solana launch. It climbs the gecko's back while the token keeps trading and falls into the tail when it stops."), the **Play** button, the period picker, the timeline at its left end, the line on how launches are picked and the data's time, and "Check your own wallet". Right: the gecko on the bark, its back bare, tail empty.
 - Clicks: none. Hold still.
 - Say:
   > Trending pages show the winners. Of 1,000 Pump.fun launches picked at random in one October week, 7 were still trading a day later.
