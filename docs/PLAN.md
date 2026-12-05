@@ -699,6 +699,12 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - **Keep:** every count, the period picker, `?t=`, keyboard and screen-reader use of the slider, reduced motion (no playback, the end shown), the dots seeded and in the same places on every load.
    - **qa-tester:** 1,440, 1,024, 390, 360; week, last day, whole window, sample wallet, a 117-token stub (dots fall back to bars); the dot count equals "still trading" in every view; taps on dots (if built) open the right card.
 
+28. **Top bar: no "The gecko" link** (atomiquest, 5 Dec 16:41, at the top of the page with "The gecko" lit in the bar: "no sense to make the gecko button clickable when I'm here already, it basically sends me back"). The eye icon already goes to the very top ("SHED, back to the top"), the convention for a site's mark, so "The gecko" only repeats it. **Coder, small, first in line (a quick win before edit 23).**
+   - Drop "The gecko" from the bar (desktop and the phone row): the links are "What SHED found", "Survival", "How we count", then "Code on GitHub" and "Check your wallet".
+   - The section in view is marked in the bar (`aria-current="true"`, the brighter ink it uses now), and none is marked while the first screen is in view; clicking a marked link still scrolls to its section's top.
+   - In a wallet's view the eye still goes to the top of that view; "Back to SHED's launches" stays the way out of a wallet.
+   - qa-tester: 1,440, 1,024 (the phone layout of the bar below 1,000), 390, 360; keyboard order; anchors land below the bar.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
