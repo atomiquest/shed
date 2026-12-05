@@ -695,6 +695,7 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
      - **Day ticks** on the track, one a day ("Last day": every 6 hours), labelled sparsely as now, so a dot's day can be read.
      - **The readout says what it is:** while playing, the date (and the hour in "Last day") alone; the speed moves into one short line under the slider, "Each second plays 12 hours. Drag to go to any moment." (the rate as today's `rate()` computes it); at the end the readout reads as the end ("5 Dec, 07:42 UTC", the snapshot's time).
      - **The played part of the track** is filled and the rest dim, so the slider reads as progress.
+   - **Two stills, not one** (atomiquest asked, 16:39: "will it be easier for users to understand it?"): (a) the proposal with the dots; (b) the same without any dots or bars, a plain scrubber with day ticks, the readout and the speed line (who launched when stays in "See which"). atomiquest shows both to someone who hasn't seen SHED and asks "what do the red dots mean?" and "what does the bar do?"; if the dots aren't understood in a few seconds, (b) ships.
    - **Keep:** every count, the period picker, `?t=`, keyboard and screen-reader use of the slider, reduced motion (no playback, the end shown), the dots seeded and in the same places on every load.
    - **qa-tester:** 1,440, 1,024, 390, 360; week, last day, whole window, sample wallet, a 117-token stub (dots fall back to bars); the dot count equals "still trading" in every view; taps on dots (if built) open the right card.
 
