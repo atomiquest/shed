@@ -1468,12 +1468,12 @@ const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2
    lie on the gecko itself (to: [where on the body or the head, the hand's angle, which elbow]); be drawn over the body (over: 1)
    or over the head too (over: 2): the red marks keep clear of it (FIG.cover, poseSpread); start elsewhere across the body (att:
    in half widths, .55 its own side) and bend the other way (el: 1 the lower knee or elbow, -1 the higher), for a crouch seen
-   from the side; rw: a wrist or palm wider than the forearm.
+   from the side.
    gold: an anchor may be a held-out digit's tip (the limb and p); ['shh', anchor, x, y, height] writes a small gold "shh" */
 const POSES=[
  {name:'cheering and waving',anchor:.55,bend:[[.28,.58,-.3],[.6,.9,.42],[1,1.4,.3]],
   head:{face:'O',a:38,jaw:.62,lid:.06},
-  limbs:{fT:{a:[30,64,58],L:2,spr:1.4,z:1.6,W:[27,17]},fO:{a:[-4,50,30],L:1.05},hO:{a:[-12,-64,-38],L:1.05},hT:{a:[-24,-74,-46],L:1.05}},
+  limbs:{fT:{a:[30,64,58],L:2,spr:1.3,z:1.7,W:[27,17]},fO:{a:[-4,50,30],L:1.05,z:1.15},hO:{a:[-12,-64,-38],L:1.05,z:1.15},hT:{a:[-24,-74,-46],L:1.05,z:1.15}},
   gold:[['rays','fT',44,-64,24,62,15,95,4]],card:{a:-.5}},
  {name:'flexing',when:'third',anchor:.5,stand:98,sh:null,bend:[[.3,.62,-.22],[.84,1.12,1.9],[1.2,1.55,.3]],
   head:{face:'O',a:50,jaw:0,lid:.3,brow:.24},
@@ -1482,18 +1482,18 @@ const POSES=[
   gold:[['spark','head',150,-120,26],['spark','head',186,-70,13],['rays','fT',40,-70,18,40,10,70,3]]},
  {name:'shocked',when:'none',anchor:.5,stand:92,sh:null,bend:[[.3,.7,-.3],[.84,1.12,1.75],[1.15,1.5,-.5]],
   head:{face:'O',a:30,jaw:.85,lid:0,pupil:[.75,.5],eye:1.2},
-  limbs:{fT:{a:[30,70,58],L:1.7,spr:1.6,z:1.45,W:[26,16]},fO:{a:[10,56,44],L:1.7,spr:1.6,z:1.45,W:[26,16]},
-   hT:{g:[76,-30],L:1.5,spr:1.35,z:1.3,W:[28,17],over:1},hO:{g:[84,-30],L:1.5,spr:1.35,z:1.3,W:[28,17]}},
+  limbs:{fT:{a:[30,70,58],L:1.7,spr:1.35,z:1.65,W:[26,16]},fO:{a:[10,56,44],L:1.7,spr:1.35,z:1.65,W:[26,16]},
+   hT:{g:[76,-52],L:1.5,spr:1.1,z:1.4,W:[28,17],over:1},hO:{g:[84,-52],L:1.5,spr:1.1,z:1.4,W:[28,17]}},
   gold:[['bang','head',-40,-170,58,.2],['rays','head',80,-10,124,152,20,95,5]]},
  {name:'pointing, in a dab',anchor:.5,stand:96,sh:null,bend:[[.3,.66,-.34],[.84,1.12,1.8],[1.2,1.55,.3]],
   head:{face:'O',a:46,jaw:0,lid:.22,brow:.2},
-  limbs:{fO:{a:[28,28,28],L:2.1,z:1.4,pt:2,pl:1.25,W:[27,17]},fT:{a:[40,150,170],L:1.6,spr:.6,z:1.1,W:[28,17]},
-   hT:{g:[48,-30],L:1.45,spr:1.1,z:1.3,W:[29,18],over:1},hO:{g:[112,-12],L:1.75,spr:1.1,z:1.3,W:[29,18]}},
-  gold:[['rays','fO',30,-16,34,70,-8,64,5]]},
+  limbs:{fO:{a:[28,28,28],L:2,z:1.7,pt:2,pl:1.1,W:[27,17]},fT:{a:[40,150,170],L:1.6,spr:.9,z:1.3,W:[28,17]},
+   hT:{g:[48,-56],L:1.45,z:1.4,W:[29,18],over:1},hO:{g:[112,-40],L:1.75,z:1.4,W:[29,18]}},
+  gold:[['rays','fOp',0,0,16,48,-30,86,5]]},
  {name:'standing proud, hands on hips',anchor:.5,stand:98,sh:null,bend:[[.3,.62,-.16],[.84,1.12,1.85],[1.2,1.55,.3]],
   head:{face:'O',a:30,jaw:0,lid:.25},
-  limbs:{fT:{a:[-48,-128,-150],L:2.1,spr:1,z:1.3,W:[28,17]},fO:{a:[-48,-128,-150],L:2.1,spr:1,z:1.3,W:[28,17]},
-   hT:{g:[52,-24],L:1.5,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[58,-24],L:1.5,spr:1.1,z:1.3,W:[30,18]}},
+  limbs:{fT:{to:[[.6,1.6],-128],L:1.6,spr:.9,cu:.2,z:1.3,W:[28,17],over:1},fO:{to:[[.6,-1.6],-128],L:1.6,spr:.9,cu:.2,z:1.3,W:[28,17],over:1},
+   hT:{g:[52,-52],L:1.5,z:1.4,W:[30,18],over:1},hO:{g:[58,-52],L:1.5,z:1.4,W:[30,18]}},
   gold:[['spark','head',140,-110,24],['spark','head',-70,-120,17],['spark','head',176,-40,12]]},
  {name:'celebrating, arms wide',anchor:.5,stand:96,sh:null,bend:[[.3,.66,-.28],[.84,1.12,1.8],[1.15,1.5,.2]],
   head:{face:'O',a:62,jaw:.62,lid:.08},
@@ -1505,33 +1505,33 @@ const POSES=[
   gold:[['zzz','head',46,-46,26]]},
  {name:'pointing straight at you, a hand on its hip',anchor:.5,stand:88,wide:1,sh:null,bend:[[.3,.62,-.2],[.84,1.12,1.85],[1.2,1.55,.3]],
   head:{face:'O',front:1,tilt:.12,jaw:.42,grin:26,lid:.08,brow:.1},
-  limbs:{fO:{a:[-30,-18,-27],L:1.5,W:[28,18],z:1.9,pt:2,pl:1.25},fT:{a:[-50,-106,-168],L:1.8,spr:1,z:1.45,W:[28,17],over:1},
+  limbs:{fO:{a:[-30,-18,-27],L:1.5,W:[28,18],z:1.9,pt:2,pl:1.1},fT:{to:[[.6,1.6],-128],L:1.6,spr:.9,cu:.2,z:1.3,W:[28,17],over:1},
    hT:{g:[78,-52],L:1.75,z:1.4,W:[30,18],over:1},hO:{g:[86,-52],L:1.75,z:1.4,W:[30,18]}},
   gold:[['rays','fOp',0,0,16,46,-95,50,5]]},
  {name:'leaning far back in surprise, arms flung out',anchor:.5,stand:80,wide:1,sh:null,lean:.56,bend:[[.3,.7,.4],[.84,1.12,1.95],[1.45,1.95,1.7]],
   head:{face:'O',a:40,jaw:.5,lid:0,pupil:[.8,.6],eye:1.15},
-  limbs:{fO:{a:[30,8,16],L:1.9,spr:1.6,z:1.45,W:[26,16]},fT:{a:[22,-4,6],L:1.9,spr:1.6,z:1.45,W:[26,16]},
-   hT:{g:[34,-30],L:1.7,spr:1.2,z:1.3,W:[29,18],over:1},hO:{g:[116,-16],L:1.9,spr:1.2,z:1.3,W:[29,18]}},
+  limbs:{fO:{a:[30,8,16],L:1.85,spr:1.35,z:1.65,W:[26,16]},fT:{a:[22,-4,6],L:1.85,spr:1.35,z:1.65,W:[26,16]},
+   hT:{g:[34,-56],L:1.7,z:1.4,W:[29,18],over:1},hO:{g:[116,-42],L:1.9,z:1.4,W:[29,18]}},
   gold:[['rays','head',70,-60,60,96,10,80,4]]},
  {name:'striking a disco pose, one arm high and a knee up',anchor:.5,stand:118,wide:1,sh:null,lean:.07,bend:[[.3,.66,-.22],[.84,1.12,1.8],[1.2,1.6,.6]],
   head:{face:'O',front:1,tilt:.2,jaw:.4,grin:26,lid:.1,brow:.1},
-  limbs:{fO:{a:[46,54,54],L:2.35,z:1.5,spr:1.1,pt:1,pl:1.25,W:[27,17]},fT:{a:[-30,-38,-34],L:1.95,spr:1.5,z:1.4,W:[27,17]},
-   hT:{g:[2,-50],L:1.8,spr:1.15,z:1.3,W:[30,18],over:1},hO:{a:[58,-96,-70],L:1.7,spr:1.2,z:1.3,W:[30,18]}},
+  limbs:{fO:{a:[46,54,54],L:2.25,z:1.7,pt:1,pl:1.1,W:[27,17]},fT:{a:[-30,-38,-34],L:1.9,spr:1.3,z:1.6,W:[27,17]},
+   hT:{g:[2,-74],L:1.8,z:1.4,W:[30,18],over:1},hO:{a:[58,-96,-70],L:1.7,spr:1.1,cu:.25,z:1.4,W:[30,18]}},
   gold:[['rays','fOp',0,0,16,48,-10,100,5],['spark','fT',52,-50,20],['spark','head',-110,-80,13]]},
  {name:"covering one eye, an arm across its chest: it can't look",anchor:.5,stand:94,wide:1,sh:null,lean:.14,bend:[[.3,.66,.2],[.84,1.12,1.75],[1.2,1.6,.5]],
   head:{face:'O',front:1,tilt:-.16,s:1.08,wince:1,hid:1,lid:.03,eye:1.06,pupil:[.8,.8]},
-  limbs:{fO:{to:[[0,37,-16],98],L:1.8,spr:1.05,z:1.75,rw:17,W:[27,19],over:2},fT:{to:[[.47,-.72],176,1],L:1.85,spr:.9,z:1.35,W:[27,17],over:1},
-   hT:{g:[62,-26],L:1.6,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[74,-26],L:1.6,spr:1.1,z:1.3,W:[30,18]}},
+  limbs:{fO:{to:[[0,37,-16],98],L:1.8,spr:.85,z:1.55,W:[27,19],over:2},fT:{to:[[.47,-.72],176,1],L:1.85,spr:.9,z:1.45,W:[27,17],over:1},
+   hT:{g:[62,-52],L:1.6,z:1.4,W:[30,18],over:1},hO:{g:[74,-52],L:1.6,z:1.4,W:[30,18]}},
   gold:[['rays','head',-74,-96,20,54,95,170,4],['spark','head',120,-120,18],['spark','head',150,-70,11]]},
  {name:'looking back over its shoulder, a hand on its chest and one on its hip',anchor:.5,stand:100,wide:1,sh:null,lean:-.06,bend:[[.3,.66,.3],[.84,1.12,1.7],[1.2,1.6,.7]],
   head:{face:'T',a:16,jaw:0,lid:.36,brow:-.16,smirk:1},
-  limbs:{fT:{a:[-48,-128,-150],L:2.1,spr:1,z:1.3,W:[28,17]},fO:{to:[[.4,.2],128],L:1.75,spr:1.15,z:1.35,W:[27,17],over:1},
-   hT:{g:[30,-150],L:1.6,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[78,-22],L:1.65,spr:1.1,z:1.3,W:[30,18]}},
+  limbs:{fT:{to:[[.6,1.6],-128],L:1.6,spr:.9,cu:.2,z:1.3,W:[28,17],over:1},fO:{to:[[.4,.2],128],L:1.75,spr:1,z:1.45,W:[27,17],over:1},
+   hT:{g:[30,-128],L:1.6,z:1.4,W:[30,18],over:1},hO:{g:[78,-50],L:1.65,z:1.4,W:[30,18]}},
   gold:[['spark','head',130,-104,22],['spark','head',170,-52,12],['rays','head',-60,-108,18,46,100,165,3]]},
  {name:'sneaking in a low crouch, one finger to its lips',anchor:.5,stand:66,wide:1,sh:null,lean:-1.1,bend:[[.3,.7,-.2],[.84,1.12,.35],[1.2,1.95,2.3]],
   head:{face:'O',front:1,tilt:.1,dx:26,dy:10,jaw:0,grin:16,lid:.2,brow:.14},
-  limbs:{fO:{to:[[0,6,46],92,1],L:1.5,z:1.5,spr:1,pt:2,pl:1.25,W:[27,17],over:2},fT:{g:[-30,190],att:-.35,el:-1,L:1.5,spr:1.1,z:1.3,W:[27,17]},
-   hO:{g:[0,-8],el:-1,L:1.3,spr:1.1,z:1.3,W:[30,18],over:1},hT:{g:[-120,188],att:-.35,el:-1,L:1.6,spr:1.1,z:1.3,W:[30,18]}},
+  limbs:{fO:{to:[[0,6,46],92,1],L:1.5,z:1.5,pt:2,pl:.95,W:[27,17],over:2},fT:{g:[-30,190],att:-.35,el:-1,L:1.5,z:1.4,W:[27,17]},
+   hO:{g:[0,-8],el:-1,L:1.3,z:1.4,W:[30,18],over:1},hT:{g:[-120,188],att:-.35,el:-1,L:1.6,z:1.4,W:[30,18]}},
   gold:[['shh','head',112,-70,24],['rays','head',100,-104,14,40,30,110,3]]}];
 let POSE=null,WPOSE=0,HD0=0;
 // what a pose's parts share while it is drawn: the tail's side on screen (ts), the way it faces (fs), the ground line (gy) and
@@ -1822,7 +1822,7 @@ function toesDraw(c,T,lk,cols,px,seed,J,w0){
    edit 25's, so a gesture reads in a thumbnail. Digits can curl (cu: 0 open, about .45 relaxed, 1 a fist: four knuckles side
    by side over the palm, no pads showing but the thumb's); pt holds one out of the fist, the boldest digit (pl: its reach).
    A planted foot (g) lies on the ground: its fan flattened (PAW.sq), evenly spread, the bulbs round. Scene units, times z. */
-const PAW={L:25,shaft:5.6,taper:.76,pad:4.5,stub:[.4,3.1],palm:[7,8],fist:1.22,wrist:.5,sq:.6,edge:1.7,pt:[1.12,1.2]};
+const PAW={L:25,shaft:5.6,taper:.76,pad:4.5,stub:[.4,3.1],palm:[7,8],fist:1.22,wrist:.5,sq:.6,edge:1.7,pt:[.96,1.2]};
 // a hand or foot from the wrist or ankle (wx,wy), pointing along the unit (hx,hy); sg and front as footToes(); q: a POSES limb
 // (z, spr, cu, cs, pt, pl, g). Returns its palm and digits (K knuckle, M middle joint, T the bulb's centre, w0 and w1 its
 // widths, pr the bulb's radius, 0 for none)
@@ -1834,7 +1834,7 @@ function pawLay(wx,wy,hx,hy,sg,front,q={}){const F=TOES[front?'f':'h'],z=q.z||1,
   // a fist: each knuckle a short thick tube over the palm, side by side, to its far edge; the thumb across it, its bulb showing
   if(c>.75){const u=stub?(F.stub?1:-1)*sg:(k-1.5)*.5*sg;
    if(stub)o.F.push({K:at(cx-hx*rl*.25-hy*rw*u*.95,cy-hy*rl*.25+hx*rw*u*.95),M:at(cx+hx*rl*.1-hy*rw*u*.5,cy+hy*rl*.1+hx*rw*u*.5),T:at(cx+hx*rl*.22-hy*rw*u*.12,cy+hy*rl*.22+hx*rw*u*.12),w0:w*.6,w1:w*.55,pr:PAW.stub[1]*z,stub,fold:2});
-   else{const f1=1.02-.16*u*u,B=at(cx+hx*rl*f1-hy*rw*u*.94,cy+hy*rl*f1+hx*rw*u*.94);o.F.push({K:at(cx-hx*rl*.05-hy*rw*u,cy-hy*rl*.05+hx*rw*u),M:B,T:B,w0:rw*.5,w1:rw*.5,pr:0,stub,fold:1})}continue}
+   else{const f1=.98-.62*u*u,B=at(cx+hx*rl*f1-hy*rw*u*1.04,cy+hy*rl*f1+hx*rw*u*1.04);o.F.push({K:at(cx+hx*rl*.12-hy*rw*u*.7,cy+hy*rl*.12+hx*rw*u*.7),M:B,T:B,w0:rw*.5,w1:rw*.56,pr:0,stub,fold:1})}continue}
   const L=PAW.L*z*(stub?PAW.stub[0]:F.len[n])*(out?q.pl||1:1),ak=a0*.8,kx=cx+hx*Math.cos(ak)*rl*.6-hy*Math.sin(ak)*rw*.7,ky=cy+hy*Math.cos(ak)*rl*.6+hx*Math.sin(ak)*rw*.7,
    d1=dir(a0+cs*c*.5),d2=dir(a0+cs*c*2.3),l1=L*.5*(1-.3*c),l2=L*.5*(1-.4*c),mx=kx+d1[0]*l1,my=ky+d1[1]*l1,b=out?PAW.pt:[1,1],ws=stub?.62:1;
   o.F.push({K:at(kx,ky),M:at(mx,my),T:at(mx+d2[0]*l2,my+d2[1]*l2),w0:w*ws*b[0],w1:w*ws*b[0]*PAW.taper,pr:(stub?PAW.stub[1]:PAW.pad*b[1])*z,stub,out,fold:0})}
