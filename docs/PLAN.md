@@ -589,6 +589,38 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - **"Built with"** footer (new): three short blocks: CoinGecko API (which endpoints feed what: launches from `/onchain/pools/megafilter`, where each trades from `tokens/multi`, trading history from 4-hour OHLCV, warning signs from token info, wallets from wallet PnL and trades; the "Data powered by CoinGecko API" link), Solana (launch lists from creation transactions, pool reserves read from accounts, a wallet's token accounts, any Solana wallet to connect, read-only), Code (open source, setup in the README, the GitHub link). Then "Built for the Long Tail hackathon on Solana." The storyteller checks each line against the README's "How CoinGecko API is used" and "How Solana is used".
    - **Wallet view:** same structure: the wallet's own sentence and card stay where they are; the bar's "Check your wallet" still works there.
    - **Check before the push:** every figure identical to today's page at the same snapshot (the qa-tester compares the old and new text figure by figure), the words counted at 1,440 (about 650 visible on first look), zero console errors at 1,440, 1,024, 390 and 360, played and reduced motion, keyboard through the bar, tabs and folds.
+   - **Done: `cc78dd9`, `5f0527f`, `476a6a6` (5 Dec).** Words by the storyteller (`edit21-words.md`: every string, and a map of the 52 caveats on the old page), figures and wording checked by the data-analyst, built by the designer, QA notes fixed by the coder.
+     - **The data-analyst's changes to the mockup's words:**
+       - Tab 1 is "Launches SHED follows": 2,723 of the rows' 4,289 launches were backfilled from 26 Nov, so "since 1 Dec" would be wrong.
+       - Finding 2's span uses the rows' bold figures and, where a row gives a range, its low end; rows with fewer than `WEEK_MIN` judged are left out. "Depending on the launchpad" only when `ROWSPLIT[0]`; "a day/week later" follows `H1`.
+       - Finding 3 says "made in the last 7 days" and shares `howLooser`'s guards (`looserFigs()`).
+       - Finding 4 counts launches CoinGecko couldn't find as dropped off, and says so (none for Pump.fun today).
+       - The census note keeps "of every age".
+     - **Coder's picks:**
+       - `#pernote` keeps today's rule.
+       - The survival link reads "SHED's labels: how we count" and opens "Whose labels".
+       - The findings stay in the wallet view.
+       - The footer adds "SHED is independent, not made or endorsed by CoinGecko." and says "The code is public" (no LICENSE).
+     - **Designer's calls:**
+       - Below 1,000 px the bar takes the phone layout (the links collided with the buttons).
+       - The left column isn't sticky: about 250 px stays empty beside the pile at 1,440, as in the mockup.
+     - **QA, 5 Dec (qa-tester, against 6d58b22 with the same `data/`): ship.**
+       - **Figures:** none changed value and none is typed. Every number missing from the new page moved to a fold, a footnote or a finding. The new ones (findings 2 and 3) come from figures the page already computed. The four findings were recomputed from the data files and match.
+       - **Caveats:** all 52 still on the page.
+       - **Behaviour:** identical to the old page in 16 runs (1,440, 1,024, 390, 360, played and reduced motion), and `?t=` too. The bar, anchors, tabs, folds, focus (46 stops, none under the bar) and smooth scroll all pass.
+       - **Attribution:** in each data section and on every card.
+       - **Errors and network:** zero console errors; requests identical, so `.vercelignore` is unaffected.
+     - **QA notes fixed in `476a6a6`:**
+       - the survival intro moved under its own tab (it described day one over the October table);
+       - the labels link opens "Whose labels";
+       - the footnote explains the rows' ranges (the higher count treats launches whose pool couldn't be read at the mark as lasting, the lower as dropped off), shown only when a row gives one;
+       - finding 2's link has a 44 px tap height;
+       - the eye in the bar goes to the very top on phones.
+     - **For atomiquest:**
+       1. **Words on first look at 1,440: 736**, against 1,139 before on the same snapshot (the plan's 1,190 was an older one). That is over the 650 target. The extra words are the accuracy fixes and the lines kept (`#pernote` 16, the independence line 9, finding 3's span 5). The storyteller lists about 22 more words that could go without losing a caveat: the Survival intro's row-click cue, Built with's "now and at each launch's 24-hour mark", and a shorter census note. Say if they should.
+       2. Finding 2's "depending on the launchpad" rests on `ROWSPLIT`, which makes 10 pairwise Fisher tests with no correction. Today only Meteora DBC 0/783 against StonkFun 5/639 differs (p 0.018); under a Holm correction no pair would. Changing the test is a method change (data-analyst), so it stays until you decide.
+       3. Unchanged from before: the page overflows at 320 px (336 wide; 360 is fine), and tabbing past a card's last control leaves the card.
+       4. The README still names "A month later" and the census line "under the gecko"; it is updated with the screenshots.
 
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
