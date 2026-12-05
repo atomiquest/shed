@@ -2564,7 +2564,9 @@ function loadLogo(url){if(!url)return Promise.resolve(null);
 // The card is drawn at once; if its logo arrives later, the card is drawn again while it's still open. Each drawing
 // also makes the PNG for Share on X (copied), Save image and Share (phones), so the picture is the card exactly as shown.
 let cardPng={p:Promise.resolve(null),file:null,done:true},opener=null;
-const cardFile=()=>{if(CARD==='gecko')return `shed-solana-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':String(WADDR).replace(/[^A-Za-z0-9]/g,'').slice(0,4)}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
+// the wallet card's file name: the gecko's name (shed-gecko-melanistic-lined.png), never letters of the address (design edit 34)
+const geckoSlug=()=>(MORPH?MORPH.plain.split(', ')[0]:'Giant day gecko').toLowerCase().replace(/\bgecko\b/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'gecko';
+const cardFile=()=>{if(CARD==='gecko')return `shed-solana-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':geckoSlug()}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
 function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
 function showCard(i,lg){drawCard(toks[i],lg);makePng()}
 async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Token card');const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const det=t.cd?cardDetails(t):null,lp=det?det.then(()=>{cardFill(t);return loadLogo(t.img)}):loadLogo(t.img);
@@ -2795,15 +2797,18 @@ function drawWalletCard(shot){
  const parts=MORPH?MORPH.plain.split(', '):['Giant day gecko'],extra=[...parts.slice(1),...(MORPH&&MORPH.rare.length?['rare']:[]),...(sample?['sample']:[])].join(' · ');
  c.fillStyle=P.ink;fitFont(c,parts[0],520,60,800,'Anybody');c.fillText(parts[0],40,170);
  if(extra){c.fillStyle=P.skinLight;fitFont(c,extra,520,28,600,'Figtree');c.fillText(extra,40,212)}
- const who=sample?'A sample wallet, with made-up tokens':`Wallet ${short(WADDR)}`;c.fillStyle=P.mute;fitFont(c,who,520,24,500,'Figtree');c.fillText(who,40,extra?252:216);
+ // no wallet address on the picture (design edit 34): people share it; the page shows the address, the card only what it grew.
+ // A real wallet's counts close up under the name by the line the address took (sample cards keep their line, and their layout)
+ if(sample){const who='A sample wallet, with made-up tokens';c.fillStyle=P.mute;fitFont(c,who,520,24,500,'Figtree');c.fillText(who,40,extra?252:216)}
+ const dy=sample?0:extra?40:82;
  // the counts
  const cols=[[n,`launchpad ${n===1?'token':'tokens'}`,P.ink],[alive.length,unk?'trading now':'still trading',P.skinLight],[dead,'dropped off',P.shed]];
- cols.forEach(([v,l,col],q)=>{const cx=40+q*178;c.fillStyle=col;fitFont(c,fmt(v),165,72,800,'Anybody');c.fillText(fmt(v),cx,352);c.fillStyle=P.mute;fitFont(c,l,165,21,500,'Figtree');c.fillText(l,cx,382)});
- if(unk){const u=`${fmt(unk)} of those trading with liquidity unknown`;c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414)}
+ cols.forEach(([v,l,col],q)=>{const cx=40+q*178;c.fillStyle=col;fitFont(c,fmt(v),165,72,800,'Anybody');c.fillText(fmt(v),cx,352-dy);c.fillStyle=P.mute;fitFont(c,l,165,21,500,'Figtree');c.fillText(l,cx,382-dy)});
+ if(unk){const u=`${fmt(unk)} of those trading with liquidity unknown`;c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414-dy)}
  const L0=Math.min(...toks.map(t=>t.L)),L1=Math.max(...toks.map(t=>t.L)),span=n>1&&dstr(L0)!==dstr(L1)?`Launched between ${dstr(L0)} and ${dstr(L1)}`:`Launched ${dstr(L0)}`;
- c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,unk?458:442);
+ c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,(unk?458:442)-dy);
  // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
- c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,unk?492:476);
+ c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,(unk?492:476)-dy);
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${nowStr()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);
