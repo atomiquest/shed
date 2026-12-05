@@ -40,6 +40,11 @@ const SPECIES={
   ground:'#26170B',deep:'#1D1108',ink:'#F1EDD8',mute:'#C9C3A1',hint:'#9A9472',line:'#4A3320',lineHi:'#6B4D2D',
   tip:'#160D06',dusk:'#100904',glow:'#CDD68F',vein:'#7AA820',leaves:['#22300C','#2A3A10','#1D290A'],shadow:'#0C0703',cardShadow:'#080502',
   bark:'#341F0F',barkMid:'#3B2311',barkLight:'#412612',barkGrain:'#5A471D',barkFissure:'#140B05',
+  // the other trees (design edit 15): a palm's grey-brown trunk, a giant bamboo's old olive-brown culm, the forest beyond a trunk's
+  // edges, moss, peeled bark and leaf litter. All dark and dull (luminance 0.006 to 0.08), so the gecko stays the bold thing; never
+  // red, orange, pale or cream, never the gecko's green or CoinGecko's
+  palm:['#30261C','#3C3022','#2A2016','#17110B'],culm:['#2E2A16','#3D3720','#25210F','#16130A','#57502E'],forest:['#141A0A','#1A240E','#1F2A10'],
+  moss:'#2F3A10',peel:'#4C2E15',litter:['#3A2410','#46301A','#2E1F0D','#3B3A14','#4F3518'],
   // the ants that carry old tails away (design edit 3): bark browns, the body in the darkest, the legs and a thin rim in a
   // mid brown so an ant still reads on the dark foot of the tree; never red (still trading) and never pale (dead)
   ant:'#140B05',antLeg:'#4A341C',antSheen:'#6B4F2C',
@@ -1048,6 +1053,12 @@ function rowFor(h){const b=bandOf(h),s=sAt(h);let best=-1,bd=1e9;for(let r=0;r<R
    a row of scales beyond, where a mark of 7 reaches), every marking is a quieter mix that stays at least 2.4:1 from the red
    (MORPH_RED): lighter than the deep red on a light skin, darker than the bright red on a dark skin, which wears the bright
    red as its fill (look.dark); the eyespots stay above those rows. */
+/* the tree the gecko climbs (design edit 15, atomiquest's round 10 picks): today's bark, a palm trunk, a giant bamboo, mossy bark,
+   banana leaves, and forest light (the trunk's edges against flat dark foliage). It carries no data. The main page draws one at random on each visit; a wallet's comes from its address, one
+   more draw after every morph draw (morphOf), so the same wallet always climbs the same tree and its card matches the screen */
+const TREES=['bark','palm','bamboo','mossy','banana','forest'];
+let VISIT_TREE=TREES[Math.random()*TREES.length|0];
+const treeNow=()=>MORPH?MORPH.tree:VISIT_TREE;
 const MORPH_RARE=['goldHead','blueCollar','eyespots','maze','blueTail','goldDots'];
 const MORPH_ODDS={rare:1/50,secondRare:1/4,plainRare:1/2,speckled:.35,pinstriped:.15,goldDust:.3,blueRings:.3,aurora:1/250,starry:1/60};
 // the bases that keep the standard gecko's lines between scales, outline, limb edge, band lines and warning edge
@@ -1086,6 +1097,8 @@ function morphOf(key,sample=false){
  let base=pick(Object.keys(PM.bases)),mark=pick(MORPH_MARKS);const texU=r(),accU=r(),dens=r()*3|0,curl=r()<.5?1:-1,pad=r()*PM.pads.length|0;
  const rareU=r(),rare1=pick(MORPH_RARE),secU=r(),rare2=pick(MORPH_RARE),seed=r()*4294967296|0,plainU=r(),bigU=r();let rare=rareU<MORPH_ODDS.rare?[rare1]:[];
  if(rare.length&&secU<MORPH_ODDS.secondRare&&rare2!==rare1&&!(rare1+rare2).match(/maze.*goldDots|goldDots.*maze|eyespots.*blueCollar|blueCollar.*eyespots/))rare.push(rare2);
+ // the wallet's tree: drawn after every part above, so adding it changed no wallet's gecko
+ const tree=pick(TREES);
  // the two rarest are whole morphs of their own, on charcoal: the aurora (1 in 250) and the starry gecko (1 in 60)
  const big=bigU<MORPH_ODDS.aurora?'aurora':bigU<MORPH_ODDS.aurora+MORPH_ODDS.starry?'starry':null;if(big){rare=[big];base='charcoal';mark=big}
  if((MORPH_NOT[mark]||[]).includes(base)||mark==='peacock'&&rare.includes('eyespots'))mark='leopard';
@@ -1120,7 +1133,7 @@ function morphOf(key,sample=false){
  // lines between scales, outline and limb edge: the standard green's on a green, else darks of the morph's own base;
  // band lines and the warning edge light on a dark skin
  const ln=(c,m)=>mixHex(c,'#000000',m);
- return{sample,base,main,texture,accent,rare,dens,curl,pad,seed,cols,ix,geo,plain,name:plain+(rare.length?' (rare)':''),
+ return{sample,tree,base,main,texture,accent,rare,dens,curl,pad,seed,cols,ix,geo,plain,name:plain+(rare.length?' (rare)':''),
   look:{limb:B[1],pad:PM.pads[pad],lid:has('goldHead')?PM.gold[0]:B[0],orbit:has('goldHead')?PM.gold[1]:B[1],ring:accent==='blueRings'?PM.ring:null,dark,
    line:green?P.tileLine:ln(B[2],dark?.55:.5),edge:green?P.outline:ln(B[3],dark?.4:.35),limbEdge:green?P.limbEdge:ln(B[3],.25),band:dark?PM.bandOnDark:green?P.band:ln(B[3],.5),warn:dark?PM.warnOnDark:P.warn}}}
 // the current wallet gecko's name, labelled as sample for the sample wallet; null for all of Solana
@@ -1199,12 +1212,58 @@ function build(){
 /* ---------- canvases ---------- */
 const stage=$('#stage'),cv=$('#cv');let ctx=cv.getContext('2d');const bg=document.createElement('canvas'),bgc=bg.getContext('2d'),pile=document.createElement('canvas'),pc=pile.getContext('2d');
 function leaf(c,x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(l*.3,-w,l*.72,-w*.8,l,0);c.bezierCurveTo(l*.72,w*.8,l*.3,w,0,0);c.fillStyle=col;c.fill();c.strokeStyle=tint(P.vein,.08);c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.lineTo(l*.96,0);for(let i=1;i<7;i++){const p=l*i/7,v=w*.55*Math.sin(Math.PI*i/7);c.moveTo(p,0);c.lineTo(p+l*.08,-v);c.moveTo(p,0);c.lineTo(p+l*.08,v)}c.stroke();c.restore()}
-function paintBg(){const c=bgc,r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=P.bark;c.fillRect(0,0,W,H);
+/* the tree behind the gecko (design edit 15; TREES above), painted once per resize into the background canvas, so it costs no
+   frame time. Flat illustration like the gecko (atomiquest, round 10): crisp shapes, no blur, no out-of-focus leaves, no light
+   spots, and no ctx.filter (Safari before 18). Every tree stays quiet: the skin at least 3.4:1 against the background in
+   greyscale. Lines across the trunk (the palm's rings, the bamboo's nodes) keep out of the scene's middle and the label zone,
+   where they would read as more band lines. paintBg(c) paints into another context too: the cards (cardTree) */
+function paintBg(c=bgc){const T=treeNow(),r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=T==='palm'?P.palm[0]:T==='bamboo'?P.culm[0]:P.bark;c.fillRect(0,0,W,H);
+ if(T==='palm'||T==='bamboo')trunkOf(c,r,T);else{
  // bark: bands of the three bark browns, fine wavy grain with a few highlights, dark fissures, leaves at the edges, litter at the foot
  for(let n=0;n<26;n++){const x=r()*W,w=8+r()*40,ph=r()*TAU;c.fillStyle=tint([P.barkMid,P.barkLight][n%2],.5+r()*.5);c.beginPath();for(let y=-10;y<=H+10;y+=16){const xx=x+Math.sin(y/110+ph)*10;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}for(let y=H+10;y>=-10;y-=16)c.lineTo(x+w+Math.sin(y/110+ph+.6)*10,y);c.fill()}
- for(let n=0;n<110;n++){const fis=n>=96,hi=n>=80&&!fis,x=r()*W,amp=3+r()*10,ph=r()*TAU;c.strokeStyle=fis?tint(P.barkFissure,.45):hi?tint(P.barkGrain,.25+r()*.2):tint(P.barkFissure,.12+r()*.12);c.lineWidth=fis?1.5+r()*2:.6+r()*1.4;c.beginPath();for(let y=-10;y<=H+10;y+=12){const xx=x+Math.sin(y/90+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
- const Z=Math.min(H,W*1.2);for(const [x,y,l,w,a,col] of [[-.04,.16,.4,.11,.35,P.leaves[0]],[1.04,.58,.38,.1,2.75,P.leaves[1]]])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
+ for(let n=0;n<110;n++){const fis=n>=96,hi=n>=80&&!fis,x=r()*W,amp=3+r()*10,ph=r()*TAU;c.strokeStyle=fis?tint(P.barkFissure,.45):hi?tint(P.barkGrain,.25+r()*.2):tint(P.barkFissure,.12+r()*.12);c.lineWidth=fis?1.5+r()*2:.6+r()*1.4;c.beginPath();for(let y=-10;y<=H+10;y+=12){const xx=x+Math.sin(y/90+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}}
+ const Z=Math.min(H,W*1.2);if(T==='bark')for(const [x,y,l,w,a,col] of [[-.04,.16,.4,.11,.35,P.leaves[0]],[1.04,.58,.38,.1,2.75,P.leaves[1]]])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
+ else treeExtras(c,r,Z,T);
  const gy=oy+(G.ground-70)*k,gr=c.createLinearGradient(0,gy,0,H);gr.addColorStop(0,tint(P.dusk,0));gr.addColorStop(1,tint(P.dusk,.6));c.fillStyle=gr;c.fillRect(0,gy,W,H-gy)}
+/* a palm's trunk (grey-brown, fine fibres, the ring scars old fronds leave, uneven and gently bowed) and a giant bamboo's culm (old,
+   dull olive-brown, fine lengthwise striae, a soft highlight down its round face, two nodes with their sheath scars) */
+function trunkOf(c,r,T){
+ if(T==='palm'){for(let n=0;n<140;n++){const x=r()*W,ph=r()*TAU;c.strokeStyle=tint(n%3?P.palm[1]:P.palm[2],.18+r()*.2);c.lineWidth=.6+r()*1.6;c.beginPath();for(let y=-10;y<=H+10;y+=14){const xx=x+Math.sin(y/70+ph)*2.5;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
+  // the rings keep to the trunk's sides, outside the scene (they fade out over 60 units at its edges): across the middle
+  // (labels, gecko, label leads) they would read as more band lines. Drawn on their own layer, the middle cut out, laid on
+  const o=document.createElement('canvas');o.width=c.canvas.width;o.height=c.canvas.height;const q=o.getContext('2d');q.setTransform(c.getTransform());
+  let y=-r()*40*k;while(y<H){const sag=(6+r()*8)*k,th=(2+r()*2.5)*k;for(const [col,a,dy,w] of [[P.palm[3],.55,0,th],[P.palm[2],.35,th*1.4,th*.8]]){q.strokeStyle=tint(col,a);q.lineWidth=w;q.beginPath();let on=true;for(let x=-10;x<=W+10;x+=8){const u=(x-W/2)/(W/2),yy=y+dy+sag-sag*u*u+Math.sin(x/37+y)*1.2;if(r()<.04)on=!on;if(on)q.lineTo(x,yy);else q.moveTo(x,yy)}q.stroke()}y+=(38+r()*46)*k}
+  const x0=ox+30*k,x1=ox+490*k,L=x1-x0+60*k,m=q.createLinearGradient(x0-30*k,0,x1+30*k,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(60*k/L,'rgba(0,0,0,.92)');m.addColorStop(1-60*k/L,'rgba(0,0,0,.92)');m.addColorStop(1,'rgba(0,0,0,0)');
+  q.globalCompositeOperation='destination-out';q.fillStyle=m;q.fillRect(-10,-10,W+20,H+20);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.restore()}
+ if(T==='bamboo'){for(let n=0;n<120;n++){const x=r()*W;c.strokeStyle=tint(n%2?P.culm[1]:P.culm[2],.12+r()*.16);c.lineWidth=.5+r()*1.2;c.beginPath();c.moveTo(x,-10);c.lineTo(x+(r()-.5)*4,H+10);c.stroke()}
+  {const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,tint(P.dusk,.45));g.addColorStop(.3,tint(P.culm[1],0));g.addColorStop(.62,tint(P.culm[1],.22));g.addColorStop(1,tint(P.dusk,.5));c.fillStyle=g;c.fillRect(0,0,W,H)}
+  // the nodes sit behind the head (3.5% down) and by the pile (90% down), never in the bands or the labels
+  for(const fy of [.035,.9]){const y=oy+fy*G.h*k,h=7*k;c.fillStyle=tint(P.culm[3],.7);c.fillRect(0,y-h,W,h*.9);c.fillStyle=tint(P.culm[2],.55);c.fillRect(0,y,W,h*.7);c.strokeStyle=tint(P.culm[4],.35);c.lineWidth=1.2*k;c.beginPath();c.moveTo(0,y-h*1.1);c.lineTo(W,y-h*1.1);c.stroke()
+   // the sheath scar: a ragged dry fringe under the node
+   for(let x=0;x<W;x+=3+r()*5){c.strokeStyle=tint(P.culm[4],.12+r()*.12);c.lineWidth=(.8+r())*k;c.beginPath();c.moveTo(x,y+h*.7);c.lineTo(x+(r()-.5)*3*k,y+h*.7+(4+r()*12)*k);c.stroke()}}}}
+// a banana leaf, flat like the bark's two leaves: an oblong blade in two shades either side of a midrib, torn along its veins
+// as banana leaves are, fine parallel veins; crisp
+function banana(c,x,y,l,w,a,r){c.save();c.translate(x,y);c.rotate(a);const prof=u=>Math.sqrt(Math.min(1,u*7))*Math.sqrt(Math.min(1,(1-u)*5)),sl=.07;
+ for(const s of [-1,1]){const cuts=[0];for(let u=.14+r()*.12;u<.86;u+=.1+r()*.2)cuts.push(u);cuts.push(1);c.fillStyle=s<0?P.leaves[2]:P.leaves[0];
+  for(let q=0;q+1<cuts.length;q++){const u0=cuts[q],u1=cuts[q+1],e0=q?Math.min(1,u0+sl+.014):0,e1=q+2<cuts.length?Math.min(1,u1+sl):1;c.beginPath();c.moveTo(l*u0,0);
+   for(let u=e0;u<=e1+1e-6;u+=Math.max(.004,(e1-e0)/12))c.lineTo(l*u,s*w*prof(u));c.lineTo(l*e1,s*w*prof(e1));c.lineTo(l*u1,0);c.closePath();c.fill()}
+  c.strokeStyle=tint(P.vein,.06);c.lineWidth=1;c.beginPath();for(let u=.04;u<.97;u+=.025){c.moveTo(l*u,0);c.lineTo(l*(u+sl*.9),s*w*prof(u+sl*.9)*.96)}c.stroke()}
+ c.strokeStyle=tint(P.vein,.1);c.lineWidth=Math.max(1.5,w*.07);c.lineCap='round';c.beginPath();c.moveTo(-l*.05,0);c.lineTo(l*.97,0);c.stroke();c.restore()}
+function treeExtras(c,r,Z,T){const gy=oy+(G.ground-60)*k,gx0=ox+180*k,gx1=ox+340*k;
+ if(T==='mossy'){// a strip of peeled bark at the left, moss along a few fissures (kept away from the gecko), a knot hole right of the hips
+  {const x=ox+20*k,y=oy+160*k,w=26*k,h=210*k;c.fillStyle=tint(P.peel,.9);c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+w,y+h*.2,x+w*.7,y+h*.8,x+w*.3,y+h);c.lineTo(x-w*.2,y+h*.9);c.bezierCurveTo(x+w*.1,y+h*.6,x-w*.1,y+h*.3,x,y);c.fill();c.strokeStyle=tint(P.barkFissure,.6);c.lineWidth=1.4*k;c.stroke()}
+  for(let n=0;n<11;n++){let x=r()*W;if(x>gx0-20&&x<gx1+20)x=x<(gx0+gx1)/2?gx0-40-r()*60:gx1+40+r()*60;const y0=r()*H*.8,len=(60+r()*160)*k;c.strokeStyle=tint(P.moss,.55);c.lineWidth=(3+r()*3)*k;c.lineCap='round';c.beginPath();for(let y=y0;y<y0+len;y+=6){const xx=x+Math.sin(y/40)*3*k;y===y0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
+  {const x=ox+455*k,y=oy+520*k,R=26*k;for(let q=4;q>=0;q--){c.fillStyle=q?tint(q%2?P.barkLight:P.barkMid,.9):P.barkFissure;c.beginPath();c.ellipse(x,y,R*(.4+q*.17),R*(.75+q*.3),0,0,TAU);c.fill()}c.fillStyle=tint(P.barkFissure,.9);c.beginPath();c.ellipse(x,y+R*.1,R*.32,R*.62,0,0,TAU);c.fill()}}
+ if(T==='forest'){// the trunk's two edges and, beyond them, the forest in flat dark greens: leaf shapes, no light spots
+  for(const d of [-1,1]){const e=ox+(d<0?28:492)*k,ph=r()*TAU,ex=y=>e+Math.sin(y/140+ph)*4*k,far=d<0?-10:W+10;
+   c.save();c.beginPath();for(let y=-10;y<=H+10;y+=10)c.lineTo(ex(y),y);c.lineTo(far,H+10);c.lineTo(far,-10);c.closePath();c.fillStyle=P.forest[0];c.fill();c.clip();
+   for(let n=0;n<30;n++){const x=d<0?e-r()*(e+40):e+r()*(W-e+40),y=r()*H,l=(50+r()*80)*k;leaf(c,x,y,l,l*.28,r()*TAU,P.forest[1+(n%2)])}c.restore();
+   // the trunk's rim: a narrow flat shade on the bark side, then a crisp dark edge
+   c.fillStyle=tint(P.barkFissure,.4);c.beginPath();for(let y=-10;y<=H+10;y+=10)c.lineTo(ex(y),y);for(let y=H+10;y>=-10;y-=10)c.lineTo(ex(y)-d*9*k,y);c.fill();
+   c.strokeStyle=P.barkFissure;c.lineWidth=2.5*k;c.beginPath();for(let y=-10;y<=H+10;y+=10)c.lineTo(ex(y),y);c.stroke()}}
+ if(T==='banana'){banana(c,-W*.1,H*-.01,Z*.46,Z*.11,.4,r);banana(c,W*1.08,H*.47,Z*.36,Z*.09,2.78,r);banana(c,W*1.04,H*-.02,Z*.4,Z*.085,2.2,r)}
+ // leaf litter at the foot of the tree, where the ends fall: dead-leaf browns and a dull olive, never red, orange or pale
+ for(let n=0;n<(T==='mossy'?50:90);n++){const x=r()*W,y=gy+r()*(H-gy),l=(14+r()*24)*k,col=P.litter[r()*P.litter.length|0];leaf(c,x,y,l,l*.32,r()*TAU,tint(col,.75+r()*.25))}}
 
 function resize(){
  W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.max(1,Math.min(2,devicePixelRatio||1)*DQ);
@@ -1230,10 +1289,10 @@ const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2
    a shaft of light, no leaf (am: the angle when mirrored). Every pose passes the overlap check at 1, 11 and 60 tokens (docs/PLAN.md, design edit 19) */
 const POSES=[{name:'climbing'},
  {name:'doing a push-up display',sh:[-10,-2],lift:3.5,liftA:.6,liftTo:.75,eyes:[.1,.1],
-  legs:{fL:[.15,.15,.6,1.35,1.3],fR:[.15,.15,.6,1.35,1.3],hL:[.6,-1.3,-.9,1,1],hR:[.6,-1.3,-.9,1,1]},card:{a:-.8,sun:[860,300,300],leaf:false}},
+  legs:{fL:[.15,.15,.6,1.35,1.3],fR:[.15,.15,.6,1.35,1.3],hL:[.6,-1.3,-.9,1,1],hR:[.6,-1.3,-.9,1,1]},card:{a:-.8,sun:[860,300,300]}},
  {name:'waving its tail',anchor:.45,bend:[[.3,.85,.45],[1,1.3,-1.5],[1.3,1.66,2.9],[1.66,2.07,.4]],headA:.6,marks:[[1.08,1.32,1,3],[1.42,1.68,-1,3]],card:{a:-.9,am:-.45}},
  {name:'striking a dramatic pose',anchor:.55,bend:[[.28,.6,.6],[.6,.95,-.75],[1,1.5,1.1],[1.5,2.07,-.3]],headA:-.6,eyes:[.4,.4],
-  legs:{fR:[1.25,1.45,1.55,1.5,1.7],fL:[-.5,-1.7,-2,1.25,1.3],hL:[.7,-.9,-.5,1.3,1.4],hR:[-.95,-1.2,-1.35,1.45,1.3]},card:{a:-.3,leaf:false,shaft:true}}];
+  legs:{fR:[1.25,1.45,1.55,1.5,1.7],fL:[-.5,-1.7,-2,1.25,1.3],hL:[.7,-.9,-.5,1.3,1.4],hR:[-.95,-1.2,-1.35,1.45,1.3]},card:{a:-.3,shaft:true}}];
 let POSE=null,WPOSE=0;
 const poseStart=key=>mul(hsh('shed-pose|'+key)*4294967296|0)()*POSES.length|0;
 // the pose on the wallet card; a gecko whose tail curls the other way (MORPH.curl) strikes it mirrored, so no bend runs into the curl
@@ -2066,13 +2125,18 @@ function geckoShot(pz=null){
  return o}
 // the wallet card's tail line (edit 18): the ends this wallet's gecko dropped by the end of its playback, DROPS as built by schedule()
 function endsTxt(){const e=DROPS.length;return e?`It has shed ${fmt(e)} tail ${e===1?'end':'ends'}.`:"It hasn't shed a tail end yet."}
+// a card's background (design edit 15): the scene's tree, as on screen (a wallet's own, or this visit's for the gecko card), framed
+// on the gecko at the card's right, darkened under the words, and a faint glow behind the gecko
+function cardTree(c){const S={W,H,dpr,k,ox,oy};
+ try{W=1200;H=630;dpr=1;k=H/G.h*1.02;ox=880-G.w/2*k;oy=-6*k;paintBg(c)}finally{({W,H,dpr,k,ox,oy}=S)}
+ c.setTransform(1,0,0,1,0,0);const sg=c.createLinearGradient(0,0,760,0);sg.addColorStop(0,tint(P.ground,.9));sg.addColorStop(.62,tint(P.ground,.78));sg.addColorStop(1,tint(P.ground,0));c.fillStyle=sg;c.fillRect(0,0,1200,630);
+ const g=c.createRadialGradient(880,315,10,880,315,460);g.addColorStop(0,tint(P.glow,.08));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630)}
 function drawWalletCard(shot){
  const c=c2,now=Date.now(),n=toks.length,alive=toks.filter(t=>!(t.D<=DAYS)),unk=alive.filter(t=>t.unk).length,dead=n-alive.length,sample=WSAMPLE;
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
- const g=c.createRadialGradient(880,315,10,880,315,460);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
- // the pose on screen (design edit 19): its angle, and a patch of sun on the bark (push-up) or a shaft of light (the dramatic pose)
+ cardTree(c);
+ // the pose on screen (design edit 19): its angle, and over the tree a patch of sun on the bark (push-up) or a shaft of light (the dramatic pose)
  const pc=cardPose()?.card||{};
- if(pc.leaf!==false)leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
  if(pc.sun){const [x,y,r]=pc.sun,sg=c.createRadialGradient(x,y,r*.1,x,y,r);sg.addColorStop(0,tint(P.sun,.34));sg.addColorStop(.55,tint(P.sun,.16));sg.addColorStop(1,tint(P.sun,0));
   c.save();c.translate(x,y);c.scale(1.35,1);c.translate(-x,-y);c.fillStyle=sg;c.fillRect(0,0,1200,630);c.restore()}
  if(pc.shaft){c.save();c.translate(930,250);c.rotate(-.55);const sg=c.createLinearGradient(-150,0,150,0);sg.addColorStop(0,tint(P.sun,0));sg.addColorStop(.5,tint(P.sun,.2));sg.addColorStop(1,tint(P.sun,0));c.fillStyle=sg;c.fillRect(-150,-700,300,1400);c.restore()}
@@ -2120,8 +2184,7 @@ function geckoFacts(){const f0=filter,h0=HOLD,t0=T;filter=null;HOLD=false;T=DAYS
 function drawGeckoCard(shot){
  const c=c2,{bare,unk,pads,oct,trading}=geckoFacts(),sample=isSample(),line=PH()?`${PERD.lead}: ${bare}`:bare.replace(/^of /,'Of ');
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
- const g=c.createRadialGradient(880,315,10,880,315,460);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
- leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
+ cardTree(c);
  // the gecko, laid on the diagonal as on the wallet card
  {const a=-.8,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),rx=575,ry=14,rw=612,rh=602,w=shot.width,h=shot.height,
    s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca));

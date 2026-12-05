@@ -9,7 +9,7 @@
 // Chromium and, in memory only (index.html on disk is never touched), adds a small hook inside the page script.
 // The hook stops the animation loop, hides every token (no red, no pale: the plain green gecko, so the image
 // shows no data and never goes stale), turns off the scene's text labels and band lines, poses the gecko for a
-// landscape card and draws it with the page's own draw() on the page's own bark. Then the wordmark is drawn on top
+// landscape card and draws it with the page's own draw() on the page's own bark (today's bark, whichever tree the visit drew). Then the wordmark is drawn on top
 // with the page's own logoMark() (the header's shapes in the logo's own colours, eye open, as on the card pictures;
 // it needs no font), and one line of words in the page's font and the palette object P. No figures, dates or counts.
 // If index.html changes so that a hook point is missing, the script stops and says which one.
@@ -39,7 +39,7 @@ for (let i = 0; !(await listening()); i++) {if (i > 50) throw new Error('static 
 
 // the hook, added just before the page's animation loop; it runs inside the page script, so it sees the scene's state
 const HOOK = `
-window.__og=o=>{window.__ogHold=1;window.__ogMark=logoMark;
+window.__og=o=>{window.__ogHold=1;window.__ogMark=logoMark;VISIT_TREE='bark';
  p=0;T=0;pX=-Infinity;playing=false;time=0;ptr=null;hover=-1;filter=null;nextBlink=1e9;lidB=.32;headA=o.headA;
  pB.fill(Infinity);pD.fill(Infinity);pArr.fill(Infinity);
  const c=Math.cos(o.rot),s=Math.sin(o.rot),cx=BX[ib],cy=BY[ib];

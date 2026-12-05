@@ -4,7 +4,7 @@ Decided 2 Dec 2026 by atomiquest: study C from `docs/research/motion-study/`. Th
 
 ## What the visitor sees
 
-1. **A gecko clinging head-up to bark** in a tall scene: text on the left and the gecko on the right on desktop; stacked on phones, with the gecko filling the screen. Keep the anatomy work already done (head, lidded eyes, legs, toe pads) and turn it upright.
+1. **A gecko clinging head-up to bark** (or another tree of the set; "The tree", below) in a tall scene: text on the left and the gecko on the right on desktop; stacked on phones, with the gecko filling the screen. Keep the anatomy work already done (head, lidded eyes, legs, toe pads) and turn it upright.
 2. **Launches appear at the hips.** Each scale is one real token from `data/snapshot.json`.
 3. **Climbing.** While a token keeps trading, its scale climbs the back. Height shows how long it has lasted, on a log scale, with faint labelled bands across the back like growth rings: 1 hour, 6 hours, 1 day, 1 week, 1 month.
 4. **Loosening.** Shortly before it stops trading, a scale goes pale and lifts (rule below).
@@ -248,6 +248,17 @@ Sampled by code from the picked picture (median-cut clusters per region), so the
 | Toe pads | `#CDD490` |
 
 The page's ground moves from the dark teal placeholder to the bark browns. The designer derives ink, muted text and lines from the bark and the pale. Checks: the skin green is hue 80°, saturation 0.85, value 0.62; CoinGecko's greens in the Brand Kit (`#4BCC00`, `#35AF00`) are hue 98° to 102°, fully saturated, so ours stays clearly a different, olive leaf green. Skin against bark: 4.6:1.
+
+## The tree (design edit 15, atomiquest's round 10 picks, 5 Dec)
+
+The gecko climbs one of six trees. They carry no data, and the page never suggests they do: no label, no legend entry.
+
+1. **The set** (`TREES`): today's bark (bark browns, two leaves at the edges), a palm trunk (grey-brown, fine fibres, the ring scars old fronds leave), a giant bamboo (an old, dull olive-brown culm with fine striae, a soft highlight down its round face, two nodes with their sheath scars), mossy bark (today's bark with moss along a few fissures, a knot hole right of the hips and a strip of peeled bark), banana leaves (three torn banana leaves at the edges) and forest light (the trunk's two edges, and beyond them the forest in flat dark greens with leaf shapes). Every tree but today's bark has leaf litter at the foot, where the ends fall and the ants walk.
+2. **Flat, like the gecko** (atomiquest: "I don't understand that effect and the blurry leaves"): crisp shapes only. No blur, no depth of field, no out-of-focus leaves, no sun dapples, no glowing spots; no `ctx.filter` (Safari before 18 lacks it). Round 10's out-of-focus banana and forest light were redrawn crisp; its dapples and lichen are gone.
+3. **Quiet, so the gecko is the bold thing.** Every tree is dark and dull (palette entries `palm`, `culm`, `forest`, `moss`, `peel`, `litter`, luminance 0.006 to 0.08), never red, orange, pale or cream, never the gecko's green or CoinGecko's. In greyscale the standard skin stands at least 3.4:1 clear of the background's 95th percentile on every tree, at 1,440 and 390. Lines across the trunk keep out of the scene's middle: the palm's rings fade out at the scene's edges (on a phone the trunk is mostly plain fibre), the bamboo's two nodes sit behind the head (3.5% down) and under the pile (90% down), never among the band lines or labels.
+4. **Which tree.** The main page draws one at random on each visit (`VISIT_TREE`, `Math.random`; it carries no data). A wallet's tree comes from its address: one more draw in `morphOf()`, after every morph draw, so adding it changed no wallet's gecko, the same wallet always climbs the same tree, and its card matches the screen. "Back to SHED's launches" returns to the visit's tree.
+5. **Painted once per resize** into the background canvas (`paintBg()`), as the bark always was: no frame cost. Nothing on it moves, with or without reduced motion.
+6. **Cards.** The wallet card and the gecko card paint the scene's tree (`cardTree()`: the same `paintBg()`, framed on the gecko at the card's right), darkened under the words, with a faint glow behind the gecko: a wallet's own tree, or this visit's for the gecko card, since the card is a picture of what the visitor just watched. The link preview (`assets/og-image.png`) stays one still on today's bark: X fetches it once per link, so it must not vary (`scripts/og-image.mjs` pins the bark). Token cards are unchanged.
 
 ## Logo: the scale eye (design edit 5, 3 Dec)
 
