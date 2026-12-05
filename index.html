@@ -591,10 +591,12 @@ function schedule(){
   pDet[i]=Number.isFinite(pD[i])?Math.max(pD[i],pLo[i]+.4*tempo(pD[i])):Infinity;
   if(Number.isFinite(pDet[i]))P_END=Math.max(P_END,pDet[i])}
  // each token's place across the back: the first place not taken by a token launched in the 6 hours before it that is
- // still trading when it launches, so tokens launched together climb together as one pattern
+ // still trading when it launches, so tokens launched together climb together as one pattern. Where a place and the same
+ // place on the other side are as free, every second launch takes the other side (design edit 11), so a launch on its own
+ // pairs with the next, one either side of the spine
  ORD=[...toks.keys()].sort((a,b)=>toks[a].L-toks[b].L);
- {const live=[];for(const i of ORD){const t=toks[i];for(let q=live.length-1;q>=0;q--){const u=toks[live[q]];if(u.L<t.L-.25||u.D<=t.L)live.splice(q,1)}
-  const used=new Array(13).fill(0);for(const j of live)used[Q[j]]++;let q=0;for(let z=1;z<13;z++)if(used[z]<used[q])q=z;Q[i]=q;live.push(i)}}
+ {const live=[];let o=0;for(const i of ORD){const t=toks[i];for(let q=live.length-1;q>=0;q--){const u=toks[live[q]];if(u.L<t.L-.25||u.D<=t.L)live.splice(q,1)}
+  const used=new Array(13).fill(0);for(const j of live)used[Q[j]]++;let q=0;for(let z=1;z<13;z++)if(used[z]<used[q])q=z;if((o++&1)&&q<12&&used[q^1]===used[q])q^=1;Q[i]=q;live.push(i)}}
  const dead=[];for(let i=0;i<N;i++){cycOf[i]=-1;if(Number.isFinite(pD[i]))dead.push(i)}
  dead.sort((a,b)=>toks[a].D-toks[b].D||pDet[a]-pDet[b]);
  // end k of the period (design edit 17): its plane, how many dead fill it, and its slots, K scales to a slot
@@ -930,16 +932,19 @@ function tiles(){
   WP=1;if(MODE==='wallet')for(let P=PL[top].n;P>1;P--)if(hold(top,P)>=ND){WP=P;break}
   B0=Math.min(top,TAIL.ends-1);for(let b=top;b>=0;b--)if(hold(b,WP)>=ND){B0=b;break}
   NEND=1;for(let z=0;;NEND++){z+=Math.floor(PL[endAt(NEND-1)].n/WP);if(z>=ND||NEND>1e5)break}}
- // rows on the back, each with its scales from one side to the other. A token's place across (Q, 0 to 12) is a lane: one of
- // thirteen, evenly spaced over the back's width there, odd places to one side of the spine and even to the other. Places 0
- // to 6 are every second lane, the spine first and then outward, and places 7 to 12 the lanes between them, so tokens launched
- // one after another sit a scale apart while there is room and can be counted. In each row a lane is the scale nearest to
- // it, so a climbing token keeps its side and moves about half a scale sideways per row (the stagger)
+ // rows on the back, each with its scales from one side to the other. A token's place across (Q, 0 to 12) is a lane, odd
+ // places to one side of the spine and even to the other, so a place never changes side. Dots and bars (design edit 11,
+ // atomiquest's pick (a), 4 Dec: the giant day gecko's red dots and bars either side of the back): the lanes gather in two
+ // columns, one either side of the spine at half the back's half-width there (at least a scale out), a place being the
+ // column's middle or half a scale to either side of it (BACK.off), so tokens launched together sit side by side in one
+ // column. In each row a lane is the scale nearest to it, so a climbing token keeps its side and moves about half a scale
+ // sideways per row (the stagger). (Until edit 11: thirteen lanes evenly over the back's width, places 0 to 6 every second
+ // lane from the spine outward and 7 to 12 the lanes between, so tokens launched together spread out.)
  ROWS=[];let cur=null;
  for(let q=0;q<L;q++){const a=all[q];if(a[3]!==1)continue;if(!cur||cur.s!==a[4]){cur={s:a[4],h:(s0-a[4])/(s0-s1),t:[]};ROWS.push(cur)}cur.t.push(q)}
  TROW=new Int16Array(tileN).fill(-1);tokTile.fill(-1);ROWS.forEach((r,ri)=>{for(const t of r.t)TROW[t]=ri});
  for(const r of ROWS){r.b=bandOf(r.h);r.t.sort((a,b)=>TLT[a]-TLT[b]);
-  const lane=(hwAt(r.s)-dBody/2)/6;r.pref=[];for(let q=0;q<13;q++){const want=(q%2?1:-1)*(q<7?2*Math.ceil(q/2):2*Math.ceil((q-6)/2)-1)*lane;let best=0;for(let z=1;z<r.t.length;z++)if(Math.abs(TLT[r.t[z]]-want)<Math.abs(TLT[r.t[best]]-want))best=z;r.pref.push(best)}}
+  const col=Math.max(dBody,(hwAt(r.s)-dBody/2)/2);r.pref=[];for(let q=0;q<13;q++){const want=(q%2?1:-1)*(col+BACK.off[(q>>1)%3]*dBody);let best=0;for(let z=1;z<r.t.length;z++)if(Math.abs(TLT[r.t[z]]-want)<Math.abs(TLT[r.t[best]]-want))best=z;r.pref.push(best)}}
  // the scales that touch each scale of the back
  NBR=[];ROWS.forEach((r,ri)=>{for(const t of r.t){NBR[t]=[];for(const rr of [ri-1,ri,ri+1])if(ROWS[rr])for(const z of ROWS[rr].t)if(z!==t&&Math.hypot(TLT[z]-TLT[t],ROWS[rr].s-r.s)<dBody*1.1)NBR[t].push(z)}})}
 // the ends of a period (design edit 17): end k breaks at plane endAt(k), one segment higher than end k - 1, until the base's
@@ -947,10 +952,42 @@ function tiles(){
 // scales to a slot: one for all of Solana, a spot of a wallet's patch), laid out once. A cycle (CY) is one end filling
 function endAt(k){return Math.max(0,B0-k)}
 function endOf(j){const P=PL[j];if(!P.e){const cap=Math.floor(P.n/WP);P.e=WP>1?{cap,...clusterTail(P.q,cap,WP)}:{cap,tl:P.q,K:1}}return P.e}
-function newCyc(k,start){const j=endAt(k),P=PL[j],e=endOf(j);return{start,n:0,full:0,k,b:j,SK:P.s,fK:P.f,iK:P.i,q:P.q,cc:P.c,cap:e.cap,K:e.K,tl:e.tl,free:[...Array(e.cap).keys()]}}
-// which free slot of end c (the period's k-th) a dead token takes: one at random, seeded by its mint and k, so a replay fills
-// it the same way. The one place an end's fill order is decided (design edit 11's tail patterns replace it)
-function slotFor(c,t,k){return c.free.splice(Math.floor(hsh(t.mint+'|slot|'+k)*c.free.length),1)[0]}
+function newCyc(k,start){const j=endAt(k),P=PL[j],e=endOf(j),c={start,n:0,full:0,k,b:j,SK:P.s,fK:P.f,iK:P.i,q:P.q,cc:P.c,cap:e.cap,K:e.K,tl:e.tl,pat:tailPat(k)};c.free=tailOrder(c);return c}
+/* Tail patterns (design edit 11, atomiquest, 4 Dec: "the tail's pattern changes from end to end, always random"). Each end
+   fills in a pattern of its own, as every regrown end of a real tail grows back a little different: rings (bands across the
+   tail, one vertebra segment deep, as on a young leopard gecko's tail), chevrons (the same bands bent into a V pointing at
+   the tip, TPAT.v of a unit along per unit out from the middle), spots (round spots of a scale and its six neighbours, grown
+   from the middle, TPAT.gap scales apart, on about TPAT.share of the end) or the speckle (each dead token takes a random free
+   scale, seeded by its mint, as before). Only the order in which the end's slots are taken changes: one dead token a whole
+   scale (a wallet's: a patch), the end holds cap and breaks when full, every count as it was. Which pattern is seeded, never
+   Math.random: by the end's number for all of Solana (a replay looks the same), by the address and the end's number in a
+   wallet (the same wallet always grows the same tail). The list is shuffled afresh for each round of 4 ends, and a round
+   never starts with the pattern the round before ended on, so a period's 6 or 7 ends show every pattern and no two
+   neighbours alike. A pattern's marks fill first (rings and chevrons: every second band, in a seeded order of bands, from
+   the end's own break plane; spots: one spot at a time), then the skin between them, both in seeded order. */
+const TPAT={list:['rings','chevrons','spots','speckle'],v:.9,gap:3.5,share:.5};
+const tailSeed=()=>MODE==='wallet'?'wallet|'+(WSAMPLE?SAMPLE_MORPH:WADDR):'shed';
+function tailPat(k){const L=TPAT.list,n=L.length;let prev=null,perm=L;
+ for(let b=0;b<=Math.floor(k/n);b++){const r=mul(hsh(tailSeed()+'|tail|'+b)*4294967296|0);perm=L.slice();for(let i=n-1;i>0;i--){const j=r()*(i+1)|0;[perm[i],perm[j]]=[perm[j],perm[i]]}
+  if(prev&&perm[0]===prev[n-1])[perm[0],perm[1]]=[perm[1],perm[0]];prev=perm}
+ return perm[k%n]}
+// the order end c's slots are taken in (the speckle keeps none: slotFor picks at random)
+function tailOrder(c){const n=c.cap,K=c.K,idx=[...Array(n).keys()];if(c.pat==='speckle')return idx;
+ // each slot's middle on the straight tail: along the spine (a) and across (u)
+ const a=new Float64Array(n),u=new Float64Array(n),key=tailSeed()+'|'+c.k+'|',rnd=s=>hsh(key+s);
+ for(let q=0;q<n;q++){for(let j=0;j<K;j++){const t=c.tl[q*K+j];a[q]+=TSS[t];u[q]+=TU[t]}a[q]/=K;u[q]/=K}
+ const g=new Int32Array(n).fill(-1),d=new Float64Array(n),go=new Map();
+ if(c.pat==='spots'){const rc=idx.map(q=>rnd('c'+q)),by=idx.slice().sort((x,y)=>rc[x]-rc[y]),cs=[],want=Math.max(1,Math.round(n*TPAT.share/7)),far=(TPAT.gap*dTail)**2,r2=(1.05*dTail)**2;
+  for(const q of by){if(cs.length>=want)break;if(cs.every(z=>(a[z]-a[q])**2+(u[z]-u[q])**2>=far))cs.push(q)}
+  for(let q=0;q<n;q++)cs.forEach((z,m)=>{const e=(a[z]-a[q])**2+(u[z]-u[q])**2;if(e<=r2&&(g[q]<0||e<d[q])){g[q]=m;d[q]=e}});
+  cs.forEach((z,m)=>go.set(m,m))}
+ else{// bands: the segments below the end's plane, counted from it; every second one (from the first) is a mark
+  for(let q=0;q<n;q++){const x=a[q]+(c.pat==='chevrons'?TPAT.v*Math.abs(u[q]):0);let b=0;for(const s of SEGL)if(s>c.SK+1e-6&&s<x)b++;if(b%2===0){g[q]=b;if(!go.has(b))go.set(b,rnd('b'+b))}}}
+ const rv=idx.map(q=>rnd(q)),gv=idx.map(q=>g[q]<0?0:go.get(g[q]));
+ return idx.sort((x,y)=>(g[x]<0)-(g[y]<0)||gv[x]-gv[y]||d[x]-d[y]||rv[x]-rv[y])}
+// which free slot of end c (the period's k-th) a dead token takes: the next in its pattern's order, or for the speckle one at
+// random, seeded by its mint and k, so a replay fills it the same way. The one place an end's fill order is decided
+function slotFor(c,t,k){return c.pat==='speckle'?c.free.splice(Math.floor(hsh(t.mint+'|slot|'+k)*c.free.length),1)[0]:c.free.shift()}
 // the row on the back for a height: the nearest row in the token's own band, so heights never cross a band line
 function rowFor(h){const b=bandOf(h),s=sAt(h);let best=-1,bd=1e9;for(let r=0;r<ROWS.length;r++){if(ROWS[r].b!==b)continue;const d=Math.abs(ROWS[r].s-s);if(d<bd){bd=d;best=r}}return best<0?0:best}
 /* ---------- the wallet gecko: a pattern of its own (docs/specs/hourglass.md, "Wallet gecko") ----------
@@ -1183,22 +1220,29 @@ function draw(){
 }
 /* Every token on the back takes a scale in the row at its height: its own place across (Q) if free, else the nearest free
    scale in that row, else in the nearest row of the same band. Oldest first, so the patterns stay put from frame to frame.
-   A token holds its scale from launch until it stops trading; the pale beat after that is a flake lifted off the back. */
+   A token holds its scale from launch until it stops trading; the pale beat after that is a flake lifted off the back.
+   Dots and bars (design edit 11, pick (a)): what a free scale costs a token is its distance from the token's lane, less
+   BACK.pull of a scale for each token it would touch while it touches one or two (so dots of two or three form), and plus
+   BACK.push of a scale for each while it touches three or more (so a dot stops growing into a blob). Only where a token sits
+   across its row is chosen: its row is its height, and the climb's reach is as before. (Until edit 11 every token touched
+   cost 1.25 scales, which spread them out.) */
+const BACK={off:[0,.5,-.5],pull:.6,push:1.25};
 function placeTokens(){
- occ.fill(-1);const touch=z=>{let n=0;for(const a of NBR[z])if(occ[a]>=0)n++;return n};
+ occ.fill(-1);const cost=(z,wl)=>{let n=0;for(const a of NBR[z])if(occ[a]>=0)n++;return Math.abs(TLT[z]-wl)+(n===0?0:n<=2?-BACK.pull*dBody*n:BACK.push*dBody*n)};
  for(const i of ORD){const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
   // a token keeps last frame's scale while it is still in the right row and free, so patterns only move as they climb
   let r=rowFor(h),tile=prev>=0&&TROW[prev]===r&&occ[prev]<0?prev:-1;const b=ROWS[r].b;
   // climbing (design edit 7; rows count down toward the head): a token goes up a row at a time, to whichever of the two scales
   // above it is free and nearer its lane (a little wider if it has fallen behind). If neither is free it waits where it is,
   // at most a row below its height, rather than cross the back; only when that fails does it take the free scale nearest
-  // its lane, as a token just placed does
+  // its lane, as a token just placed does, counting twice its distance from the scale it had too, so it moves as little as
+  // it can (design edit 11: dots and bars leave fewer free scales above a climbing token)
   if(tile<0&&prev>=0){const lp=TLT[prev],pr=TROW[prev];
    for(let rr=pr-1;rr>=r&&tile<0;rr--){if(ROWS[rr].b!==b)continue;const L=ROWS[rr].t,wl=TLT[L[ROWS[rr].pref[Q[i]]]],reach=dBody*(.2+.55*(pr-rr));let bc=1e9;
-    for(const z of L){if(occ[z]>=0||Math.abs(TLT[z]-lp)>reach)continue;const c=touch(z)*dBody*1.25+Math.abs(TLT[z]-wl);if(c<bc){bc=c;tile=z}}}
+    for(const z of L){if(occ[z]>=0||Math.abs(TLT[z]-lp)>reach)continue;const c=cost(z,wl);if(c<bc){bc=c;tile=z}}}
    if(tile<0&&occ[prev]<0&&ROWS[pr].b===b&&Math.abs(r-pr)<=1)tile=prev}
   for(let dr=0;dr<ROWS.length&&tile<0;dr++)for(const rr of dr?[r+dr,r-dr]:[r]){if(rr<0||rr>=ROWS.length||ROWS[rr].b!==b)continue;const L=ROWS[rr].t,wl=TLT[L[ROWS[rr].pref[Q[i]]]];let bc=1e9;
-   for(const z of L){if(occ[z]>=0)continue;const c=touch(z)*dBody*1.25+Math.abs(TLT[z]-wl);if(c<bc){bc=c;tile=z}}
+   for(const z of L){if(occ[z]>=0)continue;const c=cost(z,wl)+(prev>=0?2*Math.abs(TLT[z]-TLT[prev]):0);if(c<bc){bc=c;tile=z}}
    if(tile>=0)break}
   if(tile<0){let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd)continue;for(const t of ROWS[rr].t)if(occ[t]<0){tile=t;bd=d;break}}}
   if(tile<0)continue;
