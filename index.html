@@ -242,9 +242,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .wcheck .wact{display:block;margin-top:6px;font-size:15px;line-height:1.6;color:var(--mute);text-wrap:pretty}.wcheck #wact:not([hidden]){display:flex;margin:0 0 8px}.wcheck #wsign{margin-right:.3em}#demo{position:relative;min-height:0;font-size:15px}#demo::after{content:"";position:absolute;inset:-11px 0}
 /* the still-trading count by the shoulders, as a button (design edit 16): the canvas draws the words, the button lies over them;
    "See which" under them says it opens, and the list drops below it, over the bark */
-.alive{position:absolute;z-index:1;display:flex;align-items:flex-end;justify-content:flex-start;min-width:44px;min-height:44px;padding:0 4px;border:0;border-radius:8px;background:transparent;color:var(--skin2);font:600 13px/1 Figtree,sans-serif;cursor:pointer}
-.alive:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.alive .ahint{padding:0 0 6px 12px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
-.alive[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.alive{position:absolute;z-index:1;display:flex;align-items:flex-end;justify-content:flex-start;min-width:44px;min-height:44px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--mute);font:600 13px/1 Figtree,sans-serif;cursor:pointer}
+/* design edit 24: no box on hover or open (a grey box read as a widget pasted on the drawing and covered the bracket); "See which"
+   brightens to the skin's light green and its underline thickens, with the bracket on the canvas. The button covers the words
+   only, so the focus ring hugs them */
+.alive .ahint{padding:0 0 6px;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,var(--skin2) 60%,transparent);text-underline-offset:3px;white-space:nowrap}
+.alive:hover .ahint,.alive[aria-expanded=true] .ahint{color:var(--skin2);text-decoration-thickness:2px;text-decoration-color:currentColor}
+.alive:focus-visible{outline-offset:2px}
 .alist{position:absolute;z-index:3;overflow:auto;width:min(320px,calc(100% - 24px));padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip-solid);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
 .alist h3{margin:0 0 2px;font:600 15px/1.3 Figtree,sans-serif}.alist h3+ul{margin-bottom:8px}.alist ul{list-style:none;margin:0;padding:0}.alist li{border-top:1px solid var(--line)}.alist li:first-child{border-top:0}
 .alist li button{display:block;width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--mute);font:inherit;text-align:start;cursor:pointer}.alist li button:hover{color:var(--ink)}.alist li b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
@@ -634,6 +638,9 @@ let MK=1,PNB=[],PO=new Int32Array(0),PZ=new Int32Array(0),PN=new Uint8Array(0),M
    changes. RGM: whether a token wears one this frame; RGU, seconds since it opened (Infinity: drawn open); RGV, seconds
    since it began to close (-1: it isn't). MKS: every mark scale drawn this frame, so a point anywhere on a mark picks it */
 const MARKS={open:12,close:17,grow:.5,shut:.3};
+// the still-trading bracket (design edit 24), in CSS px: from its line to the words (10 px clear of its stroke), its ticks; and how long
+// it takes to draw, a rosette's grow
+const BRK={gap:11.5,tick:6,draw:.46};
 let MOPEN=[],RGM=new Uint8Array(0),RGU=new Float32Array(0),RGV=new Float32Array(0),MKS=[];
 function marksPlan(){MOPEN=[];RGM=new Uint8Array(N);RGU=new Float32Array(N);RGV=new Float32Array(N);if(MK>=7)return;
  const ev=[];for(const t of toks){ev.push([t.L,1]);if(Number.isFinite(t.D))ev.push([t.D,-1])}ev.sort((a,b)=>a[0]-b[0]);
@@ -1960,14 +1967,32 @@ function labels(){
   ctx.textAlign='right';ctx.fillStyle=tint(P.mute,.95);halo(txt,x0,y)}
  ctx.textAlign='left';
  // the end beat: still trading next to the shoulders, dropped off next to the pile
- const a=clamp01((p-(P_END-.5))/.4);if(a>0){ctx.save();ctx.translate(0,RM?0:(1-easeOut(a))*6/k);ctx.globalAlpha=a;let n=0,al=0,au=0,y0=1e9,y1=-1e9;
-  for(let i=0;i<N;i++){if(filter&&toks[i].lp.id!==filter)continue;n++;if(toks[i].D>DAYS){if(toks[i].unk)au++;else al++;if(VIS[i]){y0=Math.min(y0,SY[i]);y1=Math.max(y1,SY[i])}}}
-  const big=(W<640?24:30)/k,small=(W<640?12:14)/k,xr=G.w/2+104;
-  if(al+au&&y1>=y0){ctx.strokeStyle=tint(P.ink,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,y0);ctx.lineTo(xr-8,y0);ctx.lineTo(xr-8,y1);ctx.lineTo(xr-14,y1);ctx.stroke()}
-  const yt=al+au?y0:G.h*.25;ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xr,yt+big*.35);
-  {const wN=ctx.measureText(fmt(al)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;let w=Math.max(wN,ctx.measureText('still trading').width);if(au)w=Math.max(w,ctx.measureText(`+ ${fmt(au)} trading,`).width,ctx.measureText('liquidity unknown').width);
-   ALV={a,al,au,x0:xr-16,x1:xr+w+4,y0:yt+big*.35-big*.85,y1:yt+big*.35+small*(au?4.8:1.8)}}
-  ctx.fillStyle=P.mute;halo('still trading',xr,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xr,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xr,yt+big*.35+small*4.3)}
+ // The still-trading bracket (design edit 24): it spans the survivors' whole marks as drawn (own scale and ring: CS, MKS), its round-ended
+ // ticks point at the gecko, and it brightens while "See which" is hovered or open (aHot). In a played run it draws down its
+ // span as the rosettes open (edit 22), the start of the end beat; the words follow when the run ends. With reduced motion,
+ // or after a scrub, it is simply there. The words sit a fixed BRK.gap right of it, centred on its span, inside the stage, and
+ // the button (#alive) covers the words only, so neither ever reaches the bracket
+ const a=clamp01((p-(P_END-.5))/.4);if(a>0||T>=DAYS){let n=0,al=0,au=0,y0=1e9,y1=-1e9,rg=-1;
+  for(let i=0;i<N;i++){if(filter&&toks[i].lp.id!==filter)continue;n++;if(toks[i].D>DAYS){if(toks[i].unk)au++;else al++;if(VIS[i]){const r=PN[i]?Math.max(0,CS[i]/2-dBody):CS[i]/2;y0=Math.min(y0,SY[i]-r);y1=Math.max(y1,SY[i]+r);if(RGM[i])rg=Math.max(rg,RGU[i])}}}
+  // (the scales round a token's own, its mark or rosette, as drawn this frame: MKS)
+  for(let j=0;j<MKS.length;j+=4){const i=MKS[j];if(!VIS[i]||!(toks[i].D>DAYS)||filter&&toks[i].lp.id!==filter)continue;const r=Math.max(0,CS[i]/2-dBody);y0=Math.min(y0,MKS[j+2]-r);y1=Math.max(y1,MKS[j+2]+r)}
+  const big=(W<640?24:30)/k,small=(W<640?12:14)/k,hint=al+au>0,gap=BRK.gap/k;
+  ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;const wN=ctx.measureText(fmt(al)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;
+  let w=Math.max(wN,ctx.measureText('still trading').width);if(au)w=Math.max(w,ctx.measureText(`+ ${fmt(au)} trading,`).width,ctx.measureText('liquidity unknown').width);
+  if(hint){ctx.font=`600 ${13/k}px Figtree, sans-serif`;w=Math.max(w,ctx.measureText('See which').width)}
+  const hb=big*.85+small*(au?4.8:1.8),hw=hb+(hint?20/k:0);
+  let xb=G.w/2+96;xb=Math.min(xb,(W-6-ox)/k-w-gap);const xw=xb+gap;
+  const span=hint&&y1>=y0,ba=span&&rg>=0?1:a;
+  const g=span&&!RM&&pX!==Infinity&&rg>=0&&rg!==Infinity?easeOut(clamp01(rg/BRK.draw)):1;
+  if(span&&ba>0&&g>.01){const tk=BRK.tick/k,L=2*tk+(y1-y0);
+   ctx.save();ctx.globalAlpha=ba;ctx.strokeStyle=aHot?P.skinLight:tint(P.ink,.55);ctx.lineWidth=(aHot?2.25:1.75)/k;ctx.lineCap='round';ctx.lineJoin='round';
+   if(g<1)ctx.setLineDash([L*g,L+1]);ctx.beginPath();ctx.moveTo(xb-tk,y0);ctx.lineTo(xb,y0);ctx.lineTo(xb,y1);ctx.lineTo(xb-tk,y1);ctx.stroke();ctx.restore()}
+  if(a>0){ctx.save();ctx.translate(0,RM?0:(1-easeOut(a))*6/k);ctx.globalAlpha=a;
+  let top=span?(y0+y1)/2-hw/2:G.h*.25+big*.35-big*.85;top=Math.max((6-oy)/k,Math.min(top,(H-6-oy)/k-Math.max(hw,44/k)));
+  const yt=top+big*.85-big*.35;ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xw,yt+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;
+  ALV={a,al,au,x0:xw,x1:xw+w,y0:top,y1:top+hb,yb:span?y1:top,xb};
+  ctx.fillStyle=P.mute;halo('still trading',xw,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xw,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xw,yt+big*.35+small*4.3)}
+  const xr=G.w/2+104;
   // the dead are counted where they are: by the pile when a tail lies at the foot of the tree, and beside the tail that still holds them all when
   // none has been dropped (design edit 7: a view with fewer dead than a tail holds, the last day, used to count them by empty ground). The bracket
   // runs down the straight of the tail and stops short of the curl
@@ -1980,7 +2005,7 @@ function labels(){
   else{let yc=1e9;for(let j=ib;j<M;j++)if(Math.max(LXa[j],RXa[j])>xr-40)yc=Math.min(yc,LYa[j],RYa[j]);const ya=Y[ib]+8/k,yb=Math.max(ya+big+small*1.6,Math.min(yc,Y[M-1])-16/k);
    ctx.strokeStyle=tint(P.pale,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,ya);ctx.lineTo(xr-8,ya);ctx.lineTo(xr-8,yb);ctx.lineTo(xr-14,yb);ctx.stroke();
    ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),xr,ya+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',xr,ya+big*.35+small*1.3)}
-  ctx.globalAlpha=1;ctx.restore()}else ALV=null
+  ctx.globalAlpha=1;ctx.restore()}else ALV=null}else ALV=null
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
 /* ---------- words ---------- */
@@ -2563,19 +2588,22 @@ async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;C
    carry a button (#alive) laid over them, there while they are (ALV, set in labels()). It lists the tokens trading at the time
    shown, for the launchpad picked if one is: still trading first, then trading with liquidity unknown, each oldest first (as
    they sit on the back, top down), every one a button that opens its card. With none, it says so. Every word is the data's. */
-let ALV=null,aHL=-1,aKey='',aPos='';
+let ALV=null,aHL=-1,aKey='',aPos='',aHot=false;
 const aliveBtn=$('#alive'),alist=$('#alist');
 // what the button counts (aKey) and where it sits (aPos) are kept apart: the gecko's breathing moves the back by a pixel, and that
 // only moves the button and an open list; a change in the counts, the launchpad picked or the view closes the list (QA of pick 7)
 function aliveSync(){const v=ALV&&ALV.a>=.5&&G?ALV:null;
- const key=v?[v.al,v.au,filter,MODE,N].join():'',pos=v?[Math.round(ox+v.x0*k),Math.round(oy+v.y0*k),Math.round((v.x1-v.x0)*k),Math.round((v.y1-v.y0)*k)].join():'';
+ // the bracket brightens with "See which" while the button is hovered or its list open (design edit 24)
+ aHot=!!v&&!aliveBtn.hidden&&(aliveBtn.matches(':hover')||aliveBtn.getAttribute('aria-expanded')==='true');
+ const key=v?[v.al,v.au,filter,MODE,N].join():'',pos=v?[Math.round(ox+v.x0*k),Math.round(oy+v.y0*k),Math.round((v.x1-v.x0)*k),Math.round((v.y1-v.y0)*k),Math.round(oy+v.yb*k)].join():'';
  if(key===aKey&&pos===aPos)return;const moved=key===aKey;aKey=key;aPos=pos;
  if(!moved){const had=alist.contains(document.activeElement);aliveClose(false);aliveBtn.hidden=!v;if(!v)return;if(had)aliveBtn.focus({preventScroll:true})}
  const hint=v.al+v.au>0,h=Math.round((v.y1-v.y0)*k)+(hint?20:0),top=Math.round(oy+v.y0*k);
  Object.assign(aliveBtn.style,{left:Math.round(ox+v.x0*k)+'px',top:top+'px',width:Math.round((v.x1-v.x0)*k)+'px',height:Math.max(44,h)+'px'});
  $('#ahint').hidden=!hint;
  $('#alivet').textContent=`${v.al?fmt(v.al):'none'} still trading${v.au?`, ${fmt(v.au)} more trading with liquidity unknown`:''}${hint?': see which':''}`;
- alist.style.top=(top+Math.max(44,h)+6)+'px';alist.style.right='12px';alist.style.maxHeight=`calc(100% - ${top+Math.max(44,h)+18}px)`}
+ // the list drops below the words and below the bracket's foot, so it never covers the bracket (design edit 24)
+ const lt=Math.max(top+Math.max(44,h),Math.round(oy+v.yb*k))+6;alist.style.top=lt+'px';alist.style.right='12px';alist.style.maxHeight=`calc(100% - ${lt+12}px)`}
 function aliveClose(back=true){if(aliveBtn.getAttribute('aria-expanded')!=='true')return;
  aliveBtn.setAttribute('aria-expanded','false');alist.hidden=true;alist.replaceChildren();aHL=-1;if(back&&!aliveBtn.hidden)aliveBtn.focus()}
 function aliveOpen(){window.gcEvent&&window.gcEvent('still-trading-list');
