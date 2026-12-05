@@ -1477,8 +1477,8 @@ const POSES=[
   gold:[['rays','fT',44,-64,24,62,15,95,4]],card:{a:-.5}},
  {name:'flexing',when:'third',anchor:.5,stand:98,sh:null,bend:[[.3,.62,-.22],[.84,1.12,1.9],[1.2,1.55,.3]],
   head:{face:'O',a:50,jaw:0,lid:.3,brow:.24},
-  limbs:{fT:{a:[2,106,170],L:1.8,cu:1,z:1.5,W:[31,19],mu:[.5,26]},fO:{a:[-2,104,168],L:1.8,cu:1,z:1.5,W:[31,19],mu:[.5,26]},
-   hT:{g:[60,-24],L:1.5,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[66,-24],L:1.5,spr:1.1,z:1.3,W:[30,18]}},
+  limbs:{fT:{a:[2,106,170],L:1.8,cu:1,z:1.75,W:[31,19],mu:[.5,26]},fO:{a:[8,80,120],L:1.8,cu:1,z:1.75,W:[31,19],mu:[.5,26]},
+   hT:{g:[60,-52],L:1.5,z:1.4,W:[30,18],over:1},hO:{g:[66,-52],L:1.5,z:1.4,W:[30,18]}},
   gold:[['spark','head',150,-120,26],['spark','head',186,-70,13],['rays','fT',40,-70,18,40,10,70,3]]},
  {name:'shocked',when:'none',anchor:.5,stand:92,sh:null,bend:[[.3,.7,-.3],[.84,1.12,1.75],[1.15,1.5,-.5]],
   head:{face:'O',a:30,jaw:.85,lid:0,pupil:[.75,.5],eye:1.2},
@@ -1497,16 +1497,16 @@ const POSES=[
   gold:[['spark','head',140,-110,24],['spark','head',-70,-120,17],['spark','head',176,-40,12]]},
  {name:'celebrating, arms wide',anchor:.5,stand:96,sh:null,bend:[[.3,.66,-.28],[.84,1.12,1.8],[1.15,1.5,.2]],
   head:{face:'O',a:62,jaw:.62,lid:.08},
-  limbs:{fT:{a:[38,46,44],L:2.1,spr:1.45,z:1.5,W:[27,17]},fO:{a:[22,28,26],L:2.1,spr:1.45,z:1.5,W:[27,17]},
-   hT:{g:[64,-26],L:1.5,spr:1.2,z:1.3,W:[29,18],over:1},hO:{g:[78,-26],L:1.5,spr:1.2,z:1.3,W:[29,18]}},
-  gold:[['rays','fT',44,-50,26,62,20,100,4],['rays','fO',50,-30,26,62,-20,60,4]]},
+  limbs:{fT:{a:[38,46,44],L:2,spr:1.3,z:1.7,W:[27,17]},fO:{a:[22,28,26],L:2,spr:1.3,z:1.7,W:[27,17]},
+   hT:{g:[64,-52],L:1.5,z:1.4,W:[29,18],over:1},hO:{g:[78,-52],L:1.5,z:1.4,W:[29,18]}},
+  gold:[['rays','fT',60,-78,26,62,20,100,4],['rays','fO',74,-52,26,62,-20,60,4]]},
  {name:'asleep, curled up on moss',top:1,rel:1,lie:1,anchor:.6,headA:-.4,bend:[[.2,.36,-.7],[.4,.8,.3],[.84,1.3,2.9],[1.57,2.07,-4.4]],
   limbs:{fT:{a:[20,75,60],L:.9,cu:.45},fO:{a:[35,80,65],L:.9,cu:.45},hT:{a:[-25,-80,-60],L:.9,cu:.45},hO:{a:[-35,-85,-60],L:.9,cu:.45}},
   gold:[['zzz','head',46,-46,26]]},
  {name:'pointing straight at you, a hand on its hip',anchor:.5,stand:88,wide:1,sh:null,bend:[[.3,.62,-.2],[.84,1.12,1.85],[1.2,1.55,.3]],
   head:{face:'O',front:1,tilt:.12,jaw:.42,grin:26,lid:.08,brow:.1},
-  limbs:{fO:{a:[-30,-18,-27],L:1.5,W:[28,18],z:1.5,spr:1.15,pt:2,pl:1.3},fT:{a:[-48,-128,-150],L:2.1,spr:1,z:1.3,W:[28,17]},
-   hT:{g:[78,-28],L:1.75,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[86,-28],L:1.75,spr:1.1,z:1.3,W:[30,18]}},
+  limbs:{fO:{a:[-30,-18,-27],L:1.5,W:[28,18],z:1.9,pt:2,pl:1.25},fT:{a:[-50,-106,-168],L:1.8,spr:1,z:1.45,W:[28,17],over:1},
+   hT:{g:[78,-52],L:1.75,z:1.4,W:[30,18],over:1},hO:{g:[86,-52],L:1.75,z:1.4,W:[30,18]}},
   gold:[['rays','fOp',0,0,16,46,-95,50,5]]},
  {name:'leaning far back in surprise, arms flung out',anchor:.5,stand:80,wide:1,sh:null,lean:.56,bend:[[.3,.7,.4],[.84,1.12,1.95],[1.45,1.95,1.7]],
   head:{face:'O',a:40,jaw:.5,lid:0,pupil:[.8,.6],eye:1.15},
@@ -1606,7 +1606,7 @@ function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
   const i=Math.round(tf*Lb/STEP),w=WA[i]/2,sd=Math.sign(NX[i]*sg)||1,key=f+(sd===FIG.ts?'T':'O'),q=POSE.limbs[key],at=q.att??.55,sx=X[i]+NX[i]*sg*w*at,sy=Y[i]+NY[i]*sg*w*at;if((q.over|0)!==over&&!(q.over&&!over))continue;
   const D=POSE.rel?a=>[NX[i]*sg*Math.cos(a*D2)-NY[i]*Math.sin(a*D2),NY[i]*sg*Math.cos(a*D2)+NX[i]*Math.sin(a*D2)]:a=>[sd*Math.cos(a*D2),-Math.sin(a*D2)],L1=(front?36:42)*(q.L||1),L2=(front?31:35)*(q.L||1),hd=D(q.g?q.g[1]:q.to?q.to[1]:q.a[2]),toes=(x,y)=>pawLay(x,y,hd[0],hd[1],sg,front,q);
   let ex,ey,wx,wy,T;
-  if(q.g){wx=sx+sd*q.g[0];wy=FIG.gy;T=toes(wx,wy);let low=-1e9;for(const f of T.F)low=Math.max(low,f.T[1]+f.pr);
+  if(q.g){wx=sx+sd*q.g[0];wy=FIG.gy;T=toes(wx,wy);let low=-1e9;for(const f of T.F)low=Math.max(low,f.T[1]+Math.max(f.pr,f.w1/2));
    wy-=low-FIG.gy;const m=L1+L2-1;let dx=wx-sx,dy=wy-sy;if(Math.hypot(dx,dy)>m){dx=sd*Math.sqrt(Math.max(0,m*m-dy*dy));wx=sx+dx}
    const d=Math.hypot(dx,dy)||1,a=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),b=Math.atan2(dy,dx),e=[b+a,b-a].map(t=>[sx+Math.cos(t)*L1,sy+Math.sin(t)*L1]);
    [ex,ey]=(q.el?q.el*e[0][1]>q.el*e[1][1]:sd*e[0][0]>sd*e[1][0])?e[0]:e[1];T=toes(wx,wy)}
@@ -1816,48 +1816,47 @@ function toesDraw(c,T,lk,cols,px,seed,J,w0){
  c.strokeStyle=mixHex(lk.pad,lk.line,.34);c.lineWidth=.9/px;c.stroke(lam)}
 /* ---------- card paws (design edit 36: hands and feet like the concept sheets, on the wallet card's poses only) ----------
    The scene's gecko keeps edit 25's feet (footToes, toesDraw); a card pose's limbs are drawn by pawLimb() with a hand or foot
-   from pawLay(): a forearm or shin that narrows to a wrist or ankle, a small palm, and long slim digits clearly apart, each
-   ending in a round pad in the toe-pad pale: four and the tiny inner stub, no claws, skin never red, flat and crisp. About a
-   third bigger against the body than edit 25's, so a gesture reads in a thumbnail. A digit has two parts and can curl (cu: 0
-   open, 1 folded onto the palm, a loose fist), all toward the inner side; pt holds one out of the fist (pl: its reach). A
-   planted foot (g) lies on the ground: its fan flattened (PAW.sq), the pads round. Sizes in scene units, times the size z. */
-const PAW={L:24,shaft:3.7,pad:4.6,stub:[.42,2.8],palm:[6.5,7],wrist:.62,sq:.55};
+   from pawLay(): a forearm or shin that narrows to a thin wrist or ankle, a palm in the limb's scales, and four long digits
+   and the tiny inner stub, clearly apart. A digit is one smooth tube of skin, a little narrower toward its end, with the
+   limb's outline, ending in a round bulb in the toe-pad pale; no claws, no lamellae, never red. Bigger against the body than
+   edit 25's, so a gesture reads in a thumbnail. Digits can curl (cu: 0 open, about .45 relaxed, 1 a fist: four knuckles side
+   by side over the palm, no pads showing but the thumb's); pt holds one out of the fist, the boldest digit (pl: its reach).
+   A planted foot (g) lies on the ground: its fan flattened (PAW.sq), evenly spread, the bulbs round. Scene units, times z. */
+const PAW={L:25,shaft:5.6,taper:.76,pad:4.5,stub:[.4,3.1],palm:[7,8],fist:1.22,wrist:.5,sq:.6,edge:1.7,pt:[1.12,1.2]};
 // a hand or foot from the wrist or ankle (wx,wy), pointing along the unit (hx,hy); sg and front as footToes(); q: a POSES limb
-// (z, spr, cu, cs, pt, pl, g). Returns its palm and digits (K knuckle, M middle joint, T the pad's centre, w width, pr the pad)
-function pawLay(wx,wy,hx,hy,sg,front,q={}){const F=TOES[front?'f':'h'],z=q.z||1,spr=q.spr||1,cu=q.cu??(q.pt!==undefined?1:0),cs=(front?1:-1)*sg*(q.cs||1),sq=q.g?PAW.sq:1,
-  rl=PAW.palm[0]*z*(1+.3*cu*cu),rw=PAW.palm[1]*z*(1+.3*cu*cu),cx=hx*rl*.9,cy=hy*rl*.9,at=(x,y)=>[wx+x,wy+y*sq],dir=a=>[hx*Math.cos(a)-hy*Math.sin(a),hx*Math.sin(a)+hy*Math.cos(a)],o={z,F:[]};
- for(let n=0;n<5;n++){const stub=n===F.stub,out=n===q.pt,c=out?0:cu,a0=F.ang[n]*sg*spr*(1-.45*c),L=PAW.L*z*(stub?PAW.stub[0]:F.len[n])*(out?q.pl||1:1),ak=a0*.8,
-   kx=cx+hx*Math.cos(ak)*rl*.7-hy*Math.sin(ak)*rw*.75,ky=cy+hy*Math.cos(ak)*rl*.7+hx*Math.sin(ak)*rw*.75,d1=dir(a0+cs*c*.5),d2=dir(a0+cs*c*2.5),l1=L*.5*(1-.46*c),l2=L*.5*(1-.56*c),
-   mx=kx+d1[0]*l1,my=ky+d1[1]*l1;
-  // folded right in (a fist, seen from the palm): the knuckle a bump at the palm's far edge, the pad lying back on the palm
-  if(c>.75){const b=F.ang[n]*sg*.72,u=stub?Math.sign(b)*.95:Math.sin(b)*1.1,f=stub?-.1:.62-.12*u*u,fx=cx+hx*rl*f-hy*rw*u,fy=cy+hy*rl*f+hx*rw*u,v=stub?dir(Math.sign(b)*1.9):[hx,hy],g=(stub?.5:2.2)*z,t=(stub?5:5.6)*z;
-   o.F.push({K:at(fx,fy),M:at(fx+v[0]*g,fy+v[1]*g),T:at(fx-v[0]*t,fy-v[1]*t),w:PAW.shaft*z*1.15,pr:(stub?PAW.stub[1]:PAW.pad*.74)*z,stub,out,fold:1});continue}
-  o.F.push({K:at(kx,ky),M:at(mx,my),T:at(mx+d2[0]*l2,my+d2[1]*l2),w:PAW.shaft*z,pr:(stub?PAW.stub[1]:PAW.pad)*z*(1-.2*c),stub,out,fold:c>.5})}
- o.rev=(F.stub>0)===(q.cs===-1)?0:1;const [px,py]=at(cx,cy);o.palm={x:px,y:py,a:Math.atan2(hy*sq,hx),rl:rl*(sq<1?.9:1),rw:rw*(sq<1?.8:1)};return o}
-// the circles a paw takes ([x, y, radius]): its palm, and each digit's joints and pad
-function pawPts(Pw){const o=[[Pw.palm.x,Pw.palm.y,Math.max(Pw.palm.rl,Pw.palm.rw)]];for(const f of Pw.F){for(const u of [.5,1])o.push([f.K[0]+(f.M[0]-f.K[0])*u,f.K[1]+(f.M[1]-f.K[1])*u,f.pr],[f.M[0]+(f.T[0]-f.M[0])*u,f.M[1]+(f.T[1]-f.M[1])*u,f.pr])}return o}
+// (z, spr, cu, cs, pt, pl, g). Returns its palm and digits (K knuckle, M middle joint, T the bulb's centre, w0 and w1 its
+// widths, pr the bulb's radius, 0 for none)
+function pawLay(wx,wy,hx,hy,sg,front,q={}){const F=TOES[front?'f':'h'],z=q.z||1,spr=q.spr||1,cu=q.cu??(q.pt!==undefined?1:0),fist=cu>.75,cs=(front?1:-1)*sg*(q.cs||1),sq=q.g?PAW.sq:1,
+  rl=PAW.palm[0]*z*(fist?PAW.fist:1),rw=PAW.palm[1]*z*(fist?PAW.fist:1),cx=hx*rl*.9,cy=hy*rl*.9,at=(x,y)=>[wx+x,wy+y*sq],dir=a=>[hx*Math.cos(a)-hy*Math.sin(a),hx*Math.sin(a)+hy*Math.cos(a)],o={z,F:[]},w=PAW.shaft*z;
+ for(let n=0,m=0;n<5;n++){const stub=n===F.stub,out=n===q.pt,c=out?0:cu,k=stub?0:m++,
+   // (a planted foot's toes are spread evenly on the ground; a hand's as edit 25's fan)
+   a0=(q.g?(stub?(F.stub?1:-1)*1.5:-1.05+.7*k)*sg*spr:F.ang[n]*sg*spr)*(1-.45*c);
+  // a fist: each knuckle a short thick tube over the palm, side by side, to its far edge; the thumb across it, its bulb showing
+  if(c>.75){const u=stub?(F.stub?1:-1)*sg:(k-1.5)*.5*sg;
+   if(stub)o.F.push({K:at(cx-hx*rl*.25-hy*rw*u*.95,cy-hy*rl*.25+hx*rw*u*.95),M:at(cx+hx*rl*.1-hy*rw*u*.5,cy+hy*rl*.1+hx*rw*u*.5),T:at(cx+hx*rl*.22-hy*rw*u*.12,cy+hy*rl*.22+hx*rw*u*.12),w0:w*.6,w1:w*.55,pr:PAW.stub[1]*z,stub,fold:2});
+   else{const f1=1.02-.16*u*u,B=at(cx+hx*rl*f1-hy*rw*u*.94,cy+hy*rl*f1+hx*rw*u*.94);o.F.push({K:at(cx-hx*rl*.05-hy*rw*u,cy-hy*rl*.05+hx*rw*u),M:B,T:B,w0:rw*.5,w1:rw*.5,pr:0,stub,fold:1})}continue}
+  const L=PAW.L*z*(stub?PAW.stub[0]:F.len[n])*(out?q.pl||1:1),ak=a0*.8,kx=cx+hx*Math.cos(ak)*rl*.6-hy*Math.sin(ak)*rw*.7,ky=cy+hy*Math.cos(ak)*rl*.6+hx*Math.sin(ak)*rw*.7,
+   d1=dir(a0+cs*c*.5),d2=dir(a0+cs*c*2.3),l1=L*.5*(1-.3*c),l2=L*.5*(1-.4*c),mx=kx+d1[0]*l1,my=ky+d1[1]*l1,b=out?PAW.pt:[1,1],ws=stub?.62:1;
+  o.F.push({K:at(kx,ky),M:at(mx,my),T:at(mx+d2[0]*l2,my+d2[1]*l2),w0:w*ws*b[0],w1:w*ws*b[0]*PAW.taper,pr:(stub?PAW.stub[1]:PAW.pad*b[1])*z,stub,out,fold:0})}
+ const [px,py]=at(cx,cy);o.palm={x:px,y:py,a:Math.atan2(hy*sq,hx),rl:rl*(sq<1?.9:1),rw:rw*(sq<1?.8:1)};return o}
+// the circles a paw takes ([x, y, radius]): its palm, and along each digit to its bulb
+function pawPts(Pw){const o=[[Pw.palm.x,Pw.palm.y,Math.max(Pw.palm.rl,Pw.palm.rw)]];for(const f of Pw.F){const r=Math.max(f.pr,f.w0/2);for(const u of [.5,1])o.push([f.K[0]+(f.M[0]-f.K[0])*u,f.K[1]+(f.M[1]-f.K[1])*u,r],[f.M[0]+(f.T[0]-f.M[0])*u,f.M[1]+(f.T[1]-f.M[1])*u,r])}return o}
 // a card pose's limb from its joints J and its paw (pawLay); o as limbDraw()'s. Open digits come out from under the palm;
-// folded ones lie over it
-function pawLimb(c,J,Pw,o){const lk=o.lk,cols=o.cols||SKC,[W1,W2]=o.W,e=o.e??4,r=o.r||LIMB.r,[[sx,sy],[ex,ey],[wx,wy]]=J,s=o.seed|0,z=Pw.z,pm=Pw.palm,wr=Math.min(W2/2*PAW.wrist,pm.rw*.85),px=o.px||1;
- c.lineCap='round';c.lineJoin='round';
- const line=(fs)=>{c.beginPath();for(const f of fs){c.moveTo(...f.K);c.lineTo(...f.M);c.lineTo(...f.T)}},
-  edge=fs=>{if(!fs.length)return;line(fs);c.strokeStyle=lk.limbEdge;c.lineWidth=fs[0].w+e*.6;c.stroke()},
-  fill=fs=>{if(!fs.length)return;line(fs);c.strokeStyle=lk.line;c.lineWidth=fs[0].w;c.stroke();const sc=[new Path2D(),new Path2D(),new Path2D()],pad=new Path2D(),lam=new Path2D();
-   for(const f of fs){const q=Pw.F.indexOf(f),hr=f.w*.66;let m=0;for(const [A,B] of [[f.K,f.M],[f.M,f.T]]){const d=Math.hypot(B[0]-A[0],B[1]-A[1])||1,ux=(B[0]-A[0])/d,uy=(B[1]-A[1])/d;for(let u=hr*.6;u<d;u+=S3*hr,m++)hex(sc[shadeAt(s*7+q,m,0)],A[0]+ux*u,A[1]+uy*u,-uy,ux,hr*.86)}
-    pad.moveTo(f.T[0]+f.pr,f.T[1]);pad.arc(f.T[0],f.T[1],f.pr,0,TAU);
-    // a lamella or two across the pad, where the pixels can hold them
-    if(!f.stub&&f.pr*px>=5.5){const d=Math.hypot(f.T[0]-f.M[0],f.T[1]-f.M[1])||1,ux=(f.T[0]-f.M[0])/d,uy=(f.T[1]-f.M[1])/d;for(const u of [-.22,.3]){const h=f.pr*Math.sqrt(1-u*u)-.5*z,bx=f.T[0]+ux*u*f.pr,by=f.T[1]+uy*u*f.pr;lam.moveTo(bx-uy*h,by+ux*h);lam.quadraticCurveTo(bx+ux*1.2*z,by+uy*1.2*z,bx+uy*h,by-ux*h)}}}
-   for(let q=0;q<3;q++){c.fillStyle=cols[q];c.fill(sc[q])}
-   c.fillStyle=lk.pad;c.fill(pad);c.strokeStyle=tint(lk.limbEdge,.8);c.lineWidth=1.1*z;c.stroke(pad);c.strokeStyle=mixHex(lk.pad,lk.line,.34);c.lineWidth=.9/px;c.stroke(lam)},
-  open=Pw.F.filter(f=>!f.fold),shut=Pw.F.filter(f=>f.fold);if(Pw.rev)shut.reverse();
- // the outline under it all: the limb, narrowing to the wrist, the palm and the open digits
+// a fist's knuckles and thumb lie over it
+function pawLimb(c,J,Pw,o){const lk=o.lk,cols=o.cols||SKC,[W1,W2]=o.W,e=o.e??4,r=o.r||LIMB.r,[[sx,sy],[ex,ey],[wx,wy]]=J,s=o.seed|0,z=Pw.z,pm=Pw.palm,wr=Math.min(W2/2*PAW.wrist,pm.rw*.7),g=PAW.edge*Math.sqrt(z);
+ // a digit's tube, grown by d: two parts that narrow from the knuckle to the bulb, round at the joint; and its bulb
+ const tube=(f,d)=>{const wm=(f.w0+f.w1)/2;c.beginPath();segShape(c,f.K[0],f.K[1],f.M[0],f.M[1],f.w0/2,wm/2,null,0,d);if(f.T!==f.M)segShape(c,f.M[0],f.M[1],f.T[0],f.T[1],wm/2,f.w1/2,null,0,d)},
+  bulb=(f,d)=>{c.beginPath();c.arc(f.T[0],f.T[1],f.pr+d,0,TAU)},
+  digits=fs=>{c.fillStyle=lk.limbEdge;for(const f of fs){tube(f,g);c.fill();if(f.pr){bulb(f,g);c.fill()}}
+   c.fillStyle=cols[1];for(const f of fs){tube(f,0);c.fill()}c.fillStyle=lk.pad;for(const f of fs)if(f.pr){bulb(f,0);c.fill()}};
+ // the outline under it all: the limb, narrowing to the wrist, and the palm
  c.beginPath();segShape(c,sx,sy,ex,ey,W1/2,W1/2,o.mu,0,e/2);segShape(c,ex,ey,wx,wy,W2/2,wr,null,0,e/2);c.moveTo(pm.x+Math.cos(pm.a)*(pm.rl+e/2),pm.y+Math.sin(pm.a)*(pm.rl+e/2));c.ellipse(pm.x,pm.y,pm.rl+e/2,pm.rw+e/2,pm.a,0,TAU);c.fillStyle=lk.limbEdge;c.fill();
- edge(open);fill(open);
+ digits(Pw.F.filter(f=>!f.fold));
  segScales(c,J[0],J[1],W1/2,W1/2,o.mu,0,lk,cols,r,s*2);
  segScales(c,J[1],J[2],W2/2,wr,null,0,lk,cols,r,s*2+1);
  // the palm's skin, in the limb's scales
- c.save();c.beginPath();c.ellipse(pm.x,pm.y,pm.rl,pm.rw,pm.a,0,TAU);c.fillStyle=lk.line;c.fill();c.clip();c.translate(pm.x,pm.y);c.rotate(pm.a);c.translate(-pm.rl,0);{const g=limbGrid(2*pm.rl,pm.rw,r,s*2+1);for(let q=0;q<3;q++){c.fillStyle=cols[q];c.fill(g[q])}}c.restore();
- for(const f of shut){edge([f]);fill([f])}}
+ c.save();c.beginPath();c.ellipse(pm.x,pm.y,pm.rl,pm.rw,pm.a,0,TAU);c.fillStyle=lk.line;c.fill();c.clip();c.translate(pm.x,pm.y);c.rotate(pm.a);c.translate(-pm.rl,0);{const G=limbGrid(2*pm.rl,pm.rw,r,s*2+1);for(let q=0;q<3;q++){c.fillStyle=cols[q];c.fill(G[q])}}c.restore();
+ for(const n of [1,2])for(const f of Pw.F)if(f.fold===n)digits([f])}
 // a point of the live spine between two of its points (g in spine steps): place, normal and half the outline's width there
 function spAt(g){const a=Math.max(0,Math.min(M-2,Math.floor(g))),u=g-a;return[X[a]+(X[a+1]-X[a])*u,Y[a]+(Y[a+1]-Y[a])*u,NX[a]+(NX[a+1]-NX[a])*u,NY[a]+(NY[a+1]-NY[a])*u,(WO[a]+(WO[a+1]-WO[a])*u)/2]}
 // (a card pose's body starts at its neck, HD0: its head is drawn in profile, figHead)
