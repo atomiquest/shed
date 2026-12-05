@@ -39,7 +39,7 @@ Four people, each with a question.
   - what's still trading and what stopped, each ticker opening its card;
   - how many token accounts the stopped tokens still occupy, and the SOL held in them as rent deposits, with its dollar value at CoinGecko's SOL price;
   - the wallet against the launches SHED follows on the same launchpads, under the same rule: the share of its tokens that ever had a day with $5,000 traded, and the share still trading a day after launch. It is shown once at least 5 of the wallet's tokens launched since the earliest launch SHED follows, and is SHED's comparison, not a CoinGecko figure;
-  - "Show the wallet card": the wallet's gecko with its name and counts, to share on X or save like a token card.
+  - "Show the wallet card": the wallet's gecko with its name and counts, and how many tail ends it shed in its scene, to share on X or save like a token card.
 - **Read how it's counted.** "How we count", at the foot of the page, has the method behind every figure and the CoinGecko endpoints it comes from.
 
 SHED describes what happened to launches. It doesn't tell anyone to buy, sell or hold anything.

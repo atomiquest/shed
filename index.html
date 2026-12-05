@@ -1940,6 +1940,8 @@ function geckoShot(){
   o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height)}
  finally{NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
  return o}
+// the wallet card's tail line (edit 18): the ends this wallet's gecko dropped by the end of its playback, DROPS as built by schedule()
+function endsTxt(){const e=DROPS.length;return e?`It has shed ${fmt(e)} tail ${e===1?'end':'ends'}.`:"It hasn't shed a tail end yet."}
 function drawWalletCard(shot){
  const c=c2,now=Date.now(),n=toks.length,alive=toks.filter(t=>!(t.D<=DAYS)),unk=alive.filter(t=>t.unk).length,dead=n-alive.length,sample=WSAMPLE;
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
@@ -1962,10 +1964,12 @@ function drawWalletCard(shot){
  if(unk){const u=`${fmt(unk)} of those trading with liquidity unknown`;c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414)}
  const L0=Math.min(...toks.map(t=>t.L)),L1=Math.max(...toks.map(t=>t.L)),span=n>1&&dstr(L0)!==dstr(L1)?`Launched between ${dstr(L0)} and ${dstr(L1)}`:`Launched ${dstr(L0)}`;
  c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,unk?458:442);
+ // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
+ c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,unk?492:476);
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${nowStr()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
  {const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,600);c.drawImage(cgImg,40+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,600)}
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
- cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${fmt(alive.length)} ${alive.length===1?'is':'are'} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail.`;
+ cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${fmt(alive.length)} ${alive.length===1?'is':'are'} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail. ${endsTxt()}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
  // the post (storyteller's 1g): the gecko it grew and one count, linked to the page, never to the wallet; the sample says it's made up
  {const mo=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1),ar=/^[aeiou]/i.test(mo)?'an':'a',my=WOWN?'my':'its',My=WOWN?'My':'Its';
