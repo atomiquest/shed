@@ -182,7 +182,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .findings{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin:22px 0 18px}
 .fs{margin:0;max-width:30ch;color:var(--ink);font:500 clamp(21px,2vw,27px)/1.25 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-wrap:pretty}
-.fn{margin:10px 0 0;max-width:56ch;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;text-wrap:pretty}.fn a{color:var(--skin2);}#f2n a{position:relative;white-space:nowrap}#f2n a::after{content:"";position:absolute;inset:-13px 0}.fn a{text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--skin2) 45%,transparent)}.fn a:hover,.fn a:focus-visible{text-decoration-color:currentColor}
+.fn{margin:10px 0 0;max-width:56ch;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;text-wrap:pretty}.fn a{color:var(--skin2);}#f2n a{position:relative}#f2n a::after{content:"";position:absolute;inset:-13px 0}.fn a{text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--skin2) 45%,transparent)}.fn a:hover,.fn a:focus-visible{text-decoration-color:currentColor}
 .hlink{display:inline-flex;align-items:center;min-height:44px;color:var(--skin2);font-size:13px}
 /* Survival's two tabs: the period picker's segmented look, left-aligned under the intro */
 .tabs{display:flex;width:fit-content;max-width:100%;margin:18px 0 6px;padding:3px;gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--deep)}
@@ -2390,7 +2390,7 @@ function aliveSync(){const v=ALV&&ALV.a>=.5&&G?ALV:null;
  const hint=v.al+v.au>0,h=Math.round((v.y1-v.y0)*k)+(hint?20:0),top=Math.round(oy+v.y0*k);
  Object.assign(aliveBtn.style,{left:Math.round(ox+v.x0*k)+'px',top:top+'px',width:Math.round((v.x1-v.x0)*k)+'px',height:Math.max(44,h)+'px'});
  $('#ahint').hidden=!hint;
- $('#alivet').textContent=`${fmt(v.al)} still trading${v.au?`, ${fmt(v.au)} more trading with liquidity unknown`:''}${hint?': see which':''}`;
+ $('#alivet').textContent=`${v.al?fmt(v.al):'none'} still trading${v.au?`, ${fmt(v.au)} more trading with liquidity unknown`:''}${hint?': see which':''}`;
  alist.style.top=(top+Math.max(44,h)+6)+'px';alist.style.right='12px';alist.style.maxHeight=`calc(100% - ${top+Math.max(44,h)+18}px)`}
 function aliveClose(back=true){if(aliveBtn.getAttribute('aria-expanded')!=='true')return;
  aliveBtn.setAttribute('aria-expanded','false');alist.hidden=true;alist.replaceChildren();aHL=-1;if(back&&!aliveBtn.hidden)aliveBtn.focus()}
