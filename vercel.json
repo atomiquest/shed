@@ -1,11 +1,26 @@
 {
+  "ignoreCommand": "git cat-file -e \"${VERCEL_GIT_PREVIOUS_SHA:-none}^{commit}\" 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- index.html api lib assets data package.json vercel.json .vercelignore",
   "functions": {
-    "api/wallet.js": { "maxDuration": 30 }
+    "api/wallet.js": {
+      "maxDuration": 30
+    }
   },
   "crons": [
-    { "path": "/api/refresh", "schedule": "5 1 * * *" },
-    { "path": "/api/refresh", "schedule": "5 7 * * *" },
-    { "path": "/api/refresh", "schedule": "5 13 * * *" },
-    { "path": "/api/refresh", "schedule": "5 19 * * *" }
+    {
+      "path": "/api/refresh",
+      "schedule": "5 1 * * *"
+    },
+    {
+      "path": "/api/refresh",
+      "schedule": "5 7 * * *"
+    },
+    {
+      "path": "/api/refresh",
+      "schedule": "5 13 * * *"
+    },
+    {
+      "path": "/api/refresh",
+      "schedule": "5 19 * * *"
+    }
   ]
 }

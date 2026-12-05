@@ -1,0 +1,18 @@
+# Only what the live site serves goes to Vercel: the page, its assets and data, the functions and their library.
+# Everything else stays on GitHub. Each deployment is kept as Deployment Storage (Hobby: 10 GB in all), and docs/
+# alone was 36 MB of each 42 MB copy (5 Dec: Vercel warned at 75%). Before adding a file the page or a function
+# loads at run time, check it isn't excluded here.
+docs/
+scripts/
+.github/
+.claude/
+.mcp.json
+.env.example
+README.md
+CLAUDE.md
+# data the page never fetches (it loads snapshot.json, census.json, coverage.json, sample-30day-summary.json, snapshot-cards/)
+data/registry.json
+data/sample-30day.json
+data/census-test.json
+data/census-test-2.json
+data/deadpool-test.json
