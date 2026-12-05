@@ -711,6 +711,12 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - Update CLAUDE.md's attribution rule to say this, and the README's line on attribution if it names the places.
    - qa-tester: one lockup visible on the page in each view (all of Solana, last day, sample wallet, a stub wallet), a text credit in each other data section, every card unchanged, links and UTM right.
 
+**Working style until the look is final (atomiquest, 5 Dec 16:48: "there are too many judge reviews, that wastes time, we haven't built anything polished yet").**
+- **No more judge reviews** until atomiquest calls the look final; then one, before the video. No other review rounds either.
+- **Build first, show the result.** Stills before building only where atomiquest must choose between options (edit 27's two timelines). Edits 24, 25 and 26 are built straight away and shown as built; atomiquest asks for changes on the real thing.
+- **Light QA per push:** every count and text identical at the same snapshot, zero console errors, a look at 1,440 and 390. The full matrix (sizes, played and reduced motion, taps, frame time) once per batch, before 9 Dec.
+- Polish is the goal now: how the gecko, the cards and the page look and feel.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
