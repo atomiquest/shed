@@ -301,7 +301,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 @media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1}.wcheck .wform input{flex-basis:260px}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.tabs{width:100%}.tabs button{flex:1 1 0;padding:4px 10px;font-size:14px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(max-width:380px){.tabs button{font-size:13px;padding:4px 7px}}
 /* under 360 the legend's red and pale entries (320 px on one line) no longer fit: the pale one takes its own line */
-@media(max-width:359px){.legend .lgp{display:block}.legend .sw.p{margin-left:0}}
+@media(max-width:479px),(min-width:861px) and (max-width:999px){.legend .lgp{display:block}.legend .sw.p{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button,.tabs button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
 <script>
@@ -372,7 +372,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
+  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
 </main>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
@@ -621,6 +621,32 @@ let TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE=[],KAP,HK,NBR=[];
    scale may take; PO, whose mark holds a scale this frame; PZ and PN, the scales of each token's mark besides its own;
    MKF, how near a scale is to a mark already placed this frame */
 let MK=1,PNB=[],PO=new Int32Array(0),PZ=new Int32Array(0),PN=new Uint8Array(0),MKF=new Uint8Array(0);
+/* Survivor markings (design edit 22, atomiquest's pick (A), 5 Dec): when few tokens are trading at the time shown, each
+   token still trading opens into a rosette, its own scale and the six round it, so the last survivors read as bold marks
+   the eye can count ("Red: still trading, one mark a token"). They open when MARKS.open or fewer are trading and close
+   again only at MARKS.close or more; a view that never has MARKS.close trading at once (a small wallet) opens at its first
+   launch. Worked out once from the data (marksPlan, in schedule()) as spans of playback position (MOPEN), so a played run,
+   a scrub and reduced motion agree. A token's own scale is placed exactly as before: a rosette only takes free scales round
+   it, oldest token first, touching no other token's scale and no other mark, so two survivors close together get trimmed
+   marks (placeTokens). Only a red token wears one: as it starts to go pale its rosette closes (its
+   edit 15b mark stays). In a played run a rosette grows round its ring in MARKS.grow s and closes in MARKS.shut s; after a
+   scrub and with reduced motion it is drawn open. Where edit 15b already gives every token 7 scales (MK 7) nothing
+   changes. RGM: whether a token wears one this frame; RGU, seconds since it opened (Infinity: drawn open); RGV, seconds
+   since it began to close (-1: it isn't). MKS: every mark scale drawn this frame, so a point anywhere on a mark picks it */
+const MARKS={open:12,close:17,grow:.5,shut:.3};
+let MOPEN=[],RGM=new Uint8Array(0),RGU=new Float32Array(0),RGV=new Float32Array(0),MKS=[];
+function marksPlan(){MOPEN=[];RGM=new Uint8Array(N);RGU=new Float32Array(N);RGV=new Float32Array(N);if(MK>=7)return;
+ const ev=[];for(const t of toks){ev.push([t.L,1]);if(Number.isFinite(t.D))ev.push([t.D,-1])}ev.sort((a,b)=>a[0]-b[0]);
+ let n=0,pk=0;for(const e of ev){n+=e[1];pk=Math.max(pk,n)}let armed=pk<MARKS.close,on=null;n=0;
+ for(let j=0;j<ev.length;j++){n+=ev[j][1];if(j+1<ev.length&&ev[j+1][0]===ev[j][0])continue;if(n>=MARKS.close)armed=true;
+  const w=on?n<MARKS.close:armed&&n>0&&n<=MARKS.open;if(w&&!on){on=[pOf(ev[j][0]),Infinity];MOPEN.push(on)}else if(!w&&on){on[1]=pOf(ev[j][0]);on=null}}}
+// whether token i wears a rosette at p, and how far it has grown (RGU, RGV) while a played run passes its opening or closing
+function rosette(i){const an=!RM&&pX!==Infinity;
+ for(const o of MOPEN){const a=Math.max(o[0],pB[i]),e=Math.min(o[1],pLo[i]);if(a>=e||p<a)continue;
+  if(p<e||an&&e>=pX&&p<e+MARKS.shut){RGU[i]=an&&a>=pX?p-a:Infinity;RGV[i]=p<e?-1:p-e;return true}}
+ return false}
+// the size of scale q of token i's rosette, 0 to 1: the six open one after another round the ring, and close together
+const rgF=(i,q)=>(RGU[i]===Infinity?1:easeOutBack(clamp01((RGU[i]-q*.04)/.26),1.1))*(RGV[i]<0?1:1-smooth(clamp01(RGV[i]/MARKS.shut)));
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
 let MORPH=null,SKC=P.scales;
 /* the tail: CAP dead per tail end; cycles of filling and dropping; the tail now */
@@ -696,7 +722,7 @@ function schedule(){
   // after the second day and the period's ends on average), and the crack, the bare stump, the regrowth and the twitch take TAIL.fast of their time (FAST, TWT)
   FAST=false;if(MODE!=='wallet'&&DAYS>2&&late){const v=Math.floor(ND/NEND/(late/(DAYS-2))/TAIL.pace*24)/24;if(v<V2){V2=Math.max(V1*2,v);p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS);FAST=true}}
   LONG=MODE!=='wallet'&&(M-PL[endAt(NEND-1)].i-1)*STEP>G.w*TAIL.long;KEEP=LONG?2:CARRY.keep;TWT=TAIL.twitch*(FAST?TAIL.fast:1);BAKE=MODE!=='wallet'&&dTail<SKIN.tailMin-1e-6}
- P_END=P_DAYS;
+ P_END=P_DAYS;marksPlan();
  // the end game (qa, 4 Dec): what stops trading in the last TAIL.rushS seconds of the timeline moves faster, down to
  // TAIL.rush of every time below at its very end (the pale beat, the flake's fall, the crack, the bare stump, the regrowth),
  // so the last end lands soon after the timeline stops instead of seconds later
@@ -1577,8 +1603,17 @@ function placeTokens(){
   if(tile<0){let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd)continue;for(const t of ROWS[rr].t)if(occ[t]<0){tile=t;bd=d;break}}}
   if(tile<0)continue;
   occ[tile]=i;tokTile[i]=tile;LAST[i]=tile;if(pm)near(tile)}
+ // survivor markings (design edit 22): each red token's rosette takes the free scales round its own, oldest token first,
+ // round the ring; a scale it takes touches no other token's scale and no other mark
+ MKS.length=0;
+ if(MOPEN.length){RGM.fill(0);if(!pm){PO.fill(-1);PN.fill(0)}
+  const ok=(z,i)=>{if(occ[z]>=0||PO[z]>=0)return false;for(const a of NBR[z])if(occ[a]>=0&&occ[a]!==i||PO[a]>=0&&PO[a]!==i)return false;return true};
+  // (unlike edit 15b's marks a rosette may reach a row across a band line: whole, it is centred on its token's scale, the
+  // token's age, where a mark cut flat at the line would sit off it)
+  for(const i of ORD){const c=tokTile[i];if(c<0||!rosette(i))continue;RGM[i]=1;const an=z=>Math.atan2(TSS[z]-TSS[c],TLT[z]-TLT[c]);
+   for(const z of NBR[c].slice().sort((x,y)=>an(x)-an(y)))if(ok(z,i)){PO[z]=i;PZ[i*6+PN[i]++]=z}}}
  // each mark takes the free scales round its token's, oldest token first
- if(pm)for(const i of ORD){const c=tokTile[i];if(c<0)continue;for(const z of PNB[c])if(occ[z]<0&&PO[z]<0){PO[z]=i;PZ[i*6+PN[i]++]=z}}}
+ if(pm)for(const i of ORD){const c=tokTile[i];if(c<0||RGM[i]&&PN[i])continue;for(const z of PNB[c])if(occ[z]<0&&PO[z]<0){PO[z]=i;PZ[i*6+PN[i]++]=z}}}
 /* ---------- baked scales (item 0c, 4 Dec: three times the launches) ----------
    Drawing every scale as its own shape every frame is what a frame costs, and a tail of smaller scales has three times
    as many. So where the tail's scales had to shrink (BAKE; at their usual size nothing here runs and every scale is drawn
@@ -1696,13 +1731,17 @@ function skinTiles(end){
   else{EM[i]=nf;EL[i]=TLT[t]}
   // a token's mark (design edit 15b): its own scale and, when tokens are few, the scales round it its mark took (PZ). The
   // mark moves as one piece: while the token glides to a new scale every scale of its mark keeps its place beside it
-  const mr=RR0*gs,pn=PN[i],f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0,ulq=toks[i].unk&&!Number.isFinite(toks[i].D);
-  // (a mark of several scales is picked anywhere on it: its reach is a scale beyond its middle one, whatever the stage's size)
-  SX[i]=gx;SY[i]=gy;CS[i]=pn?2*(dBody*gs+mr):mr*2;VIS[i]=1;
+  const mr0=RR0*gs,pn=PN[i],f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0,ulq=toks[i].unk&&!Number.isFinite(toks[i].D);
+  // (a mark of several scales is picked anywhere on it: its reach is a scale beyond its middle one, whatever the stage's size,
+  // and a point on any of its scales, MKS, picks it before any other token's scale: design edit 22)
+  SX[i]=gx;SY[i]=gy;CS[i]=pn?2*(dBody*gs+mr0):mr0*2;VIS[i]=1;
   for(let q=-1;q<pn;q++){let x=gx,y=gy,tx=gtx,ty=gty;if(q>=0){const z=PZ[i*6+q];[x,y,tx,ty]=gl?atF(EM[i]+(TSS[z]-TSS[t])/STEP,EL[i]+TLT[z]-TLT[t]):tat(z)}
+  // (a survivor's rosette, design edit 22, opens and closes scale by scale: rgF)
+  const mr=q>=0&&RGM[i]?mr0*rgF(i,q):mr0;if(mr<.02)continue;if(q>=0)MKS.push(i,x,y,dBody/2);
   if(off){hex(dim,x,y,tx,ty,mr);continue}
-  // living: deep red with a small bright highlight; loosening: turning pale in place
-  if(f>=1)hex(pale[0],x,y,tx,ty,mr);else if(f>0)mixed.push([x,y,tx,ty,mr,f]);else if(ulq){const R0=mr;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=mr;hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
+  // living: deep red with a small bright highlight; loosening: turning pale in place. A rosette's own scale (design edit 22)
+  // is all bright red, a pip at its centre, so two that touch still show two tokens
+  if(f>=1)hex(pale[0],x,y,tx,ty,mr);else if(f>0)mixed.push([x,y,tx,ty,mr,f]);else if(ulq){const R0=mr;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=mr;hex(redHi,x,y,tx,ty,R0);if(q>=0||!RGM[i]||!pn)hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
   // warning signs: a dark edge all round the scale, outside the red (so it reads the same on a full scale and a ringed one);
   // about a pixel and a half on screen whatever the scale's size, so it still shows where a scale is only a few pixels across. It is
   // stroked after the reds, so a marked scale keeps its whole outline where trading scales sit side by side (qa, 3 Dec)
@@ -2458,7 +2497,7 @@ document.addEventListener('pointerdown',e=>{if(dlg.open||aliveBtn.getAttribute('
 // (as on main: the nearest token's scale within reach, at least 8 px. For a while on 4 Dec a tap on a scale that holds no
 // token opened nothing; that swallowed 3 to 10 in 100 off-centre taps on a phone, so it went. A scale that holds no token
 // still never gets a ring or a tooltip of its own: only a token is ever picked)
-function pick(x,y){let best=-1,bd=Infinity;for(let i=0;i<N;i++){if(!VIS[i])continue;const d=(SX[i]-x)**2+(SY[i]-y)**2;if(VIS[i]!==1)continue;if(d<bd&&d<Math.max(8/k,CS[i]*.5)**2){bd=d;best=i}}return best}
+function pick(x,y){let best=-1,bd=Infinity;for(let j=0;j<MKS.length;j+=4){const i=MKS[j];if(VIS[i]!==1)continue;const d=(MKS[j+1]-x)**2+(MKS[j+2]-y)**2;if(d<=MKS[j+3]**2)return i;if(d<bd&&d<Math.max(8/k,MKS[j+3]*2)**2){bd=d;best=i}}for(let i=0;i<N;i++){if(!VIS[i])continue;const d=(SX[i]-x)**2+(SY[i]-y)**2;if(VIS[i]!==1)continue;if(d<bd&&d<Math.max(8/k,CS[i]*.5)**2){bd=d;best=i}}return best}
 const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};hover=e.target===cv?pick(ptr.x,ptr.y):-1;cv.style.cursor=hover>=0?'pointer':'';
  if(hover>=0){const t=toks[hover];tip.textContent=`${cash(t.tick)} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true});
