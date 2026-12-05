@@ -2350,7 +2350,7 @@ function drawGeckoCard(shot){
  const e=oct?pfEst():null,hd=oct?`In an earlier week, ${oct.span}, SHED picked ${fmt(oct.n)}${e?` of ${e}`:''} Pump.fun launches at random. Still trading:`:'';
  c.font='500 20px Figtree, sans-serif';const octH=oct?30+wrapLines(c,hd,W0).length*26+64+26:0;
  const dm=sample?null:dayMark(),dmOn=markShown(dm)&&y+30+octH<=530;
- if(dmOn){const l=`Since ${dayOf(snap.window_start)}: ${fmt(dm.N)} kept trading a day, ${fmt(dm.b.passed)} still held ${dm.bar}.`;c.fillStyle=P.mute;fitFont(c,l,W0,20,500,'Figtree');c.fillText(l,40,y+=30)}
+ if(dmOn){const l=`Since ${dayOf(snap.window_start)}: ${fmt(dm.N)} kept trading a day, ${fmt(dm.b.passed)} held ${dm.bar} at 24 hours.`;c.fillStyle=P.mute;fitFont(c,l,W0,20,500,'Figtree');c.fillText(l,40,y+=30)}
  // October's finding: one earlier week, followed onchain for 30 days
  if(oct){c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(40,y+24.5);c.lineTo(40+W0,y+24.5);c.stroke();
   c.fillStyle=P.mute;c.font='500 20px Figtree, sans-serif';y+=30;for(const l of wrapLines(c,hd,W0))c.fillText(l,40,y+=26);
@@ -2966,7 +2966,7 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
  // 5. liquidity at the 24-hour mark (judge review #3, pick 5): of the launches that lasted a day by trading alone, how many still
  // held the bar in their pools at the mark; How we count's fold (markLine) tells the same counts the same way
  {const m=dayMark();let s=null,n=[];
-  if(markShown(m)){const {b,N,early,bar}=m,lf=b.lasted_if_unknown_failed,a=document.createElement('a');a.href='#howk';a.textContent='Liquidity at the 24-hour mark';
+  if(markShown(m)){const {b,N,early,bar}=m,lf=b.lasted_if_unknown_failed,a=document.createElement('a');a.href='#howk';{const k=document.createElement('span');k.style.whiteSpace='nowrap';k.textContent='24-hour mark';a.append('Liquidity at the ',k)}
    s=markSay(m);
    n=[`${fmt(b.failed)} held less at the mark${early?`, and ${fmt(early)} ${early===1?'was':'were'} read under ${bar} earlier in their first day`:''}${b.unknown?`; ${fmt(b.unknown)} couldn't be checked`:''}${b.pending?`; ${fmt(b.pending)} ${b.pending===1?'waits':'wait'} to be read`:''}. By trading alone ${fmt(N)} of the ${fmt(b.judged)} would count as lasting a day; with the test, ${fmt(b.lasted)}${Number.isFinite(lf)&&lf<b.lasted?` (${fmt(lf)} if those not checked failed)`:''}. Launches picked at a random time in their hour; pools read on Solana by SHED. `,a,' in How we count.']}
   findSet(5,s,n)}
