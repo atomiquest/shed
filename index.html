@@ -1724,8 +1724,8 @@ function draw(){
  skin(end);ctx.fillStyle=look().line;ctx.fill();
  // an end that is breaking off dies as the crack runs across it: the line between its scales here, its skin in skinTiles
  if(crack>=0){const [x,y,nx,ny,h]=spAt(fK),i0=Math.ceil(fK+1e-6);ctx.beginPath();ctx.moveTo(x+nx*h,y+ny*h);for(let i=i0;i<M;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=M-1;i>=i0;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.lineTo(x-nx*h,y-ny*h);ctx.closePath();ctx.globalAlpha=smooth(crack);ctx.fillStyle=P.deadLine;ctx.fill();ctx.globalAlpha=1}
- placeTokens();
- skinTiles(end);
+ placeTokens();const tt=POSE?poseSpread():null;
+ skinTiles(end);if(tt)tokTile.set(tt);
  skin(end);{const lk=look();ctx.strokeStyle=lk.dark?lk.edge:tint(lk.edge,.8);ctx.lineWidth=lk.dark?2:1.4}ctx.stroke();
  if(POSE)figLimbs(1);
  head();
@@ -1788,6 +1788,31 @@ function placeTokens(){
    for(const z of NBR[c].slice().sort((x,y)=>an(x)-an(y)))if(ok(z,i)){PO[z]=i;PZ[i*6+PN[i]++]=z}}}
  // each mark takes the free scales round its token's, oldest token first
  if(pm)for(const i of ORD){const c=tokTile[i];if(c<0||RGM[i]&&PN[i])continue;for(const z of PNB[c])if(occ[z]<0&&PO[z]<0){PO[z]=i;PZ[i*6+PN[i]++]=z}}}
+/* On a card pose every mark can be counted (design edit 33): as many separate red marks as tokens still trading. The scene lets
+   tokens sit side by side (dots and bars, design edit 11, where touching is the pattern); a card is read at a glance, so there
+   each token on the back moves to the free whole scale nearest its own (twice as dear along the back as across it, and in its
+   own band if there is one) that keeps POSE_GAP scales, centre to centre, from every token placed before it, oldest first: at least a
+   full skin scale between any two marks. Where the scene gives marks of several scales (rosettes, edit 22; marks of 3 or 7, edit
+   15b) they keep them if all fit that far apart (rings that never touch); if not, each mark is its own scale. Only the picture
+   changes: no count, and the scene's own places come back when the card is drawn (returns them; draw() puts them back). With
+   more tokens on the back than can stand apart, those left over keep their own scales */
+const POSE_GAP={one:2.3,ring:4.3};
+function poseSpread(){const keep=tokTile.slice(),on=ORD.filter(i=>tokTile[i]>=0);if(on.length<2)return keep;
+ const S=z=>ROWS[TROW[z]].s,pm=MK>1,all=[];for(const r of ROWS)for(const z of r.t)if(TCUT[z]<0)all.push(z);
+ const lay=(D,strict)=>{const at=new Map(),used=[];
+  for(const i of on){const c=keep[i],b=ROWS[TROW[c]].b;let best=-1,bc=1e9;
+   for(const z of all){const co=2*Math.abs(S(z)-S(c))+Math.abs(TLT[z]-TLT[c])+(ROWS[TROW[z]].b!==b?1e4:0);if(co>=bc)continue;
+    let ok=true;for(const u of used)if(Math.hypot(S(u)-S(z),TLT[u]-TLT[z])<D*dBody){ok=false;break}if(ok){bc=co;best=z}}
+   if(best<0){if(strict)return null;continue}at.set(i,best);used.push(best)}
+  // (those left over: their own scale if free, else the free scale nearest it)
+  for(const i of on)if(!at.has(i)){const c=keep[i];let best=-1,bd=1e9;for(const z of all){if(used.includes(z))continue;const d=Math.hypot(S(z)-S(c),TLT[z]-TLT[c]);if(d<bd){bd=d;best=z}}if(best>=0){at.set(i,best);used.push(best)}}
+  return at};
+ const ring=(pm||on.some(i=>RGM[i]))&&lay(POSE_GAP.ring,true),at=ring||lay(POSE_GAP.one,false);
+ for(const i of on)occ[keep[i]]=-1;for(const i of on){const z=at.get(i);if(z===undefined){tokTile[i]=-1;continue}occ[z]=i;tokTile[i]=z}
+ PO.fill(-1);PN.fill(0);
+ if(ring)for(const i of on){const c=tokTile[i],an=z=>Math.atan2(TSS[z]-TSS[c],TLT[z]-TLT[c]);for(const z of (RGM[i]?NBR[c]:PNB[c]).slice().sort((x,y)=>an(x)-an(y)))if(occ[z]<0&&PO[z]<0&&TCUT[z]<0){PO[z]=i;PZ[i*6+PN[i]++]=z}}
+ else for(const i of on)RGM[i]=0;
+ return keep}
 /* ---------- baked scales (item 0c, 4 Dec: three times the launches) ----------
    Drawing every scale as its own shape every frame is what a frame costs, and a tail of smaller scales has three times
    as many. So where the tail's scales had to shrink (BAKE; at their usual size nothing here runs and every scale is drawn
