@@ -197,9 +197,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .bw h3{margin:0 0 4px;font:600 15px Figtree,sans-serif;color:var(--ink)}.bw p{margin:0;max-width:46ch}.bw code{font-size:13px;color:var(--ink)}
 .foot h2{margin:0 0 16px;font:600 20px/1.2 Anybody,sans-serif;color:var(--ink)}.fend{margin:20px 0 0}.fend span{display:block}
 /* judge review #3, pick 5: with five findings, the 24-hour mark sits beside the looser rule (the two that say what SHED's rule
-   does) and the last one shown, October's earlier week, runs across both columns with its note beside it (findSync) */
-.fgrid>.fwide:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px);align-items:end}.fwide .fn{margin:0}#f5n a{position:relative}#f5n a::after{content:"";position:absolute;inset:-13px 0}
-@media(max-width:860px){.fgrid,.folds,.bw{grid-template-columns:minmax(0,1fr)}.fgrid{gap:26px}.fgrid>.fwide:not([hidden]){display:block}.fwide .fn{margin:10px 0 0}}
+   does) and the last one shown, October's earlier week, runs across both columns, its note under it as in the others (findSync) */
+.fgrid>.fwide:not([hidden]){grid-column:1/-1}#f5n a{position:relative}#f5n a::after{content:"";position:absolute;inset:-13px 0}
+@media(max-width:860px){.fgrid,.folds,.bw{grid-template-columns:minmax(0,1fr)}.fgrid{gap:26px}}
 .panel>p{margin:0;max-width:62ch;color:var(--mute);text-wrap:pretty}#tpf>#ptext{margin:16px 0 0;max-width:62ch;color:var(--mute);text-wrap:pretty}.panel>p.ovl{margin:12px 0;color:var(--ink);font-size:15px}
 .lps{max-width:1004px;margin:18px -12px 0;border-bottom:1px solid var(--line)}
 .lp,.lph{display:grid;grid-template-columns:minmax(0,1fr) 240px auto;grid-template-areas:"t s v";align-items:center;column-gap:24px;width:100%;padding:10px 12px}
