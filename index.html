@@ -283,11 +283,12 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
 /* design edit 15a, a bigger gecko (atomiquest's pick on round 9): the stage is as tall as the scene at the column's full width
-   (--ar, the scene's height over its width, set in schedule()), but no taller than 1.25 screens less the margin, so at
-   1,440 x 900 the gecko is drawn 25% bigger and the pile at its foot comes up with the first scroll. On phones the scene
-   fills the width (12% bigger at 390). Without container units the stage keeps the height above */
+   (--ar, the scene's height over its width, set in schedule()), but on desktop no taller than the screen less the margin
+   (design edit 23, atomiquest, 5 Dec: was 1.25 screens), so at 1,440 x 810 and 1,440 x 900 the head, the tail tip, the
+   pile and the "dropped off" count share the first screen. On phones the scene fills the width up to 1.25 screens and
+   scrolls. Without container units the stage keeps the height above */
 @supports (height:1cqw) and (height:1svh){.scene{container-type:inline-size}
- .stage{height:clamp(600px,min(calc(100cqw*var(--ar,2.01)),calc(1.25*(100svh - 62px))),1350px)}
+ .stage{height:clamp(600px,min(calc(100cqw*var(--ar,2.01)),calc(100svh - 80px)),1350px)}
  @media(max-width:860px){.stage{height:max(540px,min(calc(100cqw*var(--ar,2.01)),calc(1.25*(100svh - 140px))))}}}
 @media(max-width:1100px){.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1;margin:0}}
 @media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1}.wcheck .wform input{flex-basis:260px}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.tabs{width:100%}.tabs button{flex:1 1 0;padding:4px 10px;font-size:14px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
@@ -568,6 +569,16 @@ const TAILP={straight:.57,r0:.155,b:.22,sweep:5.6};
 // tail width from the vent (0) to the tip (1), as a share of the hip width; it only gets thinner
 const TAILW=[[0,1],[.12,.9],[.4,.66],[.62,.44],[.85,.2],[1,.06]];
 const GEO={w:520,h:1000,ground:986,base:6,ctrl:[]};
+/* the hips (design edit 23, atomiquest, 5 Dec): the tail starts right behind the hind legs, as in a real gecko. The vent sits
+   at HIND.vent of the body length (was its end), the hind legs at HIND.leg (was .86) and "At launch" at HIND.hip (was .80),
+   so the evenly spaced bands run from the hind legs to the front legs. The tail's base, the TAIL.base segments that never
+   break, is drawn one scale row each, HIND.cut units shorter than at full length (HIND.base0, TAIL.rows rows each; 78 units
+   to 26): build() takes that much out of the spine and lifts the rest of the tail, the same curve, widths and lattice
+   (tiles() anchors the tail's rows HIND.cut above the seam), so every end holds what it held and breaks where it broke */
+const HIND={vent:.955,hip:.84,leg:.9,cut:52,base0:78};
+// a place on the spine given as a share of the body length on the full-length tail (POSES' bends and marks): the same part of the
+// tail now, the old hips and base squeezed into the new base, so a pose bends and marks the tail where it did before edit 23
+const sOld=f=>{const v=HIND.vent*Lb,s=f*Lb,e=Lb+HIND.base0;return s<=v?s:s>=e?s-(Lb-v)-HIND.cut:v+(s-v)*(HIND.base0-HIND.cut)/(e-v)};
 const BODY=[[0,0],[.004,26],[.012,42],[.03,57],[.06,71],[.09,82],[.125,90],[.155,94],[.19,82],[.235,60],[.265,58],[.31,68],[.37,78],[.48,96],[.62,102],[.74,98],[.82,88],[.89,88],[1,88]];
 const kf=(arr,t)=>{for(let i=1;i<arr.length;i++)if(t<=arr[i][0]){const a=arr[i-1],b=arr[i],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(f*Math.PI))/2}return arr[arr.length-1][1]};
 const HIPW=kf(BODY,1),tailW=f=>HIPW*kf(TAILW,Math.max(0,Math.min(1,f)));
@@ -651,8 +662,8 @@ const pOf=d=>d<=1?d/V1:d<=2?p1+Math.log((V1+(V2-V1)*(d-1))/V1)/(V2-V1):p2+(d-2)/
 const dOf=q=>q<=p1?q*V1:q<=p2?1+V1*(Math.exp((q-p1)*(V2-V1))-1)/(V2-V1):Math.min(DAYS,2+(q-p2)*V2);
 function clock(){HMAX=DAYS*24;V1=1/8;V2=Math.max(V1*2,Math.round((DAYS-2)/20*2)/2);p1=1/V1;p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS);heights()}
 // height from the hips (0) to the shoulders (1), evenly spaced bands (docs/specs/hourglass.md, "Height", changed 3 Dec):
-// the band lines below the window's oldest age sit at equal steps up the back (At launch just above the hind thighs, so every
-// label sits between the legs), the top band (last line to the oldest age) gets three quarters of a step, clear of the front legs; and within each band height is the log of age, so a scale still climbs smoothly
+// the band lines below the window's oldest age sit at equal steps up the back (At launch at the hind legs, just above the knee,
+// so every label sits between the legs; design edit 23), the top band (last line to the oldest age) gets three quarters of a step, clear of the front legs; and within each band height is the log of age, so a scale still climbs smoothly
 // A period (design edit 2) adds its own top line at the window's oldest age, labelled with its length (1 day, 1 week, 2 weeks)
 const BASE=[[0,'At launch'],[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[168,'1 week'],[720,'1 month']];let BANDS=BASE;
 let HB=[0],HL=[0],HS=1,HTOP=1;
@@ -985,7 +996,7 @@ function tiles(){
  // segRow: the row a segment starts at. Segments keep their length whatever the scale size (TAIL.rows rows of the usual
  // scales), so smaller scales make more rows to a segment and the break planes stay where they were.
  // endsAt: for a scale size, the whole scales below each break plane, counted as put() below will find them
- const rowS=(j,RT)=>sCut+SKIN.seam+RT*.86+j*RT*1.5,segRow=(g,RT)=>Math.round(g*TAIL.rows*SKIN.tailMin/S3/RT-1e-6);
+ const rowS=(j,RT)=>sCut-HIND.cut+SKIN.seam+RT*.86+j*RT*1.5,segRow=(g,RT)=>Math.round(g*TAIL.rows*SKIN.tailMin/S3/RT-1e-6);
  const endsAt=RT=>{const d=RT*S3,r=RT*.86,cm=Math.ceil(50/d),rows=[];for(let j=0;;j++){const s=rowS(j,RT);if(s-RT>Ltot)break;let n=0;if(s-r>=sCut+SKIN.seam&&s+r<=Ltot)for(let q=-cm;q<=cm;q++)if(fits(s,(q+(j&1)/2)*d,r,.5))n++;rows.push(n)}
   const cnt=[];for(let g=TAIL.base;segRow(g,RT)<rows.length;g++){let z=0;for(let j=segRow(g,RT);j<rows.length;j++)z+=rows[j];if(!z)break;cnt.push(z)}return cnt};
  // (most: what those ends hold, from the plane TAIL.ends - 1 above the base, or the highest one a short way from the tip, down to the base)
@@ -993,10 +1004,12 @@ function tiles(){
  if(MODE!=='wallet'){const fl=Math.min(dTail,SKIN.tailFloor),c0=endsAt(dTail/S3);
   if(c0.length&&most(c0)<ND){if(most(endsAt(fl/S3))<=ND)dTail=fl;else{let lo=fl,hi=dTail;for(let it=0;it<16;it++){const m=(lo+hi)/2;if(most(endsAt(m/S3))>=ND)lo=m;else hi=m}dTail=lo}}}
  const RT=dTail/S3;
+ // the seam steps down to the top of the tail's first whole row (its lattice anchored HIND.cut above), so no row of cut scales lines it
+ let sCE=sCut;{let j=0;while(rowS(j,RT)-RT*.86<sCut+SKIN.seam-1e-6)j++;sCE=rowS(j,RT)-RT*.86-SKIN.seam}
  // one scale of a lattice at (s, u), cell radius R, between lo and hi along the spine: whole, cut along the outline, or left out
  const all=[],cuts=[];
  const clip=(P,a,b,c)=>{const o=[],n=P.length;for(let q=0;q<n;q+=2){const x1=P[q],y1=P[q+1],x2=P[(q+2)%n],y2=P[(q+3)%n],d1=a*x1+b*y1-c,d2=a*x2+b*y2-c;if(d1<=0)o.push(x1,y1);if(d1<0&&d2>0||d1>0&&d2<0){const f=d1/(d1-d2);o.push(x1+(x2-x1)*f,y1+(y2-y1)*f)}}return o};
- const put=(s,u,R,kind,lo,hi,back)=>{const r=R*.86,i=Math.max(kind===2?iB:0,Math.min(kind===2?M-1:iB,Math.round(s/STEP)));
+ const put=(s,u,R,kind,lo,hi,back)=>{const r=R*.86,i=Math.max(kind===2?iB:0,Math.min(kind===2?M-1:iB+4,Math.round(s/STEP)));
   if(s-r>=lo&&s+r<=hi&&fits(s,u,r,.5)){all.push([i,u,R,back&&tok(s,u,R)?1:kind,s,-1]);return}
   // cut: by the ends, then by the outline on each side, one stretch between two of its points at a time
   let P=[];for(let q=0;q<6;q++)P.push(s+r*HX[q],u+r*HY[q]);
@@ -1006,12 +1019,12 @@ function tiles(){
   if(P.length<6||Math.abs(ar)/2<SKIN.sliver*1.5*S3*r*r)return;
   all.push([i,u,R,kind,s,cuts.length,P]);cuts.push(P.length/2);for(let q=0;q<P.length;q+=2)cuts.push((P[q]-s)/r,(P[q+1]-u)/r)};
  // head and body: rows counted from the hips, upward to the snout and downward to the seam
- for(let j=Math.floor((s0+RB)/rp);j>=-Math.ceil((sCut-s0+RB)/rp);j--){const s=s0-(j+.5)*rp,back=j>=0&&s>=s1-1e-6,cm=Math.ceil(60/dBody);
-  for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dBody,RB,0,0,sCut-SKIN.seam,back)}
+ for(let j=Math.floor((s0+RB)/rp);j>=-Math.ceil((sCE-s0+RB)/rp);j--){const s=s0-(j+.5)*rp,back=j>=0&&s>=s1-1e-6,cm=Math.ceil(60/dBody);
+  for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dBody,RB,0,0,sCE-SKIN.seam,back)}
  const L=all.length;
  // the tail: rows from the seam to the tip
  for(let j=0;;j++){const s=rowS(j,RT),cm=Math.ceil(50/dTail);if(s-RT>Ltot)break;
-  for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dTail,RT,2,sCut+SKIN.seam,Ltot,false)}
+  for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dTail,RT,2,sCE+SKIN.seam,Ltot,false)}
  const tl=all.splice(L);tl.sort((a,b)=>b[4]-a[4]||a[1]-b[1]);for(const a of tl)all.push(a);
  const R2=mul(91);tileN=all.length;
  TI=new Int32Array(tileN);TSS=new Float32Array(tileN);TKD=new Uint8Array(tileN);TSH=new Uint8Array(tileN);TCUT=new Int32Array(tileN);TCUT0=new Int32Array(tileN);occ=new Int32Array(tileN);tokTile=new Int32Array(N);
@@ -1270,12 +1283,25 @@ function build(){
  G.ctrl=BODYCTRL.concat(tailCtrl(lb));
  const pts=sampleCR(G.ctrl,24);
  lb=0;for(let i=1;i<=G.base*24;i++)lb+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
- const r=resample(pts);BX=r.x;BY=r.y;M=BX.length;Ltot=(M-1)*STEP;Lb=lb;ib=Math.round(Lb/STEP);ipv=Math.round(.27*Lb/STEP);
+ const r=resample(pts);Lb=lb;
+ // the hips (HIND, design edit 23): the spine is cut from the new vent (HIND.vent of the body) to HIND.cut units into the
+ // full-length tail; the rest of that tail follows, lifted, with its own widths, which ease out of the hips' over the base
+ const ib0=Math.round(Lb/STEP),M0=r.x.length,W0=new Float32Array(M0);for(let i=0;i<M0;i++){const s=i*STEP;W0[i]=i<=ib0?kf(BODY,s/Lb):tailW((s-Lb)/((M0-1)*STEP-Lb))}
+ ib=Math.round(HIND.vent*Lb/STEP);{const D=ib0-ib+Math.round(HIND.cut/STEP),dx=r.x[ib+D]-r.x[ib],dy=r.y[ib+D]-r.y[ib],pl=Math.round((HIND.base0-HIND.cut)/STEP)-2;
+  M=M0-D;BX=new Float32Array(M);BY=new Float32Array(M);RW=new Float32Array(M);
+  for(let i=0;i<M;i++){if(i<=ib){BX[i]=r.x[i];BY[i]=r.y[i];RW[i]=kf(BODY,i*STEP/Lb)}else{BX[i]=r.x[i+D]-dx;BY[i]=r.y[i+D]-dy;RW[i]=W0[i+D]+(HIPW-W0[ib+D])*(1-smooth(Math.min(1,(i-ib)/pl)))}}
+  // the cut turns the spine 6.5 degrees in one step at the vent (the outline folded there): its heading is eased over 2n+1
+  // steps; the ramp is symmetric, so the tail beyond stays where it was (it moves by whatever is left, a fraction of a unit)
+  const n=10,th=[],sm=[];for(let i=ib-2*n;i<ib+2*n;i++)th[i]=Math.atan2(BY[i+1]-BY[i],BX[i+1]-BX[i]);
+  for(let i=ib-n;i<ib+n;i++){let q=0;for(let j=i-n;j<=i+n;j++)q+=th[j];sm[i]=q/(2*n+1)}
+  const ex=BX[ib+n],ey=BY[ib+n];for(let i=ib-n;i<ib+n;i++){BX[i+1]=BX[i]+Math.cos(sm[i])*STEP;BY[i+1]=BY[i]+Math.sin(sm[i])*STEP}
+  const sx=BX[ib+n]-ex,sy=BY[ib+n]-ey;for(let i=ib+n+1;i<M;i++){BX[i]+=sx;BY[i]+=sy}}
+ Ltot=(M-1)*STEP;ipv=Math.round(.27*Lb/STEP);
  [X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO]=Array.from({length:10},()=>new Float32Array(M));
- iHip=Math.round(.8*Lb/STEP);iSh=Math.round(.38*Lb/STEP);iB=Math.min(M-1,ib+3);
- // rest pose: normals and widths, used for the skin and the dropped tails
- BNX=new Float32Array(M);BNY=new Float32Array(M);RW=new Float32Array(M);
- for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=BX[b]-BX[a],ty=BY[b]-BY[a],l=Math.hypot(tx,ty)||1;BNX[i]=-ty/l;BNY[i]=tx/l;const s=i*STEP;RW[i]=i<=ib?kf(BODY,s/Lb):tailW((s-Lb)/(Ltot-Lb))}
+ iHip=Math.round(HIND.hip*Lb/STEP);iSh=Math.round(.38*Lb/STEP);iB=Math.min(M-1,ib+3);
+ // rest pose: normals, used for the skin and the dropped tails
+ BNX=new Float32Array(M);BNY=new Float32Array(M);
+ for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1),tx=BX[b]-BX[a],ty=BY[b]-BY[a],l=Math.hypot(tx,ty)||1;BNX[i]=-ty/l;BNY[i]=tx/l}
  // how much the rest pose bends at each point (signed, positive toward the normal), smoothed: the tail's scales follow it round the curl
  {const th=angles(BX,BY),kr=new Float32Array(M);for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1);kr[i]=(th[b]-th[a])/((b-a)*STEP)}
   const box=a=>{const o=new Float32Array(M);for(let i=0;i<M;i++){let s=0,c=0;for(let j=Math.max(0,i-4);j<=Math.min(M-1,i+4);j++){s+=a[j];c++}o[i]=s/c}return o};KAP=box(box(kr));HK=new Float32Array(M)}
@@ -1392,7 +1418,7 @@ function pose(){
 // a pose's bends, each spread evenly over its stretch of the spine, laid out again from the anchor so every segment keeps its length
 function bendSpine(){const th=new Float32Array(M),dl=new Float32Array(M),nx=new Float32Array(M),ny=new Float32Array(M),a0=Math.round((POSE.anchor??.5)*Lb/STEP);
  for(let i=0;i<M-1;i++){th[i]=Math.atan2(Y[i+1]-Y[i],X[i+1]-X[i]);dl[i]=Math.hypot(X[i+1]-X[i],Y[i+1]-Y[i])}
- const kap=i=>{let q=0;const s=(i+.5)*STEP;for(const [s0,s1,a] of POSE.bend){const A=s0*Lb,B=s1*Lb;if(s>=A&&s<B)q+=a/(B-A)}return q*STEP};
+ const kap=i=>{let q=0;const s=(i+.5)*STEP;for(const [s0,s1,a] of POSE.bend){const A=sOld(s0),B=sOld(s1);if(s>=A&&s<B)q+=a/(B-A)}return q*STEP};
  nx[a0]=X[a0];ny[a0]=Y[a0];
  for(let i=a0,A=0;i<M-1;i++){const k0=kap(i),a=th[i]+A+k0/2;nx[i+1]=nx[i]+Math.cos(a)*dl[i];ny[i+1]=ny[i]+Math.sin(a)*dl[i];A+=k0}
  for(let i=a0-1,A=0;i>=0;i--){const k0=kap(i),a=th[i]+A-k0/2;nx[i]=nx[i+1]-Math.cos(a)*dl[i];ny[i]=ny[i+1]-Math.sin(a)*dl[i];A-=k0}
@@ -1401,7 +1427,7 @@ function bendSpine(){const th=new Float32Array(M),dl=new Float32Array(M),nx=new 
 // a pose's motion marks, as a field sketch marks a movement: short lines beside the outline, on the side it moves from, each a
 // little further out and shorter than the one before; in the page's hint colour, darker than the pale of the dead
 function poseMarks(){ctx.save();ctx.strokeStyle=P.hint;ctx.lineCap='round';ctx.lineJoin='round';
- for(const [f0,f1,sg,n] of POSE.marks){const i0=Math.round(f0*Lb/STEP),i1=Math.min(tailEnd,Math.round(f1*Lb/STEP));
+ for(const [f0,f1,sg,n] of POSE.marks){const i0=Math.round(sOld(f0)/STEP),i1=Math.min(tailEnd,Math.round(sOld(f1)/STEP));
   for(let q=0;q<n;q++){const cut=(i1-i0)*q*.17,a=Math.round(i0+cut),b=Math.round(i1-cut*.6),d=12+q*13;ctx.lineWidth=5-q;ctx.beginPath();
    for(let i=a;i<=b;i++){const h=(WA[i]||RW[i])/2+d;i===a?ctx.moveTo(X[i]+NX[i]*h*sg,Y[i]+NY[i]*h*sg):ctx.lineTo(X[i]+NX[i]*h*sg,Y[i]+NY[i]*h*sg)}ctx.stroke()}}
  ctx.restore()}
@@ -1416,9 +1442,11 @@ function liftShadow(sh){const L=POSE.lift,ip=Math.round(POSE.liftTo*Lb/STEP),c0=
  const z=4,s=document.createElement('canvas');s.width=Math.ceil(o.width/z);s.height=Math.ceil(o.height/z);const g=s.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(o,0,0,s.width,s.height);
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=POSE.liftA;ctx.imageSmoothingQuality='high';ctx.drawImage(s,0,0,o.width,o.height);ctx.restore()}
 function path(a,b){ctx.beginPath();ctx.moveTo(LXa[a],LYa[a]);for(let i=a+1;i<=b;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=b;i>=a;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.closePath()}
+// HLEG: the box round each hind leg as last drawn in the scene (left, right), for the words by a break plane near the base
+let HLEG=[null,null];
 function legs(){
  ctx.lineCap='round';ctx.lineJoin='round';const pads=[],lk=look();
- for(const [tf,front] of [[.37,1],[.86,0]])for(const sg of [1,-1]){
+ for(const [tf,front] of [[.37,1],[HIND.leg,0]])for(const sg of [1,-1]){
   const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.025*Math.sin(time*1.3+tf*9+sg);
   const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
   const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55;
@@ -1431,6 +1459,7 @@ function legs(){
   if(pl){const V=a=>[ux*Math.cos(a)-tx*Math.sin(a),uy*Math.cos(a)-ty*Math.sin(a)];u=V(pl[0]);l=V(pl[1]);hd=V(pl[2]);L1*=pl[3];L2*=pl[3]}
   const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2,toes=[];
   for(let q=0;q<5;q++){const a=ang[q]*sg*spr,c=Math.cos(a),s=Math.sin(a),dx=hd[0]*c-hd[1]*s,dy=hd[0]*s+hd[1]*c,ln=TLn*len[q];toes.push([wx+dx*ln*.9,wy+dy*ln*.9,Math.atan2(dy,dx)]);pads.push(toes[q])}
+  if(!front&&!NOLAB){const xs=[sx,ex,wx,...toes.map(t=>t[0])],ys=[sy,ey,wy,...toes.map(t=>t[1])];HLEG[sx<X[i]?0:1]=[Math.min(...xs)-8,Math.min(...ys)-13,Math.max(...xs)+8,Math.max(...ys)+8]}
   for(const [col,e] of [[lk.limbEdge,4],[lk.limb,0]]){ctx.strokeStyle=col;ctx.fillStyle=col;
    ctx.lineWidth=W1+e;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
    ctx.beginPath();ctx.ellipse((sx+ex)/2,(sy+ey)/2,L1*.55+e/2,15+e/2,Math.atan2(u[1],u[0]),0,TAU);ctx.fill()
@@ -1859,11 +1888,13 @@ function endLabel(){
  // lead's end move in (a wallet's tail that curls to the left, on a phone). At the curl's lowest point the lead goes to the side the rest of the tail lies on (qa, 4 Dec: the
  // other side came within 2 px of an end lying there on a 360 px phone)
  const i=Math.min(M-1,Math.round(fK));let mx=0,my=0;for(let j=ib;j<M;j++){mx+=BX[j];my+=BY[j]}mx/=M-ib;my/=M-ib;
- const sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,un=uy>.5,
+ let sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,un=uy>.5,
   s=ux<-.15?-1:ux>.15?1:BX[i]<mx?1:-1,dx=un?s*.9:ux,dy=un?.45:uy,ll=(un?34:22)/k,by=BY[i]+uy*h+dy*ll,rt=dx>=0,
   dt=`dead ${CAP===1?'token':'tokens'}`,l1='This end holds',tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)} ${dt}`).width);
  let nh=0;for(const j of cycList[curCyc]||[])if(p>=arrT(j))nh++;const l2=`${fmt(Math.min(nh,CAP))} of ${fmt(CAP)} ${dt}`;
  let bx=BX[i]+ux*h+dx*ll;if(rt)bx=Math.min(bx,(W-ox-4)/k-tw-5/k);else bx=Math.max(bx,(4-ox)/k+tw+5/k);
+ // a plane just below the hind legs (design edit 23) would put the words under the foot on that side: they step down below it, the lead slanting to the plane
+ {const L=HLEG[rt?1:0];if(L){const x0=rt?bx:bx-tw-5/k,x1=rt?bx+tw+5/k:bx,t0=by-fs*1.3,t1=by+fs*1.3;if(x1>L[0]&&x0<L[2]&&t1>L[1]-4/k&&t0<L[3]+8/k)by=Math.max(by,L[3]+8/k+fs*1.3)}}
  ctx.strokeStyle=tint(P.mute,.55);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
  ctx.textAlign=rt?'left':'right';ctx.fillStyle=tint(P.mute,.95);const tx=bx+(rt?5:-5)/k,ty=by+(un?-fs*.65:uy<-.5?-fs*1.9:-fs*.65);
  halo(l1,tx,ty);halo(l2,tx,ty+fs*1.3);ELB=[rt?tx:tx-tw,ty-fs*.6,rt?tx+tw:tx,ty+fs*1.9];
@@ -2424,8 +2455,8 @@ play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=
 // a scrub seats the tokens afresh (design edit 7), so a moment looks the same however the visitor got to it
 slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;tokTile.fill(-1);T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
 let lpWant;const NARROW=matchMedia('(max-width:860px)');
-// where to bring the scene into view: its middle, or where it is taller than the screen (design edit 15a: 1.25 screens at
-// 1,440 x 900) its top, the whole gecko from the snout to the curl, with the pile one short scroll below
+// where to bring the scene into view: its middle, or where it is taller than the screen (a phone's, up to 1.25 screens; on
+// desktop it fits the screen since design edit 23) its top, the whole gecko from the snout to the curl
 const stageAt=()=>stage.offsetHeight>innerHeight?'start':'center';
 const afterScroll=f=>{let done=false,y=scrollY,n=0;const go=()=>{if(done)return;done=true;removeEventListener('scrollend',go);f()};addEventListener('scrollend',go);
  const tick=()=>{if(done)return;if(Math.abs(scrollY-y)<.5){if(++n>8)return go()}else{n=0;y=scrollY}requestAnimationFrame(tick)};requestAnimationFrame(tick);setTimeout(go,1500)};
