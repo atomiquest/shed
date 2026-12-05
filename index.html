@@ -1492,7 +1492,7 @@ const POSES=[
   gold:[['rays','fOp',0,0,16,48,-30,86,5]]},
  {name:'standing proud, hands on hips',anchor:.5,stand:98,sh:null,bend:[[.3,.62,-.16],[.84,1.12,1.85],[1.2,1.55,.3]],
   head:{face:'O',a:30,jaw:0,lid:.25},
-  limbs:{fT:{to:[[.6,1.6],-128],L:1.6,spr:.9,cu:.2,z:1.3,W:[28,17],over:1},fO:{to:[[.6,-1.6],-128],L:1.6,spr:.9,cu:.2,z:1.3,W:[28,17],over:1},
+  limbs:{fT:{to:[[.52,1.3],-158],L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},fO:{to:[[.52,-1.3],-158],L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},
    hT:{g:[52,-52],L:1.5,z:1.4,W:[30,18],over:1},hO:{g:[58,-52],L:1.5,z:1.4,W:[30,18]}},
   gold:[['spark','head',140,-110,24],['spark','head',-70,-120,17],['spark','head',176,-40,12]]},
  {name:'celebrating, arms wide',anchor:.5,stand:96,sh:null,bend:[[.3,.66,-.28],[.84,1.12,1.8],[1.15,1.5,.2]],
@@ -1505,7 +1505,7 @@ const POSES=[
   gold:[['zzz','head',46,-46,26]]},
  {name:'pointing straight at you, a hand on its hip',anchor:.5,stand:88,wide:1,sh:null,bend:[[.3,.62,-.2],[.84,1.12,1.85],[1.2,1.55,.3]],
   head:{face:'O',front:1,tilt:.12,jaw:.42,grin:26,lid:.08,brow:.1},
-  limbs:{fO:{a:[-30,-18,-27],L:1.5,W:[28,18],z:1.9,pt:2,pl:1.1},fT:{to:[[.6,1.6],-128],L:1.6,spr:.9,cu:.2,z:1.3,W:[28,17],over:1},
+  limbs:{fO:{a:[-30,-18,-27],L:1.5,W:[28,18],z:1.9,pt:2,pl:1.1},fT:{to:[[.52,1.3],-158],L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},
    hT:{g:[78,-52],L:1.75,z:1.4,W:[30,18],over:1},hO:{g:[86,-52],L:1.75,z:1.4,W:[30,18]}},
   gold:[['rays','fOp',0,0,16,46,-95,50,5]]},
  {name:'leaning far back in surprise, arms flung out',anchor:.5,stand:80,wide:1,sh:null,lean:.56,bend:[[.3,.7,.4],[.84,1.12,1.95],[1.45,1.95,1.7]],
@@ -1525,7 +1525,7 @@ const POSES=[
   gold:[['rays','head',-74,-96,20,54,95,170,4],['spark','head',120,-120,18],['spark','head',150,-70,11]]},
  {name:'looking back over its shoulder, a hand on its chest and one on its hip',anchor:.5,stand:100,wide:1,sh:null,lean:-.06,bend:[[.3,.66,.3],[.84,1.12,1.7],[1.2,1.6,.7]],
   head:{face:'T',a:16,jaw:0,lid:.36,brow:-.16,smirk:1},
-  limbs:{fT:{to:[[.6,1.6],-128],L:1.6,spr:.9,cu:.2,z:1.3,W:[28,17],over:1},fO:{to:[[.4,.2],128],L:1.75,spr:1,z:1.45,W:[27,17],over:1},
+  limbs:{fT:{to:[[.52,1.3],-158],L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},fO:{to:[[.4,.2],128],L:1.75,spr:1,z:1.45,W:[27,17],over:1},
    hT:{g:[30,-128],L:1.6,z:1.4,W:[30,18],over:1},hO:{g:[78,-50],L:1.65,z:1.4,W:[30,18]}},
   gold:[['spark','head',130,-104,22],['spark','head',170,-52,12],['rays','head',-60,-108,18,46,100,165,3]]},
  {name:'sneaking in a low crouch, one finger to its lips',anchor:.5,stand:66,wide:1,sh:null,lean:-1.1,bend:[[.3,.7,-.2],[.84,1.12,.35],[1.2,1.95,2.3]],
@@ -1619,7 +1619,7 @@ function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
    [ex,ey]=(el?el*e[0][1]>el*e[1][1]:sd*e[0][0]>sd*e[1][0])?e[0]:e[1];T=toes(wx,wy)}
   else{const u=D(q.a[0]),l=D(q.a[1]);ex=sx+u[0]*L1;ey=sy+u[1]*L1;wx=ex+l[0]*L2;wy=ey+l[1]*L2;T=toes(wx,wy)}
   // one digit held out of a loose fist (pt; pl: how far): a gold mark may start at its tip
-  if(q.pt!==undefined){const f=T.F[q.pt];FIG.at[key+'p']=[f.T[0],f.T[1],sd]}
+  if(q.pt!==undefined){const f=T.F[0];FIG.at[key+'p']=[f.T[0],f.T[1],sd]}
   // (what a limb drawn over the body hides of it, so no red mark is put under it: poseSpread)
   if(q.over&&!over){const W=q.W||[26,16],C=FIG.cover;for(const [ax,ay,bx,by,r] of [[sx,sy,ex,ey,Math.max(W[0]/2,q.mu?q.mu[1]:15)+3],[ex,ey,wx,wy,Math.max(W[1]/2,q.rw||0)+3]])for(let u=0;u<=1;u+=.1)C.push([ax+(bx-ax)*u,ay+(by-ay)*u,r]);
    for(const [x,y,r] of pawPts(T))C.push([x,y,r+2])}
@@ -1822,11 +1822,33 @@ function toesDraw(c,T,lk,cols,px,seed,J,w0){
    edit 25's, so a gesture reads in a thumbnail. Digits can curl (cu: 0 open, about .45 relaxed, 1 a fist: four knuckles side
    by side over the palm, no pads showing but the thumb's); pt holds one out of the fist, the boldest digit (pl: its reach).
    A planted foot (g) lies on the ground: its fan flattened (PAW.sq), evenly spread, the bulbs round. Scene units, times z. */
-const PAW={L:25,shaft:5.6,taper:.76,pad:4.5,stub:[.4,3.1],palm:[7,8],fist:1.22,wrist:.5,sq:.6,edge:1.7,pt:[.96,1.2]};
+const PAW={L:25,shaft:4.3,taper:.66,pad:4.9,stub:[.4,3.2],palm:[7,8],fist:1.22,wrist:.5,sq:.6,edge:1.7,pt:[1.15,1.22]};
+/* a card pose's hand (atomiquest, 5 Dec: built like a person's hand, with a gecko's fingers): a palm, four fingers that bend at
+   the knuckle and the middle joint, and a thumb set apart on the inner side, opposing them: five digits, each a gecko's,
+   slender and smooth with a round pale bulb, no nails, no claws. Gestures are made the way a person makes them: spr fans the
+   fingers (about .4 together, 1 open, 1.4 spread wide); cu curls them (about .45 relaxed; 1 a fist: four fingers curled into
+   the palm, the thumb wrapped across them); pt holds the index finger out of that fist (pl: its reach); th: -1 puts the
+   thumb on the other side, ta: how far it stands out (radians). q.g: a hand flat on the ground. */
+const HAND={L:23,shaft:4.7,taper:.6,pad:4.7,len:[.92,1,.93,.76],step:.3,thumb:[.6,1.05,4.2],palm:[8,8.5],fist:1.1};
+function handLay(wx,wy,hx,hy,sg,q={}){const z=q.z||1,spr=q.spr||1,cu=q.cu??(q.pt!==undefined?1:0),fist=cu>.75,t=sg*(q.th||1),sq=q.g?PAW.sq:1,
+  rl=HAND.palm[0]*z*(fist?HAND.fist:1),rw=HAND.palm[1]*z*(fist?HAND.fist:1),cx=hx*rl*.9,cy=hy*rl*.9,w=HAND.shaft*z,o={z,F:[]},
+  at=(f,u)=>[wx+cx+hx*rl*f-hy*rw*u,wy+(cy+hy*rl*f+hx*rw*u)*sq],dir=a=>[hx*Math.cos(a)-hy*Math.sin(a),(hx*Math.sin(a)+hy*Math.cos(a))*sq];
+ for(let n=0;n<4;n++){const out=fist&&q.pt!==undefined&&n===0,c=out?0:cu,u=t*(1.5-n)/1.5;
+  // curled into the palm: each finger a knuckle, a short thick tube to the fist's rounded far edge
+  if(c>.75){const B=at(.98-.5*u*u,u*.8);o.F.push({K:at(.1,u*.6),M:B,T:B,w0:rw*.5,w1:rw*.56,pr:0,fold:1});continue}
+  const L=HAND.L*z*HAND.len[n]*(out?q.pl||1:1),a0=out?0:u*1.5*HAND.step*spr*(1-.5*c),K=at(.74-.14*u*u,out?u*.55:u*.82),d1=dir(a0+t*c*.7),d2=dir(a0+t*c*2.3),l1=L*.52*(1-.25*c),l2=L*.48*(1-.3*c),b=out?PAW.pt:[1,1],
+   M=[K[0]+d1[0]*l1,K[1]+d1[1]*l1];o.F.push({K,M,T:[M[0]+d2[0]*l2,M[1]+d2[1]*l2],w0:w*b[0],w1:w*b[0]*HAND.taper,pr:HAND.pad*b[1]*z*(out?1:.74+.26*Math.min(1,spr)),out,fold:0})}
+ // the thumb: wrapped across the curled fingers, or set apart from the palm's inner side
+ if(fist&&q.pt===undefined)o.F.push({K:at(-.2,t*.98),M:at(.2,t*.6),T:at(.34,t*.02),w0:w*1.05,w1:w*.85,pr:HAND.thumb[2]*z*.72,fold:2});
+ // (pointing: the thumb stands up from the fist, its own bulb showing)
+ else if(fist){const L=HAND.L*z*.46,K=at(-.1,t*.8),d=dir(t*(q.ta??1.15));o.F.push({K,M:[K[0]+d[0]*L*.5,K[1]+d[1]*L*.5],T:[K[0]+d[0]*L,K[1]+d[1]*L],w0:w*HAND.thumb[1],w1:w*HAND.thumb[1]*HAND.taper,pr:HAND.thumb[2]*z,fold:0})}
+ else{const L=HAND.L*z*HAND.thumb[0],a0=t*(q.ta??(.55+.4*Math.min(1.4,spr)))*(1-.4*cu),K=at(-.35,t*.72),d1=dir(a0),d2=dir(a0-t*(.25+cu*.9)),M=[K[0]+d1[0]*L*.55,K[1]+d1[1]*L*.55];
+  o.F.push({K,M,T:[M[0]+d2[0]*L*.45,M[1]+d2[1]*L*.45],w0:w*HAND.thumb[1],w1:w*HAND.thumb[1]*HAND.taper,pr:HAND.thumb[2]*z,fold:0})}
+ const [px,py]=at(0,0);o.palm={x:px,y:py,a:Math.atan2(hy*sq,hx),rl:rl*(sq<1?.9:1),rw:rw*(sq<1?.8:1)};return o}
 // a hand or foot from the wrist or ankle (wx,wy), pointing along the unit (hx,hy); sg and front as footToes(); q: a POSES limb
 // (z, spr, cu, cs, pt, pl, g). Returns its palm and digits (K knuckle, M middle joint, T the bulb's centre, w0 and w1 its
 // widths, pr the bulb's radius, 0 for none)
-function pawLay(wx,wy,hx,hy,sg,front,q={}){const F=TOES[front?'f':'h'],z=q.z||1,spr=q.spr||1,cu=q.cu??(q.pt!==undefined?1:0),fist=cu>.75,cs=(front?1:-1)*sg*(q.cs||1),sq=q.g?PAW.sq:1,
+function pawLay(wx,wy,hx,hy,sg,front,q={}){if(front)return handLay(wx,wy,hx,hy,sg,q);const F=TOES[front?'f':'h'],z=q.z||1,spr=q.spr||1,cu=q.cu??(q.pt!==undefined?1:0),fist=cu>.75,cs=(front?1:-1)*sg*(q.cs||1),sq=q.g?PAW.sq:1,
   rl=PAW.palm[0]*z*(fist?PAW.fist:1),rw=PAW.palm[1]*z*(fist?PAW.fist:1),cx=hx*rl*.9,cy=hy*rl*.9,at=(x,y)=>[wx+x,wy+y*sq],dir=a=>[hx*Math.cos(a)-hy*Math.sin(a),hx*Math.sin(a)+hy*Math.cos(a)],o={z,F:[]},w=PAW.shaft*z;
  for(let n=0,m=0;n<5;n++){const stub=n===F.stub,out=n===q.pt,c=out?0:cu,k=stub?0:m++,
    // (a planted foot's toes are spread evenly on the ground; a hand's as edit 25's fan)
