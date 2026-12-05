@@ -777,6 +777,7 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
 - **Build first, show the result.** Stills before building only where atomiquest must choose between options (edit 27's two timelines). Edits 24, 25 and 26 are built straight away and shown as built; atomiquest asks for changes on the real thing.
 - **Light QA per push:** every count and text identical at the same snapshot, zero console errors, a look at 1,440 and 390. The full matrix (sizes, played and reduced motion, taps, frame time) once per batch, before 9 Dec.
 - Polish is the goal now: how the gecko, the cards and the page look and feel.
+- **Prompts to the coder (atomiquest, 5 Dec 19:13):** before writing one, OG SHED checks main for what the coder last pushed and what is still open, and starts every prompt with "Finish and push what you're on now (…), then pull main (…)", so a new prompt never cuts into work in progress.
 
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
