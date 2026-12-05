@@ -592,11 +592,16 @@ function schedule(){
   if(Number.isFinite(pDet[i]))P_END=Math.max(P_END,pDet[i])}
  // each token's place across the back: the first place not taken by a token launched in the 6 hours before it that is
  // still trading when it launches, so tokens launched together climb together as one pattern. Where a place and the same
- // place on the other side are as free, every second launch takes the other side (design edit 11), so a launch on its own
- // pairs with the next, one either side of the spine
+ // place on the other side are as free, the token takes the side where the tokens still trading when it launches (launched
+ // at any time: on) will trade alongside it for less time, each counted for as long as both trade, so the long-lived pair
+ // up across the spine with each other and a token gone within the hour hardly counts; where that is even, every second
+ // launch takes the other side (design edit 11; qa, 5 Dec: in a wallet, launches days apart, the red bunched on one side)
  ORD=[...toks.keys()].sort((a,b)=>toks[a].L-toks[b].L);
- {const live=[];let o=0;for(const i of ORD){const t=toks[i];for(let q=live.length-1;q>=0;q--){const u=toks[live[q]];if(u.L<t.L-.25||u.D<=t.L)live.splice(q,1)}
-  const used=new Array(13).fill(0);for(const j of live)used[Q[j]]++;let q=0;for(let z=1;z<13;z++)if(used[z]<used[q])q=z;if((o++&1)&&q<12&&used[q^1]===used[q])q^=1;Q[i]=q;live.push(i)}}
+ {const live=[],on=[];let o=0;for(const i of ORD){const t=toks[i];for(let q=live.length-1;q>=0;q--){const u=toks[live[q]];if(u.L<t.L-.25||u.D<=t.L)live.splice(q,1)}
+  for(let q=on.length-1;q>=0;q--)if(toks[on[q]].D<=t.L)on.splice(q,1);
+  const used=new Array(13).fill(0);for(const j of live)used[Q[j]]++;let q=0;for(let z=1;z<13;z++)if(used[z]<used[q])q=z;
+  const sc=[0,0],e=Math.min(t.D,DAYS);for(const j of on)sc[Q[j]&1]+=Math.max(0,Math.min(e,toks[j].D)-t.L-.25);const a=sc[q&1],z=sc[(q&1)^1];
+  if((o++&1)&&Math.abs(a-z)<1e-9||a>z+1e-9)if(q<12&&used[q^1]===used[q])q^=1;Q[i]=q;live.push(i);on.push(i)}}
  const dead=[];for(let i=0;i<N;i++){cycOf[i]=-1;if(Number.isFinite(pD[i]))dead.push(i)}
  dead.sort((a,b)=>toks[a].D-toks[b].D||pDet[a]-pDet[b]);
  // end k of the period (design edit 17): its plane, how many dead fill it, and its slots, K scales to a slot
