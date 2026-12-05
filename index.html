@@ -1456,7 +1456,11 @@ const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2
    plant (design edit 26); stand: upright on a mossy rock or a fallen branch at the foot of its tree (cardGround).
    Asleep, it lies curled on a cushion of moss (lie; cardMoss), seen from above as in the scene (top: the scene's own head, turned
    by headA toward T, its eyes shut, the only pose where they are), its limbs set from its body's own line (rel: 0 straight out,
-   toward the head positive), a gold ['zzz', anchor, x, y, size] rising from its snout */
+   toward the head positive), a gold ['zzz', anchor, x, y, size] rising from its snout
+   Design edit 35 (5 Dec) adds six from a second concept sheet (reference only), by the same rules; they join the seeded set.
+   A limb may hold one digit out (pt: which toe; the others curl to curl of their reach and cz of their size) and, pointed at
+   the viewer (on: its share of the reach), that digit is foreshortened, its pad seen end on; rw: a wrist or fist wider than the
+   forearm; wide: a wide pose is kept CARD_STAND.wide px wide at most on the card, clear of the words */
 const POSES=[
  {name:'cheering and waving',anchor:.55,bend:[[.28,.58,-.3],[.6,.9,.42],[1,1.4,.3]],
   head:{face:'O',a:38,jaw:.62,lid:.06},
@@ -1489,7 +1493,12 @@ const POSES=[
   gold:[['rays','fT',44,-50,26,62,20,100,4],['rays','fO',50,-30,26,62,-20,60,4]]},
  {name:'asleep, curled up on moss',top:1,rel:1,lie:1,anchor:.6,headA:-.4,bend:[[.2,.36,-.7],[.4,.8,.3],[.84,1.3,2.9],[1.57,2.07,-4.4]],
   limbs:{fT:{a:[20,75,60],L:.9},fO:{a:[35,80,65],L:.9},hT:{a:[-25,-80,-60],L:.9},hO:{a:[-35,-85,-60],L:.9}},
-  gold:[['zzz','head',46,-46,26]]}];
+  gold:[['zzz','head',46,-46,26]]},
+ {name:'pointing straight at you, a hand on its hip',anchor:.5,stand:88,wide:1,sh:null,bend:[[.3,.62,-.2],[.84,1.12,1.85],[1.2,1.55,.3]],
+  head:{face:'O',a:14,jaw:.28,lid:.3,brow:.26},
+  limbs:{fO:{a:[-34,-16,-30],L:1.55,W:[32,34],rw:27,z:3.3,spr:1.25,pt:2,on:.52,curl:.5,cz:.5},fT:{a:[-48,-128,-150],L:2.1,spr:.7,z:1.1,W:[28,17]},
+   hT:{g:[78,-28],L:1.75,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[86,-28],L:1.75,spr:1.1,z:1.3,W:[30,18]}},
+  gold:[['rays','fO',40,26,62,100,-80,55,5]]}];
 let POSE=null,WPOSE=0,HD0=0;
 // what a pose's parts share while it is drawn: the tail's side on screen (ts), the way it faces (fs), the ground line (gy) and
 // each wrist or ankle (at)
@@ -1558,7 +1567,7 @@ function legSprite(slot,key,J,T,o,Dx,Dy){let L=LEGC[slot];if(L&&L.key===key)retu
 function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
  const ih=Math.round(HIND.leg*Lb/STEP);FIG.gy=Y[ih]+(POSE.stand||0);
  for(const [f,tf,front] of [['h',HIND.leg,0],['f',.37,1]])for(const sg of [1,-1]){
-  const i=Math.round(tf*Lb/STEP),w=WA[i]/2,sd=Math.sign(NX[i]*sg)||1,key=f+(sd===FIG.ts?'T':'O'),q=POSE.limbs[key],sx=X[i]+NX[i]*sg*w*.55,sy=Y[i]+NY[i]*sg*w*.55;if(!q.over!==!over)continue;
+  const i=Math.round(tf*Lb/STEP),w=WA[i]/2,sd=Math.sign(NX[i]*sg)||1,key=f+(sd===FIG.ts?'T':'O'),q=POSE.limbs[key],sx=X[i]+NX[i]*sg*w*.55,sy=Y[i]+NY[i]*sg*w*.55;if((q.over|0)!==over)continue;
   const D=POSE.rel?a=>[NX[i]*sg*Math.cos(a*D2)-NY[i]*Math.sin(a*D2),NY[i]*sg*Math.cos(a*D2)+NX[i]*Math.sin(a*D2)]:a=>[sd*Math.cos(a*D2),-Math.sin(a*D2)],L1=(front?36:42)*(q.L||1),L2=(front?31:35)*(q.L||1),hd=D(q.g?q.g[1]:q.a[2]),toes=(x,y)=>footToes(x,y,hd[0],hd[1],sg,front,q.spr||1,q.z||1);
   let ex,ey,wx,wy,T;
   if(q.g){wx=sx+sd*q.g[0];wy=FIG.gy;T=toes(wx,wy);let low=-1e9;for(const t of T)low=Math.max(low,t.y+t.dy*(t.R-LIMB.padW/2*t.z)+LIMB.padW/2*t.z);
@@ -1566,7 +1575,9 @@ function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
    const d=Math.hypot(dx,dy)||1,a=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),b=Math.atan2(dy,dx),e=[b+a,b-a].map(t=>[sx+Math.cos(t)*L1,sy+Math.sin(t)*L1]);
    [ex,ey]=sd*e[0][0]>sd*e[1][0]?e[0]:e[1];T=toes(wx,wy)}
   else{const u=D(q.a[0]),l=D(q.a[1]);ex=sx+u[0]*L1;ey=sy+u[1]*L1;wx=ex+l[0]*L2;wy=ey+l[1]*L2;T=toes(wx,wy)}
-  limbDraw(ctx,[[sx,sy],[ex,ey],[wx,wy]],T,{lk,W:q.W||[26,16],mu:[L1*(q.mu?q.mu[0]:.55),q.mu?q.mu[1]:15],r:legR(),seed:(front?1:3)+(sg>0?0:1),px});
+  // one digit held out (pt), the others curled in; toward the viewer (on), that digit is seen end on
+  if(q.pt!==undefined)for(let n=0;n<5;n++){if(n!==q.pt){T[n].R*=q.curl||.5;T[n].z*=q.cz||1}else if(q.on){T[n].R*=q.on;T[n].on=1}}
+  limbDraw(ctx,[[sx,sy],[ex,ey],[wx,wy]],T,{lk,W:q.W||[26,16],mu:[L1*(q.mu?q.mu[0]:.55),q.mu?q.mu[1]:15],rw:q.rw,r:legR(),seed:(front?1:3)+(sg>0?0:1),px});
   FIG.at[key]=[wx,wy,sd]}}
 // its head, in profile on the neck (the body's outline and scales start there, HD0), as wide as the scene's: a broad skull, round
 // at the back, a deep cheek, a short blunt snout; the lower jaw is its own shape, in skin with its own scales and outline, dropped
@@ -1676,7 +1687,7 @@ function limbDraw(c,J,T,o){const lk=o.lk,cols=o.cols||SKC,[W1,W2]=o.W,e=o.e??4,r
  c.lineCap='round';c.lineJoin='round';
  // the outline under it all: the limb grown by half its width, and each toe's base
  c.beginPath();segShape(c,sx,sy,ex,ey,W1/2,W1/2,o.mu,0,e/2);segShape(c,ex,ey,wx,wy,W2/2,W2/2,null,o.rw||0,e/2);c.fillStyle=lk.limbEdge;c.fill();
- c.beginPath();for(const t of T){const d=t.R-(t.stub?3.4:LIMB.padL)*t.z+1;c.moveTo(t.x,t.y);c.lineTo(t.x+t.dx*d,t.y+t.dy*d)}c.strokeStyle=lk.limbEdge;c.lineWidth=(LIMB.shaft+2.2)*(T[0]?T[0].z:1);c.stroke();
+ c.beginPath();for(const t of T){if(t.on)continue;const d=t.R-(t.stub?3.4:LIMB.padL)*t.z+1;c.moveTo(t.x,t.y);c.lineTo(t.x+t.dx*d,t.y+t.dy*d)}c.strokeStyle=lk.limbEdge;c.lineWidth=(LIMB.shaft+2.2)*(T[0]?T[0].z:1);c.stroke();
  segScales(c,J[0],J[1],W1/2,W1/2,o.mu,0,lk,cols,r,s*2);
  segScales(c,J[1],J[2],W2/2,W2/2,null,o.rw||0,lk,cols,r,s*2+1);
  toesDraw(c,T,lk,cols,o.px||1,s,J[2],W2/2)}
@@ -1684,7 +1695,7 @@ function limbDraw(c,J,T,o){const lk=o.lk,cols=o.cols||SKC,[W1,W2]=o.W,e=o.e??4,r
 // (look().pad), crossed by fine lamellae, as many as the pixels can hold (none on the stub)
 function toesDraw(c,T,lk,cols,px,seed,J,w0){
  const base=new Path2D(),sc=[new Path2D(),new Path2D(),new Path2D()],pad=new Path2D(),lam=new Path2D(),H=Math.PI/2;let z=1;
- for(let q=0;q<T.length;q++){const t=T[q],{x,y,dx,dy}=t,nx=-dy,ny=dx;z=t.z;
+ for(let q=0;q<T.length;q++){const t=T[q],{x,y,dx,dy}=t,nx=-dy,ny=dx;if(t.on)continue;z=t.z;
   const PL=(t.stub?3.4:LIMB.padL)*z,hw=(t.stub?1.9:LIMB.padW/2)*z,hs=(t.stub?1.6:LIMB.shaft/2*.92)*z,pb=t.R-PL,cx=PL-hw,b0=Math.min(w0-1,pb),r=LIMB.toeR*z,P=(u,v)=>[x+dx*u+nx*v,y+dy*u+ny*v];
   // the base, slim, and its scales, pointed across the toe so a row of them fills it, the first under the pad
   base.moveTo(...P(b0,0));base.lineTo(...P(pb+1,0));
@@ -1698,7 +1709,16 @@ function toesDraw(c,T,lk,cols,px,seed,J,w0){
  c.lineCap='butt';c.strokeStyle=lk.line;c.lineWidth=LIMB.shaft*z;c.stroke(base);c.lineCap='round';
  for(let q=0;q<3;q++){c.fillStyle=cols[q];c.fill(sc[q])}
  c.fillStyle=lk.pad;c.fill(pad);c.strokeStyle=tint(lk.limbEdge,.8);c.lineWidth=1.1*z;c.stroke(pad);
- c.strokeStyle=mixHex(lk.pad,lk.line,.34);c.lineWidth=.9/px;c.stroke(lam)}
+ c.strokeStyle=mixHex(lk.pad,lk.line,.34);c.lineWidth=.9/px;c.stroke(lam);
+ // a toe pointed at the viewer (a card pose), foreshortened: a short shaft of scales widening toward us from the curled hand,
+ // then its pad seen end on, a disc crossed by the pad's lamellae
+ for(let q=0;q<T.length;q++){const t=T[q];if(!t.on)continue;const R=LIMB.padW*.62*t.z,{dx,dy}=t,nx=-dy,ny=dx,x=t.x+dx*t.R,y=t.y+dy*t.R,a=Math.atan2(dy,dx),h0=R*.5,e=1.5*t.z;
+  const cone=g=>{c.beginPath();c.moveTo(t.x+nx*(h0+g),t.y+ny*(h0+g));c.lineTo(x+nx*(R*.9+g),y+ny*(R*.9+g));c.lineTo(x-nx*(R*.9+g),y-ny*(R*.9+g));c.lineTo(t.x-nx*(h0+g),t.y-ny*(h0+g));c.closePath()};
+  cone(e);c.fillStyle=lk.limbEdge;c.fill();c.beginPath();c.arc(x,y,R+e,0,TAU);c.fill();cone(0);c.fillStyle=lk.line;c.fill();
+  c.save();c.clip();for(let u=w0*.5,m=0;u<t.R;m++){const r=LIMB.toeR*t.z*(.55+.6*u/t.R);for(const v of [-1.5,0,1.5]){c.beginPath();hex(c,t.x+dx*u+nx*v*r*(m&1?1.15:1),t.y+dy*u+ny*v*r*(m&1?1.15:1)+0,nx,ny,r*.86);c.fillStyle=cols[shadeAt(seed*7+q,m,v+2)];c.fill()}u+=S3*r}c.restore();
+  c.beginPath();c.arc(x,y,R,0,TAU);c.fillStyle=lk.pad;c.fill();
+  c.save();c.clip();c.beginPath();for(const u of [-.5,-.05,.4,.85]){c.moveTo(x+Math.cos(a)*R*(u-1.5)+Math.cos(a+1.1)*R*1.5,y+Math.sin(a)*R*(u-1.5)+Math.sin(a+1.1)*R*1.5);c.arc(x+Math.cos(a)*R*(u-1.5),y+Math.sin(a)*R*(u-1.5),R*1.5,a+1.1,a-1.1,true)}
+  c.strokeStyle=mixHex(lk.pad,lk.line,.34);c.lineWidth=Math.max(.9/px,.5*t.z);c.stroke();c.restore()}}
 // a point of the live spine between two of its points (g in spine steps): place, normal and half the outline's width there
 function spAt(g){const a=Math.max(0,Math.min(M-2,Math.floor(g))),u=g-a;return[X[a]+(X[a+1]-X[a])*u,Y[a]+(Y[a+1]-Y[a])*u,NX[a]+(NX[a+1]-NX[a])*u,NY[a]+(NY[a+1]-NY[a])*u,(WO[a]+(WO[a+1]-WO[a])*u)/2]}
 // (a card pose's body starts at its neck, HD0: its head is drawn in profile, figHead)
@@ -2634,9 +2654,9 @@ function cardTree(c,F){const S={W,H,dpr,k,ox,oy},T=treeNow();
 const CARD_PLANT={x0:556,x1:616,pad:20,turn:.3,C:[881,315]},CARD_KNOT_R=[18,33];
 let CARD_SURF=null;
 // where the gecko lies on a card, as large as the right of the card allows, on its pose's angle a (st: a pose that stands, upright,
-// its feet at the foot of CARD_STAND.box; 2: asleep, in the middle of CARD_STAND.lie, and at(x,y), where a point of the shot lands; 0: a pose that clings, its raised hand and gold marks clear of the words, CARD_STAND.cling); put(q) draws it there
-function cardLay(shot,a,st){const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),[rx,ry,rw,rh]=st===2?CARD_STAND.lie:st?CARD_STAND.box:st===0?CARD_STAND.cling:[575,14,612,602],w=shot.width,h=shot.height,
- s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca)),R=shot.under?cardRim(shot,s):null;
+// its feet at the foot of CARD_STAND.box, never wider than mw px (CARD_STAND.wide for edit 35's poses, so a wide one and a dark skin's line stay clear of the words); 2: asleep, in the middle of CARD_STAND.lie, and at(x,y), where a point of the shot lands; 0: a pose that clings, its raised hand and gold marks clear of the words, CARD_STAND.cling); put(q) draws it there
+function cardLay(shot,a,st,mw=1e9){const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),[rx,ry,rw,rh]=st===2?CARD_STAND.lie:st?CARD_STAND.box:st===0?CARD_STAND.cling:[575,14,612,602],w=shot.width,h=shot.height,
+ s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca),mw/w),R=shot.under?cardRim(shot,s):null;
  return {a,R,at:(x,y)=>[rx+rw/2+(x-w/2)*s,ry+rh/2+(y-h/2)*s],put:q=>{q.save();q.imageSmoothingQuality='high';q.translate(rx+rw/2,st===1?ry+rh-h*s/2:ry+rh/2);q.rotate(a);if(R)putGrown(q,R.pic,R);else q.drawImage(shot,-w*s/2,-h*s/2,w*s,h*s);q.restore()}}}
 // the gecko's pixels as put() draws them (alpha over 8: its outline, the dark skin's line, shadow and motion marks), the axis (th)
 // its plant runs along, its reach across that axis (lo, hi; t, from CARD_PLANT.C), its mean across (mid) and, in 8 px slices along
@@ -2714,7 +2734,7 @@ function cardPlant(q,T,F){const r=mul(hsh('shed-card-plant|'+T)*4294967296|0),{t
    palm, banana) or a fallen branch of the tree (forest) or culm (bamboo); its top follows the gecko's lowest pixels, its feet,
    which overlap it by CARD_STAND.sink, with a flat shadow where they stand. Seeded like the card's plant: the same tree draws the
    same rock. Under the words the card is as it was (it fades in from x0 to x1). CARD_SURF keeps its outline */
-const CARD_STAND={box:[604,20,580,506],cling:[620,14,567,602],lie:[640,70,520,480],pad:30,sink:5};
+const CARD_STAND={box:[604,20,580,506],cling:[620,14,567,602],lie:[640,70,520,480],pad:30,sink:5,wide:544};
 function cardGround(c,F,T){const r=mul(hsh('shed-card-plant|'+T)*4294967296|0),o=scr('plant',1200,630),q=o.getContext('2d'),{x0,x1}=CARD_PLANT,ph=r()*TAU;
  let gy=0,fa=1e9,fb=-1e9;for(const y of F.Y)if(y>gy)gy=y;for(let j=0;j<F.X.length;j++)if(F.Y[j]>gy-20){fa=Math.min(fa,F.X[j]);fb=Math.max(fb,F.X[j])}
  const top=gy-CARD_STAND.sink,log=T==='forest'||T==='bamboo',p=new Path2D(),A=fa-34,B=fb+34;
@@ -2792,7 +2812,7 @@ function drawWalletCard(shot){
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  // the pose on screen (design edit 33): clinging to its plant on the pose's angle, head up toward the words, the plant drawn along
  // it (design edit 26); or standing upright at the foot of its tree, on a rock or a fallen branch (cardGround); or asleep on moss (cardMoss)
- const pc=cardPose(),st=pc.lie?2:pc.stand?1:0,L=cardLay(shot,st?0:pc.card.a,st),F=cardFit(L);cardTree(c,st?null:F);if(st===1)cardGround(c,F,treeNow());if(st===2)cardMoss(c,F,L,shot.marks,treeNow());
+ const pc=cardPose(),st=pc.lie?2:pc.stand?1:0,L=cardLay(shot,st?0:pc.card.a,st,pc.wide?CARD_STAND.wide:undefined),F=cardFit(L);cardTree(c,st?null:F);if(st===1)cardGround(c,F,treeNow());if(st===2)cardMoss(c,F,L,shot.marks,treeNow());
  L.put(c);
  logoMark(c,42,89,33.75);
  c.textBaseline='alphabetic';
