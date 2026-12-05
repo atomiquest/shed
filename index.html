@@ -1512,12 +1512,12 @@ const POSES=[
   gold:[['rays','fOp',0,0,16,48,-10,100,5],['spark','fT',52,-50,20],['spark','head',-110,-80,13]]},
  {name:"covering one eye, an arm across its chest: it can't look",anchor:.5,stand:94,wide:1,sh:null,lean:.14,bend:[[.3,.66,.2],[.84,1.12,1.75],[1.2,1.6,.5]],
   head:{face:'O',front:1,tilt:-.16,s:1.08,wince:1,hid:1,lid:.03,eye:1.06,pupil:[.8,.8]},
-  limbs:{fO:{to:[[0,37,-16],98],L:1.8,spr:1.05,z:1.75,rw:17,W:[27,19],over:2,cov:1},fT:{to:[[.47,-.72],176,1],L:1.85,spr:.9,z:1.35,W:[27,17],over:1,cov:1},
+  limbs:{fO:{to:[[0,37,-16],98],L:1.8,spr:1.05,z:1.75,rw:17,W:[27,19],over:2},fT:{to:[[.47,-.72],176,1],L:1.85,spr:.9,z:1.35,W:[27,17],over:1},
    hT:{g:[62,-26],L:1.6,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[74,-26],L:1.6,spr:1.1,z:1.3,W:[30,18]}},
   gold:[['rays','head',-74,-96,20,54,95,170,4],['spark','head',120,-120,18],['spark','head',150,-70,11]]},
  {name:'looking back over its shoulder, a hand on its chest and one on its hip',anchor:.5,stand:100,wide:1,sh:null,lean:-.06,bend:[[.3,.66,.3],[.84,1.12,1.7],[1.2,1.6,.7]],
   head:{face:'T',a:32,jaw:0,lid:.36,brow:-.16},
-  limbs:{fT:{a:[-48,-128,-150],L:2.1,spr:.7,z:1.1,W:[28,17]},fO:{to:[[.4,.2],128],L:1.75,spr:1.15,z:1.35,W:[27,17],over:1,cov:1},
+  limbs:{fT:{a:[-48,-128,-150],L:2.1,spr:.7,z:1.1,W:[28,17]},fO:{to:[[.4,.2],128],L:1.75,spr:1.15,z:1.35,W:[27,17],over:1},
    hT:{g:[30,-150],L:1.6,spr:1.1,z:1.3,W:[30,18],over:1},hO:{g:[78,-22],L:1.65,spr:1.1,z:1.3,W:[30,18]}},
   gold:[['spark','head',130,-104,22],['spark','head',170,-52,12],['rays','head',-60,-108,18,46,100,165,3]]}];
 let POSE=null,WPOSE=0,HD0=0;
@@ -1588,9 +1588,9 @@ function legSprite(slot,key,J,T,o,Dx,Dy){let L=LEGC[slot];if(L&&L.key===key)retu
 // its four limbs (POSES' limbs; over: those in front of the body, drawn after it), each drawn by limbDraw() with its foot from footToes(); a planted hind foot is set by its ankle
 // so its lowest toe pad rests on the ground line, the knee bent outward
 function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
- const ih=Math.round(HIND.leg*Lb/STEP);FIG.gy=Y[ih]+(POSE.stand||0);if(!over)FIG.cover=[];
+ const ih=Math.round(HIND.leg*Lb/STEP);FIG.gy=Y[ih]+(POSE.stand||0);if(!over)FIG.cover=POSE.head?headCover():[];
  for(const [f,tf,front] of [['h',HIND.leg,0],['f',.37,1]])for(const sg of [1,-1]){
-  const i=Math.round(tf*Lb/STEP),w=WA[i]/2,sd=Math.sign(NX[i]*sg)||1,key=f+(sd===FIG.ts?'T':'O'),q=POSE.limbs[key],at=q.att??.55,sx=X[i]+NX[i]*sg*w*at,sy=Y[i]+NY[i]*sg*w*at;if((q.over|0)!==over&&!(q.cov&&!over))continue;
+  const i=Math.round(tf*Lb/STEP),w=WA[i]/2,sd=Math.sign(NX[i]*sg)||1,key=f+(sd===FIG.ts?'T':'O'),q=POSE.limbs[key],at=q.att??.55,sx=X[i]+NX[i]*sg*w*at,sy=Y[i]+NY[i]*sg*w*at;if((q.over|0)!==over&&!(q.over&&!over))continue;
   const D=POSE.rel?a=>[NX[i]*sg*Math.cos(a*D2)-NY[i]*Math.sin(a*D2),NY[i]*sg*Math.cos(a*D2)+NX[i]*Math.sin(a*D2)]:a=>[sd*Math.cos(a*D2),-Math.sin(a*D2)],L1=(front?36:42)*(q.L||1),L2=(front?31:35)*(q.L||1),hd=D(q.g?q.g[1]:q.to?q.to[1]:q.a[2]),toes=(x,y)=>footToes(x,y,hd[0],hd[1],sg,front,q.spr||1,q.z||1);
   let ex,ey,wx,wy,T;
   if(q.g){wx=sx+sd*q.g[0];wy=FIG.gy;T=toes(wx,wy);let low=-1e9;for(const t of T)low=Math.max(low,t.y+t.dy*(t.R-LIMB.padW/2*t.z)+LIMB.padW/2*t.z);
@@ -1607,8 +1607,8 @@ function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
   else{const u=D(q.a[0]),l=D(q.a[1]);ex=sx+u[0]*L1;ey=sy+u[1]*L1;wx=ex+l[0]*L2;wy=ey+l[1]*L2;T=toes(wx,wy)}
   // one digit held out (pt; pl: how far), the others curled in to a small fist at its base
   if(q.pt!==undefined)for(let n=0;n<5;n++){if(n!==q.pt)T[n].R*=q.curl||.5;else{T[n].R*=q.pl||1;FIG.at[key+'p']=[wx+T[n].dx*T[n].R,wy+T[n].dy*T[n].R,sd]}}
-  // (cov: a limb laid over the back; what it hides, so no red mark is put under it: poseSpread)
-  if(q.cov&&!over){const W=q.W||[26,16],C=FIG.cover;for(const [ax,ay,bx,by,r] of [[sx,sy,ex,ey,Math.max(W[0]/2,q.mu?q.mu[1]:15)+3],[ex,ey,wx,wy,Math.max(W[1]/2,q.rw||0)+3]])for(let u=0;u<=1;u+=.1)C.push([ax+(bx-ax)*u,ay+(by-ay)*u,r]);
+  // (what a limb drawn over the body hides of it, so no red mark is put under it: poseSpread)
+  if(q.over&&!over){const W=q.W||[26,16],C=FIG.cover;for(const [ax,ay,bx,by,r] of [[sx,sy,ex,ey,Math.max(W[0]/2,q.mu?q.mu[1]:15)+3],[ex,ey,wx,wy,Math.max(W[1]/2,q.rw||0)+3]])for(let u=0;u<=1;u+=.1)C.push([ax+(bx-ax)*u,ay+(by-ay)*u,r]);
    for(const t of T)for(const u of [.35,.7,1])C.push([t.x+t.dx*(t.R-LIMB.padL*t.z/2)*u,t.y+t.dy*(t.R-LIMB.padL*t.z/2)*u,LIMB.padW*.6*t.z])}
   FIG.at[key]=[wx,wy,sd];if((q.over|0)!==over)continue;
   limbDraw(ctx,[[sx,sy],[ex,ey],[wx,wy]],T,{lk,W:q.W||[26,16],mu:[L1*(q.mu?q.mu[0]:.55),q.mu?q.mu[1]:15],rw:q.rw,r:legR(),seed:(front?1:3)+(sg>0?0:1),px});}}
@@ -1708,6 +1708,14 @@ function figFront(part){const H=POSE.head,lk=look(),i0=HD0,z=1.18*(H.s||1),c=ctx
   c.beginPath();c.ellipse(0,0,17,16,0,0,TAU);c.clip();c.rotate(-sg*(H.brow||0));const ly=-16+32*(H.lid||0);
   c.fillStyle=lk.lid;c.fillRect(-40,-60,80,60+ly);c.strokeStyle=tint(P.eyeRim,.9);c.lineWidth=1.8;c.beginPath();c.moveTo(-40,ly);c.lineTo(40,ly);c.stroke();c.restore()}
  c.restore()}
+// what the head hides of the body, as circles in the scene's units ([x, y, radius]; a little generous): the nape, the skull and
+// snout or the face, the dropped jaw, the eyes. With the limbs drawn over the body (figLimbs) it is FIG.cover, which poseSpread keeps clear
+function headCover(){const H=POSE.head,i0=HD0,fs=FIG.fs,R0=WA[i0]/2/1.18+1.5,o=[];let a,sx,sy,L;
+ if(H.front){const z=1.18*(H.s||1),jd=(H.jaw||0)*30,ez=(H.eye||1)*.84,ox=H.dx||0,oy=-20+(H.dy||0);a=(H.tilt||0)*fs;sx=z*fs;sy=z;
+  L=[[0,22,R0*1.18/z],[-24,-8,36],[24,-8,36],[0,-12,36],[-30,10,24],[30,10,24],[0,14+jd*.6,25+jd*.4],[-22,14+jd*.5,23],[22,14+jd*.5,23],[-33,-27,21*ez],[33,-27,21*ez]].map(([x,y,r])=>[x+ox,y+oy,r])}
+ else{const z=1.18,jo=H.jaw||0,c=Math.cos(jo),s=Math.sin(jo),rot=(x,y)=>[30+(x-30)*c-(y-11)*s,11+(x-30)*s+(y-11)*c];a=fs>0?-H.a*Math.PI/180:Math.PI+H.a*Math.PI/180;sx=z;sy=z*fs;
+  L=[[-2,0,R0],[0,-6,38],[22,-12,36],[46,-14,30],[66,-8,20],[10,14,26],[...rot(34,22),15],[...rot(54,20),13],[...rot(72,16),10],[40,-46,13*(H.eye||1)]]}
+ const ca=Math.cos(a),sa=Math.sin(a),zz=Math.abs(sy);for(const [x,y,r] of L){const u=x*sx,v=y*sy;o.push([X[i0]+u*ca-v*sa,Y[i0]+u*sa+v*ca,r*zz])}return o}
 // its gold marks (POSES' gold): a four-pointed sparkle, burst lines widening outward, a pair of exclamation marks, three z's
 function figMarks(){const c=ctx,D2=Math.PI/180;c.save();c.fillStyle=c.strokeStyle=P.morph.gold[0];FIG.mb=null;
  for(const [kind,at,x,y,...v] of POSE.gold){const [ax,ay,sd]=at==='head'?[X[HD0],Y[HD0],FIG.fs]:FIG.at[at];
@@ -1911,19 +1919,23 @@ function placeTokens(){
    full skin scale between any two marks. Where the scene gives marks of several scales (rosettes, edit 22; marks of 3 or 7, edit
    15b) they keep them if all fit that far apart (rings that never touch); if not, each mark is its own scale. Only the picture
    changes: no count, and the scene's own places come back when the card is drawn (returns them; draw() puts them back). With
-   more tokens on the back than can stand apart, those left over keep their own scales */
+   more tokens on the back than can stand apart, those left over keep their own scales.
+   Every mark shows whole (design edit 35): none goes under the head or a limb drawn over the body (FIG.cover: headCover() and
+   figLimbs()), and a mark of several scales only where its whole ring shows, uncut by the outline, a rosette with all six */
 const POSE_GAP={one:2.3,ring:4.3};
-function poseSpread(){const keep=tokTile.slice(),on=ORD.filter(i=>tokTile[i]>=0),cv0=FIG.cover||[];if(on.length<(cv0.length?1:2))return keep;
- const S=z=>ROWS[TROW[z]].s,pm=MK>1,all=[];// (free: not under a limb laid over the back, nor at the outline, with room for the whole of a mark's ring)
- const free=z=>{const [x,y]=tat(z),g=dBody*1.7;if(Math.abs(TLT[z])>RW[TI[z]]/2-dBody*1.8)return false;for(const [cx,cy,r] of cv0)if((x-cx)**2+(y-cy)**2<(r+g)**2)return false;return true};
- for(const r of ROWS)for(const z of r.t)if(TCUT[z]<0&&(!cv0.length||free(z)))all.push(z);
- const lay=(D,strict)=>{const at=new Map(),used=[];
+function poseSpread(){const keep=tokTile.slice(),on=ORD.filter(i=>tokTile[i]>=0),cv0=FIG.cover||[];if(!on.length)return keep;
+ const S=z=>ROWS[TROW[z]].s,pm=MK>1,all=[];for(const r of ROWS)for(const z of r.t)if(TCUT[z]<0)all.push(z);
+ // free: a scale that shows: not under the head or a limb drawn over the body (FIG.cover). whole: a scale whose mark shows whole
+ // there: itself and every scale of its ring free and not cut by the outline, and a rosette with all six scales round it
+ const fr=new Map(),free=z=>{let f=fr.get(z);if(f===undefined){f=true;const [x,y]=tat(z),g=dBody*.55;for(const [cx,cy,r] of cv0)if((x-cx)**2+(y-cy)**2<(r+g)**2){f=false;break}fr.set(z,f)}return f};
+ const whole=(z,R,n)=>free(z)&&R[z].length>=n&&R[z].every(a=>TCUT[a]<0&&free(a));
+ const lay=(D,strict)=>{const at=new Map(),used=[],rg=D>POSE_GAP.one,one=all.filter(free),ros=rg?all.filter(z=>whole(z,NBR,6)):one,mk=rg?all.filter(z=>whole(z,PNB,0)):one;
   for(const i of on){const c=keep[i],b=ROWS[TROW[c]].b;let best=-1,bc=1e9;
-   for(const z of all){const co=2*Math.abs(S(z)-S(c))+Math.abs(TLT[z]-TLT[c])+(ROWS[TROW[z]].b!==b?1e4:0);if(co>=bc)continue;
+   for(const z of RGM[i]?ros:mk){const co=2*Math.abs(S(z)-S(c))+Math.abs(TLT[z]-TLT[c])+(ROWS[TROW[z]].b!==b?1e4:0);if(co>=bc)continue;
     let ok=true;for(const u of used)if(Math.hypot(S(u)-S(z),TLT[u]-TLT[z])<D*dBody){ok=false;break}if(ok){bc=co;best=z}}
    if(best<0){if(strict)return null;continue}at.set(i,best);used.push(best)}
-  // (those left over: their own scale if free, else the free scale nearest it)
-  for(const i of on)if(!at.has(i)){const c=keep[i];let best=-1,bd=1e9;for(const z of all){if(used.includes(z))continue;const d=Math.hypot(S(z)-S(c),TLT[z]-TLT[c]);if(d<bd){bd=d;best=z}}if(best>=0){at.set(i,best);used.push(best)}}
+  // (those left over: the nearest scale to their own that shows; if none is left, any)
+  for(const i of on)if(!at.has(i)){const c=keep[i];let best=-1,bd=1e9;for(const L of [one,all]){for(const z of L){if(used.includes(z))continue;const d=Math.hypot(S(z)-S(c),TLT[z]-TLT[c]);if(d<bd){bd=d;best=z}}if(best>=0)break}if(best>=0){at.set(i,best);used.push(best)}}
   return at};
  const ring=(pm||on.some(i=>RGM[i]))&&lay(POSE_GAP.ring,true),at=ring||lay(POSE_GAP.one,false);
  for(const i of on)occ[keep[i]]=-1;for(const i of on){const z=at.get(i);if(z===undefined){tokTile[i]=-1;continue}occ[z]=i;tokTile[i]=z}
