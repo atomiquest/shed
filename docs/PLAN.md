@@ -738,6 +738,11 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - **Keep:** ants only in a played run (none after scrubbing or with reduced motion), the pile always the newest three ends, the numbers by the pile, taps, phones' half as many ants.
    - Update the spec ("Old tails") and the palette comment. Light QA as the working style says; atomiquest looks at a played week on the real page.
 
+31. **One GeckoTerminal credit in a card's window, the one in the picture** (atomiquest, 5 Dec 17:29, with $COGE's token card open: the lockup inside the card picture and a second "On-chain data powered by GeckoTerminal" row under the buttons: "there are two GeckoTerminal, just get rid of the one that eats the space below, one on the picture card is ok"). **Coder, small, with edit 24.**
+   - Drop the lockup row under the buttons in every card window (token card, wallet card, the gecko share card). The credit inside the card picture stays (the card travels alone); made-up cards still carry none, in the picture or below.
+   - Keep it a link on the page, as CoinGecko's guide asks: lay a transparent link over the lockup's place in the card picture (`aria-label` "On-chain data powered by GeckoTerminal", the CoinGecko API page with our UTM, a visible focus ring), placed from the same numbers the card is drawn with so it sits on the logo at every size. "View on GeckoTerminal" stays as it is.
+   - Light QA: every card window at 1,440 and 390, the link lands on the logo, keyboard reaches it, Save image and Share on X unchanged.
+
 **Working style until the look is final (atomiquest, 5 Dec 16:48: "there are too many judge reviews, that wastes time, we haven't built anything polished yet").**
 - **No more judge reviews** until atomiquest calls the look final; then one, before the video. No other review rounds either.
 - **Build first, show the result.** Stills before building only where atomiquest must choose between options (edit 27's two timelines). Edits 24, 25 and 26 are built straight away and shown as built; atomiquest asks for changes on the real thing.
