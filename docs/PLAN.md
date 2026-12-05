@@ -772,6 +772,7 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - Drop the address line from the card; the name, the extras line and the counts close up (designer's call on spacing). Sample cards keep "A sample wallet, with made-up tokens". The fallback file name becomes the gecko's name (`shed-gecko-melanistic-lined.png`), never letters of the address.
    - The address stays on the page itself (the visitor's own screen), and the card stays seeded from it (morph, pose, tree), which can't be turned back into the address.
    - Light QA: the wallet card at 1,440 and 390, all poses, sample and real; a saved or copied picture has no address in it.
+   - **Done: `370db4c` (coder; light QA).** The address line is gone from the picture; the counts and the lines under them move up by it (40 px under an extras line, 82 where the name stands alone). Sample cards unchanged. File name from the gecko's name (`shed-gecko-mossy-lined.png`, `shed-gecko-sample.png`). Checked: 3 test wallets (0, 3 and 15 still trading; light and dark morphs) × 7 poses at 1,440 and 390 plus the sample: no part of the address in any text drawn on the card or in the file name, Copy image equal to the canvas, page text identical to main, no console errors.
 
 **Working style until the look is final (atomiquest, 5 Dec 16:48: "there are too many judge reviews, that wastes time, we haven't built anything polished yet").**
 - **No more judge reviews** until atomiquest calls the look final; then one, before the video. No other review rounds either.
