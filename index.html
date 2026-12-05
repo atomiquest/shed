@@ -286,7 +286,8 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 @media(max-width:560px){.dact .btn{flex:1 1 auto;justify-content:center}}
 [hidden]{display:none!important}
 .dcap{display:none;margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}@media(max-width:640px){.dcap:not([hidden]){display:block}}
-.dsrc{margin:6px 0 0;font-size:13px}.dsrc .attr{font-size:13px}
+#cpimg{display:inline-flex;align-items:center;justify-content:center;min-width:158px}.cwrap{position:relative}.cglink{position:absolute;display:block;border-radius:6px}.cglink:focus-visible{outline-offset:0}
+.btn .ck{width:16px;height:16px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
 /* design edit 15a, a bigger gecko (atomiquest's pick on round 9): the stage is as tall as the scene at the column's full width
@@ -446,13 +447,12 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 </footer>
 <dialog id="dlg" aria-label="Token card">
  <button class="x" id="close" type="button" aria-label="Close card"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
- <canvas id="cc" width="1200" height="630"></canvas>
+ <div class="cwrap"><canvas id="cc" width="1200" height="630"></canvas><a class="cglink" id="cglink" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral" aria-label="On-chain data powered by GeckoTerminal" hidden></a></div>
  <p class="sr" id="cardtxt"></p>
  <p class="dcap" id="dcap" aria-hidden="true" hidden></p>
- <div class="dact"><button class="btn share" id="share" type="button" aria-describedby="sharehow">Share on X</button><button class="btn ghost" id="svimg" type="button">Save image</button><button class="btn ghost" id="posebtn" type="button" hidden>Change pose</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a><button class="btn ghost addr" id="copyaddr" type="button" hidden>Copy address <code id="mint"></code></button></div>
+ <div class="dact"><button class="btn share" id="share" type="button" aria-describedby="sharehow">Share on X</button><button class="btn ghost" id="cpimg" type="button">Copy image</button><button class="btn ghost" id="svimg" type="button" hidden>Save image</button><button class="btn ghost" id="posebtn" type="button" hidden>Change pose</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a><button class="btn ghost addr" id="copyaddr" type="button" hidden>Copy address <code id="mint"></code></button></div>
  <p class="sr" id="sharehow">Copies the card picture, then opens a post on X in a new tab.</p>
  <p class="dmsg"><output id="copied"></output></p>
- <p class="dsrc" id="dsrc"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></p>
 </dialog>
 <script>
 (async()=>{
@@ -2148,6 +2148,12 @@ const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
 
 /* ---------- shed card ---------- */
 const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/GT-Lockup-1.svg';
+// the card's GeckoTerminal credit (label + lockup, top edge at y, in the card's current font) and, in the window, a transparent
+// link laid over it from the same numbers (design edit 31): one credit in a card's window, the one in the picture; none on made-up cards
+function cgCredit(c,x,y,on){const a=$('#cglink');a.hidden=!on;if(!on)return;const lbl='On-chain data powered by';let w;
+ if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,x,y+19);const lx=x+c.measureText(lbl).width+10;c.drawImage(cgImg,lx,y,126,24);w=lx+126-x}
+ else{const t=lbl+' GeckoTerminal, via CoinGecko API';c.fillText(t,x,y+19);w=c.measureText(t).width}
+ const W=cc.width,H=cc.height,p=6,pc=v=>(v*100).toFixed(3)+'%';Object.assign(a.style,{left:pc((x-p)/W),top:pc((y-p)/H),width:pc((w+2*p)/W),height:pc((24+2*p)/H)})}
 // the card's big scale is the logo's (docs/research/logo): a regular hexagon with points left and right, crisp corners, upright
 function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
@@ -2209,13 +2215,13 @@ function drawCard(t,logo){
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
  c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
  c.font='500 19px Figtree, sans-serif';{const l=isSample()?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${MODE==='wallet'?nowStr():asOf}`;if(lqAll())fitFont(c,l,690,19,500,'Figtree');c.fillText(l,x1,600);c.font='500 19px Figtree, sans-serif'}c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
- if(!isSample()){const lbl='On-chain data powered by';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,60,600);c.drawImage(cgImg,60+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',60,600)}
+ cgCredit(c,60,581,!isSample());
  // the screen-reader text opens with the post's sentence, in the card's own names, and can run longer than the post
  cardTxt=`${tokenLine(t,dd,a,false)} ${l2}.`;
  // why liquidity is unknown or CoinGecko's, in the card's text only (the post stays short); "did not get to read" where no read was tried (lqw "not read: ...")
  const lqU=lqRules().liquidity_unknown_below_usd,lqN=/^not read/.test(t.lqw||''),lqS=lqN?'SHED did not get to read its liquidity on Solana':'SHED could not read its liquidity on Solana',lqx=dd||isSample()?'':t.unk?(!lqAll()?(Number.isFinite(lqU)?` CoinGecko reports under $${fmt(lqU)} for its main pool${t.lqw?`, and ${lqS.replace(' its liquidity',' it')}`:''}.`:''):t.lqw?(Number.isFinite(lqU)&&t.reserve>=lqU?` ${lqS}; CoinGecko reports ${money(t.reserve)} for its main pool, a figure SHED does not use until it has checked it.`:` ${lqS}${Number.isFinite(lqU)?`, and CoinGecko reports under $${fmt(lqU)} for its main pool`:''}.`):''):lqAll()&&t.lq==='pool'&&t.lqw?` Its liquidity figure is CoinGecko's; SHED ${lqN?'did not get to check':'could not check'} it on Solana.`:'';
  if(sl.length)cardTxt+=` SHED notes ${fmt(sl.length)} warning ${sl.length===1?'sign':'signs'} in CoinGecko's data.`;
- $('#dsrc').hidden=isSample();{const dc=$('#dcap');dc.hidden=!wl.length;dc.textContent=wl.length?`${WHD.replace(': ',", SHED's reading: ")}${wl.join(' · ')}`:''}
+ {const dc=$('#dcap');dc.hidden=!wl.length;dc.textContent=wl.length?`${WHD.replace(': ',", SHED's reading: ")}${wl.join(' · ')}`:''}
  $('#cardtxt').textContent=cardTxt+lqx+(dd&&t.lq==='chain'&&!NEVER(t)?` Its pools held ${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}.`:'')+(sl.length?` Warning signs, SHED's reading of CoinGecko data: ${signLines(t,false).join('; ')}.`:'')+(ho?` Not measured, SHED's reading of CoinGecko data: ${ho}.`:'');
  // the post: one sentence, the token's own card link, the credit; sample data goes without a cashtag or the credit
  setPost(isSample()?"A made-up token from SHED's sample data. The real launches are at the link.":tokenLine(t,dd,a,true),shareUrl(t),!isSample(),true);
@@ -2385,11 +2391,11 @@ function drawWalletCard(shot){
  // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
  c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,unk?492:476);
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${nowStr()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
- // no GeckoTerminal credit on the sample wallet's card, on it or under it (#dsrc): its data is made up (judge review #3, pick 7)
- if(!sample){const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,600);c.drawImage(cgImg,40+c.measureText(lbl).width+10,581,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,600)}
+ // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
+ c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
  cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${fmt(alive.length)} ${alive.length===1?'is':'are'} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail. ${endsTxt()}`;
- {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#dsrc').hidden=sample;$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
+ {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
  // the post (storyteller's 1g): the gecko it grew and one count, linked to the page, never to the wallet; the sample says it's made up
  {const mo=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1),ar=/^[aeiou]/i.test(mo)?'an':'a',my=WOWN?'my':'its',My=WOWN?'My':'Its';
   setPost(sample?`SHED's sample wallet is made up, and it grew ${ar} ${mo}. A real wallet grows its own.`
@@ -2440,9 +2446,9 @@ function drawGeckoCard(shot){
   y+=64;[[oct.k1,'a day later'],[oct.k7,'a week later'],[oct.k30,'30 days later']].forEach(([v,l],q)=>{const cx=40+q*178;c.fillStyle=P.skinLight;fitFont(c,fmt(v),165,60,800,'Anybody');c.fillText(fmt(v),cx,y);c.fillStyle=P.mute;fitFont(c,l,165,20,500,'Figtree');c.fillText(l,cx,y+26)})}
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
  // no GeckoTerminal credit when the figures are made up (no snapshot loaded), as on the sample wallet's cards (pick 7)
- if(!sample){const lbl='On-chain data powered by';c.font='500 19px Figtree, sans-serif';if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,40,604);c.drawImage(cgImg,40+c.measureText(lbl).width+10,585,126,24)}else c.fillText(lbl+' GeckoTerminal, via CoinGecko API',40,604)}
+ c.font='500 19px Figtree, sans-serif';cgCredit(c,40,585,!sample);
  cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` ${markSay(dm)}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
- {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#dsrc').hidden=sample;$('#cardtxt').textContent=cardTxt;
+ {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
  // the post (storyteller's 1f): the closing count only, counted as the closing sentence counts it (October stays on the picture)
  {let al=0,au=0,nn=0;for(const t of toks)if(t.L<=DAYS){nn++;if(t.D>DAYS){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
   const k=al+au,vb=au?'trading now':'still trading',of=`the ${fmt(nn)} ${nn===1?'launch':'launches'} ${LIVE&&SAMPLED>N0?'shown':'SHED followed'}`;
@@ -2532,23 +2538,33 @@ dlg.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.meta
  const f=[...dlg.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.getClientRects().length);if(!f.length)return;
  const a=document.activeElement,i=f.indexOf(a);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}});
 dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus()});
-// the card's buttons (design edits 13 and 14): Share on X copies the picture and opens the post in one click; phones get
-// the system share sheet with the picture instead. Every message goes to the one line under the buttons
-{const NOIMG="Couldn't make the picture. Try Save image again.",msg=t=>{$('#copied').textContent=t},sh=$('#share');
+// the card's buttons (design edits 13, 14 and 32): Share on X copies the picture and opens the post in one click; Copy image
+// copies it as a step people see, then they paste it into X themselves. Save image takes Copy image's place only where a
+// browser can't copy a picture. Phones get one Share, the system share sheet with the picture. Every message goes to the
+// one line under the buttons
+{const NOIMG="Couldn't make the picture. Try again.",msg=t=>{$('#copied').textContent=t},sh=$('#share'),cp=$('#cpimg'),sv=$('#svimg');
  const CLIP=typeof ClipboardItem==='function'&&!!navigator.clipboard?.write;
  let SHARE=false;try{SHARE=typeof navigator.share==='function'&&!!navigator.canShare?.({files:[new File([new Uint8Array(8)],'shed.png',{type:'image/png'})]})}catch(e){}
  const PHONE=SHARE&&matchMedia('(pointer: coarse)').matches;
- if(PHONE){sh.textContent='Share';sh.removeAttribute('aria-describedby')}
+ // no copy here: Save image instead, so nobody is stuck
+ const noCopy=()=>{const f=document.activeElement===cp;cp.hidden=true;sv.hidden=false;if(f)sv.focus()};
+ if(PHONE){sh.textContent='Share';sh.removeAttribute('aria-describedby');cp.hidden=true}else if(!CLIP)noCopy();
+ // the copy starts inside the click (Chrome can refuse it once a new tab takes focus); the promise goes straight into
+ // ClipboardItem, so Safari keeps the click as well. Resolves with the picture, or rejects with it (null if none was made)
+ const copyPng=()=>{const pr=cardPng.p,png=pr.then(b=>{if(!b)throw new Error('no picture');return b});png.catch(()=>{});let w;
+  try{w=navigator.clipboard.write([new ClipboardItem({'image/png':png})])}catch(e){w=Promise.reject(e)}
+  return w.then(()=>{},async()=>{const b=await pr;if(!b)makePng();throw b})};
  sh.addEventListener('click',()=>{
   if(PHONE){window.gcEvent&&window.gcEvent('share-image');const c=cardPng;if(!c.file){if(c.done){msg(NOIMG);makePng()}else msg('Making the picture. Try again in a moment.');return}
-   navigator.share({files:[c.file],text:postText()}).then(()=>msg(''),e=>{if(e?.name==='AbortError')return msg('');msg(e?.name==='NotAllowedError'?'Sharing is blocked here. Use Save image instead.':NOIMG)});return}
+   navigator.share({files:[c.file],text:postText()}).then(()=>msg(''),e=>{if(e?.name==='AbortError')return msg('');if(e?.name==='NotAllowedError'){sv.hidden=false;msg('Sharing is blocked here. Use Save image instead.')}else msg(NOIMG)});return}
   window.gcEvent&&window.gcEvent('share-x');const url=sh.dataset.href;
-  // the copy starts inside the click, before the new tab takes focus (Chrome can refuse it after that); the promise goes
-  // straight into ClipboardItem, so Safari keeps the click as well
-  if(CLIP){const pr=cardPng.p,png=pr.then(b=>{if(!b)throw new Error('no picture');return b});png.catch(()=>{});let w;try{w=navigator.clipboard.write([new ClipboardItem({'image/png':png})])}catch(e){w=Promise.reject(e)}
-   w.then(()=>msg('Picture copied. Paste it into your post on X.'),async()=>{const b=await pr;msg(b?"The picture couldn't be copied here. Use Save image, then add the file to your post.":"Couldn't make the picture. The post opened without it; try Save image.");if(!b)makePng()})}
+  if(CLIP)copyPng().then(()=>msg('Picture copied. Paste it into your post on X.'),b=>{if(b){noCopy();msg("The picture couldn't be copied here. Use Save image, then add the file to your post.")}else msg("Couldn't make the picture. The post opened without it.")});
   else msg("This browser can't copy pictures. Use Save image, then add the file to your post.");
   if(url)window.open(url,'_blank','noopener')});
+ const CK='<svg class="ck" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';let ckT=0;
+ cp.addEventListener('click',()=>{window.gcEvent&&window.gcEvent('copy-image');
+  copyPng().then(()=>{cp.innerHTML=CK+'Image copied';clearTimeout(ckT);ckT=setTimeout(()=>{cp.textContent='Copy image'},2000);msg('Image copied. Open X and paste it into your post (Ctrl+V or ⌘V).')},
+   b=>{if(b){noCopy();msg("The picture couldn't be copied here. Use Save image, then add the file to your post.")}else msg(NOIMG)})});
  $('#svimg').addEventListener('click',async()=>{window.gcEvent&&window.gcEvent('save-image');const b=await cardPng.p;if(!b){msg(NOIMG);makePng();return}
   const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=cardFile();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);msg(`Saved as ${a.download}.`)});
  // the wallet card's next pose (design edit 19): the picture, Save image and Share on X all use the pose on screen
