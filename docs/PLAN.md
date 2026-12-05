@@ -961,6 +961,28 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+- **Judge review #3 (5 Dec, after edit 21, main at c78b459): what to fix before 15 Dec? Your picks.**
+  - **Scores:** usefulness 6 (was 5), CoinGecko data at work 9 (8), execution 8 (7), Solana integration 8 (5), design and demo 7 (8), track lens 7 (7); 45 of 60.
+  - **Rules:** nothing disqualifies it. No key-like string in any of the 592 commits; the sample wallet is labelled made up everywhere. Every headline figure recomputes exactly from the data files.
+  - **Blockers before submitting:**
+    - README screenshots and stale lines: in hand now.
+    - `docs/demo.md` and `docs/submission.md` still describe the page before edit 21.
+    - The video.
+    - The X post.
+    - Check one real X post's link preview from a normal network: Vercel's bot challenge (`x-vercel-mitigated: challenge`) answered every request from this sandbox, and if bot protection is on for the project it could blank the preview.
+  - **Accuracy points, each needing your OK (method or wording):**
+    1. Finding 2's "depending on the launchpad" rests on 10 Fisher tests with no correction. Only Meteora DBC 0/783 against StonkFun 5/639 differs (p 0.018; 0.18 under Holm), and their 95% ranges overlap. The judge would drop the phrase or correct the test (data-analyst).
+    2. The wallet comparison's "still trading a day after launch" for SHED's launches (2.1% in the sample wallet's view) is by trading alone, against the rows' 0% to 0.8% with liquidity read on Solana. Only the "Your wallet" fold says so. Fix: add "by trading alone" to the sentence.
+    3. Mid-playback the sentence counts as still trading launches the 24-hour volume sum keeps alive while their scales are already pale (for example 171 on 3 Dec, against 5 at the end). The judge would make the sentence say what the eye sees (data-analyst and qa-tester; no row figure changes).
+    4. Minor: "dropped off" includes launches under a day old; the October tab's higher rates sit beside rows tested on Solana, which invites a "survival collapsed since October" reading.
+  - **Top fixes, by points per hour (all inside the freeze):**
+    1. Points 1 and 2 above, about 30 minutes.
+    2. Promote SHED's most original fact, now in the "Liquidity at the 24-hour mark" fold, into a finding and onto the gecko card. Of the launches that kept trading a day by volume, only about one in six still held $5,000 in their pools at the 24-hour mark. Volume-only dashboards would overstate survival about five times. About 1 to 1.5 hours.
+    3. Cut the README to about 1,500 words, setup near the top (mention `vercel login` for `npx vercel dev`), and move the method to `docs/METHOD.md`. About 2 hours (storyteller).
+    4. Screenshots, with perhaps a short GIF of a tail end breaking off. The screenshots are being retaken now.
+    5. Point 3 above, 1 to 2 hours.
+    - Also: frame the end state so the pile shows above the fold at 1,440×810 (the demo viewport); drop the lockup from the sample wallet card; fix the 320 px overflow and focus leaving a card.
+
 - ~~**The main gecko's green and CoinGecko's (designer, 5 Dec).** The rule says never CoinGecko's brand green "and similar". The wallet morphs now keep every colour at least CIEDE2000 15 from `#8DC63F` (design edit 20, follow-ups). The main scene's giant day gecko, which atomiquest picked on 2 Dec, doesn't: its skin `#7AA820` is 8.3 from it (the spec's check on 2 Dec used the Brand Kit's `#4BCC00` and `#35AF00`), and so are the buttons and the wordmark in the same green, the pale `#CDD68F` 13.1 and its shade `#ABC05E` 6.7. Keep it (hue 80 against 85 in HSV, more saturated and darker: lightness 63.5 against 73.8), or move it as the morphs moved (the whole page's look and the logo change, and the pale is the dead's colour on every gecko, so the contrast checks run again)? Nothing changed until atomiquest says.~~ **Settled: keep it (atomiquest, 5 Dec 09:08: "main gecko green is ok").** The giant day gecko's olive `#7AA820`, its pale and the page's greens stay as they are: more olive and darker than `#8DC63F`, nothing on the page suggests a partnership, and moving it would redo the look, the logo and every contrast check. Wallet morph colours keep the 15 pass mark.
 - ~~**Week-one figures start from tiny samples (data-analyst, 3 Dec).** From the first refresh after 3 Dec 16:22 UTC the launchpad rows switch from day-one to week-one figures, from about 4 to 6 launches per launchpad at first. Should the page keep showing day one until each launchpad has a minimum number of week-old launches (the data-analyst can propose the number)?~~ Settled by judge review #2, fix 1 (3 Dec): the rows keep day one until every launchpad has 100 launches a week old (`WEEK_MIN`), all switching together; with the launches sampled so far that is 9 Dec 02:56 UTC (Bonk.fun last), so the 9 Dec 06:17 refresh. Week one counts every launch, not only `rt` (bias check, run of 3 Dec for fix 1).
 - **The demo script's questions (storyteller, 3 Dec; atomiquest and OG SHED go through them on 10 Dec, for the recording on 13 Dec).** `docs/demo.md` ends with eight: which wallet to show on camera (its address is visible, and it needs at least 5 launchpad tokens since 26 Nov for the comparison); whether to use captions; the hook figures the brief wanted ("thousands a day", "die within hours") that the page doesn't show; whether the attribution line is on the first screen at 1,440 × 810; and the attribution in the video description and thumbnail. Page-order and row-click questions are the ones above.

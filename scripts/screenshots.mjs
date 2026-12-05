@@ -1,6 +1,6 @@
 // Takes the README's screenshots from the page as it is, all from the snapshot in data/snapshot.json:
-//   docs/screenshots/end-1440.png      the end of the playback at 1,440 x 900
-//   docs/screenshots/phone-390.png     the phone layout at 390 x 844
+//   docs/screenshots/end-1440.png      the end of the playback at 1,440 wide, the whole scene down to its attribution
+//   docs/screenshots/findings-1440.png "What SHED found" at 1,440 wide (design edit 21)
 //   docs/screenshots/token-card.png    a token card, exactly as "Save image" gives it (1,200 x 630)
 //   docs/screenshots/sample-wallet.png the sample wallet's card (made-up tokens; the README says so)
 //
@@ -51,12 +51,17 @@ const saveCanvas = async (page, file) => {
   writeFileSync(path.join(OUT, file), Buffer.from(url.split(',')[1], 'base64'));
 };
 
+// the whole scene, pile included, from the top bar to the legend and the attribution under it
 {const {ctx, page} = await open(1440, 900);
-  await page.screenshot({path: path.join(OUT, 'end-1440.png')});
+  const h = await page.evaluate(() => Math.ceil(document.querySelector('figcaption.src').getBoundingClientRect().bottom + scrollY + 16));
+  // a clip of the full page, not a taller window: the stage's size follows the window's height
+  await page.screenshot({path: path.join(OUT, 'end-1440.png'), fullPage: true, clip: {x: 0, y: 0, width: 1440, height: h}});
   await ctx.close();}
 
-{const {ctx, page} = await open(390, 844);
-  await page.screenshot({path: path.join(OUT, 'phone-390.png')});
+// "What SHED found": the four findings with their notes, the labels line and the attribution
+{const {ctx, page} = await open(1440, 900);
+  await page.waitForSelector('#findings:not([hidden])', {timeout: 20000});
+  await page.locator('#findings').screenshot({path: path.join(OUT, 'findings-1440.png')});
   await ctx.close();}
 
 // the token card: the dropped-off launch with the highest peak 4-hour volume and at least four candles, opened by its link
