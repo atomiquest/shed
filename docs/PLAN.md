@@ -705,6 +705,12 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    - In a wallet's view the eye still goes to the top of that view; "Back to SHED's launches" stays the way out of a wallet.
    - qa-tester: 1,440, 1,024 (the phone layout of the bar below 1,000), 390, 360; keyboard order; anchors land below the bar.
 
+29. **The GeckoTerminal logo once on the page** (atomiquest, 5 Dec 16:42, with a crop of the lockup: "we have several of this on the whole page, use it only once where needed"). Today the lockup shows under the scene, under "What SHED found", under Survival (each tab), in the wallet's section and in the footer. **Coder, small, with edit 28.**
+   - **What CoinGecko's attribution guide asks** (brand.coingecko.com/resources/attribution-guide, read 5 Dec): attribution "visible" and "close to where the data is displayed, i.e. above or below the data set"; no count per page, but a warning against "overloading a single page or section with excessive attributions", "minimal yet clear and concise". A footer alone isn't clearly covered. Text-only credits are listed as fine ("Source: GeckoTerminal", "Powered by GeckoTerminal", "On-chain data provided by GeckoTerminal"), hyperlinked to geckoterminal.com or the CoinGecko API page.
+   - **So (OG SHED's pick, within the guide and the hackathon's "attribution wherever data is shown"):** the **lockup once**, under the gecko scene (the first and biggest data on the page; in a wallet's view the same spot under its scene). Every other data section ("What SHED found", Survival, the wallet's section) keeps a **one-line text credit** in its existing small source line, "Source: GeckoTerminal", linked to `https://www.coingecko.com/en/api?utm_source=shed&utm_medium=referral`. The footer keeps its "Data powered by CoinGecko API" text link. **Cards keep their lockup** (each card travels alone, as a saved image or on X), as do the share card and `og-image.png`; made-up data still carries none.
+   - Update CLAUDE.md's attribution rule to say this, and the README's line on attribution if it names the places.
+   - qa-tester: one lockup visible on the page in each view (all of Solana, last day, sample wallet, a stub wallet), a text credit in each other data section, every card unchanged, links and UTM right.
+
 ## Coder queue, freeze part 2 (set 3 Dec, 14:45; atomiquest: "all your picks")
 
 Same rules as the freeze queue below. Every item serves the main thing; item 6 is the one agreed exception.
