@@ -2379,11 +2379,14 @@ async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;C
    carry a button (#alive) laid over them, there while they are (ALV, set in labels()). It lists the tokens trading at the time
    shown, for the launchpad picked if one is: still trading first, then trading with liquidity unknown, each oldest first (as
    they sit on the back, top down), every one a button that opens its card. With none, it says so. Every word is the data's. */
-let ALV=null,aHL=-1,aKey='';
+let ALV=null,aHL=-1,aKey='',aPos='';
 const aliveBtn=$('#alive'),alist=$('#alist');
+// what the button counts (aKey) and where it sits (aPos) are kept apart: the gecko's breathing moves the back by a pixel, and that
+// only moves the button and an open list; a change in the counts, the launchpad picked or the view closes the list (QA of pick 7)
 function aliveSync(){const v=ALV&&ALV.a>=.5&&G?ALV:null;
- const key=v?[Math.round(ox+v.x0*k),Math.round(oy+v.y0*k),Math.round((v.x1-v.x0)*k),Math.round((v.y1-v.y0)*k),v.al,v.au,filter,MODE,N].join():'';
- if(key===aKey)return;aKey=key;const had=alist.contains(document.activeElement);aliveClose(false);aliveBtn.hidden=!v;if(!v)return;if(had)aliveBtn.focus({preventScroll:true});
+ const key=v?[v.al,v.au,filter,MODE,N].join():'',pos=v?[Math.round(ox+v.x0*k),Math.round(oy+v.y0*k),Math.round((v.x1-v.x0)*k),Math.round((v.y1-v.y0)*k)].join():'';
+ if(key===aKey&&pos===aPos)return;const moved=key===aKey;aKey=key;aPos=pos;
+ if(!moved){const had=alist.contains(document.activeElement);aliveClose(false);aliveBtn.hidden=!v;if(!v)return;if(had)aliveBtn.focus({preventScroll:true})}
  const hint=v.al+v.au>0,h=Math.round((v.y1-v.y0)*k)+(hint?20:0),top=Math.round(oy+v.y0*k);
  Object.assign(aliveBtn.style,{left:Math.round(ox+v.x0*k)+'px',top:top+'px',width:Math.round((v.x1-v.x0)*k)+'px',height:Math.max(44,h)+'px'});
  $('#ahint').hidden=!hint;
