@@ -521,7 +521,7 @@ const SIGN_IDS=['vol_liq','few_traders','few_holders','authority'];
 // liquidity at the 24-hour, 7-day and 30-day marks, read on Solana by SHED (the script's rules.liquidity_at_mark): 1 passed,
 // 0 failed (the launch did not last to that mark, whatever its trading), -1 read with no verdict; absent = not read
 const MKV=v=>v===1||v===0||v===-1?v:undefined;
-const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed')||'Unnamed',tick:unesc(x.s||'?').trim().replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,rt:x.rt===1,lq:x.lq||null,unk:x.lq==='unknown',m1:MKV(x.m1),m7:MKV(x.m7),m30:MKV(x.m30),lqw:typeof x.lqw==='string'?x.lqw:null,lqm:typeof x.lqm==='string'&&Number.isFinite(Date.parse(x.lqm))?Date.parse(x.lqm):null,w:x.w&&typeof x.w==='object'?x.w:null,ws:Array.isArray(x.ws)?x.ws.filter(v=>SIGN_IDS.includes(v)):x.ws===null?null:undefined,wu:Array.isArray(x.wu)?x.wu:[],warn:!Number.isFinite(D)&&Array.isArray(x.ws)&&x.ws.some(v=>SIGN_IDS.includes(v)),j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
+const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed')||'Unnamed',tick:unesc(x.s||'?').trim().replace(/^\$+/,'').slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,rt:x.rt===1,lq:x.lq||null,unk:x.lq==='unknown',m1:MKV(x.m1),m7:MKV(x.m7),m30:MKV(x.m30),lqw:typeof x.lqw==='string'?x.lqw:null,lqm:typeof x.lqm==='string'&&Number.isFinite(Date.parse(x.lqm))?Date.parse(x.lqm):null,w:x.w&&typeof x.w==='object'?x.w:null,ws:Array.isArray(x.ws)?x.ws.filter(v=>SIGN_IDS.includes(v)):x.ws===null?null:undefined,wu:Array.isArray(x.wu)?x.wu:[],warn:!Number.isFinite(D)&&Array.isArray(x.ws)&&x.ws.some(v=>SIGN_IDS.includes(v)),j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
 // Not at the bar yet (judge fix 3; atomiquest, 6 Dec): a launch under a day old at the snapshot that rule B doesn't count as
 // still trading only because its trading hasn't reached the bar, and that no refresh ever counted as still trading. The script
 // marks exactly these "Never really traded" (rules.drop_off: one hour after launch if the 24 hours of candles never held
@@ -2848,9 +2848,10 @@ function cgCredit(c,x,y,on){const a=$('#cglink');a.hidden=!on;if(!on)return;cons
 // the card's big scale is the logo's (docs/research/logo): a regular hexagon with points left and right, crisp corners, upright
 function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
-// how many launches in the data shown share a ticker (copycats are launches too; the card names them, the address tells them apart)
+// how many launches in the data shown share a ticker (copycats are launches too; the card names them, the address tells them apart);
+// counted whatever the case, as before, while every ticker is shown as CoinGecko gives it (atomiquest, 6 Dec)
 let tickFor=null,tickN=new Map();
-function tickCount(tk){const src=MODE==='wallet'?toks:ALL;if(tickFor!==src){tickFor=src;tickN=new Map();for(const x of src)tickN.set(x.tick,(tickN.get(x.tick)||0)+1)}return tickN.get(tk)||1}
+function tickCount(tk){const src=MODE==='wallet'?toks:ALL;if(tickFor!==src){tickFor=src;tickN=new Map();for(const x of src){const k=x.tick.toUpperCase();tickN.set(k,(tickN.get(k)||0)+1)}}return tickN.get(String(tk).toUpperCase())||1}
 function drawCard(t,logo){
  const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L,ny=!dd&&!!t.ny,pl=dd||ny;// ny: not at the bar yet, on the back: the scene's pale ring (skin inside, pale round it, no crack)
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
