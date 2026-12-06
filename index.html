@@ -184,7 +184,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .scrub input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--skin2);box-shadow:0 0 0 3px var(--bg)}
 .ends{position:relative;height:28px;margin:-17px 9px 0;font-size:13px;color:var(--mute)}.ends span{position:absolute;top:9px;white-space:nowrap}
 .ends .tk{position:absolute;top:0;width:1px;height:5px;margin-left:-.5px;background:var(--hint)}.ends .tk.mj{height:8px}
-.pace{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.pace{margin:2px 0 0;font-size:13px;color:var(--mute)}#wcut{margin-top:6px}
 .when{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.day{white-space:nowrap;font:600 18px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 :focus-visible{outline:3px solid var(--skin2);outline-offset:3px}
 .wallet,.panel{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
@@ -387,7 +387,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <p class="when"><output class="day" id="day">1 Nov</output></p>
    <div class="per" id="per" role="group" aria-label="Period shown" hidden></div>
    <div class="scrub"><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
-    <p class="pace" id="pace"></p></div>
+    <p class="pace" id="pace"></p><p class="pace" id="wcut" hidden></p></div>
   </div>
   <p class="srcnote" id="src1"></p>
   <!-- design edit 16: the wallet check, moved up from its own band (one on the page). In a wallet's view it offers another wallet,
@@ -644,8 +644,9 @@ const lpNm=id=>(LP.find(x=>x.id===id)||{}).name||String(id);
 // whose data a token's warning signs read: CoinGecko's, and Solana's where the authority sign is met from its mint account
 const signSrc=t=>(t.ws||[]).includes('authority')&&t.w&&t.w.ao==='chain'?'CoinGecko and Solana data':'CoinGecko data';
 // formatters made once (toLocaleDateString builds one on every call, which shows in a phone's frame time)
-// dms: the same for a time in ms (a wallet token's check, which the days since T0 would carry with a rounding error)
-const DF={};const dms=ms=>{const y=DAYS>300?1:DAYS<=1.5?2:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y===1?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:y===2?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(ms))+(y===2?' UTC':'')},dstr=d=>dms(T0+d*DAYMS);
+// dms: the same for a time in ms (a wallet token's check, which the days since T0 would carry with a rounding error). With the
+// year where the window is long, or for a date more than 300 days before its end (a wallet's older token, design edit 52)
+const DF={};const dms=ms=>{const y=DAYS>300||ms<T0+(DAYS-300)*DAYMS?1:DAYS<=1.5?2:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y===1?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:y===2?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(ms))+(y===2?' UTC':'')},dstr=d=>dms(T0+d*DAYMS);
 const cash=s=>'$'+String(s??'').replace(/^\$+/,'');// a ticker with its $, once ($MFRG is a real ticker)
 const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d+(d===1?' day':' days')};
 const NEVER=t=>t.cause===NYC&&!t.ny,neverTxt=()=>{const v=snap&&snap.rules&&snap.rules.volume_24h_usd;return v!=null?`never had a day with $${fmt(v)} traded`:'never really traded'};
@@ -795,7 +796,9 @@ let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr
 let HMAX=1440,V1=1/8,V2=3,p1=8,p2=9,P_DAYS=0,P_END=0;
 const pOf=d=>d<=1?d/V1:d<=2?p1+Math.log((V1+(V2-V1)*(d-1))/V1)/(V2-V1):p2+(d-2)/V2;
 const dOf=q=>q<=p1?q*V1:q<=p2?1+V1*(Math.exp((q-p1)*(V2-V1))-1)/(V2-V1):Math.min(DAYS,2+(q-p2)*V2);
-function clock(){HMAX=DAYS*24;V1=1/8;V2=Math.max(V1*2,Math.round((DAYS-2)/20*2)/2);p1=1/V1;p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS);heights()}
+// a wallet's older tokens launched before its window starts (design edit 52) reach above the window's length: the bands reach
+// their highest age too, so each sits at its own age band from the first frame (SHED's launches never start before the window)
+function clock(){let a=DAYS;for(const t of toks)if(!t.ny){const v=Math.min(DAYS,t.D)-t.L;if(v>a)a=v}HMAX=a*24;V1=1/8;V2=Math.max(V1*2,Math.round((DAYS-2)/20*2)/2);p1=1/V1;p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS);heights()}
 // height from the hips (0) to the shoulders (1), evenly spaced bands (docs/specs/hourglass.md, "Height", changed 3 Dec):
 // the band lines below the window's oldest age sit at equal steps up the back (At launch at the hind legs, just above the knee,
 // so every label sits between the legs; design edit 23), the top band (last line to the oldest age) gets three quarters of a step, clear of the front legs; and within each band height is the log of age, so a scale still climbs smoothly
@@ -3412,7 +3415,11 @@ function drawWalletCard(shot){cwStart();
  const cols=[[n,`launchpad ${n===1?'token':'tokens'}`,P.ink],[alive.length,unk?'trading now':'still trading',P.skinLight],[dead,'dropped off',P.shed]];
  cols.forEach(([v,l,col],q)=>{const cx=40+q*178;c.fillStyle=col;fitFont(c,fmt(v),165,72,800,'Anybody');c.fillText(fmt(v),cx,352-dy);c.fillStyle=P.mute;fitFont(c,l,165,21,500,'Figtree');c.fillText(l,cx,382-dy)});
  const nt=unk||yn;if(nt){const u=n===1?`Its one token is ${yn?"under a day old, not at SHED's bar yet":'trading, liquidity unknown'}`:[unk?`${fmt(unk)} of those trading with liquidity unknown`:'',yn?`${fmt(yn)} under a day old, not at SHED's bar yet`:''].filter(Boolean).join('; ');c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414-dy)}
- const L0=Math.min(...toks.map(t=>t.L)),L1=Math.max(...toks.map(t=>t.L)),span=n>1&&dstr(L0)!==dstr(L1)?`Launched between ${dstr(L0)} and ${dstr(L1)}`:`Launched ${dstr(L0)}`;
+ // after a lookup's cut-off (design edit 52), the dates are the window's, and the older tokens are counted apart: "40
+ // newest launched between 26 Nov and 6 Dec, 5 older" (the two add up to the tokens counted above; data-analyst, 6 Dec)
+ const cw=WCUT&&!sample&&WCUT.o&&WCUT.n?(WCUT.cs-T0)/DAYMS:null,inw=cw==null?toks:toks.filter(t=>t.L>=cw-1e-9),
+  L0=Math.min(...inw.map(t=>t.L)),L1=Math.max(...inw.map(t=>t.L)),one=inw.length===1||dstr(L0)===dstr(L1),
+  span=cw!=null?`${fmt(inw.length)} newest launched ${one?`on ${dstr(L0)}`:`between ${dstr(L0)} and ${dstr(L1)}`}, ${fmt(n-inw.length)} older`:!one?`Launched between ${dstr(L0)} and ${dstr(L1)}`:`Launched ${dstr(L0)}`;
  c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,(nt?458:442)-dy);
  // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
  c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,(nt?492:476)-dy);
@@ -3420,7 +3427,7 @@ function drawWalletCard(shot){cwStart();
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);cwShow();
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
- cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. ${n===1?`Its one launchpad token ${yn?"is under a day old and not at SHED's bar yet":dead?"dropped off Solana's long tail":unk?"is trading on Solana's long tail; its liquidity is unknown":"is still trading on Solana's long tail"}. ${endsTxt('The gecko')}`:`${yn&&yn===n?`Its ${fmt(n)} launchpad ${n===1?'token is':'tokens are'} under a day old and not at SHED's bar yet`:`Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${(n===1||yn)&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${yn&&!dead?'none':fmt(dead)} dropped off Solana's long tail${yn?`; ${fmt(yn)} ${yn===1?'is':'are'} under a day old and not at SHED's bar yet`:''}`}. ${endsTxt()}`}`;
+ cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. ${n===1?`Its one launchpad token ${yn?"is under a day old and not at SHED's bar yet":dead?"dropped off Solana's long tail":unk?"is trading on Solana's long tail; its liquidity is unknown":"is still trading on Solana's long tail"}. ${endsTxt('The gecko')}`:`${yn&&yn===n?`Its ${fmt(n)} launchpad ${n===1?'token is':'tokens are'} under a day old and not at SHED's bar yet`:`Of ${WCUT&&WCUT.n&&!sample?'the':'its'} ${fmt(n)} launchpad ${n===1?'token':'tokens'}${WCUT&&WCUT.n&&!sample?' SHED judged':''}, ${(n===1||yn)&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${yn&&!dead?'none':fmt(dead)} dropped off Solana's long tail${yn?`; ${fmt(yn)} ${yn===1?'is':'are'} under a day old and not at SHED's bar yet`:''}`}. ${endsTxt()}`}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
  // the post (design edit 43, storyteller's words, 6 Dec): first person for every real wallet, pasted or connected, since the
  // person posting is sharing their own gecko; the gecko's kind only (the card shows its markings); one of five versions,
@@ -3625,6 +3632,7 @@ function timeline(){lastF='';marks()}
 function marks(){
  const ends=$('#ends'),w=ends.clientWidth;if(!w||!DAYS)return;
  const t1=T0+DAYS*DAYMS,fr=t=>(t-T0)/(DAYS*DAYMS),hr=DAYS<=1.5,H6=6*36e5,tk=[],lb=[];
+ if(MODE==='wallet'||DAYS>14)return marksOne(ends,w,t1,fr);
  if(hr){for(let t=Math.ceil(T0/H6)*H6;t<t1-6e4;t+=H6){const h=new Date(t).getUTCHours();tk.push([fr(t),h?0:1]);lb.push([fr(t),h?String(h).padStart(2,'0')+':00':dayOf(t)])}}
  else if(w/DAYS>=6){for(let t=Math.floor(T0/DAYMS)*DAYMS;t<t1;t+=DAYMS){if(t>T0)tk.push([fr(t),0]);const a=Math.max(t,T0),b=Math.min(t+DAYMS,t1);if((b-a)/DAYMS>=.45)lb.push([(fr(a)+fr(b))/2,dayOf(t)])}}
  else{for(let t=Math.ceil(T0/DAYMS)*DAYMS;t<t1;t+=DAYMS){const d=new Date(t);if(d.getUTCDate()===1){tk.push([fr(t),1]);lb.push([fr(t),dstr(fr(t)*DAYS)])}else if(d.getUTCDay()===1)tk.push([fr(t),0])}}
@@ -3634,6 +3642,25 @@ function marks(){
  const place=k=>{let prev=-1e9,ok=true;const n=sp.length;for(let j=n-1;j>=0;j--){const on=(n-1-j)%k===0;sp[j].hidden=!on;if(on)sp[j].style.left=Math.max(0,Math.min(w-ws[j],+sp[j].dataset.f*w-ws[j]/2))+'px'}
   for(const [j,s] of sp.entries()){if(s.hidden)continue;const x=parseFloat(s.style.left);if(x<prev+GAP)ok=false;prev=x+ws[j]}return ok};
  for(const k of [1,2,3,4,6,7,14,30,60])if(place(k))break}
+/* design edit 52 (atomiquest, 6 Dec): one tick per label, at most TICKS.max, no minor ticks, whatever the window: a wallet's
+   timeline always, SHED's launches once a window runs past two weeks (up to then marks() above, as before). The smallest calendar
+   step whose labels clear each other: 1, 2, 3, 6 or 12 hours (windows under a day and a half), 1, 2 or 3 days (UTC midnights), 1 or 2 weeks (Mondays), 1, 2, 3, 6 or 12 months (the 1st), each
+   counted back from the newest, which always stays; every label sits on its tick, kept inside the track */
+// (TICKS inside: resize() may draw the timeline before this part of the script has run)
+function marksOne(ends,w,t1,fr){const TICKS={max:8,gap:10},mid=Math.floor(t1/DAYMS)*DAYMS,mon=mid-((new Date(mid).getUTCDay()+6)%7)*DAYMS,e=new Date(t1),y=e.getUTCFullYear(),m=e.getUTCMonth(),c=[];
+ const run=f=>{const o=[];for(let j=0;o.length<=TICKS.max;j++){const t=f(j);if(!(t>T0))break;if(t<t1)o.push(t)}return o.reverse()};
+ // a window under a day and a half (a lookup cut off hours ago) counts in whole UTC hours first, labelled with the hour as dms() does
+ if(DAYS<=1.5){const hr=Math.floor(t1/36e5)*36e5;for(const k of [1,2,3,6,12])c.push(run(j=>hr-j*k*36e5))}
+ for(const k of [1,2,3])c.push(run(j=>mid-j*k*DAYMS));
+ for(const k of [1,2])c.push(run(j=>mon-j*k*7*DAYMS));
+ for(const k of [1,2,3,6,12])c.push(run(j=>Date.UTC(y,m-j*k,1)));
+ // run() stops one past TICKS.max, so a step with too many labels shows as TICKS.max + 1 and is passed over
+ const ok=c.filter(a=>a.length&&a.length<=TICKS.max);let a=ok[ok.length-1]||[];
+ const lay=ts=>{ends.innerHTML=ts.map(t=>`<b class="tk" style="left:${(fr(t)*100).toFixed(3)}%"></b>`).join('')+ts.map(t=>`<span>${dms(t)}</span>`).join('');
+  const sp=[...ends.querySelectorAll('span')];let prev=-1e9,fit=true;
+  sp.forEach((s,j)=>{const sw=s.offsetWidth,x=Math.max(0,Math.min(w-sw,fr(ts[j])*w-sw/2));s.style.left=x+'px';if(x<prev+TICKS.gap)fit=false;prev=x+sw});return fit};
+ for(const ts of ok)if(lay(ts)){a=null;break}
+ if(a)lay(a)}
 
 // text with endpoint names: odd parts become <code>, the rest plain text (all set as text, never as HTML)
 function codeText(el,parts){el.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
@@ -3905,17 +3932,44 @@ function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r(
  // a made-up token never stops before it launches or after now
  for(const x of out)if(x.D!=null&&(x.D<=x.L||x.D>=now)){x.D=null;x.c=null;x.r=Math.round(5e3+r()*3.6e4)}
  return out}
+/* the line under a wallet's timeline (design edit 52): what the lookup judged, when it left older tokens out (cs, the reply's
+   capped.complete_since; null: nothing left out, no line). Counted from the tokens shown: those launched at or after the cut-off
+   (n) and those before it (o: the older ones judged because they may still trade; live: of those, still trading by SHED's rule).
+   Where some reads failed (capped.unreadable), the tokens since the cut-off are the newest SHED could read. WCUT: the same, for the
+   wallet card's dates */
+let WCUT=null;
+function wCut(cs,ok,j){const el=$('#wcut');WCUT=null;el.hidden=true;el.textContent='';if(cs==null)return;
+ const n=ok.filter(x=>+x.L>=cs).length,old=ok.filter(x=>+x.L<cs),o=old.length,live=old.filter(x=>x.D==null&&x.lq!=='unknown'&&!x.ny).length,
+  unk=old.filter(x=>x.D==null&&x.lq==='unknown'&&!x.ny).length,yn=old.filter(x=>x.ny).length;
+ WCUT={cs,n,o};if(!n)return;
+ const yr=new Date(cs).getUTCFullYear()!==new Date(Date.now()).getUTCFullYear(),d=dayOf(cs)+(yr?' '+new Date(cs).getUTCFullYear():''),
+  who=WOWN?'your':"this wallet's",rd=+(j.capped.unreadable||0)>0;
+ const head=rd?`SHED judged the ${n===1?'newest':`${fmt(n)} newest`} of ${who} launchpad tokens that it could read (since ${d})`
+  :`SHED judged ${who} ${n===1?'newest launchpad token':`${fmt(n)} newest launchpad tokens`} (since ${d})`;
+ // the older ones as the list names them: still trading, liquidity unknown, not at SHED's bar yet (the rest dropped off)
+ const tail=!o?'':o===1?` and 1 older one ${live?'still trading':old[0].ny?"not at SHED's bar yet":old[0].D!=null?'that dropped off':'whose liquidity is unknown'}`
+  :live===o?` and ${fmt(o)} older ones still trading`:` and ${fmt(o)} older ones, ${[`${live?fmt(live):'none'} of them still trading`,unk?`${fmt(unk)} with liquidity unknown`:'',yn?`${fmt(yn)} not at SHED's bar yet`:''].filter(Boolean).join(', ')}`;
+ el.textContent=head+tail+'.';el.hidden=false}
 function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  const now=Date.now(),ok=list.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L));
  const capped=cnt&&cnt.total>cnt.checked?` (checked ${fmt(cnt.checked)} of its ${fmt(cnt.total)} token accounts, those ending in pump or bonk first)`:'';
  if(!ok.length){const why=j&&j.accounts&&j.accounts.capped==='size'?` This wallet has more token accounts than SHED can read at once, so only part of it was checked.`:j&&j.accounts&&j.accounts.read!==true?" SHED couldn't read this wallet's token accounts on Solana just now, so try again in a few minutes.":j&&j.degraded?' Some CoinGecko reads were slow, so try again in a few minutes.':'';
   if(MODE==='wallet')backToSolana();$('#wfacts').hidden=true;$('#wres').hidden=true;wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}.${why} Showing the launches SHED follows; try another wallet.`;return}
  // the scene spans at least 7 days (the playback and the timeline are built for days) and always ends now, so a token's
- // age (DAYS - L) is its real age: a young wallet's span starts before its first launch instead of running past now
- const t0=Math.min(Math.min(...ok.map(x=>+x.L))-DAYMS/24,now-7*DAYMS);
+ // age (DAYS - L) is its real age: a young wallet's span starts before its first launch instead of running past now.
+ // Design edit 52 (atomiquest, 6 Dec): it starts at the lookup's cut-off (capped.complete_since: every launchpad token found
+ // that launched since then was judged), or at the oldest launch when nothing was left out, so the drop-offs spread over the
+ // time SHED judged. The older tokens judged because they may still trade launched before it: on the back from the first frame
+ // (L under 0), at their real ages
+ const cs=!sample&&j&&j.capped&&j.capped.complete_since!=null&&Number.isFinite(+j.capped.complete_since)?+j.capped.complete_since:null;
+ // a cut window starts at the cut-off however recent it is: a week's minimum would reach back into time where only the older
+ // tokens that may still trade were judged, so its running counts would lean towards survivors (data-analyst, 6 Dec)
+ const t0=cs!=null&&ok.some(x=>+x.L>=cs)?cs-DAYMS/24:Math.min((cs??Math.min(...ok.map(x=>+x.L)))-DAYMS/24,now-7*DAYMS);
  if(MODE!=='wallet')SOL={per:PERD?PERD.k:'all'};
  MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;WRULES=j&&j.rules&&typeof j.rules==='object'?j.rules:null;WADDR=sample?'':addr;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
  const at=Date.parse(j&&j.generated_at)||now;WAT=at;for(const x of ok)x.ny=wNotYet(x,at);
+ // (after x.ny: an older token under a day old is not at the bar yet, never "dropped off")
+ wCut(cs,ok,j);
  // a drop-off dated at the lookup for liquidity alone (wChecked): ck, the reply's own generated_at, never now (no reply time: none)
  {const ga=Date.parse(j&&j.generated_at);for(const x of ok)x.ck=!sample&&!x.ny&&wChecked(x,ga,WRULES)?ga:null}
  useData(ok.map(x=>{const L=(x.L-t0)/DAYMS,D=x.D==null||x.ny?Infinity:(x.D-t0)/DAYMS,t=mk(x,L,D,x.ny?L:Number.isFinite(D)?D:null);if(x.ny)t.ny=true;if(x.ck!=null)t.ck=x.ck;return t}),(now-t0)/DAYMS,t0);
@@ -3953,7 +4007,7 @@ $('#connect').addEventListener('click',async()=>{
  catch(e){wst.textContent="The wallet didn't connect. Try again, or paste the address instead."}});
 $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value)});
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
-function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=null;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
+function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=null;WCUT=null;$('#wcut').hidden=true;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
 // the wallet check's heading (design edit 16): in a wallet's view the same place checks another
 function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet':'Check your own wallet';$('#wwhat').hidden=w}
 $('#back').addEventListener('click',()=>{if(!SOL)return;const had=document.activeElement===$('#back');backToSolana();wst.textContent='Showing the launches SHED follows again.';
