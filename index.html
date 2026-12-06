@@ -315,6 +315,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 @media(max-width:1100px){.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1;margin:0}}
 @media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1}.wcheck .wform input{flex-basis:260px}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.tabs{width:100%}.tabs button{flex:1 1 0;padding:4px 10px;font-size:14px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(max-width:380px){.tabs button{font-size:13px;padding:4px 7px}}
+@media(max-width:640px){.sw.n{box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--pale)}} /* phone pass item 2: the swatch as the phone's ring, skin round it */
 /* under 360 the legend's red and pale entries (320 px on one line) no longer fit: the pale one takes its own line */
 @media(max-width:479px),(min-width:861px) and (max-width:999px){.legend .lgp{display:block}.legend .sw.p{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button,.tabs button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
@@ -743,7 +744,7 @@ function rosette(i){const an=!RM&&pX!==Infinity;
 // the size of scale q of token i's rosette, 0 to 1: the six open one after another round the ring, and close together
 const rgF=(i,q)=>(RGU[i]===Infinity?1:easeOutBack(clamp01((RGU[i]-q*.04)/.26),1.1))*(RGV[i]<0?1:1-smooth(clamp01(RGV[i]/MARKS.shut)));
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
-let MORPH=null,SKC=P.scales;
+let MORPH=null,SKC=P.scales;const NYP=matchMedia('(max-width:640px)');
 /* the tail: CAP dead per tail end; cycles of filling and dropping; the tail now */
 let pileY=0,CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WATCH=null,SINCE=Infinity;
 /* The tail's end breaks off (design edit 7, atomiquest's pick C, 4 Dec; docs/research/tail-anatomy.md and the spec's "The
@@ -2311,7 +2312,7 @@ function endLayer(c){
   laySet(L,L.ids.length,j=>{const t=L.ids[j],[x,y]=tailAt(c.fx,c.fy,c.fnx,c.fny,t,1,c.iK),r=TR0[t]*.86+.6;return[x-r,y-r,x+r,y+r]})}
  return c.lay}
 function skinTiles(end){
- const WMW=1.4/k,green=SKC.map(()=>new Path2D()),red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),wmk=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),dead=new Path2D(),mixed=[];
+ const nyq=NYP.matches&&!NOLAB,WMW=1.4/k,green=SKC.map(()=>new Path2D()),red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),wmk=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),dead=new Path2D(),mixed=[];
  // the dead in the end filling now, by the scale they take (filled)
  const ce=CY[curCyc]||CY[CY.length-1],K=ce.K,filled=new Int32Array(tileN).fill(-1);
  for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<K;j++)filled[ce.tl[slotOf[i]*K+j]]=i;
@@ -2361,8 +2362,10 @@ function skinTiles(end){
   if(off){hex(toks[i].ny?dimPale:dim,x,y,tx,ty,mr);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place. A rosette's own scale (design edit 22)
   // is all bright red, a pip at its centre, so two that touch still show two tokens. Not at the bar yet (t.ny, judge fix 3):
-  // a pale ring round a hole of skin, as the red ring of liquidity unknown, from launch on and never red: not judged yet
-  if(toks[i].ny){hex(pale[0],x,y,tx,ty,mr);hex(hole,x,y,tx,ty,mr*.5)}else if(f>=1)hex(pale[0],x,y,tx,ty,mr);else if(f>0)mixed.push([x,y,tx,ty,mr,f]);else if(ulq){const R0=mr;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=mr;hex(redHi,x,y,tx,ty,R0);if(q>=0||!RGM[i]||!pn)hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
+  // a pale ring round a hole of skin, as the red ring of liquidity unknown, from launch on and never red: not judged yet. On a
+  // phone (nyq; phone pass item 2) the ring is narrower, with skin round it and a wider hole, so a block of them reads as skin
+  // with pale rings, not as pale scales; never on a card's picture (NOLAB)
+  if(toks[i].ny){hex(pale[0],x,y,tx,ty,nyq?mr*.9:mr);hex(hole,x,y,tx,ty,mr*(nyq?.6:.5))}else if(f>=1)hex(pale[0],x,y,tx,ty,mr);else if(f>0)mixed.push([x,y,tx,ty,mr,f]);else if(ulq){const R0=mr;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=mr;hex(redHi,x,y,tx,ty,R0);if(q>=0||!RGM[i]||!pn)hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
   // warning signs: a dark edge all round the scale, outside the red (so it reads the same on a full scale and a ringed one);
   // about a pixel and a half on screen whatever the scale's size, so it still shows where a scale is only a few pixels across. It is
   // stroked after the reds, so a marked scale keeps its whole outline where trading scales sit side by side (qa, 3 Dec)
