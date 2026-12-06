@@ -7,19 +7,7 @@
   "crons": [
     {
       "path": "/api/refresh",
-      "schedule": "5 1 * * *"
-    },
-    {
-      "path": "/api/refresh",
-      "schedule": "5 7 * * *"
-    },
-    {
-      "path": "/api/refresh",
-      "schedule": "5 13 * * *"
-    },
-    {
-      "path": "/api/refresh",
-      "schedule": "5 19 * * *"
+      "schedule": "5 * * * *"
     }
   ]
 }

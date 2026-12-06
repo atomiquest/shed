@@ -1,10 +1,13 @@
 // GET /api/refresh
 // Backup trigger for the data refresh (4 Dec 2026). GitHub's own scheduler is asked for four runs a day in
 // .github/workflows/refresh-data.yml and started one in three days (3 Dec, 05:02 UTC, itself about 12 hours late), so
-// Vercel's cron (the "crons" list in vercel.json) calls this function four times a day instead. It does one thing:
+// Vercel's cron (the "crons" list in vercel.json) calls this function instead: every hour at :05 since 6 Dec (design
+// edit 38.3, Vercel Pro runs crons on the minute; before, four fixed hours a day). It does one thing:
 // if the "Refresh SHED data" workflow has not started in the last MIN_HOURS hours, it asks GitHub to run it on main
 // (a workflow_dispatch event, the same as pressing "Run workflow"). If a run is recent, queued or under way, it does
-// nothing, so GitHub's schedule and this backup never double up and calling this more often changes nothing.
+// nothing, so GitHub's schedule and this backup never double up and calling this more often changes nothing. With the
+// hourly call and MIN_HOURS at 5 h 45 min, a run starts 6 hours after the last one, at the first call past that, and
+// a missed or failed run is caught within the hour: still four full runs a day, the Analyst key's budget.
 //
 // It never touches CoinGecko, the data or the repository's files: the workflow does the work and commits as before.
 //
@@ -20,7 +23,7 @@
 // Nothing secret is ever put in a reply or a log line: replies carry GitHub's status code and the run's time only.
 
 const REPO = 'atomiquest/shed', WORKFLOW = 'refresh-data.yml', REF = 'main';
-const MIN_HOURS = 5;            // the schedule's spacing is 6 hours; a run younger than this counts as "recent"
+const MIN_HOURS = 5.75;         // 5 h 45 min: the hourly call at 6 hours after a run's start is past it, the one at 5 is not
 const API = `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}`;
 
 function send(res, status, body) {

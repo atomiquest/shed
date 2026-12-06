@@ -26,7 +26,7 @@ scripts/fetch-snapshot.mjs  builds data/snapshot.json from the CoinGecko API (An
 data/snapshot.json          latest data, rewritten by the scheduled GitHub Action
 data/registry.json          launches followed from birth; grows every run, never edit by hand
 assets/GT-Lockup-1.svg      official GeckoTerminal lockup (Brand Kit), used for attribution; never modify
-.github/workflows/          refresh-data.yml runs the script twice a day and on script changes
+.github/workflows/          refresh-data.yml runs the script every 6 hours (started by api/refresh.js on Vercel's hourly cron) and on script changes
 ```
 
 Hosting: Vercel Pro (static page + `api/`), live at https://shedgecko.app (shedgecko.vercel.app serves the same deployment), with `COINGECKO_API_KEY` and `SOLANA_RPC_URL` (Helius; it holds a key, never print it) as environment variables. Every push to `main` redeploys, and only the site's files go to Vercel (`.vercelignore`): a new file the page or a function loads must not be listed there (Deployment Storage, 5 Dec). The skip rule for docs-only pushes was removed on 6 Dec: after pushes refused by Hobby's limit it skipped a push that carried a refused code change, and Pro has room for every push. Data refresh: GitHub Actions with the repository secret `COINGECKO_API_KEY`.
