@@ -318,6 +318,8 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 /* phone pass item 3 (6 Dec): on a phone "Share this gecko" waits under the scene, by Replay, so the scene starts a row higher and
    the first screen has no empty row while the month plays */
 @media(max-width:640px){.gshare{order:4;margin:16px 0 0}.gshare[data-off]{display:none}}
+/* phone pass item 4 (6 Dec): the period buttons as tall as the other controls (44 px), 8 px apart in their track */
+@media(max-width:640px){.per{gap:8px}.per button{min-height:44px}}
 @media(max-width:640px){.sw.n{box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--pale)}} /* phone pass item 2: the swatch as the phone's ring, skin round it */
 /* under 360 the legend's red and pale entries (320 px on one line) no longer fit: the pale one takes its own line */
 @media(max-width:479px),(min-width:861px) and (max-width:999px){.legend .lgp{display:block}.legend .sw.p{margin-left:0}}
