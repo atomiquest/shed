@@ -1,6 +1,6 @@
 # The page, reworked: mockup (design edit 21)
 
-OG SHED's mockup of the reworked page, approved by atomiquest on 5 Dec 09:47 ("mockup looks good! go"). The spec is design edit 21 in `docs/PLAN.md`; this folder is the picture of it.
+OG SHED's mockup of the reworked page, approved by atomiquest on 5 Dec. The spec is design edit 21 in `docs/PLAN.md`; this folder is the picture of it.
 
 - `proposed-desktop.jpg`: the whole page at 1,440 wide. `proposed-desktop-first-screen.png`: the first 900 px.
 - `proposed-desktop-october.jpg`: the same with Survival's second tab ("October, a month later") open.
