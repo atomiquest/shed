@@ -2775,11 +2775,13 @@ const loosening=i=>p>pLo[i];
 function statText(np,nw){
  if(MODE==='wallet'){let n=0,al=0,lo=0,yn=0,best=null;
   for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||!(t.L<=T))continue;n++;if(t.ny){yn++;continue}if(t.D>T){al++;if(loosening(i))lo++;if(!best||t.L<best.L)best=t}}
-  const wl=WSAMPLE?'Sample wallet':WOWN?'Your wallet':'This wallet',tk=n===1?'token':'tokens';
+  const wl=WSAMPLE?'Sample wallet':WOWN?'Your wallet':'This wallet';
   const nyc=yn?`, ${fmt(yn)} not at the bar\u00a0yet`:'';
   if(T>=DAYS&&!HOLD)return `${wl}: ${yn&&n-al-yn===0?`${fmt(yn)}${yn<n?` of ${fmt(n)}`:''} not at the bar\u00a0yet, none dropped\u00a0off`:`${fmt(n-al-yn)} of ${fmt(n)} dropped\u00a0off${nyc}`}.${best?` ${cash(best.tick)} has held on for ${ageStr(T-best.L)}.`:al?` ${fmt(al)} still trading.`:''}`;
-  if(!n)return `${dstr(T)}. Waiting for the first launch.`;
-  return `${dstr(T)}. ${wl}: ${fmt(n)} ${tk} launched so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${nyc}.`}
+  // item 8 (storyteller, 7 Dec): the running sentence stays within three lines at 1,440: no date (the readout under it shows
+  // the date, and the hour in Last day) and "N so far"; every count and label as before; the closing sentence is unchanged
+  if(!n)return 'Waiting for the first launch.';
+  return `${wl}: ${fmt(n)} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${nyc}.`}
  const nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0,lo=0;
  // a launch not at the bar yet (t.ny) is counted apart from still trading and dropped off, never in either (judge fix 3)
  let au=0,wa=0,yn=0;for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||!(t.L<=T))continue;n++;if(t.ny){yn++;continue}if(t.D>T){if(t.unk&&!Number.isFinite(t.D))au++;else{al++;if(loosening(i))lo++}if(t.warn)wa++}}
@@ -2805,8 +2807,8 @@ function statText(np,nw){
   if(LIVE)return `${lead}${lead||np?'of':'Of'} ${fmt(n)} ${what}, ${fmt(dd)}${dro}${nyc}; ${stl}${wt}.${sv}`;
   if(pl)return `${lead}of ${fmt(n)} launched, ${fmt(dd)}${dro}; ${stl}${wt}.`;
   return `${lead}${fmt(dd)} of ${fmt(n)} ${what}${wt?' dropped\u00a0off':' dropped off'}; ${stl}${wt}.${sv}`}
- if(!n)return `${dstr(T)}. The tail is about to grow.`;
- return `${dstr(T)}. ${filter?`${nm}: `:''}${fmt(n)} ${LIVE?`${lch} ${thin?'shown':'followed'}`:what} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}${yn?`, ${fmt(yn)} not at the bar yet`:''}.`}
+ if(!n)return 'The tail is about to grow.';
+ return `${filter?`${nm}: `:''}${fmt(n)} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}${yn?`, ${fmt(yn)} not at the bar yet`:''}.`}
 let lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOLD=false;
 // the legend's warning-signs line: of the tokens trading at the time shown (still trading and liquidity unknown), how many show signs;
 // when none of them shows any, the plain key (atomiquest, 7 Dec: "0 of 1 trading show warning signs" read oddly)
