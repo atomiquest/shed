@@ -1250,6 +1250,13 @@ After submitting: keep the site and the data job running. Winners are announced 
   4. **The snapshot still says "Never really traded"** for these launches; the page decides "not at the bar yet" from age at the snapshot time. Moving the label into the script would need a data-analyst change and a refresh. **Pick: leave; the page is where it shows.**
   5. **Small things QA saw, not changed:** on phones the pale ring is about 4 px and reads as a pale scale at 1x; a young card's volume chart with one 4-hour candle draws as one full block; the gecko card headline runs to three lines in Last week; young launches in the scene aren't reachable by keyboard (as dropped ones aren't). **Pick: leave.**
 
+- **From items 4 to 6, the story lead and the notes (7 Dec; storyteller, designer, data-analyst). Built as below; say if you want otherwise.**
+  1. **The problem line replaced your 4 Dec pick** ("Trending pages show the winners. Here is the rest."). The other way keeps it and adds the fact to the lede; the only wording that keeps the first screen's height rewrites the lede to "Each scale is one Solana launch. It climbs while it trades and stays in the tail when it stops; listings forget it in about a week.", losing "the gecko's back" and "falls into the tail". **Pick: as built.**
+  2. **"About a week"** is wording, from the dead-pool test (2 Dec: listings start dropping dead pools after about 7 days), not a figure the page computes. **Pick: keep.**
+  3. **77 and 12, or 79 and 10?** Your brief quoted "by trading alone 77 lasted a day, with the liquidity test 12". The page computes both from today's data: 79 by trading alone; 12 with the test if launches whose pool couldn't be read count as lasting, 10 if they count as failing. The card and finding say 10. **Pick: 10, the careful one; the demo and X post read the card on submission day.**
+  4. **The finding 2 note is three lines at 390** with "of the launches judged"; without those words it is two, but less clear what the share is of. **Pick: keep the words.**
+  5. **The designer trimmed a few of the storyteller's words** to keep the notes to two lines at 390 (each trimmed part is still in How we count): "of every age" (census note), "as CoinGecko reports them" (looser rule), "picked at random times" for "picked at a random time in their hour" (liquidity note). **Pick: as built.**
+
 - **Morning summary, 7 Dec (the night list, 6 Dec; coder).**
   - **Done, all seven items, ticked in "Night list, 6 Dec" at the top of this plan:**
     - **QA matrix:** no blockers, zero console errors. Five fixes:
@@ -1306,9 +1313,13 @@ After submitting: keep the site and the data job running. Winners are announced 
          - On the 09:00 snapshot: Last day 571 = 142 dropped off + 429 not at the bar yet + 0 still trading; Last week 4,103 = 3,670 + 429 + 4.
          - Closing sentence, Last day: "of 571 launches SHED followed, 142 dropped off, 429 not at the bar yet; none still trading." (before: all dropped off).
        - **QA found, fixed before the push:** the 429 young launches made the whole gecko re-tile to scales about half the size and slowed playback; two of five wallet posts didn't name them; "0 dropped off" wording. Open points: "From item 3" under "Open questions for you".
-    4. [ ] Lead with SHED's two original facts (judge fix 2).
-    5. [ ] Each finding's note to one plain line (judge fix 4).
-    6. [ ] The half-life alternative under finding 1, if it doesn't repeat the rows.
+    4. [x] **Lead with SHED's two original facts** (judge fix 2): `21429fe` (storyteller, designer; light QA: zero console errors and no overflow at 1,440 and 390, both motion settings; the first screen's height unchanged at 1,920, 1,440, 1,280, 1,024, 390 and 320).
+       - **First screen:** the problem line is now "Listings forget the dead after about a week. Not here." (phones: "Listings forget the dead. Not here."; the longer one wraps at 320). It stays one line wherever the old one was. The other way, carrying it in the lede, makes the lede taller unless the lede is rewritten: see "From items 4 to 6".
+       - **Gecko card:** already says the second fact, computed: "Since 26 Nov: 79 kept trading a day, 10 held $5,000 at 24 hours." (09:00 snapshot). Unchanged.
+       - **Demo hook and X post:** `docs/demo.md` shots 1.1 and 1.2, `docs/x-post.md` (new), figures marked to be read on submission day; the storyteller's notes in `docs/research/story-7dec.md`.
+       - **Wallet:** the rent line was not quite true (only an empty account can be closed); it now says closing them, "once empty", would return the SOL. A fact, never advice.
+    5. [x] **Each finding's note to one plain line** (judge fix 4): `ba57df1` (storyteller, designer; light QA as above). Each note is one line at 1,440, two at most at 390, but for the finding 3 note (both rules) and item 6's, which are two at 1,440. Every figure that left a note is in How we count (Pump.fun census, Survival by launchpad, Liquidity at the 24-hour mark, October); none is lost from the page.
+    6. [x] **The never-had-a-day note** (atomiquest's "half-life alternative"): `f06d546` (data-analyst, designer; light QA as above). It doesn't repeat the rows (they count who was still trading; this counts who never had a single day at the bar), so it went in, under finding 2, the survival rows: "finding 1" in page order is the Pump.fun census. It reads "On four launchpads, 86.1% to 89.4% of the launches judged never had a day with $5,000 traded; on Meteora DBC, 36.0%." The same launches as the rows (picked at a random time, at least a day old), each launchpad's count equal to its judged count or the line hides; "four", the range and the launchpad apart are computed; the counts judged (365 to 927, and 935) are in How we count; "never had a day with $5,000 traded" is named as SHED's label. Not "more than 8 in 10": Meteora DBC is 36%.
     7. [ ] README, METHOD, demo and submission up to these changes; then the full QA matrix for the batch.
     1. **StonkFun's fee authority** (below): keep as built.
     2. **The half-life alternative** (below): yes, as a note under finding 1.
