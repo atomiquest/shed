@@ -1235,6 +1235,12 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+- **From item 2, the launchpad's own fee (7 Dec; data-analyst). Built as picked; say if you want otherwise.**
+  1. Raydium LaunchLab curve fees whose platform config names someone other than a known launchpad stay signs (89 of the registry's 100 such launches): whoever that config names can change the fee once the token leaves its curve. **Pick: keep.**
+  2. Three launches have a fee whose authority no one can use (the incinerator address once, the system program's address twice). They still count as signs, though no one can change them. None of the three is trading. **Pick: leave for now.**
+  3. StonkFun's fee account is an ordinary account, not a PDA; it is in `lib/launchpad-accounts.js` in full (it has to be, to match), named in StonkFun's own public configs. The docs use short forms; the snapshot holds only launchpad ids. **Pick: fine for the public repo.**
+  4. If StonkFun moves its fee setting to a new account, its tokens show the sign again until that account is proved and added. **Pick: that is the safe direction.**
+
 - **Morning summary, 7 Dec (the night list, 6 Dec; coder).**
   - **Done, all seven items, ticked in "Night list, 6 Dec" at the top of this plan:**
     - **QA matrix:** no blockers, zero console errors. Five fixes:
@@ -1269,7 +1275,21 @@ After submitting: keep the site and the data job running. Winners are announced 
        - `c859329` the legend says "Dark edge: shows warning signs" when none trading show them (now on Pump.fun, Meteora DBC, Bonk.fun and Raydium LaunchLab alone);
        - `208dc5e` a one-token wallet's card text says "none is still trading";
        - `6dcca67` "Built with" names "mint accounts (warning signs)" in its Solana block.
-    2. [ ] The launchpad's own fee setting is a fact, not a sign (data-analyst first).
+    2. [x] **The launchpad's own fee setting is a fact, not a sign:** `f9b2ceb` (data-analyst; light QA: page text identical to main on the old snapshot, zero console errors at 1,440 and 390).
+       - **The accounts, one list in `lib/launchpad-accounts.js`, each proved on Solana:**
+         - StonkFun's fee account, named as `transfer_fee_extension_auth` in its four LaunchLab platform configs;
+         - StonkFun's Squads vault, to which that account handed the fee setting of 12 mints on 5 Dec;
+         - Raydium LaunchLab's curve authority, a PDA of its program that holds the setting until the token leaves the curve.
+         `api/` computes no signs, so there is no copy to keep in step.
+       - **Found on the way:** on the curve, the program hands the setting, when the token leaves its curve, to whatever account the launch's platform config names. Most LaunchLab configs (574 behind our launches) aren't a launchpad's. So a curve fee counts as the launchpad's only when the launch's config names one of the launchpad's own accounts; otherwise, or if that read fails, it stays a sign.
+       - **Counts (report before push):**
+         - On the 6 Dec 07:28 snapshot: tokens with signs 3 of 5 → 0 of 5. The three were all StonkFun, a 1% fee; the authority sign met 3 → 0. One fixed fee stays a fact (Raydium LaunchLab).
+         - Over all 5,743 registry launches: StonkFun 755 fee signs → 0; Raydium LaunchLab 100 → 89 (the 11 launched through StonkFun's configs clear); Meteora DBC 18 fixed fees, unchanged; Bonk.fun and Pump.fun none.
+         - The census's 280: unchanged (31 with signs, none with a fee setting); recheck test 98 of 98.
+       - **First run after the push (09:00 UTC snapshot):**
+         - 0 of 5 with signs; `launchpad_fee` all 3 (StonkFun 3, on the curve 0); "Snapshot reproduces these: yes".
+         - The StonkFun card reads "On Solana, a fact and not a warning sign: a 1% fee on every transfer; the launchpad can change it."
+         - Open points: "From item 2" under "Open questions for you".
     3. [ ] Launches under a day old are "not at the bar yet", not "dropped off" (judge fix 3).
     4. [ ] Lead with SHED's two original facts (judge fix 2).
     5. [ ] Each finding's note to one plain line (judge fix 4).
