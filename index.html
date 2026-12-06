@@ -91,9 +91,8 @@ const SPECIES={
    oldGold:['#9C7F1E','#8A6F18'],slate:['#4A5A78','#3E4C66'],aurora:['#8A4FE0','#5F62E0','#3D7BE0','#1E93B8','#0FA07A'],
    // on a dark skin the band lines and the warning signs' edge are drawn light, so they still show
    bandOnDark:'#7D8BA6',warnOnDark:'#9AA6BC',
-   // a dark skin is nearly the bark and the card's ground, so its outline is a light slate (atomiquest's pick, 5 Dec), in the
-   // scene and on the card, where it is drawn wider (cardRim): at least 3:1 against the card's ground and the bark, darker
-   // than the warning edge and never a red
+   // the light slate for a dark skin's small face lines (lips, the mouth, a shut eye), so they still show: darker than the
+   // warning edge and never a red. Its outline is dark like any skin's (atomiquest, 6 Dec: no light outline)
    edgeOnDark:'#7A87A0'
   }
  }
@@ -1265,11 +1264,12 @@ function morphOf(key,sample=false){
   extra=[...rare.slice(1),...(old&&main!=='plain'&&!rare.includes(main)?[main]:[]),...(accent?[accent]:[]),...(texture==='speckled'||texture==='pinstriped'?[texture]:[])].slice(0,2).map(k=>W(k,1)),
   head=big?W(big,0):old?`${W(rare[0],0)} ${bw}`:`${bw} ${W(main,0)}`,plain=`${head[0].toUpperCase()+head.slice(1)} gecko${extra.length?', '+extra.join(', '):''}`;
  // lines between scales, outline and limb edge: the standard green's on a green, else darks of the morph's own base;
- // on a dark skin the outline, the limb edge, the band lines and the warning edge are light
+ // on a dark skin the band lines, the warning edge and the face's small lines (hi: lips, mouth, a shut eye) are light; its
+ // outline is dark like any skin's (atomiquest, 6 Dec: no light outline round a dark gecko)
  const ln=(c,m)=>mixHex(c,'#000000',m);
  return{sample,tree,base,main,texture,accent,rare,dens,curl,pad,seed,cols,ix,geo,plain,name:plain+(rare.length?' (rare)':''),
   look:{limb:B[1],pad:PM.pads[pad],lid:has('goldHead')?PM.gold[0]:B[0],orbit:has('goldHead')?PM.gold[1]:B[1],ring:accent==='blueRings'?PM.ring:null,dark,
-   line:green?P.tileLine:ln(B[2],dark?.55:.5),edge:dark?PM.edgeOnDark:green?P.outline:ln(B[3],.35),limbEdge:dark?PM.edgeOnDark:green?P.limbEdge:ln(B[3],.25),band:dark?PM.bandOnDark:green?P.band:ln(B[3],.5),warn:dark?PM.warnOnDark:P.warn}}}
+   line:green?P.tileLine:ln(B[2],dark?.55:.5),edge:green?P.outline:ln(B[3],.35),limbEdge:green?P.limbEdge:ln(B[3],.25),hi:dark?PM.edgeOnDark:null,band:dark?PM.bandOnDark:green?P.band:ln(B[3],.5),warn:dark?PM.warnOnDark:P.warn}}}
 // the current wallet gecko's name, labelled as sample for the sample wallet; null for all of Solana
 function morphName(){if(!MORPH)return null;const tags=[MORPH.rare.length?'rare':'',MORPH.sample?'sample':''].filter(Boolean);return MORPH.plain+(tags.length?` (${tags.join(', ')})`:'')}
 const STD_LOOK={limb:P.limb,pad:P.pad,lid:P.scales[0],orbit:P.scales[1],ring:null,dark:false,line:P.tileLine,edge:P.outline,limbEdge:P.limbEdge,band:P.band,warn:P.warn},look=()=>MORPH?MORPH.look:STD_LOOK;
@@ -1663,15 +1663,15 @@ function figHead(part){if(POSE.head.front)return figFront(part);const H=POSE.hea
   c.save();c.fillStyle=lk.line;c.fill(p);c.clip(p);for(const [s,g] of by){c.fillStyle=SKC[s];c.fill(g)}c.restore()};
  // the nape, the inside of the mouth, the dropped jaw with its outline and lip, then the skull over its hinge
   scales(nk,-2-R0,-2+R0,-R0,R0);
- const lip=lk.dark?lk.edge:lk.lid;
+ const lip=lk.dark?lk.hi:lk.lid;
  if(jo>.02){c.save();c.clip(gape);jawT();tongue(c,54,8.5,19,5.5,-.04,z);c.restore();
   c.save();jawT();scales(jw,20,88,6,38);c.strokeStyle=edge;c.lineWidth=1.5/z;c.stroke(jw);c.strokeStyle=lip;c.lineWidth=2.4/z;c.stroke(lipJ);c.restore()}
  else scales(jw,20,88,6,38);
  scales(up,-26,86,-49,40);
  // the line of the mouth: the upper lip, lighter over an open mouth
- if(jo>.02){c.strokeStyle=lip;c.lineWidth=2.4/z}else{c.strokeStyle=lk.dark?lk.edge:lk.line;c.lineWidth=1.6/z}c.stroke(lipU);
+ if(jo>.02){c.strokeStyle=lip;c.lineWidth=2.4/z}else{c.strokeStyle=lk.dark?lk.hi:lk.line;c.lineWidth=1.6/z}c.stroke(lipU);
  // (smirk: the shut mouth's line turned up at its back corner, into the cheek)
- if(H.smirk){c.strokeStyle=lk.dark?lk.edge:tint(lk.edge,.95);c.lineWidth=2.6/z;c.beginPath();c.moveTo(78,9);c.quadraticCurveTo(58,15,hx,hy);c.quadraticCurveTo(hx-9,hy-2,hx-11,hy-13);c.stroke()}
+ if(H.smirk){c.strokeStyle=lk.dark?lk.hi:tint(lk.edge,.95);c.lineWidth=2.6/z;c.beginPath();c.moveTo(78,9);c.quadraticCurveTo(58,15,hx,hy);c.quadraticCurveTo(hx-9,hy-2,hx-11,hy-13);c.stroke()}
  // the head's own markings, as seen from above (head)
  c.strokeStyle=tint(P.redHi,.85);c.lineWidth=2.6/z;c.beginPath();c.moveTo(72,-17);c.lineTo(61,-24);c.stroke();
  c.fillStyle=P.nostril;c.beginPath();c.arc(77,-13,1.9,0,TAU);c.ellipse(-4,-6,2.6,3.8,0,0,TAU);c.fill();
@@ -1705,15 +1705,15 @@ function figFront(part){const H=POSE.head,lk=look(),i0=HD0,z=1.18*(H.s||1),c=ctx
  const shade=(x,y)=>{const s=Math.max(0,Math.min(1,(26-y)/90))*sN,l=Math.min(1,Math.abs(x)/56)*RW[Math.min(M-1,Math.round(s/STEP))]/2;let b=1,bd=1e9;for(let j=0;j<ht.length;j+=3){const d=(ht[j]-s)**2+(ht[j+1]-l)**2;if(d<bd){bd=d;b=ht[j+2]}}return b};
  const scales=(p,x0,x1,y0,y1)=>{const dx=1.5*r,dy=S3*r,by=new Map();for(let i=Math.floor(x0/dx);i*dx<=x1;i++)for(let j=Math.floor(y0/dy)-1;j*dy<=y1;j++){const x=i*dx,y=(j+(i&1)/2)*dy,sh=shade(x,y);let g=by.get(sh);if(!g)by.set(sh,g=new Path2D());hex(g,x,y,1,0,r*.86)}
   c.save();c.fillStyle=lk.line;c.fill(p);c.clip(p);for(const [sh,g] of by){c.fillStyle=SKC[sh];c.fill(g)}c.restore()};
- const lip=lk.dark?lk.edge:lk.lid;
+ const lip=lk.dark?lk.hi:lk.lid;
  // (wince: the mouth shut tight, a short wavy line pulled down at its corners; the face is one piece, with no line from jaw to jaw)
  if(H.wince){const f=new Path2D();f.moveTo(-52,4);f.bezierCurveTo(-58,-24,-40,-45,0,-46);f.bezierCurveTo(40,-45,58,-24,52,4);f.bezierCurveTo(54,26,26,37,0,37);f.bezierCurveTo(-26,37,-54,26,-52,4);f.closePath();
-  scales(nk,-R0,R0,22-R0,22+R0);scales(f,-58,58,-48,40);c.strokeStyle=lk.dark?lk.edge:tint(lk.edge,.9);c.lineWidth=2.6/z;c.beginPath();c.moveTo(-23,21);c.quadraticCurveTo(-19,13,-12,15);c.quadraticCurveTo(-6,18,0,15);c.quadraticCurveTo(6,12,12,15);c.quadraticCurveTo(19,13,23,21);c.stroke()}
+  scales(nk,-R0,R0,22-R0,22+R0);scales(f,-58,58,-48,40);c.strokeStyle=lk.dark?lk.hi:tint(lk.edge,.9);c.lineWidth=2.6/z;c.beginPath();c.moveTo(-23,21);c.quadraticCurveTo(-19,13,-12,15);c.quadraticCurveTo(-6,18,0,15);c.quadraticCurveTo(6,12,12,15);c.quadraticCurveTo(19,13,23,21);c.stroke()}
  else{
  scales(nk,-R0,R0,22-R0,22+R0);scales(jw,-56,56,2,40+jd);
  if(jd>.6){c.strokeStyle=edge;c.lineWidth=1.5/z;c.stroke(jw);c.fillStyle=P.mouth;c.fill(gape);c.save();c.clip(gape);const ty=1+ly*.75;tongue(c,0,ty-Math.min(9,jd*.35+3),26,Math.min(11,4+jd*.3),0,z,1);c.restore();c.strokeStyle=lip;c.lineWidth=2.4/z;c.stroke(lipJ)}
  scales(up,-58,58,-48,16);
- if(jd>.6){c.strokeStyle=lip;c.lineWidth=2.4/z}else{c.strokeStyle=lk.dark?lk.edge:lk.line;c.lineWidth=1.6/z}c.stroke(lipU)}
+ if(jd>.6){c.strokeStyle=lip;c.lineWidth=2.4/z}else{c.strokeStyle=lk.dark?lk.hi:lk.line;c.lineWidth=1.6/z}c.stroke(lipU)}
  // the head's own markings: the stripe from each nostril toward its eye, the nostrils
  c.strokeStyle=tint(P.redHi,.85);c.lineWidth=2.6/z;c.beginPath();for(const sg of [-1,1]){c.moveTo(sg*12,-3);c.lineTo(sg*19,-10)}c.stroke();
  c.fillStyle=P.nostril;c.beginPath();for(const sg of [-1,1]){c.moveTo(sg*8+1.9,2);c.arc(sg*8,2,1.9,0,TAU)}c.fill();
@@ -1930,7 +1930,7 @@ function cutLive(c,t,o){const r=TRD[t]*.86,s=TI[t]*STEP+TDS[t],u=TLT[t],e=o+1+CU
  for(let q=o+1;q<e;q+=2){const f=Math.max(0,Math.min(M-1.001,(s+CUTS[q]*r)/STEP)),a=f|0,w=f-a,l=(u+CUTS[q+1]*r)*(RW[a]?WA[a]/RW[a]:1),x=X[a]+(X[a+1]-X[a])*w+(NX[a]+(NX[a+1]-NX[a])*w)*l,y=Y[a]+(Y[a+1]-Y[a])*w+(NY[a]+(NY[a+1]-NY[a])*w)*l;if(q===o+1)c.moveTo(x,y);else c.lineTo(x,y)}}
 // the gecko's drop shadow, drawn under it (none under a pose that stands clear of the tree: cardGround draws its own)
 function shadowUnder(end){if(POSE&&POSE.sh===null)return;const sh=POSE&&POSE.sh||[4,9];ctx.save();ctx.translate(sh[0],sh[1]);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();if(HD0)figHead('sil');ctx.restore()}
-let NOLAB=false,SIL=false,CARD='token',WADDR='';
+let NOLAB=false,CARD='token',WADDR='';
 function draw(){
  HD0=POSE&&!POSE.top?Math.round(.25*Lb/STEP):0;
  if(BAKE&&!NOLAB)bakeSetup();
@@ -1942,7 +1942,7 @@ function draw(){
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
  const br=RM?0:Math.sin(time*2.1)*.035*(1+(SINCE>=0&&SINCE<3?Math.sin(Math.PI*SINCE/3):0)),end=tailEnd;
  for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i>gK&&i<=end&&end-i<Math.min(24,end-gK))WO[i]*=Math.max(.06,(end-i)/Math.min(24,end-gK));LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
- if(!SIL)shadowUnder(end);
+ shadowUnder(end);
  legs();if(HD0)figHead('edge');
  // the skin: the line between scales underneath, then every scale, coloured by what it holds
  skin(end);ctx.fillStyle=look().line;ctx.fill();
@@ -1953,7 +1953,7 @@ function draw(){
  skin(end);{const lk=look();ctx.strokeStyle=lk.dark?lk.edge:tint(lk.edge,.8);ctx.lineWidth=lk.dark?2:1.4}ctx.stroke();
  if(POSE)figLimbs(1);
  head();if(POSE)figLimbs(2);
- if(POSE&&POSE.gold&&!SIL)figMarks();
+ if(POSE&&POSE.gold)figMarks();
  if(!NOLAB)bands();
  falling();
  // scales in the tails on the ground. One the ants have carried off has no place on the scene any more (VIS 4): it can't be
@@ -2203,7 +2203,7 @@ function head(){
   if(POSE){const cx=Math.cos(ea)*13,cy=Math.sin(ea)*13,qx=ex+ux*5,qy=ey+uy*5;ctx.beginPath();ctx.moveTo(ex-cx,ey-cy);ctx.quadraticCurveTo(qx,qy,ex+cx,ey+cy);
    for(const f of [-.55,0,.55]){const k=(1-f)/2,bx=(1-k)*(1-k)*(ex-cx)+2*k*(1-k)*qx+k*k*(ex+cx),by=(1-k)*(1-k)*(ey-cy)+2*k*(1-k)*qy+k*k*(ey+cy),lx=ux+Math.cos(ea)*f*.6,ly=uy+Math.sin(ea)*f*.6,l=Math.hypot(lx,ly);
     ctx.moveTo(bx+ux*1.5,by+uy*1.5);ctx.lineTo(bx+lx/l*7,by+ly/l*7)}
-   ctx.strokeStyle=lk.dark?lk.edge:tint(P.outline,.95);ctx.lineWidth=3.4;ctx.lineCap='round';ctx.stroke();continue}
+   ctx.strokeStyle=lk.dark?lk.hi:tint(P.outline,.95);ctx.lineWidth=3.4;ctx.lineCap='round';ctx.stroke();continue}
   // orbit (its inner half reads as the brow ridge), rim, iris, vertical slit pupil, glint, then the upper lid sliding outward
   ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,0,TAU);ctx.fillStyle=lk.ring||lk.orbit;ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,sg>0?-.35:Math.PI-.35,sg>0?Math.PI+.35:TAU+.35);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
   ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
@@ -2807,16 +2807,11 @@ function geckoShot(pz=null){
  const keep={w:cv.width,h:cv.height,dpr,k,ox,oy,headA,blinkT};POSE=pz;headA=pz&&pz.headA?pz.headA*HEADT*(Math.sign(BX[M-1]-BX[ib])||1):0;blinkT=-9;tailNow();pose();
  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<M;i++){const h=(RW[i]||0)/2+(pz?250:110);x0=Math.min(x0,X[i]-h);x1=Math.max(x1,X[i]+h);y0=Math.min(y0,Y[i]-h);y1=Math.max(y1,Y[i]+h)}
  const o=document.createElement('canvas');
- // a dark skin (cardRim) is drawn in two layers: the gecko alone (SIL: no shadow, no motion marks), and the whole picture
- const dk=!!(MORPH&&MORPH.look.dark);let U=null;
- try{cv.width=Math.ceil((x1-x0)*SHOT);cv.height=Math.ceil((y1-y0)*SHOT);dpr=1;k=SHOT;ox=-x0*SHOT;oy=-y0*SHOT;NOLAB=true;SIL=dk;draw();
-  // (the second layer is the whole picture: shadow and marks, the gecko on top; cardRim draws the line between the two)
-  if(dk){U=scr('U',cv.width,cv.height);const c0=ctx;ctx=U.getContext('2d');try{ctx.setTransform(k,0,0,k,ox,oy);shadowUnder(tailEnd);if(POSE&&POSE.gold)figMarks();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(cv,0,0)}finally{ctx=c0}}
+ try{cv.width=Math.ceil((x1-x0)*SHOT);cv.height=Math.ceil((y1-y0)*SHOT);dpr=1;k=SHOT;ox=-x0*SHOT;oy=-y0*SHOT;NOLAB=true;draw();
   // trim to the drawn pixels
-  const [a,b,c,e]=drawnBox(U||cv)||[0,0,cv.width-1,cv.height-1];if(POSE&&POSE.gold&&FIG.mb)o.marks=FIG.mb.map((v,q)=>v*k+(q%2?oy-b:ox-a));
-  o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height);
-  if(U){const q=document.createElement('canvas');q.width=o.width;q.height=o.height;q.getContext('2d').drawImage(U,a,b,o.width,o.height,0,0,o.width,o.height);o.under=q}}
- finally{SIL=false;POSE=null;NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
+  const [a,b,c,e]=drawnBox(cv)||[0,0,cv.width-1,cv.height-1];if(POSE&&POSE.gold&&FIG.mb)o.marks=FIG.mb.map((v,q)=>v*k+(q%2?oy-b:ox-a));
+  o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height)}
+ finally{POSE=null;NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
  return o}
 // the wallet card's tail line (edit 18): the ends this wallet's gecko dropped by the end of its playback, DROPS as built by schedule()
 function endsTxt(){const e=DROPS.length;return e?`It has shed ${fmt(e)} tail ${e===1?'end':'ends'}.`:"It hasn't shed a tail end yet."}
@@ -2847,8 +2842,8 @@ let CARD_SURF=null;
 // where the gecko lies on a card, as large as the right of the card allows, on its pose's angle a (st: a pose that stands, upright,
 // its feet at the foot of CARD_STAND.box, never wider than mw px (CARD_STAND.wide for edit 35's poses, so a wide one and a dark skin's line stay clear of the words); 2: asleep, in the middle of CARD_STAND.lie, and at(x,y), where a point of the shot lands; 0: a pose that clings, its raised hand and gold marks clear of the words, CARD_STAND.cling); put(q) draws it there
 function cardLay(shot,a,st,mw=1e9){const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),[rx,ry,rw,rh]=st===2?CARD_STAND.lie:st?CARD_STAND.box:st===0?CARD_STAND.cling:[575,14,612,602],w=shot.width,h=shot.height,
- s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca),mw/w),R=shot.under?cardRim(shot,s):null;
- return {a,R,at:(x,y)=>[rx+rw/2+(x-w/2)*s,ry+rh/2+(y-h/2)*s],put:q=>{q.save();q.imageSmoothingQuality='high';q.translate(rx+rw/2,st===1?ry+rh-h*s/2:ry+rh/2);q.rotate(a);if(R)putGrown(q,R.pic,R);else q.drawImage(shot,-w*s/2,-h*s/2,w*s,h*s);q.restore()}}}
+ s=Math.min(rw/(w*ca+h*sa),rh/(w*sa+h*ca),mw/w);
+ return {a,at:(x,y)=>[rx+rw/2+(x-w/2)*s,ry+rh/2+(y-h/2)*s],put:q=>{q.save();q.imageSmoothingQuality='high';q.translate(rx+rw/2,st===1?ry+rh-h*s/2:ry+rh/2);q.rotate(a);q.drawImage(shot,-w*s/2,-h*s/2,w*s,h*s);q.restore()}}}
 // the gecko's pixels as put() draws them (alpha over 8: its outline, the dark skin's line, shadow and motion marks), the axis (th)
 // its plant runs along, its reach across that axis (lo, hi; t, from CARD_PLANT.C), its mean across (mid) and, in 8 px slices along
 // the axis (v, toward the head), its reach across in each
@@ -2974,31 +2969,8 @@ function cardMoss(c,F,L,mk,T){const r=mul(hsh('shed-card-plant|'+T)*4294967296|0
  q.strokeStyle=tint(P.forest[0],.7);q.lineWidth=12;q.lineJoin='round';q.stroke(p);q.restore();
  q.strokeStyle=P.forest[0];q.lineWidth=2;q.lineJoin='round';q.stroke(p);
  c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);CARD_SURF={path:p,x1:CARD_PLANT.x1,marks:Z}}
-/* a dark skin on the wallet card (follow-up to edit 20, 5 Dec): charcoal and melanistic black are 1.0 to 1.5:1 against the card's
-   ground, so at thumbnail size the gecko read as a shadow with eyes. Its light outline (look.edge, P.morph.edgeOnDark) is
-   widened outside it on the card: a layer under the gecko, its shape at the card's scale grown by CARD_RIM. Light skins keep their dark outline */
-// about 2.5 px: 1 across and along, 1 on the diagonals (atomiquest, 6 Dec: halved from about 5 px, which read as a grey band
-// round a black gecko rather than a rim)
-const CARD_RIM=[[1,'+'],[1,'x']];
 // a canvas kept between cards (several per card would otherwise be made and thrown away each time), cleared and sized
 const SCR={},scr=(id,w,h)=>{const c=SCR[id]||(SCR[id]=document.createElement('canvas'));c.width=w;c.height=h;return c};
-// a shape (a canvas's alpha) grown by about the sum of the steps' px: at each step it is drawn at four places round itself,
-// across and along (+) or on the diagonals (x), whole px apart (a fraction would make each copy a resampling, 6 times
-// slower); off is how far its corner sits up and left of the shape it was grown from
-function grow(src,steps,id){const P0=Math.ceil(steps.reduce((x,[r,t])=>x+(t==='x'?r*1.42:r),0))+1,W0=src.width+2*P0,H0=src.height+2*P0,o=scr(id,W0,H0),t=scr(id+'t',W0,H0);
- const q=o.getContext('2d'),tq=t.getContext('2d');q.drawImage(src,P0,P0);
- for(const [r,ty] of steps){tq.clearRect(0,0,t.width,t.height);tq.drawImage(o,0,0);for(const [x,y] of ty==='x'?[[r,r],[r,-r],[-r,r],[-r,-r]]:[[r,0],[-r,0],[0,r],[0,-r]])q.drawImage(t,x,y)}
- o.off=(src.off||0)+P0;return o}
-// the picture of a dark skin at the card's scale s, with the line round the gecko (CARD_RIM)
-function cardRim(shot,s){const w=Math.max(1,Math.round(shot.width*s)),h=Math.max(1,Math.round(shot.height*s)),g=scr('g',w,h);
- const gq=g.getContext('2d');gq.imageSmoothingQuality='high';gq.drawImage(shot,0,0,w,h);
- const rim=grow(g,CARD_RIM,'rim'),rq=rim.getContext('2d');
- rq.globalCompositeOperation='source-in';rq.fillStyle=P.morph.edgeOnDark;rq.fillRect(0,0,rim.width,rim.height);
- // the picture at the card's scale, in one layer: the whole picture, the line over it, the gecko over the line
- const pic=scr('pic',rim.width,rim.height);pic.off=rim.off;const pq=pic.getContext('2d');pq.imageSmoothingQuality='high';
- pq.drawImage(shot.under,rim.off,rim.off,w,h);pq.drawImage(rim,0,0);pq.drawImage(g,rim.off,rim.off);return {w,h,pic,rim,g}}
-// a layer made by grow(), in the card's frame turned and centred on the gecko
-const putGrown=(c,L,R)=>c.drawImage(L,-R.w/2-L.off,-R.h/2-L.off);
 function drawWalletCard(shot){
  const c=c2,now=Date.now(),n=toks.length,alive=toks.filter(t=>!(t.D<=DAYS)),unk=alive.filter(t=>t.unk).length,dead=n-alive.length,sample=WSAMPLE;
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
