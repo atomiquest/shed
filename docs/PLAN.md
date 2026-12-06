@@ -814,10 +814,10 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
    6. ~~Rate limit on wallet lookups~~ **Not now (atomiquest, 6 Dec):** no Firewall rule on `/api/wallet`. If lookups ever spike (Vercel's Analytics or the function logs will show it), revisit.
    - **Spend:** Vercel's default team budget is $200 on all metered resources, notifications at 50, 75 and 100%, "Pause production deployments" off (checked by OG SHED, 6 Dec). The pause stays off; atomiquest decides whether to lower the amount for earlier alerts.
 
-39. **A tagline with a pull** (atomiquest, 6 Dec: "Solana's long tail, drawn as a gecko" sounds flat; picked a combination of OG SHED's options 1 to 3). **Storyteller checks the rhythm, coder places it; light QA.**
-   - **The line, three short sentences:** "Every launch is a scale. The gecko sheds the dead. The long tail doesn't last long." Option 1's mechanic, option 2's shedding, option 3's hook (already the X post's and `og:description`'s first sentence, edit 37). Not at Solana's expense: it names launches, the gecko and the long tail.
-   - **Where:** the link-preview image (`scripts/og-image.mjs`, `LINE`, three lines under the wordmark, then regenerate `assets/og-image.png` and check it on X's card); the README's first line; `docs/submission.md`'s first line; the page's `<title>`, `og:title` and `twitter:title` as "SHED: the gecko that sheds dead tokens" (option 2, short enough for a tab and a card title). CLAUDE.md's and the designer's own descriptions stay as they are (they describe, for the team).
-   - Keep `og:image:alt` describing the picture; update it if the picture's words change.
+39. **A tagline with a pull** (atomiquest, 6 Dec: "Solana's long tail, drawn as a gecko" sounds flat; after two rounds of options, atomiquest picked "The long tail doesn't last long."). **Storyteller checks the small line, coder places them; light QA.**
+   - **The hook:** "The long tail doesn't last long." (already the X post's and `og:description`'s first sentence, edit 37). **The small line under it,** for people who haven't seen SHED: "Every launchpad token is a scale on one gecko." Neither knocks Solana.
+   - **Where:** the link-preview image (`scripts/og-image.mjs`, `LINE`: the hook large under the wordmark, the small line smaller; regenerate `assets/og-image.png`, check the card on X); the README's and `docs/submission.md`'s first line (the hook, then the small line); the page's `<title>`, `og:title` and `twitter:title`: "SHED: The long tail doesn't last long". CLAUDE.md's and the designer's own descriptions stay as they are (they describe, for the team).
+   - Keep `og:image:alt` describing the picture; update it for the new words.
 
 **Working style until the look is final (atomiquest, 5 Dec: too many judge reviews waste time before anything is polished).**
 - **No more judge reviews** until atomiquest calls the look final; then one, before the video. No other review rounds either.
