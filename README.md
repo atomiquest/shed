@@ -2,7 +2,7 @@
 
 **The long tail doesn't last long.**
 
-Listings forget the dead after about a week. Solana launchpads make new tokens all day, and most soon stop trading. SHED follows launches from their first days and draws every one, the dead included, as a gecko clinging to a tree. Each scale is one Solana launchpad token: it climbs the back while the token trades and falls into the tail when it stops.
+SHED draws Solana's launchpad tokens as a gecko clinging to a tree. Each scale is one Solana launch. It climbs the gecko's back while the token trades and falls into the tail when it stops. SHED follows launches from their first days, so the dead stay counted. Launchpads make new tokens all day, and most soon stop trading.
 
 Live: https://shedgecko.app (shedgecko.vercel.app still serves the same site)
 
