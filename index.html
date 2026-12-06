@@ -2564,7 +2564,9 @@ function ants(){
     if(tp<t1){y=Y+(yo-Y)*(tp-tk)/co;hy=yo>Y?1:-1}else{x=X-dx*v*(tp-t1);y=yo;hx=-dx;hy=0}}
    // the belly faces the ground as it walks, and the bark it climbs
    const w=m*9;ANT[w]=x;ANT[w+1]=y;ANT[w+2]=hx;ANT[w+3]=hy;ANT[w+4]=sg>0?-hy:hy;ANT[w+5]=sg>0?hx:-hx;ANT[w+6]=load;ANT[w+7]=s/CARRY.step+a*.37;ANT[w+8]=a*1.7+c.di;m++}}
- if(!m)return;
+ if(m)antPaint(m)}
+// the first m ants of ANT, as laid out above, on ctx (the token card's ants too, design edit 49)
+function antPaint(m){
  const F=ANTF;ctx.lineCap='round';ctx.lineJoin='round';
  // the far legs, behind the body
  ctx.lineWidth=.85;ctx.strokeStyle=P.antFar;ctx.beginPath();for(let j=0;j<m;j++)antLegs(j,true);ctx.stroke();
@@ -2912,19 +2914,97 @@ function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam},
 // counted whatever the case, as before, while every ticker is shown as CoinGecko gives it (atomiquest, 6 Dec)
 let tickFor=null,tickN=new Map();
 function tickCount(tk){const src=MODE==='wallet'?toks:ALL;if(tickFor!==src){tickFor=src;tickN=new Map();for(const x of src){const k=x.tick.toUpperCase();tickN.set(k,(tickN.get(k)||0)+1)}}return tickN.get(String(tk).toUpperCase())||1}
-function drawCard(t,logo){cwStart();
- const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L,ny=!dd&&!!t.ny,pl=dd||ny;// ny: not at the bar yet, on the back: the scene's pale ring (skin inside, pale round it, no crack)
- c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
- const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
- leaf(c,-40,690,520,150,-1.05,P.leaves[0]);leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
- c.fillStyle=tint(P.cardShadow,.35);c.beginPath();c.ellipse(250,dd?505:480,135,16,0,0,TAU);c.fill();
- const uk=!pl&&t.unk;c.save();c.translate(250,dd?345:305);hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=ny?P.pale:pl?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=ny?P.scales[1]:pl?P.pale:uk?P.scales[1]:P.red;c.fill();
+/* ---------- design edit 49 (atomiquest, 6 Dec; direction 3 of docs/research/art/2026-12-06-card-directions.jpg): the gecko reacts ----------
+   The token card's picture is SHED's own gecko (tokenShot: never a wallet's morph) on a branch before its tree, in a card pose with
+   the token's own scale. Still trading: proud (flexing or hands on hips beside its scale on the branch, or pointing up at it held
+   high), the scale red and glowing. Dropped off: it can't look (covering one eye) or it sleeps, while three of the scene's ants
+   (edit 30's drawing, antPaint, TOKA.s times the size) carry its pale, cracked scale away along the branch. Not at the bar yet: crouched,
+   reaching a finger toward its small pale ringed scale. Liquidity unknown: thinking, a finger to its chin, its red-ringed scale held
+   in the hand across its chest. Warning signs: the scale's dark edge, as on the scene. The pose is picked from the token's mint, so
+   a token's card is always the same; the gecko, the tree and the branch carry no data, the scale carries the token's state */
+// two poses built from the card poses for the states no pose fitted: the crouch (edit 35) reaching out a finger, without its
+// "shh"; covering one eye (edit 35) with the hand at its chin instead, both eyes open
+const TOKV={curious:{...POSES[8],name:'crouched, reaching a finger toward its scale',
+  limbs:{...POSES[8].limbs,fO:{a:[-22,-34,-30],L:1.6,z:1.55,pt:2,pl:1,W:[27,17]}},gold:[['rays','head',100,-104,14,40,30,110,3]]},
+ think:{...POSES[6],name:'thinking, a finger to its chin',lean:.04,head:{face:'O',front:1,tilt:.14,lid:.34,brow:.16,eye:1.04},
+  limbs:{...POSES[6].limbs,fO:{to:[[0,24,54],100,1],L:1.8,z:1.5,pt:2,pl:.9,W:[27,19],over:2}},gold:[]}};
+// per state: the poses a mint picks from (POSES' index or TOKV's key). Per pose: the gecko's height on the card at most (h), between
+// box's two x (it never reaches the words at x 500), the middle of its hind feet at x where it fits (a lying pose: its middle);
+// the branch's top (by, else TOKB.y); and its scale: r across to a point, held at a hand or digit (sc, offset dx, dy in the
+// gecko's own pixels), standing on the branch beside its feet (on: -1 on its left) or under a digit (onAt), or carried off (ants)
+const TOKP={alive:[1,2,3],dead:[6,4],ny:['curious'],unk:['think']},
+ TOKL={1:{h:400,box:[150,470],x:318,on:-1,r:44},2:{h:400,box:[96,470],x:300,sc:'fOp',dx:-62,dy:-44,r:46},3:{h:400,box:[150,470],x:318,on:-1,r:44},
+  6:{h:390,box:[196,470],x:350,ants:1,r:38},4:{h:330,box:[196,470],x:330,by:424,ants:1,r:38},
+  curious:{h:300,box:[56,470],x:330,onAt:'fOp',dx:-8,r:26},think:{h:400,box:[60,470],x:270,sc:'fT',dx:6,dy:-6,r:40}},
+ TOKB={y:494,h:46,x1:478},TOKA={s:3.1,gap:21,x:16};
+// the state as drawCard reads it (dropped off, not at the bar yet, liquidity unknown, else still trading) and the mint's pose for it
+const tokPose=t=>{const st=t.D<=(t.series?DAYS:T)?'dead':t.ny?'ny':t.unk?'unk':'alive',L=TOKP[st];return {st,key:L[hsh('shed-token-pose|'+(t.mint||t.tick+'|'+t.L))*L.length|0]}};
+// the token's scale at (x, y), r across to a point: the card's big scale as it was before (its logo, rim, crack), at this size; warning signs, a
+// dark edge round the outside, as on the scene; a scale still trading glows
+function tokScale(c,x,y,r,s,logo,warn){const dd=s==='dead',ny=s==='ny',pl=dd||ny,uk=s==='unk',z=r/138;
+ if(s==='alive'){const g=c.createRadialGradient(x,y,r*.4,x,y,r*2.2);g.addColorStop(0,tint(P.redHi,.6));g.addColorStop(.5,tint(P.redHi,.3));g.addColorStop(1,tint(P.redHi,0));c.fillStyle=g;c.fillRect(x-r*2.2,y-r*2.2,r*4.4,r*4.4)}
+ c.save();c.translate(x,y);c.scale(z,z);
+ if(warn){hexPath(c,155+3.5/z);c.lineJoin='miter';c.lineWidth=7/z;c.strokeStyle=STD_LOOK.warn;c.stroke()}
+ hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=ny?P.pale:pl?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=ny?P.scales[1]:pl?P.pale:uk?P.scales[1]:P.red;c.fill();
  if(logo){c.save();hexPath(c,136);c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=280/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
   hexPath(c,138);c.lineWidth=pl?30:34;c.strokeStyle=pl?P.pale:P.red;c.stroke();hexPath(c,119);c.lineWidth=3;c.strokeStyle=pl?P.paleShade:P.redHi;c.stroke()}
  else if(!uk&&!ny){c.save();c.translate(-26,-22);hexPath(c,74);c.fillStyle=pl?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
- if(dd){c.strokeStyle=P.crack;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-20,-125);c.lineTo(6,-52);c.lineTo(-16,3);c.lineTo(22,60);c.lineTo(6,127);c.moveTo(6,-52);c.lineTo(62,-25);c.moveTo(-16,3);c.lineTo(-70,25);c.stroke()}
+ if(dd){c.strokeStyle=P.crack;c.lineWidth=Math.max(5,2/z);c.lineCap='round';c.beginPath();c.moveTo(-20,-125);c.lineTo(6,-52);c.lineTo(-16,3);c.lineTo(22,60);c.lineTo(6,127);c.moveTo(6,-52);c.lineTo(62,-25);c.moveTo(-16,3);c.lineTo(-70,25);c.stroke()}
  else if(!logo&&!uk&&!ny){c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[48,34,17],[-56,54,12],[64,-62,10],[-66,-34,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
- c.restore();
+ c.restore()}
+// the tree behind (a trunk of the scene's bark in flat dark foliage, as forest light draws it) and the branch the gecko is on, left
+// of the words; the same on every token card, so the tree is painted once (TOKT). The tree gets the scene's soft edge (cardEdge, edit
+// 48) with the page colour under it; the branch is in front of it
+let TOKT=null;
+function tokTree(c){if(TOKT){c.setTransform(1,0,0,1,0,0);c.drawImage(TOKT,0,0);return}const r=mul(hsh('shed-token-tree')*4294967296|0),o=scr('plant',1200,630),q=o.getContext('2d');
+ q.setTransform(1,0,0,1,0,0);q.fillStyle=P.forest[0];q.fillRect(0,0,560,630);
+ for(let n=0;n<26;n++){const x=r()*560-20,y=r()*660-20,l=50+r()*80;leaf(q,x,y,l,l*.28,r()*TAU,P.forest[1+(n%2)])}
+ q.save();q.beginPath();for(let y=-10;y<=640;y+=10)q.lineTo(150+5*Math.sin(y/90),y);for(let y=640;y>=-10;y-=10)q.lineTo(372+5*Math.sin(y/110+2),y);q.closePath();q.clip();
+ q.fillStyle=P.bark;q.fillRect(130,-10,260,660);q.save();q.translate(130,-10);barkTex(q,r,260,660);q.restore();
+ const g=q.createLinearGradient(146,0,378,0);for(const [u,a] of [[0,.45],[.24,0],[.76,0],[1,.5]])g.addColorStop(u,tint(P.dusk,a));q.fillStyle=g;q.fillRect(130,-10,260,660);q.restore();
+ q.strokeStyle=P.barkFissure;q.lineWidth=2;q.beginPath();for(let y=-10;y<=640;y+=10)q.lineTo(150+5*Math.sin(y/90),y);q.stroke();q.beginPath();for(let y=-10;y<=640;y+=10)q.lineTo(372+5*Math.sin(y/110+2),y);q.stroke();
+ // under the words the card stays as it was: the tree fades out left of them
+ const m=q.createLinearGradient(420,0,500,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'#000');q.globalCompositeOperation='destination-out';q.fillStyle=m;q.fillRect(420,0,780,630);q.globalCompositeOperation='source-over';
+ const t=document.createElement('canvas');t.width=1200;t.height=630;const tc=t.getContext('2d');tc.fillStyle=P.ground;tc.fillRect(0,0,1200,630);tc.drawImage(o,0,0);cardEdge(tc);TOKT=t;c.setTransform(1,0,0,1,0,0);c.drawImage(t,0,0)}
+function tokBranch(c,y,fa,fb){const r=mul(hsh('shed-token-branch')*4294967296|0),o=scr('plant',1200,630),q=o.getContext('2d'),{h,x1}=TOKB,p=new Path2D();
+ p.moveTo(-20,y);for(let x=-20;x<=x1+30;x+=6)p.lineTo(x,y+1.2*(1+Math.sin(x/41)));for(let x=x1+30;x>=-20;x-=6)p.lineTo(x,y+h+1.5*Math.sin(x/53));p.closePath();
+ q.setTransform(1,0,0,1,0,0);q.save();q.clip(p);q.fillStyle=P.bark;q.fillRect(-20,y-4,x1+60,h+12);q.save();q.translate(-20,y+h+6);q.rotate(-Math.PI/2);barkTex(q,r,h+12,x1+60);q.restore();
+ {const g=q.createLinearGradient(0,y,0,y+h);g.addColorStop(0,tint(P.dusk,0));g.addColorStop(1,tint(P.dusk,.55));q.fillStyle=g;q.fillRect(-20,y-4,x1+60,h+12)}
+ if(fb>fa){q.fillStyle=tint(P.shadow,.42);q.beginPath();q.ellipse((fa+fb)/2,y+6,(fb-fa)/2+12,5,0,0,TAU);q.fill()}q.restore();
+ q.strokeStyle=P.barkFissure;q.lineWidth=2;q.lineJoin='round';q.stroke(p);
+ const m=q.createLinearGradient(x1-60,0,x1+10,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'#000');q.globalCompositeOperation='destination-out';q.fillStyle=m;q.fillRect(x1-60,0,1260-x1,630);q.globalCompositeOperation='source-over';
+ c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0)}
+// three ants in single file walking off to the left along the branch, the middle one with the scale held up over its head as the
+// scene's ants hold theirs (ANTF.scale), here larger than life so it reads; x: the front ant's head. Drawn as the scene draws its
+// ants (antPaint) on the card's canvas at TOKA.s times their size, still: legs mid-stride, antennae at rest. Returns the scale's
+// place: over the middle ant's head, its flat underside on its jaws (4.3 units ahead of its middle, 8.2 over its feet)
+function tokAnts(c,x,by){const s=TOKA.s,g=TOKA.gap,x0=x/s+6.1,y0=(by+1)/s,keep={ctx,time};
+ try{ctx=c;time=0;c.save();c.setTransform(s,0,0,s,0,0);
+  for(let a=0;a<3;a++){const w=a*9;ANT[w]=x0+a*g;ANT[w+1]=y0;ANT[w+2]=-1;ANT[w+3]=0;ANT[w+4]=0;ANT[w+5]=1;ANT[w+6]=a===1?3:0;ANT[w+7]=.18+a*.43;ANT[w+8]=a*1.7+.6}
+  antPaint(3)}
+ finally{c.restore();({ctx,time}=keep)}
+ return [(x0+g-2.6)*s,(y0-8.2)*s]}
+function tokPic(c,t,logo){c.save();try{tokDraw(c,t,logo)}finally{c.restore()}}
+function tokDraw(c,t,logo){const {st,key}=tokPose(t),L=TOKL[key],pz=TOKV[key]||POSES[key],shot=tokenShot(pz),warn=st!=='dead'&&st!=='ny'&&!!t.warn,sc=(x,y,r)=>tokScale(c,x,y,r,st,logo,warn);
+ c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
+ tokTree(c);{const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630)}
+ leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
+ // the gecko: its feet (or, asleep, its belly) on the branch, as large as its place allows
+ const by=L.by||TOKB.y,at=shot.at,[xl,xr]=L.box,s=Math.min(L.h/shot.height,(xr-xl)/shot.width),gy=pz.lay?shot.gy:shot.height,mid=pz.lay?shot.width/2:(at.hO[0]+at.hT[0])/2,
+  X0=Math.max(xl,Math.min(xr-shot.width*s,L.x-mid*s)),Y0=by+(pz.lay?0:CARD_STAND.sink)-gy*s,P2=a=>[X0+a[0]*s,Y0+a[1]*s],
+  fx=pz.lay?[]:[at.hO,at.hT].map(a=>P2(a)[0]),fa=Math.min(...fx)-30,fb=Math.max(...fx)+30,h=Math.sin(Math.PI/3);
+ tokBranch(c,by,fa,fb);
+ c.save();c.imageSmoothingQuality='high';c.drawImage(shot,X0,Y0,shot.width*s,shot.height*s);c.restore();
+ // the scale: on the branch, carried off, or held
+ if(L.on)sc((L.on<0?fa:fb)+L.on*L.r,by+1-L.r*h,L.r);
+ if(L.onAt)sc(P2(at[L.onAt])[0]+L.dx*s,by+1-L.r*h,L.r);
+ if(L.ants){const [x,y]=tokAnts(c,TOKA.x,by);sc(x,y-L.r*h+1,L.r)}
+ if(L.sc){const [x,y]=P2(at[L.sc]);sc(x+L.dx*s,y+L.dy*s,L.r)}
+ c.setTransform(1,0,0,1,0,0)}
+function drawCard(t,logo){cwStart();
+ const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L,ny=!dd&&!!t.ny,pl=dd||ny;// ny: not at the bar yet, on the back: the scene's pale ring (skin inside, pale round it, no crack)
+ // the picture: the gecko reacts to the token's own scale (design edit 49)
+ tokPic(c,t,logo);c.textAlign='left';
  logoMark(c,502,97,33.75);
  c.textBaseline='alphabetic';c.fillStyle=P.ink;{const tk=cash(t.tick);fitFont(c,tk,640,88,800,'Anybody');c.fillText(tk,500,205)}
  // design edit 47 (atomiquest, 6 Dec): fewer words, "Solana" once (in the footer). The copycat count is by ticker, whatever the
@@ -3145,6 +3225,25 @@ function geckoShot(pz=null){
   o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height)}
  finally{POSE=null;NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
  return o}
+/* design edit 49: a token card's gecko is SHED's own (no wallet morph) in a card pose, and the same on every card whatever data is
+   shown, so a token's card never changes: the standard spine and tail curl (build), its skin tiled as for a gecko with no tokens
+   over the week's bands, no token on its back, its whole tail, still (no breath, head straight, eyes open). The scene's spine,
+   tiling and playback are put back as they were (the playback runs on), and each pose is drawn once a visit (TSHOT). Returns a
+   picture like geckoShot's, with at: each wrist or ankle and held-out digit (FIG.at) and the head, in the picture's pixels */
+const TSHOT=new Map(),TOKG_BANDS=BASE.filter(b=>b[0]<=168);
+function tokenShot(pz){if(TSHOT.has(pz))return TSHOT.get(pz);
+ const S={Lb,ib,M,BX,BY,RW,Ltot,ipv,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,iHip,iSh,iB,BNX,BNY,KAP,HK,gMaxY,G0:{ctrl:G.ctrl,ground:G.ground,h:G.h},MORPH,SKC,toks,ND,BANDS,HB,HL,HS,HTOP,MK,dBody,dTail,tileN,TI,TSS,TKD,TSH,TCUT,TCUT0,occ,tokTile,TLT,TRD,TDS,TU,TR0,TDS0,CUTS,TT,TE,SEGL,PL,WP,B0,NEND,ROWS,TROW,NBR,PNB,PO,MKF,PZ,PN,SKV,
+  T,p,pX,time,hover,headA,blinkT,w:cv.width,h:cv.height,dpr,k,ox,oy},F0={...FIG},o=document.createElement('canvas');
+ try{MORPH=null;build();toks=[];ND=0;BANDS=TOKG_BANDS;HB=BANDS.map(b=>b[0]);HL=HB.map(a=>Math.log1p(a));HS=1/(HB.length-.25);HTOP=Math.log1p(HB[HB.length-1]);tiles();toks=S.toks;
+  T=0;p=-1;pX=Infinity;time=0;hover=-1;POSE=pz;headA=0;blinkT=-9;FIG.at={};tailNow();pose();
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<M;i++){const h=(RW[i]||0)/2+250;x0=Math.min(x0,X[i]-h);x1=Math.max(x1,X[i]+h);y0=Math.min(y0,Y[i]-h);y1=Math.max(y1,Y[i]+h)}
+  cv.width=Math.ceil((x1-x0)*SHOT);cv.height=Math.ceil((y1-y0)*SHOT);dpr=1;k=SHOT;ox=-x0*SHOT;oy=-y0*SHOT;NOLAB=true;draw();
+  const [a,b,c,e]=drawnBox(cv)||[0,0,cv.width-1,cv.height-1];if(POSE.lay)o.gy=FIG.ly*k+oy-b;
+  o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height);
+  const px=([x,y,s])=>[x*k+ox-a,y*k+oy-b,s];o.at={head:px([X[HD0],Y[HD0],FIG.fs])};for(const q in FIG.at)o.at[q]=px(FIG.at[q])}
+ finally{POSE=null;NOLAB=false;({Lb,ib,M,BX,BY,RW,Ltot,ipv,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,iHip,iSh,iB,BNX,BNY,KAP,HK,gMaxY,MORPH,SKC,toks,ND,BANDS,HB,HL,HS,HTOP,MK,dBody,dTail,tileN,TI,TSS,TKD,TSH,TCUT,TCUT0,occ,tokTile,TLT,TRD,TDS,TU,TR0,TDS0,CUTS,TT,TE,SEGL,PL,WP,B0,NEND,ROWS,TROW,NBR,PNB,PO,MKF,PZ,PN,SKV,T,p,pX,time,hover,headA,blinkT,dpr,k,ox,oy}=S);
+  Object.assign(G,S.G0);for(const q in FIG)if(!(q in F0))delete FIG[q];Object.assign(FIG,F0);cv.width=S.w;cv.height=S.h;tailNow();pose();draw()}
+ TSHOT.set(pz,o);return o}
 // the wallet card's tail line (edit 18): the ends this wallet's gecko dropped by the end of its playback, DROPS as built by schedule()
 // item 6 (storyteller, 6 Dec): "one tail end", not "1"; s: the subject ("The gecko" in a one-token wallet's card text)
 function endsTxt(s='It'){const e=DROPS.length;return e?`${s} has shed ${e===1?'one tail end':`${fmt(e)} tail ends`}.`:`${s} hasn't shed a tail end yet.`}
