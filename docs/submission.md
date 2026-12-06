@@ -69,7 +69,7 @@ In short: "How Solana is used" in the README; every read: "Solana reads in full"
 
 ### Links
 
-- Live: https://shedgecko.vercel.app
+- Live: https://shedgecko.app
 - Repository: https://github.com/atomiquest/shed
 - Demo video (up to 3 minutes): **[to add]**
 - Screenshots: **[to add]**

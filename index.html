@@ -12,10 +12,10 @@
 <meta name="description" content="The long tail doesn't last long. A sample of Solana launchpad tokens, each a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SHED">
-<meta property="og:url" content="https://shedgecko.vercel.app/">
+<meta property="og:url" content="https://shedgecko.app/">
 <meta property="og:title" content="SHED: Solana's long tail">
 <meta property="og:description" content="The long tail doesn't last long. A sample of Solana launchpad tokens, each a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
-<meta property="og:image" content="https://shedgecko.vercel.app/assets/og-image.png">
+<meta property="og:image" content="https://shedgecko.app/assets/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SHED: Solana's long tail">
 <meta name="twitter:description" content="The long tail doesn't last long. A sample of Solana launchpad tokens, each a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
-<meta name="twitter:image" content="https://shedgecko.vercel.app/assets/og-image.png">
+<meta name="twitter:image" content="https://shedgecko.app/assets/og-image.png">
 <meta name="twitter:image:alt" content="A green day gecko covered in small tiled scales climbs a dark bark tree trunk on a diagonal, its long tail ending in a curl. On the left, the wordmark SHED in heavy green capitals, its D a scale with a hole and a golden gecko eye looking out of it, and the words: Solana's long tail, drawn as a gecko.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -323,7 +323,8 @@ window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};
 function bare(e){try{var u=new URL(e.url);e.url=u.origin+u.pathname}catch(x){e.url=location.origin+'/'}return e}
 window.va('beforeSend',bare);window.si('beforeSend',bare);
 ['/_vercel/insights/script.js','/_vercel/speed-insights/script.js'].forEach(function(src){var s=document.createElement('script');s.defer=true;s.src=src;document.head.appendChild(s)})})();
-/* Visit counts with GoatCounter (totals only), on the live site alone: never on localhost or a Vercel preview.
+/* Visit counts with GoatCounter (totals only), on the live site alone (shedgecko.app and shedgecko.vercel.app, which serve the same page):
+   never on localhost or a Vercel preview.
    count.js marks a visit as a bot (b=150) when window.phantom exists, a check for the old PhantomJS headless browser;
    the Phantom wallet sets window.phantom.solana on every page, so in that one case count.js's other checks are run
    instead (Nightmare 151, Selenium 152, webdriver 153, else 0); PhantomJS's own callPhantom or _phantom keep 150.
@@ -332,7 +333,7 @@ window.va('beforeSend',bare);window.si('beforeSend',bare);
    nothing happens. gcEvent also hands each name to Vercel's Web Analytics, where that is loaded (above). */
 (function(){var q=[],gc=function(n){q&&q.push(n)};
 window.gcEvent=function(n){if(window.va)try{window.va('event',{name:n})}catch(e){}gc(n)};
-if(location.hostname!=='shedgecko.vercel.app'){q=null;return}
+var h=location.hostname;if(h!=='shedgecko.app'&&h!=='shedgecko.vercel.app'){q=null;return}
 window.goatcounter={no_onload:true,no_events:true};
 var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.setAttribute('data-goatcounter','https://shedgecko.goatcounter.com/count');
 s.onload=function(){var g=window.goatcounter;if(!g||typeof g.get_data!=='function'||typeof g.count!=='function'){q=null;return}
@@ -2750,7 +2751,10 @@ const CARDS=new Map(),CPART=new Map(),cPart=t=>SF.cardPart(t.mint,CARDS_AT.parts
 function cardDetails(t){const i=cPart(t);if(!CARDS.has(i))CARDS.set(i,fetch(`data/${CARDS_AT.dir}/${i}.json`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{let m=null;try{m=j&&j.part===i?SF.cardMap(j):null}catch(e){}if(m)CPART.set(i,m);else CARDS.delete(i)}));return CARDS.get(i)}
 function cardFill(t){const m=t&&t.cd&&CPART.get(cPart(t));if(m){const e=m.get(t.mint)||{};t.img=logoUrl(e.img);t.pool=poolId(e.p);t.cd=false}}
 const MINT_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-function shareUrl(t){const base=location.origin+location.pathname,m=t&&!isSample()&&String(t.mint||'');
+/* the address posts link to (edit 38.4): from the live site always https://shedgecko.app/, also when the visit came in on
+   shedgecko.vercel.app (the same page); a preview or localhost links to itself */
+function siteUrl(){const h=location.hostname;return h==='shedgecko.app'||h==='shedgecko.vercel.app'?'https://shedgecko.app/':location.origin+location.pathname}
+function shareUrl(t){const base=siteUrl(),m=t&&!isSample()&&String(t.mint||'');
  const inScene=m&&MINT_RE.test(m)&&(MODE!=='wallet'||ALL.some(x=>x.mint===m)),q=[inScene?`t=${m}`:'',PH()?`p=${PERD.k}`:''].filter(Boolean).join('&');return q?`${base}?${q}`:base}
 /* ---------- posts on X (design edits 13 and 14; the words are the storyteller's, 4 Dec) ----------
    one sentence, a blank line, the link, a blank line, the credit, all in the intent's text (with &url= X would put the link
@@ -3018,7 +3022,7 @@ function drawWalletCard(shot){
  {const mo=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1),ar=/^[aeiou]/i.test(mo)?'an':'a',my=WOWN?'my':'its',My=WOWN?'My':'Its';
   setPost(sample?`SHED's sample wallet is made up, and it grew ${ar} ${mo}. A real wallet grows its own.`
    :`${WOWN?'My':'This'} wallet grew ${ar} ${mo}. ${n===1?`${My} one launchpad token ${dead?'dropped off':unk?'is trading now':'is still trading'}.`:`${dead?fmt(dead):'None'} of ${my} ${fmt(n)} launchpad tokens dropped off.`} ${My} gecko ${DROPS.length?`has shed ${fmt(DROPS.length)} tail ${DROPS.length===1?'end':'ends'}`:"hasn't shed a tail end yet"}. What does yours look like?`,
-   location.origin+location.pathname,!sample,false)}
+   siteUrl(),!sample,false)}
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=false}
 /* ---------- the gecko card: the launches SHED followed at the end of their playback, the closing sentence, October's finding and the
    snapshot time (freeze part 2, item 6). Every figure is computed here from the snapshot and the 30-day summary. ---------- */

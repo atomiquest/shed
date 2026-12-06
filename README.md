@@ -4,7 +4,7 @@
 
 Solana's long tail, drawn as a gecko.
 
-Live: https://shedgecko.vercel.app
+Live: https://shedgecko.app
 
 Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Data & Media track). All of SHED was built from 1 December 2026 onwards.
 

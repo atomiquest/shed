@@ -1,6 +1,6 @@
 # SHED demo script (first draft 3 Dec; brought up to the page on 5 Dec)
 
-Freeze queue item 9, updated for judge review #3, pick 10. This script follows the page as it is on https://shedgecko.vercel.app after design edit 21 (top bar, "What SHED found", survival in two tabs, How we count in folds, the "Built with" footer) and judge review #3's fixes: the Holm-corrected launchpad comparison, the running sentence that counts red and pale scales apart, the 24-hour liquidity finding and its line on the gecko card, and no GeckoTerminal credit on the sample wallet's made-up cards. It needs nothing new in the build. What it would like but the page can't show is under "Open questions for you". Two design edits still to come (22 and 23) will change the scene before the recording on 13 Dec; the shots are worded to survive them, and "Re-check after design edits 22 and 23" at the end lists what to look at again.
+Freeze queue item 9, updated for judge review #3, pick 10. This script follows the page as it is on https://shedgecko.app after design edit 21 (top bar, "What SHED found", survival in two tabs, How we count in folds, the "Built with" footer) and judge review #3's fixes: the Holm-corrected launchpad comparison, the running sentence that counts red and pale scales apart, the 24-hour liquidity finding and its line on the gecko card, and no GeckoTerminal credit on the sample wallet's made-up cards. It needs nothing new in the build. What it would like but the page can't show is under "Open questions for you". Two design edits still to come (22 and 23) will change the scene before the recording on 13 Dec; the shots are worded to survive them, and "Re-check after design edits 22 and 23" at the end lists what to look at again.
 
 **Changed on 5 Dec (pick 10).** The proof beat now opens on "What SHED found" and reads the 24-hour liquidity finding; the October figures move to the "A month later" tab; the fair-survival sentence comes from the "Which launches" fold and the endpoints from the "Built with" footer. The running sentence is named in beat 2. The wallet comparison says "by trading alone". The close shows the gecko card and names what comes next (30-day figures on 31 December) and Helius for the Solana reads. The first screen no longer carries the October finding, so the hook's figure is spoken over the first screen and shown later in beat 3. Stale README pointers now go to the README's sections or `docs/METHOD.md`. Voice-over cut from about 450 words to about 400.
 
@@ -25,7 +25,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 2. **Motion on.** Turn reduced motion off in the system for the main take (macOS: System Settings, Accessibility, Display, Reduce motion). See "Reduced motion and fallback takes" for the other case.
 3. **Same data for every take.** Check the line under the timeline ("SHED follows a sample: up to [N] launches an hour on each launchpad, picked at random times. Live CoinGecko data as of [date, time] UTC."). The data refreshes during the day, so record all takes within one snapshot: start soon after a refresh has landed and check the "as of" time before each take. If it changes between takes, don't splice those takes together. Write the "as of" time down: it is the snapshot every spoken figure belongs to.
 4. **Warm the wallet.** Look up the wallet you'll use once, a few minutes before the take. The server keeps the answer for 15 minutes, so the recorded lookup answers quickly. It is still the real lookup.
-5. **Set the opening frame.** Load https://shedgecko.vercel.app. The period picker is on "Last week". The playback starts by itself once the gecko is on screen, so click **Pause**, then drag the timeline thumb all the way to the left. The button now reads **Play**, the gecko's back is bare and its tail empty. Scroll to the very top.
+5. **Set the opening frame.** Load https://shedgecko.app. The period picker is on "Last week". The playback starts by itself once the gecko is on screen, so click **Pause**, then drag the timeline thumb all the way to the left. The button now reads **Play**, the gecko's back is bare and its tail empty. Scroll to the very top.
 6. **Pick the card in advance.** Names and tickers are shown exactly as their creators wrote them. Hover a few red scales on the back at the end of the playback and pick one whose name is fine to broadcast (see shot 2.5).
 7. **Rehearse the gecko card.** In shot 5.1 "Share this gecko" only works at the end of the playback. Try the clicks once before the take.
 8. **Record picture first, voice second.** Read the figures from the recorded frames, so the words match the screen exactly.
@@ -162,7 +162,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 ### End card (2:45–2:52)
 
 - Bark-brown ground, the SHED wordmark (the scale eye), and:
-  - shedgecko.vercel.app
+  - shedgecko.app
   - github.com/atomiquest/shed
   - "On-chain data powered by" with `assets/GT-Lockup-1.svg`, unmodified
   - "Data powered by CoinGecko API"
