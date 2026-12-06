@@ -1,0 +1,405 @@
+{
+ "about": "Design edit 45: the gecko of 20 made-up addresses and the sample wallet, as index.html draws them. Rewritten only with atomiquest's OK (node scripts/gecko-pin.test.mjs --update). The addresses are made up; nobody's wallet.",
+ "sample": {
+  "name": "Fern peacock gecko, gold-dusted",
+  "base": "fern",
+  "marking": "peacock",
+  "texture": "plain",
+  "accent": "goldDust",
+  "rare": [],
+  "tree": "forest",
+  "density": 1,
+  "curl": -1,
+  "pad": 0,
+  "first_pose": {
+   "most_dropped": "standing proud, hands on hips",
+   "a_third_trading": "flexing"
+  },
+  "markings_hash": "cbc3ce6f",
+  "colours_hash": "8fbfe596"
+ },
+ "addresses": [
+  {
+   "address": "JDMnPiGTdXUCsHhq3jtj5h16p4fANeCTYn4xK5iyn29t",
+   "name": "Sage chevroned gecko, gold-dusted, speckled",
+   "base": "sage",
+   "marking": "chevron",
+   "texture": "speckled",
+   "accent": "goldDust",
+   "rare": [],
+   "tree": "bark",
+   "density": 0,
+   "curl": 1,
+   "pad": 1,
+   "first_pose": {
+    "most_dropped": "striking a disco pose, one arm high and a knee up",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "9d511ed7",
+   "colours_hash": "9e5ee7d9"
+  },
+  {
+   "address": "5xmd6tCrMfsBt799ugG8HzdDj4JmmXoGjRNiX1JS8BT2",
+   "name": "Blue-grey dalmatian gecko, blue-ringed",
+   "base": "bluegrey",
+   "marking": "dalmatian",
+   "texture": "plain",
+   "accent": "blueRings",
+   "rare": [],
+   "tree": "bamboo",
+   "density": 0,
+   "curl": -1,
+   "pad": 0,
+   "first_pose": {
+    "most_dropped": "covering one eye, an arm across its chest: it can't look",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "c6129dc6",
+   "colours_hash": "51771212"
+  },
+  {
+   "address": "GLqGEwfzz415tBNjJWbaxeJUWWu3gSpgHfXmi8jVd6zb",
+   "name": "Olive lined gecko, speckled",
+   "base": "olive",
+   "marking": "lined",
+   "texture": "speckled",
+   "accent": null,
+   "rare": [],
+   "tree": "mossy",
+   "density": 0,
+   "curl": -1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "looking back over its shoulder, a hand on its chest and one on its hip",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "db9b2b17",
+   "colours_hash": "1ebf5ee8"
+  },
+  {
+   "address": "3VsNLrE2PWmCN28kGWcSr1pTsxK5e3g4fmrqXGMTTjsb",
+   "name": "Melanistic peacock gecko, gold-dusted, speckled",
+   "base": "black",
+   "marking": "peacock",
+   "texture": "speckled",
+   "accent": "goldDust",
+   "rare": [],
+   "tree": "palm",
+   "density": 1,
+   "curl": -1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "standing proud, hands on hips",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "b6731dcd",
+   "colours_hash": "1b56ffeb"
+  },
+  {
+   "address": "6XGTV4kwsetRPjNp6QBKDEwdTNynw6yWZe6meLYTCnBE",
+   "name": "Blue-grey leopard gecko, pinstriped",
+   "base": "bluegrey",
+   "marking": "leopard",
+   "texture": "pinstriped",
+   "accent": null,
+   "rare": [],
+   "tree": "banana",
+   "density": 2,
+   "curl": 1,
+   "pad": 0,
+   "first_pose": {
+    "most_dropped": "covering one eye, an arm across its chest: it can't look",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "3d7af4bc",
+   "colours_hash": "c1c93bf9"
+  },
+  {
+   "address": "8kqB9AR1MpVqBSdPMjn3dwtCQ3nQHu9Uxp8TM639pK58",
+   "name": "Mossy tiger-banded gecko, blue-ringed",
+   "base": "moss",
+   "marking": "tiger",
+   "texture": "plain",
+   "accent": "blueRings",
+   "rare": [],
+   "tree": "mossy",
+   "density": 0,
+   "curl": -1,
+   "pad": 1,
+   "first_pose": {
+    "most_dropped": "covering one eye, an arm across its chest: it can't look",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "8db80398",
+   "colours_hash": "04b7cb4d"
+  },
+  {
+   "address": "N9MjyZBwAgq7GhUWjM4ctfp2bZXgtLn5zfi6WeVH1nq",
+   "name": "Electric blue peacock gecko",
+   "base": "electric",
+   "marking": "peacock",
+   "texture": "plain",
+   "accent": null,
+   "rare": [],
+   "tree": "banana",
+   "density": 2,
+   "curl": -1,
+   "pad": 1,
+   "first_pose": {
+    "most_dropped": "looking back over its shoulder, a hand on its chest and one on its hip",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "ed7cc66e",
+   "colours_hash": "ad3ce191"
+  },
+  {
+   "address": "AMGhQM2ktJGr6w46YTTgQmt6ahNwSPPeZfZm6bGoLz1n",
+   "name": "Blue-grey peacock gecko, blue-ringed",
+   "base": "bluegrey",
+   "marking": "peacock",
+   "texture": "plain",
+   "accent": "blueRings",
+   "rare": [],
+   "tree": "bark",
+   "density": 0,
+   "curl": 1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "striking a disco pose, one arm high and a knee up",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "635477df",
+   "colours_hash": "b9b05ac2"
+  },
+  {
+   "address": "AYxg96Ha27cqAtyxKiqXzFi2xAzrR4rEyA5XBFCpo6i3",
+   "name": "Golden leopard gecko",
+   "base": "golden",
+   "marking": "leopard",
+   "texture": "plain",
+   "accent": null,
+   "rare": [],
+   "tree": "bamboo",
+   "density": 2,
+   "curl": 1,
+   "pad": 1,
+   "first_pose": {
+    "most_dropped": "striking a disco pose, one arm high and a knee up",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "afe2ab90",
+   "colours_hash": "2aa9e311"
+  },
+  {
+   "address": "APyFGaRX4HZpY11iWbCwWhSnhS4qJNxkTxnsrjzALtUw",
+   "name": "Golden banded gecko, gold-dusted, speckled",
+   "base": "golden",
+   "marking": "banded",
+   "texture": "speckled",
+   "accent": "goldDust",
+   "rare": [],
+   "tree": "mossy",
+   "density": 0,
+   "curl": -1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "asleep on a branch, chin down, a leg hanging",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "44268719",
+   "colours_hash": "14fcc032"
+  },
+  {
+   "address": "8W9JcW6epHirio91bwYbuoHdUA7Vot8ZXnhPQYDib7Uf",
+   "name": "Mossy pinstriped gecko, blue-ringed, speckled",
+   "base": "moss",
+   "marking": "pinstriped",
+   "texture": "speckled",
+   "accent": "blueRings",
+   "rare": [],
+   "tree": "palm",
+   "density": 1,
+   "curl": -1,
+   "pad": 0,
+   "first_pose": {
+    "most_dropped": "pointing straight at you, a hand on its hip",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "d8810d0b",
+   "colours_hash": "c7af95e0"
+  },
+  {
+   "address": "Gn2XXwUqyecdMNsLt3A2VD9meFX7VbEumN27w6nghadU",
+   "name": "Mossy harlequin gecko, speckled",
+   "base": "moss",
+   "marking": "harlequin",
+   "texture": "speckled",
+   "accent": null,
+   "rare": [],
+   "tree": "forest",
+   "density": 2,
+   "curl": -1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "asleep on a branch, chin down, a leg hanging",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "a2b3b0d0",
+   "colours_hash": "6a4f0863"
+  },
+  {
+   "address": "HLhUA5XWaJsRVjL9TQzsXSwXCCmDV6XtKzhWLsus6NxS",
+   "name": "Melanistic pinstriped gecko, blue-ringed, speckled",
+   "base": "black",
+   "marking": "pinstriped",
+   "texture": "speckled",
+   "accent": "blueRings",
+   "rare": [],
+   "tree": "forest",
+   "density": 0,
+   "curl": -1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "covering one eye, an arm across its chest: it can't look",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "cd981b05",
+   "colours_hash": "a02f7de4"
+  },
+  {
+   "address": "CWwpngjQ6qQtiwcnALxyo3XFAEjuZS5wjB997F2gtUfn",
+   "name": "Blue-grey lined gecko, speckled",
+   "base": "bluegrey",
+   "marking": "lined",
+   "texture": "speckled",
+   "accent": null,
+   "rare": [],
+   "tree": "mossy",
+   "density": 0,
+   "curl": 1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "covering one eye, an arm across its chest: it can't look",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "8f5cf043",
+   "colours_hash": "2ce590c9"
+  },
+  {
+   "address": "G4ZXi9CJTYDq3wz2MCFbya4BprGHjtPaXrECLV6LkQMY",
+   "name": "Mossy peacock gecko, blue-ringed, pinstriped",
+   "base": "moss",
+   "marking": "peacock",
+   "texture": "pinstriped",
+   "accent": "blueRings",
+   "rare": [],
+   "tree": "mossy",
+   "density": 0,
+   "curl": 1,
+   "pad": 1,
+   "first_pose": {
+    "most_dropped": "looking back over its shoulder, a hand on its chest and one on its hip",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "ed6d8213",
+   "colours_hash": "04b7cb4d"
+  },
+  {
+   "address": "5RUb3iDmjzUc3444cfvFomFWYVEC1RmYj88FxJhJSXCU",
+   "name": "Mossy lined gecko, gold-dusted, speckled",
+   "base": "moss",
+   "marking": "lined",
+   "texture": "speckled",
+   "accent": "goldDust",
+   "rare": [],
+   "tree": "forest",
+   "density": 1,
+   "curl": -1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "looking up at you with a big smile",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "9dd37f53",
+   "colours_hash": "6a4f0863"
+  },
+  {
+   "address": "DgnN4wy9myuvVeNpzA5yu79Rkfo1YgSjaHQUfjFNb7BA",
+   "name": "Charcoal banded gecko, blue-ringed, speckled",
+   "base": "charcoal",
+   "marking": "banded",
+   "texture": "speckled",
+   "accent": "blueRings",
+   "rare": [],
+   "tree": "bamboo",
+   "density": 1,
+   "curl": 1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "pointing, in a dab",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "b4f1d6c9",
+   "colours_hash": "8ff9e8ee"
+  },
+  {
+   "address": "Ee4T6bEXdfEGpdP9yYE22baks2fxVcyaCp4eKnQKDFNs",
+   "name": "Starry gecko (rare)",
+   "base": "charcoal",
+   "marking": "starry",
+   "texture": "plain",
+   "accent": null,
+   "rare": [
+    "starry"
+   ],
+   "tree": "bamboo",
+   "density": 1,
+   "curl": -1,
+   "pad": 1,
+   "first_pose": {
+    "most_dropped": "standing proud, hands on hips",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "ce1bd453",
+   "colours_hash": "c1c35866"
+  },
+  {
+   "address": "BjVTbucPCrHKDxJjftwRzgk2L2aBaNbJGTnWUT8sT2Wr",
+   "name": "Sage chevroned gecko",
+   "base": "sage",
+   "marking": "chevron",
+   "texture": "plain",
+   "accent": null,
+   "rare": [],
+   "tree": "mossy",
+   "density": 2,
+   "curl": -1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "looking back over its shoulder, a hand on its chest and one on its hip",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "da6767de",
+   "colours_hash": "5379f822"
+  },
+  {
+   "address": "EyhQ3MzaQeuvSvBZQgvSikA1h2HmwtfnDiBdjpXYJeg4",
+   "name": "Sage mottled gecko, gold-dusted",
+   "base": "sage",
+   "marking": "mottled",
+   "texture": "plain",
+   "accent": "goldDust",
+   "rare": [],
+   "tree": "banana",
+   "density": 1,
+   "curl": -1,
+   "pad": 2,
+   "first_pose": {
+    "most_dropped": "looking back over its shoulder, a hand on its chest and one on its hip",
+    "a_third_trading": "flexing"
+   },
+   "markings_hash": "a419e6d4",
+   "colours_hash": "5379f822"
+  }
+ ]
+}

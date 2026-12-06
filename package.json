@@ -5,6 +5,7 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "data": "node scripts/fetch-snapshot.mjs",
-    "data:test": "node scripts/fetch-snapshot.mjs --limit 40"
+    "data:test": "node scripts/fetch-snapshot.mjs --limit 40",
+    "test": "node scripts/census-recheck.test.mjs && node scripts/gecko-pin.test.mjs"
   }
 }
