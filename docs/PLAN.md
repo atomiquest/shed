@@ -21,7 +21,8 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 ## Night list, 6 Dec (atomiquest, asleep: fixes, accuracy and accessibility only, no change to the look)
 
 1. [ ] **Full QA matrix** (qa-tester), everything since the last full matrix, with the two known leftovers (overflow at 320 px, focus leaving a card after its last control).
-2. [ ] **Accuracy audit** (data-analyst): every figure and sentence on the page, cards, posts, link preview, README, `docs/demo.md` and `docs/submission.md`.
+2. [x] **Accuracy audit** (data-analyst): every figure and sentence on the page, cards, posts, link preview, README, `docs/demo.md` and `docs/submission.md`.
+   - **Done (6 Dec night, on the 04:12 UTC snapshot).** Every figure on the page recomputes from the data files. That covers the scene sentence and legend for both periods and every launchpad, the five findings, the five Wilson ranges with their rounding, Fisher with Holm (smallest p 0.019, 0.19 after Holm, so "no clear difference" holds), the October tab, row order, the week-one date, every fold, and every card type. It also covers every post, including all five wallet versions, the stubbed wallets and the meta tags. The bias check is unchanged: day-one survival is flat by launch day, and followed from birth matches backfilled. Two fixes: `136968d`, the data fold named two files when the page reads four (the October summary and the coverage file too); `5e1e7a5`, the README said four findings, the page shows five. The docs errors went to the docs pass (item 3); the arguable points are under "Open questions for you", "From the accuracy audit".
 3. [ ] **Docs pass** (storyteller): README to about 1,500 words, method in `docs/METHOD.md`, demo and submission text to match the page.
 4. [ ] **Robustness:** the refresh with CoinGecko answering 401 and 429 and the Solana RPC down; the wallet lookup with the RPC down; phone performance.
    - **Phone performance (6 Dec night).** Chrome's 4x CPU slowdown, playback, mean frame time (two runs; 4 Dec's measurement in brackets): 1,440 wide 47.9 and 49.3 ms (50.8); 390 wide 43.3 and 39.2 ms (56.0). No slower than on 4 Dec despite the poses, tip and authority read since; zero console errors.
@@ -1213,6 +1214,15 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
 ## Open questions for you
+
+- **From the accuracy audit (6 Dec night; data-analyst). Each is true as it stands; your call.** The analyst's pick follows each.
+  1. The census fold's "31 of the 280 show warning signs" comes from the 4 Dec run, which took mint and freeze authority from CoinGecko's fields, while the Warning signs fold now describes the read on Solana (re-read on 6 Dec, the 31 didn't move). **Pick: add "as read on 4 Dec"** to the census fold; the recheck's groups are fixed at the 4 Dec cut anyway.
+  2. The legend on Last week, Raydium LaunchLab alone, reads "Dark edge: 0 of 1 trading show warning signs". It's true, but it reads oddly. **Pick: when none show signs, say "Dark edge: shows warning signs"** as when nothing trades.
+  3. The wallet card's screen-reader text for one token reads "Of its 1 launchpad token, 0 are still trading". **Pick: "none is still trading"** when none is and the wallet has one token.
+  4. One token counts as still trading by rule B but failed its 24-hour liquidity test. Its card says so; the "See which" list doesn't. **Pick: leave as is.**
+  5. The gecko card's "Since 26 Nov: 77 kept trading a day, 10 held $5,000" doesn't say these are only launches picked at a random time in their hour; the finding does. **Pick: leave as is.**
+  6. For the story: Meteora DBC failed the 24-hour mark 38 of 38 times, 36 of them read at $15 or less (drained pools), so the method holds there.
+  7. When `data/census-recheck.json` lands (from 11 Dec), add it to the data fold's list.
 
 - **StonkFun's fee authority (6 Dec night; data-analyst).** With your rule (a fee is a sign while someone can raise it), 70 of the newest 100 StonkFun launches still show the sign, so on StonkFun it mostly says "StonkFun". Who holds the authority: while a token is on its curve, the Raydium LaunchLab program's own vault address (no instruction of that program sets a fee); after migration, the launchpad platform's own account, which can change it. **My pick: keep it as built**: after migration someone really can raise the fee, and the card already says what the setting is. The alternative is a short list of launchpad programs whose authority doesn't count while the token is on its curve (about an hour, data-analyst first); it would clear tokens on their curve only, not the migrated ones the snapshot shows today.
 
