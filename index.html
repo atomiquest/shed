@@ -227,7 +227,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .vals,.lph .vals{display:flex;gap:12px}
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
-.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
+.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--skin);box-shadow:inset 0 0 0 3px var(--pale)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
 .gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
@@ -395,7 +395,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
+  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Pale ring: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
  </figure>
 </main>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
@@ -456,7 +456,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <details id="howw" hidden><summary>Warning signs</summary><p id="howwt"></p></details>
   <details id="howc" hidden><summary>All of Pump.fun</summary><p id="howct"></p><p id="howcr" hidden></p></details>
   <details id="hw-data"><summary>The data</summary><p>The page reads four files, and you can open them just as it does: <a href="data/snapshot.json">data/snapshot.json</a>, the launches SHED follows and their survival as of the last data run; <a href="data/census.json">data/census.json</a>, the Pump.fun census, one dated run; <a href="data/sample-30day-summary.json">data/sample-30day-summary.json</a>, the October week, one dated sample; and <a href="data/coverage.json">data/coverage.json</a>, one day's count of new pools on each launchpad, which sets the order of the rows. They are written from CoinGecko's API, and the first three also from SHED's own reads on Solana, by the scripts in the public repo, <a href="https://github.com/atomiquest/shed">github.com/atomiquest/shed</a>, whose history keeps every earlier version of each file.</p></details>
-  <details id="hw-labels"><summary>Whose labels</summary><p>"Still trading", "dropped off", "liquidity unknown", "trading now" (those two together), warning signs, loosening ("about to stop"), copycat notes (a card says how many launches in the data shown share its ticker; the contract address tells them apart) and the wallet comparison are SHED's own labels, worked out from <span id="wlfrom">CoinGecko data</span>. They are not CoinGecko fields. A liquidity figure marked "read on Solana by SHED" is SHED's own reading of a pool's accounts on Solana, not a CoinGecko figure.</p></details>
+  <details id="hw-labels"><summary>Whose labels</summary><p>"Still trading", "dropped off", "not at the bar yet" (under a day old and not yet at the bar), "liquidity unknown", "trading now" (those two together), warning signs, loosening ("about to stop"), copycat notes (a card says how many launches in the data shown share its ticker; the contract address tells them apart) and the wallet comparison are SHED's own labels, worked out from <span id="wlfrom">CoinGecko data</span>. They are not CoinGecko fields. A liquidity figure marked "read on Solana by SHED" is SHED's own reading of a pool's accounts on Solana, not a CoinGecko figure.</p></details>
   <p class="msrc"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
 </section>
@@ -522,13 +522,25 @@ const SIGN_IDS=['vol_liq','few_traders','few_holders','authority'];
 // 0 failed (the launch did not last to that mark, whatever its trading), -1 read with no verdict; absent = not read
 const MKV=v=>v===1||v===0||v===-1?v:undefined;
 const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed')||'Unnamed',tick:unesc(x.s||'?').trim().replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,rt:x.rt===1,lq:x.lq||null,unk:x.lq==='unknown',m1:MKV(x.m1),m7:MKV(x.m7),m30:MKV(x.m30),lqw:typeof x.lqw==='string'?x.lqw:null,lqm:typeof x.lqm==='string'&&Number.isFinite(Date.parse(x.lqm))?Date.parse(x.lqm):null,w:x.w&&typeof x.w==='object'?x.w:null,ws:Array.isArray(x.ws)?x.ws.filter(v=>SIGN_IDS.includes(v)):x.ws===null?null:undefined,wu:Array.isArray(x.wu)?x.wu:[],warn:!Number.isFinite(D)&&Array.isArray(x.ws)&&x.ws.some(v=>SIGN_IDS.includes(v)),j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
+// Not at the bar yet (judge fix 3; atomiquest, 7 Dec): a launch under a day old at the snapshot that rule B doesn't count as
+// still trading only because its trading hasn't reached the bar, and that no refresh ever counted as still trading. The script
+// marks exactly these "Never really traded" (rules.drop_off: one hour after launch if the 24 hours of candles never held
+// volume_24h_usd); under a day old they haven't had 24 hours to get there, so the page doesn't call them dropped off: they stay
+// on the back as a pale ring (S: loose from launch; skinTiles), with no drop-off (D Infinity) and ny set, counted apart from both still trading and
+// dropped off, and in no survival figure (those count launches at least a day old). A day old, the snapshot's own verdict
+// stands (dropped off one hour after launch). A launch that failed on liquidity, or that a refresh counted as still trading,
+// has another cause and is a real drop-off whatever its age. Same test as survN's day: L <= the window - 1 is a day old
+const NYC='Never really traded',notYet=(x,days)=>x.c===NYC&&x.D!=null&&!(+x.L<=days-1);
+// the same for a wallet's token (api/wallet.js, L and D in ms): "Never really traded" and launched under a day before the reply's
+// generated_at (at): on the back, pale ring, no drop-off, counted apart in the wallet's sentence, lists, card and post
+const wNotYet=(x,at)=>x.c===NYC&&x.D!=null&&at-(+x.L)<DAYMS;
 let toks=[],SAMPLED=0;
 if(LIVE){
  // every launch in the snapshot is in the scene, one scale each, up to 24,000 of them (item 0c, 4 Dec: the tail's scales
  // shrink and the gecko sheds more ends rather than a scale standing for several; a test file of 21,852 launches opened
  // and played). Past that the page keeps an even sample of the snapshot's, in launch order, and says so
  const src=snap.tokens.filter(x=>LPM[x.lp]&&x.L>=0&&x.L<=DAYS),cap=24000,stp=Math.max(1,src.length/cap);SAMPLED=src.length;
- for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)];const D=x.D==null?Infinity:+x.D,t=mk(x,+x.L,D,looseAt(x,+x.L,D));if(CARDS_AT)t.cd=true;toks.push(t)}
+ for(let q=0;q<src.length&&toks.length<cap;q+=stp){const x=src[Math.floor(q)],ny=notYet(x,DAYS);const D=x.D==null||ny?Infinity:+x.D,t=mk(x,+x.L,D,ny?+x.L:looseAt(x,+x.L,D));if(ny)t.ny=true;if(CARDS_AT)t.cd=true;toks.push(t)}
 }else{
  for(let n=0;n<900;n++){
   let u=R(),lp=LP[LP.length-1];
@@ -613,13 +625,16 @@ const signSrc=t=>(t.ws||[]).includes('authority')&&t.w&&t.w.ao==='chain'?'CoinGe
 const DF={};const dstr=d=>{const y=DAYS>300?1:DAYS<=1.5?2:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y===1?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:y===2?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(T0+d*DAYMS))+(y===2?' UTC':'')};
 const cash=s=>'$'+String(s??'').replace(/^\$+/,'');// a ticker with its $, once ($MFRG is a real ticker)
 const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d+(d===1?' day':' days')};
-const NEVER=t=>t.cause==='Never really traded',neverTxt=()=>{const v=snap&&snap.rules&&snap.rules.volume_24h_usd;return v!=null?`never had a day with $${fmt(v)} traded`:'never really traded'};
+const NEVER=t=>t.cause===NYC&&!t.ny,neverTxt=()=>{const v=snap&&snap.rules&&snap.rules.volume_24h_usd;return v!=null?`never had a day with $${fmt(v)} traded`:'never really traded'};
 // when a launch dropped off, in words: one that failed its 24-hour (or 7-day) liquidity test and is dated at or just before
 // that mark says "by its 24-hour mark", never "after 24 hours" or "after 1 day", which would read as lasting to it
 const failN=t=>t.m1===0?1:t.m7===0?7:t.m30===0?30:null,
  offAfter=t=>{const n=failN(t);return n&&t.age>=n-(n===1?1/48:0)?`by its ${n===1?'24-hour':`${n}-day`} mark`:`after ${ageStr(t.age)}`},
  failTest=t=>{const n=failN(t);return n?`failed its ${n===1?'24-hour':`${n}-day`} liquidity test`:''};
-const status=t=>t.D<=T?(NEVER(t)?`Dropped off: ${neverTxt()}.`:`Dropped off ${offAfter(t)}.`):t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`:`Still attached, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`;
+// the bar in words, from the snapshot's rules; the age of a launch not at the bar yet in whole hours, "under an hour" before its first
+const barTxt=()=>{const r=snap&&snap.rules||{};return r.volume_24h_usd!=null&&r.alive_reserve_usd!=null?`$${fmt(r.volume_24h_usd)} traded in 24 hours and $${fmt(r.alive_reserve_usd)} of liquidity`:''},
+ nyAge=a=>{const h=Math.floor(a*24+1e-9);return h<1?'under an hour':h===1?'1 hour':`${Math.min(23,h)} hours`};// whole hours, never rounded up to a day
+const status=t=>t.ny?`Not at SHED's bar yet, ${nyAge(T-t.L)} old.`:t.D<=T?(NEVER(t)?`Dropped off: ${neverTxt()}.`:`Dropped off ${offAfter(t)}.`):t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`:`Still attached, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`;
 
 /* ---------- gecko geometry ---------- */
 /* The gecko clings head-up to the tree. The body runs from the snout to the vent through BODYCTRL; the tail hangs straight
@@ -657,7 +672,7 @@ function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0
 
 /* per token: where it is drawn now and how big (SX,SY,CS; VIS 1 = clickable), its place across the back (Q), its pile position,
    and its schedule in playback seconds */
-let HID=new Uint8Array(0),LAST=new Int32Array(0),EM=new Float32Array(0),EL=new Float32Array(0),EMT=new Float32Array(0),FDT=0,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[];
+let HID=new Uint8Array(0),LAST=new Int32Array(0),EM=new Float32Array(0),EL=new Float32Array(0),EMT=new Float32Array(0),FDT=0,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[],PORD=[];
 function alloc(){LAST=new Int32Array(N).fill(-1);EM=new Float32Array(N).fill(NaN);EL=new Float32Array(N);EMT=new Float32Array(N).fill(-9);SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
 alloc();
 const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,ipv=0,iHip=0,iSh=0,iB=0,RW,BNX,BNY;
@@ -685,17 +700,20 @@ let MK=1,PNB=[],PO=new Int32Array(0),PZ=new Int32Array(0),PN=new Uint8Array(0),M
    edit 15b mark stays). In a played run a rosette grows round its ring in MARKS.grow s and closes in MARKS.shut s; after a
    scrub and with reduced motion it is drawn open. Where edit 15b already gives every token 7 scales (MK 7) nothing
    changes. RGM: whether a token wears one this frame; RGU, seconds since it opened (Infinity: drawn open); RGV, seconds
-   since it began to close (-1: it isn't). MKS: every mark scale drawn this frame, so a point anywhere on a mark picks it */
-const MARKS={open:12,close:17,grow:.5,shut:.3};
+   since it began to close (-1: it isn't). MKS: every mark scale drawn this frame, so a point anywhere on a mark picks it.
+   A launch not at the bar yet (t.ny) is not trading and never red, so it is left out of the count (judge fix 3) */
+const MARKS={open:12,close:17,grow:.5,shut:.3,cut:.8};
 // the still-trading bracket (design edit 24), in CSS px: from its line to the words (10 px clear of its stroke), its ticks; and how long
 // it takes to draw, a rosette's grow
 const BRK={gap:11.5,tick:6,draw:.46};
 let MOPEN=[],RGM=new Uint8Array(0),RGU=new Float32Array(0),RGV=new Float32Array(0),MKS=[];
 function marksPlan(){MOPEN=[];RGM=new Uint8Array(N);RGU=new Float32Array(N);RGV=new Float32Array(N);if(MK>=7)return;
- const ev=[];for(const t of toks){ev.push([t.L,1]);if(Number.isFinite(t.D))ev.push([t.D,-1])}ev.sort((a,b)=>a[0]-b[0]);
+ const ev=[];for(const t of toks){if(t.ny)continue;ev.push([t.L,1]);if(Number.isFinite(t.D))ev.push([t.D,-1])}ev.sort((a,b)=>a[0]-b[0]);
  let n=0,pk=0;for(const e of ev){n+=e[1];pk=Math.max(pk,n)}let armed=pk<MARKS.close,on=null;n=0;
  for(let j=0;j<ev.length;j++){n+=ev[j][1];if(j+1<ev.length&&ev[j+1][0]===ev[j][0])continue;if(n>=MARKS.close)armed=true;
-  const w=on?n<MARKS.close:armed&&n>0&&n<=MARKS.open;if(w&&!on){on=[pOf(ev[j][0]),Infinity];MOPEN.push(on)}else if(!w&&on){on[1]=pOf(ev[j][0]);on=null}}}
+  const w=on?n<MARKS.close:armed&&n>0&&n<=MARKS.open;if(w&&!on){on=[pOf(ev[j][0]),Infinity];MOPEN.push(on)}else if(!w&&on){on[1]=pOf(ev[j][0]);on=null}}
+ // a marking that would close again soon after it has grown (under MARKS.cut s of playback) is left out, so it never twitches
+ MOPEN=MOPEN.filter(o=>o[1]-o[0]>=MARKS.cut)}
 // whether token i wears a rosette at p, and how far it has grown (RGU, RGV) while a played run passes its opening or closing
 function rosette(i){const an=!RM&&pX!==Infinity;
  for(const o of MOPEN){const a=Math.max(o[0],pB[i]),e=Math.min(o[1],pLo[i]);if(a>=e||p<a)continue;
@@ -785,8 +803,9 @@ function schedule(){
  const tempo=x=>TAIL.rush+(1-TAIL.rush)*clamp01((P_DAYS-x)/TAIL.rushS);
  for(let i=0;i<N;i++){const t=toks[i];
   pB[i]=pOf(t.L);pD[i]=Number.isFinite(t.D)?pOf(t.D):Infinity;
-  // pale from S; at least 0.4 s pale before falling, never more than 0.4 s after the drop-off
-  pLo[i]=t.S==null||!Number.isFinite(pD[i])?pD[i]:Math.min(pD[i],Math.max(pB[i],pOf(t.S)));
+  // pale from S; at least 0.4 s pale before falling, never more than 0.4 s after the drop-off. A launch not at the bar yet
+  // (t.ny) has S and no drop-off: pale on the back from S, and it never falls
+  pLo[i]=t.S==null||!Number.isFinite(pD[i])&&!t.ny?pD[i]:Math.min(pD[i],Math.max(pB[i],pOf(t.S)));
   pDet[i]=Number.isFinite(pD[i])?Math.max(pD[i],pLo[i]+.4*tempo(pD[i])):Infinity;
   if(Number.isFinite(pDet[i]))P_END=Math.max(P_END,pDet[i])}
  // each token's place across the back: the first place not taken by a token launched in the 6 hours before it that is
@@ -795,7 +814,7 @@ function schedule(){
  // at any time: on) will trade alongside it for less time, each counted for as long as both trade, so the long-lived pair
  // up across the spine with each other and a token gone within the hour hardly counts; where that is even, every second
  // launch takes the other side (design edit 11; qa, 5 Dec: in a wallet, launches days apart, the red bunched on one side)
- ORD=[...toks.keys()].sort((a,b)=>toks[a].L-toks[b].L);
+ ORD=[...toks.keys()].sort((a,b)=>toks[a].L-toks[b].L);PORD=[...ORD.filter(i=>!toks[i].ny),...ORD.filter(i=>toks[i].ny).reverse()];
  {const live=[],on=[];let o=0;for(const i of ORD){const t=toks[i];for(let q=live.length-1;q>=0;q--){const u=toks[live[q]];if(u.L<t.L-.25||u.D<=t.L)live.splice(q,1)}
   for(let q=on.length-1;q>=0;q--)if(toks[on[q]].D<=t.L)on.splice(q,1);
   const used=new Array(13).fill(0);for(const j of live)used[Q[j]]++;let q=0;for(let z=1;z<13;z++)if(used[z]<used[q])q=z;
@@ -1056,9 +1075,15 @@ function tiles(){
  // the most tokens ever alive at once in each band
  // (counted token by token over the instants it is alive at, the same 1,601 instants: with every token tested at every
  // instant, 12,000 tokens took a third of a second)
- const peak=new Array(BANDS.length).fill(0);{const nb=BANDS.length,k=new Int32Array(1601*nb);
-  for(const t of toks)for(let st=Math.max(0,Math.floor(t.L*1600/DAYS)-1);st<=1600;st++){const T1=DAYS*st/1600;if(t.L>T1)continue;if(!(t.D>T1))break;k[st*nb+bandOf(ht((T1-t.L)*24))]++}
-  for(let st=0;st<=1600;st++)for(let b=0;b<nb;b++)peak[b]=Math.max(peak[b],k[st*nb+b])}
+ // A launch not at the bar yet (t.ny) is left out of a band's count (qa, 6 Dec: 429 of them, all on the back at the end,
+ // re-tiled the gecko to scales half the size), and they are placed after every other token, youngest first (PORD), each in
+ // its own band if there is room, else in the nearest band under the day line (placeTokens: where a band is full its
+ // oldest move to the nearest free scale under the line, never above it): the bands under that line together keep
+ // room for the most tokens ever under a day old at once, theirs included (low; with none, as before). pkA: every token, for the marks
+ const peak=new Array(BANDS.length).fill(0),pkA=peak.slice(),nb=BANDS.length,dayB=HB.findIndex(a=>a>=24),nLow=dayB<0?nb:dayB;let low=0;
+ {const k=new Int32Array(1601*nb),ky=new Int32Array(1601*nb);
+  for(const t of toks)for(let st=Math.max(0,Math.floor(t.L*1600/DAYS)-1);st<=1600;st++){const T1=DAYS*st/1600;if(t.L>T1)continue;if(!(t.D>T1))break;(t.ny?ky:k)[st*nb+bandOf(ht((T1-t.L)*24))]++}
+  for(let st=0;st<=1600;st++){let z=0;for(let b=0;b<nb;b++){const a=k[st*nb+b],y=ky[st*nb+b];peak[b]=Math.max(peak[b],a);pkA[b]=Math.max(pkA[b],a+y);if(b<nLow)z+=a+y}low=Math.max(low,z)}}
  // half the outline's width at s along the spine; whether every corner of a hexagon of radius r at (s, u) is mg inside it
  const hwAt=s=>{if(s<0||s>Ltot)return 0;const f=s/STEP,a=Math.min(M-2,Math.floor(f));return(RW[a]+(RW[a+1]-RW[a])*(f-a))/2};
  // the rest pose: a point at s along the spine and lat across; and where a point u across the straight tail sits once the tail
@@ -1070,13 +1095,14 @@ function tiles(){
  // the back: nr rows to a band step; a token's scale needs room for the red and the dark edge round it, with a little to spare
  const s0=sHip(),s1=sSh(),step=HS*(s0-s1),tok=(s,u,R)=>fits(s,u,R*.97+SKIN.mark,0);
  const room=n=>{const rp=step/n,R=rp/1.5,d=R*S3,c=new Array(BANDS.length).fill(0),cm=Math.ceil(60/d);for(let j=0;;j++){const s=s0-(j+.5)*rp;if(s<s1-1e-6)break;const b=bandOf((s0-s)/(s0-s1));for(let q=-cm;q<=cm;q++)if(tok(s,(q+(j&1)/2)*d,R))c[b]++}return c};
- let nr=Math.max(2,Math.ceil(step/(S3/2*SKIN.max)-1e-9));for(let it=0;it<12&&!room(nr).every((v,b)=>v>=Math.ceil(peak[b]*SKIN.spare));it++)nr++;
+ let nr=Math.max(2,Math.ceil(step/(S3/2*SKIN.max)-1e-9));const fit=c=>c.every((v,b)=>v>=Math.ceil(peak[b]*SKIN.spare))&&c.slice(0,nLow).reduce((x,y)=>x+y,0)>=Math.ceil(low*SKIN.spare);
+ for(let it=0;it<12&&!fit(room(nr));it++)nr++;
  // Few tokens, bigger marks (design edit 15b, atomiquest's pick on round 9): a token's mark on the back is a patch of 7
  // scales (its own and the six round it) if 7 scales for every token alive at once still fill at most SKIN.patch of each
  // band's scales at its busiest moment, else a bar of 3 (its own and the two beside it in its row) if 3 do, else its one
  // scale. All of Solana's thousands get 1; a wallet of a dozen tokens gets 7. It looks at how full a band gets, not at
  // the number of tokens: 14 tokens in one short band as bars of 3 would run together into one block
- {const rm=room(nr);MK=[7,3].find(m=>peak.every((v,b)=>v*m<=SKIN.patch*rm[b]))||1}
+ {const rm=room(nr);MK=[7,3].find(m=>pkA.every((v,b)=>v*m<=SKIN.patch*rm[b]))||1}
  const rp=step/nr,RB=rp/1.5,sCut=iB*STEP;dBody=RB*S3;dTail=Math.min(dBody,Math.max(dBody*SKIN.tail,SKIN.tailMin));
  // The tail's scales get smaller when the period's dead need it (item 0c, 4 Dec: three times the launches). The period's
  // TAIL.ends ends should hold its dead, ND, rising a segment at a time to the base (design edit 17). While those ends hold
@@ -1584,7 +1610,7 @@ let POSE=null,WPOSE=0,HD0=0;
 // each wrist or ankle (at)
 const FIG={ts:1,fs:1,gy:0,ly:0,at:{}};
 // the first pose, from the wallet's own counts (as the card counts them): none still trading, a third or more, or neither
-function poseStart(key){const n=toks.length,a=toks.filter(t=>!(t.D<=DAYS)).length,w=a&&a*3>=n?'third':'',ix=POSES.map((z,i)=>i).filter(i=>(POSES[i].when||'')===w);
+function poseStart(key){const n=toks.length,a=toks.filter(t=>!(t.D<=DAYS)&&!t.ny).length,w=a&&a*3>=n?'third':'',ix=POSES.map((z,i)=>i).filter(i=>(POSES[i].when||'')===w);
  return ix[mul(hsh('shed-pose|'+key)*4294967296|0)()*ix.length|0]}
 const cardPose=()=>POSES[WPOSE];
 function pose(){
@@ -2057,10 +2083,10 @@ function placeTokens(){
  // (with marks of 3 or 7, design edit 15b, a scale costs instead BACK.push of a scale for every scale its mark would share
  // with a mark already placed, twice over, and once for every one beside such a mark, so marks keep a scale of skin
  // between them; and the marks take their scales once every token has its own, so a mark never moves a token)
- const pm=MK>1;occ.fill(-1);if(pm){PO.fill(-1);MKF.fill(0);PN.fill(0)}
+ const pm=MK>1,dB=HB.findIndex(a=>a>=24);occ.fill(-1);if(pm){PO.fill(-1);MKF.fill(0);PN.fill(0)}
  const cost=pm?(z,wl)=>{let n=MKF[z];for(const a of PNB[z])n+=MKF[a];return Math.abs(TLT[z]-wl)+BACK.push*dBody*n}:(z,wl)=>{let n=0;for(const a of NBR[z])if(occ[a]>=0)n++;return Math.abs(TLT[z]-wl)+(n===0?0:n<=2?-BACK.pull*dBody*n:BACK.push*dBody*n)};
  const near=c=>{const f=[c,...PNB[c]];for(const z of f){MKF[z]=Math.min(250,MKF[z]+2);for(const a of NBR[z])if(!f.includes(a))MKF[a]=Math.min(250,MKF[a]+1)}};
- for(const i of ORD){const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
+ for(const i of PORD){const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
   // a token keeps last frame's scale while it is still in the right row and free, so patterns only move as they climb
   let r=rowFor(h),tile=prev>=0&&TROW[prev]===r&&occ[prev]<0?prev:-1;const b=ROWS[r].b;
   // climbing (design edit 7; rows count down toward the head): a token goes up a row at a time, to whichever of the two scales
@@ -2075,7 +2101,10 @@ function placeTokens(){
   for(let dr=0;dr<ROWS.length&&tile<0;dr++)for(const rr of dr?[r+dr,r-dr]:[r]){if(rr<0||rr>=ROWS.length||ROWS[rr].b!==b)continue;const L=ROWS[rr].t,wl=TLT[L[ROWS[rr].pref[Q[i]]]];let bc=1e9;
    for(const z of L){if(occ[z]>=0)continue;const c=cost(z,wl)+(prev>=0?2*Math.abs(TLT[z]-TLT[prev]):0);if(c<bc){bc=c;tile=z}}
    if(tile>=0)break}
-  if(tile<0){let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd)continue;for(const t of ROWS[rr].t)if(occ[t]<0){tile=t;bd=d;break}}}
+  // (a launch not at the bar yet whose band is full: its scale from last frame if that is still free, else the nearest free
+  // scale, both under the day line, which tiles() keeps room for)
+  if(tile<0){const ny=t.ny&&dB>=0,ok=rr=>!ny||ROWS[rr].b<dB;if(ny&&prev>=0&&TROW[prev]>=0&&occ[prev]<0&&ok(TROW[prev]))tile=prev;
+   else{let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd||!ok(rr))continue;for(const z of ROWS[rr].t)if(occ[z]<0){tile=z;bd=d;break}}}}
   if(tile<0)continue;
   occ[tile]=i;tokTile[i]=tile;LAST[i]=tile;if(pm)near(tile)}
  // survivor markings (design edit 22): each red token's rosette takes the free scales round its own, oldest token first,
@@ -2237,21 +2266,22 @@ function skinTiles(end){
   else{EM[i]=nf;EL[i]=TLT[t]}
   // a token's mark (design edit 15b): its own scale and, when tokens are few, the scales round it its mark took (PZ). The
   // mark moves as one piece: while the token glides to a new scale every scale of its mark keeps its place beside it
-  const mr0=RR0*gs,pn=PN[i],f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0,ulq=toks[i].unk&&!Number.isFinite(toks[i].D);
+  const mr0=RR0*gs,pn=PN[i],f=p>=pLo[i]?clamp01((p-pLo[i])/.25):0,ulq=toks[i].unk&&!Number.isFinite(toks[i].D)&&!toks[i].ny;
   // (a mark of several scales is picked anywhere on it: its reach is a scale beyond its middle one, whatever the stage's size,
   // and a point on any of its scales, MKS, picks it before any other token's scale: design edit 22)
   SX[i]=gx;SY[i]=gy;CS[i]=pn?2*(dBody*gs+mr0):mr0*2;VIS[i]=1;
   for(let q=-1;q<pn;q++){let x=gx,y=gy,tx=gtx,ty=gty;if(q>=0){const z=PZ[i*6+q];[x,y,tx,ty]=gl?atF(EM[i]+(TSS[z]-TSS[t])/STEP,EL[i]+TLT[z]-TLT[t]):tat(z)}
   // (a survivor's rosette, design edit 22, opens and closes scale by scale: rgF)
   const mr=q>=0&&RGM[i]?mr0*rgF(i,q):mr0;if(mr<.02)continue;if(q>=0)MKS.push(i,x,y,dBody/2);
-  if(off){hex(dim,x,y,tx,ty,mr);continue}
+  if(off){hex(toks[i].ny?dimPale:dim,x,y,tx,ty,mr);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place. A rosette's own scale (design edit 22)
-  // is all bright red, a pip at its centre, so two that touch still show two tokens
-  if(f>=1)hex(pale[0],x,y,tx,ty,mr);else if(f>0)mixed.push([x,y,tx,ty,mr,f]);else if(ulq){const R0=mr;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=mr;hex(redHi,x,y,tx,ty,R0);if(q>=0||!RGM[i]||!pn)hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
+  // is all bright red, a pip at its centre, so two that touch still show two tokens. Not at the bar yet (t.ny, judge fix 3):
+  // a pale ring round a hole of skin, as the red ring of liquidity unknown, from launch on and never red: not judged yet
+  if(toks[i].ny){hex(pale[0],x,y,tx,ty,mr);hex(hole,x,y,tx,ty,mr*.5)}else if(f>=1)hex(pale[0],x,y,tx,ty,mr);else if(f>0)mixed.push([x,y,tx,ty,mr,f]);else if(ulq){const R0=mr;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=mr;hex(redHi,x,y,tx,ty,R0);if(q>=0||!RGM[i]||!pn)hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
   // warning signs: a dark edge all round the scale, outside the red (so it reads the same on a full scale and a ringed one);
   // about a pixel and a half on screen whatever the scale's size, so it still shows where a scale is only a few pixels across. It is
   // stroked after the reds, so a marked scale keeps its whole outline where trading scales sit side by side (qa, 3 Dec)
-  if(f<=0&&toks[i].warn){hex(wmk,x,y,tx,ty,mr+WMW*Math.min(1,gs)/2);wmk.closePath()}}}
+  if(f<=0&&toks[i].warn&&!toks[i].ny){hex(wmk,x,y,tx,ty,mr+WMW*Math.min(1,gs)/2);wmk.closePath()}}}
  green.forEach((g,j)=>{ctx.fillStyle=SKC[j];ctx.fill(g)});
  if(bk){rested(()=>{for(let g=1;g<6;g++)layFlush(LAY[g],bakeAdd(LAY[g]),bakeInk)});
   ctx.setTransform(1,0,0,1,0,0);layBlit(LAY[3]);layBlit(LAY[4]);layBlit(LAY[5],0,Math.floor(BK.head*ipv));layBlit(LAY[1],ib+BK.sway,iK);layBlit(LAY[2],iK+BK.shiver,M-1);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy)}
@@ -2504,10 +2534,10 @@ function labels(){
  // span as the rosettes open (edit 22), the start of the end beat; the words follow when the run ends. With reduced motion,
  // or after a scrub, it is simply there. The words sit a fixed BRK.gap right of it, centred on its span, inside the stage, and
  // the button (#alive) covers the words only, so neither ever reaches the bracket
- const a=clamp01((p-(P_END-.5))/.4);if(a>0||T>=DAYS){let n=0,al=0,au=0,y0=1e9,y1=-1e9,rg=-1;
-  for(let i=0;i<N;i++){if(filter&&toks[i].lp.id!==filter)continue;n++;if(toks[i].D>DAYS){if(toks[i].unk)au++;else al++;if(VIS[i]){const r=PN[i]?Math.max(0,CS[i]/2-dBody):CS[i]/2;y0=Math.min(y0,SY[i]-r);y1=Math.max(y1,SY[i]+r);if(RGM[i])rg=Math.max(rg,RGU[i])}}}
+ const a=clamp01((p-(P_END-.5))/.4);if(a>0||T>=DAYS){let n=0,al=0,au=0,yn=0,y0=1e9,y1=-1e9,rg=-1;
+  for(let i=0;i<N;i++){if(filter&&toks[i].lp.id!==filter)continue;n++;if(toks[i].ny)yn++;else if(toks[i].D>DAYS){if(toks[i].unk)au++;else al++;if(VIS[i]){const r=PN[i]?Math.max(0,CS[i]/2-dBody):CS[i]/2;y0=Math.min(y0,SY[i]-r);y1=Math.max(y1,SY[i]+r);if(RGM[i])rg=Math.max(rg,RGU[i])}}}
   // (the scales round a token's own, its mark or rosette, as drawn this frame: MKS)
-  for(let j=0;j<MKS.length;j+=4){const i=MKS[j];if(!VIS[i]||!(toks[i].D>DAYS)||filter&&toks[i].lp.id!==filter)continue;const r=Math.max(0,CS[i]/2-dBody);y0=Math.min(y0,MKS[j+2]-r);y1=Math.max(y1,MKS[j+2]+r)}
+  for(let j=0;j<MKS.length;j+=4){const i=MKS[j];if(!VIS[i]||!(toks[i].D>DAYS)||toks[i].ny||filter&&toks[i].lp.id!==filter)continue;const r=Math.max(0,CS[i]/2-dBody);y0=Math.min(y0,MKS[j+2]-r);y1=Math.max(y1,MKS[j+2]+r)}
   const big=(W<640?24:30)/k,small=(W<640?12:14)/k,hint=al+au>0,gap=BRK.gap/k;
   ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;const wN=ctx.measureText(fmt(al)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;
   let w=Math.max(wN,ctx.measureText('still trading').width);if(au)w=Math.max(w,ctx.measureText(`+ ${fmt(au)} trading,`).width,ctx.measureText('liquidity unknown').width);
@@ -2522,7 +2552,7 @@ function labels(){
   if(a>0){ctx.save();ctx.translate(0,RM?0:(1-easeOut(a))*6/k);ctx.globalAlpha=a;
   let top=span?(y0+y1)/2-hw/2:G.h*.25+big*.35-big*.85;top=Math.max((6-oy)/k,Math.min(top,(H-6-oy)/k-Math.max(hw,44/k)));
   const yt=top+big*.85-big*.35;ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xw,yt+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;
-  ALV={a,al,au,x0:xw,x1:xw+w,y0:top,y1:top+hb,yb:span?y1:top,xb};
+  ALV={a,al,au,yn,x0:xw,x1:xw+w,y0:top,y1:top+hb,yb:span?y1:top,xb};
   ctx.fillStyle=P.mute;halo('still trading',xw,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xw,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xw,yt+big*.35+small*4.3)}
   const xr=G.w/2+104;
   // the dead are counted where they are: by the pile when a tail lies at the foot of the tree, and beside the tail that still holds them all when
@@ -2534,12 +2564,12 @@ function labels(){
   // (design edit 37: a small label over the count names what lies there, "Shed so far" or "Shed in the last week" after the period's
   // own words; SHED's wording around the count, never a figure or the "dropped off" label itself)
   if(pileTop<G.ground){const side=pileL>G.w*.3,px=side?pileL-16/k:16,shd=MODE==='wallet'||!PERD?'Shed so far':`Shed ${PERD.ph}`,hl=small*1.35;let ya=side?G.ground-32/k:pileTop-30/k,yb=side?G.ground-14/k:pileTop-12/k;if(side)ctx.textAlign='right';
-   else if(ELB){ctx.font=`600 ${big}px Anybody, sans-serif`;let wc=ctx.measureText(fmt(n-al-au)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;wc=Math.max(wc,ctx.measureText('dropped off').width,ctx.measureText(shd).width);if(ELB[0]<px+wc+8/k&&ELB[2]>px-8/k&&ELB[3]+10/k>ya-big*.75-hl&&ELB[1]<yb){const d=ELB[3]+10/k+big*.75+hl-ya;ya+=d;yb+=d}}
+   else if(ELB){ctx.font=`600 ${big}px Anybody, sans-serif`;let wc=ctx.measureText(fmt(n-al-au-yn)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;wc=Math.max(wc,ctx.measureText('dropped off').width,ctx.measureText(shd).width);if(ELB[0]<px+wc+8/k&&ELB[2]>px-8/k&&ELB[3]+10/k>ya-big*.75-hl&&ELB[1]<yb){const d=ELB[3]+10/k+big*.75+hl-ya;ya+=d;yb+=d}}
    ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo(shd,px,ya-big*.75-small*.45);
-   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),px,ya);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',px,yb);ctx.textAlign='left'}
+   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au-yn),px,ya);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',px,yb);ctx.textAlign='left'}
   else{let yc=1e9;for(let j=ib;j<M;j++)if(Math.max(LXa[j],RXa[j])>xr-40)yc=Math.min(yc,LYa[j],RYa[j]);const ya=Y[ib]+8/k,yb=Math.max(ya+big+small*1.6,Math.min(yc,Y[M-1])-16/k);
    ctx.strokeStyle=tint(P.pale,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,ya);ctx.lineTo(xr-8,ya);ctx.lineTo(xr-8,yb);ctx.lineTo(xr-14,yb);ctx.stroke();
-   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),xr,ya+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',xr,ya+big*.35+small*1.3)}
+   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au-yn),xr,ya+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',xr,ya+big*.35+small*1.3)}
   ctx.globalAlpha=1;ctx.restore()}else ALV=null}else ALV=null
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
@@ -2657,14 +2687,16 @@ const PHQ=matchMedia('(max-width:640px)');
 // count at that moment. lo counts them; the end sentence is unchanged, as by then every token that will stop has stopped.
 const loosening=i=>p>pLo[i];
 function statText(np,nw){
- if(MODE==='wallet'){let n=0,al=0,lo=0,best=null;
-  for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||!(t.L<=T))continue;n++;if(t.D>T){al++;if(loosening(i))lo++;if(!best||t.L<best.L)best=t}}
+ if(MODE==='wallet'){let n=0,al=0,lo=0,yn=0,best=null;
+  for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||!(t.L<=T))continue;n++;if(t.ny){yn++;continue}if(t.D>T){al++;if(loosening(i))lo++;if(!best||t.L<best.L)best=t}}
   const wl=WSAMPLE?'Sample wallet':WOWN?'Your wallet':'This wallet',tk=n===1?'token':'tokens';
-  if(T>=DAYS&&!HOLD)return `${wl}: ${fmt(n-al)} of ${fmt(n)} dropped\u00a0off.${best?` ${cash(best.tick)} has held on for ${ageStr(T-best.L)}.`:al?` ${fmt(al)} still trading.`:''}`;
+  const nyc=yn?`, ${fmt(yn)} not at the bar\u00a0yet`:'';
+  if(T>=DAYS&&!HOLD)return `${wl}: ${yn&&n-al-yn===0?`${fmt(yn)}${yn<n?` of ${fmt(n)}`:''} not at the bar\u00a0yet, none dropped\u00a0off`:`${fmt(n-al-yn)} of ${fmt(n)} dropped\u00a0off${nyc}`}.${best?` ${cash(best.tick)} has held on for ${ageStr(T-best.L)}.`:al?` ${fmt(al)} still trading.`:''}`;
   if(!n)return `${dstr(T)}. Waiting for the first launch.`;
-  return `${dstr(T)}. ${wl}: ${fmt(n)} ${tk} launched so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}.`}
+  return `${dstr(T)}. ${wl}: ${fmt(n)} ${tk} launched so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${nyc}.`}
  const nm=filter?LP.find(l=>l.id===filter).name:'Solana';let n=0,al=0,lo=0;
- let au=0,wa=0;for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||!(t.L<=T))continue;n++;if(t.D>T){if(t.unk&&!Number.isFinite(t.D))au++;else{al++;if(loosening(i))lo++}if(t.warn)wa++}}
+ // a launch not at the bar yet (t.ny) is counted apart from still trading and dropped off, never in either (judge fix 3)
+ let au=0,wa=0,yn=0;for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||!(t.L<=T))continue;n++;if(t.ny){yn++;continue}if(t.D>T){if(t.unk&&!Number.isFinite(t.D))au++;else{al++;if(loosening(i))lo++}if(t.warn)wa++}}
  // one way of counting (design edit 6; storyteller, 3 Dec): warning signs are checked on every token trading now, still
  // trading and liquidity unknown alike, and the dark edge marks them all, so the closing sentence counts them all too:
  // "27 trading now, 10 with warning signs", and dropped off + trading now = the launches counted. Where no liquidity is unknown the
@@ -2675,7 +2707,8 @@ function statText(np,nw){
  // item 0c.2 (storyteller, 4 Dec): the count is of a sample, so it names whose launches they are, "launches SHED followed", in one
  // form for every scope; a thinned scene (SAMPLED > N0) counts "launches shown". Sample data keeps its own made-up wording
  const thin=LIVE&&SAMPLED>N0,lch=n===1?'launch':'launches',what=LIVE?`${lch} ${thin?'shown':filter?'followed':'SHED\u00a0followed'}`:n===1?'token launched':'tokens launched';
- if(T>=DAYS&&!HOLD){const dd=n-al-au;
+ const nyc=yn?`, ${fmt(yn)}${wt?'\u00a0not\u00a0at the bar\u00a0yet':' not at the bar yet'}`:'';
+ if(T>=DAYS&&!HOLD){const dd=n-al-au-yn;
   // storyteller, 3 Dec: one plain fact, the drop-off, at every width; survival stays in the rows, except that a launchpad keeps its
   // judged count as in its row (spec point 7)
   const pl=MODE!=='wallet'&&PERD;
@@ -2683,18 +2716,18 @@ function statText(np,nw){
    sv=n7?` ${s7?fmt(s7):'None'} of ${fmt(n7)} judged lasted a week${MONTH&&n30?`, ${s30?fmt(s30):'none'} of ${fmt(n30)} a month`:''}.`:n1?` ${s1?fmt(s1):'None'} of ${fmt(n1)} judged lasted a day.`:''}
   // a period (design edit 2) counts the launches made in it, and says so (data-analyst, 3 Dec)
   const lead=pl?(np?'':`${PERD.lead}${filter?` on ${nm}`:''}: `):filter?`${nm}: `:'';
-  if(LIVE)return `${lead}${lead||np?'of':'Of'} ${fmt(n)} ${what}, ${fmt(dd)}${dro}; ${stl}${wt}.${sv}`;
+  if(LIVE)return `${lead}${lead||np?'of':'Of'} ${fmt(n)} ${what}, ${fmt(dd)}${dro}${nyc}; ${stl}${wt}.${sv}`;
   if(pl)return `${lead}of ${fmt(n)} launched, ${fmt(dd)}${dro}; ${stl}${wt}.`;
   return `${lead}${fmt(dd)} of ${fmt(n)} ${what}${wt?' dropped\u00a0off':' dropped off'}; ${stl}${wt}.${sv}`}
  if(!n)return `${dstr(T)}. The tail is about to grow.`;
- return `${dstr(T)}. ${filter?`${nm}: `:''}${fmt(n)} ${LIVE?`${lch} ${thin?'shown':'followed'}`:what} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}.`}
+ return `${dstr(T)}. ${filter?`${nm}: `:''}${fmt(n)} ${LIVE?`${lch} ${thin?'shown':'followed'}`:what} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}${yn?`, ${fmt(yn)} not at the bar yet`:''}.`}
 let lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOLD=false;
 // the legend's warning-signs line: of the tokens trading at the time shown (still trading and liquidity unknown), how many show signs;
 // when none of them shows any, the plain key (atomiquest, 7 Dec: "0 of 1 trading show warning signs" read oddly)
 // the signs are read once, at the snapshot, so the count is of the tokens trading now and shows only at the end of the playback
-const warnTxt=()=>{let a=0,w=0,nc=0;if(T>=DAYS)for(const t of toks)if((!filter||t.lp.id===filter)&&!Number.isFinite(t.D)){a++;if(t.warn)w++;else if(!Array.isArray(t.ws))nc++}
+const warnTxt=()=>{let a=0,w=0,nc=0;if(T>=DAYS)for(const t of toks)if((!filter||t.lp.id===filter)&&!Number.isFinite(t.D)&&!t.ny){a++;if(t.warn)w++;else if(!Array.isArray(t.ws))nc++}
  return !a||!w?'Dark edge: shows warning signs':`Dark edge: ${fmt(w)} of ${fmt(a)} trading ${w===1?'shows':'show'} warning signs${nc?` (${fmt(nc)} not checked)`:''}`};
-const unkTxt=()=>{let u=0;for(const t of toks)if((!filter||t.lp.id===filter)&&t.L<=T&&t.unk&&!Number.isFinite(t.D))u++;return u?`Red ring: ${fmt(u)} trading, liquidity unknown`:'Red ring: trading, liquidity unknown'};
+const unkTxt=()=>{let u=0;for(const t of toks)if((!filter||t.lp.id===filter)&&t.L<=T&&t.unk&&!Number.isFinite(t.D)&&!t.ny)u++;return u?`Red ring: ${fmt(u)} trading, liquidity unknown`:'Red ring: trading, liquidity unknown'};
 const rate=v=>v<1?`${Math.round(v*24)} hours a second`:`${+v.toFixed(1)} ${v===1?'day':'days'} a second`;
 function statMin(){const t0=T,h0=HOLD;T=DAYS;HOLD=false;const e=statText();T=t0;HOLD=h0;const keep=statEl.textContent;statEl.style.minHeight='';statEl.textContent=e;const h=statEl.offsetHeight;statEl.textContent=keep;statEl.style.minHeight=h+'px'}
 function texts(){
@@ -2727,17 +2760,17 @@ function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam},
 let tickFor=null,tickN=new Map();
 function tickCount(tk){const src=MODE==='wallet'?toks:ALL;if(tickFor!==src){tickFor=src;tickN=new Map();for(const x of src)tickN.set(x.tick,(tickN.get(x.tick)||0)+1)}return tickN.get(tk)||1}
 function drawCard(t,logo){
- const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L;
+ const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L,ny=!dd&&!!t.ny,pl=dd||ny;// ny: not at the bar yet, on the back: the scene's pale ring (skin inside, pale round it, no crack)
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
  leaf(c,-40,690,520,150,-1.05,P.leaves[0]);leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
  c.fillStyle=tint(P.cardShadow,.35);c.beginPath();c.ellipse(250,dd?505:480,135,16,0,0,TAU);c.fill();
- const uk=!dd&&t.unk;c.save();c.translate(250,dd?345:305);hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=dd?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=dd?P.pale:uk?P.scales[1]:P.red;c.fill();
+ const uk=!pl&&t.unk;c.save();c.translate(250,dd?345:305);hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=ny?P.pale:pl?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=ny?P.scales[1]:pl?P.pale:uk?P.scales[1]:P.red;c.fill();
  if(logo){c.save();hexPath(c,136);c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=280/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
-  hexPath(c,138);c.lineWidth=dd?30:34;c.strokeStyle=dd?P.pale:P.red;c.stroke();hexPath(c,119);c.lineWidth=3;c.strokeStyle=dd?P.paleShade:P.redHi;c.stroke()}
- else if(!uk){c.save();c.translate(-26,-22);hexPath(c,74);c.fillStyle=dd?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
+  hexPath(c,138);c.lineWidth=pl?30:34;c.strokeStyle=pl?P.pale:P.red;c.stroke();hexPath(c,119);c.lineWidth=3;c.strokeStyle=pl?P.paleShade:P.redHi;c.stroke()}
+ else if(!uk&&!ny){c.save();c.translate(-26,-22);hexPath(c,74);c.fillStyle=pl?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
  if(dd){c.strokeStyle=P.crack;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-20,-125);c.lineTo(6,-52);c.lineTo(-16,3);c.lineTo(22,60);c.lineTo(6,127);c.moveTo(6,-52);c.lineTo(62,-25);c.moveTo(-16,3);c.lineTo(-70,25);c.stroke()}
- else if(!logo&&!uk){c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[48,34,17],[-56,54,12],[64,-62,10],[-66,-34,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
+ else if(!logo&&!uk&&!ny){c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[48,34,17],[-56,54,12],[64,-62,10],[-66,-34,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
  c.restore();
  logoMark(c,502,97,33.75);
  c.textBaseline='alphabetic';c.fillStyle=P.ink;{const tk=cash(t.tick);fitFont(c,tk,640,88,800,'Anybody');c.fillText(tk,500,205)}
@@ -2753,7 +2786,7 @@ function drawCard(t,logo){
   if(!dd&&t.v24!=null&&!t.unk)l5=`${money(t.reserve)} liquidity${t.lq==='chain'?', read on Solana by SHED':''}`}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
- const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}.`:/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${t.cause.replace(/ at .*$/,'').replace(/^P/,'p')}.`:`Dropped off ${offAfter(t)}. ${t.cause}.`):failN(t)?`${t.unk?'Trading':'Still trading'} after ${ageStr(a)}; ${failTest(t)}.`:t.unk?`Trading after ${ageStr(a)}, liquidity unknown.`:`Still trading after ${ageStr(a)}.`,l4=dd&&t.lq==='chain'&&!NEVER(t)?`${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}`:t.series?now:!dd?`${now} now`:'';
+ const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}.`:/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${t.cause.replace(/ at .*$/,'').replace(/^P/,'p')}.`:`Dropped off ${offAfter(t)}. ${t.cause}.`):ny?`Not at SHED's bar yet, ${nyAge(a)} old.`:failN(t)?`${t.unk?'Trading':'Still trading'} after ${ageStr(a)}; ${failTest(t)}.`:t.unk?`Trading after ${ageStr(a)}, liquidity unknown.`:`Still trading after ${ageStr(a)}.`,l4=dd&&t.lq==='chain'&&!NEVER(t)?`${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}`:t.series?now:!dd?`${now} now`:'';
  // warning signs in the picture: at most two lines. Whole signs to a line where they fit; a sign longer than a line breaks
  // between words. Signs that still don't fit are counted at the end ("and 2 more"), never dropped unsaid. A line up to 3%
  // over its width still counts as fitting: fillText's width limit narrows it that little. One line lifts the facts less
@@ -2778,7 +2811,7 @@ function drawCard(t,logo){
   // of signs as well, the signs and the chart move down 10 px and the first three lines get 2 px smaller
   w2=l5&&wr.length>1,y5=wr.length?(wr.length>1?(l5?462:452):464)-28:458,Y=w2?[y5-136,y5-100,y5-64,y5-30]:l5?[y5-142,y5-104,y5-66,y5-30]:[318-up,362-up,406-up,446-up],big=w2?28:30;
  c.fillStyle=P.ink;fitFont(c,l1,640,big,500,'Figtree');c.fillText(l1,500,Y[0]);fitFont(c,l2,640,big,500,'Figtree');c.fillText(l2,500,Y[1]);
- c.fillStyle=dd?P.shed:P.skinLight;fitFont(c,l3,640,big,600,'Figtree');c.fillText(l3,500,Y[2],640);
+ c.fillStyle=pl?P.shed:P.skinLight;fitFont(c,l3,640,big,600,'Figtree');c.fillText(l3,500,Y[2],640);
  if(l4){c.fillStyle=P.ink;fitFont(c,l4,640,26,500,'Figtree');c.fillText(l4,500,Y[3],640)}
  if(l5){fitFont(c,l5,640,26,500,'Figtree');c.fillText(l5,500,y5,640)}
  // the label in ink, the facts quieter beside it; the chart gives up some height for them
@@ -2786,8 +2819,8 @@ function drawCard(t,logo){
   wr.forEach((r,q)=>{if(typeof r==='object'){c.font=`600 ${WSZ}${WF}`;c.fillStyle=P.ink;const fh=c.measureText(r.h).width;c.fillText(r.h,500,y1+q*28);c.font=`500 ${WSZ}${WF}`;c.fillStyle=P.mute;c.fillText(r.x,500+fh,y1+q*28,640-fh)}
    else c.fillText(r,q?500:500+hw,y1+q*28,q?640:640-hw)})}
  const x0=500,x1=1140,y0=540,hh=wr.length>1?(w2?30:40):wr.length?50:64,px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
- c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=dd?tint(P.shed,.16):tint(P.skin,.22);c.fill();
- c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=dd?P.shed:P.skin;c.lineWidth=3;c.stroke();
+ c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=pl?tint(P.shed,.16):tint(P.skin,.22);c.fill();
+ c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=pl?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
  c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
  c.font='500 19px Figtree, sans-serif';{const l=isSample()?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${MODE==='wallet'?nowStr():asOf}`;if(lqAll())fitFont(c,l,690,19,500,'Figtree');c.fillText(l,x1,600);c.font='500 19px Figtree, sans-serif'}c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
@@ -2843,6 +2876,8 @@ const POSTNAME={'pump-fun':'Pumpfun','letsbonk-fun':'Bonkfun','boop-fun':'Boopfu
   return '$'+(ln(k)>20?[...k].slice(0,19).join('')+'…':k)};
 // the token's one fact (storyteller's 1a to 1e): post gives the post's names, otherwise the card's (the screen-reader text)
 function tokenLine(t,dd,a,post){const on=`${post?postTick(t):cash(t.tick)} launched on ${post?postPad(t.lp):t.lp.name} on ${postDate(t.L)}`,pale="one more pale scale in the gecko's tail",n=failN(t);
+ // not at the bar yet (judge fix 3): its age and the bar, never "never" before it has had a day
+ if(t.ny&&!dd){const b=barTxt();return `${on}; ${nyAge(a)} later it isn't at SHED's bar yet${b?` (${b})`:''}. SHED judges it once it is a day old.`}
  if(dd)return NEVER(t)?`${on} and ${neverTxt()}: ${pale}.`:`${on} and dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${pale}.`;
  if(n)return `${on} and still trades, but it failed SHED's ${n===1?'24-hour':`${n}-day`} liquidity test.`;
  return t.unk?`${on} and is trading ${ageStr(a)} later. With its liquidity unknown, SHED doesn't count it as still trading.`:`${on} and still trades ${ageStr(a)} later: a red scale on SHED's gecko.`}
@@ -2852,21 +2887,25 @@ const postOf=(s,link,credit)=>s+'\n\n'+link+(credit?'\n\n'+CREDIT:''),postText=(
 // its colon, a card's post its last sentence
 /* The wallet's X post (design edit 43): version v (0 to 4) of the storyteller's five, with a form for one token, none dropped
    off, none trading and no tail end shed yet; version 2 falls back to 1 when none dropped off, version 4 when there is one token.
-   Every slot is a count passed in; "trading" in place of "still trading" when some tokens' liquidity is unknown (unk). */
-function walletPost({gecko:g,n,dead,alive,ends,unk,v}){
- const L=unk?'trading':'still trading',two=n===2,one=n===1,nn=fmt(n),
+   Every slot is a count passed in; "trading" in place of "still trading" when some tokens' liquidity is unknown (unk).
+   young: tokens under a day old not at SHED's bar yet (judge fix 3), in neither alive nor dead; with none, every post is as
+   it was. With some, each post names them, so "all dropped off" and "the rest fell into its tail" stay true. */
+function walletPost({gecko:g,n,dead,alive,young:y=0,ends,unk,v}){
+ const L=unk?'trading':'still trading',two=n===2,one=n===1,nn=fmt(n),NY="under a day old, not at SHED's bar yet",L1=y?NY:L,
+  is=k=>k===1?'is':'are',and=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1],
+  yS=y?` ${fmt(y)} ${is(y)} ${NY}.`:'',
   endsW=ends===1?'1 tail end':`${fmt(ends)} tail ends`,shed=ends?`has shed ${endsW}`:"hasn't shed a tail end yet",
-  ofMy=dead===0?(two?'Neither of my launchpad tokens dropped off.':`None of my ${nn} launchpad tokens dropped off.`):alive===0?(two?'Both of my launchpad tokens dropped off.':`All ${nn} of my launchpad tokens dropped off.`):`${fmt(dead)} of my ${nn} launchpad tokens dropped off.`;
+  ofMy=dead===0?(two?'Neither of my launchpad tokens dropped off.':`None of my ${nn} launchpad tokens dropped off.`):alive===0&&!y?(two?'Both of my launchpad tokens dropped off.':`All ${nn} of my launchpad tokens dropped off.`):`${fmt(dead)} of my ${nn} launchpad tokens dropped off.`;
  if(v===1&&dead===0||v===3&&one)v=0;
  if(v===1)return one?`My only launchpad token dropped off. It fell into the tail of ${g}, grown from my wallet. ${ends?`${endsW} ${ends===1?'has':'have'} come off so far.`:'No tail end has come off yet.'}`
-  :`${ofMy} ${dead===1?'It':'They'} fell into the tail of ${g}, grown from my wallet. ${ends?`${endsW} ${ends===1?'has':'have'} come off so far.`:'No tail end has come off yet.'}`;
+  :`${ofMy} ${dead===1?'It':'They'} fell into the tail of ${g}, grown from my wallet.${yS} ${ends?`${endsW} ${ends===1?'has':'have'} come off so far.`:'No tail end has come off yet.'}`;
  if(v===2){const e3=ends?`${endsW} shed so far.`:'No tail end shed yet.';
-  return one?`Field note: ${g}, grown from my only launchpad token. ${dead?'It dropped off and fell into the tail.':`It is ${L}.`} ${e3}`
-   :`Field note: ${g}, grown from my ${nn} launchpad tokens. ${dead===0?(two?`Both are ${L}.`:`All ${nn} are ${L}.`):alive===0?`None are still trading; ${two?'both':'all of them'} fell into its tail.`:`${fmt(alive)} ${alive===1?'is':'are'} ${L}; the rest fell into its tail.`} ${e3}`}
- if(v===3)return `My ${nn} launchpad tokens grew ${g}. ${dead===0?(two?'Neither of them dropped off':'None of them dropped off'):alive===0?(two?'Both of them dropped off':'All of them dropped off'):`${fmt(dead)} of them dropped off`}, and it ${shed}. Paste yours and see what hatches.`;
- if(v===4)return one?`My only launchpad token became a scale on ${g}. ${dead?'It dropped off.':`It is ${L}.`} What does yours look like?`
-  :`Each of my ${nn} launchpad tokens became a scale on ${g}. ${dead===0?(two?`Both are ${L}.`:`All of them are ${L}.`):alive===0?(two?'Both dropped off.':'All of them dropped off.'):`${fmt(alive)} ${alive===1?'is':'are'} ${L} and ${fmt(dead)} dropped off.`} What does yours look like?`;
- return `My wallet grew ${g}, and it ${shed}. ${one?(dead?'My only launchpad token dropped off.':`My only launchpad token is ${L}.`):ofMy} What did yours grow?`}
+  return one?`Field note: ${g}, grown from my only launchpad token. ${dead?'It dropped off and fell into the tail.':`It is ${L1}.`} ${e3}`
+   :`Field note: ${g}, grown from my ${nn} launchpad tokens. ${y?`${and([alive?`${fmt(alive)} ${is(alive)} ${L}`:'',`${fmt(y)} ${is(y)} ${NY}`].filter(Boolean))}${dead?'; the rest fell into its tail':''}.`:dead===0?(two?`Both are ${L}.`:`All ${nn} are ${L}.`):alive===0?`None are still trading; ${two?'both':'all of them'} fell into its tail.`:`${fmt(alive)} ${alive===1?'is':'are'} ${L}; the rest fell into its tail.`} ${e3}`}
+ if(v===3)return `My ${nn} launchpad tokens grew ${g}. ${dead===0?(two?'Neither of them dropped off':'None of them dropped off'):alive===0&&!y?(two?'Both of them dropped off':'All of them dropped off'):`${fmt(dead)} of them dropped off`}, and it ${shed}.${yS} Paste yours and see what hatches.`;
+ if(v===4)return one?`My only launchpad token became a scale on ${g}. ${dead?'It dropped off.':`It is ${L1}.`} What does yours look like?`
+  :`Each of my ${nn} launchpad tokens became a scale on ${g}. ${y?`${and([alive?`${fmt(alive)} ${is(alive)} ${L}`:'',dead?`${fmt(dead)} dropped off`:'',`${fmt(y)} ${is(y)} ${NY}`].filter(Boolean))}.`:dead===0?(two?`Both are ${L}.`:`All of them are ${L}.`):alive===0?(two?'Both dropped off.':'All of them dropped off.'):`${fmt(alive)} ${alive===1?'is':'are'} ${L} and ${fmt(dead)} dropped off.`} What does yours look like?`;
+ return `My wallet grew ${g}, and it ${shed}. ${one?(dead?'My only launchpad token dropped off.':`My only launchpad token is ${L1}.`):ofMy+yS} What did yours grow?`}
 function setPost(s,link,credit,tok){if(xLen(postOf(s,link,credit))>280){const k=tok?s.lastIndexOf(': '):-1,j=s.lastIndexOf('. ');s=k>0?s.slice(0,k)+'.':j>0?s.slice(0,j+1):s}
  post={s,link,credit};$('#share').dataset.href='https://x.com/intent/post?text='+encodeURIComponent(postText())}
 const logos=new Map();
@@ -3056,7 +3095,8 @@ function cardGround(c,F,T,py,lg){const r=mul(hsh('shed-card-plant|'+T)*429496729
 // a canvas kept between cards (several per card would otherwise be made and thrown away each time), cleared and sized
 const SCR={},scr=(id,w,h)=>{const c=SCR[id]||(SCR[id]=document.createElement('canvas'));c.width=w;c.height=h;return c};
 function drawWalletCard(shot){
- const c=c2,now=Date.now(),n=toks.length,alive=toks.filter(t=>!(t.D<=DAYS)),unk=alive.filter(t=>t.unk).length,dead=n-alive.length,sample=WSAMPLE;
+ // a launch not at the bar yet (t.ny, judge fix 3) is in neither column: a line under them counts it
+ const c=c2,now=Date.now(),n=toks.length,alive=toks.filter(t=>!(t.D<=DAYS)&&!t.ny),unk=alive.filter(t=>t.unk).length,yn=toks.filter(t=>t.ny).length,dead=n-alive.length-yn,sample=WSAMPLE;
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  // the pose on screen (design edit 33): clinging to its plant on the pose's angle, head up toward the words, the plant drawn along
  // it (design edit 26); or standing upright at the foot of its tree, on a rock or a fallen branch (cardGround); or asleep, lying along a branch or curled up on the rock or branch
@@ -3075,31 +3115,31 @@ function drawWalletCard(shot){
  // the counts
  const cols=[[n,`launchpad ${n===1?'token':'tokens'}`,P.ink],[alive.length,unk?'trading now':'still trading',P.skinLight],[dead,'dropped off',P.shed]];
  cols.forEach(([v,l,col],q)=>{const cx=40+q*178;c.fillStyle=col;fitFont(c,fmt(v),165,72,800,'Anybody');c.fillText(fmt(v),cx,352-dy);c.fillStyle=P.mute;fitFont(c,l,165,21,500,'Figtree');c.fillText(l,cx,382-dy)});
- if(unk){const u=`${fmt(unk)} of those trading with liquidity unknown`;c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414-dy)}
+ const nt=unk||yn;if(nt){const u=[unk?`${fmt(unk)} of those trading with liquidity unknown`:'',yn?`${fmt(yn)} under a day old, not at SHED's bar yet`:''].filter(Boolean).join('; ');c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414-dy)}
  const L0=Math.min(...toks.map(t=>t.L)),L1=Math.max(...toks.map(t=>t.L)),span=n>1&&dstr(L0)!==dstr(L1)?`Launched between ${dstr(L0)} and ${dstr(L1)}`:`Launched ${dstr(L0)}`;
- c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,(unk?458:442)-dy);
+ c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,(nt?458:442)-dy);
  // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
- c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,(unk?492:476)-dy);
+ c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,(nt?492:476)-dy);
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${nowStr()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
- cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${n===1&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail. ${endsTxt()}`;
+ cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. ${yn&&yn===n?`Its ${fmt(n)} launchpad ${n===1?'token is':'tokens are'} under a day old and not at SHED's bar yet`:`Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${(n===1||yn)&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${yn&&!dead?'none':fmt(dead)} dropped off Solana's long tail${yn?`; ${fmt(yn)} ${yn===1?'is':'are'} under a day old and not at SHED's bar yet`:''}`}. ${endsTxt()}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
  // the post (design edit 43, storyteller's words, 6 Dec): first person for every real wallet, pasted or connected, since the
  // person posting is sharing their own gecko; the gecko's kind only (the card shows its markings); one of five versions,
  // seeded by the address as the first pose is. The sample's post is as it was. Linked to the page, never to the wallet.
  {const kind=nm.split(', ')[0],mo=(MORPH&&MORPH.rare.length?'rare ':'')+kind.charAt(0).toLowerCase()+kind.slice(1),ar=/^[aeiou]/i.test(mo)?'an':'a';
   setPost(sample?(()=>{const m0=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1);return `SHED's sample wallet is made up, and it grew ${/^[aeiou]/i.test(m0)?'an':'a'} ${m0}. A real wallet grows its own.`})()
-   :walletPost({gecko:`${ar} ${mo}`,n,dead,alive:alive.length,ends:DROPS.length,unk:!!unk,v:mul(hsh('shed-post|'+WADDR)*4294967296|0)()*5|0}),
+   :walletPost({gecko:`${ar} ${mo}`,n,dead,alive:alive.length,young:yn,ends:DROPS.length,unk:!!unk,v:mul(hsh('shed-post|'+WADDR)*4294967296|0)()*5|0}),
    siteUrl(),!sample,false)}
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=false}
 /* ---------- the gecko card: the launches SHED followed at the end of their playback, the closing sentence, October's finding and the
    snapshot time (freeze part 2, item 6). Every figure is computed here from the snapshot and the 30-day summary. ---------- */
 function wrapLines(c,txt,w){const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
 function geckoFacts(){const f0=filter,h0=HOLD,t0=T;filter=null;HOLD=false;T=DAYS;const line=statText(),bare=statText(true);filter=f0;HOLD=h0;T=t0;
- const trading=toks.filter(t=>!Number.isFinite(t.D)).length,warn=WS?toks.filter(t=>t.warn).length:0;
- const unk=toks.filter(t=>t.unk&&!Number.isFinite(t.D)).length,pads=LP.filter(l=>toks.some(t=>t.lp===l)).length;
+ const trading=toks.filter(t=>!Number.isFinite(t.D)&&!t.ny).length,warn=WS?toks.filter(t=>t.warn).length:0;
+ const unk=toks.filter(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny).length,pads=LP.filter(l=>toks.some(t=>t.lp===l)).length;
  const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],g=a=>r&&r.lasted&&r.lasted[a]&&r.lasted[a].unfound_left_out;
  let oct=null;if(r&&r.fit_for_page===true&&[g('1'),g('7'),g('30')].every(x=>x&&x.n>0)&&SS30.window){
   const a=Date.parse(SS30.window.from),b=Date.parse(SS30.window.to)-1,d1=dayOf(a),d2=dayOf(b),span=d1.split(' ')[1]===d2.split(' ')[1]?`${d1.split(' ')[0]} to ${d2}`:`${d1} to ${d2}`;
@@ -3140,10 +3180,12 @@ function drawGeckoCard(shot,pc={}){
  cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` ${markSay(dm)}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
  // the post (storyteller's 1f): the closing count only, counted as the closing sentence counts it (October stays on the picture)
- {let al=0,au=0,nn=0;for(const t of toks)if(t.L<=DAYS){nn++;if(t.D>DAYS){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
-  const k=al+au,vb=au?'trading now':'still trading',of=`the ${fmt(nn)} ${nn===1?'launch':'launches'} ${LIVE&&SAMPLED>N0?'shown':'SHED followed'}`;
+ {let al=0,au=0,nn=0,yn=0;for(const t of toks)if(t.L<=DAYS){nn++;if(t.ny)yn++;else if(t.D>DAYS){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
+  // launches not at the bar yet (judge fix 3) are named apart, so "the rest dropped off" stays true
+  const k=al+au,vb=au?'trading now':'still trading',of=`the ${fmt(nn)} ${nn===1?'launch':'launches'} ${LIVE&&SAMPLED>N0?'shown':'SHED followed'}`,
+   rest=yn?` ${fmt(yn)} ${yn===1?'is':'are'} under a day old and not at SHED's bar yet${k+yn<nn?'; the rest dropped off':''}.`:k&&k<nn?' The rest dropped off.':'';
   setPost(sample?"Solana's long tail, drawn from SHED's made-up sample data. The real one is at the link."
-   :`${k<nn?"The long tail doesn't last long. ":''}${PH()?`${PERD.lead} on Solana launchpads`:'On Solana launchpads'}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${k&&k<nn?' The rest dropped off.':''}`,shareUrl(null),!sample,false)}
+   :`${k+yn<nn?"The long tail doesn't last long. ":''}${PH()?`${PERD.lead} on Solana launchpads`:'On Solana launchpads'}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${rest}`,shareUrl(null),!sample,false)}
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=true}
 async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('600 36px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
@@ -3177,7 +3219,7 @@ function aliveSync(){const v=ALV&&ALV.a>=.5&&G?ALV:null;
 function aliveClose(back=true){if(aliveBtn.getAttribute('aria-expanded')!=='true')return;
  aliveBtn.setAttribute('aria-expanded','false');alist.hidden=true;alist.replaceChildren();aHL=-1;if(back&&!aliveBtn.hidden)aliveBtn.focus()}
 function aliveOpen(){window.gcEvent&&window.gcEvent('still-trading-list');
- const live=[],unk=[];for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter)continue;if(t.D>DAYS)(t.unk?unk:live).push(i)}
+ const live=[],unk=[];for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||t.ny)continue;if(t.D>DAYS)(t.unk?unk:live).push(i)}
  const by=(a,b)=>toks[a].L-toks[b].L,row=i=>{const t=toks[i],li=document.createElement('li'),b=document.createElement('button'),tk=document.createElement('b');
   b.type='button';tk.textContent=cash(t.tick);b.append(tk,` ${t.lp.name} · ${ageStr(T-t.L)} old${t.warn?' · shows warning signs':''}`);
   b.addEventListener('click',()=>openCard(i));const on=()=>{aHL=i},off=()=>{if(aHL===i)aHL=-1};
@@ -3316,6 +3358,9 @@ function dayMargin(){if(!LIVE||!H1)return '';const M4=1+4/24,by=new Map();let k=
  const top=[...by].filter(([,b])=>b[1]).sort((a,b)=>b[1][1]-a[1][1]),lead=top.length&&(top.length<2||top[0][1][1]>top[1][1][1])?top[0]:null,
   where=!lead?'':near===1?`, on ${LPM[lead[0]].name}`:lead[1][1]===near?`, every one on ${LPM[lead[0]].name}`:`, ${fmt(lead[1][1])} of them on ${LPM[lead[0]].name}`;
  return `${S} Of the ${fmt(k)} launches the rows count as lasting a day, ${!near?'none':near===k?`all ${fmt(k)}`:fmt(near)} ${SPAN}${where}.${young?` Of ${near?'the rest':'them'}, ${fmt(young)} ${young===1?'is':'are'} ${YOUNG}.`:''}`}
+// "How we count", launches under a day old that haven't reached the bar (judge fix 3): not judged until a day old, counted apart
+function howNy(){const n=ALL.filter(t=>t.ny).length,v=snap.rules&&snap.rules.volume_24h_usd;if(v==null)return '';
+ return ` A launch under a day old whose trading hasn't reached $${fmt(v)} yet, and that no refresh counted as still trading, has had less than 24 hours to get there: SHED counts it as "not at the bar yet", apart from dropped off and still trading, and in no survival figure until it is a day old (${n?`${fmt(n)} now`:'none now'}).`}
 // "How we count": the method behind every figure, with the endpoint names (the wallet part is plain HTML)
 // the running sentence's two counts, named once (pick 3, 5 Dec): no figure, the same words in every branch
 const MIDRUN=' While the gecko plays back, the sentence that counts along calls red scales "still trading" and pale ones still on its back "about to stop", though by the rule those still trade until they drop off.';
@@ -3324,7 +3369,7 @@ function howNote(){
   codeText($('#how1'),['This preview uses sample data, not real launches. Live, SHED reads the newest pools on each launchpad from ',EP.mega,', sorted by pool creation time, and follows each launch from then on.']);
   codeText($('#how2'),['Live, a token counts as still trading if its main pool holds enough liquidity and enough of the token traded in the last 24 hours, both read from ',EP.multi,'; the thresholds come with the live data.']);
   codeText($('#how3'),['Live, a token dropped off at the end of the last 4-hour candle that closed a day of enough trading, read from ',EP.ohlcv,'. Shortly before that its scale turns pale (loosening).'+MIDRUN])}
- else{const ru=snap.rules||{},lo=snap.loosening||{},nf=ALL.filter(t=>t.fk===1).length,nb=ALL.length-nf,uk=ALL.filter(t=>t.unk&&!Number.isFinite(t.D)).length;
+ else{const ru=snap.rules||{},lo=snap.loosening||{},nf=ALL.filter(t=>t.fk===1).length,nb=ALL.length-nf,uk=ALL.filter(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny).length;
   // item 0c.2 (storyteller, 4 Dec): say it's a sample, and why; every figure from the snapshot and the October summary
   const e=pfEst(),ow=SS30&&SS30.window,d1=ow&&dayOf(ow.from),d2=ow&&dayOf(Date.parse(ow.to)-1),sp=ow&&(d1.split(' ')[1]===d2.split(' ')[1]?`${d1.split(' ')[0]} to ${d2}`:`${d1} to ${d2}`),nx=ALL.filter(t=>!t.rt).length,top=[...VOL].sort((a,b)=>b[1]-a[1])[0];
   codeText($('#how1'),FS?[`SHED follows a sample of launches, not every launch. On each launchpad, for every hour (UTC), it picks up to ${fmt(FS.per_launchpad_per_hour)} ${RTON?'launches at random times':"of the hour's newest launches"} from `,EP.mega,` and re-checks each on every data refresh.${FS.hours_before_rate>0&&FS.per_launchpad_per_hour_from?` Hours before ${wkHour(Date.parse(FS.per_launchpad_per_hour_from))} hold up to ${fmt(FS.per_launchpad_per_hour_before)}.`:''}${e&&ow?` Why a sample: Pump.fun alone made ${e} launches from ${sp}, too many to follow one by one.`:''} Every launchpad has the same hourly cap${top&&top[0]==='pump-fun'?", a far smaller share of Pump.fun's launches than of the others'":''}. So a count across launchpads describes the launches SHED followed, not all launches on Solana; each launchpad's own row is fair for that launchpad. Every launch here was still listed by CoinGecko when SHED first saw it: ${fmt(nf)} followed from birth since ${dayOf(snap.followed_since)}${nb?` and ${fmt(nb)} picked up when under ${fmt(FS.backfill_days)} days old, launched ${dayOf(snap.backfill_from)} to ${dayOf(snap.backfill_to)}`:''}${SAMPLED>N0?`, of which the page shows an even ${fmt(N0)}`:''}.${RTON&&nx&&FS.random_time_from?` ${fmt(nx)} of them ${nx===1?'was':'were'} picked before ${dayOf(Date.parse(FS.random_time_from))} as the newest of their hour, not at a random time.`:''} Older launches are left out: CoinGecko's listings start dropping dead pools after about a week, so an older sample would flatter survival. Live CoinGecko API data as of ${asOf}.`]
@@ -3338,7 +3383,7 @@ function howNote(){
   if(allBar)howChainAll(ru);else{$('#how2b').hidden=true;
   codeText($('#how2'),ru.volume_24h_usd!=null?[`A token counts as still trading if its main pool (its pool with the most liquidity on CoinGecko) holds at least $${fmt(ru.alive_reserve_usd)} and at least $${fmt(ru.volume_24h_usd)} of the token traded, across all its pools on Solana (as GeckoTerminal counts it; CoinGecko's coin page adds the token's other markets), in the last 24 hours${ru.h24_max_over_candles?` (CoinGecko's 24-hour figure, or the sum of its 4-hour candles where that figure is more than ${ru.h24_max_over_candles} times what the candles show)`:''}. Liquidity and 24-hour trading come from `,EP.multi,`.${lqp[0]}`,...lqp.slice(1)]
    :[`A token counts as still trading if ${ruleShort()}. Liquidity comes from `,EP.multi,'.']);}
-  codeText($('#how3'),[ru.volume_24h_usd!=null?`Otherwise a token dropped off at the end of the last 4-hour candle that closed 24 hours with $${fmt(ru.volume_24h_usd)} of trading (one hour after launch if none did).${howDate(ru)} The candles come from `:'Otherwise a token dropped off at the end of its last 4-hour candle with that much trading. The candles come from ',EP.ohlcv,
+  codeText($('#how3'),[ru.volume_24h_usd!=null?`Otherwise a token dropped off at the end of the last 4-hour candle that closed 24 hours with $${fmt(ru.volume_24h_usd)} of trading (one hour after launch if none did, once the launch is a day old).${howDate(ru)}${howNy()} The candles come from `:'Otherwise a token dropped off at the end of its last 4-hour candle with that much trading. The candles come from ',EP.ohlcv,
    `, so times are good to about 4 hours.${ru.history_from?" Where a launch has more than one pool, each pool's own candles are added, the same pools on every refresh, and a drop-off is never dated before the last refresh that counted the token as still trading"+(ru.drop_off_chain?", unless SHED's reading on Solana dates it earlier":'')+'.':''}${lo.share_of_peak!=null&&lo.min_candle_usd!=null?` Its scale turns pale (loosening) from the end of its last 4-hour candle with at least $${fmt(lo.min_candle_usd)} traded and at least ${fmt(Math.round(lo.share_of_peak*100))}% of its busiest candle, and falls into the tail when it drops off.`:' Shortly before it drops off its scale turns pale (loosening), then falls into the tail.'}${MIDRUN}`])}
  $('#how4').textContent=`Each row is a launchpad as CoinGecko lists it, ${FS?`with up to ${fmt(FS.per_launchpad_per_hour)} launches an hour sampled from each`:'each sampled the same way'} and followed the same way.${H1&&RTON?` Day-one figures count only launches sampled at a random time in their hour${FS.random_time_from?` (from ${dayOf(Date.parse(FS.random_time_from))}; earlier hours were sampled again the same way where they were under ${fmt(FS.backfill_days)} days old)`:''}${MV?`, as "${MLAB}" samples a whole week at random`:''}. Before that, SHED took the newest launches of each hour, which made day one look better than it was; those launches still count in every other figure.`:''}${dayMargin()}${BYVOL&&COV.day_measured?` Rows run from the launchpad with the most new pools on CoinGecko in one day (${dayOf(COV.day_measured.from)} to ${dayOf(COV.day_measured.to)}) to the fewest, never by survival.`:''}${LIVE?` The line under the rows, when it shows, means no two rows differ at the 5% level (compared in pairs by Fisher's exact test, Holm-corrected across ${ROWPAIRS.length&&ROWPAIRS.every(n=>n===ROWPAIRS[0])?`the ${fmt(ROWPAIRS[0])} pairs${ROWPAIRS.length>1?' in each column':''}`:"each column's pairs"})${rowsH.some(r=>r.knl&&r.knl[0]<r.kn[0]||r.kml&&r.kml[0]<r.km[0])?', both with the launches not checked at the mark (or not read yet) counted as lasting and with them counted as failed':''}.`:''}${LIVE?" There is no survival rate for all launchpads together: Pump.fun makes most launches, but SHED follows no more of its launches an hour than of the others', so one rate would mostly count the smaller launchpads. The counts beside the gecko add the launchpads up, so they describe the launches SHED followed and nothing wider.":''}${!LIVE?'':H1?` Week-one figures wait until every launchpad has ${fmt(WEEK_MIN)} launches at least a week old${WK.at===null?'':WK.est?`, about ${dayOf(WK.at)} at the current sampling rate`:`: the launches sampled so far get there by ${wkHour(WK.at)}${WK.last?` (${WK.last.name} last)`:''}, and the rows switch at the next data refresh`}. With none lasting a week, ${fmt(WEEK_MIN)} launches give a 95% range of up to ${upTo(WEEK_MIN)}%, about as narrow as the day-one ranges; ${fmt(WEEK_MIN/2)} would give up to ${upTo(WEEK_MIN/2)}%.`:` Week-one figures started once every launchpad had ${fmt(WEEK_MIN)} launches at least a week old, and count every launch${RTON?', also those picked at the end of their hour: the 4-hour candle edge only shifts which 24 hours count as the first day':''}.`}${!MONTH&&MONTH_FROM?` 30-day figures for these launches start on ${dayOf(MONTH_FROM)}, when the first ones followed from birth are 30 days old${MV?`; until then, "${MLAB}" shows an earlier week`:''}.`:''}${H1&&!RTON&&MV?` The day-one figures come from the newest launches of each hour and run high: when an hour ends on a 4-hour candle boundary, a launch's first-hour trading counts toward its first day. "${MLAB}" picks launches at random across a whole week.`:''}`}
 // "How we count", liquidity at the 24-hour mark (data-analyst, 4 Dec, answer 1): the test, its counts and how exact the
@@ -3411,7 +3456,7 @@ function howDate(ru){
 // "How we count", warning signs: the rule with its thresholds and counts, all read from the snapshot (data-analyst's wording, 3 Dec)
 // counted like the closing sentence and the legend (one way of counting, design edit 6): over every token trading now among
 // all the launches SHED follows, whatever period is picked, from each token's own ws in the snapshot
-function howWarn(){if(!WS)return;const th=WS.thresholds,now=ALL.filter(t=>!Number.isFinite(t.D)),uk=now.filter(t=>t.unk).length,st=now.length,sk=st-uk,
+function howWarn(){if(!WS)return;const th=WS.thresholds,now=ALL.filter(t=>!Number.isFinite(t.D)&&!t.ny),uk=now.filter(t=>t.unk).length,st=now.length,sk=st-uk,
   wsn=now.filter(t=>t.warn).length,wu=now.filter(t=>t.warn&&t.unk).length,wk=wsn-wu,nc=now.filter(t=>!Array.isArray(t.ws)).length;
  const N=Number.isFinite,ph={vol_liq:()=>N(th.vol_liq_over)&&`it traded more than ${fmt(th.vol_liq_over)} times its main pool's liquidity in 24 hours`,
   few_traders:()=>N(th.trades_min)&&N(th.trades_per_trader_over)&&`its busiest pool (the one with the most volume in 24 hours) saw at least ${fmt(th.trades_min)} trades in 24 hours, and more than ${fmt(th.trades_per_trader_over)} for every buyer or seller CoinGecko counts there`,
@@ -3452,7 +3497,7 @@ const pfEst=()=>{const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],v=r&
 /* ---------- your wallet ---------- */
 const pct=(a,b)=>b?(100*a/b).toFixed(a/b<.1?1:0)+'%':'none';
 const T0s=()=>LIVE?Date.parse(snap.window_start):0;
-const SNAP_ALL=LIVE?snap.tokens.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L)).map(x=>({lp:x.lp,L:T0s()+x.L*DAYMS,D:x.D==null?null:T0s()+(x.Dt??x.D)*DAYMS,rt:x.rt===1})):[];
+const SNAP_ALL=LIVE?snap.tokens.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L)).map(x=>({lp:x.lp,L:T0s()+x.L*DAYMS,D:x.D==null?null:T0s()+(x.Dt??x.D)*DAYMS,rt:x.rt===1,c:x.c})):[];
 // a day old at a time, and lasted a day by trading alone (D is Dt where the chain dated the drop-off earlier): the wallet comparison's
 // test, and the 24-hour mark finding's count of launches that kept trading a day
 const snapDay=(x,at)=>x.L<=at-DAYMS,snapLasted=x=>x.D==null||x.D-x.L>DAYMS;
@@ -3471,18 +3516,21 @@ const markShown=m=>!!m&&m.b.tested>=30&&m.b.pending<=m.b.tested/10&&m.early>=0,
 function wFacts(j,list,sample){
  const box=$('#wfacts');box.hidden=true;$('#wvs').textContent='';$('#wlive').replaceChildren();$('#wdead').replaceChildren();$('#wacc').textContent='';$('#wcap').textContent='';
  if(!list.length)return;
- const now=Date.now(),H=36e5,who=sample?"this sample wallet's":WOWN?'your':"this wallet's",live=list.filter(x=>x.D==null),dead=list.filter(x=>x.D!=null).sort((a,b)=>b.D-a.D);
+ const now=Date.now(),H=36e5,who=sample?"this sample wallet's":WOWN?'your':"this wallet's",live=list.filter(x=>x.D==null),dead=list.filter(x=>x.D!=null&&!x.ny).sort((a,b)=>b.D-a.D),young=list.filter(x=>x.ny);
  // one row per token: ticker, launchpad, and either its trading now or when it stopped; a click opens its card
  const row=x=>{const li=document.createElement('li'),b=document.createElement('button'),i=toks.findIndex(t=>t.mint===x.m);
   b.type='button';b.className='linkbtn';b.textContent='$'+(String(unesc(x.s||'?')).trim().replace(/^\$+/,'')||'?');b.setAttribute('aria-label',`Open the card for ${b.textContent}`);if(i>=0)b.addEventListener('click',()=>openCard(i));else b.disabled=true;
   const lp=LPM[x.lp],sp=document.createElement('span');
-  sp.textContent=` ${lp?lp.name:''} · `+(x.D==null?(x.lq==='unknown'?'liquidity unknown':money(+x.r||0)+' liquidity'+(x.lq==='chain'?' (read on Solana by SHED)':''))+(Number.isFinite(+x.v24)&&x.v24!=null?', '+money(+x.v24)+' traded in its pools on Solana in 24 hours':''):'stopped '+dayOf(x.D))+(x.source==='traded'?' · no longer held':'');
+  sp.textContent=` ${lp?lp.name:''} · `+(x.ny?`not at SHED's bar yet, ${nyAge((now-x.L)/DAYMS)} old`:x.D==null?(x.lq==='unknown'?'liquidity unknown':money(+x.r||0)+' liquidity'+(x.lq==='chain'?' (read on Solana by SHED)':''))+(Number.isFinite(+x.v24)&&x.v24!=null?', '+money(+x.v24)+' traded in its pools on Solana in 24 hours':''):'stopped '+dayOf(x.D))+(x.source==='traded'?' · no longer held':'');
   li.append(b,sp);return li};
  const MAX=12,fill=(ul,a,where)=>{ul.replaceChildren(...a.slice(0,MAX).map(row));if(a.length>MAX){const li=document.createElement('li');li.className='more';li.textContent=`and ${fmt(a.length-MAX)} more ${where}`;ul.append(li)}};
  // the heading says what its rows are: "still trading" only where every row's liquidity is known to pass
  {const nu=live.filter(x=>x.lq==='unknown').length;live.sort((a,b)=>(a.lq==='unknown')-(b.lq==='unknown'));
-  $('#wlh').textContent=!live.length?'Still trading: none':!nu?`Still trading (${fmt(live.length)})`:nu===live.length?`Trading, liquidity unknown (${fmt(nu)})`:`Trading now (${fmt(live.length)}): ${fmt(live.length-nu)} still trading, ${fmt(nu)} liquidity unknown`}
- fill($('#wlive'),live,"on the gecko's back");
+  // launches not at the bar yet sit on the back too (judge fix 3): the heading names them apart
+  const yn=young.length,ns=live.length-nu;
+  $('#wlh').textContent=yn?`On the gecko's back (${fmt(live.length+yn)}): ${[ns?`${fmt(ns)} still trading`:nu?'':'none still trading',nu?`${fmt(nu)} liquidity unknown`:'',`${fmt(yn)} not at SHED's bar yet`].filter(Boolean).join(', ')}`
+   :!live.length?'Still trading: none':!nu?`Still trading (${fmt(live.length)})`:nu===live.length?`Trading, liquidity unknown (${fmt(nu)})`:`Trading now (${fmt(live.length)}): ${fmt(live.length-nu)} still trading, ${fmt(nu)} liquidity unknown`}
+ fill($('#wlive'),[...live,...young],"on the gecko's back");
  $('#wdh').textContent=`Stopped trading (${fmt(dead.length)})`;fill($('#wdead'),dead,"in the gecko's tail");
  // the stopped tokens' token accounts and the SOL in them (rent deposits), read from Solana RPC; closing the accounts returns it
  const a=j&&j.accounts;
@@ -3496,7 +3544,7 @@ function wFacts(j,list,sample){
  $('#wsrc').hidden=!!sample&&mine.length<5;$('#wsrct').textContent=sample?"This sample wallet's tokens are made up. \"Still trading\" and \"stopped trading\" are SHED's labels; SHED's side of the comparison is from CoinGecko data.":`"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data${lqAll()?" and SHED's reads of pools on Solana":''}; the SOL figure is read from Solana RPC.`;
  if(sample&&mine.length<5)$('#wvs').textContent='These tokens and figures are made up. For a real wallet, SHED compares its launchpad tokens with the launches SHED follows on the same launchpads, under the same rule.';
  else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with the launches it follows once at least 5 of them launched since ${dayOf(from)} on launchpads SHED follows; ${who==='your'?'you have':'this wallet has'} ${fmt(mine.length)}.`;
- else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&Math.abs(x.D-x.L-H)<9e4),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>snapDay(x,at),lasted=snapLasted;
+ else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&(x.c===NYC||Math.abs(x.D-x.L-H)<9e4)),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>snapDay(x,at),lasted=snapLasted;
   const mH=mine.filter(held).length,mJ=mine.filter(x=>day(x)),mL=mJ.filter(lasted).length,eH=ev.filter(held).length,eJ=ev.filter(x=>day(x,snapNow)&&(!RTON||x.rt)),eL=eJ.filter(lasted).length;
   // tokens from several launchpads: each launchpad's share among the launches SHED follows, weighted by this wallet's tokens there (SHED samples every launchpad at the same number an hour, so a plain total would not match the wallet's mix)
   const by={};for(const x of ev)(by[x.lp]??=[]).push(x);
@@ -3526,7 +3574,7 @@ function useData(list,days,t0){
  toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
  alloc();ranks();build();schedule();filter=null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
- slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));
+ slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny);$('#lgn').hidden=!toks.some(t=>t.ny);
  setLede();capSrc();$('#closer').hidden=MODE==='wallet';lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
  srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
@@ -3551,7 +3599,8 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  const t0=Math.min(Math.min(...ok.map(x=>+x.L))-DAYMS/24,now-7*DAYMS);
  if(MODE!=='wallet')SOL={per:PERD?PERD.k:'all'};
  MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;WRULES=j&&j.rules&&typeof j.rules==='object'?j.rules:null;WADDR=sample?'':addr;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
- useData(ok.map(x=>{const D=x.D==null?Infinity:(x.D-t0)/DAYMS;return mk(x,(x.L-t0)/DAYMS,D,Number.isFinite(D)?D:null)}),(now-t0)/DAYMS,t0);
+ const at=Date.parse(j&&j.generated_at)||now;for(const x of ok)x.ny=wNotYet(x,at);
+ useData(ok.map(x=>{const L=(x.L-t0)/DAYMS,D=x.D==null||x.ny?Infinity:(x.D-t0)/DAYMS,t=mk(x,L,D,x.ny?L:Number.isFinite(D)?D:null);if(x.ny)t.ny=true;return t}),(now-t0)/DAYMS,t0);
  WPOSE=poseStart(sample?SAMPLE_MORPH:addr);
  wact.hidden=false;wHead();
  wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
@@ -3716,7 +3765,7 @@ function monthView(){
  $('#msrc').textContent='Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API.';
  MV=true}
 $('#psrca').hidden=!LIVE;
-$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));$('#lgw').hidden=!WS;
+$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny);$('#lgn').hidden=!toks.some(t=>t.ny);$('#lgw').hidden=!WS;
 if(LIVE&&lqAll())$('#wlfrom').textContent="CoinGecko data and, for liquidity, SHED's own reading of pools on Solana";
 if(LIVE){const nm=id=>rowsH.some(r=>r.l.id===id)?LPM[id].name:null,ll=nm('raydium-launchlab'),sub=['letsbonk-fun','stonkfun'].map(nm).filter(Boolean),one=sub.length===1,
   wk=H1?` Week-one figures start once each launchpad has ${fmt(WEEK_MIN)} launches a week old${wkWhen()?`, ${wkWhen()}`:''}.`:'',rg=rowsH.some(r=>r.knl&&r.knl[0]<r.kn[0])?` Where a row gives a range, the higher count treats launches whose pool couldn't be read at the ${H1?'24-hour':'one-week'} mark as lasting, the lower as dropped off.`:'',mo=!MONTH&&MONTH_FROM?` 30\u2011day figures start on ${dayOf(MONTH_FROM)}.`:'',
