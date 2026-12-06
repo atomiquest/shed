@@ -474,7 +474,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <p class="dcap" id="dcap" aria-hidden="true" hidden></p>
  <div class="dact"><button class="btn share" id="share" type="button" aria-describedby="sharehow">Share on X</button><button class="btn ghost" id="cpimg" type="button">Copy image</button><button class="btn ghost" id="svimg" type="button" hidden>Save image</button><button class="btn ghost" id="posebtn" type="button" hidden>Change pose</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a><button class="btn ghost addr" id="copyaddr" type="button" hidden>Copy address <code id="mint"></code></button></div>
  <p class="sr" id="sharehow">Copies the card picture, then opens a post on X in a new tab.</p>
- <p class="dmsg"><output id="copied"></output></p>
+ <p class="dmsg"><output id="copied"></output></p><p class="sr" id="poselive" aria-live="polite"></p>
 </dialog>
 <script>
 (async()=>{
@@ -3201,7 +3201,9 @@ dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.
   const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=cardFile();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);msg(`Saved as ${a.download}.`)});
  // the wallet card's next pose (design edit 33): the picture, Save image and Share on X all use the pose on screen
  $('#posebtn').addEventListener('click',()=>{if(CARD!=='wallet'||MODE!=='wallet')return;window.gcEvent&&window.gcEvent('change-pose');WPOSE=(WPOSE+1)%POSES.length;
-  drawWalletCard(geckoShot(cardPose()));makePng();msg(`Pose ${WPOSE+1} of ${POSES.length}: ${POSES[WPOSE].name}.`)});
+  drawWalletCard(geckoShot(cardPose()));makePng();
+  // design edit 42: the pose speaks for itself, so no visible line; screen readers still hear which pose (emptied first, so a repeat is announced)
+  msg('');const pl=$('#poselive');pl.textContent='';setTimeout(()=>{pl.textContent=`Pose ${WPOSE+1} of ${POSES.length}.`},60)});
  $('#copyaddr').addEventListener('click',async()=>{const m=String(toks[cur]?.mint||'');if(!m)return;window.gcEvent&&window.gcEvent('copy-address');
   try{await navigator.clipboard.writeText(m);msg(`Address copied: ${short(m)}.`)}catch(e){msg(`Copying is blocked here. The address is ${m}.`)}})}
 
