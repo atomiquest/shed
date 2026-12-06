@@ -1,6 +1,6 @@
 <h1><img src="assets/shed-wordmark-on-bark.svg" alt="SHED" width="480"></h1>
 
-**Trending pages show the winners. Here is the rest.**
+**Trending pages show the winners. Here is the rest. The long tail doesn't last long.**
 
 Solana's long tail, drawn as a gecko.
 
@@ -15,6 +15,12 @@ Solana launchpads make new tokens all day. Trending pages, screenshots and frien
 In a random sample of 1,000 Pump.fun launches from 25 to 31 Oct, 7 were still trading a day after launch by SHED's rule, judged by trading alone: unlike the launches SHED follows, they were not tested for liquidity at their 24-hour mark. The page never gives one rate for all launchpads together.
 
 The whole method, every caveat and every count is in [docs/METHOD.md](docs/METHOD.md).
+
+## Why a gecko
+
+A gecko can drop its tail to escape. The tail snaps at built-in weak points, keeps wriggling to fool the hunter, and grows back shorter. Launchpad tokens go the same way: most drop off within a day, some keep twitching with small trades after they fall, and new ones grow every hour.
+
+The biology, with its sources: [docs/research/tail-anatomy.md](docs/research/tail-anatomy.md).
 
 ## Run it locally
 

@@ -9,12 +9,12 @@
 <link rel="icon" href="assets/shed-icon-small.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>SHED: Solana's long tail</title>
-<meta name="description" content="A sample of Solana launchpad tokens, each a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
+<meta name="description" content="The long tail doesn't last long. A sample of Solana launchpad tokens, each a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SHED">
 <meta property="og:url" content="https://shedgecko.vercel.app/">
 <meta property="og:title" content="SHED: Solana's long tail">
-<meta property="og:description" content="A sample of Solana launchpad tokens, each a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
+<meta property="og:description" content="The long tail doesn't last long. A sample of Solana launchpad tokens, each a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
 <meta property="og:image" content="https://shedgecko.vercel.app/assets/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="A green day gecko covered in small tiled scales climbs a dark bark tree trunk on a diagonal, its long tail ending in a curl. On the left, the wordmark SHED in heavy green capitals, its D a scale with a hole and a golden gecko eye looking out of it, and the words: Solana's long tail, drawn as a gecko.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SHED: Solana's long tail">
-<meta name="twitter:description" content="A sample of Solana launchpad tokens, each a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
+<meta name="twitter:description" content="The long tail doesn't last long. A sample of Solana launchpad tokens, each a scale on a climbing gecko: launches appear at its hips, climb while they keep trading and fall into its tail when they stop. Live CoinGecko data.">
 <meta name="twitter:image" content="https://shedgecko.vercel.app/assets/og-image.png">
 <meta name="twitter:image:alt" content="A green day gecko covered in small tiled scales climbs a dark bark tree trunk on a diagonal, its long tail ending in a curl. On the left, the wordmark SHED in heavy green capitals, its D a scale with a hole and a golden gecko eye looking out of it, and the words: Solana's long tail, drawn as a gecko.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -224,7 +224,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .vals,.lph .vals{display:flex;gap:12px}
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
-.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
+.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
 .gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
@@ -379,7 +379,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
+  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
  </figure>
 </main>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
@@ -427,6 +427,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 <section class="band how" id="how" aria-labelledby="howh">
  <h2 id="howh">How we count</h2>
  <div class="folds">
+  <details id="hw-gecko"><summary>Why a gecko</summary><p>A gecko can drop its tail to escape. The tail snaps at built-in weak points, keeps wriggling to fool the hunter, and grows back shorter. Launchpad tokens go the same way: most drop off within a day, some keep twitching with small trades after they fall, and new ones grow every hour.</p></details>
   <details id="hw-launches"><summary>Which launches</summary><p id="how1">This preview uses sample data, not real launches.</p></details>
   <details id="hw-trading"><summary>Still trading</summary><p id="how2"></p></details>
   <details id="how2b" hidden><summary>When a read fails</summary><p id="how2f"></p></details>
@@ -2440,8 +2441,11 @@ function labels(){
   // (a small heap away from the scene's left edge gets its count right beside it, a little above the ground: the ants walk along the foot of the scene)
   // (on a narrow phone the words by the break plane can stand just above a count at the scene's left: the count then
   // steps down to stand clear of them; qa, 4 Dec, 360 px: 2 px apart, read as one block)
-  if(pileTop<G.ground){const side=pileL>G.w*.3,px=side?pileL-16/k:16;let ya=side?G.ground-32/k:pileTop-30/k,yb=side?G.ground-14/k:pileTop-12/k;if(side)ctx.textAlign='right';
-   else if(ELB){ctx.font=`600 ${big}px Anybody, sans-serif`;let wc=ctx.measureText(fmt(n-al-au)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;wc=Math.max(wc,ctx.measureText('dropped off').width);if(ELB[0]<px+wc+8/k&&ELB[2]>px-8/k&&ELB[3]+10/k>ya-big*.75&&ELB[1]<yb){const d=ELB[3]+10/k+big*.75-ya;ya+=d;yb+=d}}
+  // (design edit 37: a small label over the count names what lies there, "Shed so far" or "Shed in the last week" after the period's
+  // own words; SHED's wording around the count, never a figure or the "dropped off" label itself)
+  if(pileTop<G.ground){const side=pileL>G.w*.3,px=side?pileL-16/k:16,shd=MODE==='wallet'||!PERD?'Shed so far':`Shed ${PERD.ph}`,hl=small*1.35;let ya=side?G.ground-32/k:pileTop-30/k,yb=side?G.ground-14/k:pileTop-12/k;if(side)ctx.textAlign='right';
+   else if(ELB){ctx.font=`600 ${big}px Anybody, sans-serif`;let wc=ctx.measureText(fmt(n-al-au)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;wc=Math.max(wc,ctx.measureText('dropped off').width,ctx.measureText(shd).width);if(ELB[0]<px+wc+8/k&&ELB[2]>px-8/k&&ELB[3]+10/k>ya-big*.75-hl&&ELB[1]<yb){const d=ELB[3]+10/k+big*.75+hl-ya;ya+=d;yb+=d}}
+   ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo(shd,px,ya-big*.75-small*.45);
    ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au),px,ya);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',px,yb);ctx.textAlign='left'}
   else{let yc=1e9;for(let j=ib;j<M;j++)if(Math.max(LXa[j],RXa[j])>xr-40)yc=Math.min(yc,LYa[j],RYa[j]);const ya=Y[ib]+8/k,yb=Math.max(ya+big+small*1.6,Math.min(yc,Y[M-1])-16/k);
    ctx.strokeStyle=tint(P.pale,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,ya);ctx.lineTo(xr-8,ya);ctx.lineTo(xr-8,yb);ctx.lineTo(xr-14,yb);ctx.stroke();
@@ -3008,7 +3012,7 @@ function drawWalletCard(shot){
  // the post (storyteller's 1g): the gecko it grew and one count, linked to the page, never to the wallet; the sample says it's made up
  {const mo=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1),ar=/^[aeiou]/i.test(mo)?'an':'a',my=WOWN?'my':'its',My=WOWN?'My':'Its';
   setPost(sample?`SHED's sample wallet is made up, and it grew ${ar} ${mo}. A real wallet grows its own.`
-   :`${WOWN?'My':'This'} wallet grew ${ar} ${mo}. ${n===1?`${My} one launchpad token ${dead?'dropped off':unk?'is trading now':'is still trading'}.`:`${dead?fmt(dead):'None'} of ${my} ${fmt(n)} launchpad tokens dropped off.`} What does yours look like?`,
+   :`${WOWN?'My':'This'} wallet grew ${ar} ${mo}. ${n===1?`${My} one launchpad token ${dead?'dropped off':unk?'is trading now':'is still trading'}.`:`${dead?fmt(dead):'None'} of ${my} ${fmt(n)} launchpad tokens dropped off.`} ${My} gecko ${DROPS.length?`has shed ${fmt(DROPS.length)} tail ${DROPS.length===1?'end':'ends'}`:"hasn't shed a tail end yet"}. What does yours look like?`,
    location.origin+location.pathname,!sample,false)}
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=false}
 /* ---------- the gecko card: the launches SHED followed at the end of their playback, the closing sentence, October's finding and the
@@ -3060,7 +3064,7 @@ function drawGeckoCard(shot,pc={}){
  {let al=0,au=0,nn=0;for(const t of toks)if(t.L<=DAYS){nn++;if(t.D>DAYS){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
   const k=al+au,vb=au?'trading now':'still trading',of=`the ${fmt(nn)} ${nn===1?'launch':'launches'} ${LIVE&&SAMPLED>N0?'shown':'SHED followed'}`;
   setPost(sample?"Solana's long tail, drawn from SHED's made-up sample data. The real one is at the link."
-   :`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${k&&k<nn?' The rest dropped off.':''}`,shareUrl(null),!sample,false)}
+   :`${k<nn?"The long tail doesn't last long. ":''}${PH()?`${PERD.lead} on Solana launchpads`:'On Solana launchpads'}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${k&&k<nn?' The rest dropped off.':''}`,shareUrl(null),!sample,false)}
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=true}
 async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('600 36px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
@@ -3428,7 +3432,7 @@ function useData(list,days,t0){
  alloc();ranks();build();schedule();filter=null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
  slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D));
- setLede();capSrc();lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
+ setLede();capSrc();$('#closer').hidden=MODE==='wallet';lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
  srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
@@ -3466,7 +3470,7 @@ async function lookup(raw,own=false){
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)){wst.textContent="That doesn't look like a Solana address. Check it and try again.";return}
  if(navigator.onLine===false){wst.textContent="You seem to be offline. Check your connection and try again.";return}
  window.gcEvent&&window.gcEvent('wallet-lookup');
- wst.textContent='Reading the wallet and checking each token with CoinGecko. This usually takes under 30 seconds.';
+ wst.textContent='Growing a new tail… Reading the wallet and checking each token with CoinGecko usually takes under 30 seconds.';
  const ac=typeof AbortController==='function'?new AbortController():null,slow=setTimeout(()=>{if(me===LOOK)wst.textContent='Still checking. Wallets with many tokens take longer; this stops after 45 seconds.'},12000),stop=setTimeout(()=>ac&&ac.abort(),45000);
  try{const r=await fetch('/api/wallet?address='+encodeURIComponent(addr),ac?{signal:ac.signal}:{});let j=null;try{j=await r.json()}catch(e){}
   if(me!==LOOK)return;
