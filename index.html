@@ -2681,10 +2681,11 @@ function statText(np,nw){
  if(!n)return `${dstr(T)}. The tail is about to grow.`;
  return `${dstr(T)}. ${filter?`${nm}: `:''}${fmt(n)} ${LIVE?`${lch} ${thin?'shown':'followed'}`:what} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}.`}
 let lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOLD=false;
-// the legend's warning-signs line: of the tokens trading at the time shown (still trading and liquidity unknown), how many show signs
+// the legend's warning-signs line: of the tokens trading at the time shown (still trading and liquidity unknown), how many show signs;
+// when none of them shows any, the plain key (atomiquest, 7 Dec: "0 of 1 trading show warning signs" read oddly)
 // the signs are read once, at the snapshot, so the count is of the tokens trading now and shows only at the end of the playback
 const warnTxt=()=>{let a=0,w=0,nc=0;if(T>=DAYS)for(const t of toks)if((!filter||t.lp.id===filter)&&!Number.isFinite(t.D)){a++;if(t.warn)w++;else if(!Array.isArray(t.ws))nc++}
- return !a?'Dark edge: shows warning signs':`Dark edge: ${fmt(w)} of ${fmt(a)} trading ${w===1?'shows':'show'} warning signs${nc?` (${fmt(nc)} not checked)`:''}`};
+ return !a||!w?'Dark edge: shows warning signs':`Dark edge: ${fmt(w)} of ${fmt(a)} trading ${w===1?'shows':'show'} warning signs${nc?` (${fmt(nc)} not checked)`:''}`};
 const unkTxt=()=>{let u=0;for(const t of toks)if((!filter||t.lp.id===filter)&&t.L<=T&&t.unk&&!Number.isFinite(t.D))u++;return u?`Red ring: ${fmt(u)} trading, liquidity unknown`:'Red ring: trading, liquidity unknown'};
 const rate=v=>v<1?`${Math.round(v*24)} hours a second`:`${+v.toFixed(1)} ${v===1?'day':'days'} a second`;
 function statMin(){const t0=T,h0=HOLD;T=DAYS;HOLD=false;const e=statText();T=t0;HOLD=h0;const keep=statEl.textContent;statEl.style.minHeight='';statEl.textContent=e;const h=statEl.offsetHeight;statEl.textContent=keep;statEl.style.minHeight=h+'px'}
