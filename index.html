@@ -1633,8 +1633,8 @@ function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
 // about its hinge under the eye, so the mouth opens forward along the jaw line: seen from the side it is open, what lies behind
 // showing through the gap, with a thick pink tongue on the floor of the mouth (as day geckos' are; their teeth are too small to
 // show, so none are drawn), a thin lighter lip either side, never red or pale. Hex scales in the shades the morph gives the head (each
-// takes the shade of the nearest scale of the head seen from above), the eye with its vertical pupil, lid and ring, the far eye's
-// orbit over the skull, the nostril, the ear opening and the stripe from nostril to eye. part: 'edge', its outline, drawn under
+// takes the shade of the nearest scale of the head seen from above), the eye with its vertical pupil, lid and ring (one eye only:
+// the far one doesn't show over the skull), the nostril, the ear opening and the stripe from nostril to eye. part: 'edge', its outline, drawn under
 // the body; 'sil', its shape alone (for the shadow); otherwise the head itself
 // the tongue in an open mouth: a soft pink oval (centre x,y, half-length a, half-height b, angle t), thick and blunt, a
 // darker line down its middle when seen from the front (mid); the caller clips it to the mouth
@@ -1642,18 +1642,18 @@ function tongue(c,x,y,a,b,t,z,mid){c.beginPath();c.ellipse(x,y,a,b,t,0,TAU);c.fi
  if(mid){c.beginPath();c.moveTo(x,y-b*.7);c.lineTo(x,y+b*.2);c.lineWidth=1.4/z;c.stroke()}}
 function figHead(part){if(POSE.head.front)return figFront(part);const H=POSE.head,lk=look(),i0=HD0,fs=FIG.fs,ha=H.a*Math.PI/180,z=1.18,c=ctx,jo=H.jaw||0,hx=30,hy=11,ez=H.eye||1,R0=WA[i0]/2/z+1.5;
  c.save();c.translate(X[i0],Y[i0]);c.rotate(fs>0?-ha:Math.PI+ha);c.scale(z,z*fs);c.lineJoin='round';c.lineCap='round';
- const up=new Path2D(),jw=new Path2D(),nk=new Path2D(),far=new Path2D(),lipU=new Path2D(),lipJ=new Path2D();
+ const up=new Path2D(),jw=new Path2D(),nk=new Path2D(),lipU=new Path2D(),lipJ=new Path2D();
  // the skull and cheek: crown, brow, the blunt snout, the upper lip back to the hinge, the cheek's round corner, the throat, the nape
  up.moveTo(-24,-4);up.bezierCurveTo(-24,-32,-4,-47,20,-47);up.bezierCurveTo(40,-47,58,-40,70,-27);up.bezierCurveTo(79,-21,84,-12,84,-3);up.bezierCurveTo(84,3,82,7,78,9);up.quadraticCurveTo(58,15,hx,hy);
  up.bezierCurveTo(34,24,28,34,14,37);up.bezierCurveTo(-6,40,-24,26,-24,-4);up.closePath();
  // the lower jaw: its lip from the hinge to the chin, a blunt chin, its underside back into the cheek
  jw.moveTo(hx-8,hy+1);jw.lineTo(hx,hy);jw.quadraticCurveTo(58,15,78,9);jw.bezierCurveTo(83,11,84,18,79,23);jw.bezierCurveTo(64,31,40,35,18,34);jw.closePath();
  lipU.moveTo(78,9);lipU.quadraticCurveTo(58,15,hx,hy);lipJ.moveTo(hx,hy);lipJ.quadraticCurveTo(58,15,78,9);
- nk.arc(-2,0,R0,0,TAU);far.ellipse(40,-46,13*ez,9.5*ez,-.05,0,TAU);
+ nk.arc(-2,0,R0,0,TAU);
  const jawT=()=>{c.translate(hx,hy);c.rotate(jo);c.translate(-hx,-hy)},cj=Math.cos(jo),sj=Math.sin(jo),rot=(x,y)=>[hx+(x-hx)*cj-(y-hy)*sj,hy+(x-hx)*sj+(y-hy)*cj];
  const gape=new Path2D();gape.moveTo(hx,hy);gape.quadraticCurveTo(58,15,78,9);gape.lineTo(...rot(78,9));gape.quadraticCurveTo(...rot(58,15),hx,hy);gape.closePath();
  const edge=lk.dark?lk.edge:tint(lk.edge,.8);
- if(part){if(part==='edge'){c.fillStyle=c.strokeStyle=edge;c.lineWidth=(lk.dark?4:3)/z;c.stroke(far);c.stroke(nk);c.stroke(up)}
+ if(part){if(part==='edge'){c.fillStyle=c.strokeStyle=edge;c.lineWidth=(lk.dark?4:3)/z;c.stroke(nk);c.stroke(up)}
   c.fill(nk);c.fill(up);c.save();jawT();if(part==='edge')c.stroke(jw);c.fill(jw);c.restore();c.restore();return}
  // the head's scales as the morph paints them seen from above: s along the head, lat across
  const sN=i0*STEP,ht=[],rr=[];for(let t=0;t<tileN;t++){if(TKD[t]===2)continue;const s=TI[t]*STEP+TDS[t];if(s<sN){ht.push(s,Math.abs(TLT[t]),TSH[t]);rr.push(TRD[t])}}
@@ -1661,9 +1661,8 @@ function figHead(part){if(POSE.head.front)return figFront(part);const H=POSE.hea
  const shade=(x,y)=>{const s=(1-Math.max(0,Math.min(1,(x+24)/108)))*sN,l=Math.max(0,Math.min(1,(y+47)/84))*RW[Math.min(M-1,Math.round(s/STEP))]/2;let b=1,bd=1e9;for(let j=0;j<ht.length;j+=3){const d=(ht[j]-s)**2+(ht[j+1]-l)**2;if(d<bd){bd=d;b=ht[j+2]}}return b};
  const scales=(p,x0,x1,y0,y1)=>{const dx=1.5*r,dy=S3*r,by=new Map();for(let i=Math.floor(x0/dx);i*dx<=x1;i++)for(let j=Math.floor(y0/dy)-1;j*dy<=y1;j++){const x=i*dx,y=(j+(i&1)/2)*dy,s=shade(x,y);let g=by.get(s);if(!g)by.set(s,g=new Path2D());hex(g,x,y,1,0,r*.86)}
   c.save();c.fillStyle=lk.line;c.fill(p);c.clip(p);for(const [s,g] of by){c.fillStyle=SKC[s];c.fill(g)}c.restore()};
- // the far eye's orbit, the nape, the inside of the mouth, the dropped jaw with its outline and lip, then the skull over its hinge
- c.fillStyle=lk.ring||lk.orbit;c.fill(far);
- scales(nk,-2-R0,-2+R0,-R0,R0);
+ // the nape, the inside of the mouth, the dropped jaw with its outline and lip, then the skull over its hinge
+  scales(nk,-2-R0,-2+R0,-R0,R0);
  const lip=lk.dark?lk.edge:lk.lid;
  if(jo>.02){c.save();c.clip(gape);jawT();tongue(c,54,8.5,19,5.5,-.04,z);c.restore();
   c.save();jawT();scales(jw,20,88,6,38);c.strokeStyle=edge;c.lineWidth=1.5/z;c.stroke(jw);c.strokeStyle=lip;c.lineWidth=2.4/z;c.stroke(lipJ);c.restore()}
