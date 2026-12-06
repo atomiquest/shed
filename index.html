@@ -1937,10 +1937,23 @@ function spAt(g){const a=Math.max(0,Math.min(M-2,Math.floor(g))),u=g-a;return[X[
 // the gecko's outline from the snout to b along the spine: a spine point, or the break plane between two (a bare stump ends
 // there, cut straight across). Where a regrown end joins the stump the outline pinches in by TAIL.notch, a notch as long
 // as the gap between the two rows at the break plane's edge, so it cuts no whole scale
+/* the sharp tail tip (design edit 23's pick, built 6 Dec; atomiquest, 5 Dec: the curled end stopped in a thick round end).
+   Past the last point of a tail's line (index e of x, y, w its width there) the outline runs on for TIP.len of the hip width,
+   turning on as the curl turns over its last step and narrowing to a point: outline only, beyond the last whole scale row, so
+   no scale moves and every count stays. It is added to the path being built (c2): the left side out to the point, then the
+   right side back to e. Used by the live tail (and so its shadow, the cards and the link preview), the end that is breaking
+   off and every fallen end. */
+const TIP={len:.15};
+function tipTo(c2,x,y,w,e){if(e<2)return;const a1=Math.atan2(y[e]-y[e-1],x[e]-x[e-1]);let dk=a1-Math.atan2(y[e-1]-y[e-2],x[e-1]-x[e-2]);
+ while(dk>Math.PI)dk-=TAU;while(dk<-Math.PI)dk+=TAU;
+ const st=Math.hypot(x[e]-x[e-1],y[e]-y[e-1])||STEP,n=Math.max(3,Math.ceil(TIP.len*RW[ib]/st)),h0=w/2,L=[],R=[];let th=a1,px=x[e],py=y[e];
+ for(let j=1;j<=n;j++){th+=dk;px+=Math.cos(th)*st;py+=Math.sin(th)*st;const h=h0*Math.pow(1-j/n,.75),nx=-Math.sin(th),ny=Math.cos(th);L.push([px+nx*h,py+ny*h]);R.push([px-nx*h,py-ny*h])}
+ for(const [u,v] of L)c2.lineTo(u,v);for(let j=R.length-2;j>=0;j--)c2.lineTo(R[j][0],R[j][1])}
 function skin(b){const e=Math.floor(b),J=curCyc>0&&b>gK+2?gK:-9,jw=1.1*dTail/SKIN.tailMin/STEP,pt=(g,sg,nar)=>{const [x,y,nx,ny,h]=spAt(g);ctx.lineTo(x+nx*(h-nar)*sg,y+ny*(h-nar)*sg)};
  ctx.beginPath();
  for(let i=HD0,d=0;i<=e;i++){if(i>J-jw){if(!d&&J>0){pt(J-jw,1,0);pt(J,1,TAIL.notch);pt(J+jw,1,0);d=1}if(i<J+jw)continue}const h=WO[i]/2;ctx.lineTo(X[i]+NX[i]*h,Y[i]+NY[i]*h)}
  if(b-e>1e-6&&e<M-1){pt(b,1,0);pt(b,-1,0)}
+ if(e>=M-1)tipTo(ctx,X,Y,WO[M-1],M-1);
  for(let i=e,d=0;i>=HD0;i--){if(i<J+jw){if(!d&&J>0){pt(J+jw,-1,0);pt(J,-1,TAIL.notch);pt(J-jw,-1,0);d=1}if(i>J-jw)continue}const h=WO[i]/2;ctx.lineTo(X[i]-NX[i]*h,Y[i]-NY[i]*h)}
  ctx.closePath()}
 // a hexagonal scale, pointed along the spine: centre (x,y), spine direction (tx,ty), radius r; left open, as it is only
@@ -1979,7 +1992,7 @@ function draw(){
  // the skin: the line between scales underneath, then every scale, coloured by what it holds
  skin(end);ctx.fillStyle=look().line;ctx.fill();
  // an end that is breaking off dies as the crack runs across it: the line between its scales here, its skin in skinTiles
- if(crack>=0){const [x,y,nx,ny,h]=spAt(fK),i0=Math.ceil(fK+1e-6);ctx.beginPath();ctx.moveTo(x+nx*h,y+ny*h);for(let i=i0;i<M;i++)ctx.lineTo(LXa[i],LYa[i]);for(let i=M-1;i>=i0;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.lineTo(x-nx*h,y-ny*h);ctx.closePath();ctx.globalAlpha=smooth(crack);ctx.fillStyle=P.deadLine;ctx.fill();ctx.globalAlpha=1}
+ if(crack>=0){const [x,y,nx,ny,h]=spAt(fK),i0=Math.ceil(fK+1e-6);ctx.beginPath();ctx.moveTo(x+nx*h,y+ny*h);for(let i=i0;i<M;i++)ctx.lineTo(LXa[i],LYa[i]);tipTo(ctx,X,Y,WA[M-1],M-1);for(let i=M-1;i>=i0;i--)ctx.lineTo(RXa[i],RYa[i]);ctx.lineTo(x-nx*h,y-ny*h);ctx.closePath();ctx.globalAlpha=smooth(crack);ctx.fillStyle=P.deadLine;ctx.fill();ctx.globalAlpha=1}
  placeTokens();const tt=POSE?poseSpread():null;
  skinTiles(end);if(tt)tokTile.set(tt);
  skin(end);{const lk=look();ctx.strokeStyle=lk.dark?lk.edge:tint(lk.edge,.8);ctx.lineWidth=lk.dark?2:1.4}ctx.stroke();
@@ -2266,7 +2279,7 @@ function droppedTail(c2,c,still,cut){
  const iK=c.iK,n=M-iK,e=cut===undefined?n-1:Math.max(0,Math.min(n-1,Math.floor(cut))),q0=e>0?c.fK-iK:0;let cx,cy,nx,ny;
  if(still){cx=c.fx;cy=c.fy;nx=c.fnx;ny=c.fny}else{[cx,cy]=fallPose(c,p-c.drop);[nx,ny]=normalsOf(cx,cy)}
  const ed=(g,sg)=>{const a=Math.min(Math.max(0,n-2),Math.floor(g)),u=g-a,b=Math.min(n-1,a+1),h=(RW[iK+a]+(RW[iK+b]-RW[iK+a])*u)/2*sg;return[cx[a]+(cx[b]-cx[a])*u+(nx[a]+(nx[b]-nx[a])*u)*h,cy[a]+(cy[b]-cy[a])*u+(ny[a]+(ny[b]-ny[a])*u)*h]};
- c2.beginPath();c2.lineTo(...ed(q0,1));for(let q=1;q<=e;q++){const h=RW[iK+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}for(let q=e;q>=1;q--){const h=RW[iK+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.lineTo(...ed(q0,-1));c2.closePath();
+ c2.beginPath();c2.lineTo(...ed(q0,1));for(let q=1;q<=e;q++){const h=RW[iK+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}if(e===n-1)tipTo(c2,cx,cy,RW[iK+e],e);for(let q=e;q>=1;q--){const h=RW[iK+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.lineTo(...ed(q0,-1));c2.closePath();
  c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.deadLine;c2.fill();
  const own=new Map();for(const i of cycList[CY.indexOf(c)])for(let j=0;j<c.K;j++)own.set(c.tl[slotOf[i]*c.K+j],i);
  const dead=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D();
