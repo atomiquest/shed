@@ -20,7 +20,18 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
 ## Night list, 6 Dec (atomiquest, asleep: fixes, accuracy and accessibility only, no change to the look)
 
-1. [ ] **Full QA matrix** (qa-tester), everything since the last full matrix, with the two known leftovers (overflow at 320 px, focus leaving a card after its last control).
+1. [x] **Full QA matrix** (qa-tester), everything since the last full matrix, with the two known leftovers (overflow at 320 px, focus leaving a card after its last control).
+   - **Done (6 Dec night, on `de34caf`; the authority read's cards and signs were checked by the accuracy audit on the next snapshot).**
+     - **Covered:** 1,920 to 320 wide, motion on and reduced, keyboard only. Every period, launchpad filter, the slider, `?t=` and `?p=` links (bad values too), the gecko card, token cards (trading, dropped off, warning signs, liquidity unknown), and the sample wallet. Stubbed wallets with 0, 1, 2, 12 and 60 tokens, all dropped off, some trading, liquidity unknown, a connected wallet. All 11 poses with Share on X, Copy image and Save image matching the canvas byte for byte. 1,920 wallet posts (longest 223 of 280). The sharp tip. The data fold. Attribution.
+     - **Result:** zero console errors. No blockers.
+     - **Leftover 2 (focus leaving a card) was already fixed:** Tab wraps inside every card and Esc returns focus to the opener.
+     - **Fixed, one commit each, light QA (page text identical to main at 1,440 and 390, both periods; zero console errors; widths checked from 320 to 1,920):**
+       - `9e40b85`: from 11 Dec, 21:41 UTC the page asks for `data/census-recheck.json`, a 404 on every visit until the hand run. A placeholder (complete false) now answers, the page shows nothing from it, and the script replaces it. The offline test is now 98 of 98 with the file present.
+       - `75b00be`: "Back to SHED's launches" hid itself and dropped focus to the top of the page; focus now goes to the wallet check's first control.
+       - `c7e48c4`: the card's credit link was about 100 × 10 px on a phone; its invisible target is now at least 24 px tall, with a visible focus ring.
+       - `72f2c81`: leftover 1, the 320 px overflow. The page never widened, but the phone nav cut "How we count" with no sign it scrolls. Under 380 px the three links are 14 px with less padding, and they fit from 320 up.
+       - `0585243`: the period buttons' target was 38 px; it is now 44 px, clear of the slider.
+     - **Left as they are:** see "From the full QA matrix" under "Open questions for you".
 2. [x] **Accuracy audit** (data-analyst): every figure and sentence on the page, cards, posts, link preview, README, `docs/demo.md` and `docs/submission.md`.
    - **Done (6 Dec night, on the 04:12 UTC snapshot).** Every figure on the page recomputes from the data files. That covers the scene sentence and legend for both periods and every launchpad, the five findings, the five Wilson ranges with their rounding, Fisher with Holm (smallest p 0.019, 0.19 after Holm, so "no clear difference" holds), the October tab, row order, the week-one date, every fold, and every card type. It also covers every post, including all five wallet versions, the stubbed wallets and the meta tags. The bias check is unchanged: day-one survival is flat by launch day, and followed from birth matches backfilled. Two fixes: `136968d`, the data fold named two files when the page reads four (the October summary and the coverage file too); `5e1e7a5`, the README said four findings, the page shows five. The docs errors went to the docs pass (item 3); the arguable points are under "Open questions for you", "From the accuracy audit".
 3. [x] **Docs pass** (storyteller): README to about 1,500 words, method in `docs/METHOD.md`, demo and submission text to match the page.
@@ -1223,6 +1234,11 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
 ## Open questions for you
+
+- **From the full QA matrix (6 Dec night; qa-tester). Small, left as they are; your call.**
+  1. With motion on, a wallet card opened while the wallet is still playing back draws its red marks in different places each time the same pose is shown. The count is always right, and Share, Copy and Save match the picture on screen. With reduced motion it is stable. **Pick: leave it** (the picture is what is shared, and it is right); a fix would draw the card from the end of the playback.
+  2. A token card opened from a scale in a fallen tail end on the ground says "one more pale scale in the gecko's tail". **Pick: leave it**: the fallen end was the gecko's tail, and the card's line is the same wherever the token is in the playback.
+  3. Bad `?t=` and empty `?p=` values are ignored and left in the address bar. Nothing breaks. **Pick: leave it.**
 
 - **From the docs pass (6 Dec night; storyteller).**
   1. The README and submission said Helius's "(free plan)"; the storyteller dropped it, unable to confirm. **Pick: put it back only if it's true** (atomiquest knows the plan).
