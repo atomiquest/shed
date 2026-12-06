@@ -2777,6 +2777,12 @@ function statText(np,nw){
   for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||!(t.L<=T))continue;n++;if(t.ny){yn++;continue}if(t.D>T){al++;if(loosening(i))lo++;if(!best||t.L<best.L)best=t}}
   const wl=WSAMPLE?'Sample wallet':WOWN?'Your wallet':'This wallet';
   const nyc=yn?`, ${fmt(yn)} not at the bar\u00a0yet`:'';
+  // item 6 (storyteller, 7 Dec): a one-token wallet (the whole wallet, N, never the filtered n) gets plain singular forms, running
+  // (no date, item 8's pick A) and closing; liquidity unknown says so here (the multi-token sentence counts it in "still trading")
+  if(N===1&&n===1){const t=toks[0],end=T>=DAYS&&!HOLD,on=!t.ny&&t.D>T,
+   st=t.ny?'is not at the bar\u00a0yet':!on?'dropped\u00a0off':t.unk?'is trading, liquidity unknown':!end&&loosening(0)?'is about to stop':'is still trading';
+   return `${wl}: its one token ${st}.${end&&on?` ${cash(t.tick)} has held on for ${ageStr(T-t.L)}.`:''}`}
+  if(N===1&&!(toks[0].L<=T))return `Waiting for ${WSAMPLE?"the sample wallet's":WOWN?'your':"this wallet's"} one token to launch.`;
   if(T>=DAYS&&!HOLD)return `${wl}: ${yn&&n-al-yn===0?`${fmt(yn)}${yn<n?` of ${fmt(n)}`:''} not at the bar\u00a0yet, none dropped\u00a0off`:`${fmt(n-al-yn)} of ${fmt(n)} dropped\u00a0off${nyc}`}.${best?` ${cash(best.tick)} has held on for ${ageStr(T-best.L)}.`:al?` ${fmt(al)} still trading.`:''}`;
   // item 8 (storyteller, 7 Dec): the running sentence stays within three lines at 1,440: no date (the readout under it shows
   // the date, and the hour in Last day) and "N so far"; every count and label as before; the closing sentence is unchanged
@@ -2823,7 +2829,7 @@ function texts(){
  HOLD=playing&&!RM&&p<P_END-.5;const s=statText(),u=unkTxt();if(u!==lastU){$('#lgun').textContent=u;lastU=u}
  if(WS&&MODE!=='wallet'){const w=warnTxt();if(w!==lastW){$('#lgwn').textContent=w;lastW=w}}
  {const gs=MODE==='wallet'?'w':T>=DAYS&&!HOLD?'on':'off';if(gs!==lastG){const el=$('#gshare');el.hidden=gs==='w';el.toggleAttribute('data-off',gs==='off');$('#gcard').disabled=gs!=='on';lastG=gs}}
- if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; each scale is one of ${WOWN?'your':'its'} launchpad tokens. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s);lastS=s}
+ if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s);lastS=s}
  // the readout (design edit 27): the date alone while playing (the hour in the last day), the window's end time at the end
  const d=T>=DAYS-1e-9?endTxt():dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
  // how fast the playback runs, in a line under the slider: slow through the first day, then faster
@@ -2983,12 +2989,12 @@ function walletPost({gecko:g,n,dead,alive,young:y=0,ends,unk,v}){
  const L=unk?'trading':'still trading',two=n===2,one=n===1,nn=fmt(n),NY="under a day old, not at SHED's bar yet",L1=y?NY:L,
   is=k=>k===1?'is':'are',and=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1],
   yS=y?` ${fmt(y)} ${is(y)} ${NY}.`:'',
-  endsW=ends===1?'1 tail end':`${fmt(ends)} tail ends`,shed=ends?`has shed ${endsW}`:"hasn't shed a tail end yet",
+  endsW=ends===1?'one tail end':`${fmt(ends)} tail ends`,EndsW=endsW.charAt(0).toUpperCase()+endsW.slice(1),shed=ends?`has shed ${endsW}`:"hasn't shed a tail end yet",
   ofMy=dead===0?(two?'Neither of my launchpad tokens dropped off.':`None of my ${nn} launchpad tokens dropped off.`):alive===0&&!y?(two?'Both of my launchpad tokens dropped off.':`All ${nn} of my launchpad tokens dropped off.`):`${fmt(dead)} of my ${nn} launchpad tokens dropped off.`;
  if(v===1&&dead===0||v===3&&one)v=0;
- if(v===1)return one?`My only launchpad token dropped off. It fell into the tail of ${g}, grown from my wallet. ${ends?`${endsW} ${ends===1?'has':'have'} come off so far.`:'No tail end has come off yet.'}`
-  :`${ofMy} ${dead===1?'It':'They'} fell into the tail of ${g}, grown from my wallet.${yS} ${ends?`${endsW} ${ends===1?'has':'have'} come off so far.`:'No tail end has come off yet.'}`;
- if(v===2){const e3=ends?`${endsW} shed so far.`:'No tail end shed yet.';
+ if(v===1)return one?`My only launchpad token dropped off. It fell into the tail of ${g}, grown from my wallet. ${ends?`${EndsW} ${ends===1?'has':'have'} come off so far.`:'No tail end has come off yet.'}`
+  :`${ofMy} ${dead===1?'It':'They'} fell into the tail of ${g}, grown from my wallet.${yS} ${ends?`${EndsW} ${ends===1?'has':'have'} come off so far.`:'No tail end has come off yet.'}`;
+ if(v===2){const e3=ends?`${EndsW} shed so far.`:'No tail end shed yet.';
   return one?`Field note: ${g}, grown from my only launchpad token. ${dead?'It dropped off and fell into the tail.':`It is ${L1}.`} ${e3}`
    :`Field note: ${g}, grown from my ${nn} launchpad tokens. ${y?`${and([alive?`${fmt(alive)} ${is(alive)} ${L}`:'',`${fmt(y)} ${is(y)} ${NY}`].filter(Boolean))}${dead?'; the rest fell into its tail':''}.`:dead===0?(two?`Both are ${L}.`:`All ${nn} are ${L}.`):alive===0?`None are still trading; ${two?'both':'all of them'} fell into its tail.`:`${fmt(alive)} ${alive===1?'is':'are'} ${L}; the rest fell into its tail.`} ${e3}`}
  if(v===3)return `My ${nn} launchpad tokens grew ${g}. ${dead===0?(two?'Neither of them dropped off':'None of them dropped off'):alive===0&&!y?(two?'Both of them dropped off':'All of them dropped off'):`${fmt(dead)} of them dropped off`}, and it ${shed}.${yS} Paste yours and see what hatches.`;
@@ -3043,7 +3049,8 @@ function geckoShot(pz=null){
  finally{POSE=null;NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
  return o}
 // the wallet card's tail line (edit 18): the ends this wallet's gecko dropped by the end of its playback, DROPS as built by schedule()
-function endsTxt(){const e=DROPS.length;return e?`It has shed ${fmt(e)} tail ${e===1?'end':'ends'}.`:"It hasn't shed a tail end yet."}
+// item 6 (storyteller, 7 Dec): "one tail end", not "1"; s: the subject ("The gecko" in a one-token wallet's card text)
+function endsTxt(s='It'){const e=DROPS.length;return e?`${s} has shed ${e===1?'one tail end':`${fmt(e)} tail ends`}.`:`${s} hasn't shed a tail end yet.`}
 // a card's background (design edit 15): the scene's tree, as on screen (a wallet's own, or this visit's for the gecko card), framed
 // on the gecko at the card's right, darkened under the words, and a faint glow behind the gecko. F (design edit 26): where the
 // gecko lies (cardFit), so the plant right of the words follows it (cardPlant)
@@ -3204,7 +3211,7 @@ function drawWalletCard(shot){
  // the counts
  const cols=[[n,`launchpad ${n===1?'token':'tokens'}`,P.ink],[alive.length,unk?'trading now':'still trading',P.skinLight],[dead,'dropped off',P.shed]];
  cols.forEach(([v,l,col],q)=>{const cx=40+q*178;c.fillStyle=col;fitFont(c,fmt(v),165,72,800,'Anybody');c.fillText(fmt(v),cx,352-dy);c.fillStyle=P.mute;fitFont(c,l,165,21,500,'Figtree');c.fillText(l,cx,382-dy)});
- const nt=unk||yn;if(nt){const u=[unk?`${fmt(unk)} of those trading with liquidity unknown`:'',yn?`${fmt(yn)} under a day old, not at SHED's bar yet`:''].filter(Boolean).join('; ');c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414-dy)}
+ const nt=unk||yn;if(nt){const u=n===1?`Its one token is ${yn?"under a day old, not at SHED's bar yet":'trading, liquidity unknown'}`:[unk?`${fmt(unk)} of those trading with liquidity unknown`:'',yn?`${fmt(yn)} under a day old, not at SHED's bar yet`:''].filter(Boolean).join('; ');c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414-dy)}
  const L0=Math.min(...toks.map(t=>t.L)),L1=Math.max(...toks.map(t=>t.L)),span=n>1&&dstr(L0)!==dstr(L1)?`Launched between ${dstr(L0)} and ${dstr(L1)}`:`Launched ${dstr(L0)}`;
  c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,(nt?458:442)-dy);
  // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
@@ -3213,7 +3220,7 @@ function drawWalletCard(shot){
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
- cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. ${yn&&yn===n?`Its ${fmt(n)} launchpad ${n===1?'token is':'tokens are'} under a day old and not at SHED's bar yet`:`Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${(n===1||yn)&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${yn&&!dead?'none':fmt(dead)} dropped off Solana's long tail${yn?`; ${fmt(yn)} ${yn===1?'is':'are'} under a day old and not at SHED's bar yet`:''}`}. ${endsTxt()}`;
+ cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. ${n===1?`Its one launchpad token ${yn?"is under a day old and not at SHED's bar yet":dead?"dropped off Solana's long tail":unk?"is trading on Solana's long tail; its liquidity is unknown":"is still trading on Solana's long tail"}. ${endsTxt('The gecko')}`:`${yn&&yn===n?`Its ${fmt(n)} launchpad ${n===1?'token is':'tokens are'} under a day old and not at SHED's bar yet`:`Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${(n===1||yn)&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${yn&&!dead?'none':fmt(dead)} dropped off Solana's long tail${yn?`; ${fmt(yn)} ${yn===1?'is':'are'} under a day old and not at SHED's bar yet`:''}`}. ${endsTxt()}`}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
  // the post (design edit 43, storyteller's words, 6 Dec): first person for every real wallet, pasted or connected, since the
  // person posting is sharing their own gecko; the gecko's kind only (the card shows its markings); one of five versions,
@@ -3585,7 +3592,7 @@ function setLede(){const w=MODE==='wallet',el=$('#lede');
  {const pe=$('#prob'),pt=PHQ.matches?PROB_PH:PROB;pe.hidden=w;
   // each sentence in its own span, so a narrow column breaks the line between the two sentences and nowhere else (.prob span)
   if(pe.textContent!==pt)pe.replaceChildren(...pt.split('. ').flatMap((t,i,a)=>{const sp=document.createElement('span');sp.textContent=i<a.length-1?t+'.':t;return i?[' ',sp]:[sp]}))}
- const s=`Each scale is one ${w?`of ${WSAMPLE?"this sample wallet's made-up":"this wallet's"} launchpad tokens`:'Solana launch'}. It climbs the gecko's back while the token keeps trading and falls into the tail when it stops.`;
+ const s=`${w&&N===1?`The gecko has one scale: ${WSAMPLE?"this sample wallet's one made-up":"this wallet's one"} launchpad token`:`Each scale is one ${w?`of ${WSAMPLE?"this sample wallet's made-up":"this wallet's"} launchpad tokens`:'Solana launch'}`}. It climbs the gecko's back while the token keeps trading and falls into the tail when it stops.`;
  if(el.textContent!==s)el.textContent=s}
 // Pump.fun's launches in October's week, as the October tab prints them ("about" unless the summary is a census); null if not fit for the page
 const pfEst=()=>{const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],v=r&&+r.estimated_period_total;if(!r||r.fit_for_page!==true||!(v>0))return null;
@@ -3624,7 +3631,7 @@ function wFacts(j,list,sample){
  {const nu=live.filter(x=>x.lq==='unknown').length;live.sort((a,b)=>(a.lq==='unknown')-(b.lq==='unknown'));
   // launches not at the bar yet sit on the back too (judge fix 3): the heading names them apart
   const yn=young.length,ns=live.length-nu;
-  $('#wlh').textContent=yn?`On the gecko's back (${fmt(live.length+yn)}): ${[ns?`${fmt(ns)} still trading`:nu?'':'none still trading',nu?`${fmt(nu)} liquidity unknown`:'',`${fmt(yn)} not at SHED's bar yet`].filter(Boolean).join(', ')}`
+  $('#wlh').textContent=yn&&list.length===1?"On the gecko's back (1): not at SHED's bar yet":yn?`On the gecko's back (${fmt(live.length+yn)}): ${[ns?`${fmt(ns)} still trading`:nu?'':'none still trading',nu?`${fmt(nu)} liquidity unknown`:'',`${fmt(yn)} not at SHED's bar yet`].filter(Boolean).join(', ')}`
    :!live.length?'Still trading: none':!nu?`Still trading (${fmt(live.length)})`:nu===live.length?`Trading, liquidity unknown (${fmt(nu)})`:`Trading now (${fmt(live.length)}): ${fmt(live.length-nu)} still trading, ${fmt(nu)} liquidity unknown`}
  fill($('#wlive'),[...live,...young],"on the gecko's back");
  $('#wdh').textContent=`Stopped trading (${fmt(dead.length)})`;fill($('#wdead'),dead,"in the gecko's tail");
@@ -3632,14 +3639,17 @@ function wFacts(j,list,sample){
  const a=j&&j.accounts;
  if(sample)$('#wacc').textContent='A real wallet also shows how many token accounts its stopped tokens occupy and the SOL held in them.';
  else if(a&&a.read&&a.stopped_count){const sol=a.stopped_lamports/1e9,px=j.sol_usd!=null&&+j.sol_usd>0?sol*j.sol_usd:null,usd=px==null?'':` (about ${px<10?'$'+px.toFixed(2):money(px)} at CoinGecko's SOL price)`,one1=a.stopped_count===1;
-  $('#wacc').textContent=`${WOWN?'Your':'Its'} stopped launchpad tokens occupy ${fmt(a.stopped_count)} token ${one1?'account':'accounts'}${a.stopped_empty?(one1?', which is empty,':`, ${fmt(a.stopped_empty)} of them empty,`):''} holding ${sol.toLocaleString('en-US',{maximumFractionDigits:sol<1?4:2})} SOL${usd} as rent deposits, which closing ${one1?'it':'them'}${one1&&a.stopped_empty?'':', once empty,'} would return.${a.stopped_unlisted?` That includes ${fmt(a.stopped_unlisted)} stopped ${a.stopped_unlisted===1?'token':'tokens'} not listed above.`:''}${a.read==='partial'&&a.capped!=='size'?' Not every token account could be read, so this may be short.':''}`}
+  // item 6 (storyteller, 7 Dec): a one-token wallet's one stopped account in plain singular words
+  $('#wacc').textContent=(list.length===1&&one1?`${WOWN?'Your':'Its'} stopped launchpad token occupies one token account${a.stopped_empty?', which is empty,':','} holding ${sol.toLocaleString('en-US',{maximumFractionDigits:sol<1?4:2})} SOL${usd} as a rent deposit, which closing it${a.stopped_empty?'':', once empty,'} would return.`
+   :`${WOWN?'Your':'Its'} stopped launchpad tokens occupy ${fmt(a.stopped_count)} token ${one1?'account':'accounts'}${a.stopped_empty?(one1?', which is empty,':`, ${fmt(a.stopped_empty)} of them empty,`):''} holding ${sol.toLocaleString('en-US',{maximumFractionDigits:sol<1?4:2})} SOL${usd} as rent deposits, which closing ${one1?'it':'them'}${one1&&a.stopped_empty?'':', once empty,'} would return.`)
+   +`${a.stopped_unlisted?` That includes ${fmt(a.stopped_unlisted)} stopped ${a.stopped_unlisted===1?'token':'tokens'} not listed above.`:''}${a.read==='partial'&&a.capped!=='size'?' Not every token account could be read, so this may be short.':''}`}
  // you against everyone: tokens judged on 4-hour candles, launched since the fair set's window start (and since the lookup's list is complete)
  const followed=new Set(SNAP_ALL.map(t=>t.lp)),from=Math.max(T0s(),j&&j.capped&&+j.capped.complete_since||0),mine=list.filter(x=>x.res!=='1d'&&+x.L>=from&&followed.has(x.lp));
  const lpCount={};for(const x of mine)lpCount[x.lp]=(lpCount[x.lp]||0)+1;
  const top=Object.entries(lpCount).sort((p,q)=>q[1]-p[1])[0],one=top&&top[1]>=.8*mine.length&&LPM[top[0]]?top[0]:null;
  $('#wsrc').hidden=!!sample&&mine.length<5;$('#wsrct').textContent=sample?"This sample wallet's tokens are made up. \"Still trading\" and \"stopped trading\" are SHED's labels; SHED's side of the comparison is from CoinGecko data.":`"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data${lqAll()?" and SHED's reads of pools on Solana":''}; the SOL figure is read from Solana RPC.`;
  if(sample&&mine.length<5)$('#wvs').textContent='These tokens and figures are made up. For a real wallet, SHED compares its launchpad tokens with the launches SHED follows on the same launchpads, under the same rule.';
- else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with the launches it follows once at least 5 of them launched since ${dayOf(from)} on launchpads SHED follows; ${who==='your'?'you have':'this wallet has'} ${fmt(mine.length)}.`;
+ else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with the launches it follows once at least 5 of them launched since ${dayOf(from)} on launchpads SHED follows; ${who==='your'?'you have':'this wallet has'} ${list.length===1&&mine.length===1?'one':fmt(mine.length)}.`;
  else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&(x.c===NYC||Math.abs(x.D-x.L-H)<9e4)),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>snapDay(x,at),lasted=snapLasted;
   const mH=mine.filter(held).length,mJ=mine.filter(x=>day(x)),mL=mJ.filter(lasted).length,eH=ev.filter(held).length,eJ=ev.filter(x=>day(x,snapNow)&&(!RTON||x.rt)),eL=eJ.filter(lasted).length;
   // tokens from several launchpads: each launchpad's share among the launches SHED follows, weighted by this wallet's tokens there (SHED samples every launchpad at the same number an hour, so a plain total would not match the wallet's mix)
@@ -3701,9 +3711,9 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  useData(ok.map(x=>{const L=(x.L-t0)/DAYMS,D=x.D==null||x.ny?Infinity:(x.D-t0)/DAYMS,t=mk(x,L,D,x.ny?L:Number.isFinite(D)?D:null);if(x.ny)t.ny=true;if(x.ck!=null)t.ck=x.ck;return t}),(now-t0)/DAYMS,t0);
  WPOSE=poseStart(sample?SAMPLE_MORPH:addr);
  wact.hidden=false;wHead();
- wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
+ wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${ok.length===1?'one launchpad token':`${fmt(ok.length)} launchpad tokens`} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
  try{wFacts(j,ok,sample)}catch(e){$('#wfacts').hidden=true}
- $('#wres').hidden=$('#wfacts').hidden;$('#wrh').textContent=sample?"The sample wallet's launchpad tokens":WOWN?'Your launchpad tokens':"This wallet's launchpad tokens";
+ $('#wres').hidden=$('#wfacts').hidden;{const t1=ok.length===1?'token':'tokens';$('#wrh').textContent=sample?`The sample wallet's launchpad ${t1}`:WOWN?`Your launchpad ${t1}`:`This wallet's launchpad ${t1}`}
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()})}
 let LOOK=0;
 async function lookup(raw,own=false){
