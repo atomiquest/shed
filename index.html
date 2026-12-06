@@ -296,6 +296,11 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 [hidden]{display:none!important}
 .dcap{display:none;margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}@media(max-width:640px){.dcap:not([hidden]){display:block}}
 #cpimg{display:inline-flex;align-items:center;justify-content:center;min-width:158px}.cwrap{position:relative}.cglink{position:absolute;display:block;border-radius:6px}.cglink::before{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,24px);transform:translateY(-50%);border-radius:inherit}.cglink:focus-visible{outline:none}.cglink:focus-visible::before{outline:3px solid var(--skin2);outline-offset:0}
+/* phone pass item 1 (6 Dec): on a phone the card's words read as page text (#ctext, from cwShow()) above the picture, which is shared as it is */
+.ctext{display:none}
+@media(max-width:640px){.ctext{display:block;margin:0 0 12px;font-size:16px;line-height:1.35}.ctext p{margin:0 0 6px}.ctext .ch{margin:0 48px 4px 0;font:800 28px/1.1 Anybody,sans-serif;overflow-wrap:anywhere}.ctext .cs{font-family:Anybody,sans-serif;font-size:19px;line-height:1.25}.ctext .sm{font-size:14px}
+ .ctext .cl{display:flex;flex-wrap:wrap;gap:0 12px}.ctext .cl .r{margin-left:auto}.ctext .cn{display:flex;gap:16px;margin:4px 0 10px}.ctext .cn span{display:block;font-size:14px}.ctext .cn b{display:block;font:800 30px/1.1 Anybody,sans-serif}
+ .ctext .attr{margin-top:2px;font-size:14px;color:var(--mute)}.cwrap .cglink{display:none}}
 .btn .ck{width:16px;height:16px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.statsv{order:2;margin:-6px 0 12px}.gshare{order:2;margin:-4px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
@@ -473,6 +478,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 </footer>
 <dialog id="dlg" aria-label="Token card">
  <button class="x" id="close" type="button" aria-label="Close card"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div class="ctext" id="ctext"></div>
  <div class="cwrap"><canvas id="cc" width="1200" height="630"></canvas><a class="cglink" id="cglink" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral" aria-label="On-chain data powered by GeckoTerminal" hidden></a></div>
  <p class="sr" id="cardtxt"></p>
  <p class="dcap" id="dcap" aria-hidden="true" hidden></p>
@@ -2853,10 +2859,34 @@ const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
 const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/GT-Lockup-1.svg';
 // the card's GeckoTerminal credit (label + lockup, top edge at y, in the card's current font) and, in the window, a transparent
 // link laid over it from the same numbers (design edit 31): one credit in a card's window, the one in the picture; none on made-up cards
-function cgCredit(c,x,y,on){const a=$('#cglink');a.hidden=!on;if(!on)return;const lbl='On-chain data powered by';let w;
+function cgCredit(c,x,y,on){const a=$('#cglink');a.hidden=!on;if(!on)return;const lbl='On-chain data powered by';let w;CWG=true;
  if(cgImg.complete&&cgImg.naturalWidth){c.fillText(lbl,x,y+19);const lx=x+c.measureText(lbl).width+10;c.drawImage(cgImg,lx,y,126,24);w=lx+126-x}
  else{const t=lbl+' GeckoTerminal, via CoinGecko API';c.fillText(t,x,y+19);w=c.measureText(t).width}
- const W=cc.width,H=cc.height,p=6,pc=v=>(v*100).toFixed(3)+'%';Object.assign(a.style,{left:pc((x-p)/W),top:pc((y-p)/H),width:pc((w+2*p)/W),height:pc((24+2*p)/H)})}
+ CWG=false;const W=cc.width,H=cc.height,p=6,pc=v=>(v*100).toFixed(3)+'%';Object.assign(a.style,{left:pc((x-p)/W),top:pc((y-p)/H),width:pc((w+2*p)/W),height:pc((24+2*p)/H)})}
+/* phone pass item 1 (6 Dec): on a phone (640 px and narrower) the card's words are page text at reading size, above the picture
+   (#ctext). They are the picture's own: every fillText on the card's canvas is recorded as it is drawn (CW), in its order, and
+   cwShow() sets them out. Runs on one baseline make one line (a label and its facts; a caption and, at the right, its date);
+   a line the picture wrapped (CWW, from wrapLines) joins its paragraph again; a count with its label under it is a count. The
+   credit (CWG, in cgCredit) becomes the GeckoTerminal lockup, linked, once in the card's window (the link over the picture's
+   lockup is hidden there). The picture, and so every shared copy, is drawn exactly as before */
+let CW=null,CWG=false;const CWW=new Set();
+{const f=c2.fillText;c2.fillText=function(s,x,y,w){if(CW)CW.push({s:String(s),x,y,font:this.font,col:this.fillStyle,al:this.textAlign,cg:CWG});return arguments.length>3?f.call(this,s,x,y,w):f.call(this,s,x,y)}}
+const cwStart=()=>{CW=[];CWW.clear()};
+function cwShow(){const box=$('#ctext'),R=CW||[];CW=null;const out=[],el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+ const any=r=>/Anybody/.test(r.font),px=r=>+((r.font.match(/([\d.]+)px/)||[])[1]||20),wt=r=>(r.font.match(/\b([1-9]00)\b/)||[])[1]||'500',num=r=>any(r)&&/^[\d,.]+$/.test(r.s);
+ let cg=null,head=false;
+ for(let j=0;j<R.length;j++){const r=R[j],prev=out[out.length-1];
+  if(r.cg){cg=cg||r;continue}
+  if(num(r)&&R[j+1]&&R[j+1].x===r.x&&R[j+1].y>r.y&&!any(R[j+1])){const l=R[++j];if(!prev||prev.k!=='n'||prev.y!==r.y)out.push({k:'n',y:r.y,c:[[r,l]]});else prev.c.push([r,l]);continue}
+  if(prev&&prev.k==='l'&&CWW.has(r.s)){const q=prev.p[prev.p.length-1];if(q.font===r.font&&q.x===r.x){prev.p[prev.p.length-1]={...q,s:q.s+' '+r.s};prev.y=r.y;continue}}
+  if(prev&&prev.k==='l'&&Math.abs(prev.y-r.y)<1){prev.p.push(r);continue}
+  out.push({k:'l',y:r.y,p:[r]})}
+ const nodes=out.map(o=>{if(o.k==='n'){const d=el('div','cn');for(const [v,l] of o.c){const c=el('p');c.style.color=v.col;const b=el('b',null,v.s),s=el('span',null,l.s);s.style.color=l.col;c.append(b,s);d.append(c)}return d}
+  const r0=o.p[0],h=!head&&any(r0)&&wt(r0)==='800';if(h)head=true;
+  const p=el('p',h?'ch':any(r0)?'cs':o.p.length>1&&o.p.some(r=>r.al==='right')?'cl'+(px(r0)<26?' sm':''):px(r0)<26?'sm':'');
+  for(const r of o.p){const s=el('span',r.al==='right'?'r':null,r.s);s.style.color=r.col;if(!h&&wt(r)!=='500')s.style.fontWeight=wt(r);p.append(s)}return p});
+ if(cg){const a=el('a','attr');a.href=$('#cglink').href;const s=el('span',null,cg.s);a.append(s);if(cgImg.complete&&cgImg.naturalWidth){const im=el('img');im.src=cgImg.src;im.alt='GeckoTerminal';im.width=126;im.height=24;a.append(im)}const q=el('p');q.append(a);nodes.push(q)}
+ box.replaceChildren(...nodes)}
 // the card's big scale is the logo's (docs/research/logo): a regular hexagon with points left and right, crisp corners, upright
 function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
@@ -2864,7 +2894,7 @@ function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam},
 // counted whatever the case, as before, while every ticker is shown as CoinGecko gives it (atomiquest, 6 Dec)
 let tickFor=null,tickN=new Map();
 function tickCount(tk){const src=MODE==='wallet'?toks:ALL;if(tickFor!==src){tickFor=src;tickN=new Map();for(const x of src){const k=x.tick.toUpperCase();tickN.set(k,(tickN.get(k)||0)+1)}}return tickN.get(String(tk).toUpperCase())||1}
-function drawCard(t,logo){
+function drawCard(t,logo){cwStart();
  const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L,ny=!dd&&!!t.ny,pl=dd||ny;// ny: not at the bar yet, on the back: the scene's pale ring (skin inside, pale round it, no crack)
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
@@ -2929,13 +2959,14 @@ function drawCard(t,logo){
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
  c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${ck?'when SHED checked':fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(ck?dms(t.ck):dstr(end),x1,y0+30)}
  c.font='500 19px Figtree, sans-serif';{const l=isSample()?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${MODE==='wallet'?wAsOf():asOf}`;if(lqAll())fitFont(c,l,690,19,500,'Figtree');c.fillText(l,x1,600);c.font='500 19px Figtree, sans-serif'}c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
- cgCredit(c,60,581,!isSample());
+ cgCredit(c,60,581,!isSample());cwShow();
  // the screen-reader text opens with the post's sentence, in the card's own names, and can run longer than the post
  cardTxt=`${tokenLine(t,dd,a,false)} ${l2}.`;
  // why liquidity is unknown or CoinGecko's, in the card's text only (the post stays short); "did not get to read" where no read was tried (lqw "not read: ...")
  const lqU=lqRules().liquidity_unknown_below_usd,lqN=/^not read/.test(t.lqw||''),lqS=lqN?'SHED did not get to read its liquidity on Solana':'SHED could not read its liquidity on Solana',lqx=dd||isSample()?'':t.unk?(!lqAll()?(Number.isFinite(lqU)?` CoinGecko reports under $${fmt(lqU)} for its main pool${t.lqw?`, and ${lqS.replace(' its liquidity',' it')}`:''}.`:''):t.lqw?(Number.isFinite(lqU)&&t.reserve>=lqU?` ${lqS}; CoinGecko reports ${money(t.reserve)} for its main pool, a figure SHED does not use until it has checked it.`:` ${lqS}${Number.isFinite(lqU)?`, and CoinGecko reports under $${fmt(lqU)} for its main pool`:''}.`):''):lqAll()&&t.lq==='pool'&&t.lqw?` Its liquidity figure is CoinGecko's; SHED ${lqN?'did not get to check':'could not check'} it on Solana.`:'';
  if(sl.length)cardTxt+=` SHED notes ${fmt(sl.length)} warning ${sl.length===1?'sign':'signs'} in ${signSrc(t)}.`;
- {const dc=$('#dcap'),fl=ff?`On Solana, a fact and not a warning sign: ${feeFact(t,false)}`:'';dc.hidden=!wlAll.length&&!fl;dc.textContent=[wlAll.length?`${WHD.replace(': ',", SHED's reading: ")}${wlAll.join(' · ')}`:'',fl].filter(Boolean).join('. ')}
+ // on a phone the caption gives in full what the picture shortened; where the picture's words (#ctext) already give it all, none
+ {const dc=$('#dcap'),fl=ff?`On Solana, a fact and not a warning sign: ${feeFact(t,false)}`:'',dr=wr.map(r=>typeof r==='object'?r.h+r.x:r).join(' '),whole=wlAll.every(x=>dr.includes(x))&&(!ff||wr.some(r=>typeof r==='object'&&r.x===feeFact(t,false)));dc.hidden=!wlAll.length&&!fl||whole;dc.textContent=[wlAll.length?`${WHD.replace(': ',", SHED's reading: ")}${wlAll.join(' · ')}`:'',fl].filter(Boolean).join('. ')}
  $('#cardtxt').textContent=cardTxt+lqx+(dd&&t.lq==='chain'&&!NEVER(t)?` Its pools held ${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}.`:'')+(sl.length?` Warning signs, SHED's reading of ${signSrc(t)}: ${signLines(t,false).join('; ')}.`:'')+(ho?` Not measured, SHED's reading of CoinGecko data: ${ho}.`:'')+(ff?` On Solana, a fact and not a warning sign: ${feeFact(t,false)}.`:'');
  // the post: one sentence, the token's own card link, the credit; sample data goes without a cashtag or the credit
  setPost(isSample()?"A made-up token from SHED's sample data. The real launches are at the link.":tokenLine(t,dd,a,true),shareUrl(t),!isSample(),true);
@@ -3201,7 +3232,7 @@ function cardGround(c,F,T,py,lg){const r=mul(hsh('shed-card-plant|'+T)*429496729
  c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);CARD_SURF={path:p,x1,top}}
 // a canvas kept between cards (several per card would otherwise be made and thrown away each time), cleared and sized
 const SCR={},scr=(id,w,h)=>{const c=SCR[id]||(SCR[id]=document.createElement('canvas'));c.width=w;c.height=h;return c};
-function drawWalletCard(shot){
+function drawWalletCard(shot){cwStart();
  // a launch not at the bar yet (t.ny, judge fix 3) is in neither column: a line under them counts it
  const c=c2,now=Date.now(),n=toks.length,alive=toks.filter(t=>!(t.D<=DAYS)&&!t.ny),unk=alive.filter(t=>t.unk).length,yn=toks.filter(t=>t.ny).length,dead=n-alive.length-yn,sample=WSAMPLE;
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
@@ -3229,7 +3260,7 @@ function drawWalletCard(shot){
  c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,(nt?492:476)-dy);
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${wAsOf()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
- c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);
+ c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);cwShow();
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
  cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. ${n===1?`Its one launchpad token ${yn?"is under a day old and not at SHED's bar yet":dead?"dropped off Solana's long tail":unk?"is trading on Solana's long tail; its liquidity is unknown":"is still trading on Solana's long tail"}. ${endsTxt('The gecko')}`:`${yn&&yn===n?`Its ${fmt(n)} launchpad ${n===1?'token is':'tokens are'} under a day old and not at SHED's bar yet`:`Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${(n===1||yn)&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${yn&&!dead?'none':fmt(dead)} dropped off Solana's long tail${yn?`; ${fmt(yn)} ${yn===1?'is':'are'} under a day old and not at SHED's bar yet`:''}`}. ${endsTxt()}`}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
@@ -3243,7 +3274,7 @@ function drawWalletCard(shot){
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=false}
 /* ---------- the gecko card: the launches SHED followed at the end of their playback, the closing sentence, October's finding and the
    snapshot time (freeze part 2, item 6). Every figure is computed here from the snapshot and the 30-day summary. ---------- */
-function wrapLines(c,txt,w){const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
+function wrapLines(c,txt,w){const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w){out.push(line);line=word}else line=t}if(line)out.push(line);if(CW&&c===c2)for(const l of out.slice(1))CWW.add(l);return out}
 function geckoFacts(){const f0=filter,h0=HOLD,t0=T;filter=null;HOLD=false;T=DAYS;const line=statText(),bare=statText(true);filter=f0;HOLD=h0;T=t0;
  const trading=toks.filter(t=>!Number.isFinite(t.D)&&!t.ny).length,warn=WS?toks.filter(t=>t.warn).length:0;
  const unk=toks.filter(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny).length,pads=LP.filter(l=>toks.some(t=>t.lp===l)).length;
@@ -3253,7 +3284,7 @@ function geckoFacts(){const f0=filter,h0=HOLD,t0=T;filter=null;HOLD=false;T=DAYS
   oct={span,n:g('30').n,k1:g('1').k,k7:g('7').k,k30:g('30').k}}
  return {line,bare,unk,pads,oct,trading,warn}}
 // pc: a pose's card angle, for a check only (the gecko card shows the climbing gecko)
-function drawGeckoCard(shot,pc={}){
+function drawGeckoCard(shot,pc={}){cwStart();
  const c=c2,{bare,unk,pads,oct,trading}=geckoFacts(),sample=isSample(),line=PH()?`${PERD.lead}: ${bare}`:bare.replace(/^of /,'Of ');
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  // the gecko, laid on the diagonal as on the wallet card, on its plant (design edit 26)
@@ -3288,7 +3319,7 @@ function drawGeckoCard(shot,pc={}){
   y+=64;[[oct.k1,'a day later'],[oct.k7,'a week later'],[oct.k30,'30 days later']].forEach(([v,l],q)=>{const cx=40+q*178;c.fillStyle=P.skinLight;fitFont(c,fmt(v),165,60,800,'Anybody');c.fillText(fmt(v),cx,y);c.fillStyle=P.mute;fitFont(c,l,165,20,500,'Figtree');c.fillText(l,cx,y+26)})}
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
  // no GeckoTerminal credit when the figures are made up (no snapshot loaded), as on the sample wallet's cards (pick 7)
- c.font='500 19px Figtree, sans-serif';cgCredit(c,40,585,!sample);
+ c.font='500 19px Figtree, sans-serif';cgCredit(c,40,585,!sample);cwShow();
  cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` ${markSay(dm)}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
  // the post (storyteller's 1f): the closing count only, counted as the closing sentence counts it (October stays on the picture)
