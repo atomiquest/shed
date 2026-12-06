@@ -2874,7 +2874,7 @@ function drawCard(t,logo){
  if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});const miss=t.unk&&t.v24>0&&pts.slice(-6).reduce((a,v)=>a+v,0)<t.v24/2;l2=miss?`CoinGecko's ${MODE==='wallet'?'daily':'4-hour'} candles miss most of its trading`:`Peak ${MODE==='wallet'?'daily':'4-hour'} volume ${money(t.peak||pk)}`;const lqs=t.unk?'liquidity unknown':`${money(t.reserve)} liquidity${t.lq==='chain'?' (read on Solana by SHED)':''}`;
   // the 24-hour volume is CoinGecko's figure for the token across its pools (RULES.volume_24h_from in the script), and the card
   // says so; the liquidity gets a line of its own, so neither shrinks to fit (design edit 14)
-  const vs=`Last 24 hours: ${money(t.v24)} traded in its pools on Solana`;now=!dd?(t.v24!=null?(t.unk?`${vs}${failN(t)?'; liquidity unknown':''}`:vs):`Liquidity now: ${t.unk?'unknown':lqs}`):'';
+  const vs=`Last 24 hours: ${money(t.v24)} traded in its pools on Solana`;now=!dd?(t.v24!=null?(t.unk?`${vs}${failN(t)?'; liquidity unknown':''}`:vs):`Liquidity now: ${t.unk?'unknown':money(t.reserve)+(t.lq==='chain'?' (read on Solana by SHED)':'')}`):'';
   if(!dd&&t.v24!=null&&!t.unk)l5=`${money(t.reserve)} liquidity${t.lq==='chain'?', read on Solana by SHED':''}`}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
