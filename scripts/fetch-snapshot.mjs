@@ -600,7 +600,29 @@ const RESAMPLE = [
   { id: 'bonk-stonk-1-dec', from: '2026-12-01T10:00:00Z', to: '2026-12-02T00:00:00Z', lps: ['letsbonk-fun', 'stonkfun'] },
 ];
 
+// Before any CoinGecko call: is the Solana RPC up, and is it mainnet? One getGenesisHash, tried 3 times over about 15
+// seconds. A run whose RPC is down would spend its CoinGecko calls and then stop at step 3b, and /api/refresh asks for a
+// new run every hour after a failed one; an RPC on another cluster would find no pools and write false readings. Either
+// way the run stops here, nothing is written and the last snapshot stays. Never logs the URL.
+const MAINNET_GENESIS = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
+async function rpcPreflight() {
+  let why = 'no reply';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await sleep(5000 * attempt);
+    try {
+      const res = await fetch(RPC_URL || 'https://api.mainnet-beta.solana.com', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getGenesisHash' }), signal: AbortSignal.timeout(10000) });
+      if (!res.ok) { why = `HTTP ${+res.status || 0}`; continue; }
+      const j = await res.json();
+      if (j?.result === MAINNET_GENESIS) return;
+      if (typeof j?.result === 'string') { why = 'not Solana mainnet (another genesis hash)'; break; }
+      why = j?.error ? `RPC error ${Number.isFinite(+j.error.code) ? +j.error.code : 'without a code'}` : 'reply had no result';
+    } catch (e) { why = e?.name === 'TimeoutError' ? 'timeout' : e instanceof SyntaxError ? 'reply was not JSON' : 'network error'; }
+  }
+  throw new Error(`Solana RPC (${RPC_FROM === 'public' ? 'public endpoint' : 'SOLANA_RPC_URL'}) not usable: ${why}. Stopped before any CoinGecko call; nothing written, the last snapshot stays`);
+}
+
 async function main() {
+  await rpcPreflight();
   const now = Date.now();
   const prev = loadPrevious(now);
   let dexList = null;
