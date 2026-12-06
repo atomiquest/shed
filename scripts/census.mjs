@@ -177,6 +177,7 @@ function warningFacts(t, a, now, kinds, m) {
     if (m.tx.length) w.tx = [...m.tx];
     if (Number.isFinite(m.fee)) w.fee = m.fee; // basis points: with the sign (fee in tx), or a fact when fixed
     if (m.fee_fixed) w.feefix = 1;             // no one can change that fee: a fact for the card, not a sign
+    if (m.fee_lp) { w.feelp = m.fee_lp; if (m.fee_curve) w.feecv = 1; } // the launchpad's own setting: a fact, not a sign (lib/launchpad-accounts.js)
   } else {
     if (ma) w.ma = ma;
     if (fa) w.fa = fa;
@@ -976,7 +977,7 @@ async function main() {
       launch_count: count.method,
     },
     counts: { ...counts, liquidity: liqRun, candles: candleRun, signs: { ...signRun, mint_authority_as_sent: Object.fromEntries(kinds.mint), freeze_authority_as_sent: Object.fromEntries(kinds.freeze), mints: mintRun,
-        authority_from: (ts => ({ on_solana: ts.filter(t => t.w?.ao === 'chain').length, coingecko: ts.filter(t => t.w?.ao === 'coingecko').length, neither: ts.filter(t => !t.w?.ao).length, fixed_fee_not_a_sign: ts.filter(t => t.w?.feefix === 1).length }))([...still, ...unknown].filter(t => Array.isArray(t.ws))) },
+        authority_from: (ts => ({ on_solana: ts.filter(t => t.w?.ao === 'chain').length, coingecko: ts.filter(t => t.w?.ao === 'coingecko').length, neither: ts.filter(t => !t.w?.ao).length, fixed_fee_not_a_sign: ts.filter(t => t.w?.feefix === 1).length, launchpad_fee_not_a_sign: ts.filter(t => typeof t.w?.feelp === 'string').length }))([...still, ...unknown].filter(t => Array.isArray(t.ws))) },
       verdict: { launches_in_span: launches.size, judged: judged.length, still_trading: still.length, trading_liquidity_unknown: unknown.length, dropped: judged.length - trading.length, dropped_by_reason: judged.filter(t => t.dropped).reduce((o, t) => (bump(o, t.dropped), o), {}), left_out: leftOutTotal },
       still_trading_by_age: bands(still), trading_liquidity_unknown_by_age: bands(unknown) },
     left_out: { about: 'Launches in the span that could not be judged in full: in no count (neither m nor dropped). By reason; mints for the first 500 of each.', by_reason: leftOut, mints: Object.fromEntries(Object.entries(notJudged).map(([k, v]) => [k, v.slice(0, 500)])) },
