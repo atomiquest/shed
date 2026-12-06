@@ -2977,8 +2977,9 @@ function cardMoss(c,F,L,mk,T){const r=mul(hsh('shed-card-plant|'+T)*4294967296|0
 /* a dark skin on the wallet card (follow-up to edit 20, 5 Dec): charcoal and melanistic black are 1.0 to 1.5:1 against the card's
    ground, so at thumbnail size the gecko read as a shadow with eyes. Its light outline (look.edge, P.morph.edgeOnDark) is
    widened outside it on the card: a layer under the gecko, its shape at the card's scale grown by CARD_RIM. Light skins keep their dark outline */
-// about 5 px: 2 across and along, 2 on the diagonals, 1 across and along
-const CARD_RIM=[[2,'+'],[2,'x'],[1,'+']];
+// about 2.5 px: 1 across and along, 1 on the diagonals (atomiquest, 6 Dec: halved from about 5 px, which read as a grey band
+// round a black gecko rather than a rim)
+const CARD_RIM=[[1,'+'],[1,'x']];
 // a canvas kept between cards (several per card would otherwise be made and thrown away each time), cleared and sized
 const SCR={},scr=(id,w,h)=>{const c=SCR[id]||(SCR[id]=document.createElement('canvas'));c.width=w;c.height=h;return c};
 // a shape (a canvas's alpha) grown by about the sum of the steps' px: at each step it is drawn at four places round itself,
