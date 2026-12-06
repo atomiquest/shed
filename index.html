@@ -228,7 +228,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 .src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--skin);box-shadow:inset 0 0 0 3px var(--pale)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
-.gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}
+.statsv{margin:-14px 0 0;color:var(--mute);font-size:17px;font-variant-numeric:tabular-nums}.gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .srcnote a{color:var(--skin2);white-space:nowrap;position:relative}.srcnote a::after{content:"";position:absolute;inset:-14px 0} /* a 44 px tap height that leaves the line's height and the focus ring alone (design edit 8: the line now wraps on a desktop) */
@@ -298,7 +298,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 #cpimg{display:inline-flex;align-items:center;justify-content:center;min-width:158px}.cwrap{position:relative}.cglink{position:absolute;display:block;border-radius:6px}.cglink::before{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,24px);transform:translateY(-50%);border-radius:inherit}.cglink:focus-visible{outline:none}.cglink:focus-visible::before{outline:3px solid var(--skin2);outline-offset:0}
 .btn .ck{width:16px;height:16px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.statsv{order:2;margin:-6px 0 12px}.gshare{order:2;margin:-4px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
 /* design edit 15a, a bigger gecko (atomiquest's pick on round 9): the stage is as tall as the scene at the column's full width
    (--ar, the scene's height over its width, set in schedule()), but on desktop no taller than the screen less the margin
    (design edit 23, atomiquest, 5 Dec: was 1.25 screens), so at 1,440 x 810 and 1,440 x 900 the head, the tail tip, the
@@ -365,6 +365,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <p class="lede" id="lede">Each scale is one Solana launch. It climbs the gecko's back while the token keeps trading and falls into the tail when it stops.</p>
   </header>
   <p class="stat" id="stat">The gecko is waking up.</p>
+  <p class="statsv" id="statsv" hidden></p>
   <p class="gshare" id="gshare"><button class="btn ghost" id="gcard" type="button">Share this gecko</button></p>
   <div class="controls">
    <button class="btn" id="play" type="button">Play</button>
@@ -2809,16 +2810,21 @@ function statText(np,nw){
   // storyteller, 3 Dec: one plain fact, the drop-off, at every width; survival stays in the rows, except that a launchpad keeps its
   // judged count as in its row (spec point 7)
   const pl=MODE!=='wallet'&&PERD;
-  let sv='';if(filter&&!pl){const fl=FAIR.filter(t=>t.lp.id===filter),[s7,n7]=H1?[0,0]:survN(fl,7),[s30,n30]=MONTH?survN(fl.filter(F1),30):[0,0],[s1,n1]=survN(fl.filter(D1),1);
-   sv=n7?` ${s7?fmt(s7):'None'} of ${fmt(n7)} judged lasted a week${MONTH&&n30?`, ${s30?fmt(s30):'none'} of ${fmt(n30)} a month`:''}.`:n1?` ${s1?fmt(s1):'None'} of ${fmt(n1)} judged lasted a day.`:''}
-  // a period (design edit 2) counts the launches made in it, and says so (data-analyst, 3 Dec)
-  const lead=pl?(np?'':`${PERD.lead}${filter?` on ${nm}`:''}: `):filter?`${nm}: `:'';
-  if(LIVE)return `${lead}${lead||np?'of':'Of'} ${fmt(n)} ${what}, ${fmt(dd)}${dro}${nyc}; ${stl}${wt}.${sv}`;
-  if(pl)return `${lead}of ${fmt(n)} launched, ${fmt(dd)}${dro}; ${stl}${wt}.`;
-  return `${lead}${fmt(dd)} of ${fmt(n)} ${what}${wt?' dropped\u00a0off':' dropped off'}; ${stl}${wt}.${sv}`}
+  // a period (design edit 2) counts the launches made in it, and says so (data-analyst, 3 Dec). Within three lines at 1,440 and
+  // 1,920 (storyteller's pick A, atomiquest, 6 Dec; docs/research/story-6dec-close.md): the scope first, then the total in
+  // its own sentence, a lit launchpad in its survival row's own words ("894 followed"); every count and label as before. A
+  // lit launchpad's survival in the whole window goes on the line under the sentence (svTxt, #statsv)
+  const hd=pl?(np?'':filter?`${nm}, ${PERD.lead.toLowerCase()}: `:`${PERD.lead}: `):filter?`${nm}: `:'';
+  const tot=LIVE?(filter?`${fmt(n)} ${thin?'shown':'followed'}`:thin?`${fmt(n)} ${lch} shown`:`SHED\u00a0followed ${fmt(n)} ${lch}`)
+   :(filter?`${fmt(n)} launched`:`${fmt(n)} ${n===1?'token':'tokens'} launched`);
+  return `${hd}${tot}. ${fmt(dd)}${dro}${LIVE?nyc:''}; ${stl}${wt}.`}
  if(!n)return 'The tail is about to grow.';
  return `${filter?`${nm}: `:''}${fmt(n)} ${n===1?'launch':'launches'} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}${yn?`, ${fmt(yn)} not at the bar yet`:''}.`}
-let lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOLD=false;
+// a lit launchpad's survival in the whole window, on the line under the closing sentence (it was the sentence's last clause; moved
+// so the sentence stays within three lines, storyteller, 6 Dec); the same figures as its row in "Survival by launchpad"
+function svTxt(){if(MODE==='wallet'||!filter||PERD)return '';const fl=FAIR.filter(t=>t.lp.id===filter),[s7,n7]=H1?[0,0]:survN(fl,7),[s30,n30]=MONTH?survN(fl.filter(F1),30):[0,0],[s1,n1]=survN(fl.filter(D1),1);
+ return n7?`${s7?fmt(s7):'None'} of ${fmt(n7)} judged lasted a week${MONTH&&n30?`, ${s30?fmt(s30):'none'} of ${fmt(n30)} a month`:''}.`:n1?`${s1?fmt(s1):'None'} of ${fmt(n1)} judged lasted a day.`:''}
+let lastSV='',lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOLD=false;
 // the legend's warning-signs line: of the tokens trading at the time shown (still trading and liquidity unknown), how many show signs;
 // when none of them shows any, the plain key (atomiquest, 6 Dec: "0 of 1 trading show warning signs" read oddly)
 // the signs are read once, at the snapshot, so the count is of the tokens trading now and shows only at the end of the playback
@@ -2832,7 +2838,8 @@ function texts(){
  HOLD=playing&&!RM&&p<P_END-.5;const s=statText(),u=unkTxt();if(u!==lastU){$('#lgun').textContent=u;lastU=u}
  if(WS&&MODE!=='wallet'){const w=warnTxt();if(w!==lastW){$('#lgwn').textContent=w;lastW=w}}
  {const gs=MODE==='wallet'?'w':T>=DAYS&&!HOLD?'on':'off';if(gs!==lastG){const el=$('#gshare');el.hidden=gs==='w';el.toggleAttribute('data-off',gs==='off');$('#gcard').disabled=gs!=='on';lastG=gs}}
- if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s);lastS=s}
+ if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s+(svTxt()?' '+svTxt():''));lastS=s}
+ {const v=svTxt();if(v!==lastSV){const e=$('#statsv');e.textContent=v;e.hidden=!v;lastSV=v;cv.setAttribute('aria-label',cv.getAttribute('aria-label').replace(/ [^.]*judged lasted a [^.]*\.$/,'')+(v?' '+v:''))}}
  // the readout (design edit 27): the date alone while playing (the hour in the last day), the window's end time at the end
  const d=T>=DAYS-1e-9?endTxt():dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
  // how fast the playback runs, in a line under the slider: slow through the first day, then faster

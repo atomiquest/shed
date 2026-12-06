@@ -81,10 +81,10 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 - Then let the scene play in silence until the end.
 
 **Shot 2.4, about 0:48–0:55 (the playback ends)**
-- Screen: the last scales settle. The closing sentence and the two labels arrive together: next to the shoulders, [read from the page] "still trading"; next to the pile, [read from the page] "dropped off". The sentence on the left reads [read from the page], in the form "Last week: of Y launches SHED followed, X dropped off, V not at the bar yet; Z still trading." (", V not at the bar yet" only when there are any, and ", W with warning signs" at the end when some show them). The pile's count counts only the dropped off; the launches not at the bar yet sit on the back as pale rings, the legend's "Pale ring: not at SHED's bar yet, under a day old". **Share this gecko** becomes active under it. The button reads **Replay**.
+- Screen: the last scales settle. The closing sentence and the two labels arrive together: next to the shoulders, [read from the page] "still trading"; next to the pile, [read from the page] "dropped off". The sentence on the left reads [read from the page], in the form "Last week: SHED followed Y launches. X dropped off, V not at the bar yet; Z still trading." (", V not at the bar yet" only when there are any, and ", W with warning signs" at the end when some show them). The pile's count counts only the dropped off; the launches not at the bar yet sit on the back as pale rings, the legend's "Pale ring: not at SHED's bar yet, under a day old". **Share this gecko** becomes active under it. The button reads **Replay**.
 - Clicks: none.
 - Say:
-  > [Read the sentence: "Last week: of Y launches SHED followed, X dropped off, V not at the bar yet; Z still trading."] The red scales are the few still trading. The pile is what dropped off.
+  > [Read the sentence: "Last week: SHED followed Y launches. X dropped off, V not at the bar yet; Z still trading."] The red scales are the few still trading. The pile is what dropped off.
 - "Not at the bar yet" is SHED's label for launches under a day old whose trading hasn't reached the bar yet; read it as it stands. Don't call them dead or dropped off: SHED judges them once they are a day old. If the sentence has no such clause, read it without.
 - If the sentence says "trading now" instead of "still trading" (some tokens trade where SHED couldn't read the liquidity on Solana), read it as it stands and add nothing.
 
@@ -199,7 +199,7 @@ Square brackets: read from the screen in that take.
 >
 > When the end of the tail is full, it breaks off, drops to the foot of the tree and grows back. Real geckos break their tails to escape. This one sheds because the end is full.
 >
-> [Last week: of Y launches SHED followed, X dropped off, V not at the bar yet; Z still trading.] The red scales are the few still trading. The pile is what dropped off.
+> [Last week: SHED followed Y launches. X dropped off, V not at the bar yet; Z still trading.] The red scales are the few still trading. The pile is what dropped off.
 >
 > Every scale is a real token with its own card.
 >
