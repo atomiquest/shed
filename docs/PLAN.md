@@ -834,7 +834,7 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
 
 **Audit, 6 Dec (OG SHED, against every design edit and pick since 3 Dec).** Built and live: edits 9 to 38 and 40 to 41, judge review #3 picks 1 to 8, 10 and 11, the tree fixes, edit 20's follow-ups (the dark-skin outline later removed at atomiquest's request). **Open:**
 - the sharp tail tip (under edit 23's picks), never built; edit 39's preview fix (small line under X's title chip, descriptions over 200 characters), in progress.
-- **Questions never answered (edit 14):** add the token's short address after the cashtag in posts? (OG SHED: no, the post's link opens the right card); confirm on X that `@coingecko_api` is CoinGecko's API account before the X post (atomiquest).
+- **Questions never answered (edit 14):** add the token's short address after the cashtag in posts? (OG SHED: no, the post's link opens the right card); confirm on X that `@coingecko_api` is CoinGecko's API account before the X post (atomiquest). **Checked, 6 Dec (OG SHED, on X): it is.** The account is verified and posted the hackathon's announcement on 1 Dec, which Solana's own account quoted.
 - **Never tested (edit 14's QA note):** Safari, Firefox and a real phone's share sheet (atomiquest, on his phone, before the X post).
 - **Tongue:** `5403d38` gave every open mouth on the card a pink tongue; atomiquest turned down the eye-licking tongue pose on 5 Dec and edit 33 said "no tongue". atomiquest to say keep or drop.
 - **Waiting for atomiquest's "look is final":** README screenshots (the README still names "A month later" in places), the tail-end GIF (judge pick 9), the X clip, then judge review #4.
