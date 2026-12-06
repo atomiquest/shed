@@ -62,7 +62,7 @@ python3 -m http.server 8000                           # view the page; wallet lo
 
 ## Working style
 
-- **Feature freeze since 3 Dec (atomiquest).** No new features. Work only on the gecko's playback, the finding's accuracy and the story (queue at the top of `docs/PLAN.md`). A feature idea goes under "Open questions for you", not into the build.
+- **Feature freeze lifted on 6 Dec (atomiquest; it ran from 3 Dec).** New features are fine once atomiquest picks them in `docs/PLAN.md`; ideas still go under "Open questions for you" first. The look is final on 9 Dec, so anything that changes what the page looks like lands by then; after that, fixes, data and the story.
 - Small, reviewable commits on `main` with clear messages. Run the qa-tester before pushing visual changes and the data-analyst before changing the script or any figure.
 - **Pushes and Vercel** (atomiquest moved the team to Vercel Pro, 6 Dec): up to 6,000 deployments a day, so pushing often is fine again; still push an edit when it's done and checked rather than every small commit, and check its Vercel status on GitHub ("Deployment has completed"). On Hobby, about 150 pushes a day had hit the 100-a-day limit.
 - **The repo is public: write it that way** (atomiquest, 6 Dec). In the plan, the spec, notes and commit messages, record a decision as a short plain note in your own words ("atomiquest, 5 Dec: …"), never atomiquest's exact words, the time of a message or anything personal; never a wallet address, not even shortened; never name another hackathon entry.
