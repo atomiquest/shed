@@ -287,7 +287,10 @@ dialog{width:min(820px,94vw);padding:16px;border:1px solid var(--line);border-ra
 dialog::backdrop{background:var(--scrim)}
 .x{position:absolute;top:6px;right:6px;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--bark);cursor:pointer}
 .x svg{width:20px;height:20px;fill:none;stroke:var(--shed);stroke-width:2.6;stroke-linecap:round}.x:hover{background:var(--line)}
-.dmsg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;min-height:1.5em;font-size:14px;color:var(--mute)}.dmsg [hidden]{display:none}
+.dmsg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:14px;line-height:20px;color:var(--mute)}.dmsg [hidden]{display:none}
+/* design edit 46 (6 Dec): the card fits the window. fitDlg() sizes the picture to leave room for the buttons and pins the box's top,
+   so the empty message line takes no space and, when it gets text, the box grows downward into room kept for it (no jump) */
+#dlg{max-height:calc(100% - 16px);overflow:auto}#dlg .sr{top:0;left:0}.dmsg:has(#copied:empty){display:none}.cwrap{margin-inline:auto}
 dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
 .dmsg output{color:var(--ink);overflow-wrap:anywhere}.btn.share,.btn.view{display:inline-flex;align-items:center;text-decoration:none}
@@ -3068,6 +3071,20 @@ const geckoSlug=()=>(MORPH?MORPH.plain.split(', ')[0]:'Giant day gecko').toLower
 const cardFile=()=>{if(CARD==='gecko')return `shed-solana-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':geckoSlug()}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
 function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
 function showCard(i,lg){drawCard(toks[i],lg);makePng()}
+/* design edit 46 (6 Dec): the card fits the window without a scrollbar. Above 640 px (where the words are in the picture) the
+   picture scales down to leave room for the buttons and one message line; the shared image stays 1,200 x 630. The box's top is
+   pinned, so a message appearing below the buttons grows it downward into the kept room instead of moving it (two lines on a
+   phone). On phones the words read as page text above the picture, so the picture keeps its full width and the card may scroll */
+const DMSG=30,DGAP=12;let fitRaf=0;
+function fitDlg(){if(!dlg.open)return;const wrap=$('.cwrap'),m=$('.dmsg'),vh=document.documentElement.clientHeight;
+ const cs=getComputedStyle(dlg),inner=dlg.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ph=matchMedia('(max-width:640px)').matches;
+ // a whole-pixel height: a picture 412.65 px tall made the box scroll by a fraction of a pixel, which showed a scrollbar
+ const mh=m.offsetHeight?m.offsetHeight+parseFloat(getComputedStyle(m).marginTop):0,rest=dlg.offsetHeight-mh-cc.offsetHeight,keep=ph?DMSG+20:DMSG,
+  w=ph?inner:Math.max(Math.min(inner,280),Math.min(inner,Math.floor((vh-2*DGAP-keep-rest)*cc.width/cc.height))),ch=Math.round(w*cc.height/cc.width);
+ wrap.style.width=w<inner?w+'px':'';cc.style.height=ch+'px';
+ dlg.style.marginTop=Math.max(8,Math.floor((vh-rest-ch-keep)/2))+'px'}
+const fitSoon=()=>{cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(fitDlg)};
+new ResizeObserver(fitSoon).observe(dlg);addEventListener('resize',fitSoon);
 async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Token card');const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const det=t.cd?cardDetails(t):null,lp=det?det.then(()=>{cardFill(t);return loadLogo(t.img)}):loadLogo(t.img);
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  if(!same())return;
