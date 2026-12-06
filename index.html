@@ -64,15 +64,19 @@ const SPECIES={
   // and in a wallet's the scales between the patches) and the line between its scales and its outline. A dull khaki, 3:1
   // darker than either pale and never the living green, so it is neither a token nor live skin
   deadSkin:'#767043',deadLine:'#37331A',
-  // one small gecko per launchpad (design edit 51; docs/specs/hourglass.md, "Launchpad geckos"): its skin from the launchpad's
-  // main colour as read on its own site (src; where and how it was shifted, in the spec), its three shades moved to the
-  // lightness of the standard skin's three and the hue turned where a check failed, so the red and the pale read on it as on
-  // the olive: every shade at least 2.35:1 from the red and 1.8:1 from the pale in greyscale, CIEDE2000 30 from the red and
-  // 17.9 from the pale (18.5 and 15 under a deuteranopia simulation), and 15 from CoinGecko's #8DC63F. Pump.fun's src is not
-  // read from its site yet. Lines, outline and limbs are made in code from the shades
-  lpSkin:{'pump-fun':{src:'#4ADE80',scales:['#09B162','#05A55B','#089853']},'letsbonk-fun':{src:'#FC8E03',scales:['#D48B08','#C78200','#B77808']},
-   stonkfun:{src:'#69AAC1',scales:['#7D9DBE','#7392B3','#6987A7']},'raydium-launchlab':{src:'#22D1F8',scales:['#0CAABC','#0B9EAF','#0892A1']},
-   'meteora-dbc':{src:'#F54B00',scales:['#FE6592','#FD4C86','#EF3E7B']}},
+  // one small gecko per launchpad (design edit 51, its follow-ups of 6 Dec; docs/specs/hourglass.md, "Launchpad geckos"): its
+  // skin in its launchpad's own colours (src: as read from its site or its token image; never a logo), each shade at the
+  // lightness of one of the standard skin's three and its hue turned only where a check failed, so the red and the pale read
+  // on it as on the olive: every shade a token can sit on (the back and the tail) at least 2.35:1 from the red and 1.8:1 from
+  // the pale in greyscale, CIEDE2000 30 from the red and 17.9 from the pale, and every shade 15 from CoinGecko's #8DC63F.
+  // scales: one skin, snout to tail tip; grad: a gradient along the body instead, [where (0 the snout, 1 the tail's tip), its
+  // three shades], mixed between the stops; head: the head's own shades, to the neck (white or light only where no token
+  // sits); limbs: the legs' and feet's own shades, front: on the front legs only; edge: the outline. Lines are made in code
+  lpSkin:{'pump-fun':{src:'#52D390',scales:['#21AF6F','#03A565','#059A5E'],head:['#FFFFFF','#EAEEEF','#D6DDDF'],front:1,edge:'#0C3C30'},
+   'letsbonk-fun':{src:'#FC8E03',scales:['#D48B08','#C78200','#B77808']},
+   stonkfun:{src:'#69AAC1',scales:['#63A3BA','#5898AF','#4E8EA5'],limbs:['#B6D1D9','#A4C5CF','#97B5BE']},
+   'raydium-launchlab':{src:'#C002FF',grad:[[0,['#C876FE','#C364FE','#BD4FFE']],[.25,['#968CFF','#8C7EFE','#8372F8']],[.5,['#6897FE','#588CFF','#4C80F7']],[.7,['#20A3E9','#0398DE','#038ECF']],[.86,['#1EA9BF','#0C9EB3','#0B93A7']],[1,['#1DACA3','#06A198','#08968D']]]},
+   'meteora-dbc':{src:'#FC5100',grad:[[0,['#FE6D3E','#FD5717','#EF4D04']],[.12,['#FE6D3E','#FD5717','#EF4D04']],[.19,['#FF6399','#F94F8E','#EC4384']],[.28,['#F360D6','#E755CC','#DB49C0']],[.42,['#CD74FE','#C761FD','#BC56F0']],[.7,['#AE82FF','#A774FE','#A064FC']],[1,['#998BFE','#907DFF','#8771F9']]]}},
   // the interface: buttons and wordmark in the skin green, focus and highlights in a light leaf green
   skin:'#7AA820',skinLight:'#C9DB7A',onSkin:'#152006',
   // growth bands across the back, and the token card
@@ -1474,7 +1478,7 @@ function morphOf(key,sample=false){
 function morphName(){if(!MORPH)return null;const tags=[MORPH.rare.length?'rare':'',MORPH.sample?'sample':''].filter(Boolean);return MORPH.plain+(tags.length?` (${tags.join(', ')})`:'')}
 const STD_LOOK={limb:P.limb,pad:P.pad,lid:P.scales[0],orbit:P.scales[1],ring:null,dark:false,line:P.tileLine,edge:P.outline,limbEdge:P.limbEdge,band:P.band,warn:P.warn},look=()=>MORPH?MORPH.look:STD_LOOK;
 function paintMorph(){
- const m=MORPH;SKC=m?m.cols:P.scales;if(!m)return;
+ const m=MORPH;SKC=m?m.cols:P.scales;if(!m)return;if(m.paint)return m.paint();
  const g=mul(m.seed^0x5bd1e995),ix=m.ix,G=m.geo,has=k=>m.rare.includes(k),tl=Ltot-Lb,n0=.27*Lb,n1=Lb+.9*tl,span=n1-n0,hips=.93*Lb,dk=m.look.dark,qz=Math.ceil(1.2*dBody/STEP);
  const tailOK=new Set(['dark','speck','blue0','blue1','blue2','og','og2',...(dk?['au0','au1','au2','au3','au4']:[])].map(k=>ix[k])),light=new Set(['light','lightQ','gold','gold2','goldQ'].map(k=>ix[k]));
  for(let t=0;t<tileN;t++){
@@ -1818,7 +1822,7 @@ function legs(){
   // sit clear of the elbow and knee
   const geo=wb=>{const [u,l,hd,L1,L2]=front?[dir(.35-.25*sg+wb,tx,ty),dir(1.15+.15*sg-wb,-tx,-ty),dir(.75,-tx,-ty),36,31]:[dir(.3-.25*sg+wb,-tx,-ty),dir(1.2-.15*sg-wb,tx,ty),dir(.7,tx,ty),42,35];
    const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2;return{J:[[sx,sy],[ex,ey],[wx,wy]],T:footToes(wx,wy,hd[0],hd[1],sg,front),L1,u}};
-  const g=geo(wob),o={lk,W:[26,16],mu:[g.L1*.55,15],r:legR(),seed:(front?1:3)+(sg>0?0:1),px};
+  const g=geo(wob),o={lk,W:[26,16],mu:[g.L1*.55,15],r:legR(),seed:(front?1:3)+(sg>0?0:1),px,cols:lk.limbs&&lk.limbs[front]};
   if(!front&&!NOLAB){const xs=g.J.map(j=>j[0]),ys=g.J.map(j=>j[1]);for(const t of g.T){const d=t.R-LIMB.padL/2;xs.push(t.x+t.dx*d);ys.push(t.y+t.dy*d)}HLEG[sx<X[i]?0:1]=[Math.min(...xs)-8,Math.min(...ys)-13,Math.max(...xs)+8,Math.max(...ys)+8]}
   if(NOLAB){limbDraw(ctx,g.J,g.T,o);continue}
   // the live scene: the leg at rest as a picture made once (legSprite), turned about the shoulder or hip by its sway
@@ -3708,9 +3712,22 @@ function lpPick(id){lpWant=id;
    state only. Nothing runs while they are idle. In a wallet's view the row keeps SHED's launches of the period last shown, as
    the rows below keep SHED's launches */
 const LPG={el:$('#lpg'),row:$('#lpgs'),F:6,S:3.2,W:160,foot:30,box:null,key:'',wait:0,pics:null,near:false,seen:false,raf:0};
-function lpMorph(id){const c=P.lpSkin[id].scales,ln=(h,m)=>mixHex(h,'#000000',m),dk=ln(c[2],.45);
- return{sample:false,tree:VISIT_TREE,base:id,main:'plain',texture:'plain',accent:null,rare:[],dens:0,curl:1,pad:0,seed:hsh('lp|'+id)*4294967296|0,cols:c.slice(),ix:{},geo:{},plain:'',name:'',
-  look:{limb:c[1],pad:P.pad,lid:c[0],orbit:c[1],ring:null,dark:false,line:ln(c[2],.5),edge:ln(dk,.35),limbEdge:ln(dk,.25),hi:null,band:ln(dk,.5),warn:P.warn}}}
+// a launchpad's skin as a morph (P.lpSkin). Its colours (cols): the tail's end first (0 to 2: the regrown tail and the hole
+// of a scale not at the bar yet take these), then a gradient's LPB bands from snout to tail tip, then the head's own shades.
+// paint() gives each scale its band by where it lies along the spine, its edge a little ragged so the steps don't show
+const LPB=24;
+function lpMorph(id){const S=P.lpSkin[id],ln=(h,m)=>mixHex(h,'#000000',m),g=S.grad,
+  at=u=>{let j=0;while(j<g.length-2&&u>g[j+1][0])j++;const [u0,a]=g[j],[u1,b]=g[j+1],m=clamp01((u-u0)/(u1-u0));return a.map((x,q)=>mixHex(x,b[q],m))},
+  bands=g?Array.from({length:LPB},(_,b)=>at((b+.5)/LPB)):[],c=g?bands[LPB-1]:S.scales,cols=[...c,...bands.flat(),...(S.head||[])],
+  hd=S.head||(g?bands[0]:c),mid=g?bands[LPB>>1]:c,dk=ln(mid[2],.45),edge=S.edge||ln(dk,.35),seed=hsh('lp|'+id)*4294967296|0,H0=3+bands.length*3;
+ const m={sample:false,tree:VISIT_TREE,base:id,main:'plain',texture:'plain',accent:null,rare:[],dens:0,curl:1,pad:0,seed,cols,ix:{},geo:{},plain:'',name:'',
+  look:{limb:c[1],pad:P.pad,lid:hd[0],orbit:hd[1],ring:null,dark:false,line:ln(mid[2],.5),edge,limbEdge:S.edge||ln(dk,.25),hi:null,band:ln(dk,.5),warn:P.warn,limbs:null}};
+ // legs and feet: their own shades (all four, or the front pair), else the body's where they join it
+ m.paint=()=>{const r=mul(seed^0x5bd1e995),f=.37*Lb,h=HIND.leg*Lb,on=s=>g?at(s/Ltot):c;
+  m.look.limbs=[S.limbs&&!S.front?S.limbs:on(h),S.limbs||(S.front?S.head:on(f))];
+  for(let t=0;t<tileN;t++){const s=TSS[t],z=r();
+   if(S.head&&s<ipv*STEP)TSH[t]+=H0;else if(g)TSH[t]+=3+3*Math.max(0,Math.min(LPB-1,Math.floor(s/Ltot*LPB+(z-.5)*.8)))}};
+ return m}
 // the period the row shows: the scene's, or in a wallet's view the one last shown; its launches, length and start
 function lpPeriod(){const k=MODE==='wallet'?(SOL&&SOL.per||PDEF):PERD?PERD.k:'all',pd=PERIODS.find(x=>x.k===k)||null;
  return{k,pd,list:MODE==='wallet'?(pd?perList(k):ALL):toks,days:pd?pd.d:WD0}}
