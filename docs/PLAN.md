@@ -1246,6 +1246,15 @@ After submitting: keep the site and the data job running. Winners are announced 
 ## Open questions for you
 
 - **atomiquest, 6 Dec (evening): a phone polish pass, and Helius is on its free plan.** "(free plan)" goes back beside Helius in the README and the submission text. The phone pass (designer, qa-tester; the look's layout on desktop unchanged): token and wallet cards readable at 390 and 360 (the shared picture stays 1,200 × 630; the card view on a phone shows its words at reading size), young launches' pale rings told apart from pale scales at phone size, the first screen and the scene's labels at 390, main controls at 44 px, How we count's folds easy to scan, playback smooth, and the same checks in WebKit at iPhone size. atomiquest then tests Share on X and Copy image on his own phone (audit point 5, still open).
+  - **Work list (coder, one commit each):**
+    0. [x] "(free plan)" back beside Helius in the README and the submission text.
+    1. [ ] Cards readable on phones: the card view shows its words as page text at reading size (at least 14 px); the shared picture stays 1,200 × 630 (designer).
+    2. [ ] Young launches' pale rings told apart from pale scales at phone size, at 1x and 2x (designer).
+    3. [ ] The first screen at 390: line, sentence and controls read cleanly; the scene's labels don't collide or clip; the scene a short scroll away (designer).
+    4. [ ] Main controls at least 44 px tall on phones, with room between them (designer).
+    5. [ ] How we count on a phone: folds closed, one-line summaries, long tables scroll inside their fold (designer).
+    6. [ ] Playback on a mid-range phone profile (4x CPU slowdown, 390): no slower than now, frame times reported (qa-tester).
+    7. [ ] WebKit at iPhone size: fonts, canvas sizes, share and copy paths, sticky bar (qa-tester).
 
 - **atomiquest, 6 Dec (late afternoon), OG SHED's picks on the full QA matrix's leftovers and a live check:** "launches" back in the playback sentence (it read "3,361 so far, …"), within three lines; the closing sentence within three lines at 1,440 with a launchpad lit and at 1,920; the 320 px "This end holds" label clear of the tail; a Your-wallet lookup's lede says "your wallet's"; one ticker case in the wallet list and on the card (the token's own symbol as CoinGecko gives it); after a lookup at 390 the page brings the result into view. Left: the small targets (they meet 24 px) and an unknown `?t=`. Also: the plan's entries written on 6 Dec after the night list are dated 7 Dec; they are corrected to 6 Dec (commit messages stay as they are).
   - **Work list (coder, one commit each):**

@@ -104,7 +104,7 @@ Each call, with its parameters, counts and limits: [CoinGecko API calls in full]
 
 ## How Solana is used
 
-The hosted site and the data jobs read Solana through Helius's RPC.
+The hosted site and the data jobs read Solana through Helius's RPC (free plan).
 
 - **Launch lists.** The October sample lists one past week's launches from their creation transactions on Solana mainnet (`getSignaturesForAddress`, `getTransaction`, Helius's `getTransactionsForAddress`), so the dead are in it. The Pump.fun finding's launch count is an estimate from the same transactions: every signature is listed, and a sample of 1,000 is read in full.
 - **Pool reserves.** For every token at the trading bar, SHED reads its pools (`getMultipleAccounts`), each account checked against its layout. That reading is the liquidity the rule uses.

@@ -58,7 +58,7 @@ The endpoints in a table: "How CoinGecko API is used" in the README. Every call 
 
 ### How Solana is used
 
-The hosted site and the data jobs read Solana through Helius's RPC. Any Solana RPC works for the page's wallet lookups and pool reads.
+The hosted site and the data jobs read Solana through Helius's RPC (free plan). Any Solana RPC works for the page's wallet lookups and pool reads.
 
 - **Solana onchain data.** Everything SHED shows is about Solana: tokens launched on Solana launchpads, their pools on Solana DEXes and their trading there.
 - **An onchain launch list.** A month-old launch that died can't be found in CoinGecko's launch listings. So the "October, a month later" figures start from Solana itself: one past week's launches, listed from their creation transactions on Solana mainnet through Helius RPC (`getSignaturesForAddress`, `getTransaction`, and Helius's `getTransactionsForAddress`), drawn at random without looking at how they did, then judged with CoinGecko by mint address. The first finding estimates how many Pump.fun launches were made since 1 Nov from creation transactions the same way: every signature is listed with `getSignaturesForAddress`, and a random sample of 1,000 is read in full with `getTransaction`.
