@@ -1246,6 +1246,15 @@ After submitting: keep the site and the data job running. Winners are announced 
 ## Open questions for you
 
 - **atomiquest, 6 Dec (afternoon): every pick below from item 2, item 3, items 4 to 6, edits 44 and 45, and the full QA matrix of 7 Dec stands as the coder picked.** To build: the README and submission openers move to "Listings forget the dead after about a week"; a wallet's liquidity-only drop-off reads "Under $5,000 of liquidity when SHED checked, <date>" (option b); the wallet card's "as of" is the reply's `generated_at`; a workflow runs `npm test` on every push; the "Since 26 Nov" gecko card fits its second fact; one-token wallets get plain singular forms; Esc after a card returns focus to the scene. Kept as built: the final break's fewer tail ends in wallets, and 10 (not 12) where pools that couldn't be read count as failing. Added by OG SHED: the playback sentence stays within three lines at 1,440 (it reached four on 5 Dec: "…24 still trading, 6 about to stop, 40 not at the bar yet"); the storyteller picks the shorter form.
+  - **Work list (coder, one commit each):**
+    1. [ ] README and submission open with "Listings forget the dead after about a week" (storyteller).
+    2. [ ] A wallet's liquidity-only drop-off: "Under $5,000 of liquidity when SHED checked, <date>" (data-analyst).
+    3. [x] The wallet card's "as of" is the reply's `generated_at`: `49d0db0` (wallet card and a wallet's token cards; a stub reply 75 minutes old reads 07:50 UTC on a page clock of 09:05; light QA clean).
+    4. [x] A workflow runs `npm test` on every push: `ac0de1d` (`.github/workflows/test.yml`, no secrets, Playwright installed in the job only, outside the site; first run passed).
+    5. [ ] The "Since 26 Nov" gecko card fits its second fact (designer).
+    6. [ ] One-token wallets: plain singular forms (storyteller).
+    7. [x] Esc after a card opened from a scale or a `?t=` link returns focus to the scene's canvas: `bd50bd9` (tabindex -1, never a tab stop; Tab then reaches the still-trading list; Share this gecko still returns to its button; light QA clean).
+    8. [ ] The playback sentence within three lines at 1,440 (storyteller).
 
 - **From item 2, the launchpad's own fee (7 Dec; data-analyst). Built as picked; say if you want otherwise.**
   1. Raydium LaunchLab curve fees whose platform config names someone other than a known launchpad stay signs (89 of the registry's 100 such launches): whoever that config names can change the fee once the token leaves its curve. **Pick: keep.**
