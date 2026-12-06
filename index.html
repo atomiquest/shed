@@ -171,7 +171,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
    the pressed segment is raised in bark brown, never the skin green of Play. Each segment's hit area runs the track's full height */
 .per{display:flex;width:fit-content;margin:0 0 0 auto;padding:3px;gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--deep)}
 .per button{position:relative;flex:0 0 auto;font:500 14px Figtree,sans-serif;white-space:nowrap;min-height:30px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);cursor:pointer;transition:background-color .15s,color .15s}
-.per button::after{content:"";position:absolute;inset:-9px 0 -5px}.per button:hover{color:var(--ink)}.per button:focus-visible{outline-offset:1px}
+#cv:focus-visible{outline-offset:-3px}.per button::after{content:"";position:absolute;inset:-9px 0 -5px}.per button:hover{color:var(--ink)}.per button:focus-visible{outline-offset:1px}
 .per button[aria-pressed=true]{background:var(--line);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--skin2)}
 /* the timeline (design edit 27, (b) plain): a scrubber whose played part is filled, day ticks under it, the speed in a line below.
    No bars on the track: what is still trading shows on the gecko. The fill follows --f (set each frame) in WebKit, the progress in Firefox */
@@ -389,7 +389,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   </section>
  </div>
  <figure class="scene">
-  <section class="stage" id="stage"><canvas id="cv" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="tip" id="tip" hidden></div>
+  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="tip" id="tip" hidden></div>
    <!-- design edit 16: the way into the cards without tapping a scale. A button over the "N still trading" words the end of the
         playback draws by the shoulders; it lists the tokens still trading (and those trading with liquidity unknown), each opening its card -->
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
@@ -3344,7 +3344,9 @@ $('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet
 dlg.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey)return;
  const f=[...dlg.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.getClientRects().length);if(!f.length)return;
  const a=document.activeElement,i=f.indexOf(a);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}});
-dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus()});
+// Esc returns focus to what opened the card; a card opened from a scale or a ?t= link has no such control, so focus goes to the
+// scene's canvas (tabindex -1: focusable from here, never a tab stop), near the gecko (atomiquest, 7 Dec)
+dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus();else $('#cv').focus({preventScroll:true})});
 // the card's buttons (design edits 13, 14 and 32): Share on X copies the picture and opens the post in one click; Copy image
 // copies it as a step people see, then they paste it into X themselves. Save image takes Copy image's place only where a
 // browser can't copy a picture. Phones get one Share, the system share sheet with the picture. Every message goes to the
