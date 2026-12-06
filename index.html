@@ -55,6 +55,8 @@ const SPECIES={
   // the gecko: three shades of scale, the line between scales, limbs, eyes, toe pads
   scales:['#7AA820','#709D18','#669114'],tileLine:'#3E5A0B',outline:'#2A3D07',limb:'#709D18',limbEdge:'#3E5A0B',
   nostril:'#24340A',eyeRim:'#3A3206',iris:'#C2AE30',irisShade:'#877616',pupil:'#120804',glint:'#FFFDE8',pad:'#CDD490',
+  // an open mouth (card poses): a dusky rose inside and a soft pink tongue, a cool pink well apart from the red of a token
+  mouth:'#5A2A33',tongue:'#D4848F',tongueLine:'#9C4E5A',
   // red: a token still trading (deep fill, the bright red only as a small highlight); pale: a token that stopped trading
   // warn: the dark edge around a token still trading that shows warning signs (a contour outside the scale, never a new red)
   red:'#8E2306',redHi:'#C13105',warn:'#160D06',pale:'#CDD68F',paleShade:'#ABC05E',shed:'#CDD68F',pile:['#CDD68F','#C4CF82','#B8C771','#ABC05E'],
@@ -1628,11 +1630,16 @@ function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
   pawLimb(ctx,[[sx,sy],[ex,ey],[wx,wy]],T,{lk,W:q.W||[26,16],mu:[L1*(q.mu?q.mu[0]:.55),q.mu?q.mu[1]:15],r:legR(),seed:(front?1:3)+(sg>0?0:1),px});}}
 // its head, in profile on the neck (the body's outline and scales start there, HD0), as wide as the scene's: a broad skull, round
 // at the back, a deep cheek, a short blunt snout; the lower jaw is its own shape, in skin with its own scales and outline, dropped
-// about its hinge under the eye, so the mouth opens forward along the jaw line: a dark warm brown inside (slate on a dark skin),
-// a thin lighter lip either side, no tongue, no teeth, never red or pale. Hex scales in the shades the morph gives the head (each
+// about its hinge under the eye, so the mouth opens forward along the jaw line: a dusky rose inside with a thick pink tongue on
+// the floor of the mouth (as day geckos' are; their teeth are too small to show, so none are drawn), a thin lighter lip either
+// side, never red or pale. Hex scales in the shades the morph gives the head (each
 // takes the shade of the nearest scale of the head seen from above), the eye with its vertical pupil, lid and ring, the far eye's
 // orbit over the skull, the nostril, the ear opening and the stripe from nostril to eye. part: 'edge', its outline, drawn under
 // the body; 'sil', its shape alone (for the shadow); otherwise the head itself
+// the tongue in an open mouth: a soft pink oval (centre x,y, half-length a, half-height b, angle t), thick and blunt, a
+// darker line down its middle when seen from the front (mid); the caller clips it to the mouth
+function tongue(c,x,y,a,b,t,z,mid){c.beginPath();c.ellipse(x,y,a,b,t,0,TAU);c.fillStyle=P.tongue;c.fill();c.strokeStyle=P.tongueLine;c.lineWidth=1.2/z;c.stroke();
+ if(mid){c.beginPath();c.moveTo(x,y-b*.7);c.lineTo(x,y+b*.2);c.lineWidth=1.4/z;c.stroke()}}
 function figHead(part){if(POSE.head.front)return figFront(part);const H=POSE.head,lk=look(),i0=HD0,fs=FIG.fs,ha=H.a*Math.PI/180,z=1.18,c=ctx,jo=H.jaw||0,hx=30,hy=11,ez=H.eye||1,R0=WA[i0]/2/z+1.5;
  c.save();c.translate(X[i0],Y[i0]);c.rotate(fs>0?-ha:Math.PI+ha);c.scale(z,z*fs);c.lineJoin='round';c.lineCap='round';
  const up=new Path2D(),jw=new Path2D(),nk=new Path2D(),far=new Path2D(),lipU=new Path2D(),lipJ=new Path2D();
@@ -1658,7 +1665,7 @@ function figHead(part){if(POSE.head.front)return figFront(part);const H=POSE.hea
  c.fillStyle=lk.ring||lk.orbit;c.fill(far);
  scales(nk,-2-R0,-2+R0,-R0,R0);
  const lip=lk.dark?lk.edge:lk.lid;
- if(jo>.02){c.fillStyle=lk.dark?P.morph.slate[1]:mixHex(P.tip,P.line,.3);c.fill(gape);
+ if(jo>.02){c.fillStyle=P.mouth;c.fill(gape);c.save();c.clip(gape);jawT();tongue(c,54,8.5,19,5.5,-.04,z);c.restore();
   c.save();jawT();scales(jw,20,88,6,38);c.strokeStyle=edge;c.lineWidth=1.5/z;c.stroke(jw);c.strokeStyle=lip;c.lineWidth=2.4/z;c.stroke(lipJ);c.restore()}
  else scales(jw,20,88,6,38);
  scales(up,-26,86,-49,40);
@@ -1681,8 +1688,8 @@ function figHead(part){if(POSE.head.front)return figFront(part);const H=POSE.hea
  c.fillStyle=lk.lid;c.fillRect(-40,-60,80,60+ly);c.strokeStyle=tint(P.eyeRim,.9);c.lineWidth=1.8;c.beginPath();c.moveTo(-40,ly);c.lineTo(40,ly);c.stroke();
  c.restore()}
 // its head turned to the viewer (head.front; design edit 35): the same broad flat head seen from the front, both eyes showing,
-// each bulging past the crown, vertical pupils, nostrils over a wide mouth; the lower jaw drops (jaw) over the same dark inside,
-// no tongue, no teeth. grin: how far the mouth's line dips in the middle, its corners up; brow: the lids' slant, down toward
+// each bulging past the crown, vertical pupils, nostrils over a wide mouth; the lower jaw drops (jaw) over the same dusky rose
+// inside, its pink tongue on the floor of the mouth, no teeth. grin: how far the mouth's line dips in the middle, its corners up; brow: the lids' slant, down toward
 // the nose (sly), never down at the outer corners (that reads as sad); tilt: radians toward the way it faces; cover: a hand goes over one eye (drawn by its limb, over: 2)
 function figFront(part){const H=POSE.head,lk=look(),i0=HD0,z=1.18*(H.s||1),c=ctx,jd=(H.jaw||0)*30,ez=(H.eye||1)*.84,R0=WA[i0]/2/z+1.5;
  c.save();c.translate(X[i0],Y[i0]);c.rotate((H.tilt||0)*FIG.fs);c.scale(z*FIG.fs,z);c.translate(H.dx||0,-20+(H.dy||0));c.lineJoin='round';c.lineCap='round';
@@ -1705,7 +1712,7 @@ function figFront(part){const H=POSE.head,lk=look(),i0=HD0,z=1.18*(H.s||1),c=ctx
   scales(nk,-R0,R0,22-R0,22+R0);scales(f,-58,58,-48,40);c.strokeStyle=lk.dark?lk.edge:tint(lk.edge,.9);c.lineWidth=2.6/z;c.beginPath();c.moveTo(-23,21);c.quadraticCurveTo(-19,13,-12,15);c.quadraticCurveTo(-6,18,0,15);c.quadraticCurveTo(6,12,12,15);c.quadraticCurveTo(19,13,23,21);c.stroke()}
  else{
  scales(nk,-R0,R0,22-R0,22+R0);scales(jw,-56,56,2,40+jd);
- if(jd>.6){c.strokeStyle=edge;c.lineWidth=1.5/z;c.stroke(jw);c.fillStyle=lk.dark?P.morph.slate[1]:mixHex(P.tip,P.line,.3);c.fill(gape);c.strokeStyle=lip;c.lineWidth=2.4/z;c.stroke(lipJ)}
+ if(jd>.6){c.strokeStyle=edge;c.lineWidth=1.5/z;c.stroke(jw);c.fillStyle=P.mouth;c.fill(gape);c.save();c.clip(gape);const ty=1+ly*.75;tongue(c,0,ty-Math.min(9,jd*.35+3),26,Math.min(11,4+jd*.3),0,z,1);c.restore();c.strokeStyle=lip;c.lineWidth=2.4/z;c.stroke(lipJ)}
  scales(up,-58,58,-48,16);
  if(jd>.6){c.strokeStyle=lip;c.lineWidth=2.4/z}else{c.strokeStyle=lk.dark?lk.edge:lk.line;c.lineWidth=1.6/z}c.stroke(lipU)}
  // the head's own markings: the stripe from each nostril toward its eye, the nostrils
