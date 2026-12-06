@@ -69,7 +69,9 @@ try {
   // only the repo's own files: the page must not reach out while the test runs
   await page.route(u => !u.href.startsWith(url), r => r.abort());
   await page.goto(url);
-  await page.waitForFunction(() => typeof window.__pin === 'function' && window.__pin("typeof morphOf==='function'&&typeof poseStart==='function'&&Array.isArray(POSES)"));
+  // the hook exists from the script's first line, but its constants (POSES and the rest) only once the script reaches them:
+  // until then reading one throws, which here just means "not yet"
+  await page.waitForFunction(() => { try { return typeof window.__pin === 'function' && window.__pin("typeof morphOf==='function'&&typeof poseStart==='function'&&Array.isArray(POSES)&&Array.isArray(toks)"); } catch { return false; } });
   got = await page.evaluate(([keys, sample, fn]) => window.__pin(`(${fn})`)(keys, sample), [KEYS, SAMPLE, String((keys, sample) => {
     const h = s => { let x = 2166136261; for (const ch of s) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return (x >>> 0).toString(16).padStart(8, '0'); };
     // the card's first pose depends on the address and on whether a third of the wallet's tokens still trade: pin both
