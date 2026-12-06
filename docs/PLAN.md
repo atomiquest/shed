@@ -831,6 +831,13 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
 41. **Three card poses dropped** (atomiquest, 6 Dec, from the sheet of all fourteen): shocked, celebrating with arms wide, and leaning far back in surprise. Eleven poses remain. Shocked was where a wallet with nothing still trading started; that rule goes with it, so such a wallet starts on a pose seeded from its address like the others (flexing still starts a wallet with a third or more still trading). The gold "!!" went with shocked.
    - **Done (coder, light QA).** Wallets with 0 of 1, 6, 9 still trading, 1 of 12 and 3 of 6, three addresses each, at 1,440 and 390: every card opens on a valid pose, flexing where a third or more trade; page text identical to main; zero console errors.
 
+**Audit, 6 Dec (OG SHED, against every design edit and pick since 3 Dec).** Built and live: edits 9 to 38 and 40 to 41, judge review #3 picks 1 to 8, 10 and 11, the tree fixes, edit 20's follow-ups (the dark-skin outline later removed at atomiquest's request). **Open:**
+- the sharp tail tip (under edit 23's picks), never built; edit 39's preview fix (small line under X's title chip, descriptions over 200 characters), in progress.
+- **Questions never answered (edit 14):** add the token's short address after the cashtag in posts? (OG SHED: no, the post's link opens the right card); confirm on X that `@coingecko_api` is CoinGecko's API account before the X post (atomiquest).
+- **Never tested (edit 14's QA note):** Safari, Firefox and a real phone's share sheet (atomiquest, on his phone, before the X post).
+- **Tongue:** `5403d38` gave every open mouth on the card a pink tongue; atomiquest turned down the eye-licking tongue pose on 5 Dec and edit 33 said "no tongue". atomiquest to say keep or drop.
+- **Waiting for atomiquest's "look is final":** README screenshots (the README still names "A month later" in places), the tail-end GIF (judge pick 9), the X clip, then judge review #4.
+
 **Working style until the look is final (atomiquest, 5 Dec: too many judge reviews waste time before anything is polished).**
 - **No more judge reviews** until atomiquest calls the look final; then one, before the video. No other review rounds either.
 - **Build first, show the result.** Stills before building only where atomiquest must choose between options (edit 27's two timelines). Edits 24, 25 and 26 are built straight away and shown as built; atomiquest asks for changes on the real thing.
