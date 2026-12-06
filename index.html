@@ -293,7 +293,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 @media(max-width:560px){.dact .btn{flex:1 1 auto;justify-content:center}}
 [hidden]{display:none!important}
 .dcap{display:none;margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}@media(max-width:640px){.dcap:not([hidden]){display:block}}
-#cpimg{display:inline-flex;align-items:center;justify-content:center;min-width:158px}.cwrap{position:relative}.cglink{position:absolute;display:block;border-radius:6px}.cglink:focus-visible{outline-offset:0}
+#cpimg{display:inline-flex;align-items:center;justify-content:center;min-width:158px}.cwrap{position:relative}.cglink{position:absolute;display:block;border-radius:6px}.cglink::before{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,24px);transform:translateY(-50%);border-radius:inherit}.cglink:focus-visible{outline:none}.cglink:focus-visible::before{outline:3px solid var(--skin2);outline-offset:0}
 .btn .ck{width:16px;height:16px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.gshare{order:2;margin:-4px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
