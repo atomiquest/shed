@@ -30,6 +30,8 @@ git checkout data/snapshot.json data/snapshot-cards # brings back the full data 
 
 A full run is `node scripts/fetch-snapshot.mjs`; its cost is in [METHOD.md](docs/METHOD.md#running-it-the-details).
 
+**Tests.** `npm test` runs two offline checks, no key needed: the census recheck against a stand-in for CoinGecko and Solana, and a pin of the gecko that 20 made-up addresses get (a wallet's gecko must never change). The second opens the page in Chromium, so it needs Playwright: `npm i -D playwright && npx playwright install chromium` first.
+
 **Solana RPC.** `SOLANA_RPC_URL` is optional: any Solana RPC works, and empty means the public mainnet RPC. It can hold a key, so treat it like the CoinGecko key. The October sample's script needs a Helius URL ([details](docs/METHOD.md#running-it-the-details)).
 
 Without `data/snapshot.json` the page runs on made-up sample data, labelled as sample. Hosting and the data refresh: [How it is deployed](docs/METHOD.md#how-it-is-deployed).
