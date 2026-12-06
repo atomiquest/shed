@@ -159,7 +159,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .prob{margin:0 0 8px;color:var(--ink);font:500 21px/1.25 Anybody,sans-serif;font-stretch:90%}.prob span{display:inline-block}
 @keyframes arrive{from{opacity:0;transform:translateY(6px)}}.stat.arrive{animation:arrive .4s ease-out}
 .stat{margin:0;font-family:Anybody,sans-serif;font-weight:500;font-stretch:90%;font-size:clamp(22px,2.5vw,34px);line-height:1.18;text-wrap:balance;max-width:36ch;font-variant-numeric:tabular-nums}
-.stage{position:relative;height:clamp(600px,calc(100vh - 62px),1080px);height:clamp(600px,calc(100svh - 62px),1080px);border-radius:16px;overflow:hidden;background:var(--bark)}
+/* design edit 48: the stage is no box; its tree fades into the page colour at every edge on the canvas (edgeFade) */
+.stage{position:relative;height:clamp(600px,calc(100vh - 62px),1080px);height:clamp(600px,calc(100svh - 62px),1080px);overflow:hidden;background:var(--bg)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 .tip{position:absolute;z-index:2;pointer-events:none;width:max-content;max-width:min(320px,80vw);background:var(--tip);border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.35;transform:translate(-50%,calc(-100% - 16px))}
 .controls{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center}
@@ -306,7 +307,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  .ctext .attr{flex-wrap:wrap;row-gap:4px;margin-top:2px;font-size:14px;color:var(--mute)}.ctext .attr span{white-space:nowrap}.cwrap .cglink{display:none}}
 .btn .ck{width:16px;height:16px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.statsv{order:2;margin:-6px 0 12px}.gshare{order:2;margin:-4px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px;border-radius:0}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.statsv{order:2;margin:-6px 0 12px}.gshare{order:2;margin:-4px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
 /* design edit 15a, a bigger gecko (atomiquest's pick on round 9): the stage is as tall as the scene at the column's full width
    (--ar, the scene's height over its width, set in schedule()), but on desktop no taller than the screen less the margin
    (design edit 23, atomiquest, 5 Dec: was 1.25 screens), so at 1,440 x 810 and 1,440 x 900 the head, the tail tip, the
@@ -1534,7 +1535,19 @@ function paintBg(c=bgc){const T=treeNow(),r=mul(3);c.setTransform(dpr,0,0,dpr,0,
  barkTex(c,r,W,H)}
  const Z=Math.min(H,W*1.2);if(T==='bark'&&CARD_BG!=='plant')for(const [x,y,l,w,a,col] of [[-.04,.16,.4,.11,.35,P.leaves[0]],[1.04,.58,.38,.1,2.75,P.leaves[1]]])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
  else treeExtras(c,r,Z,T);
- if(CARD_BG!=='plant'){const gy=oy+(G.ground-70)*k,gr=c.createLinearGradient(0,gy,0,H);gr.addColorStop(0,tint(P.dusk,0));gr.addColorStop(1,tint(P.dusk,.6));c.fillStyle=gr;c.fillRect(0,gy,W,H-gy)}}
+ if(CARD_BG!=='plant'){const gy=oy+(G.ground-70)*k,gr=c.createLinearGradient(0,gy,0,H);gr.addColorStop(0,tint(P.dusk,0));gr.addColorStop(1,tint(P.dusk,.6));c.fillStyle=gr;c.fillRect(0,gy,W,H-gy)}
+ if(!CARD_BG)edgeFade(c,W,H,Math.round(W*EDGE.scene))}
+/* design edit 48 (atomiquest, 6 Dec): the scene blends into the page. The tree, its leaves and the ground fade into the page colour
+   at every edge, so the stage reads as no box: no edge, no rounded corners, the bark keeping its own tone inside. Painted once per
+   resize with the tree (no frame cost); the gecko, labels, pile and ants are drawn over it each frame at full contrast. The fade is
+   EDGE.scene of the stage's width (180 px on the 628 px stage at 1,440; 112 at 390), the same at all four edges; EDGE.card is a
+   card's (cardTree), the scene's fade in the card's own scale. edgeFade(c,w,h,f): page colour at each edge, eased (smoothstep)
+   to none at f px in, so no band shows where it ends; at a corner the two overlap into a rounded fade */
+const EDGE={scene:.2865,card:140};
+function edgeFade(c,w,h,f){if(!(f>0))return;c.save();
+ for(const [x0,y0,x1,y1,rx,ry,rw,rh] of [[0,0,f,0,0,0,f,h],[w,0,w-f,0,w-f,0,f,h],[0,0,0,f,0,0,w,f],[0,h,0,h-f,0,h-f,w,f]]){const g=c.createLinearGradient(x0,y0,x1,y1);
+  for(let i=0;i<=10;i++){const t=i/10;g.addColorStop(t,tint(P.ground,1-t*t*(3-2*t)))}c.fillStyle=g;c.fillRect(rx,ry,rw,rh)}
+ c.restore()}
 /* a palm's trunk (grey-brown, fine fibres, the ring scars old fronds leave, uneven and gently bowed) and a giant bamboo's culm (old,
    dull olive-brown, fine lengthwise striae, a soft highlight down its round face, one node with its sheath scar) */
 function trunkOf(c,r,T){
@@ -3149,7 +3162,11 @@ function cardTree(c,F){const S={W,H,dpr,k,ox,oy},T=treeNow();
    q.globalCompositeOperation='destination-out';q.fillStyle=m;q.fillRect(0,0,x1,630);q.globalCompositeOperation='source-over';c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0)}}
  finally{CARD_BG=false;CARD_KNOT=null;({W,H,dpr,k,ox,oy}=S)}
  c.setTransform(1,0,0,1,0,0);const sg=c.createLinearGradient(0,0,760,0);sg.addColorStop(0,tint(P.ground,.9));sg.addColorStop(.62,tint(P.ground,.78));sg.addColorStop(1,tint(P.ground,0));c.fillStyle=sg;c.fillRect(0,0,1200,630);
- const g=c.createRadialGradient(880,315,10,880,315,460);g.addColorStop(0,tint(P.glow,.08));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630)}
+ const g=c.createRadialGradient(880,315,10,880,315,460);g.addColorStop(0,tint(P.glow,.08));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630);
+ cardEdge(c)}
+// design edit 48: a card's tree gets the scene's soft edge, the page colour at every edge of the 1,200 x 630 picture (EDGE.card px),
+// over the tree and the glow, under everything drawn after (a standing pose's rock or branch, the gecko, the words). Background only
+function cardEdge(c){c.setTransform(1,0,0,1,0,0);edgeFade(c,1200,630,EDGE.card)}
 /* ---------- design edit 26: on a card the gecko clings to its plant, in every pose, on every tree ----------
    The plant follows the gecko. Its body axis (the pose's angle on the card, turned up to CARD_PLANT.turn either way to the narrowest
    fit) lays a leaning trunk (forest, palm), a culm at that angle (bamboo) or one broad leaf with its midrib along the body (banana)

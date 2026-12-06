@@ -56,7 +56,8 @@ window.__og=o=>{window.__ogHold=1;window.__ogMark=logoMark;VISIT_TREE='bark';
  tiles();
  W=o.w;H=o.h;dpr=1;k=o.k;tailNow();pose();ox=o.snout[0]-X[0]*k;oy=o.snout[1]-Y[0]*k;
  for(const v of [cv,bg,pile]){v.width=W;v.height=H}pileKey='';
- paintBg();draw();
+ // the link preview is a 1,200 x 630 picture like the cards, so it takes the cards' soft edge (design edit 48), not the scene's
+ EDGE.scene=EDGE.card/W;paintBg();draw();
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<M;i++){const x=X[i]*k+ox,y=Y[i]*k+oy;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
  return {spine:[x0,y0,x1,y1],P}};
 `;
