@@ -1831,7 +1831,7 @@ const PAW={L:25,shaft:4.3,taper:.66,pad:4.9,stub:[.4,3.2],palm:[7,8],fist:1.22,w
    the index short and thick, straight out of the top knuckle, with the biggest bulb, the thumb lying across the front of
    the fist with its bulb resting on it (pl: the index's reach); th: -1 puts the thumb on the other side, ta: how far an
    open thumb stands out (radians). q.g: a hand flat on the ground. */
-const HAND={L:23,shaft:4.7,taper:.6,pad:4.7,len:[.92,1,.93,.76],step:.3,thumb:[.6,1.05,4.2],palm:[8,8.5],fist:1.1,point:{fist:1.4,w:1.3,taper:.74,pad:1.3,thumb:1}};
+const HAND={L:23,shaft:4.7,taper:.6,pad:4.7,len:[.92,1,.93,.76],step:.3,thumb:[.6,1.05,4.2],palm:[8,8.5],fist:1.1,point:{fist:1.4,w:1.3,taper:.74,pad:.62,thumb:.6}};
 function handLay(wx,wy,hx,hy,sg,q={}){const z=q.z||1,spr=q.spr||1,cu=q.cu??(q.pt!==undefined?1:0),fist=cu>.75,PT=fist&&q.pt!==undefined?HAND.point:null,fk=PT?PT.fist:fist?HAND.fist:1,t=sg*(q.th||1),sq=q.g?PAW.sq:1,
   rl=HAND.palm[0]*z*fk,rw=HAND.palm[1]*z*fk,cx=hx*rl*.9,cy=hy*rl*.9,w=HAND.shaft*z,o={z,F:[]},
   at=(f,u)=>[wx+cx+hx*rl*f-hy*rw*u,wy+(cy+hy*rl*f+hx*rw*u)*sq],dir=a=>[hx*Math.cos(a)-hy*Math.sin(a),(hx*Math.sin(a)+hy*Math.cos(a))*sq];
@@ -2192,10 +2192,12 @@ function head(){
  const cov0=RM?.3:lidB+(1-lidB)*lid,lk=look();
  for(const sg of [1,-1]){const cov=POSE?1:cov0;const ux=NX[ie]*sg,uy=NY[ie]*sg,h=WA[ie]/2-11,ex=X[ie]+ux*h,ey=Y[ie]+uy*h;
   // asleep (a card pose; the edit 33 fix): no eyeball at all, no ring, iris, pupil or glint, so it can't read as an open eye at
-  // thumbnail size; a soft lid in the skin's own lid colour and the shut eye as one thick dark curve, sagging gently outward
-  if(POSE){ctx.beginPath();ctx.ellipse(ex,ey,15,13,ea,0,TAU);ctx.fillStyle=lk.lid;ctx.fill();
-   const cx=Math.cos(ea)*13,cy=Math.sin(ea)*13;ctx.beginPath();ctx.moveTo(ex-cx-ux*2,ey-cy-uy*2);ctx.quadraticCurveTo(ex+ux*9,ey+uy*9,ex+cx-ux*2,ey+cy-uy*2);
-   ctx.strokeStyle=lk.dark?lk.edge:tint(P.outline,.95);ctx.lineWidth=3.6;ctx.lineCap='round';ctx.stroke();continue}
+  // thumbnail size; no lid either (a pale disc with a dark rim read as an open eye): only the shut eye on the scales, one thick
+  // dark line sagging a little outward, with three short lashes off its outer side
+  if(POSE){const cx=Math.cos(ea)*13,cy=Math.sin(ea)*13,qx=ex+ux*5,qy=ey+uy*5;ctx.beginPath();ctx.moveTo(ex-cx,ey-cy);ctx.quadraticCurveTo(qx,qy,ex+cx,ey+cy);
+   for(const f of [-.55,0,.55]){const k=(1-f)/2,bx=(1-k)*(1-k)*(ex-cx)+2*k*(1-k)*qx+k*k*(ex+cx),by=(1-k)*(1-k)*(ey-cy)+2*k*(1-k)*qy+k*k*(ey+cy),lx=ux+Math.cos(ea)*f*.6,ly=uy+Math.sin(ea)*f*.6,l=Math.hypot(lx,ly);
+    ctx.moveTo(bx+ux*1.5,by+uy*1.5);ctx.lineTo(bx+lx/l*7,by+ly/l*7)}
+   ctx.strokeStyle=lk.dark?lk.edge:tint(P.outline,.95);ctx.lineWidth=3.4;ctx.lineCap='round';ctx.stroke();continue}
   // orbit (its inner half reads as the brow ridge), rim, iris, vertical slit pupil, glint, then the upper lid sliding outward
   ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,0,TAU);ctx.fillStyle=lk.ring||lk.orbit;ctx.fill();ctx.beginPath();ctx.ellipse(ex,ey,19,17,ea,sg>0?-.35:Math.PI-.35,sg>0?Math.PI+.35:TAU+.35);ctx.strokeStyle=tint(P.outline,.8);ctx.lineWidth=1.4;ctx.stroke();
   ctx.beginPath();ctx.ellipse(ex,ey,15.5,14,ea,0,TAU);ctx.fillStyle=P.eyeRim;ctx.fill();
