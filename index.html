@@ -3713,7 +3713,12 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${ok.length===1?'one launchpad token':`${fmt(ok.length)} launchpad tokens`} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
  try{wFacts(j,ok,sample)}catch(e){$('#wfacts').hidden=true}
  $('#wres').hidden=$('#wfacts').hidden;{const t1=ok.length===1?'token':'tokens';$('#wrh').textContent=sample?`The sample wallet's launchpad ${t1}`:WOWN?`Your launchpad ${t1}`:`This wallet's launchpad ${t1}`}
- stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()})}
+ // where the sentence sits right above the scene (one column: phones and tablets), the result is the sentence and the gecko: bring
+ // the sentence to the top and move focus to the scene (its label names the wallet's gecko), since the address field and the
+ // button pressed are left far below (atomiquest, 6 Dec); side by side (desktop), as before
+ const sr=$('#stat').getBoundingClientRect(),gr=stage.getBoundingClientRect();
+ if(sr.bottom<=gr.top+1){$('#stat').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});$('#cv').focus({preventScroll:true})}
+ else stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()})}
 let LOOK=0;
 async function lookup(raw,own=false){
  const addr=String(raw||'').trim(),me=++LOOK;
