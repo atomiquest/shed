@@ -1245,6 +1245,8 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+- **atomiquest, 6 Dec (afternoon): every pick below from item 2, item 3, items 4 to 6, edits 44 and 45, and the full QA matrix of 7 Dec stands as the coder picked.** To build: the README and submission openers move to "Listings forget the dead after about a week"; a wallet's liquidity-only drop-off reads "Under $5,000 of liquidity when SHED checked, <date>" (option b); the wallet card's "as of" is the reply's `generated_at`; a workflow runs `npm test` on every push; the "Since 26 Nov" gecko card fits its second fact; one-token wallets get plain singular forms; Esc after a card returns focus to the scene. Kept as built: the final break's fewer tail ends in wallets, and 10 (not 12) where pools that couldn't be read count as failing. Added by OG SHED: the playback sentence stays within three lines at 1,440 (it reached four on 5 Dec: "…24 still trading, 6 about to stop, 40 not at the bar yet"); the storyteller picks the shorter form.
+
 - **From item 2, the launchpad's own fee (7 Dec; data-analyst). Built as picked; say if you want otherwise.**
   1. Raydium LaunchLab curve fees whose platform config names someone other than a known launchpad stay signs (89 of the registry's 100 such launches): whoever that config names can change the fee once the token leaves its curve. **Pick: keep.**
   2. Three launches have a fee whose authority no one can use (the incinerator address once, the system program's address twice). They still count as signs, though no one can change them. None of the three is trading. **Pick: leave for now.**
