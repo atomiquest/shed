@@ -47,8 +47,8 @@ How to set each one up, and the rules for working together: `docs/TEAM.md`.
    - **Wallet lookup with the RPC down (6 Dec night).** It computes no warning signs, so there is no authority to fall back on; the scene's snapshot is where that fallback lives (counted in `warning_signs.authority_read`). Its judgements were right (a failed read was never a pass), but the page didn't say a read had failed, and the reply was cached for 15 minutes. **Fixed: `1f61705`.** The wallet's "Not complete" line names the token accounts that couldn't be read and the tokens whose pool read on Solana failed, an empty wallet says to try again in a few minutes, and such a reply is cached for 2 minutes. Light QA: 1,440 and 390, motion and reduced, healthy and failed replies, zero console errors.
    - **Phone performance (6 Dec night).** Chrome's 4x CPU slowdown, playback, mean frame time (two runs; 4 Dec's measurement in brackets): 1,440 wide 47.9 and 49.3 ms (50.8); 390 wide 43.3 and 39.2 ms (56.0). No slower than on 4 Dec despite the poses, tip and authority read since; zero console errors.
 5. [x] **Public-repo sweep (6 Dec night).** No key-like string in the working tree or in any commit, beyond two harmless kinds: the `.env.example` placeholder (in two old commits, a lowercase placeholder, not a key) and made-up keys and RPC addresses in the recheck's offline test. All 53 Solana addresses in the docs and code are programs, mints, pool or launchpad authorities and the system program; no person's wallet. Emails: GitHub noreply only. Handles: CoinGecko's API account, Superteam and Vercel. No other entry is named. Two things for atomiquest under "Open questions for you": the plan names Paris (your time zone) twice, and older versions of the docs in the history more often; and a research note links the hackathon's builders' Telegram invite. History not rewritten.
-6. [ ] **Judge check, report only:** under "Open questions for you" as "Judge check, 6 Dec night"; it doesn't replace judge review #4.
-7. [ ] **Morning summary** at the top of "Open questions for you".
+6. [x] **Judge check, report only:** under "Open questions for you" as "Judge check, 6 Dec night"; it doesn't replace judge review #4. Its one rule gap (no credit in How we count) fixed in `85cb83a`.
+7. [x] **Morning summary** at the top of "Open questions for you".
 
 ## Data refresh: the schedule and its backup (4 Dec, atomiquest: find out why the schedule doesn't fire and add a backup trigger that doesn't rely on GitHub's scheduler)
 
@@ -1234,6 +1234,63 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
 ## Open questions for you
+
+- **Morning summary, 7 Dec (the night list, 6 Dec; coder).**
+  - **Done, all seven items, ticked in "Night list, 6 Dec" at the top of this plan:**
+    - **QA matrix:** no blockers, zero console errors. Five fixes:
+      - no recheck 404 from 11 Dec;
+      - focus after "Back to SHED's launches";
+      - a 24 px credit link on cards;
+      - the phone nav at 320;
+      - 44 px period buttons.
+    - **Accuracy audit:** every figure recomputes from the data. Two fixes: the data fold names four files; the README says five findings.
+    - **Docs:** README about 1,600 words, setup first, the method in METHOD.md. Demo and submission text match the page. Screenshots marked to retake.
+    - **Robustness:** CoinGecko down was already safe. The Solana RPC down was not: it would have published "none still trading". Now the run stops, and an RPC check before any CoinGecko call keeps an outage from spending calls. The wallet lookup says when its reads on Solana failed. The first real run after the change passed.
+    - **Phone performance:** no slower than 4 Dec.
+    - **Public-repo sweep:** clean; the history wasn't rewritten.
+    - **Judge check:** 44 of 60. Its one rule gap is fixed.
+  - **Still open, no decision needed:**
+    - the video;
+    - the final screenshots and GIF, after you call the look final;
+    - judge review #4 before the video;
+    - the figures marked "[check on submission day]" in `docs/submission.md`;
+    - **start the warning-sign recheck by hand on or after 11 Dec, 21:41 UTC** (Actions, "census-recheck"). Until then `data/census-recheck.json` is a placeholder the page ignores.
+  - **Decisions for you, with my pick:**
+    1. **StonkFun's fee authority** (below): keep as built.
+    2. **The half-life alternative** (below): yes, as a note under finding 1.
+    3. **The audit's points** (below, "From the accuracy audit"):
+       - "as read on 4 Dec" in the census fold: yes;
+       - the legend's "0 of 1 trading show warning signs": yes, say "shows warning signs" when none;
+       - the one-token screen-reader wording "none is": yes;
+       - the rest: leave.
+    4. **The robustness points** (below):
+       - keep the last snapshot while the RPC is down: keep;
+       - the 429 back-off: leave;
+       - an RPC missing history: a data-analyst look after 9 Dec.
+    5. **"Built with" listing the mint accounts read for warning signs:** yes, one line.
+    6. **Helius "(free plan)"** in the README and submission: put it back only if true.
+    7. **The judge's top fixes** (below): take 2 (lead the story with the listings that forget the dead, and 77 against 12) for the storyteller now. Take 3 (don't call launches under a day old "dropped off" in Last day) with the data-analyst, as it's the easiest point for a sceptic. Take 4 (shorter finding notes) only if the look allows. 6 ("any token") stays out unless you lift the freeze.
+    8. **The interim backup trigger** (a scheduled task in the coder's session, checking four times a day): disable it once Vercel's hourly check has started a run on its own. It hasn't yet, because pushes kept the data fresh; the last scheduled-task check ran at 02:35 UTC and started the 02:37 run.
+    9. **CLAUDE.md's hosting line** still says a push deploys only when the site changed (`ignoreCommand`, dropped in `1fe7b84`) and names shedgecko.vercel.app: update it to shedgecko.app and every push deploys. Yours to edit.
+    10. **Personal details in the public repo:** the plan names Paris (your time zone) twice, and older versions in the history name it more often. A research note links the hackathon's builders' Telegram invite. My pick: leave both (the time zone is mild, the invite is public), or say and I'll reword the plan's two mentions.
+    11. **From the QA matrix** (below): leave the three small things.
+
+- **Judge check, 6 Dec night (judge, report only; not judge review #4). On `dbbf7bb`, live, 1,440 and 390, zero console errors.**
+  - **Scores:** usefulness 6, CoinGecko data at work 9, execution 8, Solana integration 7 (review #3: 8; nothing is ever signed: no transaction, Action or Blink), design and demo 7, track lens 7. **44 of 60.**
+  - **Disqualifiers:** none.
+    - No key-like string in any of 814 commits on every ref (only the `.env.example` placeholder and a made-up test key).
+    - No figure typed into the page; the sample wallet is labelled made up everywhere.
+    - Not a Builder Kit reskin; first commit 1 Dec.
+    - The one attribution gap: How we count showed live figures with no credit of its own. **Fixed: `85cb83a`.**
+  - **Still missing for the submission:** the video, final screenshots (the README's four are placeholders and show four findings), the GIF, and the "[check on submission day]" figures in `docs/submission.md`.
+  - **Top fixes, by points per hour (its estimates):**
+    1. The How we count credit, 15 min, +0.25 (done).
+    2. **Lead the story with SHED's two original facts and the wallet's practical takeaway**, about 1 h, about +1. The two facts: CoinGecko's launch listings forget the dead after about a week, so survival built on them looks better than it is; and by trading alone 77 launches lasted a day, with the liquidity test 12. The takeaway: the SOL in stopped token accounts that closing them returns. In the demo hook, the X post and one plain line on the first screen or the gecko card. Story only.
+    3. **Stop calling brand-new launches "dropped off"**, 2 to 3 h with data-analyst and QA, about +0.75. Last day counts launches under 6 hours old as dropped off, and a 44-minute-old launch with $4,971 traded gets "Never really traded". Count launches under a day old that haven't reached the bar apart ("not at the bar yet"). You chose to leave this on 5 Dec; the judge raises it again as the easiest point for a sceptic to attack in the video. Accuracy, so inside the freeze.
+    4. Each finding's note cut to one plain line, the nested counts to How we count, about 1.5 h, about +0.5 design.
+    5. Screenshots, GIF and video, as planned.
+    6. "Any token" (a pasted mint opens a card), about half a day, about +1 usefulness, needs a freeze exception.
+  - **Also noted:** How we count is about 2,800 words on the page and METHOD.md about 13,700; token cards are hard to read at 390 (a 1,200 × 630 picture shrunk).
 
 - **From the full QA matrix (6 Dec night; qa-tester). Small, left as they are; your call.**
   1. With motion on, a wallet card opened while the wallet is still playing back draws its red marks in different places each time the same pose is shown. The count is always right, and Share, Copy and Save match the picture on screen. With reduced motion it is stable. **Pick: leave it** (the picture is what is shared, and it is right); a fix would draw the card from the end of the playback.
