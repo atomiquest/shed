@@ -1,4 +1,4 @@
-# X thread, draft (storyteller, 7 Dec; judge fix 2)
+# X thread, draft (storyteller, 6 Dec; judge fix 2)
 
 **A draft for atomiquest to post or change. Not posted.** It leads with SHED's two original facts: the launch lists forget the dead, and trading alone counts more launches as lasting a day than their pools do.
 

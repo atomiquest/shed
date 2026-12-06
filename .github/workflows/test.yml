@@ -1,5 +1,5 @@
 name: Tests
-# `npm test` on every push and pull request (atomiquest, 7 Dec): the census recheck's offline test and the gecko pin
+# `npm test` on every push and pull request (atomiquest, 6 Dec): the census recheck's offline test and the gecko pin
 # (design edit 45: an address's gecko never changes; a change that alters one of the 20 pinned geckos fails here and
 # ships only with atomiquest's OK). No secrets: both tests run offline, the pin against the page served from the
 # checkout. Not part of the site (.github/ is in .vercelignore).

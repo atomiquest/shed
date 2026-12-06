@@ -522,7 +522,7 @@ const SIGN_IDS=['vol_liq','few_traders','few_holders','authority'];
 // 0 failed (the launch did not last to that mark, whatever its trading), -1 read with no verdict; absent = not read
 const MKV=v=>v===1||v===0||v===-1?v:undefined;
 const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed')||'Unnamed',tick:unesc(x.s||'?').trim().replace(/^\$+/,'').toUpperCase().slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,rt:x.rt===1,lq:x.lq||null,unk:x.lq==='unknown',m1:MKV(x.m1),m7:MKV(x.m7),m30:MKV(x.m30),lqw:typeof x.lqw==='string'?x.lqw:null,lqm:typeof x.lqm==='string'&&Number.isFinite(Date.parse(x.lqm))?Date.parse(x.lqm):null,w:x.w&&typeof x.w==='object'?x.w:null,ws:Array.isArray(x.ws)?x.ws.filter(v=>SIGN_IDS.includes(v)):x.ws===null?null:undefined,wu:Array.isArray(x.wu)?x.wu:[],warn:!Number.isFinite(D)&&Array.isArray(x.ws)&&x.ws.some(v=>SIGN_IDS.includes(v)),j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
-// Not at the bar yet (judge fix 3; atomiquest, 7 Dec): a launch under a day old at the snapshot that rule B doesn't count as
+// Not at the bar yet (judge fix 3; atomiquest, 6 Dec): a launch under a day old at the snapshot that rule B doesn't count as
 // still trading only because its trading hasn't reached the bar, and that no refresh ever counted as still trading. The script
 // marks exactly these "Never really traded" (rules.drop_off: one hour after launch if the 24 hours of candles never held
 // volume_24h_usd); under a day old they haven't had 24 hours to get there, so the page doesn't call them dropped off: they stay
@@ -534,7 +534,7 @@ const NYC='Never really traded',notYet=(x,days)=>x.c===NYC&&x.D!=null&&!(+x.L<=d
 // the same for a wallet's token (api/wallet.js, L and D in ms): "Never really traded" and launched under a day before the reply's
 // generated_at (at): on the back, pale ring, no drop-off, counted apart in the wallet's sentence, lists, card and post
 const wNotYet=(x,at)=>x.c===NYC&&x.D!=null&&at-(+x.L)<DAYMS;
-// a wallet token that fails on liquidity alone (atomiquest's pick (b), 7 Dec): api/wallet.js dates it at the lookup (rules.drop_off,
+// a wallet token that fails on liquidity alone (atomiquest's pick (b), 6 Dec): api/wallet.js dates it at the lookup (rules.drop_off,
 // "now if only liquidity fails"), since its 24-hour trading still holds the bar, so its candles can't date it, and the lookup keeps no
 // earlier reading. Told exactly from the reply: D is generated_at to the millisecond, the cause is the liquidity bar's ("Pools under
 // $5,000 of liquidity", "Main pool …" on CoinGecko's figure), and v24 is at the trading bar. A token that stopped trading inside the
@@ -1687,7 +1687,7 @@ const FIG={ts:1,fs:1,gy:0,ly:0,at:{}};
 // the first pose, from the wallet's own counts (as the card counts them): none still trading, a third or more, or neither
 function poseStart(key){const n=toks.length,a=toks.filter(t=>!(t.D<=DAYS)&&!t.ny).length,w=a&&a*3>=n?'third':'',ix=POSES.map((z,i)=>i).filter(i=>(POSES[i].when||'')===w);
  const r=mul(hsh('shed-pose|'+key)*4294967296|0)();if(w)return ix[r*ix.length|0];
- // the disco pose, sixth of the old ten, left on 7 Dec (atomiquest): the draw stays over ten slots, so every address keeps its
+ // the disco pose, sixth of the old ten, left on 6 Dec (atomiquest): the draw stays over ten slots, so every address keeps its
  // first pose and those that drew disco take the next one (covering one eye)
  const k=r*(ix.length+1)|0;return ix[k>5?k-1:k]}
 const cardPose=()=>POSES[WPOSE];
@@ -2760,7 +2760,7 @@ const lqAll=()=>!isSample()&&lqRules().liquidity_onchain_scope==='volume_24h_usd
 const lblFrom=()=>lqAll()?"from CoinGecko data and SHED's reads on Solana, as of":'from CoinGecko data as of';
 const utcStr=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
 // a wallet's cards say when its reply was read (generated_at), not when the card is drawn: a cached reply can be up to about
-// 75 minutes old (atomiquest, 7 Dec)
+// 75 minutes old (atomiquest, 6 Dec)
 const wAsOf=()=>utcStr(WAT||Date.now());
 // phones (≤640 px): shorter stat lines and lede, same figures and conditions; checked on every call, so a resize switches them
 const PHQ=matchMedia('(max-width:640px)');
@@ -2775,14 +2775,14 @@ function statText(np,nw){
   for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||!(t.L<=T))continue;n++;if(t.ny){yn++;continue}if(t.D>T){al++;if(loosening(i))lo++;if(!best||t.L<best.L)best=t}}
   const wl=WSAMPLE?'Sample wallet':WOWN?'Your wallet':'This wallet';
   const nyc=yn?`, ${fmt(yn)} not at the bar\u00a0yet`:'';
-  // item 6 (storyteller, 7 Dec): a one-token wallet (the whole wallet, N, never the filtered n) gets plain singular forms, running
+  // item 6 (storyteller, 6 Dec): a one-token wallet (the whole wallet, N, never the filtered n) gets plain singular forms, running
   // (no date, item 8's pick A) and closing; liquidity unknown says so here (the multi-token sentence counts it in "still trading")
   if(N===1&&n===1){const t=toks[0],end=T>=DAYS&&!HOLD,on=!t.ny&&t.D>T,
    st=t.ny?'is not at the bar\u00a0yet':!on?'dropped\u00a0off':t.unk?'is trading, liquidity unknown':!end&&loosening(0)?'is about to stop':'is still trading';
    return `${wl}: its one token ${st}.${end&&on?` ${cash(t.tick)} has held on for ${ageStr(T-t.L)}.`:''}`}
   if(N===1&&!(toks[0].L<=T))return `Waiting for ${WSAMPLE?"the sample wallet's":WOWN?'your':"this wallet's"} one token to launch.`;
   if(T>=DAYS&&!HOLD)return `${wl}: ${yn&&n-al-yn===0?`${fmt(yn)}${yn<n?` of ${fmt(n)}`:''} not at the bar\u00a0yet, none dropped\u00a0off`:`${fmt(n-al-yn)} of ${fmt(n)} dropped\u00a0off${nyc}`}.${best?` ${cash(best.tick)} has held on for ${ageStr(T-best.L)}.`:al?` ${fmt(al)} still trading.`:''}`;
-  // item 8 (storyteller, 7 Dec): the running sentence stays within three lines at 1,440: no date (the readout under it shows
+  // item 8 (storyteller, 6 Dec): the running sentence stays within three lines at 1,440: no date (the readout under it shows
   // the date, and the hour in Last day) and "N so far"; every count and label as before; the closing sentence is unchanged
   if(!n)return 'Waiting for the first launch.';
   return `${wl}: ${fmt(n)} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${nyc}.`}
@@ -2815,7 +2815,7 @@ function statText(np,nw){
  return `${filter?`${nm}: `:''}${fmt(n)} so far, ${al-lo?fmt(al-lo):'none'} still trading${lo?`, ${fmt(lo)} about to stop`:''}${au?`, ${fmt(au)} liquidity unknown`:''}${yn?`, ${fmt(yn)} not at the bar yet`:''}.`}
 let lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOLD=false;
 // the legend's warning-signs line: of the tokens trading at the time shown (still trading and liquidity unknown), how many show signs;
-// when none of them shows any, the plain key (atomiquest, 7 Dec: "0 of 1 trading show warning signs" read oddly)
+// when none of them shows any, the plain key (atomiquest, 6 Dec: "0 of 1 trading show warning signs" read oddly)
 // the signs are read once, at the snapshot, so the count is of the tokens trading now and shows only at the end of the playback
 const warnTxt=()=>{let a=0,w=0,nc=0;if(T>=DAYS)for(const t of toks)if((!filter||t.lp.id===filter)&&!Number.isFinite(t.D)&&!t.ny){a++;if(t.warn)w++;else if(!Array.isArray(t.ws))nc++}
  return !a||!w?'Dark edge: shows warning signs':`Dark edge: ${fmt(w)} of ${fmt(a)} trading ${w===1?'shows':'show'} warning signs${nc?` (${fmt(nc)} not checked)`:''}`};
@@ -3047,7 +3047,7 @@ function geckoShot(pz=null){
  finally{POSE=null;NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
  return o}
 // the wallet card's tail line (edit 18): the ends this wallet's gecko dropped by the end of its playback, DROPS as built by schedule()
-// item 6 (storyteller, 7 Dec): "one tail end", not "1"; s: the subject ("The gecko" in a one-token wallet's card text)
+// item 6 (storyteller, 6 Dec): "one tail end", not "1"; s: the subject ("The gecko" in a one-token wallet's card text)
 function endsTxt(s='It'){const e=DROPS.length;return e?`${s} has shed ${e===1?'one tail end':`${fmt(e)} tail ends`}.`:`${s} hasn't shed a tail end yet.`}
 // a card's background (design edit 15): the scene's tree, as on screen (a wallet's own, or this visit's for the gecko card), framed
 // on the gecko at the card's right, darkened under the words, and a faint glow behind the gecko. F (design edit 26): where the
@@ -3259,7 +3259,7 @@ function drawGeckoCard(shot,pc={}){
  const dm=sample?null:dayMark();
  // the closing sentence, as on the page
  let fz=36;c.font=`600 ${fz}px Anybody, sans-serif`;while(fz>28&&wrapLines(c,line,W0).length>2){fz-=2;c.font=`600 ${fz}px Anybody, sans-serif`}while(fz>24&&wrapLines(c,line,W0).length>3){fz-=2;c.font=`600 ${fz}px Anybody, sans-serif`}
- // a step smaller (24 px at least) where that alone keeps the 24-hour line on the card: the whole window's two-line subtitle (item 5, 7 Dec)
+ // a step smaller (24 px at least) where that alone keeps the 24-hour line on the card: the whole window's two-line subtitle (item 5, 6 Dec)
  {const end=f=>{c.font=`600 ${f}px Anybody, sans-serif`;return y+18+wrapLines(c,line,W0).length*Math.round(f*1.17)+(unk?30:0)+30+octH};
   if(markShown(dm)&&end(fz)>530){let f=fz;while(f>24&&end(f)>530)f-=2;if(end(f)<=530)fz=f}c.font=`600 ${fz}px Anybody, sans-serif`}
  c.fillStyle=P.ink;y+=18;for(const l of wrapLines(c,line,W0)){c.fillText(l,40,y+=Math.round(fz*1.17))}
@@ -3372,7 +3372,7 @@ dlg.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.meta
  const f=[...dlg.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.getClientRects().length);if(!f.length)return;
  const a=document.activeElement,i=f.indexOf(a);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}});
 // Esc returns focus to what opened the card; a card opened from a scale or a ?t= link has no such control, so focus goes to the
-// scene's canvas (tabindex -1: focusable from here, never a tab stop), near the gecko (atomiquest, 7 Dec)
+// scene's canvas (tabindex -1: focusable from here, never a tab stop), near the gecko (atomiquest, 6 Dec)
 dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus();else $('#cv').focus({preventScroll:true})});
 // the card's buttons (design edits 13, 14 and 32): Share on X copies the picture and opens the post in one click; Copy image
 // copies it as a step people see, then they paste it into X themselves. Save image takes Copy image's place only where a
@@ -3637,7 +3637,7 @@ function wFacts(j,list,sample){
  const a=j&&j.accounts;
  if(sample)$('#wacc').textContent='A real wallet also shows how many token accounts its stopped tokens occupy and the SOL held in them.';
  else if(a&&a.read&&a.stopped_count){const sol=a.stopped_lamports/1e9,px=j.sol_usd!=null&&+j.sol_usd>0?sol*j.sol_usd:null,usd=px==null?'':` (about ${px<10?'$'+px.toFixed(2):money(px)} at CoinGecko's SOL price)`,one1=a.stopped_count===1;
-  // item 6 (storyteller, 7 Dec): a one-token wallet's one stopped account in plain singular words
+  // item 6 (storyteller, 6 Dec): a one-token wallet's one stopped account in plain singular words
   $('#wacc').textContent=(list.length===1&&one1?`${WOWN?'Your':'Its'} stopped launchpad token occupies one token account${a.stopped_empty?', which is empty,':','} holding ${sol.toLocaleString('en-US',{maximumFractionDigits:sol<1?4:2})} SOL${usd} as a rent deposit, which closing it${a.stopped_empty?'':', once empty,'} would return.`
    :`${WOWN?'Your':'Its'} stopped launchpad tokens occupy ${fmt(a.stopped_count)} token ${one1?'account':'accounts'}${a.stopped_empty?(one1?', which is empty,':`, ${fmt(a.stopped_empty)} of them empty,`):''} holding ${sol.toLocaleString('en-US',{maximumFractionDigits:sol<1?4:2})} SOL${usd} as rent deposits, which closing ${one1?'it':'them'}${one1&&a.stopped_empty?'':', once empty,'} would return.`)
    +`${a.stopped_unlisted?` That includes ${fmt(a.stopped_unlisted)} stopped ${a.stopped_unlisted===1?'token':'tokens'} not listed above.`:''}${a.read==='partial'&&a.capped!=='size'?' Not every token account could be read, so this may be short.':''}`}
@@ -3942,7 +3942,7 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
   if(LIVE&&R2.length>=2){const lo=Math.min(...R2.map(r=>(r.knl?r.knl[0]:r.kn[0])/r.kn[1])),hi=Math.max(...R2.map(r=>r.w)),j=R2.map(r=>r.kn[1]);
    s=`Of the launches ${SAMPLED>N0&&!RC?'shown':'SHED followed'}, ${pc1(lo)}% to ${pc1(hi)}% were still trading ${H1?'a day later':'a week later'}, ${ROWSPLIT[0]===true?'depending on the launchpad':'launchpad by launchpad'}.`;
    h4=` In "What SHED found", the range of launchpads' shares comes from the ${wd(R2.length)} with at least ${fmt(WEEK_MIN)} launches judged, ${fmt(Math.min(...j))} to ${fmt(Math.max(...j))} on each, using a row's low end where it gives a range.`;
-   /* the note (data-analyst, 7 Dec): on each of these rows, of the same launches judged (picked at a random time, at least a
+   /* the note (data-analyst, 6 Dec): on each of these rows, of the same launches judged (picked at a random time, at least a
       day old), the share that never had a day at the volume bar. Shown only where each row's set is its judged count, with the
       rows at NV_CUT or more as one range (two at least) and at most one row under it named apart; else item 5's line */
    const nv=H1&&RTON&&snap.rules&&snap.rules.volume_24h_usd!=null?R2.map(r=>{const set=FAIR.filter(t=>t.lp===r.l&&D1(t)&&t.L<=WD0-1),rc=rcN(r.l.id);
