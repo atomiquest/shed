@@ -3076,7 +3076,7 @@ function drawWalletCard(shot){
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
- cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${fmt(alive.length)} ${alive.length===1?'is':'are'} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail. ${endsTxt()}`;
+ cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${n===1&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail. ${endsTxt()}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
  // the post (design edit 43, storyteller's words, 6 Dec): first person for every real wallet, pasted or connected, since the
  // person posting is sharing their own gecko; the gecko's kind only (the card shows its markings); one of five versions,
