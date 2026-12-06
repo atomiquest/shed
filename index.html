@@ -1666,7 +1666,7 @@ function resize(){
  W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.max(1,Math.min(2,devicePixelRatio||1)*DQ);
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
  KB=Math.min(W/G.w,H/G.h);OXB=(W-G.w*KB)/2;OYB=(H-G.h*KB)/2;zView();
- paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();
+ if(DROPS.length)carryPlan();paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();
 }
 
 /* ---------- motion ---------- */
@@ -2204,6 +2204,7 @@ function draw(){
  if(BAKE&&!NOLAB&&ZM.z===1)bakeSetup();
  ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{bgBlit();paintPile();if(pileY<pile.height)ctx.drawImage(pile,0,pileY,pile.width,pile.height-pileY,0,pileY,pile.width,pile.height-pileY)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(let i=0;i<N;i++)VIS[i]=0;
+ if(!NOLAB)carryDraw();
  ants();
  // the words by the break plane lie on the bark, under everything that moves: a falling end passes in front of them (qa, 4 Dec)
  if(!NOLAB)endLabel();
@@ -2224,10 +2225,10 @@ function draw(){
  if(POSE&&POSE.gold)figMarks();
  if(!NOLAB)bands();
  falling();
- // scales in the tails on the ground. One the ants have carried off has no place on the scene any more (VIS 4): it can't be
- // hovered or clicked where it lay; its link (?t=) and a wallet's lists still open its card, as for a scale under a newer end
+ // scales in the tails on the ground. One whose end the ants have lifted has no place on the scene any more (VIS 4): it can't
+ // be hovered or clicked where it lay; its link (?t=) and a wallet's lists still open its card, as for a scale under a newer end
  for(const c of DROPS)if(p>=settleT(c)){const g=carried(c);for(const i of cycList[c.di]){
-  if(g>=1||g>0&&p+antOver>=pCar[i]){VIS[i]=4;if(i===hover){hover=-1;tip.hidden=true;cv.style.cursor=''}continue}
+  if(g>0){VIS[i]=4;if(i===hover){hover=-1;tip.hidden=true;cv.style.cursor=''}continue}
   SX[i]=PX[i];SY[i]=PY[i];CS[i]=TRD[c.tl[slotOf[i]*c.K]]*1.7*Math.sqrt(c.K);VIS[i]=HID[i]&&p>=settleT(DROPS[HID[i]-1])?0:1}}
  // the crack runs across the break plane, a zigzag between the two rows on either side of it
  if(crack>=0){const [bx,by,nx,ny,h]=spAt(fK),w=h+1,zz=Math.min(2.5,dTail*.3);ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8+2.4*clamp01((crack-.7)/.3);ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?zz:-zz,x=bx+nx*off+ny*z,y=by+ny*off-nx*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
@@ -2537,67 +2538,104 @@ function droppedTail(c2,c,still,cut){
  // the outline last, over the cut edges (the path made above is still the current one)
  c2.strokeStyle=P.deadLine;c2.lineWidth=1.6;c2.stroke();
  if(!still&&c.K>1)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(c,slotOf[i],t=>tailAt(cx,cy,nx,ny,t,rl,iK));SX[i]=x;SY[i]=y;VIS[i]=3}}
-/* The pile. Tails lying whole are drawn once into the pile canvas; a tail the ants are carrying off is the oldest there, so it is
-   drawn straight onto the scene first, under the others, cut short from its tip (design edit 3; called with no transform set). */
+/* The pile. Tails lying whole are drawn once into the pile canvas; an end the ants have lifted is not in it: it is drawn on its
+   own over the pile, under its ants (carryDraw). Called with no transform set. */
 function paintPile(){let key=filter+'|'+W+'x'+H;
  // the ants' clock runs on past the end of the playback (the one exception in the ants' note below)
  antOver=p>=P_END&&!RM&&pX!==Infinity?antOver+FDT:0;
- for(const c of DROPS)if(p>=settleT(c)){const g=carried(c);key+=g>0?'|':'|'+c.di;
-  if(g>0&&g<1){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);droppedTail(ctx,c,true,(M-c.iK-1)*(1-g));ctx.setTransform(1,0,0,1,0,0)}else c.lay=null}
+ for(const c of DROPS)if(p>=settleT(c)){const g=carried(c);key+=g>0?'|':'|'+c.di;if(!(g>0&&g<1))c.spr=null}
  if(key===pileKey)return;pileKey=key;
  pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pile.width,pile.height);pc.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  // (pileY: the highest device pixel a tail lying there reaches, its shadow and scales included; draw() copies the layer from
  // there down, not the whole stage: on a stage 1.25 screens tall, design edit 15a, a frame copies a third less)
  let y0=Infinity;for(const c of DROPS)if(p>=settleT(c)&&carried(c)===0){droppedTail(pc,c,true);for(let q=0;q<M-c.iK;q++)y0=Math.min(y0,c.fy[q]-RW[c.iK+q])}
  pileY=Number.isFinite(y0)?Math.max(0,Math.floor((oy+y0*k)*dpr)-4):pile.height}
-/* ---------- ants (design edit 3, atomiquest, 3 Dec): old tails are carried away ----------
-   The newest CARRY.keep dropped tails stay at the foot of the tree. When another lands, a trail of ants carries the oldest
-   one off scale by scale, from its tip to its base: each ant walks in single file along the bare strip of bark at the foot
-   of the scene, from the stage's edge on the side of the end's tip, stops under its scale, climbs to the cut end, takes a
-   pale scale and walks out the way it came, holding it up over its head, and the tail shortens. On screen there are far fewer ants than scales,
-   so the cut end moves at its own steady pace and each ant stands for several scales. Every count stays whole: the number
-   by the pile and every figure still count all the tokens that dropped off. A token whose scale was carried off can't be
-   hovered or clicked on the ground any more; its link (?t=) and a wallet's lists still open its card (the still-trading
-   list holds only the living).
-   Everything here is a function of the playback position p. carryPlan() (from schedule) gives each tail that will be carried
-   the times its carrying starts and ends (e0, e1) and each of its tokens the moment its scale leaves (pCar). After scrubbing
-   and with reduced motion (exact mode, as for the drops) there are no ants: a tail is gone the moment the tail that sends
-   them for it drops, so the pile is always the newest CARRY.keep tails dropped by p, the same as after playing through.
-   One exception, so the ants never make the playback longer: it ends when it always did (P_END), and a tail still being
-   carried then is finished on the idle clock (antOver, seconds since the end), a few seconds in which the closing numbers are
-   already up, and the last ants walk out on it. Then the pile is the same as after jumping to the end.
-   keep: tails left lying; secs: the longest a tail end takes to go; ants: the most per end carried, half as many on phones.
-   Since design edit 7 (pick C) what they carry is the end of a tail, and their number goes by its size: one ant for about
-   every CARRY.per pale scales in it, at least CARRY.min and at most CARRY.ants (c.an), and they take CARRY.gap seconds an
-   ant, at least CARRY.secsMin and at most CARRY.secs (c.as), so a small end goes quickly and a few ants never straggle.
-   Ants you can see are ants (design edit 30, atomiquest, 5 Dec: at 280 units a second and in the darkest bark brown they
-   read as moving pale dots). They walk at CARRY.speed, about a third of before, side on, legs stepping in alternating threes
-   (one stride cycle every CARRY.step units walked, so the legs keep pace with the ground and stand still when the ant
-   does), antennae out, about 1.7 times the old size, amber-brown. The walk no longer sets the cut end's pace: each ant sets
-   out as late as lets it walk at CARRY.speed and stand CARRY.wait under its scale before it climbs, and earlier where it
-   would walk in less than CARRY.space behind the ant ahead, so the cut end can move faster than an ant (the week's long
-   ends go in the 2 s between drops) and the ants still come in single file and leave well apart (from the tip's side the
-   cut end moves away from them); none sets out more than CARRY.early seconds before the period's first end breaks off
-   (one that would have to hurries). The end goes over a little longer than before (gap, secs, secsMin), and the ants
-   take at most CARRY.ants an end, fewer than before, as each is bigger and stays longer on the trail. */
-const CARRY={keep:3,secs:4,speed:100,ants:8,per:10,min:3,gap:.3,secsMin:2,wait:.25,space:30,early:1.5,step:14.4};
-let DROPS=[],pCar=new Float64Array(0),antOver=0;
+/* ---------- ants (design edits 3, 30 and 55): old tail ends are carried away whole ----------
+   The newest CARRY.keep dropped ends stay at the foot of the tree. Once an end is older than those, a line of ants comes in
+   from the edge of the stage nearer it, along the bare strip of bark at the foot of the scene, each ant to its place under
+   the end; they turn to face the way they came, lift it a little (CARRY.up, over CARRY.lift seconds) and walk it off the
+   stage in one piece, the end swaying gently on their backs, their legs stepping (design edit 55, atomiquest, 6 Dec: real
+   ants carry a shed tail together; until then they took it apart scale by scale, design edit 3). One end at a time: an end
+   is lifted once the end that sends them for it (the CARRY.keep-th after it) has landed and stopped twitching, never while
+   any end on the ground still twitches, and only CARRY.rest seconds after the last one has left the stage. Every count stays
+   whole: the number by the pile and every figure still count all the tokens that dropped off. A token whose end has been
+   lifted can't be hovered or clicked any more; its link (?t=) and a wallet's lists still open its card.
+   Everything here is a function of the playback position p (and of the stage's width, read when the plan is made: the ends
+   leave by its edges). carryPlan() (from schedule, and again when the stage changes size) gives each end that will be carried
+   when it is lifted (e0) and when it has left the stage (e1), which way it goes (dir), how far (D) and how fast (vc), and the
+   earliest its ants set out (s0). After scrubbing (exact mode, as for the drops) there are no ants: an end is gone the moment
+   the end that sends them for it drops, so the pile is always the newest CARRY.keep ends dropped by p, the same as after
+   playing through. With reduced motion (exact mode too) there are no ants and that end fades out where it lies, over
+   CARRY.fade seconds.
+   One exception, so the ants never make the playback longer: it ends when it always did (P_END), and a carry still under way
+   then is finished on the idle clock (antOver, seconds since the end), a few seconds in which the closing numbers are
+   already up. Then the pile is the same as after jumping to the end.
+   Pace: the ants walk in at CARRY.speed (design edit 30's ants: side on, legs stepping in alternating threes, one stride cycle
+   every CARRY.step units walked, antennae out, amber-brown), in single file at least CARRY.space apart, stand CARRY.wait under
+   the end, and walk it off at CARRY.load units a second, easing in over CARRY.acc seconds. How many: one ant for about every
+   CARRY.per pale scales in the end, at least CARRY.min and at most CARRY.ants (c.an), half as many on phones, spread along it.
+   Where the ends are longest (LONG: two lie there, and the next lands where the one before last lay, about every 1.6 s in a
+   busy week) the old end must be gone by the time the next one lands in its place: it is lifted as the end after it breaks
+   off, its ants set out up to CARRY.early seconds before it breaks off, walking in along the strip under the ends (they hurry, never more than CARRY.hurry times their pace, and an ant that could not be there in time stays away) and hold it by its leading
+   CARRY.front of its length, and it goes as fast as that needs (vc). Legs never step faster than they would at CARRY.legV.
+   (an, as: how many ants an end gets and how long the old carry took, by its size; the throws in simulateDrops still go by
+   as, so the ends lie where they did. secs, gap, secsMin: for as.) */
+const CARRY={keep:3,secs:4,ants:8,per:10,min:3,gap:.3,secsMin:2,speed:100,step:14.4,wait:.3,space:24,hurry:1.8,lift:.5,up:6.5,load:90,acc:.5,rest:.35,front:.5,turn:[.12,.9,80],grow:.0012,sway:.025,bob:.8,legV:110,edge:30,fade:.6,longLift:.35,longAcc:.3,early:1.5};
+let DROPS=[],pCar=new Float64Array(0),antOver=0,CXL=0,CXR=0,CYB=0;
+// where an ant of a carried end stands, at share u of the way across the part they hold from the side it leaves by: [x, its
+// feet], so the end, lifted CARRY.up, rests on its back (its back 7.6 units over its feet)
+function spotAt(c,u){const [x0,,x1]=c.bb,m=Math.min(8,(x1-x0)/6),d=m+u*c.span*(x1-x0-2*m),x=c.dir>0?x1-d:x0+d;return [x,c.pf[Math.max(0,Math.min(c.pf.length-1,Math.round((x-x0)/2)))]+7.6-CARRY.up]}
 function carryPlan(){
  pCar=new Float64Array(N).fill(Infinity);
- DROPS.forEach((c,di)=>{const n=M-c.iK;c.di=di;c.e0=c.e1=Infinity;c.car=null;c.secs=c.as;const t=DROPS[di+KEEP];if(!t)return;
-  // the ants set out as the new tail end comes down and start on the old one once the new one lies still. Where the ends
-  // are the longest (LONG) the new one needs the old one's place: the ants have it away as the new one breaks off, and
-  // start once the end before that has landed (in at least CARRY.secsMin, however close the two)
-  if(LONG){const pv=DROPS[di+KEEP-1];c.e1=t.drop;c.secs=Math.max(CARRY.secsMin,Math.min(c.as,c.e1-pv.drop-pv.tL));c.e0=c.e1-c.secs}
-  else{c.e0=t.settle;c.e1=c.e0+c.as}
-  for(const i of cycList[di]){let m=0;for(let j=0;j<c.K;j++)m+=TI[c.tl[slotOf[i]*c.K+j]];pCar[i]=c.e0+c.secs*(1-(m/c.K-c.iK)/Math.max(1,n-1))}
-  c.car=cycList[di].slice().sort((a,b)=>pCar[a]-pCar[b])})}
-// how much of a dropped tail has been carried off at p (plus the ants' time after the end): 0 none, 1 all of it
-function carried(c){const t=DROPS[c.di+KEEP];if(!t)return 0;if(t.eDrop<=pX)return p>=t.eDrop?1:0;return p+antOver<=c.e0?0:Math.min(1,(p+antOver-c.e0)/c.secs)}
-/* The trail, drawn above the pile and under everything that falls. Ant a of a tail takes the scale at share u of the way from
-   the tip at time e0 + u * secs: it walks in along the strip (the lane nearer the bark, ANTF.lanes[0]), stands, climbs
-   straight up to the cut end, takes the scale and climbs down to the nearer lane, then walks out with it. A few dozen ants
-   at most, five strokes and four fills a frame. None with reduced motion, after scrubbing, or in the card pictures.
+ // the stage's edges at 1x, in scene units (on a wide screen the stage is wider than the scene, the bark going on to its edges)
+ const sw=stage.clientWidth,sh=stage.clientHeight,kb=sw&&sh?Math.min(sw/G.w,sh/G.h):1,ext=sw&&sh?Math.max(0,(sw/kb-G.w)/2):0;CXL=-ext-CARRY.edge;CXR=G.w+ext+CARRY.edge;CYB=(sw&&sh?Math.max(G.h,(sh/kb+G.h)/2):G.h)+6;
+ const land=c=>c.drop+c.tL/(c.pa||1),A=CARRY;let prev=-Infinity;
+ DROPS.forEach((c,di)=>{const n=M-c.iK;c.di=di;c.e0=c.e1=Infinity;c.spr=null;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let q=0;q<n;q++)for(const sg of [1,-1]){const h=RW[c.iK+q]/2*sg,x=c.fx[q]+c.fnx[q]*h,y=c.fy[q]+c.fny[q]*h;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  c.bb=[x0,y0,x1,y1];c.cx=(x0+x1)/2;c.cy=(y0+y1)/2;
+  // its lower edge across (pf: the lowest point of its outline in each 2-unit strip from x0), where its ants stand
+  const pf=c.pf=new Float32Array(Math.ceil((x1-x0)/2)+1).fill(-1e9);for(let q=0;q<n;q++)for(const sg of [1,-1]){const h=RW[c.iK+q]/2*sg,b=Math.round((c.fx[q]+c.fnx[q]*h-x0)/2);if(b>=0&&b<pf.length)pf[b]=Math.max(pf[b],c.fy[q]+c.fny[q]*h)}
+  for(let b=1;b<pf.length;b++)if(pf[b]<-1e8)pf[b]=pf[b-1];for(let b=pf.length-2;b>=0;b--)if(pf[b]<-1e8)pf[b]=pf[b+1];
+  const t=DROPS[di+KEEP];if(!t)return;
+  // off by the nearer side, level (or, LONG, setting off level and turning out at the front, CARRY.turn): how far until it is
+  // past the stage's side or foot; held from the end that leads; the farthest an ant walks in (along the strip, then up to it)
+  c.dir=x1-CXL<=CXR-x0?-1:1;c.xe=c.dir<0?CXL:CXR;c.cpath=LONG?A.turn:[0,0,1];{const sx=c.dir<0?x1-CXL:CXR-x0;let d=0;while(d<4e3){const [u,v]=pathAt(c,d);if(u>=sx||c.cy+v-A.up-A.bob+(y0-8-c.cy)*(1+A.grow*v)>=CYB)break;d+=1}c.D=d}c.span=LONG?A.front:1;
+  const [xf,yf]=spotAt(c,1),far=Math.abs(xf-c.xe)+Math.max(0,G.ground+ANTF.lanes[0]-yf);
+  c.lift=LONG?A.longLift:A.lift;c.acc=LONG?A.longAcc:A.acc;
+  if(LONG){const pv=DROPS[di+1];c.s0=c.drop-A.early;c.e0=Math.max(pv.drop,prev-c.lift);c.vc=Math.max(A.load,c.D/Math.max(.3,land(t)-c.e0-c.lift-c.acc/2))}
+  else{c.s0=c.settle;let L=Math.max(t.settle,prev+A.rest,c.s0+A.wait+far/(A.hurry*A.speed));
+   // never while an end on the ground still twitches
+   for(let again=true;again;){again=false;for(const d of DROPS)if(d.drop!==undefined&&L>=land(d)&&L<d.settle-1e-9){L=d.settle;again=true}}
+   c.e0=L;c.vc=A.load}
+  c.e1=c.e0+c.lift+c.acc/2+c.D/c.vc;prev=c.e1;
+  for(const i of cycList[di])pCar[i]=c.e0})}
+// a point d along a carried end's path, [ahead, toward the viewer], and its heading there: it turns at an even rate from
+// path[0] to path[1] radians below level over the first path[2] units, then goes straight
+function pathAt(c,d){const [a0,a1,L]=c.cpath;if(a0===a1)return [d*Math.cos(a0),d*Math.sin(a0),a0];const kk=(a1-a0)/L,e=Math.min(d,L),a=a0+kk*e,
+  u=(Math.sin(a)-Math.sin(a0))/kk,v=(Math.cos(a0)-Math.cos(a))/kk,r=d-e;return [u+r*Math.cos(a1),v+r*Math.sin(a1),a]}
+// how far an end being carried has gone at tp (from its lift): [dx, dy, tilt, distance walked, how far lifted (0 to 1), its size as it
+// comes nearer, its heading], in scene units, about its middle (c.cx, c.cy)
+function carryAt(c,tp){const A=CARRY,u=tp-c.e0,l=smooth(clamp01(u/c.lift)),w=u-c.lift,s=w<=0?0:w<c.acc?c.vc*w*w/(2*c.acc):c.vc*(w-c.acc/2),[ah,fw,hd]=pathAt(c,s);
+ return [c.dir*ah,fw-A.up*l+A.bob*Math.sin(s*Math.PI/A.step)*l,A.sway*Math.sin(s/40+c.di)*l,s,l,1+A.grow*fw,hd]}
+// how much of a dropped end is gone at p (plus the ants' time after the end): 0 still lying, 1 off the stage (or faded out)
+function carried(c){const t=DROPS[c.di+KEEP];if(!t)return 0;
+ if(t.eDrop<=pX)return p<t.eDrop?0:RM&&!NOLAB&&p<P_END?Math.max(1e-6,Math.min(1,(p-t.eDrop)/CARRY.fade)):1;
+ const tp=p+antOver;return tp<=c.e0?0:tp>=c.e1?1:(tp-c.e0)/(c.e1-c.e0)}
+// a carried end, drawn once at the scale it is seen at (its own canvas), then moved with its ants each frame
+function endSprite(c){const s=dpr*k,key=s+'|'+filter;if(c.spr&&c.spr.key===key)return c.spr;
+ const [x0,y0,x1,y1]=c.bb,pd=8,cv2=document.createElement('canvas');cv2.width=Math.ceil((x1-x0+2*pd)*s);cv2.height=Math.ceil((y1-y0+2*pd)*s);
+ const g=cv2.getContext('2d');g.setTransform(s,0,0,s,(pd-x0)*s,(pd-y0)*s);droppedTail(g,c,true);
+ return c.spr={cv:cv2,key,x:x0-pd,y:y0-pd,w:cv2.width/s,h:cv2.height/s}}
+function carryDraw(){
+ for(const c of DROPS){if(!(p>=settleT(c)))continue;const g=carried(c);if(!(g>0&&g<1))continue;const S=endSprite(c);ctx.save();
+  if(DROPS[c.di+KEEP].eDrop<=pX)ctx.globalAlpha=1-g;
+  else{const [dx,dy,th,,,z]=carryAt(c,p+antOver);ctx.translate(c.cx+dx,c.cy+dy);ctx.rotate(th);ctx.scale(z,z);ctx.translate(-c.cx,-c.cy)}
+  ctx.drawImage(S.cv,S.x,S.y,S.w,S.h);ctx.restore()}}
+/* The trail, drawn over the end it carries and under everything that falls. Ant a of an end stands under the spine point at
+   share (a + 0.5) / na of the way from its leading end (over the part they hold): its feet just in front of the end's lower
+   edge there, its back under it once lifted. It walks in along the strip (the lane nearer the bark, ANTF.lanes[0]) from the
+   edge the end will leave by, climbs straight up to its place, turns to face that edge, and walks out with the end. A few
+   dozen ants at most, five strokes and four fills a frame. None with reduced motion, after scrubbing, or in the card pictures.
    ANTF, the ant side on, in scene units: x forward, y toward its feet, from the middle of its mesosoma; it stands on its feet
    (feet below that). parts: gaster, petiole, mesosoma, head (x, y, rx, ry, tilt); legs: front, middle, hind (hip x, foot x
    at rest), each foot swinging sw either side of rest and lifted up to lift; scale: the one it carries (x, y, size, tilt);
@@ -2616,27 +2654,27 @@ function antLegs(j,far){const o=j*9,F=ANTF,dy=far?-.6:0,dx=far?.3:0;
   ap(j,hx,.5+dy);ctx.moveTo(AX,AY);ap(j,kx,-1.4+dy);ctx.lineTo(AX,AY);ap(j,fx,fy);ctx.lineTo(AX,AY)}}
 function ants(){
  if(NOLAB||RM||pX===Infinity||DROPS.length<=KEEP)return;
- const tp=p+antOver,v=CARRY.speed,T0=DROPS[0].drop-CARRY.early,xl=(SE.l-ox)/k-24,xr=(SE.r-ox)/k+24;let m=0;
- for(const c of DROPS){const t=DROPS[c.di+KEEP];if(!t||t.eDrop<=pX||tp<T0||tp>c.e1+20)continue;const n=M-c.iK,na=Math.min(16,PHQ.matches?Math.max(2,Math.round(c.an/2)):c.an),
-   xe=c.fx[n-1]<G.w/2?xl:xr;
-  // each ant's scale (X, Y), when it takes it (tk), its lanes and climbs, and when it sets out: as late as lets it walk at
-  // CARRY.speed and stand CARRY.wait under its scale, then earlier where it would walk in less than CARRY.space behind the ant
-  // before it; never before T0 (then it hurries)
-  for(let a=0;a<na;a++){const u=(a+.5)/na,f=(n-1)*(1-u),q=Math.max(0,Math.min(n-2,Math.floor(f))),X=c.fx[q]+(c.fx[q+1]-c.fx[q])*(f-q),Y=c.fy[q]+(c.fy[q+1]-c.fy[q])*(f-q),
-    jit=((a*7+c.di*3)%5-2)*.3,yi=G.ground+ANTF.lanes[0]+jit,yo=yi+ANTF.lanes[1]-ANTF.lanes[0],o=a*8;
-   AP[o]=X;AP[o+1]=Y;AP[o+2]=c.e0+u*c.secs;AP[o+3]=yi;AP[o+4]=yo;AP[o+5]=Math.max(.01,Math.abs(yi-Y)/v);AP[o+6]=AP[o+2]-AP[o+5]-CARRY.wait-Math.abs(X-xe)/v;AO[a]=a}
-  const ao=AO.subarray(0,na).sort((x,y)=>AP[y*8+6]-AP[x*8+6]);for(let z=1;z<na;z++)AP[ao[z]*8+6]=Math.min(AP[ao[z]*8+6],AP[ao[z-1]*8+6]-CARRY.space/v);
-  for(let a=0;a<na&&m<128;a++){const o=a*8,X=AP[o],Y=AP[o+1],tk=AP[o+2],yi=AP[o+3],yo=AP[o+4],ci=AP[o+5],dx=X>xe?1:-1,D=Math.abs(X-xe),co=Math.max(.01,Math.abs(yo-Y)/v),up=tk-ci;
-   let t0=AP[o+6],ta=t0+D/v,vi=v;if(t0<T0){t0=T0;vi=D/Math.max(.05,up-T0);ta=t0+D/vi}
-   const t1=tk+co,t2=t1+D/v;if(tp<t0||tp>=t2)continue;
-   let x=X,y,hx=0,hy,sg=dx,s,load=0;
-   if(tp<ta){x=xe+dx*vi*(tp-t0);y=yi;hx=dx;hy=0;s=vi*(tp-t0)}
-   else if(tp<up){y=yi;hx=dx;hy=0;s=D}
-   else if(tp<tk){y=yi+(Y-yi)*(tp-up)/ci;hy=Y<yi?-1:1;s=D+v*(tp-up)}
-   else{load=filter&&toks[c.car[Math.min(c.car.length-1,Math.floor((a+.5)/na*c.car.length))]].lp.id!==filter?2:1;sg=-dx;s=v*(tp-tk);
-    if(tp<t1){y=Y+(yo-Y)*(tp-tk)/co;hy=yo>Y?1:-1}else{x=X-dx*v*(tp-t1);y=yo;hx=-dx;hy=0}}
-   // the belly faces the ground as it walks, and the bark it climbs
-   const w=m*9;ANT[w]=x;ANT[w+1]=y;ANT[w+2]=hx;ANT[w+3]=hy;ANT[w+4]=sg>0?-hy:hy;ANT[w+5]=sg>0?hx:-hx;ANT[w+6]=load;ANT[w+7]=s/CARRY.step+a*.37;ANT[w+8]=a*1.7+c.di;m++}}
+ const tp=p+antOver,v=CARRY.speed,A=CARRY;let m=0;
+ const put=(x,y,hx,hy,sg,load,s,a,c,z=1)=>{const w=m*9;hx*=z;hy*=z;ANT[w]=x;ANT[w+1]=y;ANT[w+2]=hx;ANT[w+3]=hy;ANT[w+4]=sg>0?-hy:hy;ANT[w+5]=sg>0?hx:-hx;ANT[w+6]=load;ANT[w+7]=s/A.step+a*.37;ANT[w+8]=a*1.7+c.di;m++};
+ for(const c of DROPS){const t=DROPS[c.di+KEEP];if(!t||t.eDrop<=pX||!(tp>=c.s0&&tp<c.e1))continue;const na=Math.min(16,PHQ.matches?Math.max(2,Math.round(c.an/2)):c.an),
+   xe=c.xe,din=-c.dir;
+  // each ant's place (X, its feet at Y), its lane, its climb, and when it sets out: as late as lets it walk in at CARRY.speed and
+  // stand CARRY.wait before the lift, then earlier where it would walk in less than CARRY.space behind the ant ahead; never
+  // before s0 (then it hurries)
+  for(let a=0;a<na;a++){const [X,Y]=spotAt(c,(a+.5)/na),
+    jit=((a*7+c.di*3)%5-2)*.3,yi=G.ground+ANTF.lanes[0]+jit,o=a*8,ci=Math.max(.01,Math.abs(yi-Y)/v);
+   AP[o]=X;AP[o+1]=Y;AP[o+2]=yi;AP[o+3]=ci;AP[o+4]=c.e0-A.wait-ci-Math.abs(X-xe)/v;AO[a]=a}
+  const ao=AO.subarray(0,na).sort((x,y)=>AP[y*8+4]-AP[x*8+4]);for(let z=1;z<na;z++)AP[ao[z]*8+4]=Math.min(AP[ao[z]*8+4],AP[ao[z-1]*8+4]-A.space/v);
+  for(let z=na-1,q=0;z>=0;z--){const o=ao[z]*8;AP[o+5]=0;if(AP[o+4]<c.s0){AP[o+4]=c.s0+q*A.space/(A.hurry*v);AP[o+5]=1;q++}}
+  const [dx,dy,th,sw,ll,z,hd]=tp>c.e0?carryAt(c,tp):[0,0,0,0,0,1,0],ht=hd*.5,ct=Math.cos(th),st=Math.sin(th),lr=Math.min(1,A.legV/c.vc);
+  for(let a=0;a<na&&m<128;a++){const o=a*8,X=AP[o],Y=AP[o+1],yi=AP[o+2],ci=AP[o+3],D=Math.abs(X-xe),up=c.e0-A.wait-ci;
+   const t0=AP[o+4],vi=AP[o+5]?Math.max(v,D/Math.max(.05,up-t0)):v;if(vi>A.hurry*v+1e-6||tp<t0)continue;const ta=t0+D/vi,cs=Math.max(ta,up);
+   if(tp<ta)put(xe+din*vi*(tp-t0),yi,din,0,din,0,vi*(tp-t0),a,c);
+   // there before its time (single file made it set out early): it stands on the strip facing in, then climbs
+   else if(tp<cs)put(X,yi,din,0,din,0,D,a,c);
+   else if(tp<cs+ci)put(X,yi+(Y-yi)*(tp-cs)/ci,0,Y<yi?-1:1,din,0,D+v*(tp-cs),a,c);
+   // under the end: it turns to face the edge, then walks with the end, its back under the end's lower edge as it sways
+   else{const rx=(X-c.cx)*z,ry=(Y-c.cy)*z;put(c.cx+dx+rx*ct-ry*st,c.cy+dy+A.up*ll*z+rx*st+ry*ct,c.dir*Math.cos(ht),Math.sin(ht),c.dir,3,D+Math.abs(Y-yi)+sw*lr,a,c,z)}}}
  if(m)antPaint(m)}
 // the first m ants of ANT, as laid out above, on ctx (the token card's ants too, design edit 49)
 function antPaint(m){
