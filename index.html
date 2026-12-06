@@ -2728,7 +2728,7 @@ lps.innerHTML=`<div class="lph" aria-hidden="true"><span class="n">Launchpad</sp
   all=ovl(r=>r.kn,r=>r.knl)&&(!MONTH||ovl(r=>r.km,r=>r.kml));
  el.hidden=!(ROWSPLIT.length&&ROWSPLIT.every(v=>v===false));
  if(!el.hidden)el.textContent=all?`At these sample sizes ${MONTH?'the ranges in each column':`all ${w} ranges`} overlap: no launchpad's launches clearly last longer than another's.`:"At these sample sizes, no launchpad's launches clearly last longer than another's."}
-let MODE='solana',WSAMPLE=false,WOWN=false,SOL=null,WRULES=null;
+let MODE='solana',WSAMPLE=false,WOWN=false,SOL=null,WRULES=null,WAT=0;
 /* ---------- the period (design edit 2, atomiquest, 3 Dec): the last day, week or 2 weeks of the launches followed, offered only
    when the window covers all of it (a month not before about 26 Dec). Only launches inside it, from its start; the closing
    sentence, the scene's counts and the gecko card say which. The launchpad rows, "A month later" and How we count keep the
@@ -2746,7 +2746,10 @@ const isSample=()=>MODE==='wallet'?WSAMPLE:!LIVE;
 const lqRules=()=>(MODE==='wallet'&&!WSAMPLE&&WRULES)||(snap&&snap.rules)||{};
 const lqAll=()=>!isSample()&&lqRules().liquidity_onchain_scope==='volume_24h_usd';
 const lblFrom=()=>lqAll()?"from CoinGecko data and SHED's reads on Solana, as of":'from CoinGecko data as of';
-const nowStr=()=>new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
+const utcStr=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
+// a wallet's cards say when its reply was read (generated_at), not when the card is drawn: a cached reply can be up to about
+// 75 minutes old (atomiquest, 7 Dec)
+const wAsOf=()=>utcStr(WAT||Date.now());
 // phones (≤640 px): shorter stat lines and lede, same figures and conditions; checked on every call, so a resize switches them
 const PHQ=matchMedia('(max-width:640px)');
 // Mid-playback the sentence says what the eye sees (judge review #3, accuracy point 3; atomiquest's pick 3, 5 Dec). A token the
@@ -2892,7 +2895,7 @@ function drawCard(t,logo){
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=pl?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
  c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
- c.font='500 19px Figtree, sans-serif';{const l=isSample()?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${MODE==='wallet'?nowStr():asOf}`;if(lqAll())fitFont(c,l,690,19,500,'Figtree');c.fillText(l,x1,600);c.font='500 19px Figtree, sans-serif'}c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
+ c.font='500 19px Figtree, sans-serif';{const l=isSample()?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${MODE==='wallet'?wAsOf():asOf}`;if(lqAll())fitFont(c,l,690,19,500,'Figtree');c.fillText(l,x1,600);c.font='500 19px Figtree, sans-serif'}c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
  cgCredit(c,60,581,!isSample());
  // the screen-reader text opens with the post's sentence, in the card's own names, and can run longer than the post
  cardTxt=`${tokenLine(t,dd,a,false)} ${l2}.`;
@@ -3189,7 +3192,7 @@ function drawWalletCard(shot){
  c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,(nt?458:442)-dy);
  // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
  c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,(nt?492:476)-dy);
- {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${nowStr()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
+ {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${wAsOf()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
@@ -3668,7 +3671,7 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  const t0=Math.min(Math.min(...ok.map(x=>+x.L))-DAYMS/24,now-7*DAYMS);
  if(MODE!=='wallet')SOL={per:PERD?PERD.k:'all'};
  MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;WRULES=j&&j.rules&&typeof j.rules==='object'?j.rules:null;WADDR=sample?'':addr;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
- const at=Date.parse(j&&j.generated_at)||now;for(const x of ok)x.ny=wNotYet(x,at);
+ const at=Date.parse(j&&j.generated_at)||now;WAT=at;for(const x of ok)x.ny=wNotYet(x,at);
  useData(ok.map(x=>{const L=(x.L-t0)/DAYMS,D=x.D==null||x.ny?Infinity:(x.D-t0)/DAYMS,t=mk(x,L,D,x.ny?L:Number.isFinite(D)?D:null);if(x.ny)t.ny=true;return t}),(now-t0)/DAYMS,t0);
  WPOSE=poseStart(sample?SAMPLE_MORPH:addr);
  wact.hidden=false;wHead();
