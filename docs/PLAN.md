@@ -1263,6 +1263,18 @@ After submitting: keep the site and the data job running. Winners are announced 
     - 8: keep the backup trigger until Vercel's hourly check starts a run on its own (this morning's ran on GitHub's own schedule, 07:28 UTC); OG SHED watches for it.
     - 9: already done (CLAUDE.md names shedgecko.app and says every push deploys).
     - 10: the plan's mention reworded (OG SHED); the history left as it is; the Telegram invite stays.
+  - **Work list from these answers (atomiquest, 7 Dec morning; coder, one commit each):**
+    1. [x] **Small fixes** (light QA: page text identical to main but for the two changed lines; legend on all five launchpads; one- and three-token wallets; zero console errors at 1,440 and 390):
+       - `93c2615` the census fold says "31 of the 280 show warning signs, as read on 4 Dec";
+       - `c859329` the legend says "Dark edge: shows warning signs" when none trading show them (now on Pump.fun, Meteora DBC, Bonk.fun and Raydium LaunchLab alone);
+       - `208dc5e` a one-token wallet's card text says "none is still trading";
+       - `6dcca67` "Built with" names "mint accounts (warning signs)" in its Solana block.
+    2. [ ] The launchpad's own fee setting is a fact, not a sign (data-analyst first).
+    3. [ ] Launches under a day old are "not at the bar yet", not "dropped off" (judge fix 3).
+    4. [ ] Lead with SHED's two original facts (judge fix 2).
+    5. [ ] Each finding's note to one plain line (judge fix 4).
+    6. [ ] The half-life alternative under finding 1, if it doesn't repeat the rows.
+    7. [ ] README, METHOD, demo and submission up to these changes; then the full QA matrix for the batch.
     1. **StonkFun's fee authority** (below): keep as built.
     2. **The half-life alternative** (below): yes, as a note under finding 1.
     3. **The audit's points** (below, "From the accuracy audit"):
