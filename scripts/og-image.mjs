@@ -11,7 +11,8 @@
 // shows no data and never goes stale), turns off the scene's text labels and band lines, poses the gecko for a
 // landscape card and draws it with the page's own draw() on the page's own bark (today's bark, whichever tree the visit drew). Then the wordmark is drawn on top
 // with the page's own logoMark() (the header's shapes in the logo's own colours, eye open, as on the card pictures;
-// it needs no font), and one line of words in the page's font and the palette object P. No figures, dates or counts.
+// it needs no font), then the tagline in the page's font and the palette object P (design edit 39): the hook large under
+// the wordmark, the small line smaller under it. No figures, dates or counts.
 // If index.html changes so that a hook point is missing, the script stops and says which one.
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -28,7 +29,12 @@ const OUT = process.env.OG_OUT || path.join(ROOT, 'assets', 'og-image.png');
 // Framing, in the scene's own units (GEO is 520 wide): scale, tilt (radians, negative leans the head left,
 // toward the words), where the snout lands on the card, and how far the head is turned.
 const POSE = {k: 0.9, rot: -0.85, snout: [596, 104], headA: 0.25, ...JSON.parse(process.env.OG_POSE || '{}')};
-const LINE = ['Solana’s long tail,', 'drawn as a gecko'];
+// the tagline (design edit 39): the hook in large type, then the small line for people who haven't seen SHED; each
+// entry is one line on the card. Sizes and gaps in px; every line must end left of the gecko's head (checked below).
+const LINE = {
+  hook: ['The long tail', 'doesn’t last long.'], hookPx: 56, hookGap: 64,
+  small: ['Each scale is one', 'Solana launchpad token.'], smallPx: 31, smallGap: 40,
+};
 
 const port = await new Promise((res, rej) => {const s = createServer(); s.once('error', rej); s.listen(0, '127.0.0.1', () => {const p = s.address().port; s.close(() => res(p))})});
 const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '-d', ROOT], {stdio: 'ignore'});
@@ -43,7 +49,8 @@ window.__og=o=>{window.__ogHold=1;window.__ogMark=logoMark;VISIT_TREE='bark';
  p=0;T=0;pX=-Infinity;playing=false;time=0;ptr=null;hover=-1;filter=null;nextBlink=1e9;lidB=.32;headA=o.headA;
  pB.fill(Infinity);pD.fill(Infinity);pArr.fill(Infinity);
  const c=Math.cos(o.rot),s=Math.sin(o.rot),cx=BX[ib],cy=BY[ib];
- for(let i=0;i<M;i++){const dx=BX[i]-cx,dy=BY[i]-cy;BX[i]=cx+dx*c-dy*s;BY[i]=cy+dx*s+dy*c}
+ for(let i=0;i<M;i++){const dx=BX[i]-cx,dy=BY[i]-cy;BX[i]=cx+dx*c-dy*s;BY[i]=cy+dx*s+dy*c;const nx=BNX[i],ny=BNY[i];BNX[i]=nx*c-ny*s;BNY[i]=nx*s+ny*c}
+ tiles();
  W=o.w;H=o.h;dpr=1;k=o.k;tailNow();pose();ox=o.snout[0]-X[0]*k;oy=o.snout[1]-Y[0]*k;
  for(const v of [cv,bg,pile]){v.width=W;v.height=H}pileKey='';
  paintBg();draw();
@@ -54,6 +61,7 @@ const PATCHES = [
   ['function frame(now){', 'function frame(now){if(window.__ogHold)return;'],
   ['function labels(){', 'function labels(){if(window.__ogHold)return;'],
   ['function bands(){', 'function bands(){if(window.__ogHold)return;'],
+  ['function endLabel(){', 'function endLabel(){if(window.__ogHold)return;'],
   ['/* ---------- loop ---------- */', HOOK + '/* ---------- loop ---------- */'],
 ];
 
@@ -80,7 +88,8 @@ try {
   const info = await page.evaluate(o => window.__og(o), {...POSE, w: 1200, h: 630});
   const png = await page.evaluate(async ({P, LINE}) => {
     const cv = document.querySelector('#cv'), c = cv.getContext('2d');
-    await document.fonts.load('500 46px Figtree', LINE.join(' '));
+    await document.fonts.load(`600 ${LINE.hookPx}px Figtree`, LINE.hook.join(' '));
+    await document.fonts.load(`400 ${LINE.smallPx}px Figtree`, LINE.small.join(' '));
     // a soft darkening behind the words so the bark grain never competes with them
     c.setTransform(1, 0, 0, 1, 0, 0);
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
@@ -92,8 +101,13 @@ try {
     // tall, so it ends well short of the gecko's front foot
     window.__ogMark(c, x0 + 10, base, 76);
     c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-    c.font = '500 46px Figtree, sans-serif'; c.fillStyle = P.ink;
-    LINE.forEach((t, i) => c.fillText(t, x0 + 4, base + 92 + i * 58));
+    let y = base + 86, right = 0;
+    c.font = `600 ${LINE.hookPx}px Figtree, sans-serif`; c.fillStyle = P.ink;
+    LINE.hook.forEach((t, i) => {c.fillText(t, x0 + 4, y); right = Math.max(right, x0 + 4 + c.measureText(t).width); if (i < LINE.hook.length - 1) y += LINE.hookGap});
+    y += LINE.hookGap * .42 + LINE.smallPx;
+    c.font = `400 ${LINE.smallPx}px Figtree, sans-serif`; c.fillStyle = P.ink; c.globalAlpha = .8;
+    LINE.small.forEach((t, i) => {c.fillText(t, x0 + 4, y); right = Math.max(right, x0 + 4 + c.measureText(t).width); y += LINE.smallGap});
+    c.globalAlpha = 1; window.__ogText = {right, bottom: y - LINE.smallGap};
     const d = c.getImageData(0, 0, cv.width, cv.height).data;
     let bin = ''; for (let i = 0; i < d.length; i += 32768) bin += String.fromCharCode(...d.subarray(i, i + 32768));
     return btoa(bin);

@@ -1,8 +1,8 @@
 <h1><img src="assets/shed-wordmark-on-bark.svg" alt="SHED" width="480"></h1>
 
-**Trending pages show the winners. Here is the rest. The long tail doesn't last long.**
+**The long tail doesn't last long.**
 
-Solana's long tail, drawn as a gecko.
+Each scale is one Solana launchpad token.
 
 Live: https://shedgecko.app
 

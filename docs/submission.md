@@ -6,7 +6,9 @@ Two rules for whoever edits this file. No figure is typed by hand: the few quote
 
 ## Submission text
 
-**Trending pages show the winners. Here is the rest.**
+**The long tail doesn't last long.**
+
+Each scale is one Solana launchpad token.
 
 Solana launchpads make new tokens all day. Trending pages, screenshots and friends show the ones that took off, so nobody sees what usually happens: most launches soon stop trading. SHED can't follow every launch, so it follows a sample of them from their first days, picked without looking at how they did, and shows what became of each one, the dead included. It describes what happened. It never says what to buy, sell or hold.
 
