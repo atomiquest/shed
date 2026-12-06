@@ -2593,13 +2593,17 @@ function endLabel(){
  let sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,un=uy>.5,
   s=ux<-.15?-1:ux>.15?1:BX[i]<mx?1:-1,dx=un?s*.9:ux,dy=un?.45:uy,ll=(un?34:22)/k,by=BY[i]+uy*h+dy*ll,rt=dx>=0,
   ROOM=roomNow(),dt=`dead ${ROOM===1?'token':'tokens'}`,l1='This end holds',tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)} ${dt}`).width);
- let nh=0;for(const j of cycList[curCyc]||[])if(p>=arrT(j))nh++;const l2=`${fmt(Math.min(nh,ROOM))} of ${fmt(ROOM)} ${dt}`;
+ // where the two lines would leave no lead between the tail and the stage's edge (a 320 px phone), the count breaks before
+ // "dead tokens": three narrower lines, so the words stay clear of the tail with a lead to it (atomiquest, 6 Dec)
+ const sp=rt?(W-ox-4)/k-(BX[i]+ux*h):BX[i]+ux*h-(4-ox)/k,w3=sp-tw-5/k<4/k;if(w3)tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)}`).width,ctx.measureText(dt).width);
+ const hh=fs*(w3?1.95:1.3);
+ let nh=0;for(const j of cycList[curCyc]||[])if(p>=arrT(j))nh++;const n2=`${fmt(Math.min(nh,ROOM))} of ${fmt(ROOM)}`,ln=w3?[l1,n2,dt]:[l1,`${n2} ${dt}`];
  let bx=BX[i]+ux*h+dx*ll;if(rt)bx=Math.min(bx,(W-ox-4)/k-tw-5/k);else bx=Math.max(bx,(4-ox)/k+tw+5/k);
  // a plane just below the hind legs (design edit 23) would put the words under the foot on that side: they step down below it, the lead slanting to the plane
- {const L=HLEG[rt?1:0];if(L){const x0=rt?bx:bx-tw-5/k,x1=rt?bx+tw+5/k:bx,t0=by-fs*1.3,t1=by+fs*1.3;if(x1>L[0]&&x0<L[2]&&t1>L[1]-4/k&&t0<L[3]+8/k)by=Math.max(by,L[3]+8/k+fs*1.3)}}
+ {const L=HLEG[rt?1:0];if(L){const x0=rt?bx:bx-tw-5/k,x1=rt?bx+tw+5/k:bx,t0=by-hh,t1=by+hh;if(x1>L[0]&&x0<L[2]&&t1>L[1]-4/k&&t0<L[3]+8/k)by=Math.max(by,L[3]+8/k+hh)}}
  ctx.strokeStyle=tint(P.mute,.55);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
- ctx.textAlign=rt?'left':'right';ctx.fillStyle=tint(P.mute,.95);const tx=bx+(rt?5:-5)/k,ty=by+(un?-fs*.65:uy<-.5?-fs*1.9:-fs*.65);
- halo(l1,tx,ty);halo(l2,tx,ty+fs*1.3);ELB=[rt?tx:tx-tw,ty-fs*.6,rt?tx+tw:tx,ty+fs*1.9];
+ ctx.textAlign=rt?'left':'right';ctx.fillStyle=tint(P.mute,.95);const tx=bx+(rt?5:-5)/k,ty=by+(uy<-.5?.7*fs-2*hh:.65*fs-hh);
+ ln.forEach((l,j)=>halo(l,tx,ty+fs*1.3*j));ELB=[rt?tx:tx-tw,ty-fs*.6,rt?tx+tw:tx,ty+2*hh-.7*fs];
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 function labels(){
  const fs=(W<640?12:13)/k,x0=250-128;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
