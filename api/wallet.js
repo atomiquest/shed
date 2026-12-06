@@ -478,7 +478,9 @@ async function lookup(address, ctx) {
       pnl_partial: !!pnl && !pnl.complete, trades_more: tr.more, rpc: acc.capped,
     },
     ...(Object.keys(ctx.failed).length ? { failed: ctx.failed } : {}),
-    degraded: late + unreadable + unread > 0 || Object.keys(ctx.failed).length > 0, // some reads failed or ran out of time
+    // some reads failed or ran out of time: CoinGecko's, or the token accounts on Solana (not over the size cap, which a
+    // retry can't fix); a degraded reply is cached for 2 minutes, not 15, so a retry once the RPC is back can do better
+    degraded: late + unreadable + unread > 0 || Object.keys(ctx.failed).length > 0 || (acc.read !== true && acc.capped !== 'size'),
     rules: RULES,
     generated_at: new Date(now).toISOString(),
     ms: Date.now() - ctx.t0,

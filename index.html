@@ -3494,7 +3494,10 @@ function wFacts(j,list,sample){
  const c=j&&j.capped,bits=[];
  if(c){if(c.tokens_left)bits.push(`${fmt(c.tokens_left)} older launchpad ${c.tokens_left===1?'token was':'tokens were'} not judged`);if(c.unreadable||c.out_of_time)bits.push(`${fmt((c.unreadable||0)+(c.out_of_time||0))} could not be read in time`);if(c.mints_left||c.mints_unread)bits.push(`${fmt((c.mints_left||0)+(c.mints_unread||0))} of its tokens were not checked`)}
  if(a&&a.capped==='size')bits.unshift('this wallet has more token accounts than SHED reads at once, so only part of them was read');
- if(j&&j.degraded)bits.push('some CoinGecko reads were slow; try again in a few minutes for a fuller list');
+ // the reads on Solana that failed (the RPC down, or slow): said here, never shown as a pass
+ if(a&&a.read!==true&&a.capped!=='size')bits.push(`${a.read?'not all of its':'its'} token accounts could not be read on Solana, so a token it holds but hasn't traded may be missing and rent deposits may not be counted`);
+ {const o=j&&j.onchain;if(o&&o.failed>0)bits.push(`SHED's read of pool liquidity on Solana failed for ${fmt(o.failed)} ${o.failed===1?'token':'tokens'}, and none of them counts as still trading without it`)}
+ if(j&&j.degraded&&(j.failed||c&&(c.unreadable||c.out_of_time||c.mints_unread)))bits.push('some CoinGecko reads were slow; try again in a few minutes for a fuller list');
  if(bits.length)$('#wcap').textContent='Not complete: '+bits.join('; ')+'.';
  box.hidden=false}
 
@@ -3525,7 +3528,7 @@ function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r(
 function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  const now=Date.now(),ok=list.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L));
  const capped=cnt&&cnt.total>cnt.checked?` (checked ${fmt(cnt.checked)} of its ${fmt(cnt.total)} token accounts, those ending in pump or bonk first)`:'';
- if(!ok.length){const why=j&&j.accounts&&j.accounts.capped==='size'?` This wallet has more token accounts than SHED can read at once, so only part of it was checked.`:j&&j.degraded?' Some CoinGecko reads were slow, so try again in a few minutes.':'';
+ if(!ok.length){const why=j&&j.accounts&&j.accounts.capped==='size'?` This wallet has more token accounts than SHED can read at once, so only part of it was checked.`:j&&j.accounts&&j.accounts.read!==true?" SHED couldn't read this wallet's token accounts on Solana just now, so try again in a few minutes.":j&&j.degraded?' Some CoinGecko reads were slow, so try again in a few minutes.':'';
   if(MODE==='wallet')backToSolana();$('#wfacts').hidden=true;$('#wres').hidden=true;wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}.${why} Showing the launches SHED follows; try another wallet.`;return}
  // the scene spans at least 7 days (the playback and the timeline are built for days) and always ends now, so a token's
  // age (DAYS - L) is its real age: a young wallet's span starts before its first launch instead of running past now
