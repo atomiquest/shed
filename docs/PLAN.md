@@ -831,6 +831,7 @@ atomiquest is going over the design and overall look; OG SHED turns each edit in
 
 41. **Three card poses dropped** (atomiquest, 6 Dec, from the sheet of all fourteen): shocked, celebrating with arms wide, and leaning far back in surprise. Eleven poses remain. Shocked was where a wallet with nothing still trading started; that rule goes with it, so such a wallet starts on a pose seeded from its address like the others (flexing still starts a wallet with a third or more still trading). The gold "!!" went with shocked.
    - **Done (coder, light QA).** Wallets with 0 of 1, 6, 9 still trading, 1 of 12 and 3 of 6, three addresses each, at 1,440 and 390: every card opens on a valid pose, flexing where a third or more trade; page text identical to main; zero console errors.
+42. **No pose description under the card** (atomiquest, 6 Dec): "Change pose" printed a line under the card naming the pose ("Pose 8 of 11: covering one eye…"). The pose speaks for itself: no visible line. Screen readers still hear a short "Pose 8 of 11." so the button's effect is announced.
 
 **Audit, 6 Dec (OG SHED, against every design edit and pick since 3 Dec).** Built and live: edits 9 to 38 and 40 to 41, judge review #3 picks 1 to 8, 10 and 11, the tree fixes, edit 20's follow-ups (the dark-skin outline later removed at atomiquest's request). **Open:**
 - the sharp tail tip (under edit 23's picks), never built; edit 39's preview fix (small line under X's title chip, descriptions over 200 characters), in progress.
