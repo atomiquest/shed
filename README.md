@@ -52,7 +52,7 @@ Without `data/snapshot.json` the page runs on clearly labelled made-up sample da
 
 - **Top bar.** Links to each section, "Code on GitHub" and "Check your wallet".
 - **The scene.** A gecko clings head-up to a tree; each scale is a launch SHED follows. A scale climbs the back while its token trades, turns pale and loosens shortly before it stops, then falls into the tail. A tail end full of the dead breaks off into a pile at the foot of the tree. The launches play back by themselves; pick the last day, week or 2 weeks.
-- **What SHED found.** Four findings, one sentence each, every figure computed from the data files.
+- **What SHED found.** Five findings, one sentence each, every figure computed from the data files.
 - **Survival by launchpad.** Two tabs. "Launches SHED follows": each launchpad's share still trading a day after launch (a week, once each has 100 launches a week old), with its sample size and 95% range; click a row to light up its scales. "October, a month later": 1-, 7- and 30-day survival from a random sample of one past week, listed from Solana so the dead are in it.
 - **How we count.** Every rule and caveat once, in folds.
 - **Built with.** The CoinGecko endpoints, the Solana reads, the code.
