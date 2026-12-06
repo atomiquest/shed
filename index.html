@@ -534,6 +534,19 @@ const NYC='Never really traded',notYet=(x,days)=>x.c===NYC&&x.D!=null&&!(+x.L<=d
 // the same for a wallet's token (api/wallet.js, L and D in ms): "Never really traded" and launched under a day before the reply's
 // generated_at (at): on the back, pale ring, no drop-off, counted apart in the wallet's sentence, lists, card and post
 const wNotYet=(x,at)=>x.c===NYC&&x.D!=null&&at-(+x.L)<DAYMS;
+// a wallet token that fails on liquidity alone (atomiquest's pick (b), 7 Dec): api/wallet.js dates it at the lookup (rules.drop_off,
+// "now if only liquidity fails"), since its 24-hour trading still holds the bar, so its candles can't date it, and the lookup keeps no
+// earlier reading. Told exactly from the reply: D is generated_at to the millisecond, the cause is the liquidity bar's ("Pools under
+// $5,000 of liquidity", "Main pool …" on CoinGecko's figure), and v24 is at the trading bar. A token that stopped trading inside the
+// current 4-hour candle has D = generated_at too, but a trading cause and v24 under the bar. Such a token's drop-off is told as
+// what SHED knows (ckTxt): under the bar when SHED checked, on generated_at's date (ck, ms; also on a cached reply, never now).
+// Only words change: D, its place in the scene and every count stay. r: the reply's rules; none, or anything unclear: the old words
+const LQC=/^(Main pool|Pools) under \$[\d,]+ of liquidity$/,
+ wChecked=(x,ga,r)=>!!r&&Number.isFinite(ga)&&x.D!=null&&+x.D===ga&&LQC.test(String(x.c||''))&&(x.lq==='chain'||x.lq==='pool')&&Number.isFinite(+r.alive_reserve_usd)&&r.volume_24h_usd!=null&&Number.isFinite(+r.volume_24h_usd)&&x.v24!=null&&+x.v24>=+r.volume_24h_usd,
+ // form 0: the card and the hover ("Under $5,000 of liquidity when SHED checked, 6 Dec"); 1: the wallet's list, lower case; 2: after
+ // "launched … and" ("had under …"). "Main pool" where the figure is CoinGecko's for the main pool (lq pool), as the cause says
+ ckTxt=(cause,ms,f,form=0)=>{const mp=/^Main pool/.test(cause),u=`under $${fmt(+lqRules().alive_reserve_usd)} of liquidity when SHED checked, ${f(ms)}`;
+  return form===2?`${mp?'its main pool ':''}had ${u}`:mp?`${form===1?'main':'Main'} pool ${u}`:form===1?u:'U'+u.slice(1)};
 let toks=[],SAMPLED=0;
 if(LIVE){
  // every launch in the snapshot is in the scene, one scale each, up to 24,000 of them (item 0c, 4 Dec: the tail's scales
@@ -622,7 +635,8 @@ const feeFact=(t,short)=>{const w=t.w;if(!w||w.ao!=='chain'||Number.isFinite(t.D
 // whose data a token's warning signs read: CoinGecko's, and Solana's where the authority sign is met from its mint account
 const signSrc=t=>(t.ws||[]).includes('authority')&&t.w&&t.w.ao==='chain'?'CoinGecko and Solana data':'CoinGecko data';
 // formatters made once (toLocaleDateString builds one on every call, which shows in a phone's frame time)
-const DF={};const dstr=d=>{const y=DAYS>300?1:DAYS<=1.5?2:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y===1?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:y===2?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(T0+d*DAYMS))+(y===2?' UTC':'')};
+// dms: the same for a time in ms (a wallet token's check, which the days since T0 would carry with a rounding error)
+const DF={};const dms=ms=>{const y=DAYS>300?1:DAYS<=1.5?2:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y===1?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:y===2?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(ms))+(y===2?' UTC':'')},dstr=d=>dms(T0+d*DAYMS);
 const cash=s=>'$'+String(s??'').replace(/^\$+/,'');// a ticker with its $, once ($MFRG is a real ticker)
 const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d+(d===1?' day':' days')};
 const NEVER=t=>t.cause===NYC&&!t.ny,neverTxt=()=>{const v=snap&&snap.rules&&snap.rules.volume_24h_usd;return v!=null?`never had a day with $${fmt(v)} traded`:'never really traded'};
@@ -634,7 +648,7 @@ const failN=t=>t.m1===0?1:t.m7===0?7:t.m30===0?30:null,
 // the bar in words, from the snapshot's rules; the age of a launch not at the bar yet in whole hours, "under an hour" before its first
 const barTxt=()=>{const r=snap&&snap.rules||{};return r.volume_24h_usd!=null&&r.alive_reserve_usd!=null?`$${fmt(r.volume_24h_usd)} traded in 24 hours and $${fmt(r.alive_reserve_usd)} of liquidity`:''},
  nyAge=a=>{const h=Math.floor(a*24+1e-9);return h<1?'under an hour':h===1?'1 hour':`${Math.min(23,h)} hours`};// whole hours, never rounded up to a day
-const status=t=>t.ny?`Not at SHED's bar yet, ${nyAge(T-t.L)} old.`:t.D<=T?(NEVER(t)?`Dropped off: ${neverTxt()}.`:`Dropped off ${offAfter(t)}.`):t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`:`Still attached, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`;
+const status=t=>t.ny?`Not at SHED's bar yet, ${nyAge(T-t.L)} old.`:t.D<=T?(NEVER(t)?`Dropped off: ${neverTxt()}.`:t.ck!=null?`${ckTxt(t.cause,t.ck,dms)}.`:`Dropped off ${offAfter(t)}.`):t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`:`Still attached, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`;
 
 /* ---------- gecko geometry ---------- */
 /* The gecko clings head-up to the tree. The body runs from the snout to the vent through BODYCTRL; the tail hangs straight
@@ -2858,7 +2872,7 @@ function drawCard(t,logo){
   if(!dd&&t.v24!=null&&!t.unk)l5=`${money(t.reserve)} liquidity${t.lq==='chain'?', read on Solana by SHED':''}`}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Peak liquidity ${money(pk)} on day ${Math.floor(pa)+1}`;now=`${money(liq(t,a))} liquidity`}
  pk=pk||1;const nq=pts.length-1;
- const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}.`:/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${t.cause.replace(/ at .*$/,'').replace(/^P/,'p')}.`:`Dropped off ${offAfter(t)}. ${t.cause}.`):ny?`Not at SHED's bar yet, ${nyAge(a)} old.`:failN(t)?`${t.unk?'Trading':'Still trading'} after ${ageStr(a)}; ${failTest(t)}.`:t.unk?`Trading after ${ageStr(a)}, liquidity unknown.`:`Still trading after ${ageStr(a)}.`,l4=dd&&t.lq==='chain'&&!NEVER(t)?`${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}`:t.series?now:!dd?`${now} now`:'';
+ const l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}.`:t.ck!=null?`${ckTxt(t.cause,t.ck,dms)}.`:/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${t.cause.replace(/ at .*$/,'').replace(/^P/,'p')}.`:`Dropped off ${offAfter(t)}. ${t.cause}.`):ny?`Not at SHED's bar yet, ${nyAge(a)} old.`:failN(t)?`${t.unk?'Trading':'Still trading'} after ${ageStr(a)}; ${failTest(t)}.`:t.unk?`Trading after ${ageStr(a)}, liquidity unknown.`:`Still trading after ${ageStr(a)}.`,l4=dd&&t.lq==='chain'&&!NEVER(t)?`${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}`:t.series?now:!dd?`${now} now`:'';
  // warning signs in the picture: at most two lines. Whole signs to a line where they fit; a sign longer than a line breaks
  // between words. Signs that still don't fit are counted at the end ("and 2 more"), never dropped unsaid. A line up to 3%
  // over its width still counts as fitting: fillText's width limit narrows it that little. One line lifts the facts less
@@ -2894,7 +2908,7 @@ function drawCard(t,logo){
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=pl?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=pl?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
- c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(dstr(end),x1,y0+30)}
+ c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,cap=t.series?(MODE==='wallet'?`Daily trading volume, ${t.series.length>=48?'last 48 days':'launch'} to ${ck?'when SHED checked':fin?'drop-off':'now'}`:`4-hour trading volume, launch to ${fin?'drop-off':'now'}`):`Liquidity from launch to ${dd?'drop-off':'now'}`,end=t.series?(fin?t.D:DAYS):(dd?t.D:T);c.fillText(cap,x0,y0+30);c.textAlign='right';c.fillText(ck?dms(t.ck):dstr(end),x1,y0+30)}
  c.font='500 19px Figtree, sans-serif';{const l=isSample()?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${MODE==='wallet'?wAsOf():asOf}`;if(lqAll())fitFont(c,l,690,19,500,'Figtree');c.fillText(l,x1,600);c.font='500 19px Figtree, sans-serif'}c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
  cgCredit(c,60,581,!isSample());
  // the screen-reader text opens with the post's sentence, in the card's own names, and can run longer than the post
@@ -2950,6 +2964,7 @@ const POSTNAME={'pump-fun':'Pumpfun','letsbonk-fun':'Bonkfun','boop-fun':'Boopfu
 function tokenLine(t,dd,a,post){const on=`${post?postTick(t):cash(t.tick)} launched on ${post?postPad(t.lp):t.lp.name} on ${postDate(t.L)}`,pale="one more pale scale in the gecko's tail",n=failN(t);
  // not at the bar yet (judge fix 3): its age and the bar, never "never" before it has had a day
  if(t.ny&&!dd){const b=barTxt();return `${on}; ${nyAge(a)} later it isn't at SHED's bar yet${b?` (${b})`:''}. SHED judges it once it is a day old.`}
+ if(dd&&t.ck!=null)return `${on} and ${ckTxt(t.cause,t.ck,ms=>PDATE.format(new Date(ms)),2)}: ${pale}.`;
  if(dd)return NEVER(t)?`${on} and ${neverTxt()}: ${pale}.`:`${on} and dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${pale}.`;
  if(n)return `${on} and still trades, but it failed SHED's ${n===1?'24-hour':`${n}-day`} liquidity test.`;
  return t.unk?`${on} and is trading ${ageStr(a)} later. With its liquidity unknown, SHED doesn't count it as still trading.`:`${on} and still trades ${ageStr(a)} later: a red scale on SHED's gecko.`}
@@ -3595,7 +3610,7 @@ function wFacts(j,list,sample){
  const row=x=>{const li=document.createElement('li'),b=document.createElement('button'),i=toks.findIndex(t=>t.mint===x.m);
   b.type='button';b.className='linkbtn';b.textContent='$'+(String(unesc(x.s||'?')).trim().replace(/^\$+/,'')||'?');b.setAttribute('aria-label',`Open the card for ${b.textContent}`);if(i>=0)b.addEventListener('click',()=>openCard(i));else b.disabled=true;
   const lp=LPM[x.lp],sp=document.createElement('span');
-  sp.textContent=` ${lp?lp.name:''} · `+(x.ny?`not at SHED's bar yet, ${nyAge((now-x.L)/DAYMS)} old`:x.D==null?(x.lq==='unknown'?'liquidity unknown':money(+x.r||0)+' liquidity'+(x.lq==='chain'?' (read on Solana by SHED)':''))+(Number.isFinite(+x.v24)&&x.v24!=null?', '+money(+x.v24)+' traded in its pools on Solana in 24 hours':''):'stopped '+dayOf(x.D))+(x.source==='traded'?' · no longer held':'');
+  sp.textContent=` ${lp?lp.name:''} · `+(x.ny?`not at SHED's bar yet, ${nyAge((now-x.L)/DAYMS)} old`:x.D==null?(x.lq==='unknown'?'liquidity unknown':money(+x.r||0)+' liquidity'+(x.lq==='chain'?' (read on Solana by SHED)':''))+(Number.isFinite(+x.v24)&&x.v24!=null?', '+money(+x.v24)+' traded in its pools on Solana in 24 hours':''):x.ck!=null?ckTxt(String(x.c),x.ck,dayOf,1):'stopped '+dayOf(x.D))+(x.source==='traded'?' · no longer held':'');
   li.append(b,sp);return li};
  const MAX=12,fill=(ul,a,where)=>{ul.replaceChildren(...a.slice(0,MAX).map(row));if(a.length>MAX){const li=document.createElement('li');li.className='more';li.textContent=`and ${fmt(a.length-MAX)} more ${where}`;ul.append(li)}};
  // the heading says what its rows are: "still trading" only where every row's liquidity is known to pass
@@ -3674,7 +3689,9 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  if(MODE!=='wallet')SOL={per:PERD?PERD.k:'all'};
  MODE='wallet';WSAMPLE=sample;WOWN=!sample&&own;WRULES=j&&j.rules&&typeof j.rules==='object'?j.rules:null;WADDR=sample?'':addr;MORPH=morphOf(sample?SAMPLE_MORPH:addr,sample);
  const at=Date.parse(j&&j.generated_at)||now;WAT=at;for(const x of ok)x.ny=wNotYet(x,at);
- useData(ok.map(x=>{const L=(x.L-t0)/DAYMS,D=x.D==null||x.ny?Infinity:(x.D-t0)/DAYMS,t=mk(x,L,D,x.ny?L:Number.isFinite(D)?D:null);if(x.ny)t.ny=true;return t}),(now-t0)/DAYMS,t0);
+ // a drop-off dated at the lookup for liquidity alone (wChecked): ck, the reply's own generated_at, never now (no reply time: none)
+ {const ga=Date.parse(j&&j.generated_at);for(const x of ok)x.ck=!sample&&!x.ny&&wChecked(x,ga,WRULES)?ga:null}
+ useData(ok.map(x=>{const L=(x.L-t0)/DAYMS,D=x.D==null||x.ny?Infinity:(x.D-t0)/DAYMS,t=mk(x,L,D,x.ny?L:Number.isFinite(D)?D:null);if(x.ny)t.ny=true;if(x.ck!=null)t.ck=x.ck;return t}),(now-t0)/DAYMS,t0);
  WPOSE=poseStart(sample?SAMPLE_MORPH:addr);
  wact.hidden=false;wHead();
  wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${fmt(ok.length)} launchpad ${ok.length===1?'token':'tokens'} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
