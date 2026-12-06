@@ -131,6 +131,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .bar .btn{display:inline-flex;align-items:center;flex:none;padding:0 18px;font-size:14px;text-decoration:none;white-space:nowrap}.bar .bar-gh{margin-left:auto}
 .bnav.ph{display:none}
 @media(max-width:1000px){.bar-in .bnav{display:none}.bnav.ph{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 max(5vw,16px) 0 calc(max(5vw,16px) - 10px);border-bottom:1px solid var(--line)}.bnav.ph::-webkit-scrollbar{display:none}.bnav.ph a:focus-visible{outline-offset:-3px}}
+/* the narrowest phones: the three section links fit without a hidden scroll (QA, 6 Dec night: "How we count" was cut at 320) */
+@media(max-width:379px){.bnav.ph{padding-left:10px;padding-right:6px}.bnav.ph a{padding:0 6px;font-size:14px}}
 @media(max-width:640px){.bar .gh-l{display:none}.bar .btn{padding:0 14px}.bar-in{gap:0 8px}}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 clamp(24px,4vw,56px);max-width:1400px;margin:0 auto;padding:0 max(5vw,16px)}
