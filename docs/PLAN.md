@@ -18,6 +18,17 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit 
 
 How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
+## Night list, 6 Dec (atomiquest, asleep: fixes, accuracy and accessibility only, no change to the look)
+
+1. [ ] **Full QA matrix** (qa-tester), everything since the last full matrix, with the two known leftovers (overflow at 320 px, focus leaving a card after its last control).
+2. [ ] **Accuracy audit** (data-analyst): every figure and sentence on the page, cards, posts, link preview, README, `docs/demo.md` and `docs/submission.md`.
+3. [ ] **Docs pass** (storyteller): README to about 1,500 words, method in `docs/METHOD.md`, demo and submission text to match the page.
+4. [ ] **Robustness:** the refresh with CoinGecko answering 401 and 429 and the Solana RPC down; the wallet lookup with the RPC down; phone performance.
+   - **Phone performance (6 Dec night).** Chrome's 4x CPU slowdown, playback, mean frame time (two runs; 4 Dec's measurement in brackets): 1,440 wide 47.9 and 49.3 ms (50.8); 390 wide 43.3 and 39.2 ms (56.0). No slower than on 4 Dec despite the poses, tip and authority read since; zero console errors.
+5. [x] **Public-repo sweep (6 Dec night).** No key-like string in the working tree or in any commit, beyond two harmless kinds: the `.env.example` placeholder (in two old commits, a lowercase placeholder, not a key) and made-up keys and RPC addresses in the recheck's offline test. All 53 Solana addresses in the docs and code are programs, mints, pool or launchpad authorities and the system program; no person's wallet. Emails: GitHub noreply only. Handles: CoinGecko's API account, Superteam and Vercel. No other entry is named. Two things for atomiquest under "Open questions for you": the plan names Paris (your time zone) twice, and older versions of the docs in the history more often; and a research note links the hackathon's builders' Telegram invite. History not rewritten.
+6. [ ] **Judge check, report only:** under "Open questions for you" as "Judge check, 6 Dec night"; it doesn't replace judge review #4.
+7. [ ] **Morning summary** at the top of "Open questions for you".
+
 ## Data refresh: the schedule and its backup (4 Dec, atomiquest: find out why the schedule doesn't fire and add a backup trigger that doesn't rely on GitHub's scheduler)
 
 - **What happened.** The workflow has had a schedule since 1 Dec, 21:26 UTC (`17 5,17 * * *`, then `17 */6 * * *` from 3 Dec, 12:03 UTC). By 4 Dec, 05:00 UTC six scheduled times had passed (2 Dec 05:17 and 17:17; 3 Dec 05:17 and 18:17; 4 Dec 00:17; 3 Dec 12:17 came 14 minutes after the schedule changed and may not count). GitHub started one scheduled run, on 3 Dec at 05:02:59 UTC. That is 14 minutes before that morning's 05:17, so it can only be the run of 2 Dec, 17:17, started 11 hours 46 minutes late. Every other refresh came from a push or a manual run (the Actions run list; live data stood at 3 Dec, 22:46 UTC until atomiquest's manual run of 4 Dec, 04:59).
