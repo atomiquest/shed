@@ -738,7 +738,11 @@ let pileY=0,CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileK
    keeping some of its curl (TAIL.curl: how far it turns, where along the taper it starts, how tight, and the shares of it tried where it would cover a scale), the heap up to
    TAIL.heap times the hips' width tall. A short end also keeps TAIL.gap clear of every end still lying there, the one the
    ants are taking included (a long end has no room to: it counts only the ends that stay). The end game (schedule): what stops in the last TAIL.rushS seconds of the timeline
-   moves faster, down to TAIL.rush of each time.
+   moves faster, down to TAIL.rush of each time. The scene finishes with the clock (design edit 44; schedule, mergeCyc): the
+   queue moves faster as it grows (TAIL.queue, TAIL.quick, TAIL.fall; the crack and regrowth keep TAIL.crack and TAIL.regrow
+   s while the queue is shorter than an end); the ends that would break after the clock stops break once instead, and what
+   is still waiting then falls straight in (TAIL.end, TAIL.rain); that end lies still about TAIL.settle s after the stop
+   (TAIL.air, TAIL.still).
    Where it breaks (design edit 17, atomiquest, 4 Dec; docs/research/tail-anatomy.md point 7): a regrown end is cartilage with
    no break planes, so each break comes one segment higher than the one before, in the original tail. The first end of a
    period breaks at b0, a short way from the tip (never in the last TAIL.tip segments, which have no plane, as in some
@@ -757,7 +761,7 @@ let pileY=0,CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileK
    on the gecko now, gS and gK: the plane its regrown part grew from (tailNow). Each cycle in CY carries its end (b, cap, K, tl:
    the slot's scales, K to a slot), its twitch (twk) and its ants (an, as: how many carry it off and how long they take, by its
    size; carryPlan). pileL: the heap's left edge. */
-const TAIL={rows:3,base:5,ends:7,tip:3,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2,long:.68,pace:1.8,fast:.6};
+const TAIL={rows:3,base:5,ends:7,tip:3,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2,long:.68,pace:1.8,fast:.6,quick:.2,end:.25,rain:.1,settle:1,still:.25,fall:.4,air:1.25,crack:.3,regrow:.3,queue:.25};
 // KEEP: ends left lying (CARRY.keep, 2 where they are LONG); BAKE: scales are drawn into layers ("baked scales"); SKV: counts the skins laid out
 let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,gK=Infinity,gS=Infinity,SEGL=[],PL=[],TSS=new Float32Array(0),ND=0,WP=1,B0=0,NEND=1,pileL=0,ELB=null;
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0,wasP=false,lastPlay=0;
@@ -822,22 +826,60 @@ function schedule(){
   if((o++&1)&&Math.abs(a-z)<1e-9||a>z+1e-9)if(q<12&&used[q^1]===used[q])q^=1;Q[i]=q;live.push(i);on.push(i)}}
  const dead=[];for(let i=0;i<N;i++){cycOf[i]=-1;if(Number.isFinite(pD[i]))dead.push(i)}
  dead.sort((a,b)=>toks[a].D-toks[b].D||pDet[a]-pDet[b]);
- // end k of the period (design edit 17): its plane, how many dead fill it, and its slots, K scales to a slot
- CY=[newCyc(0,0)];cycList=[[]];
+ // The scene finishes with the clock (design edit 44, atomiquest, 6 Dec; the spec's "The tail's end", timing). nat: when each
+ // dead token would leave the back with nothing ahead of it (pDet above); lookup-dated drop-offs share one moment at the
+ // clock's very end: like anything else that would leave the back only after the clock stops, they fall straight into the
+ // tail, at the final break's tempo (TAIL.end), up to TAIL.rain s apart, seeded, so they rain in rather than fly as one clump. TP: each one's tempo
+ const nat=Float64Array.from(pDet),P0=P_END,FD=new Float64Array(N),TP=new Float64Array(N);
+ for(const i of dead){TP[i]=tempo(pD[i]);if(pDet[i]>=P_DAYS-1e-9){TP[i]=Math.min(TP[i],TAIL.end);nat[i]=Math.max(pD[i],pLo[i]+.4*TP[i])+TAIL.rain*hsh(toks[i].mint+'|rain');pDet[i]=nat[i]}}
+ // end k of the period (design edit 17): its plane, how many dead fill it, and its slots, K scales to a slot. Which end each
+ // dead token fills and its slot go by the order they stop in alone, never by the clock, so a played run and the end state
+ // (reduced motion, a scrub) always agree. mg: where the first plan would break several ends after the clock stops, the
+ // first of them (mg.k) takes the dead of all of them (mg.R) and breaks once (mergeCyc); the last end, partly filled, then
+ // grows as it would have (its plane mg.jL, its pattern mg.L) and keeps its own dead on the tail. Until the clock stops the
+ // merged end holds what the first plan's end did (mg.cap0): the rest wait, and fall straight in when it stops
+ const lay=mg=>{CY=[newCyc(0,0)];cycList=[[]];
+  for(let z=0;z<dead.length;z++){const i=dead[z];let c=CY[CY.length-1];
+   if(mg&&!c.n&&CY.length-1===mg.k){c=CY[mg.k]=mergeCyc(mg.k,mg.R,mg.j0);c.cap0=mg.cap0}
+   const q=slotFor(c,toks[i],c.k);cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;
+   if(c.mg&&c.n>c.cap0){TP[i]=Math.min(TP[i],TAIL.end);nat[i]=Math.max(nat[i],P_DAYS+TAIL.rain*hsh(toks[i].mint+'|rain'))}
+   // (each later end breaks a segment higher than the one before, to the base's own plane)
+   if(c.n===c.cap){CY.push(c.mg?newCyc(CY.length,0,mg.jL,endOf(mg.jL),mg.L):newCyc(CY.length,0,Math.max(0,c.b-1),undefined,c.k+1));cycList.push([])}}
+  // how long each takes to fall from its height on the back to its slot
+  for(const i of dead){const t=toks[i],c=CY[cycOf[i]],nb=Math.round(sAt(ht((t.D-t.L)*24))/STEP);FD[i]=TP[i]*Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TI[c.tl[slotOf[i]*c.K]]]-BY[nb])/2200)))}};
  const grownAt=(c0,a)=>a<c0.grow?c0.fK:a<c0.grown?c0.fK+(M-1-c0.fK)*smooth((a-c0.grow)/(c0.grown-c0.grow)):M-1;
- for(const i of dead){const c=CY[CY.length-1],t=toks[i];let q=slotFor(c,t,CY.length-1);
-  // falls from its height on the back to its slot; while a new end grows back, it waits pale on the back until its slot has
-  // grown (a slot in the original tail above the last break is there all along)
-  const nb=Math.round(sAt(ht((t.D-t.L)*24))/STEP),tp=tempo(pD[i]),fd=tp*Math.min(.75,Math.max(.3,Math.sqrt(2*Math.max(40,BY[TI[c.tl[q*c.K]]]-BY[nb])/2200)));
-  let arr=pDet[i]+fd;
-  if(CY.length>1&&arr<c.start){const c0=CY[CY.length-2];let s=0,rg=false;for(let j=0;j<c.K;j++){const u=c.tl[q*c.K+j];s=Math.max(s,TI[u]);if(TSS[u]>c0.SK)rg=true}const has=a=>{if(!rg)return true;const g0=grownAt(c0,a);return(g0<M-1?g0-Math.min(24,g0-c0.fK)-1:g0)>=s};
-   let a0=c0.grow,a1=c.start;if(!has(a0)){for(let k=0;k<24;k++){const m=(a0+a1)/2;if(has(m))a1=m;else a0=m}a0=a1}
-   // (those that waited set off up to 0.2 s apart, seeded by the token, so they rain into the new end instead of flying as one clump)
-   a0=Math.max(a0,c0.drop+fd)+.2*tp*hsh(t.mint+'|wait');if(arr<a0){arr=a0;pDet[i]=arr-fd}}
-  pArr[i]=arr;cycOf[i]=CY.length-1;slotOf[i]=q;cycList[CY.length-1].push(i);c.n++;c.full=Math.max(c.full,arr);c.eDrop=Math.max(c.eDrop||0,pD[i]);P_END=Math.max(P_END,arr+.5);
-  // a full end cracks, breaks off and grows back, a short end sooner than a long one (sh: its share of the tail's length), so
-  // a period that sheds small ends often, like the last day, doesn't keep its dead waiting on the back
-  if(c.n===c.cap){const sh=(M-1-c.fK)/(M-1-iB),tc=tempo(c.eDrop)*(FAST?TAIL.fast:1);c.drop=c.full+(.35+.25*sh)*tc;c.grow=c.drop+.15*tc;c.grown=c.grow+(.35+.75*sh)*tc;c.settle=c.drop+3;CY.push(newCyc(CY.length,c.grown));cycList.push([])}}
+ // when end k's dead land (w: and keep it), and the longest any of them waits on the back for room. Each falls from its
+ // height on the back to its slot; while a new end grows back, it waits pale on the back until its slot has grown (a slot in
+ // the original tail above the last break is there all along)
+ const place=(k,w)=>{const c=CY[k],c0=k?CY[k-1]:null;let full=0,eD=0,mw=0;
+  for(const i of cycList[k]){const t=toks[i],q=slotOf[i];let fd=FD[i],arr=nat[i]+fd;
+   if(k&&arr<c.start){fd*=Math.max(TAIL.fall,c0.sp);let s=0,rg=false;for(let j=0;j<c.K;j++){const u=c.tl[q*c.K+j];s=Math.max(s,TI[u]);if(TSS[u]>c0.SK)rg=true}const has=a=>{if(!rg)return true;const g0=grownAt(c0,a);return(g0<M-1?g0-Math.min(24,g0-c0.fK)-1:g0)>=s};
+    let a0=c0.grow,a1=c.start;if(!has(a0)){for(let z=0;z<24;z++){const m=(a0+a1)/2;if(has(m))a1=m;else a0=m}a0=a1}
+    // (those that waited set off up to 0.2 s apart, seeded by the token, and as the queue speeds up they fall faster too, down to TAIL.fall of the time, so they rain into the new end instead of flying as one clump)
+    a0=Math.max(a0,c0.drop+fd)+.2*TP[i]*c0.sp*hsh(t.mint+'|wait');if(arr<a0)arr=a0}
+   mw=Math.max(mw,arr-fd-nat[i]);full=Math.max(full,arr);eD=Math.max(eD,pD[i]);if(w){pArr[i]=arr;pDet[i]=arr-fd;P_END=Math.max(P_END,arr+.5)}}
+  if(w){c.full=full;if(cycList[k].length)c.eDrop=eD}return mw};
+ // a full end cracks, breaks off and grows back, a short end sooner than a long one (sh: its share of the tail's length), so
+ // a period that sheds small ends often, like the last day, doesn't keep its dead waiting on the back
+ // (s: how much faster, for the queue. Unless more wait than the next end holds, the crack and the regrowth keep TAIL.crack
+ // and TAIL.regrow s at least, where they had that long, so they still read: fl)
+ const brk=(c,tc,s=1,fl=true)=>{const sh=(M-1-c.fK)/(M-1-iB),ck=(.35+.25*sh)*tc,rg=(.35+.75*sh)*tc,m=(a,b)=>fl?Math.max(a*s,Math.min(a,b)):a*s;
+  c.drop=c.full+m(ck,TAIL.crack);c.grow=c.drop+.15*tc*s;c.grown=c.grow+m(rg,TAIL.regrow);c.settle=c.drop+3};
+ const timeEnds=()=>{P_END=P0;
+  for(let k=0;k<CY.length;k++){const c=CY[k];c.start=k?CY[k-1].grown:0;place(k,true);if(c.n<c.cap)break;
+   // the queue moves faster as it grows: when an end fills with Q dead already waiting behind it (pale on the back by then),
+   // its crack, bare stump and regrowth, the stagger and the waiting scales' fall go 1 + Q / (TAIL.queue times the next end's
+   // room) times as fast, down to TAIL.quick of each tempo second; an end that fills once the clock has stopped breaks at once
+   // (TAIL.end): the final break
+   let tc=tempo(c.eDrop)*(FAST?TAIL.fast:1);if(c.full>=P_DAYS-1e-9)tc=Math.min(tc,TAIL.end);c.sp=1;
+   const nx=CY[k+1];let fl=true;if(nx&&cycList[k+1].length){let Q=0;for(let j=k+1;j<CY.length;j++)for(const i of cycList[j])if(nat[i]<=c.full)Q++;
+    c.sp=Math.max(Math.min(1,TAIL.quick/tc),1/(1+Q/(TAIL.queue*nx.cap)));fl=Q<=nx.cap}
+   brk(c,tc,c.sp,fl)}};
+ // the first plan never merges. Where it breaks more than one end after the clock stops, those ends become one: anything
+ // still waiting falls straight into the tail, with one final break; the last end stays on the tail (otherwise the plan
+ // stands, ends and all). Ends that break before the clock stops are the same either way
+ lay(null);timeEnds();{const k=CY.findIndex(c=>!(c.drop<=P_DAYS)),L=CY.length-1;
+  if(k>=0&&L-k>1){let R=0;for(let j=k;j<L;j++)R+=cycList[j].length;lay({k,R,L,j0:CY[L-1].b,jL:CY[L].b,cap0:CY[k].cap});timeEnds()}}
  // dropped ends fall under gravity with a random spin and push, bounce, slide and settle across each other (precomputed, seeded);
  // the ground sits low enough that a tail breaking off starts clear of it (simulateDrops says by how much), and that the
  // tails lie clear of the curl: for that it moves down by at most half the hips' width a pass, so one odd landing can't push
@@ -855,7 +897,12 @@ function schedule(){
  // the stage's height follows the scene's shape (design edit 15a, the CSS by .stage)
  stage.style.setProperty('--ar',(G.h/G.w).toFixed(4));
  // an end lies still once it has landed and its twitch is over
- for(const c of drops){c.settle=c.drop+Math.max(c.T,c.tL+TWT);P_END=Math.max(P_END,c.settle+.3);
+ // (an end that would still be moving TAIL.settle s after the clock stops, the final break, falls a little faster (TAIL.air, pa)
+ // and comes to rest sooner: the rest of its slide and its twitch take what is left of that, but at least TAIL.still s: ps, tw. Every other
+ // end as before. The tail it left grows back by the end too)
+ for(const c of drops){const rest=c.T-c.tL;c.pa=c.ps=1;c.tw=TWT;
+  if(c.drop+c.tL+Math.max(rest,TWT)>P_DAYS+TAIL.settle+1e-9){c.pa=TAIL.air;const g=Math.max(TAIL.still,P_DAYS+TAIL.settle-c.drop-c.tL/c.pa);c.tw=Math.min(TWT,g);c.ps=Math.max(1,rest/g)}
+  c.settle=c.drop+c.tL/c.pa+Math.max(rest/c.ps,c.tw);P_END=Math.max(P_END,c.settle+(c.ps>1||c.tw<TWT?0:.3),c.grown);
   for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(c,slotOf[i],t=>tailAt(c.fx,c.fy,c.fnx,c.fny,t,1,c.iK));PX[i]=x;PY[i]=y}}
  // the ants' plan: which tail each landing sends them for, and when each of its scales leaves (design edit 3)
  DROPS=drops;carryPlan();
@@ -975,6 +1022,11 @@ function simulateDrops(drops){
   {const ca=Math.cos(R.th),sa=Math.sin(R.th),X=lx.map((v,q)=>R.x+v*ca-ly[q]*sa),Y=lx.map((v,q)=>R.y+v*sa+ly[q]*ca),[NXa]=normalsOf(X,Y);let a=0,b=0;
    for(let q=0;q<n;q++){const h=Math.abs(NXa[q])*RW[iK+q]/2;a=Math.max(a,h-X[q]);b=Math.max(b,X[q]+h-G.w)}
    if(a>0||b>0)R=run(v1,4+(a>0?a+1.5:0),G.w-4-(b>0?b+1.5:0))}
+  // (the final break, design edit 44, can be the longest and thickest end of all: its whole width is kept inside the scene,
+  // its outline taken round each point, thrown in against the edge again up to four times; every other end as before)
+  if(drops[ci].mg)for(let z=0,wl=4,wr=G.w-4;z<4;z++){const ca=Math.cos(R.th),sa=Math.sin(R.th);let a=0,b=0;
+   for(let q=0;q<n;q++){const X=R.x+lx[q]*ca-ly[q]*sa,h=RW[iK+q]/2+2;a=Math.max(a,h-X);b=Math.max(b,X+h-G.w)}
+   if(a<=.5&&b<=.5)break;wl+=Math.max(0,a);wr-=Math.max(0,b);R=run(v1,wl,wr)}
   const {x,y,th,path,t1,clear,upMax}=R,o={lx,ly,ths,path:Float32Array.from(path),T:path.length/3/60,tL:t1<0?path.length/3/60:t1/240,up:upMax/240};
   // a throw that never swings clear of its line, touches down almost at once, is still moving when it is stopped or comes
   // to rest the other way up (it would stand on its curled tip) is no good
@@ -1000,14 +1052,16 @@ function simulateDrops(drops){
 // Once it has landed (c.tL) it twitches, as a shed tail does: a bend runs down it 4.5 times a second and dies away over
 // TWT seconds (TAIL.twitch, less where ends break off in quick succession: schedule), leaving it in its relaxed shape. A function of dt alone, like the fall; never drawn with reduced
 // motion or after a scrub, where an end lies still the moment it drops
-function fallPose(c,dt){const f=Math.min(c.path.length/3-1,dt*60),a=Math.floor(f),b=Math.min(c.path.length/3-1,a+1),u=f-a,P=c.path;
+function fallPose(c,dt){const r=dt-c.tL/(c.pa||1);dt=fallT(c,dt);const f=Math.min(c.path.length/3-1,dt*60),a=Math.floor(f),b=Math.min(c.path.length/3-1,a+1),u=f-a,P=c.path;
  const x=P[a*3]+(P[b*3]-P[a*3])*u,y=P[a*3+1]+(P[b*3+1]-P[a*3+1])*u,th=P[a*3+2]+(P[b*3+2]-P[a*3+2])*u,e=easeOut(clamp01(dt/.7)),n=c.lx.length;
- const TWK=c.twk,tu=(dt-c.tL)/TWT,tw=tu>0&&tu<1?TWK[0]*Math.min(1,tu/.06)*(1-tu*tu)**2:0,ph=TAU*4.5*(dt-c.tL);let tm=0;
+ const TWK=c.twk,tu=r/(c.tw||TWT),tw=tu>0&&tu<1?TWK[0]*Math.min(1,tu/.06)*(1-tu*tu)**2:0,ph=TAU*4.5*r;let tm=0;
  if(tw){for(let q=1;q<n;q++)tm+=Math.sin(TWK[1]*q-ph);tm/=Math.max(1,n-1)}
  const lx=new Float32Array(n),ly=new Float32Array(n);lx[0]=c.cxl[0]+(c.lx[0]-c.cxl[0])*e;ly[0]=c.cyl[0]+(c.ly[0]-c.cyl[0])*e;
  for(let q=1;q<n;q++){const t=c.thc[q-1]+(c.ths[q-1]-c.thc[q-1])*e+(tw?tw*(Math.sin(TWK[1]*q-ph)-tm):0);lx[q]=lx[q-1]+STEP*Math.cos(t);ly[q]=ly[q-1]+STEP*Math.sin(t)}
  let mx=0,my=0,sw=0;for(let q=0;q<n;q++){const w=RW[c.iK+q];mx+=lx[q]*w;my+=ly[q]*w;sw+=w}mx/=sw;my/=sw;
  const ca=Math.cos(th),sa=Math.sin(th),cx=new Float32Array(n),cy=new Float32Array(n);for(let q=0;q<n;q++){const ax=lx[q]-mx,ay=ly[q]-my;cx[q]=x+ax*ca-ay*sa;cy[q]=y+ax*sa+ay*ca}return[cx,cy]}
+// the time along an end's fall path at dt seconds after it breaks off (the last ends: faster, pa and ps; schedule)
+function fallT(c,dt){const pa=c.pa||1,r=dt-c.tL/pa;return r>0?c.tL+r*(c.ps||1):dt*pa}
 function normalsOf(x,y){const n=x.length,nx=new Float32Array(n),ny=new Float32Array(n);for(let q=0;q<n;q++){const a=Math.max(0,q-1),b=Math.min(n-1,q+1),tx=x[b]-x[a],ty=y[b]-y[a],l=Math.hypot(tx,ty)||1;nx[q]=-ty/l;ny[q]=tx/l}return[nx,ny]}
 // a wallet's tail (freeze queue item 6): each dead token's patch is a compact round spot instead of a run of tiles in row
 // order, which read as bands across the tail. Laid out for each end on its own scales (design edit 17: every end breaks at
@@ -1197,7 +1251,19 @@ function tiles(){
 // scales to a slot: one for all of Solana, a spot of a wallet's patch), laid out once. A cycle (CY) is one end filling
 function endAt(k){return Math.max(0,B0-k)}
 function endOf(j){const P=PL[j];if(!P.e){const cap=Math.floor(P.n/WP);P.e=WP>1?{cap,...clusterTail(P.q,cap,WP)}:{cap,tl:P.q,K:1}}return P.e}
-function newCyc(k,start){const j=endAt(k),P=PL[j],e=endOf(j),c={start,n:0,full:0,k,b:j,SK:P.s,fK:P.f,iK:P.i,q:P.q,cc:P.c,cap:e.cap,K:e.K,tl:e.tl,pat:tailPat(k)};c.free=tailOrder(c);return c}
+function newCyc(k,start,j=endAt(k),e=endOf(j),pk=k){const P=PL[j],c={start,n:0,full:0,k:pk,b:j,SK:P.s,fK:P.f,iK:P.i,q:P.q,cc:P.c,cap:e.cap,K:e.K,tl:e.tl,pat:tailPat(pk)};c.free=tailOrder(c);return c}
+// the final break (design edit 44): where several ends would break after the clock stops, the first of them takes the R dead
+// of all of them and breaks once. It breaks at the plane nearest the tip, from the last of theirs (j0) up to the base's,
+// whose end holds R; where none does, at the base's plane in patches as large as let it hold R (a single scale each
+// at the least; past that, what is left goes on to the next end, as before). It breaks off once its R have landed, so it
+// is full when it holds them
+// (a wallet's: the plane nearest its own whose end holds R in patches as large as its own end's, so the last end's spots
+// read like the others'; where none does, the one with the largest)
+function mergeCyc(k,R,j0){let j=j0,e=null;
+ if(WP===1){while(j>0&&PL[j].n<R)j--;e=endOf(j)}
+ else{const Kt=endOf(j0).K;for(let b=j0;b>=0;b--){const n=PL[b].n;if(n<R)continue;const o={cap:R,...clusterTail(PL[b].q,R,Math.min(WP,Math.floor(n/R)))};if(!e||o.K>e.K){e=o;j=b}if(e.K>=Kt)break}}
+ if(!e||e.cap<R){j=0;const P=PL[0],K=Math.max(1,Math.floor(P.n/R)),cap=Math.floor(P.n/K);e=K>1?{cap,...clusterTail(P.q,cap,K)}:{cap:P.n,tl:P.q,K:1}}
+ const c=newCyc(k,0,j,e);c.cap=Math.min(R,e.cap);c.mg=true;return c}
 /* Tail patterns (design edit 11, atomiquest, 4 Dec: "the tail's pattern changes from end to end, always random"). Each end
    fills in a pattern of its own, as every regrown end of a real tail grows back a little different: rings (bands across the
    tail, one vertebra segment deep, as on a young leopard gecko's tail), chevrons (the same bands bent into a V pointing at
@@ -1394,7 +1460,7 @@ function tailNow(){curCyc=0;for(let q=0;q<CY.length;q++)if(CY[q].drop!==undefine
  // a gecko that watches (designer, 3 Dec): it looks at its tail from the crack until just after the tail lands, and takes one deep breath after the break
  WATCH=null;SINCE=Infinity;if(RM)return;const d=curCyc>0&&!(CY[curCyc-1].eDrop<=pX)?CY[curCyc-1]:null;if(d)SINCE=p-d.drop;
  if(crack>=0){const i=Math.round((iK+M-1)/2);WATCH=[BX[i],BY[i]]}
- else if(d&&d.path&&SINCE<d.tL+.35){const P=d.path,a=Math.min(P.length/3-1,Math.floor(SINCE*60));WATCH=[P[a*3],P[a*3+1]]}}
+ else if(d&&d.path&&fallT(d,SINCE)<d.tL+.35){const P=d.path,a=Math.min(P.length/3-1,Math.floor(fallT(d,SINCE)*60));WATCH=[P[a*3],P[a*3+1]]}}
 
 function build(){
  const bp=sampleCR(BODYCTRL,24);let lb=0;for(let i=1;i<bp.length;i++)lb+=Math.hypot(bp[i][0]-bp[i-1][0],bp[i][1]-bp[i-1][1]);
@@ -2493,6 +2559,9 @@ function bands(){
 // a line where a regrown end joins the stump (design edit 17): the next break now comes a segment higher, so that line sat in
 // the middle of the end filling, a rule across it of the kind edit 10 took away. The join shows as a real one does: the
 // outline pinches in there (TAIL.notch, skin) and the regrown scales are one plain shade (TAIL.plain, skinTiles)
+// the room the label names: an end's own; the final break's (design edit 44) only once the clock has stopped, and until then
+// the room of the end it stands in for, while what has landed fits it
+function roomNow(){const c=CY[curCyc];if(!c||!c.mg||p>=P_DAYS)return CAP;let n=0;for(const j of cycList[curCyc])if(p>=arrT(j))n++;return n<=c.cap0?c.cap0:CAP}
 function endLabel(){
  const fs=(W<640?12:13)/k;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
  const halo=(txt,x,y)=>{ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
@@ -2511,8 +2580,8 @@ function endLabel(){
  const i=Math.min(M-1,Math.round(fK));let mx=0,my=0;for(let j=ib;j<M;j++){mx+=BX[j];my+=BY[j]}mx/=M-ib;my/=M-ib;
  let sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,un=uy>.5,
   s=ux<-.15?-1:ux>.15?1:BX[i]<mx?1:-1,dx=un?s*.9:ux,dy=un?.45:uy,ll=(un?34:22)/k,by=BY[i]+uy*h+dy*ll,rt=dx>=0,
-  dt=`dead ${CAP===1?'token':'tokens'}`,l1='This end holds',tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)} ${dt}`).width);
- let nh=0;for(const j of cycList[curCyc]||[])if(p>=arrT(j))nh++;const l2=`${fmt(Math.min(nh,CAP))} of ${fmt(CAP)} ${dt}`;
+  ROOM=roomNow(),dt=`dead ${ROOM===1?'token':'tokens'}`,l1='This end holds',tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)} ${dt}`).width);
+ let nh=0;for(const j of cycList[curCyc]||[])if(p>=arrT(j))nh++;const l2=`${fmt(Math.min(nh,ROOM))} of ${fmt(ROOM)} ${dt}`;
  let bx=BX[i]+ux*h+dx*ll;if(rt)bx=Math.min(bx,(W-ox-4)/k-tw-5/k);else bx=Math.max(bx,(4-ox)/k+tw+5/k);
  // a plane just below the hind legs (design edit 23) would put the words under the foot on that side: they step down below it, the lead slanting to the plane
  {const L=HLEG[rt?1:0];if(L){const x0=rt?bx:bx-tw-5/k,x1=rt?bx+tw+5/k:bx,t0=by-fs*1.3,t1=by+fs*1.3;if(x1>L[0]&&x0<L[2]&&t1>L[1]-4/k&&t0<L[3]+8/k)by=Math.max(by,L[3]+8/k+fs*1.3)}}
