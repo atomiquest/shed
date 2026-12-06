@@ -658,7 +658,7 @@ const failN=t=>t.m1===0?1:t.m7===0?7:t.m30===0?30:null,
 // the bar in words, from the snapshot's rules; the age of a launch not at the bar yet in whole hours, "under an hour" before its first
 const barTxt=()=>{const r=snap&&snap.rules||{};return r.volume_24h_usd!=null&&r.alive_reserve_usd!=null?`$${fmt(r.volume_24h_usd)} traded in 24 hours and $${fmt(r.alive_reserve_usd)} of liquidity`:''},
  nyAge=a=>{const h=Math.floor(a*24+1e-9);return h<1?'under an hour':h===1?'1 hour':`${Math.min(23,h)} hours`};// whole hours, never rounded up to a day
-const status=t=>t.ny?`Not at SHED's bar yet, ${nyAge(T-t.L)} old.`:t.D<=T?(NEVER(t)?`Dropped off: ${neverTxt()}.`:t.ck!=null?`${ckTxt(t.cause,t.ck,dms)}.`:`Dropped off ${offAfter(t)}.`):t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`:`Still attached, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`;
+const status=t=>t.ny?`Not at SHED's bar yet, ${nyAge(T-t.L)} old.`:t.D<=T?(NEVER(t)?`Dropped off: ${neverTxt()}.`:t.ck!=null?`${ckTxt(t.cause,t.ck,dms)}.`:`Dropped off ${t.age<1/24?'within its first hour':offAfter(t)}.`):t.unk&&!Number.isFinite(t.D)?`Trading, liquidity unknown, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`:`Still attached, ${ageStr(T-t.L)} old.${failN(t)?` It ${failTest(t)}.`:''}${t.warn?' Shows warning signs.':''}`;
 
 /* ---------- gecko geometry ---------- */
 /* The gecko clings head-up to the tree. The body runs from the snout to the vent through BODYCTRL; the tail hangs straight
@@ -3031,7 +3031,7 @@ function drawCard(t,logo){cwStart();
  // footer says "reads on Solana", so SHED's own read says "on Solana" only where the footer doesn't (data-analyst, 6 Dec)
  const rd=`SHED's read${lqAll()?'':' on Solana'}`,src=t.lq==='chain'?` (${rd})`:t.lq==='pool'?' (CoinGecko)':'',
   l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,
-  l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}`:t.ck!=null?ckTxt(t.cause,t.ck,dms):/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${lc1(t.cause.replace(/ at .*$/,''))}`:`Dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${lc1(t.cause)}`)
+  l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}`:t.ck!=null?ckTxt(t.cause,t.ck,dms):/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${lc1(t.cause.replace(/ at .*$/,''))}`:`Dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${lc1(t.cause).replace(/^pools under (\$[\d,]+ at )/,'pools still under $1')}`)
    :ny?`Not at the bar yet, ${nyAge(a)} old`:t.unk?`Trading after ${ageStr(a)}, liquidity unknown`:`Still trading after ${ageStr(a)}`,
   l5=!t.series?(dd?'':`Liquidity now: ${money(liq(t,a))}`)
    :!dd?(t.v24!=null?`${money(t.v24)} traded in 24 hours${t.unk?'':`, ${money(t.reserve)} liquidity now${src}`}`:t.unk?'':`Liquidity now: ${money(t.reserve)}${src}`)
