@@ -336,6 +336,42 @@ When someone checks a wallet, they get a gecko with a pattern of its own, like t
    - **The red must win.** On the gold-dotted and maze geckos the red scales were harder to find. Keep busy markings quieter (lower contrast) across the back, where the living sit, and test every part with real wallet data, at 1,440 and 390 px and in greyscale.
    - **Names from the parts**, for example "Banded moss gecko", "Lined lime gecko, blue-ringed", "Gold-headed gecko, blue-tailed (rare)".
 
+## Launchpad geckos (design edit 51, atomiquest, 6 Dec)
+
+In "Survival by launchpad", above the rows: one small gecko for each launchpad with launches in the period the scene shows (none for a launchpad with none), with its plain name and the period's counts under it.
+
+1. **Drawn by the scene's own code** (`lpDraw()` in `index.html`): that launchpad's launches alone go through the same build, schedule and drawing as the scene (spine, tiled skin, red marks and rosettes, pale scales, the tail's ends breaking). The shed ends lie at its foot as they do under the scene, the newest few, drawn on their own layer under the gecko; ends the ants have carried off stay missing, as in the scene. There is no tree and there are no labels. All five share one frame and scale, the gecko at rest with room below for its ends, so they compare. The scene's state is set aside and put back exactly (checked: the scene's pixels and counts are identical before and after, at several playback positions, both motion settings, 1,440 and 390).
+2. **Counts** come from the same count as SHED's sentence with that launchpad lit (`countAt()`, shared with `statText()`), and name the period in the period's own words: "1,002 followed / in the last week: / 126 not at the bar yet, / none still trading", one phrase a line; "since 26 Nov" (computed from the window's first day) for the whole window; the "not at the bar yet" line only when some are; "trading now" where some trade with liquidity unknown, "shown" on a thinned scene, "launched" on sample data. They are the period's, so they differ from the rows' whole-window "followed", which stays as it is. The line above the geckos names the period too ("Last week, each launchpad as its own gecko"). In a wallet's view the row keeps SHED's launches of the period last shown, as the rows keep SHED's launches; clicking a gecko there does what its row does.
+3. **Skins** (`P.lpSkin`): each launchpad's main colour as its site shows it, never a logo, wordmark or mascot. Its three shades are moved to the lightness of the olive's three and the hue turned where a check failed, so the red and the pale read as they do on the olive. Every shade: at least 2.35:1 from the deep red and 1.8:1 from the pale in greyscale; CIEDE2000 at least 30 from the red and 17.9 from the pale (at least 18.5 and 15 under a deuteranopia simulation; the olive's own figures are 18.5 and 17.0); at least 15 from CoinGecko's `#8DC63F`. Lines between scales, outline and limbs are darker mixes of the shades (as a wallet morph's); eyes, toe pads and the reds are the standard gecko's.
+
+   Sources, read on 6 Dec in Chromium as computed styles (a page colour or a button, never a logo):
+
+   | Launchpad | Site, where the colour was seen | Colour | Shift applied | Skin (three shades) |
+   |---|---|---|---|---|
+   | Pump.fun | **not yet read from the site** (pump.fun refuses automated browsers); the green as recalled. atomiquest to confirm in a browser | `#4ADE80` | hue +2° | `#09B162` `#05A55B` `#089853` |
+   | Bonk.fun | bonk.fun, `:root --primary-bonk-orange` (the main buttons are orange too) | `#FC8E03` | hue +12°, toward amber, away from the red | `#D48B08` `#C78200` `#B77808` |
+   | StonkFun | stonkfun.xyz, `--g-blue` (also its brand fill and border) | `#69AAC1` | hue +27°, toward blue, chroma 0.074 to 0.06, away from Raydium's cyan | `#7D9DBE` `#7392B3` `#6987A7` |
+   | Raydium LaunchLab | raydium.io/launchpad, the active tab's text ("Hot") | `#22D1F8` | hue −10°, toward teal | `#0CAABC` `#0B9EAF` `#0892A1` |
+   | Meteora DBC | meteora.ag, the "Enter" button's background | `#F54B00` | hue −32°, toward rose | `#FE6592` `#FD4C86` `#EF3E7B` |
+
+   CIEDE2000, the smallest over the three shades (deuteranopia simulation in brackets):
+
+   | Skin | From `#8DC63F` | From the red | From the pale |
+   |---|---|---|---|
+   | Pump.fun | 16.1 | 62.8 (18.9) | 23.5 (16.9) |
+   | Bonk.fun | 34.8 | 30.2 (22.3) | 28.4 (16.6) |
+   | StonkFun | 47.0 | 44.8 (43.6) | 41.4 (40.0) |
+   | Raydium LaunchLab | 39.5 | 52.5 (42.3) | 36.6 (41.0) |
+   | Meteora DBC | 71.6 | 31.7 (27.4) | 55.4 (15.3) |
+   | olive (for reference) | 8.3 | 54.5 (18.5) | 17.9 (17.0) |
+
+   From each other: Pump.fun–Bonk.fun 40.5 (12.2), Pump.fun–StonkFun 36.3 (32.6), Pump.fun–Raydium 27.6 (31.7), Pump.fun–Meteora 75.4 (5.6), Bonk.fun–StonkFun 40.5 (43.9), Bonk.fun–Raydium 43.2 (43.0), Bonk.fun–Meteora 42.9 (16.9), StonkFun–Raydium 16.0 (1.0), StonkFun–Meteora 39.0 (26.8), Raydium–Meteora 62.9 (27.6).
+
+   Why the shifts: Meteora's orange sits at the red's own hue (37° against 34.5° in OKLCH), and turning it toward amber put it on Bonk.fun's amber, so it turns toward rose instead and Bonk.fun a little further toward amber. StonkFun's steel blue and Raydium's cyan are only about 5 apart at the same lightness, so StonkFun turns toward blue with a little less colour and Raydium toward teal: 16.0 apart. Under deuteranopia those two stay alike (1.0), as do Pump.fun and Meteora (5.6); the names under the geckos carry who is who. Bonk.fun's orange and Meteora's rose go against the wallet morphs' rule (no red, orange or pink skin, "Wallet gecko" point 2); they pass every check above, and atomiquest decides whether a launchpad's own colour may. When Pump.fun's colour is read from its site: replace `src`, rerun the shade check (lightness matching and the thresholds above), and update both tables.
+4. **Motion:** the end state by default. Each gecko is drawn once a period, when the section comes within a screen of view and the scene above is off screen (or the row itself is in view), so the playback and its end beat never lose a frame. It is drawn as its end state at twice the pixels, plus six earlier moments of its playback at half that. The five play together (each steps through those moments to its end state, one image at a time on its own canvas, seven steps over about 3 s; no layers or blending, which measured cheaper than a cross-fade) the first time the row is in view and on its Replay; reduced motion draws and shows the end state only, with no Replay. Nothing runs while they are idle or out of view. Drawing takes one task per gecko (about 220 to 420 ms each on the phone profile with the CPU at a quarter of its speed, the ends included; a full desktop's about a tenth of that), so a scroll never stalls for the whole row.
+5. **Clicking a gecko** lights its launchpad on the scene (the rows' filter; a gecko lights, never toggles off) and brings the scene into view, as a row does. Each gecko is a button, reachable by keyboard, with the page's focus ring; its accessible name is its name and the same words: "Pump.fun, 1,002 followed in the last week: 126 not at the bar yet, none still trading. Light its launches on the gecko above".
+6. **Layout:** one row of five at 1,440 (the gecko up to 160 px wide with its ends below, about 290 tall). On phones one row that scrolls sideways, snapping to each gecko, a little over two in view: the five stay side by side to compare as on a desktop, the row costs one gecko's height of page instead of three in two columns, and the third gecko cut at the screen's edge shows there are more.
+
 ## Wallet: what it's for (atomiquest, 2 Dec: add everything)
 
 Checking a wallet should be worth doing more than once. Four parts, in this order:
