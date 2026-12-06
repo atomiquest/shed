@@ -92,7 +92,7 @@ Every figure on the page is computed in code from the CoinGecko API (the Pro API
 | When trading stopped, from 4-hour candles | `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4`, `/onchain/networks/solana/tokens/{address}/pools`, `/onchain/networks/solana/pools/{address}/ohlcv/hour` |
 | Prices for the pools SHED reads on Solana | `/onchain/simple/networks/solana/token_price/{addresses}` |
 | Prices at a launch's 24-hour mark | `/coins/{id}/market_chart/range` (SOL, USDC, USDT); hourly token candles for other quote tokens |
-| Warning signs: holder count, mint and freeze authority | `/onchain/networks/solana/tokens/{address}/info` |
+| Warning signs: holder count (and mint and freeze authority where SHED's read on Solana fails) | `/onchain/networks/solana/tokens/{address}/info` |
 | The October sample, judged by mint address | `tokens/multi` (with `include_inactive_source=true`), `/onchain/networks/solana/pools/multi/{addresses}`, the candle endpoints |
 | A wallet's tokens (addresses only, never a profit figure) and trades | `/onchain/wallets/{address}/pnl`, `/onchain/networks/solana/wallets/{address}/trades`, the token endpoints above |
 | The SOL in a wallet's stopped token accounts, in dollars | `/simple/price` |
@@ -106,6 +106,7 @@ The hosted site and the data jobs read Solana through Helius's RPC (free plan).
 - **Launch lists from Solana.** CoinGecko's launch listings drop dead pools after about a week, so the October sample lists one past week's launches from their creation transactions on Solana mainnet (`getSignaturesForAddress`, `getTransaction`, Helius's `getTransactionsForAddress`), drawn at random, never by how they did. Finding 1 counts every Pump.fun launch in its span from creation transactions too.
 - **Pool reserves, read from accounts.** For every token at the trading bar, SHED reads its pools on Solana itself (`getMultipleAccounts`) and checks each account against its layout. That reading is the liquidity the "still trading" rule uses.
 - **Pools at a launch's 24-hour mark,** rebuilt from the last transactions before the mark.
+- **Mint accounts.** For every token still trading, SHED reads its mint account (`getMultipleAccounts`, parsed) for the authority warning sign: a mint or freeze authority still set, or a Token-2022 setting that lets someone tax, block or take transfers (a transfer fee someone can still change, transfer hook, permanent delegate, frozen by default, pausable). A fee no one can change shows on the token card as a fact, not a sign.
 - **Wallet connect.** Any Solana wallet the browser provides, or any pasted address. SHED asks only for the public address and never asks a wallet to sign: the lookup is read-only.
 - **Token accounts.** `getTokenAccountsByOwner` gives a wallet's tokens and the SOL locked as rent deposits in the accounts of tokens that stopped trading. SHED only reports it.
 

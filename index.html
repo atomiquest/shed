@@ -550,8 +550,9 @@ function survN(list,a){let n=0,s=0;for(const t of list)if(t.L<=WD0-a){n++;if(t.a
 function surv(list,a){const [s,n]=survN(list,a);return n?s/n:0}
 const NF=new Intl.NumberFormat('en-US'),fmt=n=>NF.format(n);
 const FS=LIVE&&snap.fair_set?snap.fair_set:null;
-/* Warning signs (design edit 4): for each token still trading the snapshot carries facts from CoinGecko's token info (w) and
-   which of SHED's signs it meets (ws; [] none, null not checked; wu: not measurable). They are SHED's reading of CoinGecko data:
+/* Warning signs (design edit 4): for each token still trading the snapshot carries facts from CoinGecko's token info and,
+   for the authority sign, from its mint account read on Solana (w; w.ao says which: 'chain' or 'coingecko'), and
+   which of SHED's signs it meets (ws; [] none, null not checked; wu: not measurable). They are SHED's reading of that data:
    facts, never a verdict, and they never change who counts as still trading. Thresholds and counts come from the snapshot */
 const WS=LIVE&&snap.warning_signs&&Array.isArray(snap.warning_signs.signs)&&snap.warning_signs.thresholds?snap.warning_signs:null;
 // day-one figures count only launches sampled at a random time in their hour (freeze queue item 1; data-analyst, 3 Dec): the
@@ -571,13 +572,32 @@ const timesTxt=v=>v>=10?fmt(Math.round(v)):String(+(+v).toFixed(1));
 function holdOff(t){const w=t.w,th=WS&&WS.thresholds||{};
  return !!w&&(t.wu||[]).includes('few_holders')&&[w.hold,w.ha,w.b24,w.s24,th.holders_under,th.holders_min,th.holders_max_age_hours,th.holders_net_buyers_over].every(Number.isFinite)&&w.hold>=th.holders_min&&w.hold<th.holders_under&&w.ha<=th.holders_max_age_hours&&w.b24-w.s24>th.holders_net_buyers_over*w.hold
   ?`holder count (CoinGecko counts ${fmt(w.hold)} ${w.hold===1?'holder':'holders'} against ${fmt(w.b24)} ${w.b24===1?'buyer':'buyers'} in 24 hours)`:''}
-function signLines(t,short){const w=t.w||{},o=[];for(const id of t.ws||[]){
+function signLines(t,short,room=80){const w=t.w||{},o=[];for(const id of t.ws||[]){
   if(id==='vol_liq'&&Number.isFinite(w.vl))o.push(short?`traded ${timesTxt(w.vl)} times its pool's liquidity in 24 hours`:`Traded ${timesTxt(w.vl)} times its main pool's liquidity in 24 hours (${money(t.v24)} against ${money(t.reserve)}${t.lq==='chain'?' read on Solana by SHED':''})`);
   else if(id==='few_traders'){const pt=Number.isFinite(w.tm24)?w.tm24:w.t24;if(Number.isFinite(pt)&&Number.isFinite(w.b24)&&Number.isFinite(w.s24))o.push(`${fmt(pt)} trades in 24 hours${Number.isFinite(w.tm24)?' in its busiest pool,':''} from ${fmt(w.b24)} ${w.b24===1?'buyer':'buyers'} and ${fmt(w.s24)} ${w.s24===1?'seller':'sellers'}`)}
   // two facts side by side (data-analyst, 3 Dec): the trades are everyone's who traded that day, not the holders'
   else if(id==='few_holders'&&Number.isFinite(w.hold)){const tr=Number.isFinite(w.t24)&&w.t24>0?`; ${fmt(w.t24)} ${w.t24===1?'trade':'trades'} in 24 hours`:'';o.push(short?`${fmt(w.hold)} holders${tr}`:`${fmt(w.hold)} holders by CoinGecko's count${tr}`)}
-  else if(id==='authority'){const m=w.ma==='yes',a=w.fa==='yes';if(m||a)o.push(`${m&&a?'mint and freeze authority':m?'mint authority':'freeze authority'} still set`.replace(/^./,x=>short?x:x.toUpperCase()))}}
+  // authority (data-analyst, 6 Dec): the authorities still set, then each Token-2022 extension that meets it (w.tx), in the
+  // snapshot's words (warning_signs.signs[authority].which); the fee's rate from w.fee (basis points)
+  else if(id==='authority'){const m=w.ma==='yes',a=w.fa==='yes',p=[];if(m||a)p.push(`${m&&a?'mint and freeze authority':m?'mint authority':'freeze authority'} still set`);
+   for(const k of Array.isArray(w.tx)?w.tx:[]){const x=AUTHX[k];if(x)p.push(x(w,short))}
+   // the card picture has two rows: there the line keeps its first parts within room characters and counts the rest
+   // ("and 2 more settings"; room -1: "and 2 more", the shortest); the card's text and caption always carry every part
+   let q=p;if(short&&p.length>1){const fit=[];for(const x of p){const rest=p.length-fit.length-1,cand=[...fit,x].join(', ')+(rest?`, and ${rest} more settings`:'');if(fit.length&&cand.length>room)break;fit.push(x)}
+    const more=p.length-fit.length;if(more)q=[...fit,`${more} more${room<0?'':` ${more===1?'setting':'settings'}`}`]}
+   if(q.length)o.push((q.length<3?q.join(' and '):q.slice(0,-1).join(', ')+' and '+q[q.length-1]).replace(/^./,x=>short?x:x.toUpperCase()))}}
  return o}
+const pctBp=bp=>`${+(bp/100).toFixed(2)}%`;
+// fee in tx: a transfer fee whose fee authority is still set, so someone can raise it or switch one on (atomiquest, 6 Dec)
+const AUTHX={fee:(w,s)=>`${s?'fee':'transfer fee'} authority still set${!Number.isFinite(w.fee)?'':w.fee>0?` (${s?`${pctBp(w.fee)} fee now`:`a ${pctBp(w.fee)} fee on every transfer now`})`:' (no fee now)'}`,
+ hook:(w,s)=>s?'a transfer hook':'a transfer hook (a program that runs on every transfer and can refuse it)',
+ delegate:(w,s)=>s?'a permanent delegate':"a permanent delegate (an account that can move or burn anyone's tokens)",
+ frozen:(w,s)=>s?'frozen by default':'new token accounts start frozen',pause:(w,s)=>s?'pausable':'transfers can be paused'};
+// a transfer fee no one can change (w.feefix, read on Solana): a plain fact for the card, never a warning sign (atomiquest,
+// 6 Dec: a fixed fee a launchpad puts on most of its launches is no danger). '' when the token has none
+const feeFact=(t,short)=>{const w=t.w;return w&&w.ao==='chain'&&w.feefix===1&&Number.isFinite(w.fee)&&w.fee>0&&!Number.isFinite(t.D)?(short?`a ${pctBp(w.fee)} fee on every transfer, fixed`:`a ${pctBp(w.fee)} fee on every transfer that no one can change`):''};
+// whose data a token's warning signs read: CoinGecko's, and Solana's where the authority sign is met from its mint account
+const signSrc=t=>(t.ws||[]).includes('authority')&&t.w&&t.w.ao==='chain'?'CoinGecko and Solana data':'CoinGecko data';
 // formatters made once (toLocaleDateString builds one on every call, which shows in a phone's frame time)
 const DF={};const dstr=d=>{const y=DAYS>300?1:DAYS<=1.5?2:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y===1?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:y===2?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(T0+d*DAYMS))+(y===2?' UTC':'')};
 const cash=s=>'$'+String(s??'').replace(/^\$+/,'');// a ticker with its $, once ($MFRG is a real ticker)
@@ -2726,12 +2746,21 @@ function drawCard(t,logo){
  // between words. Signs that still don't fit are counted at the end ("and 2 more"), never dropped unsaid. A line up to 3%
  // over its width still counts as fitting: fillText's width limit narrows it that little. One line lifts the facts less
  // and leaves the chart taller than two
- const ho=!dd&&MODE!=='wallet'&&!Number.isFinite(t.D)?holdOff(t):'',sl=!dd&&t.warn&&MODE!=='wallet'?signLines(t,true):[],wl=sl.length?[...sl,...(ho?['holder count not measured']:[])]:ho?[ho]:[],WHD=sl.length||!ho?'Warning signs: ':'Not measured: ',WF='px Figtree, sans-serif',WSZ=22;let wr=[];
+ // a transfer fee no one can change (ff) gets a row of its own, so beside it the signs keep to one row. The authority line
+ // is tried at shorter lengths (signLines' room: its first parts, then "and N more settings") until the signs fit their
+ // rows; the caption and the card's text carry every part (wlAll, signLines(t,false))
+ const ff=!dd&&MODE!=='wallet'?feeFact(t,true):'',FFH='On Solana: ',ho=!dd&&MODE!=='wallet'&&!Number.isFinite(t.D)?holdOff(t):'',sg=!dd&&t.warn&&MODE!=='wallet',WF='px Figtree, sans-serif',WSZ=22,
+  wlOf=s2=>s2.length?[...s2,...(ho?['holder count not measured']:[])]:ho?[ho]:[];
+ let sl=[],wl=[],WHD='Warning signs: ',wr=[],wlAll=null;
+ for(const room of sg?[999,110,90,70,50,30,0,-1]:[999]){sl=sg?signLines(t,true,room):[];wl=wlOf(sl);wlAll=wlAll||wl;WHD=sl.length||!ho?'Warning signs: ':'Not measured: ';wr=[];let rows=0;
  if(wl.length){c.font=`600 ${WSZ}${WF}`;const hw=c.measureText(WHD).width;c.font=`500 ${WSZ}${WF}`;const fits=(x,q)=>c.measureText(x).width<=(640-(q?0:hw))*1.03,
    lay=(items,sep)=>{const r=[''];for(const x of items){const q=r.length-1,cand=r[q]?r[q]+sep+x:x;if(fits(cand,q))r[q]=cand;else if(sep!==' '&&!fits(x,q+1))return null;else r.push(x)}return r};
   for(let n=wl.length;n>0;n--){const cut=sl.length-Math.min(n,sl.length),items=cut?[...wl.slice(0,n),`and ${fmt(cut)} more`]:wl.slice(0,n);
-   wr=lay(items,' · ');if(!wr||wr.length>2||!wr[0])wr=lay(items.join(' · ').split(' '),' ').map(x=>x.replace(/^· | ·$/g,''));if(wr.length<=2)break}
-  wr=wr.slice(0,2)}
+   wr=lay(items,' · ');if(!wr||wr.length>2||!wr[0])wr=lay(items.join(' · ').split(' '),' ').map(x=>x.replace(/^· | ·$/g,''));if(wr.length<=(ff?1:2))break}
+  rows=wr.length;wr=wr.slice(0,2)}
+ if(rows<=(ff?1:2))break}
+ // a fixed transfer fee: its own row with its own label, never under "Warning signs:", when one of the two rows is free
+ if(ff&&wr.length<2)wr.push({h:FFH,x:ff});
  const up=wr.length>1?34:wr.length?22:0,
   // with a liquidity line (l5) the lines sit a little closer, counted up from the warning signs or the chart; with two rows
   // of signs as well, the signs and the chart move down 10 px and the first three lines get 2 px smaller
@@ -2741,8 +2770,9 @@ function drawCard(t,logo){
  if(l4){c.fillStyle=P.ink;fitFont(c,l4,640,26,500,'Figtree');c.fillText(l4,500,Y[3],640)}
  if(l5){fitFont(c,l5,640,26,500,'Figtree');c.fillText(l5,500,y5,640)}
  // the label in ink, the facts quieter beside it; the chart gives up some height for them
- if(wr.length){c.font=`600 ${WSZ}${WF}`;c.fillStyle=P.ink;const y1=wr.length>1?(w2?462:452):464,hw=c.measureText(WHD).width;c.fillText(WHD,500,y1);c.font=`500 ${WSZ}${WF}`;c.fillStyle=P.mute;
-  wr.forEach((r,q)=>c.fillText(r,q?500:500+hw,y1+q*28,q?640:640-hw))}
+ if(wr.length){c.font=`600 ${WSZ}${WF}`;c.fillStyle=P.ink;const y1=wr.length>1?(w2?462:452):464,hw=c.measureText(WHD).width;if(typeof wr[0]!=='object')c.fillText(WHD,500,y1);c.font=`500 ${WSZ}${WF}`;c.fillStyle=P.mute;
+  wr.forEach((r,q)=>{if(typeof r==='object'){c.font=`600 ${WSZ}${WF}`;c.fillStyle=P.ink;const fh=c.measureText(r.h).width;c.fillText(r.h,500,y1+q*28);c.font=`500 ${WSZ}${WF}`;c.fillStyle=P.mute;c.fillText(r.x,500+fh,y1+q*28,640-fh)}
+   else c.fillText(r,q?500:500+hw,y1+q*28,q?640:640-hw)})}
  const x0=500,x1=1140,y0=540,hh=wr.length>1?(w2?30:40):wr.length?50:64,px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=dd?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=dd?P.shed:P.skin;c.lineWidth=3;c.stroke();
@@ -2754,9 +2784,9 @@ function drawCard(t,logo){
  cardTxt=`${tokenLine(t,dd,a,false)} ${l2}.`;
  // why liquidity is unknown or CoinGecko's, in the card's text only (the post stays short); "did not get to read" where no read was tried (lqw "not read: ...")
  const lqU=lqRules().liquidity_unknown_below_usd,lqN=/^not read/.test(t.lqw||''),lqS=lqN?'SHED did not get to read its liquidity on Solana':'SHED could not read its liquidity on Solana',lqx=dd||isSample()?'':t.unk?(!lqAll()?(Number.isFinite(lqU)?` CoinGecko reports under $${fmt(lqU)} for its main pool${t.lqw?`, and ${lqS.replace(' its liquidity',' it')}`:''}.`:''):t.lqw?(Number.isFinite(lqU)&&t.reserve>=lqU?` ${lqS}; CoinGecko reports ${money(t.reserve)} for its main pool, a figure SHED does not use until it has checked it.`:` ${lqS}${Number.isFinite(lqU)?`, and CoinGecko reports under $${fmt(lqU)} for its main pool`:''}.`):''):lqAll()&&t.lq==='pool'&&t.lqw?` Its liquidity figure is CoinGecko's; SHED ${lqN?'did not get to check':'could not check'} it on Solana.`:'';
- if(sl.length)cardTxt+=` SHED notes ${fmt(sl.length)} warning ${sl.length===1?'sign':'signs'} in CoinGecko's data.`;
- {const dc=$('#dcap');dc.hidden=!wl.length;dc.textContent=wl.length?`${WHD.replace(': ',", SHED's reading: ")}${wl.join(' · ')}`:''}
- $('#cardtxt').textContent=cardTxt+lqx+(dd&&t.lq==='chain'&&!NEVER(t)?` Its pools held ${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}.`:'')+(sl.length?` Warning signs, SHED's reading of CoinGecko data: ${signLines(t,false).join('; ')}.`:'')+(ho?` Not measured, SHED's reading of CoinGecko data: ${ho}.`:'');
+ if(sl.length)cardTxt+=` SHED notes ${fmt(sl.length)} warning ${sl.length===1?'sign':'signs'} in ${signSrc(t)}.`;
+ {const dc=$('#dcap'),fl=ff?`On Solana, a fact and not a warning sign: ${feeFact(t,false)}`:'';dc.hidden=!wlAll.length&&!fl;dc.textContent=[wlAll.length?`${WHD.replace(': ',", SHED's reading: ")}${wlAll.join(' · ')}`:'',fl].filter(Boolean).join('. ')}
+ $('#cardtxt').textContent=cardTxt+lqx+(dd&&t.lq==='chain'&&!NEVER(t)?` Its pools held ${money(t.reserve)} of liquidity, read on Solana by SHED${t.lqm?` on ${dayOf(t.lqm)}`:''}.`:'')+(sl.length?` Warning signs, SHED's reading of ${signSrc(t)}: ${signLines(t,false).join('; ')}.`:'')+(ho?` Not measured, SHED's reading of CoinGecko data: ${ho}.`:'')+(ff?` On Solana, a fact and not a warning sign: ${feeFact(t,false)}.`:'');
  // the post: one sentence, the token's own card link, the credit; sample data goes without a cashtag or the credit
  setPost(isSample()?"A made-up token from SHED's sample data. The real launches are at the link.":tokenLine(t,dd,a,true),shareUrl(t),!isSample(),true);
  // Copy address: the short address on the button, the whole one in its name (hidden for sample data and tokens without one)
@@ -3374,13 +3404,20 @@ function howWarn(){if(!WS)return;const th=WS.thresholds,now=ALL.filter(t=>!Numbe
  const N=Number.isFinite,ph={vol_liq:()=>N(th.vol_liq_over)&&`it traded more than ${fmt(th.vol_liq_over)} times its main pool's liquidity in 24 hours`,
   few_traders:()=>N(th.trades_min)&&N(th.trades_per_trader_over)&&`its busiest pool (the one with the most volume in 24 hours) saw at least ${fmt(th.trades_min)} trades in 24 hours, and more than ${fmt(th.trades_per_trader_over)} for every buyer or seller CoinGecko counts there`,
   few_holders:()=>N(th.holders_under)&&`CoinGecko counts fewer than ${fmt(th.holders_under)} holders`,
-  authority:()=>'a mint or freeze authority is still set'},parts=WS.signs.map(g2=>SIGN_IDS.includes(g2.id)&&ph[g2.id]&&ph[g2.id]()).filter(Boolean);
+  // read on Solana with the Token-2022 settings from 6 Dec (WS.authority_read); a snapshot from before keeps its own wording
+  authority:()=>WS.authority_read?"a mint or freeze authority is still set, or its settings on Solana let someone tax, block or take transfers (a transfer fee someone can still raise or switch on, a transfer hook, a permanent delegate, new accounts frozen by default, or a way to pause transfers)":'a mint or freeze authority is still set'},parts=WS.signs.map(g2=>SIGN_IDS.includes(g2.id)&&ph[g2.id]&&ph[g2.id]()).filter(Boolean);
  if(!st||!parts.length)return;
   // where the holder count is left unmeasured (data-analyst, 3 Dec; answer (d) in design edit 6): thresholds and count from the snapshot
   const hc=WS.holders_contradicted&&Number.isFinite(WS.holders_contradicted.all)?WS.holders_contradicted.all:null,
    HOLDTEST=N(th.holders_under)&&N(th.holders_net_buyers_over)?` A count under ${fmt(th.holders_under)} isn't used where CoinGecko's own figures contradict it: when the buyers it counts in the token's busiest pool over 24 hours outnumber that pool's sellers by more than ${th.holders_net_buyers_over===2?'twice':fmt(th.holders_net_buyers_over)+' times'} the holder count, at least that many wallets bought there without selling there, so either they passed their tokens on, sold them in another pool, or the count missed them${hc!==null?` (${hc?`${fmt(hc)} ${hc===1?'token':'tokens'}`:'none'} now)`:''}.`:'';
  const split=wsn&&uk&&sk?`: ${wk?fmt(wk):'none'} of the ${fmt(sk)} still trading and ${wu?fmt(wu):'none'} of the ${fmt(uk)} with liquidity unknown`:'';
- codeText($('#howwt'),['Trading doesn\'t mean healthy. For every token trading now (still trading or liquidity unknown), SHED reads CoinGecko\'s token info (','/onchain/networks/solana/tokens/{address}/info',`) on each data refresh and notes ${fmt(parts.length)} warning signs: ${parts.join('; ')}. A token shows warning signs when it meets at least one, and wears a dark edge round its scale. Of the ${fmt(st)} trading now among all the launches SHED follows, ${wsn?`${fmt(wsn)} ${wsn===1?'does':'do'}`:'none does'}${split}${nc?` (${fmt(nc)} could not be checked)`:''}. The first sign can't be measured where liquidity is unknown${uk?` (${fmt(uk)} ${uk===1?'token':'tokens'})`:''}, and CoinGecko's holder count is in beta and includes the launchpad's own curve or pool account.${HOLDTEST} A sign that can't be measured counts neither as met nor as clear. These are SHED's reading of CoinGecko data${snap.rules&&snap.rules.liquidity_onchain?(snap.rules.liquidity_onchain_scope==='volume_24h_usd'?" (and, for the first sign, of a pool's liquidity SHED read on Solana)":" (and, for the first sign, of a pool's liquidity SHED read on Solana where CoinGecko reports almost none)"):''}, not CoinGecko's verdict, and none proves anything on its own: a launch's first hours can look like this, programs that make markets place thousands of trades from a few wallets, and new tokens have few holders. A warning sign is a fact, not a verdict. Tokens with warning signs stay in every count.`]);
+ // where the authority sign's facts came from (data-analyst, 6 Dec): the snapshot's counts over the checked tokens, never typed
+ const ar=WS.authority_read,arOk=!!ar&&['on_solana','coingecko','neither'].every(k=>Number.isInteger(ar[k])&&ar[k]>=0)&&ar.on_solana+ar.coingecko+ar.neither>0,
+  arN=arOk?ar.on_solana+ar.coingecko+ar.neither:0,XN={fee:'a transfer fee someone can change',hook:'a transfer hook',delegate:'a permanent delegate',frozen:'new accounts frozen by default',pause:'a way to pause transfers'},
+  arX=arOk&&ar.extensions?Object.keys(XN).filter(k=>Number.isInteger(ar.extensions[k])&&ar.extensions[k]>0).map(k=>`${fmt(ar.extensions[k])} ${ar.extensions[k]===1?'has':'have'} ${XN[k]}`):[],
+  AUTH=!arOk?null:[` Whether an authority or one of those settings is there is read from each token's mint account on Solana (`,'getMultipleAccounts',`)${ar.coingecko||ar.neither?`: for ${fmt(ar.on_solana)} of the ${fmt(arN)} tokens checked. ${ar.coingecko?`For ${fmt(ar.coingecko)} that read failed and CoinGecko's token info gave the mint and freeze authority instead, without the other settings${ar.neither?'; for':'.'}`:'For'}${ar.neither?` ${fmt(ar.neither)} neither said, so the sign isn't measured for ${ar.neither===1?'it':'them'}.`:''}`:arN===1?', for the one token checked.':`, for all ${fmt(arN)} tokens checked.`}${arX.length&&ar.on_solana?` Of those read there, ${arX.length<3?arX.join(' and '):arX.slice(0,-1).join(', ')+' and '+arX[arX.length-1]}.`:''}${Number.isInteger(ar.fixed_fee)?` A transfer fee no one can change isn't a sign: it shows on the token's card as a fact${ar.fixed_fee?` (${fmt(ar.fixed_fee)} ${ar.fixed_fee===1?'token':'tokens'} now)`:''}.`:''}`];
+ const tail=` These are SHED's reading of CoinGecko data${snap.rules&&snap.rules.liquidity_onchain?(snap.rules.liquidity_onchain_scope==='volume_24h_usd'?" (and, for the first sign, of a pool's liquidity SHED read on Solana)":" (and, for the first sign, of a pool's liquidity SHED read on Solana where CoinGecko reports almost none)"):''}${AUTH&&ar.on_solana?' and of Solana accounts':''}, not CoinGecko's verdict, and none proves anything on its own: a launch's first hours can look like this, programs that make markets place thousands of trades from a few wallets${AUTH?', new tokens have few holders, and some launchpads hold the fee authority of the tokens they launch':', and new tokens have few holders'}. A warning sign is a fact, not a verdict. Tokens with warning signs stay in every count.`;
+ codeText($('#howwt'),['Trading doesn\'t mean healthy. For every token trading now (still trading or liquidity unknown), SHED reads CoinGecko\'s token info (','/onchain/networks/solana/tokens/{address}/info',`) on each data refresh and notes ${fmt(parts.length)} warning signs: ${parts.join('; ')}. A token shows warning signs when it meets at least one, and wears a dark edge round its scale. Of the ${fmt(st)} trading now among all the launches SHED follows, ${wsn?`${fmt(wsn)} ${wsn===1?'does':'do'}`:'none does'}${split}${nc?` (${fmt(nc)} could not be checked)`:''}. The first sign can't be measured where liquidity is unknown${uk?` (${fmt(uk)} ${uk===1?'token':'tokens'})`:''}, and CoinGecko's holder count is in beta and includes the launchpad's own curve or pool account.${HOLDTEST} A sign that can't be measured counts neither as met nor as clear.`+(AUTH?AUTH[0]:tail),...(AUTH?[AUTH[1],AUTH[2]+tail]:[])]);
  $('#howw').hidden=false}
 // design edit 8: the problem line above the lede. One line on a desktop, a shorter one on phones (≤640 px) so the gecko
 // moves down one line at most; hidden for a wallet, whose gecko is that wallet's tokens. No figures in it

@@ -28,7 +28,9 @@
 //                                                   of each fetched launch that has more than one pool (POOLS:
 //                                                   about 2 for a launch that left its launch pool); plus 1
 //                                                   call per token still trading for its warning signs (WARN; about
-//                                                   20 to 50 a run, never more than WARN.max_calls)
+//                                                   20 to 50 a run, never more than WARN.max_calls), and one
+//                                                   getMultipleAccounts call per 100 of them for their mint
+//                                                   accounts on Solana (MINT_READ)
 //                                                   plus, for every token at the volume bar (158 in the 4 Dec 14:39
 //                                                   snapshot), its pools read on Solana: about 10 RPC calls for
 //                                                   those 158 with the curve readers of 4 Dec (getMultipleAccounts,
@@ -69,6 +71,7 @@ import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PR
 import { readMarks, priceFromOhlcv, priceFromChart, PRICE_UNAVAILABLE, MARK_RULE } from '../lib/onchain-marks.js';
 import { packSnapshot, readSnapshotFile, cardsPathFor } from '../lib/snapshot-format.js';
 import { looserCount } from '../lib/looser-rule.js';
+import { readMints, authoritySign, MINT_RULE, MINTS_PER_CALL } from '../lib/onchain-mint.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
@@ -201,6 +204,12 @@ const historyRules = r => JSON.stringify(Object.fromEntries(Object.entries(r || 
 // call's timeout (one retry, in the module). max_pools: most pools read for one token, a page of CoinGecko's pool
 // list (a token with more known pools has a pool unread, so no figure under the bar is given for it).
 const ONCHAIN = { max_tokens: 300, max_pools: 20, max_seconds: 120, call_ms: 10000, pause_public_ms: 450, pause_ms: 50 };
+// The mint accounts read on Solana for the warning sign `authority` (lib/onchain-mint.js; data-analyst, 6 Dec): one
+// batched read of every token still trading, MINTS_PER_CALL (100) a call, before the info calls. max_mints: most mints
+// read in a run (the rest keep CoinGecko's fields, as a failed read does); max_seconds: the read's time limit; call_ms:
+// one call's timeout (one retry in the module); pauses as ONCHAIN. About 1 call a run (the scene has had 5 to 50 tokens
+// still trading), at most 10, plus one getEpochInfo when a fee's epoch decides it.
+const MINT_READ = { max_mints: 1000, max_seconds: 60, call_ms: 10000, pause_public_ms: 450, pause_ms: 50 };
 // The read at the marks (step 3c; RULES.liquidity_at_mark). Per run: at most max_launches launches, oldest marks first
 // (one mark per launch per run; the rest wait for the next run), max_calls RPC calls and max_seconds, so a slow RPC
 // can't stall the run; a launch is started only with max_per_launch calls left. call_ms: one call's timeout (two
@@ -219,7 +228,7 @@ const MARK = { days: RULES.liquidity_at_mark_days, settle_minutes: RULES.liquidi
   max_launches: 150, max_calls: 2500, max_seconds: 900, max_per_launch: 60, call_ms: 15000, pause_ms: 110, pause_public_ms: 350,
   price_calls: 60, price_gap_hours: 6, price_pools: 3, price_pool_min_usd: 10000, price_version: 2, stop_after_rpc_failures: 5 };
 // snapshot.source: where every figure comes from.
-const SOURCE = 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, the token\'s pool list, and pool OHLCV for launches with more than one pool; tokens info for warning signs; onchain simple token price for the quote tokens of pools read on Solana; token OHLCV by the hour for those quote tokens\' prices at a launch\'s marks). Solana RPC (getMultipleAccounts): pool reserves read by SHED for every token at rules.volume_24h_usd (lq chain; rules.liquidity_onchain, rules.liquidity_precedence). Solana RPC (getSignaturesForAddress, getTransaction, getBlockTime, getBlock): each launch\'s pools as they were at its 24-hour, 7-day and 30-day marks (m1, m7, m30; rules.liquidity_at_mark). Those figures are SHED\'s, not CoinGecko\'s';
+const SOURCE = 'CoinGecko API (onchain megafilter for launches; tokens multi for main pool, liquidity, image and 24-hour volume; token OHLCV, the token\'s pool list, and pool OHLCV for launches with more than one pool; tokens info for warning signs (holders; mint and freeze authority only where the read on Solana failed); onchain simple token price for the quote tokens of pools read on Solana; token OHLCV by the hour for those quote tokens\' prices at a launch\'s marks). Solana RPC (getMultipleAccounts): pool reserves read by SHED for every token at rules.volume_24h_usd (lq chain; rules.liquidity_onchain, rules.liquidity_precedence). Solana RPC (getMultipleAccounts, jsonParsed): the mint account of every token still trading, for the warning sign authority (warning_signs.authority_read). Solana RPC (getSignaturesForAddress, getTransaction, getBlockTime, getBlock): each launch\'s pools as they were at its 24-hour, 7-day and 30-day marks (m1, m7, m30; rules.liquidity_at_mark). Those figures are SHED\'s, not CoinGecko\'s';
 // The pools of one launch read by address in step 3 (RULES.history_from). read_max: the launch pool and the pools
 // remembered are always read; its main pool and the pools CoinGecko lists for the token join, in CoinGecko's order,
 // while the launch has fewer than this many (the launch pool plus remember_max, so every pool read can be remembered).
@@ -259,8 +268,9 @@ const looserBlock = (records, scene, { W, windowStart, at }) => {
 // B), a drop-off time or any survival figure: a token with signs stays in every count. A sign proves nothing on its
 // own (SIGNS.not_proof). A token "shows warning signs" when it meets at least one; the signs are never added up
 // into a score. Tokens that dropped off get none.
-// Source: one /onchain/networks/solana/tokens/{address}/info call per token still trading (holders, mint and
-// freeze authority; the endpoint api/info.js reads), plus figures this run already has: v24 and the main pool's
+// Source: one /onchain/networks/solana/tokens/{address}/info call per token still trading (holders; mint and
+// freeze authority only where SHED's read on Solana failed; the endpoint api/info.js reads), the token's mint account
+// on Solana (one batched getMultipleAccounts read a run, lib/onchain-mint.js; the sign authority), plus figures this run already has: v24 and the main pool's
 // liquidity (rule B's own), and the 24-hour trade counts of the token's pools: every pool CoinGecko lists for it
 // (tokens/{address}/pools, the reply step 3 already has, no extra call), or its top pool from tokens/multi where
 // that list wasn't read (tradeFacts).
@@ -305,6 +315,18 @@ const looserBlock = (records, scene, { W, windowStart, at }) => {
 //                recorded (nb24) but not used: a token that just left its curve has a launch pool of buyers who
 //                can only sell in the new pool, so that figure would unmeasure most low counts (coder, 3 Dec).
 //   authority    CoinGecko says a mint or freeze authority is still set. Met by none of the 22 (20 "no", 2 not said).
+//                From 6 Dec (atomiquest's pick; data-analyst): read on Solana from the token's mint account
+//                (lib/onchain-mint.js, MINT_RULE), not from CoinGecko: a mint or freeze authority still set, or a
+//                Token-2022 extension that lets someone tax, block or take transfers (a transfer fee whose fee
+//                authority is still set, at any rate, zero included; a transfer hook with a program, a permanent delegate,
+//                accounts frozen by default, a pause). A fee no one can change is a fact on the card, not a sign
+//                (atomiquest, 6 Dec). Where the read
+//                fails for a token, CoinGecko's mint_authority and freeze_authority stand (w.ao 'coingecko', no
+//                extensions), counted apart (warning_signs.authority_read). Measured on 6 Dec against the 02:37 UTC
+//                snapshot: 4 of its 5 tokens still trading carry a 1% transfer fee CoinGecko's fields don't show, 3 of
+//                them with a fee authority set (met 0 of 2 measured before, 3 of 5 after; the 4th shows its fixed fee as
+//                a fact); the census's 280 (read on 6 Dec, not at its cut): none met, 279 of 279 checked measured (236
+//                before). Still four signs: the id stays authority.
 // No longer a sign (atomiquest, 3 Dec): the GT Score, CoinGecko's own trust score, under 30. Its make-up is
 // undocumented and every new launch scores 0 on "creation". The score is still recorded in w.gt (same call, no
 // cost) so the choice can be reviewed against later runs; no sign reads it and the page doesn't show it.
@@ -336,10 +358,12 @@ const SIGNS = [
     rule: `CoinGecko's holder count (hold) from ${WARN.holders_min} to ${WARN.holders_under - 1}, counted in the last ${WARN.holders_max_age_hours} hours (ha); not measured where the buyers CoinGecko counts in the token's busiest pool outnumber that pool's sellers (b24 - s24) by more than ${WARN.holders_net_buyers_over} times that count`,
     text: '{hold} holders by CoinGecko\'s count; {t24} trades in 24 hours', text_no_trades: '{hold} holders by CoinGecko\'s count',
     not_proof: `CoinGecko's holder count is Beta, counts curve and pool accounts as holders and can lag by hours. The trades are everyone's who traded that day, not the holders': most who buy a new token sell it again. A very new or very small token has few holders too. The trade count is added over every pool CoinGecko lists for the token. Where the buyers CoinGecko counts in its busiest pool outnumber that pool's sellers by more than ${WARN.holders_net_buyers_over} times the holder count, the sign is left unmeasured: either those buyers moved their tokens on, sold them in another pool, or the count missed them, and this data can't say which.` },
-  { id: 'authority', threshold: { ma_or_fa: 'yes' },
-    rule: 'CoinGecko reports a mint authority (ma) or a freeze authority (fa) still set',
-    text: '{which} authority still set', which: { ma: 'Mint', fa: 'Freeze', both: 'Mint and freeze' },
-    not_proof: 'An authority that is set can mint more tokens or freeze accounts; it does not say anyone has.' },
+  { id: 'authority', threshold: { ma_or_fa: 'yes', tx_any: MINT_RULE.counts },
+    rule: 'Read on Solana from the token\'s mint account (ao chain): a mint authority (ma) or a freeze authority (fa) is still set, or the token has a Token-2022 extension that lets someone tax, block or take transfers (tx: fee, a transfer fee whose fee authority is still set, so someone can raise it or switch one on, whatever it is now (its basis points in fee, 0 included); hook, a transfer hook with a program set; delegate, a permanent delegate; frozen, new token accounts frozen by default; pause, transfers can be paused). Where that read failed, CoinGecko\'s mint_authority and freeze_authority (ao coingecko), which say nothing of the extensions. Not measured where neither says. A transfer fee with no fee authority (no one can change it) is not a sign: it is a fact on the token (fee with feefix) that the page shows on the card apart from the signs (atomiquest, 6 Dec: a fixed fee a launchpad puts on most of its launches is no danger)',
+    text: '{which}', which_order: 'ma, fa or both, then each extension in tx in its order, joined with commas and a final and', which: { ma: 'mint authority still set', fa: 'freeze authority still set', both: 'mint and freeze authority still set', fee: 'transfer fee authority still set ({fee} basis points now, 100 = 1%: the page shows a percentage, "no fee now" at 0, and nothing when fee is left out)', hook: 'a transfer hook (a program that runs on every transfer and can refuse it)', delegate: 'a permanent delegate (an account that can move or burn anyone\'s tokens)', frozen: 'new token accounts start frozen', pause: 'transfers can be paused' },
+    not_counted: MINT_RULE.not_counted,
+    fact_fixed_fee: 'a fee on every transfer of {fee} basis points that no one can change (feefix): shown on the token card as a fact, apart from the warning signs, never counted in ws, with_signs or met',
+    not_proof: 'A set authority or one of these extensions lets someone mint more tokens, freeze accounts, or tax, block or take transfers; it does not say anyone has or will. A fee authority can raise a transfer fee or switch one on, trades in a pool included, and some launchpads hold the fee authority of the tokens they launch.' },
 ];
 
 // The reuse of quiet dead tokens trusts tokens/multi's volume_usd.h24. It is switched off for the run when
@@ -1218,7 +1242,8 @@ async function main() {
   const day = ts => +((ts - windowStart) / DAY).toFixed(4);
   const iso = ts => (Number.isFinite(ts) ? new Date(ts).toISOString() : null);
   const scene = list.filter(t => t.created >= windowStart).sort((a, b) => a.created - b.created);
-  //    Warning signs for the tokens still trading (WARN, SIGNS): one info call each. Nothing here can stop the
+  //    Warning signs for the tokens still trading (WARN, SIGNS): their mint accounts on Solana in one batched read
+  //    (MINT_READ), then one info call each. Nothing here can stop the
   //    snapshot being written: a call that fails leaves its token not checked, and so does anything unexpected.
   //    run: asked = tokens an info call was made for; no_info = CoinGecko had no record (404) or none of the facts.
   let warnRun = { asked: 0, calls: 0, checked: 0, no_info: 0, failed: 0, not_asked: 0, error: null };
@@ -1577,6 +1602,8 @@ function imageUrl(v) {
 // Warning signs (WARN, SIGNS). For each token still trading: one tokens/{address}/info call, then the facts (t.w),
 // the signs it meets (t.ws) and the signs that couldn't be measured for it (t.wu). A token whose call fails, or
 // that CoinGecko has no info for, keeps t.ws null: not checked, never guessed, nothing carried over from a run before.
+// Before those calls, one batched read on Solana of every such token's mint account (MINT_READ, lib/onchain-mint.js)
+// gives the authority sign its facts; where it fails for a token, CoinGecko's two fields stand.
 // ---------------------------------------------------------------------------------------------
 // CoinGecko's authority status as 'no', 'yes' or null (it doesn't say), as api/info.js reads it. The docs' examples
 // show only "no" and null; every kind of value seen is counted in kinds and logged, never the value of an address.
@@ -1637,10 +1664,14 @@ function logTradingPools(alive) {
   }
 }
 
-// The facts the signs and the card use, from one info reply's attributes and the token's own figures. Missing or
-// malformed fields are left out, never zero. Figures are rounded here, and the signs are judged on the rounded
-// figures, so the page reproduces every sign from the snapshot alone.
-function warningFacts(t, a, now, kinds) {
+// The facts the signs and the card use, from one info reply's attributes, the token's mint as read on Solana (m:
+// lib/onchain-mint.js's result for it, or undefined) and the token's own figures. Missing or malformed fields are left
+// out, never zero. Figures are rounded here, and the signs are judged on the rounded figures, so the page reproduces
+// every sign from the snapshot alone.
+// ma, fa, ao, tx, fee, feefix: from the mint account when the read succeeded (ao 'chain'); otherwise CoinGecko's
+// mint_authority and freeze_authority (ao 'coingecko' when it said either), with no extensions. CoinGecko's two values
+// are tallied in kinds either way, for the log.
+function warningFacts(t, a, now, kinds, m) {
   const w = {};
   const g = typeof a.gt_score === 'string' ? parseFloat(a.gt_score) : a.gt_score;
   if (typeof g === 'number' && Number.isFinite(g) && g >= 0 && g <= 100) w.gt = Math.round(g * 10) / 10; // for the record; no sign reads it
@@ -1652,8 +1683,16 @@ function warningFacts(t, a, now, kinds) {
     if (Number.isFinite(at)) w.ha = Math.max(0, Math.round((now - at) / HOUR * 10) / 10); // hours before the snapshot time
   }
   const ma = authority(a.mint_authority, kinds.mint), fa = authority(a.freeze_authority, kinds.freeze);
-  if (ma) w.ma = ma;
-  if (fa) w.fa = fa;
+  if (m && m.ok) {
+    w.ma = m.ma; w.fa = m.fa; w.ao = 'chain';
+    if (m.tx.length) w.tx = [...m.tx];
+    if (Number.isFinite(m.fee)) w.fee = m.fee; // basis points: with the sign (fee in tx), or a fact when fixed
+    if (m.fee_fixed) w.feefix = 1;             // no one can change that fee: a fact for the card, not a sign
+  } else {
+    if (ma) w.ma = ma;
+    if (fa) w.fa = fa;
+    if (ma || fa) w.ao = 'coingecko';
+  }
   const f = tradeFacts(t); // every pool CoinGecko lists for the token, or tokens/multi's top pool where that list wasn't read
   if (Number.isFinite(f.trades)) w.t24 = f.trades;
   if (f.busiest) {
@@ -1694,12 +1733,32 @@ function warningSignsOf(w) {
   // bought there in 24 hours without selling there, and that is over holders_net_buyers_over times the count.
   const few = w.hold < WARN.holders_under;
   if (!(w.hold >= WARN.holders_min) || !(w.ha <= WARN.holders_max_age_hours) || (few && holdersContradicted(w))) wu.push('few_holders'); else if (few) ws.push('few_holders');
-  if (w.ma === 'yes' || w.fa === 'yes') ws.push('authority'); else if (!(w.ma === 'no' && w.fa === 'no')) wu.push('authority');
+  // authority (lib/onchain-mint.js, authoritySign): met, clear, or not measured (neither source said, or a fee unread)
+  const au = authoritySign(w);
+  if (au === 'met') ws.push('authority'); else if (au === 'unmeasured') wu.push('authority');
   return { ws, wu };
+}
+
+// Whether a tokens/info reply gave any fact of its own that a sign reads (holders, or either authority in a usable form).
+// A reply with none is no check at all, whatever the read on Solana gave (as before 6 Dec): the other signs need it.
+const infoSaid = a => Number.isFinite(asCount(a?.holders?.count)) || [a?.mint_authority, a?.freeze_authority].some(v => authority(v, new Map()) !== null);
+
+// The read on Solana of the mint accounts (MINT_READ), for warningSigns and the run's record. Never throws.
+async function mintRead(alive) {
+  const r = await readMints({ fetch, rpcUrl: RPC_URL, mints: alive.map(t => t.mint), maxMints: MINT_READ.max_mints,
+    timeoutMs: MINT_READ.call_ms, deadline: Date.now() + MINT_READ.max_seconds * 1000, pauseMs: RPC_URL ? MINT_READ.pause_ms : MINT_READ.pause_public_ms });
+  const { results, ...stats } = r;
+  return { results, stats: { rpc: RPC_FROM, per_call: MINTS_PER_CALL, ...stats } };
 }
 
 async function warningSigns(alive, now) {
   const run = { asked: 0, calls: 0, checked: 0, no_info: 0, failed: 0, not_asked: 0, error: null };
+  // The mint accounts on Solana first, all in one batched read (lib/onchain-mint.js); a failure there is per token.
+  let mints = { results: new Map(), stats: null };
+  try { mints = await mintRead(alive); }
+  catch (e) { mints.stats = { rpc: RPC_FROM, error: redactUrl(e) }; }
+  run.mints = mints.stats;
+  let cgDiffers = 0; // tokens whose read on Solana and CoinGecko's field disagree on an authority CoinGecko gave (logged)
   // kinds: every kind of value CoinGecko sent for the two authorities and for is_honeypot, counted for the log.
   // is_honeypot is CoinGecko's field; its check is documented as not supported for Solana, so no sign reads it.
   const kinds = { mint: new Map(), freeze: new Map(), hp: new Map() };
@@ -1714,7 +1773,10 @@ async function warningSigns(alive, now) {
       if (res === null) { run.no_info++; inARow = 0; continue; } // 404: CoinGecko has no info for this token
       a = res?.data?.attributes;
       if (!a || typeof a !== 'object') throw new Error('reply had no attributes');
-      t.w = warningFacts(t, a, now, kinds);
+      const m = mints.results.get(t.mint);
+      t.w = warningFacts(t, a, now, kinds, m);
+      if (m?.ok && [[a.mint_authority, m.ma], [a.freeze_authority, m.fa]].some(([v, x]) => { const c = authority(v, new Map()); return c && c !== x; })) cgDiffers++;
+      if (!infoSaid(a)) t.w = null; // checked below: no fact of CoinGecko's own
       const hp = a.is_honeypot === undefined ? 'absent' : a.is_honeypot === null ? 'null' : JSON.stringify(String(a.is_honeypot).slice(0, 16).replace(/[^\x20-\x7e]/g, '?'));
       kinds.hp.set(hp, (kinds.hp.get(hp) || 0) + 1);
     } catch (e) {
@@ -1724,7 +1786,7 @@ async function warningSigns(alive, now) {
     }
     inARow = 0;
     // A reply with none of the facts the signs read in a usable form (a token CoinGecko hasn't counted yet) is no check at all.
-    if (!['hold', 'ma', 'fa'].some(k => k in t.w)) { t.w = null; run.no_info++; continue; }
+    if (!t.w) { run.no_info++; continue; }
     if (!shapeLogged) { // field names checked, not guessed
       console.log(`tokens/info attributes: ${Object.keys(a).join(', ')}; gt_score_details: ${JSON.stringify(Object.keys(a.gt_score_details || {}))}; holders: ${JSON.stringify(Object.keys(a.holders || {}))}`);
       shapeLogged = true;
@@ -1733,7 +1795,10 @@ async function warningSigns(alive, now) {
     run.checked++;
   }
   run.calls = calls - c0;
+  if (run.mints) run.mints.coingecko_differs = cgDiffers;
   const said = m => [...m].map(([k, n]) => `${k} ${n}`).join(', ') || 'none';
+  const ms = run.mints || {};
+  console.log(`Mint accounts on Solana (SHED's read for the authority sign; RPC: ${ms.rpc === 'public' ? 'public endpoint' : 'SOLANA_RPC_URL'}): ${ms.error ? `the step failed (${ms.error})` : `${ms.read} of ${alive.length} read, ${ms.failed} failed${ms.failed ? ` (${Object.entries(ms.failed_by_reason).map(([k, n]) => `${k}: ${n}`).join('; ')})` : ''}, ${ms.not_asked} not asked; extensions seen: ${Object.entries(ms.extensions_seen || {}).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; epoch ${ms.epoch ?? 'not asked'}${ms.epoch_from && ms.epoch === null ? ` (${ms.epoch_from})` : ''}; CoinGecko's field differs for ${cgDiffers}; ${ms.rpc_calls} RPC calls (${ms.rpc_failed} failed), slot ${ms.slot}, ${ms.ms} ms`}.`);
   console.log(`Warning signs: ${alive.length} still trading, ${run.checked} checked, ${run.no_info} with no info at CoinGecko, ${run.failed} failed, ${run.not_asked} not asked; ${run.calls} calls. mint_authority as sent: ${said(kinds.mint)}; freeze_authority: ${said(kinds.freeze)}; is_honeypot (not used): ${said(kinds.hp)}. ${calls} calls`);
   return run;
 }
@@ -1743,14 +1808,14 @@ function warningBlock(scene, run) {
   const alive = scene.filter(t => t.alive), checked = alive.filter(t => Array.isArray(t.ws));
   const lps = [...new Set(scene.map(t => t.lp))], per = f => Object.fromEntries(['all', ...lps].map(g => [g, f(g === 'all' ? alive : alive.filter(t => t.lp === g))]));
   return {
-    about: 'Warning signs on the tokens still trading: plain facts from CoinGecko\'s data, read by SHED. They are SHED\'s labels, not CoinGecko fields, and prove nothing on their own (not_proof on each sign). A token shows warning signs when it meets at least one sign (ws on the token is not empty); signs are never added up into a score. They never change who is still trading (rule B), a drop-off or any survival figure. A sign that can\'t be measured for a token is in its wu, counted neither as met nor as clear. ws null on a token still trading: not checked (CoinGecko\'s info call failed or had nothing). Tokens that dropped off carry none.',
-    source: 'CoinGecko API: /onchain/networks/solana/tokens/{address}/info, once per token still trading (holders, mint and freeze authority; the GT Score in the same reply is recorded, and no sign reads it); /onchain/networks/solana/tokens/{address}/pools, the list of the token\'s pools already read for its history (24-hour volume, trades, buyers and sellers per pool), or tokens/multi with top_pools (the same figures for its top pool) where that list wasn\'t read; v24 and r as rule B uses them',
+    about: 'Warning signs on the tokens still trading: plain facts from CoinGecko\'s data and from the token\'s mint account on Solana, read by SHED. They are SHED\'s labels, not CoinGecko fields, and prove nothing on their own (not_proof on each sign). A token shows warning signs when it meets at least one sign (ws on the token is not empty); signs are never added up into a score. They never change who is still trading (rule B), a drop-off or any survival figure. A sign that can\'t be measured for a token is in its wu, counted neither as met nor as clear. ws null on a token still trading: not checked (CoinGecko\'s info call failed or had nothing). Tokens that dropped off carry none.',
+    source: 'Solana RPC: getMultipleAccounts (jsonParsed, up to 100 mints a call) on the mint account of every token still trading, once a run, for the sign authority (mint and freeze authority, Token-2022 extensions; authority_read; getEpochInfo once when a transfer fee\'s epoch decides it). CoinGecko API: /onchain/networks/solana/tokens/{address}/info, once per token still trading (holders; mint and freeze authority, used only where the read on Solana failed; the GT Score in the same reply is recorded, and no sign reads it); /onchain/networks/solana/tokens/{address}/pools, the list of the token\'s pools already read for its history (24-hour volume, trades, buyers and sellers per pool), or tokens/multi with top_pools (the same figures for its top pool) where that list wasn\'t read; v24 and r as rule B uses them',
     shows_signs: 'at least one sign met',
     thresholds: { vol_liq_over: WARN.vol_liq_over, trades_min: WARN.trades_min, trades_per_trader_over: WARN.trades_per_trader_over, holders_under: WARN.holders_under, holders_min: WARN.holders_min, holders_max_age_hours: WARN.holders_max_age_hours, holders_net_buyers_over: WARN.holders_net_buyers_over },
     run_limits: { max_calls: WARN.max_calls, stop_after_failures: WARN.stop_after_failures, max_minutes: WARN.max_minutes },
     signs: SIGNS.map(s => ({ ...s, met: checked.filter(t => t.ws.includes(s.id)).length, measured: checked.filter(t => !(t.wu || []).includes(s.id)).length })),
     fields: {
-      w: 'facts for a token still trading; a key is left out when CoinGecko gave no usable value. gt: GT Score, 0 to 100 (CoinGecko\'s own; recorded only: no sign reads it since 3 Dec and the page doesn\'t show it). hold: holders (CoinGecko, Beta; counts curve and pool accounts). ha: hours between CoinGecko\'s holder count and this snapshot. ma, fa: mint and freeze authority, yes (set) or no. t24: trades in 24 hours, added over the pools CoinGecko lists for the token (np of them, each with a trade count); without np, the trades of its top pool alone, from tokens/multi, because its list of pools wasn\'t read. b24, s24: distinct buyers and sellers in 24 hours in the busiest of those pools, the one with the most 24-hour volume (a wallet that does both is in both); u24: CoinGecko\'s count of distinct traders in that pool (unique_traders; no sign reads it); tm24: that pool\'s trades, when they are not all of t24 (several pools traded). nb24: the largest buyers minus sellers of any one listed pool, only where that is more than b24 - s24 or the busiest pool gives no such figures (recorded only: no sign reads it). few_traders compares tm24 (t24 when there is no tm24) with b24 + s24. few_holders is in wu (not measured) when hold is under holders_under and b24 - s24 is over holders_net_buyers_over times hold (holders_contradicted counts those tokens). vl: v24 divided by r (rounded as written), with lq pool or chain.',
+      w: 'facts for a token still trading; a key is left out when CoinGecko gave no usable value. gt: GT Score, 0 to 100 (CoinGecko\'s own; recorded only: no sign reads it since 3 Dec and the page doesn\'t show it). hold: holders (CoinGecko, Beta; counts curve and pool accounts). ha: hours between CoinGecko\'s holder count and this snapshot. ma, fa: mint and freeze authority, yes (set) or no. ao: where ma and fa come from: chain (the mint account, read on Solana by SHED) or coingecko (CoinGecko\'s mint_authority and freeze_authority, where the read on Solana failed; then no extensions are read); absent when neither said. tx: the Token-2022 extensions that meet the sign authority (fee, hook, delegate, frozen, pause; rules in signs[authority]), with ao chain only, absent when none. fee: the transfer fee in basis points (100 = 1%) in force now or set to take over; with fee in tx (a fee authority is set) given even at 0; with feefix 1 (no fee authority: no one can change it) a fact for the card, not a sign. t24: trades in 24 hours, added over the pools CoinGecko lists for the token (np of them, each with a trade count); without np, the trades of its top pool alone, from tokens/multi, because its list of pools wasn\'t read. b24, s24: distinct buyers and sellers in 24 hours in the busiest of those pools, the one with the most 24-hour volume (a wallet that does both is in both); u24: CoinGecko\'s count of distinct traders in that pool (unique_traders; no sign reads it); tm24: that pool\'s trades, when they are not all of t24 (several pools traded). nb24: the largest buyers minus sellers of any one listed pool, only where that is more than b24 - s24 or the busiest pool gives no such figures (recorded only: no sign reads it). few_traders compares tm24 (t24 when there is no tm24) with b24 + s24. few_holders is in wu (not measured) when hold is under holders_under and b24 - s24 is over holders_net_buyers_over times hold (holders_contradicted counts those tokens). vl: v24 divided by r (rounded as written), with lq pool or chain.',
       ws: 'ids of the signs met; [] = checked, none met; null = not checked',
       wu: 'ids of the signs that could not be measured for this token (left out when none)',
     },
@@ -1760,7 +1825,25 @@ function warningBlock(scene, run) {
     with_signs: per(s => s.filter(t => Array.isArray(t.ws) && t.ws.length > 0).length),
     // checked tokens whose holder count, under holders_under, is left unmeasured because the pool figures contradict it
     holders_contradicted: per(s => s.filter(t => Array.isArray(t.ws) && t.w && t.w.hold >= WARN.holders_min && t.w.hold < WARN.holders_under && t.w.ha <= WARN.holders_max_age_hours && holdersContradicted(t.w)).length),
+    authority_read: authorityRead(checked),
     run,
+  };
+}
+
+// Where the sign authority's facts came from, over the checked tokens still trading (from each token's w.ao, so a
+// snapshot recounts it): on_solana, the mint account read by SHED; coingecko, the read failed and CoinGecko's
+// fields stood; neither, the read failed and CoinGecko said nothing usable (the sign is not measured). extensions: how
+// many of the on_solana tokens have each extension that meets the sign. rule, not_counted: lib/onchain-mint.js.
+function authorityRead(checked) {
+  const from = t => t.w?.ao === 'chain' ? 'on_solana' : t.w?.ao === 'coingecko' ? 'coingecko' : 'neither';
+  return {
+    about: 'Where the facts of the sign authority came from, over the checked tokens still trading (checked.all): on_solana, the token\'s mint account read on Solana by SHED (w.ao chain); coingecko, that read failed and CoinGecko\'s mint_authority and freeze_authority stood, without the Token-2022 extensions (w.ao coingecko); neither, the read failed and CoinGecko gave neither field in a usable form (the sign is not measured unless met). extensions: of the on_solana tokens, how many have each extension that meets the sign (w.tx). fixed_fee: of the on_solana tokens, how many have a transfer fee no one can change (w.feefix), a fact shown on the card and never a sign. Why a read failed, per run: run.mints.failed_by_reason. SHED\'s reading, not CoinGecko fields',
+    on_solana: checked.filter(t => from(t) === 'on_solana').length,
+    coingecko: checked.filter(t => from(t) === 'coingecko').length,
+    neither: checked.filter(t => from(t) === 'neither').length,
+    extensions: Object.fromEntries(MINT_RULE.counts.map(k => [k, checked.filter(t => from(t) === 'on_solana' && (t.w.tx || []).includes(k)).length])),
+    fixed_fee: checked.filter(t => from(t) === 'on_solana' && t.w.feefix === 1 && t.w.fee > 0).length,
+    rule: MINT_RULE.text, not_counted: MINT_RULE.not_counted,
   };
 }
 
@@ -1772,8 +1855,10 @@ function logWarningSigns(snapshot) {
   const wrong = checked.filter(t => { const r = warningSignsOf(t.w || {}); return !same(r.ws, t.ws) || !same(r.wu, t.wu); }).length;
   const stray = snapshot.tokens.filter(t => t.D !== null && ('w' in t || 'ws' in t || 'wu' in t)).length;
   const withSigns = checked.filter(t => t.ws.length).length;
-  const ok = b.still_trading.all === alive.length && b.checked.all === checked.length && b.with_signs.all === withSigns && b.signs.every(s => s.met === checked.filter(t => t.ws.includes(s.id)).length);
-  console.log(`Warning signs (SHED's reading of CoinGecko data): ${withSigns} of ${checked.length} checked tokens still trading meet at least one (${alive.length - checked.length} not checked): ${b.signs.map(s => `${s.id} ${s.met} of ${s.measured} measured`).join(', ')}. Snapshot reproduces these: ${ok && !wrong ? 'yes' : 'NO'}; signs not matching their facts: ${wrong}; dropped-off tokens carrying signs: ${stray} (both should be 0).`);
+  const ar = authorityRead(checked);
+  const ok = b.still_trading.all === alive.length && b.checked.all === checked.length && b.with_signs.all === withSigns && b.signs.every(s => s.met === checked.filter(t => t.ws.includes(s.id)).length)
+    && (!b.authority_read || (['on_solana', 'coingecko', 'neither'].every(k => b.authority_read[k] === ar[k]) && ar.on_solana + ar.coingecko + ar.neither === checked.length));
+  console.log(`Warning signs (SHED's reading of CoinGecko and Solana data): ${withSigns} of ${checked.length} checked tokens still trading meet at least one (${alive.length - checked.length} not checked): ${b.signs.map(s => `${s.id} ${s.met} of ${s.measured} measured`).join(', ')}; authority read on Solana for ${ar.on_solana}, from CoinGecko for ${ar.coingecko}, neither for ${ar.neither} (extensions met: ${Object.entries(ar.extensions).map(([k, n]) => `${k} ${n}`).join(', ')}; fixed fees, a fact and not a sign: ${ar.fixed_fee}). Snapshot reproduces these: ${ok && !wrong ? 'yes' : 'NO'}; signs not matching their facts: ${wrong}; dropped-off tokens carrying signs: ${stray} (both should be 0).`);
   for (const t of checked.filter(x => x.ws.length).slice(0, 60)) console.log(`  ${t.m.slice(0, 6)} (${t.lp}): ${t.ws.join(', ')}; ${JSON.stringify(t.w)}`);
   // The holder test, token by token, for every count it could leave unmeasured (holders_min to holders_under - 1, fresh):
   // the busiest pool's figures, which decide, and another pool's larger net figure (nb24) where there is one, which doesn't.

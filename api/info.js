@@ -21,7 +21,11 @@
 // already gives it), developer fields, socials and descriptions (unvetted unless GT Verified).
 //
 // The data job reads the same endpoint itself, once a run for each token still trading, for SHED's warning signs
-// (WARN in scripts/fetch-snapshot.mjs); those are SHED's labels and never go through this function.
+// (WARN in scripts/fetch-snapshot.mjs); those are SHED's labels and never go through this function. Since 6 Dec the
+// sign authority reads the token's mint account on Solana instead (lib/onchain-mint.js: mint and freeze authority and
+// the Token-2022 extensions CoinGecko's fields don't cover), and uses CoinGecko's two fields only where that read
+// fails. This function still passes on CoinGecko's fields, as CoinGecko's, so a run can be compared with them; it
+// makes no Solana call (the page doesn't call it, and a function that reads Solana would need SOLANA_RPC_URL here).
 // Cost: this function is fetched only when a visitor opens a token card. Vercel's edge cache keeps each token's
 // reply 10 minutes (then serves it stale for up to an hour while one call refreshes it), and this instance keeps it 10
 // minutes too, so each token costs at most about one CoinGecko call per 10 minutes per edge region, whatever the

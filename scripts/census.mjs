@@ -35,7 +35,10 @@
 //             if that backs it, every pool the scene would add only backs it more), else the token's pools by address
 //             as the scene reads them (its list, then up to 3 more), else the candles of the last 24 hours are v24.
 //   signs     the scene's four warning signs for every token trading (M and the liquidity-unknown ones): one
-//             tokens/{address}/info call, and the token's pool list where it was not read and calls are left.
+//             tokens/{address}/info call, and the token's pool list where it was not read and calls are left. The
+//             sign authority from the token's mint account on Solana (lib/onchain-mint.js, from 6 Dec: one batched
+//             getMultipleAccounts read, 100 mints a call, counted against the RPC cap), CoinGecko's two fields where
+//             that read fails. data/census.json (4 Dec) was made before this and read CoinGecko's fields.
 //   count     N on Solana (no CoinGecko call).
 //
 //   node scripts/census.mjs                          the real run (COINGECKO_API_KEY in the environment or .env;
@@ -62,6 +65,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX } from '../lib/onchain-liquidity.js';
 import { SINCE, CENSUS_FLOOR, PAGE, isKey, curveOf, pumpSwapPoolOf } from './census-probe.mjs';
+import { readMints, authoritySign, MINT_RULE } from '../lib/onchain-mint.js';
 
 const HOUR = 3600e3, DAY = 24 * HOUR, MIN = 60e3;
 const CANDLE = 4 * HOUR, WINDOW = 24 * HOUR;
@@ -72,6 +76,7 @@ const RULE = { alive_reserve_usd: 5000, volume_24h_usd: 5000, liquidity_unknown_
 const WARN = { vol_liq_over: 50, trades_min: 1000, trades_per_trader_over: 100, holders_under: 50, holders_min: 2, holders_max_age_hours: 24, holders_net_buyers_over: 2 };
 const POOLS_READ_MAX = 9;      // POOLS.read_max: pools of one launch read by address for its candles
 const ONCHAIN = { max_pools: 20, call_ms: 10000, pause_public_ms: 450, pause_ms: 50, batch: 150, batch_seconds: 120 };
+const MINT_READ = { max_mints: 2000, max_seconds: 120 }; // the scene's MINT_READ, sized for the census (about 3 calls for 305 tokens)
 // The census's own settings.
 const HARD_CAP = 6000, HARD_RPC_CAP = 12000;
 const GAP_MS = 150;            // the main script's pacing: about 400 calls a minute, under the plan's 500
@@ -155,7 +160,7 @@ function tradeFacts(t) {
   const nets = said.filter(p => Number.isFinite(p.buyers) && Number.isFinite(p.sellers)).map(p => p.buyers - p.sellers);
   return { from: 'list', pools: said.length, trades: said.reduce((n, p) => n + p.trades, 0), busiest, net: nets.length ? Math.max(...nets) : null };
 }
-function warningFacts(t, a, now, kinds) {
+function warningFacts(t, a, now, kinds, m) {
   const w = {};
   const g = typeof a.gt_score === 'string' ? parseFloat(a.gt_score) : a.gt_score;
   if (typeof g === 'number' && Number.isFinite(g) && g >= 0 && g <= 100) w.gt = Math.round(g * 10) / 10;
@@ -167,8 +172,16 @@ function warningFacts(t, a, now, kinds) {
     if (Number.isFinite(at)) w.ha = Math.max(0, Math.round((now - at) / HOUR * 10) / 10);
   }
   const ma = authority(a.mint_authority, kinds.mint), fa = authority(a.freeze_authority, kinds.freeze);
-  if (ma) w.ma = ma;
-  if (fa) w.fa = fa;
+  if (m && m.ok) {
+    w.ma = m.ma; w.fa = m.fa; w.ao = 'chain';
+    if (m.tx.length) w.tx = [...m.tx];
+    if (Number.isFinite(m.fee)) w.fee = m.fee; // basis points: with the sign (fee in tx), or a fact when fixed
+    if (m.fee_fixed) w.feefix = 1;             // no one can change that fee: a fact for the card, not a sign
+  } else {
+    if (ma) w.ma = ma;
+    if (fa) w.fa = fa;
+    if (ma || fa) w.ao = 'coingecko';
+  }
   const f = tradeFacts(t);
   if (Number.isFinite(f.trades)) w.t24 = f.trades;
   if (f.busiest) {
@@ -193,9 +206,11 @@ function warningSignsOf(w) {
   else if (pt >= WARN.trades_min && pt > WARN.trades_per_trader_over * bs) ws.push('few_traders');
   const few = w.hold < WARN.holders_under;
   if (!(w.hold >= WARN.holders_min) || !(w.ha <= WARN.holders_max_age_hours) || (few && holdersContradicted(w))) wu.push('few_holders'); else if (few) ws.push('few_holders');
-  if (w.ma === 'yes' || w.fa === 'yes') ws.push('authority'); else if (!(w.ma === 'no' && w.fa === 'no')) wu.push('authority');
+  const au = authoritySign(w);
+  if (au === 'met') ws.push('authority'); else if (au === 'unmeasured') wu.push('authority');
   return { ws, wu };
 }
+const infoSaid = a => Number.isFinite(asCount(a?.holders?.count)) || [a?.mint_authority, a?.freeze_authority].some(v => authority(v, new Map()) !== null);
 // Two series from the same pool: totals within 2% and the same busiest candle (samePool in the scene).
 function samePool(a, b) {
   const sum = s => s.reduce((n, [, x]) => n + x.v, 0), top = s => s.reduce((m, c) => (c[1].v > (m?.[1].v ?? -1) ? c : m), null)?.[0];
@@ -866,6 +881,15 @@ async function main() {
   // ---- signs ----
   const signRun = { asked: 0, checked: 0, no_info: 0, failed: 0, not_asked: 0, facts_from_list: 0, facts_from_multi: 0 };
   const kinds = { mint: new Map(), freeze: new Map() };
+  // the mint accounts on Solana for the sign authority, one batched read (no CoinGecko call); a failure is per token
+  let mints = new Map(), mintRun = { rpc: RPC_LABEL };
+  try {
+    const order = [...still, ...unknown];
+    const r = await readMints({ fetch: libFetch, rpcUrl: RPC_URL, mints: order.map(t => t.mint), maxMints: MINT_READ.max_mints, timeoutMs: ONCHAIN.call_ms,
+      deadline: Math.min(DEADLINE, Date.now() + MINT_READ.max_seconds * 1000), pauseMs: STUB ? 0 : KEYED ? ONCHAIN.pause_ms : ONCHAIN.pause_public_ms });
+    ({ results: mints } = r); const { results, ...stats } = r; Object.assign(mintRun, stats);
+  } catch (e) { mintRun.error = redact(e?.message || e).slice(0, 160); }
+  say(`Mint accounts on Solana: ${mintRun.read ?? 0} read, ${mintRun.failed ?? 0} failed, ${mintRun.not_asked ?? 0} not asked; ${mintRun.rpc_calls ?? 0} RPC calls.`);
   await runStep('signs', left(), async () => {
     const order = [...still, ...unknown];
     for (const [i, t] of order.entries()) {
@@ -876,8 +900,8 @@ async function main() {
       if (r.status === 404) { signRun.no_info++; continue; }
       const a = r.body?.data?.attributes;
       if (r.status !== 200 || !a || typeof a !== 'object') { signRun.failed++; continue; }
-      t.w = warningFacts(t, a, Date.now(), kinds);
-      if (!['hold', 'ma', 'fa'].some(k => k in t.w)) { t.w = null; signRun.no_info++; continue; }
+      t.w = warningFacts(t, a, Date.now(), kinds, mints.get(t.mint));
+      if (!infoSaid(a)) { t.w = null; signRun.no_info++; continue; }
       ({ ws: t.ws, wu: t.wu } = warningSignsOf(t.w));
       signRun.checked++; if (t.w.np) signRun.facts_from_list++; else signRun.facts_from_multi++;
     }
@@ -928,7 +952,7 @@ async function main() {
     },
     rules: {
       about: 'Rule B as the scene applies it (scripts/fetch-snapshot.mjs, RULES, WARN), checked against data/snapshot.json at the start of the run (scene_check).',
-      ...RULE, warning_thresholds: WARN, liquidity_onchain: ONCHAIN_RULE.text, liquidity_precedence: ONCHAIN_RULE.precedence, liquidity_unpriced_curve: ONCHAIN_RULE.unpriced_curve,
+      ...RULE, warning_thresholds: WARN, authority_onchain: MINT_RULE.text, authority_not_counted: MINT_RULE.not_counted, liquidity_onchain: ONCHAIN_RULE.text, liquidity_precedence: ONCHAIN_RULE.precedence, liquidity_unpriced_curve: ONCHAIN_RULE.unpriced_curve,
       still_trading: 'liquidity known (read on Solana by SHED, or CoinGecko\'s figure where the read failed and it is under the bar, which can only fail a token) at alive_reserve_usd or more, and v24 at volume_24h_usd or more. Trading with liquidity unknown is counted apart (trading_liquidity_unknown), never in m.',
       scene_check: sceneCheck,
     },
@@ -938,7 +962,7 @@ async function main() {
         'A Pump.fun launch: CoinGecko lists a pump-fun pool at the bonding-curve address derived from the mint (the curve is the launch pool); its pool_created_at is the launch time.',
         'v24: tokens/multi volume_usd.h24 (the token, all its pools), believed only up to h24_max_over_candles times its 4-hour candles of the last 28 hours, read as the scene reads them (the token chart, then its pools by address); otherwise its candles of the last 24 hours. No volume_usd.h24: its candles.',
         'Liquidity: every token at the volume bar read on Solana (lib/onchain-liquidity.js, the scene\'s module), judged by judgeLiquidity with SHED\'s remembered reading where data/registry.json holds the token. Pools sent: the curve, CoinGecko\'s main pool and top pools, the pools megafilter listed, the PumpSwap pool derived from the mint, the pool the curve moved to (launchpad_details), the pools the registry remembers, and the token\'s own pool list where it was read.',
-        'Warning signs: the scene\'s four signs and thresholds, on every token trading (still trading and liquidity unknown). They never change m.',
+        'Warning signs: the scene\'s four signs and thresholds, on every token trading (still trading and liquidity unknown). They never change m. The sign authority from the token\'s mint account read on Solana (counts.signs.authority_from; rules.authority_onchain), CoinGecko\'s mint_authority and freeze_authority where that read failed.',
       ],
       left_out_or_different: [
         'Survivors whose trading is all on other dexes (Meteora, Raydium and others) are not found: megafilter is read for pump-fun and pumpswap only. Undercount only.',
@@ -951,7 +975,8 @@ async function main() {
       ],
       launch_count: count.method,
     },
-    counts: { ...counts, liquidity: liqRun, candles: candleRun, signs: { ...signRun, mint_authority_as_sent: Object.fromEntries(kinds.mint), freeze_authority_as_sent: Object.fromEntries(kinds.freeze) },
+    counts: { ...counts, liquidity: liqRun, candles: candleRun, signs: { ...signRun, mint_authority_as_sent: Object.fromEntries(kinds.mint), freeze_authority_as_sent: Object.fromEntries(kinds.freeze), mints: mintRun,
+        authority_from: (ts => ({ on_solana: ts.filter(t => t.w?.ao === 'chain').length, coingecko: ts.filter(t => t.w?.ao === 'coingecko').length, neither: ts.filter(t => !t.w?.ao).length, fixed_fee_not_a_sign: ts.filter(t => t.w?.feefix === 1).length }))([...still, ...unknown].filter(t => Array.isArray(t.ws))) },
       verdict: { launches_in_span: launches.size, judged: judged.length, still_trading: still.length, trading_liquidity_unknown: unknown.length, dropped: judged.length - trading.length, dropped_by_reason: judged.filter(t => t.dropped).reduce((o, t) => (bump(o, t.dropped), o), {}), left_out: leftOutTotal },
       still_trading_by_age: bands(still), trading_liquidity_unknown_by_age: bands(unknown) },
     left_out: { about: 'Launches in the span that could not be judged in full: in no count (neither m nor dropped). By reason; mints for the first 500 of each.', by_reason: leftOut, mints: Object.fromEntries(Object.entries(notJudged).map(([k, v]) => [k, v.slice(0, 500)])) },
