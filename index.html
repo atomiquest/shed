@@ -1630,9 +1630,9 @@ function figLimbs(over=0){const lk=look(),px=k*dpr,D2=Math.PI/180;
   pawLimb(ctx,[[sx,sy],[ex,ey],[wx,wy]],T,{lk,W:q.W||[26,16],mu:[L1*(q.mu?q.mu[0]:.55),q.mu?q.mu[1]:15],r:legR(),seed:(front?1:3)+(sg>0?0:1),px});}}
 // its head, in profile on the neck (the body's outline and scales start there, HD0), as wide as the scene's: a broad skull, round
 // at the back, a deep cheek, a short blunt snout; the lower jaw is its own shape, in skin with its own scales and outline, dropped
-// about its hinge under the eye, so the mouth opens forward along the jaw line: a dusky rose inside with a thick pink tongue on
-// the floor of the mouth (as day geckos' are; their teeth are too small to show, so none are drawn), a thin lighter lip either
-// side, never red or pale. Hex scales in the shades the morph gives the head (each
+// about its hinge under the eye, so the mouth opens forward along the jaw line: seen from the side it is open, what lies behind
+// showing through the gap, with a thick pink tongue on the floor of the mouth (as day geckos' are; their teeth are too small to
+// show, so none are drawn), a thin lighter lip either side, never red or pale. Hex scales in the shades the morph gives the head (each
 // takes the shade of the nearest scale of the head seen from above), the eye with its vertical pupil, lid and ring, the far eye's
 // orbit over the skull, the nostril, the ear opening and the stripe from nostril to eye. part: 'edge', its outline, drawn under
 // the body; 'sil', its shape alone (for the shadow); otherwise the head itself
@@ -1653,8 +1653,8 @@ function figHead(part){if(POSE.head.front)return figFront(part);const H=POSE.hea
  const jawT=()=>{c.translate(hx,hy);c.rotate(jo);c.translate(-hx,-hy)},cj=Math.cos(jo),sj=Math.sin(jo),rot=(x,y)=>[hx+(x-hx)*cj-(y-hy)*sj,hy+(x-hx)*sj+(y-hy)*cj];
  const gape=new Path2D();gape.moveTo(hx,hy);gape.quadraticCurveTo(58,15,78,9);gape.lineTo(...rot(78,9));gape.quadraticCurveTo(...rot(58,15),hx,hy);gape.closePath();
  const edge=lk.dark?lk.edge:tint(lk.edge,.8);
- if(part){if(part==='edge'){c.fillStyle=c.strokeStyle=edge;c.lineWidth=(lk.dark?4:3)/z;c.stroke(far);c.stroke(nk);c.stroke(up);c.stroke(gape)}
-  c.fill(nk);c.fill(up);c.fill(gape);c.save();jawT();if(part==='edge')c.stroke(jw);c.fill(jw);c.restore();c.restore();return}
+ if(part){if(part==='edge'){c.fillStyle=c.strokeStyle=edge;c.lineWidth=(lk.dark?4:3)/z;c.stroke(far);c.stroke(nk);c.stroke(up)}
+  c.fill(nk);c.fill(up);c.save();jawT();if(part==='edge')c.stroke(jw);c.fill(jw);c.restore();c.restore();return}
  // the head's scales as the morph paints them seen from above: s along the head, lat across
  const sN=i0*STEP,ht=[],rr=[];for(let t=0;t<tileN;t++){if(TKD[t]===2)continue;const s=TI[t]*STEP+TDS[t];if(s<sN){ht.push(s,Math.abs(TLT[t]),TSH[t]);rr.push(TRD[t])}}
  rr.sort((a,b)=>a-b);const r=(rr[rr.length>>1]||dBody/S3)/z;
@@ -1665,7 +1665,7 @@ function figHead(part){if(POSE.head.front)return figFront(part);const H=POSE.hea
  c.fillStyle=lk.ring||lk.orbit;c.fill(far);
  scales(nk,-2-R0,-2+R0,-R0,R0);
  const lip=lk.dark?lk.edge:lk.lid;
- if(jo>.02){c.fillStyle=P.mouth;c.fill(gape);c.save();c.clip(gape);jawT();tongue(c,54,8.5,19,5.5,-.04,z);c.restore();
+ if(jo>.02){c.save();c.clip(gape);jawT();tongue(c,54,8.5,19,5.5,-.04,z);c.restore();
   c.save();jawT();scales(jw,20,88,6,38);c.strokeStyle=edge;c.lineWidth=1.5/z;c.stroke(jw);c.strokeStyle=lip;c.lineWidth=2.4/z;c.stroke(lipJ);c.restore()}
  else scales(jw,20,88,6,38);
  scales(up,-26,86,-49,40);
