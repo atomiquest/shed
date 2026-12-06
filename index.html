@@ -160,8 +160,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 @keyframes arrive{from{opacity:0;transform:translateY(6px)}}.stat.arrive{animation:arrive .4s ease-out}
 .stat{margin:0;font-family:Anybody,sans-serif;font-weight:500;font-stretch:90%;font-size:clamp(22px,2.5vw,34px);line-height:1.18;text-wrap:balance;max-width:36ch;font-variant-numeric:tabular-nums}
 /* design edit 48: the stage is no box; its tree fades into the page colour at every edge on the canvas (edgeFade) */
-.stage{position:relative;height:clamp(600px,calc(100vh - 62px),1080px);height:clamp(600px,calc(100svh - 62px),1080px);overflow:hidden;background:var(--bg)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.stage{position:relative;height:clamp(600px,calc(100vh - 62px),1080px);height:clamp(600px,calc(100svh - 62px),1080px);overflow:hidden;overflow:clip;background:var(--bg)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y}
+/* design edit 50: zoom on the scene. A quiet column of three at the stage's top right, kept in view under the bar while the
+   stage is (sticky: the stage clips rather than scrolls, overflow:clip). At 1x a touch scrolls the page and never pinches; zoomed
+   in, one finger pans (touch-action none) and the page scrolls from outside the stage */
+.stage.zoomed canvas{touch-action:none;cursor:grab}.stage.panning canvas{cursor:grabbing!important}
+.zoom{position:sticky;top:calc(var(--barh) + 10px);z-index:3;display:flex;flex-direction:column;gap:2px;width:fit-content;margin:12px 12px 0 auto;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--deep)}
+.zoom button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--mute);font:500 20px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:color .15s}
+.zoom button:hover{color:var(--ink)}.zoom #z1{font-size:13px;font-weight:600}.zoom button[aria-disabled=true]{color:var(--hint);cursor:default}.zoom button:focus-visible{outline-offset:0}
+@media(max-width:860px),(pointer:coarse){.zoom button{width:44px;height:44px}}
 .tip{position:absolute;z-index:2;pointer-events:none;width:max-content;max-width:min(320px,80vw);background:var(--tip);border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.35;transform:translate(-50%,calc(-100% - 16px))}
 .controls{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center}
 .btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--skin);background:var(--skin);color:var(--on-skin);cursor:pointer}
@@ -407,7 +415,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   </section>
  </div>
  <figure class="scene">
-  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="tip" id="tip" hidden></div>
+  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko"><button type="button" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out" title="Zoom out" aria-disabled="true">−</button><button type="button" id="z1" aria-label="Back to whole gecko" title="Back to whole gecko" aria-disabled="true">1×</button><span class="sr" id="zlive" aria-live="polite"></span></div><div class="tip" id="tip" hidden></div>
    <!-- design edit 16: the way into the cards without tapping a scale. A button over the "N still trading" words the end of the
         playback draws by the shoulders; it lists the tokens still trading (and those trading with liquidity unknown), each opening its card -->
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
@@ -791,6 +799,10 @@ const TAIL={rows:3,base:5,ends:7,tip:3,twitch:1,plain:2,notch:2,scatter:150,trie
 // KEEP: ends left lying (CARRY.keep, 2 where they are LONG); BAKE: scales are drawn into layers ("baked scales"); SKV: counts the skins laid out
 let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,gK=Infinity,gS=Infinity,SEGL=[],PL=[],TSS=new Float32Array(0),ND=0,WP=1,B0=0,NEND=1,pileL=0,ELB=null;
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0,wasP=false,lastPlay=0;
+// zoom (design edit 50): KB, OXB, OYB fit the whole scene to the stage (1x); ZM the view, its level z (1, 2 or 4) and its top left
+// corner (x, y) in the stage's own CSS pixels at 1x, g a glide under way; SE the stage's edges in the view's pixels. k, ox and oy
+// are the view's, so everything drawn in scene units is drawn afresh at the zoom, never stretched
+let KB=1,OXB=0,OYB=0,ZF=0;const ZM={z:1,x:0,y:0,g:null},SE={l:0,r:0,t:0,b:0};
 let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,blinkD=.18,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
 /* ---------- hourglass time: playback seconds p and window days, height on the back ---------- */
@@ -1534,14 +1546,28 @@ function leaf(c,x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);c.beginPath
 function barkTex(c,r,bw,bh){
  for(let n=0;n<26;n++){const x=r()*bw,w=8+r()*40,ph=r()*TAU;c.fillStyle=tint([P.barkMid,P.barkLight][n%2],.5+r()*.5);c.beginPath();for(let y=-10;y<=bh+10;y+=16){const xx=x+Math.sin(y/110+ph)*10;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}for(let y=bh+10;y>=-10;y-=16)c.lineTo(x+w+Math.sin(y/110+ph+.6)*10,y);c.fill()}
  for(let n=0;n<110;n++){const fis=n>=96,hi=n>=80&&!fis,x=r()*bw,amp=3+r()*10,ph=r()*TAU;c.strokeStyle=fis?tint(P.barkFissure,.45):hi?tint(P.barkGrain,.25+r()*.2):tint(P.barkFissure,.12+r()*.12);c.lineWidth=fis?1.5+r()*2:.6+r()*1.4;c.beginPath();for(let y=-10;y<=bh+10;y+=12){const xx=x+Math.sin(y/90+ph)*amp;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}}
-function paintBg(c=bgc){const T=treeNow(),r=mul(3);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=T==='palm'?P.palm[0]:T==='bamboo'?P.culm[0]:P.bark;c.fillRect(0,0,W,H);
+// (zoomed in, design edit 50: the tree is painted as at 1x, scaled to the view, so it stays sharp; the fade stays at the view's own
+// edges, a vignette, so the zoomed scene still blends into the page)
+function paintBg(c=bgc){const T=treeNow(),r=mul(3),zm=c===bgc&&!CARD_BG&&ZM.z>1,kz=[k,ox,oy];if(c===bgc&&!CARD_BG){const md=zm?Math.round(Math.min(W,H)*.5*dpr):0,bw=Math.round(W*dpr)+2*md,bh=Math.round(H*dpr)+2*md;if(bg.width!==bw||bg.height!==bh){bg.width=bw;bg.height=bh}BGV={k,ox,oy,m:md/dpr}}
+ if(zm){const z=dpr*ZM.z,md=BGV.m*dpr;c.setTransform(z,0,0,z,dpr*(ox-OXB*ZM.z)+md,dpr*(oy-OYB*ZM.z)+md);k=KB;ox=OXB;oy=OYB}else c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=T==='palm'?P.palm[0]:T==='bamboo'?P.culm[0]:P.bark;c.fillRect(0,0,W,H);
  if(T==='palm'||T==='bamboo')trunkOf(c,r,T);else{
  // bark: bands of the three bark browns, fine wavy grain with a few highlights, dark fissures, leaves at the edges, litter at the foot
  barkTex(c,r,W,H)}
  const Z=Math.min(H,W*1.2);if(T==='bark'&&CARD_BG!=='plant')for(const [x,y,l,w,a,col] of [[-.04,.16,.4,.11,.35,P.leaves[0]],[1.04,.58,.38,.1,2.75,P.leaves[1]]])leaf(c,W*x,H*y,Z*l,Z*w,a,col);
  else treeExtras(c,r,Z,T);
  if(CARD_BG!=='plant'){const gy=oy+(G.ground-70)*k,gr=c.createLinearGradient(0,gy,0,H);gr.addColorStop(0,tint(P.dusk,0));gr.addColorStop(1,tint(P.dusk,.6));c.fillStyle=gr;c.fillRect(0,gy,W,H-gy)}
- if(!CARD_BG)edgeFade(c,W,H,Math.round(W*EDGE.scene))}
+ if(!CARD_BG){if(zm)[k,ox,oy]=kz;else edgeFade(c,W,H,Math.round(W*EDGE.scene))}}
+// zoomed in (design edit 50), the tree is painted for the view and a margin round it (BGV: the view it was painted for, m the
+// margin in CSS pixels), so a pan only lays it at an offset (whole device pixels) until the view leaves the margin; the fade on the
+// view's edges (vgCanvas) goes over it. During a 200 ms glide the tree painted for the larger of the two views is laid scaled, and
+// painted afresh when the glide ends. At 1x the tree with its fade is copied as ever
+let BGV={k:0,ox:0,oy:0,m:0};const vg=document.createElement('canvas');
+function vgCanvas(){if(vg.width!==cv.width||vg.height!==cv.height||vg.dataset.w!==String(W)){vg.width=cv.width;vg.height=cv.height;vg.dataset.w=W;const c=vg.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);edgeFade(c,W,H,Math.round(W*EDGE.scene))}return vg}
+const bgNear=()=>BGV.k===k&&Math.abs(ox-BGV.ox)<BGV.m&&Math.abs(oy-BGV.oy)<BGV.m;
+function bgBlit(){const B=BGV;if(B.k===k&&B.ox===ox&&B.oy===oy&&!B.m)ctx.drawImage(bg,0,0);
+ else if(bgNear())ctx.drawImage(bg,Math.round(dpr*(ox-B.ox-B.m)),Math.round(dpr*(oy-B.oy-B.m)));
+ else{const S=k/B.k;ctx.fillStyle=P.ground;ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(S,0,0,S,dpr*(ox-(B.ox+B.m)*S),dpr*(oy-(B.oy+B.m)*S));ctx.drawImage(bg,0,0);ctx.setTransform(1,0,0,1,0,0)}
+ if(ZM.z>1)ctx.drawImage(vgCanvas(),0,0)}
 /* design edit 48 (atomiquest, 6 Dec): the scene blends into the page. The tree, its leaves and the ground fade into the page colour
    at every edge, so the stage reads as no box: no edge, no rounded corners, the bark keeping its own tone inside. Painted once per
    resize with the tree (no frame cost); the gecko, labels, pile and ants are drawn over it each frame at full contrast. The fade is
@@ -1601,10 +1627,15 @@ function treeExtras(c,r,Z,T){const gy=oy+(G.ground-60)*k,gx0=ox+180*k,gx1=ox+340
   if(!cd){y=gy+(y-gy)*(sy-gy)/(H-gy);const da=Math.cos(a),ds=Math.sin(a),lo=Math.max(0,l*ds)+l*.32*.75*Math.abs(da);y=Math.min(y,sy-lo)}
   leaf(c,x,y,l,l*.32,a,tint(col,tn))}}}
 
+// the view at ZM: kept inside the stage. At 1x k, ox and oy are exactly the whole scene's (KB*1, (OXB-0)*1)
+function zView(){const z=ZM.z;ZM.x=Math.max(0,Math.min(W-W/z,ZM.x));ZM.y=Math.max(0,Math.min(H-H/z,ZM.y));k=KB*z;ox=(OXB-ZM.x)*z;oy=(OYB-ZM.y)*z;
+ // (zoomed in, the view moves in whole device pixels, so a pan keeps every leg's picture (legSprite) on its pixel grid and reuses it)
+ if(z>1){ox=Math.round(ox*dpr)/dpr;oy=Math.round(oy*dpr)/dpr}
+ SE.l=-ZM.x*z;SE.r=(W-ZM.x)*z;SE.t=-ZM.y*z;SE.b=(H-ZM.y)*z;ZF=Math.round(W*.05);pileKey=''}
 function resize(){
  W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.max(1,Math.min(2,devicePixelRatio||1)*DQ);
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
- k=Math.min(W/G.w,H/G.h);ox=(W-G.w*k)/2;oy=(H-G.h*k)/2;pileKey='';
+ KB=Math.min(W/G.w,H/G.h);OXB=(W-G.w*KB)/2;OYB=(H-G.h*KB)/2;zView();
  paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();
 }
 
@@ -1768,7 +1799,7 @@ function legs(){
   if(!front&&!NOLAB){const xs=g.J.map(j=>j[0]),ys=g.J.map(j=>j[1]);for(const t of g.T){const d=t.R-LIMB.padL/2;xs.push(t.x+t.dx*d);ys.push(t.y+t.dy*d)}HLEG[sx<X[i]?0:1]=[Math.min(...xs)-8,Math.min(...ys)-13,Math.max(...xs)+8,Math.max(...ys)+8]}
   if(NOLAB){limbDraw(ctx,g.J,g.T,o);continue}
   // the live scene: the leg at rest as a picture made once (legSprite), turned about the shoulder or hip by its sway
-  const r0=wob?geo(0):g,Dx=(sx*k+ox)*dpr,Dy=(sy*k+oy)*dpr,L=legSprite(slot++,[k,dpr,ox,oy,o.r,tx.toFixed(5),ty.toFixed(5),MORPH?MORPH.seed:''].join(),r0.J,r0.T,o,Dx,Dy);
+  const r0=wob?geo(0):g,Dx=(sx*k+ox)*dpr,Dy=(sy*k+oy)*dpr,L=legSprite(slot++,[k,dpr,ZM.z>1?'':ox,ZM.z>1?'':oy,o.r,tx.toFixed(5),ty.toFixed(5),MORPH?MORPH.seed:''].join(),r0.J,r0.T,o,Dx,Dy);
   ctx.save();ctx.setTransform(1,0,0,1,Dx,Dy);if(wob)ctx.rotate(Math.atan2(g.u[1],g.u[0])-Math.atan2(r0.u[1],r0.u[0]));ctx.drawImage(L.cv,-L.ax,-L.ay);ctx.restore()}}
 // the live scene's legs, each a picture of the leg at rest (key: what it depends on), made in the scene's own pixel grid with
 // the shoulder or hip where it falls within its device pixel (Dx, Dy), so a leg that isn't swaying is copied without resampling.
@@ -2140,8 +2171,8 @@ function shadowUnder(end){if(POSE&&POSE.sh===null)return;const sh=POSE&&POSE.sh|
 let NOLAB=false,CARD='token',WADDR='';
 function draw(){
  HD0=POSE?Math.round(.25*Lb/STEP):0;
- if(BAKE&&!NOLAB)bakeSetup();
- ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{ctx.drawImage(bg,0,0);paintPile();if(pileY<pile.height)ctx.drawImage(pile,0,pileY,pile.width,pile.height-pileY,0,pileY,pile.width,pile.height-pileY)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ if(BAKE&&!NOLAB&&ZM.z===1)bakeSetup();
+ ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{bgBlit();paintPile();if(pileY<pile.height)ctx.drawImage(pile,0,pileY,pile.width,pile.height-pileY,0,pileY,pile.width,pile.height-pileY)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(let i=0;i<N;i++)VIS[i]=0;
  ants();
  // the words by the break plane lie on the bark, under everything that moves: a falling end passes in front of them (qa, 4 Dec)
@@ -2171,6 +2202,9 @@ function draw(){
  // the crack runs across the break plane, a zigzag between the two rows on either side of it
  if(crack>=0){const [bx,by,nx,ny,h]=spAt(fK),w=h+1,zz=Math.min(2.5,dTail*.3);ctx.strokeStyle=tint(P.outline,.95);ctx.lineWidth=1.8+2.4*clamp01((crack-.7)/.3);ctx.beginPath();for(let q=0;q<=Math.round(8*crack);q++){const off=-w+2*w*q/8,z=q%2?zz:-zz,x=bx+nx*off+ny*z,y=by+ny*off-nx*z;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
  {const h=hover>=0?hover:NOLAB?-1:aHL;if(h>=0&&VIS[h]===1){ctx.beginPath();ctx.arc(SX[h],SY[h],Math.max(CS[h]*.75,6/k),0,TAU);ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}}
+ // (zoomed in, design edit 50: the whole view softens into the page at its edges, so a gecko cut by the view's edge still
+ // blends in as the tree does; the words are drawn over it, and kept clear of it)
+ if(ZM.z>1&&!NOLAB){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);edgeFade(ctx,W,H,ZF);ctx.restore()}
  if(!NOLAB)labels();
  if(!NOLAB)aliveSync();
 }
@@ -2338,7 +2372,7 @@ function skinTiles(end){
  // plane), only what has grown on a growing one; and plainer than the tail it grew from, one shade of skin for every scale.
  // The end filling now (beyond SK) reaches a segment further up, into the original tail (design edit 17)
  const bare=end<M-1&&end<=gK+1e-6;
- const bk=BAKE&&!NOLAB,put=(t,s)=>layPut(LAY[TG[t]],TJ[t],s);
+ const bk=BAKE&&!NOLAB&&ZM.z===1,put=(t,s)=>layPut(LAY[TG[t]],TJ[t],s);
  for(let t=0;t<tileN;t++){const n=TI[t],tr=TSS[t]>gS,te=TSS[t]>SK&&TKD[t]===2,lg=bk?TG[t]:0;if(n<HD0)continue;if(tr&&(bare||n>end)){if(lg)put(t,0);continue}const ct=TCUT[t],sh=tr?TAIL.plain:TSH[t],dk=te&&crack>=0;
   // a baked scale (see above): only its state is worked out here, by the same rules as the shapes below. One the shiver of
   // a crack bends, one popping in and one the filter dims on a cracking end are shapes for as long as that lasts
@@ -2456,7 +2490,7 @@ function droppedTail(c2,c,still,cut){
  const rl=still?1:easeOut(clamp01((p-c.drop)/.7)),shr=(t,m)=>cut===undefined?1:Math.max(0,Math.min(1,.3+(cut-m)/4,(cut-m)*STEP/TR0[t])),rad=(t,m)=>(TRD[t]+(TR0[t]-TRD[t])*rl)*.86*shr(t,m);
  // the end the ants are taking apart, where scales are baked (see "baked scales"): its whole scales are in its layer, and
  // only those shrinking at the cut are shapes
- const lay=cut!==undefined&&BAKE&&c2===ctx&&c.K===1?endLayer(c):null;let lj=0;
+ const lay=cut!==undefined&&BAKE&&ZM.z===1&&c2===ctx&&c.K===1?endLayer(c):null;let lj=0;
  for(const t of c.q){const m=TI[t]-iK,i=own.has(t)?own.get(t):-1;
   if(lay){const s=m>e||shr(t,m)<1?0:i<0?1:filter&&toks[i].lp.id!==filter?4:2+(toks[i].j*2|0);layPut(lay,lj++,s);if(s)continue}
   if(m>e)continue;const [x,y]=tailAt(cx,cy,nx,ny,t,rl,iK),r=rad(t,m);if(i>=0&&!still&&c.K===1){SX[i]=x;SY[i]=y;VIS[i]=3}
@@ -2548,7 +2582,7 @@ function antLegs(j,far){const o=j*9,F=ANTF,dy=far?-.6:0,dx=far?.3:0;
   ap(j,hx,.5+dy);ctx.moveTo(AX,AY);ap(j,kx,-1.4+dy);ctx.lineTo(AX,AY);ap(j,fx,fy);ctx.lineTo(AX,AY)}}
 function ants(){
  if(NOLAB||RM||pX===Infinity||DROPS.length<=KEEP)return;
- const tp=p+antOver,v=CARRY.speed,T0=DROPS[0].drop-CARRY.early,xl=-ox/k-24,xr=(W-ox)/k+24;let m=0;
+ const tp=p+antOver,v=CARRY.speed,T0=DROPS[0].drop-CARRY.early,xl=(SE.l-ox)/k-24,xr=(SE.r-ox)/k+24;let m=0;
  for(const c of DROPS){const t=DROPS[c.di+KEEP];if(!t||t.eDrop<=pX||tp<T0||tp>c.e1+20)continue;const n=M-c.iK,na=Math.min(16,PHQ.matches?Math.max(2,Math.round(c.an/2)):c.an),
    xe=c.fx[n-1]<G.w/2?xl:xr;
   // each ant's scale (X, Y), when it takes it (tk), its lanes and climbs, and when it sets out: as late as lets it walk at
@@ -2619,16 +2653,18 @@ function endLabel(){
  // beside it, clear of the curl and of the ends lying below. The words never leave the stage: at its edge they and the
  // lead's end move in (a wallet's tail that curls to the left, on a phone). At the curl's lowest point the lead goes to the side the rest of the tail lies on (qa, 4 Dec: the
  // other side came within 2 px of an end lying there on a 360 px phone)
- const i=Math.min(M-1,Math.round(fK));let mx=0,my=0;for(let j=ib;j<M;j++){mx+=BX[j];my+=BY[j]}mx/=M-ib;my/=M-ib;
+ const i=Math.min(M-1,Math.round(fK));ELB=null;let mx=0,my=0;for(let j=ib;j<M;j++){mx+=BX[j];my+=BY[j]}mx/=M-ib;my/=M-ib;
  let sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,un=uy>.5,
   s=ux<-.15?-1:ux>.15?1:BX[i]<mx?1:-1,dx=un?s*.9:ux,dy=un?.45:uy,ll=(un?34:22)/k,by=BY[i]+uy*h+dy*ll,rt=dx>=0,
   ROOM=roomNow(),dt=`dead ${ROOM===1?'token':'tokens'}`,l1='This end holds',tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)} ${dt}`).width);
+ // (zoomed in, design edit 50: the words stay inside the view, and show only while their break plane is in it)
+ if(ZM.z>1){const vx=ox+ax*k,vy=oy+ay*k;if(vx<ZF||vx>W-ZF||vy<ZF||vy>H-ZF){ctx.textBaseline='alphabetic';return}}
  // where the two lines would leave no lead between the tail and the stage's edge (a 320 px phone), the count breaks before
  // "dead tokens": three narrower lines, so the words stay clear of the tail with a lead to it (atomiquest, 6 Dec)
- const sp=rt?(W-ox-4)/k-(BX[i]+ux*h):BX[i]+ux*h-(4-ox)/k,w3=sp-tw-5/k<4/k;if(w3)tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)}`).width,ctx.measureText(dt).width);
+ const zl=ZM.z>1?ZF:SE.l,zr=ZM.z>1?W-ZF:SE.r,sp=rt?(zr-ox-4)/k-(BX[i]+ux*h):BX[i]+ux*h-(zl+4-ox)/k,w3=sp-tw-5/k<4/k;if(w3)tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)}`).width,ctx.measureText(dt).width);
  const hh=fs*(w3?1.95:1.3);
  let nh=0;for(const j of cycList[curCyc]||[])if(p>=arrT(j))nh++;const n2=`${fmt(Math.min(nh,ROOM))} of ${fmt(ROOM)}`,ln=w3?[l1,n2,dt]:[l1,`${n2} ${dt}`];
- let bx=BX[i]+ux*h+dx*ll;if(rt)bx=Math.min(bx,(W-ox-4)/k-tw-5/k);else bx=Math.max(bx,(4-ox)/k+tw+5/k);
+ let bx=BX[i]+ux*h+dx*ll;if(rt)bx=Math.min(bx,(zr-ox-4)/k-tw-5/k);else bx=Math.max(bx,(zl+4-ox)/k+tw+5/k);
  // a plane just below the hind legs (design edit 23) would put the words under the foot on that side: they step down below it, the lead slanting to the plane
  {const L=HLEG[rt?1:0];if(L){const x0=rt?bx:bx-tw-5/k,x1=rt?bx+tw+5/k:bx,t0=by-hh,t1=by+hh;if(x1>L[0]&&x0<L[2]&&t1>L[1]-4/k&&t0<L[3]+8/k)by=Math.max(by,L[3]+8/k+hh)}}
  ctx.strokeStyle=tint(P.mute,.55);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
@@ -2640,8 +2676,11 @@ function labels(){
  const halo=(txt,x,y)=>{ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
  // the ruler on the left: what each band line means, read from the top down (on phones "At launch" gives way to "1 hour")
  let yl=-1e9;for(let q=BANDS.length-1;q>=0;q--){const txt=BANDS[q][1];const f=(q?bandS(q):sHip())/STEP,i=Math.round(f),a=Math.min(M-2,Math.floor(f)),xl=Math.min(LXa[i],RXa[i]),y=Y[a]+(Y[a+1]-Y[a])*(f-a);if(y-yl<fs*1.35)continue;yl=y;
-  ctx.strokeStyle=tint(P.mute,.3);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(x0+6/k,y);ctx.lineTo(xl-3,y);ctx.stroke();
-  ctx.textAlign='right';ctx.fillStyle=tint(P.mute,.95);halo(txt,x0,y)}
+  // (zoomed in, design edit 50: the words keep their size and stay at the view's left edge while their line has room to reach
+  // the gecko; where it hasn't, they step aside, and the band line itself still marks the age)
+  let xa=x0;if(ZM.z>1){xa=Math.max(x0,(ZF+4-ox)/k+ctx.measureText(txt).width);if(xl-3-(xa+6/k)<14/k)continue}
+  ctx.strokeStyle=tint(P.mute,.3);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(xa+6/k,y);ctx.lineTo(xl-3,y);ctx.stroke();
+  ctx.textAlign='right';ctx.fillStyle=tint(P.mute,.95);halo(txt,xa,y)}
  ctx.textAlign='left';
  // the end beat: still trading next to the shoulders, dropped off next to the pile
  // The still-trading bracket (design edit 24): it spans the survivors' whole marks as drawn (own scale and ring: CS, MKS), its round-ended
@@ -2658,17 +2697,20 @@ function labels(){
   let w=Math.max(wN,ctx.measureText('still trading').width);if(au)w=Math.max(w,ctx.measureText(`+ ${fmt(au)} trading,`).width,ctx.measureText('liquidity unknown').width);
   if(hint){ctx.font=`600 ${13/k}px Figtree, sans-serif`;w=Math.max(w,ctx.measureText('See which').width)}
   const hb=big*.85+small*(au?4.8:1.8),hw=hb+(hint?20/k:0);
-  let xb=G.w/2+96;xb=Math.min(xb,(W-6-ox)/k-w-gap);const xw=xb+gap;
+  let xb=G.w/2+96;xb=Math.min(xb,(SE.r-6-ox)/k-w-gap);const xw=xb+gap;
   const span=hint&&y1>=y0,ba=span&&rg>=0?1:a;
   const g=span&&!RM&&pX!==Infinity&&rg>=0&&rg!==Infinity?easeOut(clamp01(rg/BRK.draw)):1;
-  if(span&&ba>0&&g>.01){const tk=BRK.tick/k,L=2*tk+(y1-y0);
+  let top=span?(y0+y1)/2-hw/2:G.h*.25+big*.35-big*.85;top=Math.max((SE.t+6-oy)/k,Math.min(top,(SE.b-6-oy)/k-Math.max(hw,44/k)));
+  // (zoomed in, design edit 50: the words and their bracket show only where the words fit the view, clear of its zoom buttons)
+  const zh=ZM.z>1&&!zFits(ox+xw*k,oy+top*k,ox+(xw+w)*k,oy+(top+hw)*k);
+  if(span&&ba>0&&g>.01&&!zh){const tk=BRK.tick/k,L=2*tk+(y1-y0);
    ctx.save();ctx.globalAlpha=ba;ctx.strokeStyle=aHot?P.skinLight:tint(P.ink,.55);ctx.lineWidth=(aHot?2.25:1.75)/k;ctx.lineCap='round';ctx.lineJoin='round';
    if(g<1)ctx.setLineDash([L*g,L+1]);ctx.beginPath();ctx.moveTo(xb-tk,y0);ctx.lineTo(xb,y0);ctx.lineTo(xb,y1);ctx.lineTo(xb-tk,y1);ctx.stroke();ctx.restore()}
   if(a>0){ctx.save();ctx.translate(0,RM?0:(1-easeOut(a))*6/k);ctx.globalAlpha=a;
-  let top=span?(y0+y1)/2-hw/2:G.h*.25+big*.35-big*.85;top=Math.max((6-oy)/k,Math.min(top,(H-6-oy)/k-Math.max(hw,44/k)));
+  if(zh)ALV=null;else{
   const yt=top+big*.85-big*.35;ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xw,yt+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;
   ALV={a,al,au,yn,x0:xw,x1:xw+w,y0:top,y1:top+hb,yb:span?y1:top,xb};
-  ctx.fillStyle=P.mute;halo('still trading',xw,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xw,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xw,yt+big*.35+small*4.3)}
+  ctx.fillStyle=P.mute;halo('still trading',xw,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xw,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xw,yt+big*.35+small*4.3)}}
   const xr=G.w/2+104;
   // the dead are counted where they are: by the pile when a tail lies at the foot of the tree, and beside the tail that still holds them all when
   // none has been dropped (design edit 7: a view with fewer dead than a tail holds, the last day, used to count them by empty ground). The bracket
@@ -2680,8 +2722,10 @@ function labels(){
   // own words; SHED's wording around the count, never a figure or the "dropped off" label itself)
   if(pileTop<G.ground){const side=pileL>G.w*.3,px=side?pileL-16/k:16,shd=MODE==='wallet'||!PERD?'Shed so far':`Shed ${PERD.ph}`,hl=small*1.35;let ya=side?G.ground-32/k:pileTop-30/k,yb=side?G.ground-14/k:pileTop-12/k;if(side)ctx.textAlign='right';
    else if(ELB){ctx.font=`600 ${big}px Anybody, sans-serif`;let wc=ctx.measureText(fmt(n-al-au-yn)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;wc=Math.max(wc,ctx.measureText('dropped off').width,ctx.measureText(shd).width);if(ELB[0]<px+wc+8/k&&ELB[2]>px-8/k&&ELB[3]+10/k>ya-big*.75-hl&&ELB[1]<yb){const d=ELB[3]+10/k+big*.75+hl-ya;ya+=d;yb+=d}}
-   ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo(shd,px,ya-big*.75-small*.45);
-   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au-yn),px,ya);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',px,yb);ctx.textAlign='left'}
+   // (zoomed in: only where the count fits the view)
+   let zp=true;if(ZM.z>1){ctx.font=`600 ${big}px Anybody, sans-serif`;let wq=ctx.measureText(fmt(n-al-au-yn)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;wq=Math.max(wq,ctx.measureText('dropped off').width,ctx.measureText(shd).width);const qa=side?px-wq:px;zp=zFits(ox+qa*k,oy+(ya-big*.75-small*1.2)*k,ox+(qa+wq)*k,oy+(yb+small*.4)*k)}
+   if(zp){ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo(shd,px,ya-big*.75-small*.45);
+   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au-yn),px,ya);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',px,yb)}ctx.textAlign='left'}
   else{let yc=1e9;for(let j=ib;j<M;j++)if(Math.max(LXa[j],RXa[j])>xr-40)yc=Math.min(yc,LYa[j],RYa[j]);const ya=Y[ib]+8/k,yb=Math.max(ya+big+small*1.6,Math.min(yc,Y[M-1])-16/k);
    ctx.strokeStyle=tint(P.pale,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,ya);ctx.lineTo(xr-8,ya);ctx.lineTo(xr-8,yb);ctx.lineTo(xr-14,yb);ctx.stroke();
    ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au-yn),xr,ya+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',xr,ya+big*.35+small*1.3)}
@@ -3520,7 +3564,7 @@ let ALV=null,aHL=-1,aKey='',aPos='',aHot=false;
 const aliveBtn=$('#alive'),alist=$('#alist');
 // what the button counts (aKey) and where it sits (aPos) are kept apart: the gecko's breathing moves the back by a pixel, and that
 // only moves the button and an open list; a change in the counts, the launchpad picked or the view closes the list (QA of pick 7)
-function aliveSync(){const v=ALV&&ALV.a>=.5&&G?ALV:null;
+function aliveSync(){const v=ALV&&ALV.a>=.5&&G&&(ZM.z===1||ox+ALV.x0*k>=0&&ox+ALV.x1*k<=W&&oy+ALV.y0*k>=0&&oy+ALV.y1*k+20<=H)?ALV:null;
  // the bracket brightens with "See which" while the button is hovered or its list open (design edit 24)
  aHot=!!v&&!aliveBtn.hidden&&(aliveBtn.matches(':hover')||aliveBtn.getAttribute('aria-expanded')==='true');
  const key=v?[v.al,v.au,filter,MODE,N].join():'',pos=v?[Math.round(ox+v.x0*k),Math.round(oy+v.y0*k),Math.round((v.x1-v.x0)*k),Math.round((v.y1-v.y0)*k),Math.round(oy+v.yb*k)].join():'';
@@ -3560,6 +3604,51 @@ stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr
  if(hover>=0){const t=toks[hover];tip.textContent=`${cash(t.tick)} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true});
 stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
 cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
+/* ---------- zoom (design edit 50, atomiquest, 6 Dec) ----------
+   To see the scales and their motion up close: 1x, 2x and 4x from the buttons at the stage's corner, a double-click or double-tap
+   on a spot, or "+", "-" and "0" while the scene has focus (arrow keys pan). Zoomed in, a drag pans, the view kept inside the stage.
+   The scene is drawn afresh at the zoom (zView: k, ox and oy are the view's), only what is in view, so scales stay sharp; the
+   tree is painted at the zoom too, its fade on the view's edges. The wheel and page scroll never zoom; a touch never pinches.
+   A changed period, a wallet, Back and the sample wallet go back to 1x (useData); cards are drawn at their own scale as ever */
+const ZL=[1,2,4],zoomEl=$('#zoom'),zin=$('#zin'),zout=$('#zout'),z1b=$('#z1'),zlive=$('#zlive');let zDrag=null,zEat=false,zTap=null,zPend=false,zPT='mouse';
+const zAim=()=>ZM.g?ZM.g.b.z:ZM.z;
+// whether a box of words (view pixels) fits the zoomed view: clear of its soft edge and of the zoom buttons (ZR, their box on the
+// stage, which moves as they stick under the bar)
+let ZR=null;for(const t of ['scroll','resize'])addEventListener(t,()=>{ZR=null},{passive:true});
+function zFits(a,b,c,d){const m=ZF*.6;if(a<m||b<m||c>W-m||d>H-m)return false;
+ if(!ZR){const r=zoomEl.getBoundingClientRect(),q=stage.getBoundingClientRect();ZR=[r.left-q.left-6,r.top-q.top-6,r.right-q.left+6,r.bottom-q.top+6]}return c<ZR[0]||a>ZR[2]||d<ZR[1]||b>ZR[3]}
+function zUI(say){const z=zAim();zin.setAttribute('aria-disabled',String(z>=4));for(const b of [zout,z1b])b.setAttribute('aria-disabled',String(z<=1));
+ stage.classList.toggle('zoomed',z>1);if(say)zlive.textContent=z>1?`Zoomed in ${z}×`:'Whole gecko'}
+function zApply(){zView();hover=-1;tip.hidden=true;if(ZM.g||(ZM.z>1?bgNear():BGV.k===k&&BGV.ox===ox&&BGV.oy===oy))return;paintBg()}
+// to level z, the point (px, py) of the view (CSS pixels) staying where it is; with motion a 200 ms glide (zFrame), else a jump
+function zTo(z,px,py){z=Math.max(1,Math.min(4,z));const X=ZM.x+px/ZM.z,Y=ZM.y+py/ZM.z,a={z:ZM.z,x:ZM.x,y:ZM.y},b={z,x:Math.max(0,Math.min(W-W/z,X-px/z)),y:Math.max(0,Math.min(H-H/z,Y-py/z))};
+ ZM.g=null;zDrag=null;stage.classList.remove('panning');
+ if(b.z!==a.z||b.x!==a.x||b.y!==a.y){if(RM){Object.assign(ZM,b);zApply()}else{ZM.g={a,b,t0:performance.now()};if(b.z<a.z){Object.assign(ZM,b);zView();paintBg();Object.assign(ZM,a);zView()}}}
+ zUI(true)}
+// each frame: the glide (the view's box moves straight from one to the other, so the point kept stays put) or a pan's last move
+function zFrame(now){const g=ZM.g;zPend=false;if(g){const u=Math.min(1,(now-g.t0)/200),e=1-(1-u)**3,{a,b}=g,w=W/a.z+(W/b.z-W/a.z)*e;
+ if(u>=1){ZM.z=b.z;ZM.x=b.x;ZM.y=b.y;ZM.g=null}else{ZM.z=W/w;ZM.x=a.x+(b.x-a.x)*e;ZM.y=a.y+(b.y-a.y)*e}}zApply()}
+// the middle of the part of the stage on screen (under the bar), in the view's pixels: where the buttons and keys zoom
+function zMid(){const r=stage.getBoundingClientRect(),t=Math.max(r.top,$('#bar').getBoundingClientRect().bottom),b=Math.min(r.bottom,innerHeight);return[W/2,b>t+40?(t+b)/2-r.top:H/2]}
+const zStep=d=>{const z=zAim(),[px,py]=zMid();zTo(d>0?ZL.find(l=>l>z)||4:d<0?[...ZL].reverse().find(l=>l<z)||1:1,px,py)};
+zin.addEventListener('click',()=>{if(zAim()<4)zStep(1)});zout.addEventListener('click',()=>{if(zAim()>1)zStep(-1)});z1b.addEventListener('click',()=>{if(zAim()>1)zStep(0)});
+stage.addEventListener('keydown',e=>{if(e.target!==cv&&!zoomEl.contains(e.target)||e.altKey||e.ctrlKey||e.metaKey)return;const q=e.key;
+ if(q==='+'||q==='=')zStep(1);else if(q==='-'||q==='_'||q==='−')zStep(-1);else if(q==='0')zStep(0);
+ else if(e.target===cv&&ZM.z>1&&!ZM.g&&/^Arrow/.test(q)){const s=.2/ZM.z;if(q==='ArrowLeft')ZM.x-=W*s;if(q==='ArrowRight')ZM.x+=W*s;if(q==='ArrowUp')ZM.y-=H*s;if(q==='ArrowDown')ZM.y+=H*s;zPend=true}
+ else return;e.preventDefault()});
+// a drag pans while zoomed in (past a few pixels, so a click or tap still picks a scale); the click that ends a drag picks nothing
+cv.addEventListener('pointerdown',e=>{zEat=false;zPT=e.pointerType;if(ZM.z>1&&!ZM.g&&e.isPrimary&&e.button===0)zDrag={id:e.pointerId,cx:e.clientX,cy:e.clientY,x:ZM.x,y:ZM.y,on:false}});
+stage.addEventListener('pointermove',e=>{const d=zDrag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.cx,dy=e.clientY-d.cy;
+ if(!d.on){if(Math.hypot(dx,dy)<(e.pointerType==='mouse'?4:8))return;d.on=true;try{cv.setPointerCapture(d.id)}catch(x){}stage.classList.add('panning')}
+ ZM.x=d.x-dx/ZM.z;ZM.y=d.y-dy/ZM.z;zPend=true;e.stopPropagation()},true);
+for(const t of ['pointerup','pointercancel'])addEventListener(t,e=>{const d=zDrag;if(!d||e.pointerId!==d.id)return;zDrag=null;stage.classList.remove('panning');if(d.on){zEat=t==='pointerup';if(ZM.z>1&&!ZM.g&&Math.max(Math.abs(ox-BGV.ox),Math.abs(oy-BGV.oy))>BGV.m/3)paintBg()}},true);
+// a second click or tap within 280 ms and a few pixels zooms in there; so below 4x a click on a scale opens its card once that
+// has passed (the token picked where the click was). At 4x there is nothing to zoom to and the card opens at once
+stage.addEventListener('click',e=>{if(e.target!==cv)return;if(zEat){zEat=false;e.stopPropagation();return}if(!G)return;
+ const now=performance.now(),[mx,my]=local(e),tch=zPT!=='mouse';
+ if(zTap&&now-zTap.t<280&&Math.hypot(mx-zTap.x,my-zTap.y)<(tch?32:12)){clearTimeout(zTap.tm);zTap=null;e.stopPropagation();if(zAim()<4)zTo(ZL.find(l=>l>zAim()),mx,my);return}
+ if(zTap)clearTimeout(zTap.tm);zTap=null;if(zAim()>=4)return;
+ const h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);e.stopPropagation();zTap={t:now,x:mx,y:my,tm:setTimeout(()=>{zTap=null;if(h>=0){tip.hidden=true;openCard(h)}},280)}},true);
 play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=0;T=0;slider.value=0;pX=-Infinity}else if(pX===Infinity)pX=p;if(RM)pX=Infinity;playing=true}started=true;label()});
 // a scrub seats the tokens afresh (design edit 7), so a moment looks the same however the visitor got to it
 slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;tokTile.fill(-1);T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
@@ -3930,7 +4019,7 @@ function useData(list,days,t0){
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
  slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny);$('#lgn').hidden=!toks.some(t=>t.ny);
  setLede();capSrc();$('#closer').hidden=MODE==='wallet';lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
- srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
+ srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;if(ZM.z>1||ZM.g){ZM.z=1;ZM.x=ZM.y=0;ZM.g=null;zDrag=null;zUI(true)}resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
   const D=dd?Math.max(L+.05*DAYMS,Math.min(now-.1*DAYMS,L+Math.max(.1,Math.pow(r(),3)*40)*DAYMS)):null;
@@ -4068,6 +4157,7 @@ function frame(now){
  if(playing&&!wasP&&DQ===1&&W<640&&(devicePixelRatio||1)>=2&&p<P_END-3){DQ=.75;slowN=0;resize()}wasP=playing;
  if(playing&&!document.hidden){slowN=ms>36&&ms<250?slowN+1:Math.max(0,slowN-1);const base=Math.min(2,devicePixelRatio||1);if(slowN>20&&base*DQ>1&&p<P_END-3){DQ=Math.max(1/base,DQ-.25);slowN=0;resize()}}
  else if(DQ<1&&now-lastPlay>1000){DQ=1;slowN=0;resize()}
+ if(ZM.g||zPend)zFrame(now);
  if(G){
   if(!RM)time+=dt;
   if(playing){if(!RM&&p<P_END-.1&&p+dt>=P_END-.1){blinkT=time;blinkD=.35;nextBlink=time+3}p=Math.min(P_END,p+dt);T=Math.min(DAYS,dOf(p));slider.value=T;if(p>=P_END){playing=false;label()}}
