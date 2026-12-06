@@ -3475,7 +3475,7 @@ async function lookup(raw,own=false){
  if(navigator.onLine===false){wst.textContent="You seem to be offline. Check your connection and try again.";return}
  window.gcEvent&&window.gcEvent('wallet-lookup');
  wst.textContent='Growing a new tail… Reading the wallet and checking each token with CoinGecko usually takes under 30 seconds.';
- const ac=typeof AbortController==='function'?new AbortController():null,slow=setTimeout(()=>{if(me===LOOK)wst.textContent='Still checking. Wallets with many tokens take longer; this stops after 45 seconds.'},12000),stop=setTimeout(()=>ac&&ac.abort(),45000);
+ const ac=typeof AbortController==='function'?new AbortController():null,slow=setTimeout(()=>{if(me===LOOK)wst.textContent='Still checking. Wallets with many tokens take longer; this stops after about a minute.'},12000),stop=setTimeout(()=>ac&&ac.abort(),65000);
  try{const r=await fetch('/api/wallet?address='+encodeURIComponent(addr),ac?{signal:ac.signal}:{});let j=null;try{j=await r.json()}catch(e){}
   if(me!==LOOK)return;
   if(!r.ok||!j){wst.textContent=j&&j.error?String(j.error):r.status===404?OFFLINE:"Couldn't read that wallet right now. Try again in a minute.";demo.hidden=false;return}

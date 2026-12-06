@@ -72,8 +72,9 @@ const RULES = {
   drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; now if only liquidity fails',
 };
 const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 }; // the pale phase before a scale falls (as the script)
-// Work caps, so a big wallet answers within about 20 seconds even when CoinGecko is slow (the page says "up to 30
-// seconds"). Every cap that bites is reported in `capped`.
+// Work caps, so a big wallet answers within about 55 seconds even when CoinGecko is slow: the function may run 60
+// (vercel.json, design edit 38.2; it was 30, with these at 15 and 21, before Vercel Pro), and the page waits 65.
+// Every cap that bites is reported in `capped`.
 const LIMITS = {
   lookup: 300,       // tokens checked with tokens/multi (30 a call): likely launchpad tokens first, then the most recent
   listed: 40,        // launchpad tokens judged on their candles and returned, newest first
@@ -84,8 +85,8 @@ const LIMITS = {
   rpc_bytes: 24e6,   // about 40,000 token accounts
   rpc_ms: 6000,
   history_ms: 6000,  // the PnL and trades reads give up after this long (the RPC read is the fallback)
-  start_by_ms: 15000, // no new candle reads after this long
-  total_ms: 21000,   // no CoinGecko call runs past this
+  start_by_ms: 45000, // no new candle reads after this long
+  total_ms: 51000,   // no CoinGecko call runs past this
   parallel: 12,
   call_ms: 8000,
   // The read of pool reserves on Solana (chainStep), run beside the candle reads, never in their way:
