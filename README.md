@@ -2,25 +2,11 @@
 
 **The long tail doesn't last long.**
 
-Each scale is one Solana launchpad token.
+Solana launchpads make new tokens all day. Trending pages show the ones that took off, so nobody sees what usually happens: most launches soon stop trading. SHED draws the rest as a gecko clinging to a tree. Each scale is one Solana launchpad token: it climbs the back while the token trades and falls into the tail when it stops.
 
-Live: https://shedgecko.app
+Live: https://shedgecko.app (shedgecko.vercel.app still serves the same site)
 
-Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Data & Media track). All of SHED was built from 1 December 2026 onwards.
-
-## The problem
-
-Solana launchpads make new tokens all day. Trending pages, screenshots and friends show the ones that took off, so nobody sees what usually happens: most launches soon stop trading. SHED can't follow every launch, so it follows a sample: since 4 Dec, up to 6 launches an hour on each of five launchpads, picked at random times in the hour, never by how they did. It follows each one from its first days and shows what became of it, the dead included.
-
-In a random sample of 1,000 Pump.fun launches from 25 to 31 Oct, 7 were still trading a day after launch by SHED's rule, judged by trading alone: unlike the launches SHED follows, they were not tested for liquidity at their 24-hour mark. The page never gives one rate for all launchpads together.
-
-The whole method, every caveat and every count is in [docs/METHOD.md](docs/METHOD.md).
-
-## Why a gecko
-
-A gecko can drop its tail to escape. The tail snaps at built-in weak points, keeps wriggling to fool the hunter, and grows back shorter. Launchpad tokens go the same way: most drop off within a day, some keep twitching with small trades after they fall, and new ones grow every hour.
-
-The biology, with its sources: [docs/research/tail-anatomy.md](docs/research/tail-anatomy.md).
+Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Data & Media track), from 1 December 2026 onwards.
 
 ## Run it locally
 
@@ -33,9 +19,9 @@ cp .env.example .env          # keys go in .env, and nowhere else
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-**Wallet lookups and token logos** need the `api/` functions: run `npx vercel dev` instead of the static server. It needs a Vercel account, so run `npx vercel login` first; the first `npx vercel dev` then asks to link the folder to a Vercel project of your own.
+**Wallet lookups and token logos** need the `api/` functions: run `npx vercel login`, then `npx vercel dev` instead of the static server; its first run links the folder to a Vercel project of your own.
 
-**The data script** needs a CoinGecko API key on the Analyst plan or above in `.env` (the onchain megafilter endpoint needs it). For a quick test:
+**The data script** needs a CoinGecko API key on the Analyst plan or above in `.env` (the onchain megafilter endpoint needs it). A quick test:
 
 ```bash
 node scripts/fetch-snapshot.mjs --limit 40          # about 50 to 100 calls; writes a small data/snapshot.json
@@ -44,46 +30,61 @@ git checkout data/snapshot.json data/snapshot-cards # brings back the full data 
 
 A full run is `node scripts/fetch-snapshot.mjs`; its cost is in [METHOD.md](docs/METHOD.md#running-it-the-details).
 
-**Solana RPC.** `SOLANA_RPC_URL` in `.env` is optional. Any Solana RPC works for the wallet lookups and the data script's pool reads; empty means the public mainnet RPC. `scripts/sample-30day.mjs` (the October sample) needs a Helius URL, set in the environment, because it lists Meteora DBC and Raydium LaunchLab launches with Helius's `getTransactionsForAddress`; without one it lists Pump.fun only, through the public RPC. An RPC URL can hold a key: treat it like the CoinGecko key.
+**Solana RPC.** `SOLANA_RPC_URL` is optional: any Solana RPC works, and empty means the public mainnet RPC. It can hold a key, so treat it like the CoinGecko key. The October sample's script needs a Helius URL ([details](docs/METHOD.md#running-it-the-details)).
 
-Without `data/snapshot.json` the page runs on clearly labelled made-up sample data. Hosting, the data refresh and visit counting: [How it is deployed](docs/METHOD.md#how-it-is-deployed).
+Without `data/snapshot.json` the page runs on made-up sample data, labelled as sample. Hosting and the data refresh: [How it is deployed](docs/METHOD.md#how-it-is-deployed).
+
+## What SHED follows
+
+SHED can't follow every launch, so it follows a sample: up to 6 launches an hour on each of five launchpads (2 until 4 Dec), never picked by how they did. Since 3 Dec each is picked at a random time in its hour, and only those picks count toward day-one figures; some earlier ones were the newest of their hour, and the earliest hours hold fewer.
+
+In a random sample of 1,000 Pump.fun launches from 25 to 31 Oct, listed from Solana so the dead are in it, 7 were still trading a day after launch, judged by trading alone. The page never gives one rate for all launchpads together.
+
+Why a gecko: a gecko can drop its tail to escape, and grows it back ([the biology](docs/research/tail-anatomy.md)).
 
 ## The page
 
-- **Top bar.** Links to each section, "Code on GitHub" and "Check your wallet".
-- **The scene.** A gecko clings head-up to a tree; each scale is a launch SHED follows. A scale climbs the back while its token trades, turns pale and loosens shortly before it stops, then falls into the tail. A tail end full of the dead breaks off into a pile at the foot of the tree. The launches play back by themselves; pick the last day, week or 2 weeks.
-- **What SHED found.** Five findings, one sentence each, every figure computed from the data files.
-- **Survival by launchpad.** Two tabs. "Launches SHED follows": each launchpad's share still trading a day after launch (a week, once each has 100 launches a week old), with its sample size and 95% range; click a row to light up its scales. "October, a month later": 1-, 7- and 30-day survival from a random sample of one past week, listed from Solana so the dead are in it.
-- **How we count.** Every rule and caveat once, in folds.
+- **Top bar.** Links to the sections, "Code on GitHub" and "Check your wallet".
+- **The scene.** Each scale climbs the gecko's back while its token trades, turns pale shortly before it stops, then falls into the tail. A tail end full of the dead breaks off into a pile at the foot of the tree. Pick the last day or week, and 2 weeks once the data covers 14 days (about 10 Dec).
+- **What SHED found.** Five findings: all of Pump.fun since 1 Nov, day one by launchpad, a looser rule, liquidity at the 24-hour mark, and the October week.
+- **Survival by launchpad.** "Launches SHED follows": each launchpad's share still trading a day after launch (a week, once each has 100 launches a week old), with its sample size and 95% range. "October, a month later": 1-, 7- and 30-day survival from one past week, listed from Solana.
+- **How we count.** Every rule and caveat once, in folds. "The data" links the four files the page reads (`data/snapshot.json`, `data/census.json`, `data/sample-30day-summary.json`, `data/coverage.json`) and this repo.
 - **Built with.** The CoinGecko endpoints, the Solana reads, the code.
-- **The wallet check.** Connect a wallet or paste an address, and the gecko becomes that wallet's: what's still trading, what stopped, the SOL left in rent deposits and, once it has enough launches, the wallet beside SHED's launches on the same launchpads.
-- **The cards.** Every scale opens a token card. Token, wallet and gecko cards can be shared on X or saved as 1,200 × 630 pictures, each with the attribution.
+- **The wallet check.** Connect a wallet or paste an address: the gecko becomes that wallet's, with what's still trading, what stopped and the SOL left in rent deposits.
+- **The cards.** Token, wallet and gecko cards can be shared on X or saved as pictures, each with the attribution. The wallet card shows no address.
 
-The page in full detail: [What you can do](docs/METHOD.md#what-you-can-do).
+## The method in brief
+
+The whole method, every caveat and every count: [docs/METHOD.md](docs/METHOD.md).
+
+- **Still trading** (SHED's label): a pool holds at least $5,000, read on Solana by SHED, and at least $5,000 traded in the last 24 hours. A failed read never counts as a pass.
+- **Fair survival.** CoinGecko's launch listings drop dead pools after about a week, so survival figures use only launches followed from birth (since 1 Dec) or under a week old when first sampled. 30-day figures can't start before 31 Dec.
+- **Warning signs.** Four plain facts, never a score; one is the authority sign, and it now comes from the chain. SHED reads each token's mint account on Solana (`lib/onchain-mint.js`) for its mint and freeze authority, in place of CoinGecko's fields, which stand in only where the read fails. Token-2022 settings that let someone tax, block or take transfers count toward the same sign: a transfer fee while its fee authority is set, a transfer hook, a permanent delegate, accounts frozen by default, pausable. A fee no one can change is shown on the card as a plain fact, not a sign. Wording: the page's "Warning signs" fold; [details](docs/METHOD.md#warning-signs).
+- **The warning-sign recheck.** The census of 4 Dec found 280 Pump.fun launches still trading. A hand-run workflow (`census-recheck.yml`), not before 11 Dec, 21:41 UTC, judges them again by the same rule, with signs and without; the page shows one line whatever it finds. Not run yet ([details](docs/METHOD.md#do-the-signs-tell-who-lasts-the-recheck)).
 
 ## Screenshots
 
-From the 5 Dec 2026, 07:42 UTC snapshot, taken with reduced motion by `node scripts/screenshots.mjs`. The live page has newer figures.
+**Placeholders: retake after the final look.** From the 5 Dec 2026, 07:42 UTC snapshot (`node scripts/screenshots.mjs`, reduced motion); the page has changed since. The GIF and the video clip come after the final look too.
 
-![The page at 1,440 px wide at the end of the playback, from the top bar down to the legend and the attribution. Left: the wordmark, the problem line, the sentence on what a scale is, the closing sentence "Last week: of 3,966 launches SHED followed, 3,961 dropped off; 5 still trading.", "Share this gecko", the Replay button, the period picker on "Last week", the timeline with its deep red bars, the line on how launches are picked and the data's time, and the wallet check. Right: the gecko head-up on a bark tree, a few deep red scales on its back between the age bands, the tail pale with the dead, two dropped tail ends lying at the foot of the tree, and under the scene the legend, the line saying the labels are SHED's, and "On-chain data powered by" with the GeckoTerminal lockup](docs/screenshots/end-1440.png)
+![The end of the playback at 1,440 px wide: the closing sentence and the wallet check on the left; the gecko, its pale tail, dropped tail ends and the GeckoTerminal lockup on the right](docs/screenshots/end-1440.png)
 
-*The end of the playback at 1,440 px wide: the whole first screen, the scene down to the pile of dropped tail ends, the legend and the attribution under it.*
+*The end of the playback, 1,440 px wide.*
 
-![The "What SHED found" section at 1,440 px wide: four findings, two by two, each a sentence with a note under it. Pump.fun launches since 1 Nov and how many still traded on 4 Dec; the range of day-one survival across the launches SHED followed, depending on the launchpad; the looser rule's count beside SHED's; and the 1,000 October Pump.fun launches, of which 1 was still trading 30 days later. Under them, the line saying the labels are SHED's, a How we count link, and "On-chain data powered by" with the GeckoTerminal lockup](docs/screenshots/findings-1440.png)
+![The "What SHED found" section on 5 Dec: four findings, two by two](docs/screenshots/findings-1440.png)
 
-*"What SHED found" at 1,440 px wide: the four findings, every figure computed by the page from the data files.*
+*"What SHED found", before the fifth finding was added.*
 
-![A token card for $XTEN, a launch that dropped off: its launchpad and launch date, its peak 4-hour volume, how long it lasted and why it stopped, a chart of its 4-hour trading volume from launch to drop-off, the data's time, the line saying the labels are SHED's, and "On-chain data powered by" with the GeckoTerminal lockup](docs/screenshots/token-card.png)
+![A token card for a launch that dropped off, with its 4-hour volume chart and the GeckoTerminal lockup](docs/screenshots/token-card.png)
 
-*A token card, as "Save image" gives it: the dropped-off launch with the highest peak 4-hour volume among those with at least four 4-hour candles.*
+*A token card, as "Save image" gives it.*
 
-![The sample wallet's card: a gecko with a pattern and name of its own climbing a tree trunk, its counts of launchpad tokens, still trading and dropped off, the span of its launch dates, how many tail ends it shed, "Sample data, not real figures", and "On-chain data powered by" with the GeckoTerminal lockup](docs/screenshots/sample-wallet.png)
+![The sample wallet's card: its gecko, its name, its counts and "Sample data, not real figures"](docs/screenshots/sample-wallet.png)
 
-*The sample wallet's card. Its tokens are made up, and the made-up wallet changes from load to load, so its gecko and its name do too; the card says "sample" and "Sample data, not real figures".*
+*The sample wallet's card. Its tokens are made up, and the card says so.*
 
 ## How CoinGecko API is used
 
-Every figure on the page is computed in code from the CoinGecko API (the Pro API, mostly its onchain endpoints), apart from what SHED reads on Solana itself. Nothing is typed by hand.
+Every figure on the page is computed in code from the CoinGecko API (the Pro API, mostly its onchain endpoints) or SHED's own reads on Solana. Nothing is typed by hand.
 
 | What it feeds | Endpoint |
 |---|---|
@@ -92,7 +93,7 @@ Every figure on the page is computed in code from the CoinGecko API (the Pro API
 | When trading stopped, from 4-hour candles | `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4`, `/onchain/networks/solana/tokens/{address}/pools`, `/onchain/networks/solana/pools/{address}/ohlcv/hour` |
 | Prices for the pools SHED reads on Solana | `/onchain/simple/networks/solana/token_price/{addresses}` |
 | Prices at a launch's 24-hour mark | `/coins/{id}/market_chart/range` (SOL, USDC, USDT); hourly token candles for other quote tokens |
-| Warning signs: holder count (and mint and freeze authority where SHED's read on Solana fails) | `/onchain/networks/solana/tokens/{address}/info` |
+| Warning signs: holder count (mint and freeze authority only where SHED's read of the mint account on Solana fails) | `/onchain/networks/solana/tokens/{address}/info` |
 | The October sample, judged by mint address | `tokens/multi` (with `include_inactive_source=true`), `/onchain/networks/solana/pools/multi/{addresses}`, the candle endpoints |
 | A wallet's tokens (addresses only, never a profit figure) and trades | `/onchain/wallets/{address}/pnl`, `/onchain/networks/solana/wallets/{address}/trades`, the token endpoints above |
 | The SOL in a wallet's stopped token accounts, in dollars | `/simple/price` |
@@ -101,21 +102,21 @@ Each call, with its parameters, counts and limits: [CoinGecko API calls in full]
 
 ## How Solana is used
 
-The hosted site and the data jobs read Solana through Helius's RPC (free plan).
+The hosted site and the data jobs read Solana through Helius's RPC.
 
-- **Launch lists from Solana.** CoinGecko's launch listings drop dead pools after about a week, so the October sample lists one past week's launches from their creation transactions on Solana mainnet (`getSignaturesForAddress`, `getTransaction`, Helius's `getTransactionsForAddress`), drawn at random, never by how they did. Finding 1 counts every Pump.fun launch in its span from creation transactions too.
-- **Pool reserves, read from accounts.** For every token at the trading bar, SHED reads its pools on Solana itself (`getMultipleAccounts`) and checks each account against its layout. That reading is the liquidity the "still trading" rule uses.
+- **Launch lists.** The October sample lists one past week's launches from their creation transactions on Solana mainnet (`getSignaturesForAddress`, `getTransaction`, Helius's `getTransactionsForAddress`), so the dead are in it. The Pump.fun finding's launch count is an estimate from the same transactions: every signature is listed, and a sample of 1,000 is read in full.
+- **Pool reserves.** For every token at the trading bar, SHED reads its pools (`getMultipleAccounts`), each account checked against its layout. That reading is the liquidity the rule uses.
 - **Pools at a launch's 24-hour mark,** rebuilt from the last transactions before the mark.
-- **Mint accounts.** For every token still trading, SHED reads its mint account (`getMultipleAccounts`, parsed) for the authority warning sign: a mint or freeze authority still set, or a Token-2022 setting that lets someone tax, block or take transfers (a transfer fee someone can still change, transfer hook, permanent delegate, frozen by default, pausable). A fee no one can change shows on the token card as a fact, not a sign.
-- **Wallet connect.** Any Solana wallet the browser provides, or any pasted address. SHED asks only for the public address and never asks a wallet to sign: the lookup is read-only.
-- **Token accounts.** `getTokenAccountsByOwner` gives a wallet's tokens and the SOL locked as rent deposits in the accounts of tokens that stopped trading. SHED only reports it.
+- **Mint accounts** (`getMultipleAccounts`, parsed) for every token trading now, for the authority sign above.
+- **Wallet connect.** Any Solana wallet in the browser, or a pasted address. SHED asks only for the public address, never for a signature.
+- **Token accounts.** `getTokenAccountsByOwner` gives a wallet's tokens and the SOL held as rent deposits by tokens that stopped trading. SHED only reports it.
 
 In full: [Solana reads in full](docs/METHOD.md#solana-reads-in-full).
 
 ## Attribution
 
-Onchain data is credited as "On-chain data powered by" with the official GeckoTerminal lockup (`assets/GT-Lockup-1.svg`, unmodified, from CoinGecko's Brand Kit), linked to the CoinGecko API page, following CoinGecko's attribution guide: the lockup once on the page, under the scene after the legend, and on every card (the token cards, the wallet card and the gecko card from "Share this gecko"), since each card travels alone. Every other data section ("What SHED found", both tabs of "Survival by launchpad" and the wallet facts) carries a one-line text credit, "Source: GeckoTerminal", with the same link. Made-up sample data carries none. The "Built with" footer also links "Data powered by CoinGecko API" to the same page. "How we count" names the endpoints behind each figure. SHED is an independent hackathon entry; it is not made, endorsed or sponsored by CoinGecko, and the footer says so: "SHED is independent, not made or endorsed by CoinGecko."
+Onchain data is credited as "On-chain data powered by" with the official GeckoTerminal lockup (`assets/GT-Lockup-1.svg`, unmodified, from CoinGecko's Brand Kit), linked to the CoinGecko API page, following CoinGecko's attribution guide: once on the page, under the gecko scene, and on every card, since cards travel alone. Every other data section ("What SHED found", both survival tabs, the wallet facts) carries a one-line text credit, "Source: GeckoTerminal", with the same link. Made-up sample data carries none. SHED is an independent hackathon entry, not made, endorsed or sponsored by CoinGecko.
 
-"Still trading", "dropped off" and warning signs are SHED's labels, worked out from CoinGecko data. They are not CoinGecko's.
+"Still trading", "dropped off" and warning signs are SHED's labels, worked out from CoinGecko data and SHED's own reads on Solana. They are not CoinGecko's.
 
 SHED describes what happened to launches. It doesn't tell anyone to buy, sell or hold anything.
