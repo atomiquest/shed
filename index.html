@@ -236,7 +236,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .how details>p{margin:0 0 18px 23px;max-width:72ch;color:var(--mute);font-size:15px}
 .how details>p a{color:var(--skin2);overflow-wrap:anywhere}.how code{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
 .attr{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px;text-decoration:none}
-.attr img{width:auto;height:24px;flex:none}
+.f1ra{font-size:13px;color:var(--mute)}.attr img{width:auto;height:24px;flex:none}
 .attr:hover span,.attr:focus-visible span{text-decoration:underline}
 .wform{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px;max-width:900px}
 /* design edit 16: the wallet check in the left column, under the timeline and "How we count"; the problem line's type for its heading */
@@ -411,7 +411,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 <section class="band findings" id="findings" aria-labelledby="fh" hidden>
  <h2 id="fh">What SHED found</h2>
  <div class="fgrid">
-  <div id="f1" hidden><p class="fs" id="f1s"></p><p class="fn" id="f1n"></p></div>
+  <div id="f1" hidden><p class="fs" id="f1s"></p><p class="fn" id="f1n"></p><div id="f1r" hidden><p class="fn" id="f1rt"></p><a class="attr f1ra" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></div></div>
   <div id="f2" hidden><p class="fs" id="f2s"></p><p class="fn" id="f2n"></p></div>
   <div id="f3" hidden><p class="fs" id="f3s"></p><p class="fn" id="f3n"></p></div>
   <div id="f5" hidden><p class="fs" id="f5s"></p><p class="fn" id="f5n"></p></div>
@@ -452,7 +452,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <details id="howm" hidden><summary id="howmh">A month later</summary><p id="howmt"></p></details>
   <details id="hw-wallet"><summary>Your wallet</summary><p>A lookup finds the tokens a wallet has traded with CoinGecko's <code>/onchain/wallets/{address}/pnl</code> (the token list only, never a profit figure) or <code>/onchain/networks/solana/wallets/{address}/trades</code>, and the tokens it holds from Solana RPC (<code>getTokenAccountsByOwner</code>). Each token is then checked with <code>/onchain/networks/solana/tokens/multi</code> and its 4-hour <code>/onchain/networks/solana/tokens/{address}/ohlcv</code> candles, under the same rule as the gecko above.<span id="howwm" hidden> The test of liquidity at the 24-hour mark is for the launches SHED follows only, so the wallet comparison leaves it out on both sides.</span> The SOL in a wallet's stopped token accounts is read from Solana RPC, and its dollar value uses CoinGecko's <code>/simple/price</code>.</p></details>
   <details id="howw" hidden><summary>Warning signs</summary><p id="howwt"></p></details>
-  <details id="howc" hidden><summary>All of Pump.fun</summary><p id="howct"></p></details>
+  <details id="howc" hidden><summary>All of Pump.fun</summary><p id="howct"></p><p id="howcr" hidden></p></details>
   <details id="hw-data"><summary>The data</summary><p>The page reads two files, and you can open them just as it does: <a href="data/snapshot.json">data/snapshot.json</a>, the launches, survival and findings as of the last data run, and <a href="data/census.json">data/census.json</a>, the Pump.fun census, one dated run. Both are written from CoinGecko's API and SHED's own reads on Solana by the scripts in the public repo, <a href="https://github.com/atomiquest/shed">github.com/atomiquest/shed</a>, whose history keeps every earlier version of each file.</p></details>
   <details id="hw-labels"><summary>Whose labels</summary><p>"Still trading", "dropped off", "liquidity unknown", "trading now" (those two together), warning signs, loosening ("about to stop"), copycat notes (a card says how many launches in the data shown share its ticker; the contract address tells them apart) and the wallet comparison are SHED's own labels, worked out from <span id="wlfrom">CoinGecko data</span>. They are not CoinGecko fields. A liquidity figure marked "read on Solana by SHED" is SHED's own reading of a pool's accounts on Solana, not a CoinGecko figure.</p></details>
  </div>
@@ -3646,6 +3646,32 @@ if(LIVE){const nm=id=>rowsH.some(r=>r.l.id===id)?LPM[id].name:null,ll=nm('raydiu
 /* the survivors census (docs/PLAN.md, item 0c, "N counted"): one dated run over every Pump.fun launch since the span's start, read
    from data/census.json only. Shown only when the file loads with both counts complete, otherwise nothing at all. N comes from
    Solana and M from CoinGecko's lists with every age mixed, so never a rate or a percentage; "still traded" is SHED's label */
+/* The warning-signs recheck (docs/PLAN.md, 6 Dec, item 1): one line under the census finding, from data/census-recheck.json
+   only, and only when that file is complete and its groups match census.json (31 with warning signs, the rest without, at the
+   cut). Whatever it says: "signs_tell" is the file's own flag (both ways of counting the unknowns agree, p under 0.05 and the
+   ranges apart); the page never decides it. Words: storyteller; place: designer (6 Dec). The ranges, the test and the
+   reads left out go in the "All of Pump.fun" fold. Nothing is shown otherwise. */
+function recheckLine(c,r){
+ const el=$('#f1r'),fold=$('#howcr');el.hidden=true;fold.hidden=true;
+ const h=r&&r.headline,ch=c&&c.headline;if(!h||r.complete!==true||h.complete!==true||!ch)return;
+ const W=h.with_warning_signs,O=h.without_warning_signs,ok=v=>Number.isInteger(v)&&v>=0,
+  grp=x=>x&&[x.at_cut,x.n,x.m,x.liquidity_unknown,x.could_not_judge].every(ok)&&x.n<=x.m&&x.m+x.liquidity_unknown+x.could_not_judge<=x.at_cut&&x.m>0&&Number.isFinite(x.low)&&Number.isFinite(x.high)&&x.low<=x.n/x.m+1e-9&&x.n/x.m<=x.high+1e-9;
+ if(!grp(W)||!grp(O)||W.at_cut!==ch.m_with_warning_signs||W.at_cut+O.at_cut!==ch.m||!r.census||r.census.checked_at!==ch.checked_at)return;
+ const at=Date.parse(h.checked_at),p=h.fisher_p,lv=h.level;if(Number.isNaN(at)||!Number.isFinite(p)||!(lv>0&&lv<1))return;
+ const d0=dayOf(ch.checked_at),d1=dayOf(at),tell=h.signs_tell===true,sw=W.n/W.m,so=O.n/O.m;if(tell&&sw===so)return;
+ const of=x=>x.n===0?`none of ${fmt(x.m)}`:x.n===x.m?`all ${fmt(x.m)}`:`${fmt(x.n)} of ${fmt(x.m)}`,
+  rng=x=>{const lo=Math.floor(x.low*1000+1e-9)/10,hi=Math.ceil(x.high*1000-1e-9)/10;return lo===0?`up to ${hi.toFixed(1)}%`:`${lo.toFixed(1)}–${hi.toFixed(1)}%`},
+  pv=p<.001?'under 0.001':`= ${p>=.995?'1':p.toFixed(p<.01?3:2)}`,none=W.n===0&&O.n===0;
+ $('#f1rt').textContent=none?`None of the ${fmt(W.m+O.m)} Pump.fun launches still trading on ${d0} was still trading on ${d1}, with SHED's warning signs or without.`
+  :tell?`Pump.fun launches with SHED's warning signs lasted ${sw<so?'less':'more'} often. Of those still trading on ${d0}, ${of(W)} with signs still traded on ${d1}, against ${of(O)} without.`
+  :`SHED's warning signs didn't tell which Pump.fun launches lasted. Of those still trading on ${d0}, ${of(W)} with signs still traded on ${d1}, and ${of(O)} without.`;
+ const u=W.liquidity_unknown+O.liquidity_unknown,j=W.could_not_judge+O.could_not_judge,be=n=>n===1?'is':'are',split=k=>` (${fmt(W[k])} with signs, ${fmt(O[k])} without)`,
+  left=u&&j?` ${fmt(u)} traded with liquidity unknown${split('liquidity_unknown')} and ${fmt(j)} couldn't be judged${split('could_not_judge')}; neither count includes them.`
+  :u?` ${fmt(u)} traded with liquidity unknown${split('liquidity_unknown')} and ${be(u)} in neither count.`:j?` ${fmt(j)} couldn't be judged${split('could_not_judge')} and ${be(j)} in neither count.`:'',
+  apart=r.stats&&r.stats.main&&r.stats.main.ranges_apart;
+ fold.textContent=`A recheck on ${d1} judged the same launches by the same rule, in the two groups fixed on ${d0}. `+(none?'Neither group had a launch still trading, so the test has nothing to compare.'
+  :`Still trading, ${Math.round(lv*100)}% ranges: ${rng(W)} with signs, ${rng(O)} without; Fisher's exact test, p ${pv}${!tell&&p<.05&&apart===false?', but the ranges overlap':''}. `+(tell?`Signs as read on ${d0}. What happened to these launches, not a forecast for others.`:'No clear difference at these sizes.'))+left;
+ el.hidden=false;fold.hidden=false}
 function censusLine(c){
  const h=c&&c.headline,sp=c&&c.span,ru=c&&c.rules||{},L=c&&c.launches||{};
  if(!h||h.m_is_complete!==true||h.n_is_complete!==true||!sp)return;
@@ -3706,7 +3732,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t
 // address field; the same in a wallet's view, where it checks another
 $('#barw').addEventListener('click',e=>{e.preventDefault();const wc=$('#wcheck'),r=wc.getBoundingClientRect(),top=$('#bar').getBoundingClientRect().bottom;
  if(r.top<top||r.bottom>innerHeight)wc.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});addrEl.focus({preventScroll:true})});
-fetch('data/census.json').then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{try{censusLine(c)}catch(e){findSet(1,null);$('#howc').hidden=true;findSync()}});
+fetch('data/census.json').then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{try{censusLine(c)}catch(e){findSet(1,null);$('#howc').hidden=true;findSync();return}
+ // the recheck's file can't exist before a week after the cut (the script refuses), so it isn't asked for before then: no 404 in the console
+ const due=Date.parse(c&&c.span&&c.span.launched_before)+7*DAYMS;if(!$('#f1').hidden&&Date.now()>=due)fetch('data/census-recheck.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(r=>{try{recheckLine(c,r)}catch(e){$('#f1r').hidden=true;$('#howcr').hidden=true}})});
 build();schedule();capSrc();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
 document.fonts&&document.fonts.ready.then(()=>{setLede();statMin()});
 const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage);

@@ -1,0 +1,44 @@
+name: Warning-signs recheck (one hand run)
+# The warning-signs recheck (docs/PLAN.md, "Ideas from a look at the track, 6 Dec", item 1): the 280 launches the
+# survivors census found still trading at its cut (4 Dec, 21:41 UTC), judged again by the same rule B, in two groups
+# fixed at the cut (31 with warning signs, 249 without). Started by hand only, never by a push or a schedule; the script
+# refuses to run before 11 Dec, 21:41 UTC, and will not overwrite a complete result. About 250 to 650 CoinGecko calls
+# (cap 1,500) and 35 to 130 Solana RPC calls (cap 600), a few minutes. Writes data/census-recheck.json only.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  # the refresh's group: the two never call CoinGecko or the RPC at the same time, and never push at the same time
+  group: refresh-data
+  cancel-in-progress: false
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50   # the script stops itself after 30 minutes and writes what it has
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Both secrets reach the script as environment variables only. SOLANA_RPC_URL holds a key in its URL: the script
+      # never prints it, and nothing here echoes either secret. Empty SOLANA_RPC_URL means the public mainnet RPC.
+      # No stub clock is set here: the script refuses RECHECK_NOW in GitHub Actions.
+      - name: Recheck the census's survivors against CoinGecko and Solana
+        run: node scripts/census-recheck.mjs
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+      - name: Commit the result
+        # only on main, and only when the script wrote its file (it exits 0 only then); data/census-recheck.json alone
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "shed-bot"
+          git config user.email "shed-bot@users.noreply.github.com"
+          if [ ! -f data/census-recheck.json ]; then echo "The recheck wrote no result file."; exit 1; fi
+          git add data/census-recheck.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Warning-signs recheck result (one hand run)"
+          # main can move during the run: rebase the result commit onto it before pushing
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          exit 1
