@@ -3246,16 +3246,21 @@ function drawGeckoCard(shot,pc={}){
    :`Launches SHED followed on ${fmt(pads)} Solana ${pads===1?'launchpad':'launchpads'}, ${PH()?`made ${PH()}`:`${dstr(0)} to ${dstr(DAYS)}`}${sample?' (sample data)':''}`;c.fillStyle=P.mute;fitFont(c,sub,W0,22,500,'Figtree');
   // too long for one line even at the smallest size (the whole window's dates): two lines at 18 px
   if(c.measureText(sub).width>W0){c.font='500 18px Figtree, sans-serif';y+=12;for(const l of wrapLines(c,sub,W0))c.fillText(l,40,y+=24)}else c.fillText(sub,40,y+=38)}
+ // October's block and the 24-hour mark line, measured first so the closing sentence can make room for them
+ const e=oct?pfEst():null,hd=oct?`In an earlier week, ${oct.span}, SHED picked ${fmt(oct.n)}${e?` of ${e}`:''} Pump.fun launches at random. Still trading:`:'';
+ c.font='500 20px Figtree, sans-serif';const octH=oct?30+wrapLines(c,hd,W0).length*26+64+26:0;
+ const dm=sample?null:dayMark();
  // the closing sentence, as on the page
  let fz=36;c.font=`600 ${fz}px Anybody, sans-serif`;while(fz>28&&wrapLines(c,line,W0).length>2){fz-=2;c.font=`600 ${fz}px Anybody, sans-serif`}while(fz>24&&wrapLines(c,line,W0).length>3){fz-=2;c.font=`600 ${fz}px Anybody, sans-serif`}
+ // a step smaller (24 px at least) where that alone keeps the 24-hour line on the card: the whole window's two-line subtitle (item 5, 7 Dec)
+ {const end=f=>{c.font=`600 ${f}px Anybody, sans-serif`;return y+18+wrapLines(c,line,W0).length*Math.round(f*1.17)+(unk?30:0)+30+octH};
+  if(markShown(dm)&&end(fz)>530){let f=fz;while(f>24&&end(f)>530)f-=2;if(end(f)<=530)fz=f}c.font=`600 ${fz}px Anybody, sans-serif`}
  c.fillStyle=P.ink;y+=18;for(const l of wrapLines(c,line,W0)){c.fillText(l,40,y+=Math.round(fz*1.17))}
  // the callout's own split of "trading now", as by the gecko's back
  if(unk){const u=`${fmt(trading-unk)} still trading + ${fmt(unk)} trading, liquidity unknown`;c.fillStyle=P.mute;fitFont(c,u,W0,20,500,'Figtree');c.fillText(u,40,y+=30)}
  // the 24-hour mark finding, in one line (judge review #3, pick 5), only where October's block still ends clear of the labels line
- // with it (its lowest baseline at 530 at most, against 568): today 515; a liquidity-unknown line (+30) or a two-line subtitle (+22) hides it
- const e=oct?pfEst():null,hd=oct?`In an earlier week, ${oct.span}, SHED picked ${fmt(oct.n)}${e?` of ${e}`:''} Pump.fun launches at random. Still trading:`:'';
- c.font='500 20px Figtree, sans-serif';const octH=oct?30+wrapLines(c,hd,W0).length*26+64+26:0;
- const dm=sample?null:dayMark(),dmOn=markShown(dm)&&y+30+octH<=530;
+ // with it (its lowest baseline at 530 at most, against 568); the sentence above steps down to make the room where it can
+ const dmOn=markShown(dm)&&y+30+octH<=530;
  if(dmOn){const l=`Since ${dayOf(snap.window_start)}: ${fmt(dm.N)} kept trading a day, ${fmt(dm.b.passed)} held ${dm.bar} at 24 hours.`;c.fillStyle=P.mute;fitFont(c,l,W0,20,500,'Figtree');c.fillText(l,40,y+=30)}
  // October's finding: one earlier week, followed onchain for 30 days
  if(oct){c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(40,y+24.5);c.lineTo(40+W0,y+24.5);c.stroke();
