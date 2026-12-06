@@ -1175,9 +1175,9 @@ async function main() {
     else t.v24 = null;
   }
   // 3b. Liquidity read on Solana (RULES.liquidity_onchain), now that v24 is settled: for every fetched token at the
-  //     volume bar (a token at the bar is never reused, so that is every token at the bar). Nothing here can stop the
-  //     snapshot: a read that fails is judged by RULES.liquidity_precedence, and if the whole step stops, every token
-  //     at the bar is judged as a failed read (never a pass on CoinGecko's figure alone).
+  //     volume bar (a token at the bar is never reused, so that is every token at the bar). A read that fails is
+  //     judged by RULES.liquidity_precedence, and if the whole step stops, every token at the bar is judged as a failed
+  //     read (never a pass on CoinGecko's figure alone). Only an RPC that answers none of the read stops the run (below).
   let onchainRun;
   try { onchainRun = await onchainStep(list.filter(t => t.fetched), registry, now, { prices: quotePrices, pricesFrom: 'CoinGecko /onchain/simple/networks/solana/token_price' }); }
   catch (e) {
@@ -1193,6 +1193,12 @@ async function main() {
     }
     console.log(`\nLiquidity on Solana: the step stopped (${onchainRun.error}); ${onchainRun.failed} tokens at the volume bar judged as a failed read: ${onchainRun.remembered} keep an earlier reading under the bar, ${onchainRun.coingecko_under_bar} stay under the bar on CoinGecko's figure, ${onchainRun.unknown} are liquidity unknown.`);
   }
+  // The Solana RPC answered none of the read (no reading, no reply with a slot, its calls failed): every token at the
+  // bar would be "liquidity unknown" or an old reading, and the page would say none is still trading because the RPC
+  // was down. Stop before anything is written, so data/snapshot.json and data/registry.json stay as the last good run
+  // left them (the workflow then commits nothing). A token whose own read fails is still judged as above.
+  if (onchainRun.asked > 0 && onchainRun.read === 0 && onchainRun.slot === null && onchainRun.rpc_failed > 0)
+    throw new Error(`the Solana RPC answered none of the liquidity read (${Object.keys(onchainRun.failed_by_reason).join('; ')}); nothing written, the last snapshot stays`);
   // Status, drop-off and loosening for every fetched token, judged on the same v24 the snapshot writes.
   for (const t of list) if (t.fetched) finalize(t);
   process.stdout.write('\n');
