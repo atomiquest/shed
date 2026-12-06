@@ -1453,8 +1453,9 @@ const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2
    wallet's scene keep the upright climber, since height on the back is age there. Each pose is our own gecko: its spine bent, so
    the skin, the morph and the red and pale scales go with it scale by scale; its limbs drawn by pawLimb() with card paws from pawLay()
    (design edit 36; the scene keeps edit 25's limbDraw() and footToes()); its head turned to one side, in profile, in the morph's own head scales (figHead). Nothing is traced or copied.
-   The wallet's own counts pick the first pose (poseStart): when 'none' if none of its tokens is still trading, when 'third' if a
-   third or more are, otherwise one of the others, seeded from the address. "Change pose" steps through them all. Nothing about
+   The wallet's own counts pick the first pose (poseStart): when 'third' if a third or more of its tokens are still trading,
+   otherwise one of the others, seeded from the address (shocked, which a wallet with none still trading started on, was dropped
+   in design edit 41). "Change pose" steps through them all. Nothing about
    a pose is stored or sent.
    A side is T (the side the tail curls to) or O (the other), so a gecko whose tail curls the other way strikes the pose mirrored.
    bend: [from, to, radians toward T] spread evenly along the spine in body lengths (snout 0, vent 1, tail tip about 2.07), laid
@@ -1466,7 +1467,7 @@ const neck=t=>{const c=1+Math.SQRT2,q=Math.SQRT1_2;return t<q?c*t/2:t<1?c*(q*q/2
    ground line (stand: units below the hips), over: drawn in front of the body, the near leg; L a length factor, spr the toes' spread, z the foot's size, W the limb's widths, mu
    the upper limb's muscle ([share of its length, half width]).
    gold: marks in the gold of the dusting (P.morph.gold), never red (still trading) or pale (dead): ['spark', anchor, x, y, size],
-   ['rays', anchor, x, y, from, to, first angle, last angle, count], ['bang', anchor, x, y, height, tilt], ['hi', anchor, x, y, height] (a small gold "hi!"); the anchor is 'head'
+   ['rays', anchor, x, y, from, to, first angle, last angle, count], ['hi', anchor, x, y, height] (a small gold "hi!"); the anchor is 'head'
    (the neck; x toward the face) or a limb (its wrist; x outward), y down.
    sh: the shadow's offset on the bark, or null when it stands clear of the tree. card.a: its angle on the card, clinging to its
    plant (design edit 26); stand: upright on a mossy rock or a fallen branch at the foot of its tree (cardGround).
@@ -1503,11 +1504,6 @@ const POSES=[
   limbs:{fT:{a:[2,106,170],L:1.8,cu:1,z:1.75,W:[31,19],mu:[.5,26]},fO:{a:[8,80,120],L:1.8,cu:1,z:1.75,W:[31,19],mu:[.5,26]},
    hT:{g:[60,-52],L:1.5,z:1.4,W:[30,18],over:1},hO:{g:[66,-52],L:1.5,z:1.4,W:[30,18]}},
   gold:[['spark','head',150,-120,26],['spark','head',186,-70,13],['rays','fT',40,-70,18,40,10,70,3]]},
- {name:'shocked',when:'none',anchor:.5,stand:92,sh:null,bend:[[.3,.7,-.3],[.84,1.12,1.75],[1.15,1.5,-.5]],
-  head:{face:'O',a:30,jaw:.85,lid:0,pupil:[.75,.5],eye:1.2},
-  limbs:{fT:{a:[30,70,58],L:1.7,spr:1.35,z:1.65,W:[26,16]},fO:{a:[10,56,44],L:1.7,spr:1.35,z:1.65,W:[26,16]},
-   hT:{g:[76,-52],L:1.5,spr:1.1,z:1.4,W:[28,17],over:1},hO:{g:[84,-52],L:1.5,spr:1.1,z:1.4,W:[28,17]}},
-  gold:[['bang','head',-40,-170,58,.2],['rays','head',80,-10,124,152,20,95,5]]},
  {name:'pointing, in a dab',anchor:.5,stand:96,sh:null,bend:[[.3,.66,-.34],[.84,1.12,1.8],[1.2,1.55,.3]],
   head:{face:'O',a:46,jaw:0,lid:.22,brow:.2},
   limbs:{fO:{a:[28,28,28],L:2,z:1.7,pt:2,pl:1,W:[27,17]},fT:{a:[40,150,170],L:1.6,spr:.9,z:1.3,W:[28,17]},
@@ -1518,11 +1514,6 @@ const POSES=[
   limbs:{fT:{to:[[.52,1.3],-158],att:.9,L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},fO:{to:[[.52,-1.3],-158],att:.9,L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},
    hT:{g:[52,-52],L:1.5,z:1.4,W:[30,18],over:1},hO:{g:[58,-52],L:1.5,z:1.4,W:[30,18]}},
   gold:[['spark','head',140,-110,24],['spark','head',-70,-120,17],['spark','head',176,-40,12]]},
- {name:'celebrating, arms wide',anchor:.5,stand:96,sh:null,bend:[[.3,.66,-.28],[.84,1.12,1.8],[1.15,1.5,.2]],
-  head:{face:'O',a:62,jaw:.62,lid:.08},
-  limbs:{fT:{a:[38,46,44],L:2,spr:1.3,z:1.7,W:[27,17]},fO:{a:[22,28,26],L:2,spr:1.3,z:1.7,W:[27,17]},
-   hT:{g:[64,-52],L:1.5,z:1.4,W:[29,18],over:1},hO:{g:[78,-52],L:1.5,z:1.4,W:[29,18]}},
-  gold:[['rays','fT',60,-78,26,62,20,100,4],['rays','fO',74,-52,26,62,-20,60,4]]},
  {name:'asleep on a branch, chin down, a leg hanging',anchor:.6,wide:1,sh:null,lay:{turn:1.5708,on:[[.3,1.12]],y:330,log:1},bend:[[1.12,1.45,-1.5],[1.62,2.07,3.4]],
   head:{face:'O',a:0,jaw:0,shut:1},
   limbs:{fT:{a:[-58,-86,-98],att:.72,L:1.7,z:1.3,cu:.55,W:[27,17],over:1},hT:{a:[-12,-128,-168],att:.25,L:1.35,z:1.3,cu:.35,W:[29,18],over:1}},
@@ -1532,11 +1523,6 @@ const POSES=[
   limbs:{fO:{a:[-30,-18,-27],L:1.5,W:[28,18],z:1.9,pt:2,pl:1},fT:{to:[[.52,1.3],-158],att:.9,L:1.85,spr:.6,cu:.22,ta:1.5,z:1.3,W:[28,17],over:1},
    hT:{g:[78,-52],L:1.75,z:1.4,W:[30,18],over:1},hO:{g:[86,-52],L:1.75,z:1.4,W:[30,18]}},
   gold:[['rays','fOp',0,0,16,46,-95,50,5]]},
- {name:'leaning far back in surprise, arms flung out',anchor:.5,stand:80,wide:1,sh:null,lean:.56,bend:[[.3,.7,.4],[.84,1.12,1.95],[1.45,1.95,1.7]],
-  head:{face:'O',a:40,jaw:.5,lid:0,pupil:[.8,.6],eye:1.15},
-  limbs:{fO:{a:[30,8,16],L:1.85,spr:1.35,z:1.65,W:[26,16]},fT:{a:[22,-4,6],L:1.85,spr:1.35,z:1.65,W:[26,16]},
-   hT:{g:[34,-56],L:1.7,z:1.4,W:[29,18],over:1},hO:{g:[116,-42],L:1.9,z:1.4,W:[29,18]}},
-  gold:[['rays','head',70,-60,60,96,10,80,4]]},
  {name:'striking a disco pose, one arm high and a knee up',anchor:.5,stand:118,wide:1,sh:null,lean:.07,bend:[[.3,.66,-.22],[.84,1.12,1.8],[1.2,1.6,.6]],
   head:{face:'O',front:1,tilt:.2,jaw:.4,grin:26,lid:.1,brow:.1},
   limbs:{fO:{a:[46,54,54],L:2.25,z:1.7,pt:1,pl:1.1,W:[27,17]},fT:{a:[-30,-38,-34],L:1.9,spr:1.3,z:1.6,W:[27,17]},
@@ -1566,7 +1552,7 @@ let POSE=null,WPOSE=0,HD0=0;
 // each wrist or ankle (at)
 const FIG={ts:1,fs:1,gy:0,ly:0,at:{}};
 // the first pose, from the wallet's own counts (as the card counts them): none still trading, a third or more, or neither
-function poseStart(key){const n=toks.length,a=toks.filter(t=>!(t.D<=DAYS)).length,w=!a?'none':a*3>=n?'third':'',ix=POSES.map((z,i)=>i).filter(i=>(POSES[i].when||'')===w);
+function poseStart(key){const n=toks.length,a=toks.filter(t=>!(t.D<=DAYS)).length,w=a&&a*3>=n?'third':'',ix=POSES.map((z,i)=>i).filter(i=>(POSES[i].when||'')===w);
  return ix[mul(hsh('shed-pose|'+key)*4294967296|0)()*ix.length|0]}
 const cardPose=()=>POSES[WPOSE];
 function pose(){
@@ -1786,7 +1772,6 @@ function figMarks(){const c=ctx,D2=Math.PI/180;c.save();c.fillStyle=c.strokeStyl
   c.save();c.translate(ax,ay);c.scale(sd,1);c.translate(x,y);c.beginPath();
   if(kind==='spark'){const [R]=v;for(let q=0;q<8;q++){const a=q*Math.PI/4,r=q%2?R*.24:R;c.lineTo(Math.sin(a)*r,-Math.cos(a)*r)}}
   if(kind==='rays'){const [r0,r1,a0,a1,n]=v;for(let q=0;q<n;q++){const a=(a0+(a1-a0)*(n>1?q/(n-1):.5))*D2,ux=Math.cos(a),uy=-Math.sin(a),e=r0+(r1-r0)*(q%2?.72:1),w=3.4;c.moveTo(ux*r0,uy*r0);c.lineTo(ux*e-uy*w,uy*e+ux*w);c.lineTo(ux*e+uy*w,uy*e-ux*w);c.closePath()}}
-  if(kind==='bang'){const [h,tilt]=v;c.rotate(tilt);for(const dx of [0,h*.44]){c.moveTo(dx-h*.12,-h);c.lineTo(dx+h*.12,-h);c.lineTo(dx+h*.05,-h*.32);c.lineTo(dx-h*.05,-h*.32);c.closePath();c.moveTo(dx+h*.1,-h*.1);c.arc(dx,-h*.1,h*.1,0,TAU)}}
   // (the letters keep their own way round on a mirrored gecko)
   if(kind==='zzz'){const [s]=v;c.scale(sd,1);c.lineJoin='miter';c.lineCap='butt';for(const [m,u,w] of [[.6,0,0],[.8,.95,-.9],[1,2.1,-1.95]]){const e=s*m/2,ox=sd*u*s,oy=w*s;c.lineWidth=s*m*.24;c.beginPath();c.moveTo(ox-e,oy-e);c.lineTo(ox+e,oy-e);c.lineTo(ox-e,oy+e);c.lineTo(ox+e,oy+e);c.stroke()}
    c.beginPath()}
@@ -2958,7 +2943,7 @@ function cardPlant(q,T,F){const r=mul(hsh('shed-card-plant|'+T)*4294967296|0),{t
  // its edge: crisp and dark on a trunk or culm, a lighter line round a leaf
  q.strokeStyle=T==='banana'?tint(P.vein,.14):T==='forest'?P.barkFissure:T==='palm'?P.palm[3]:P.culm[3];q.lineWidth=T==='banana'?1.5:2;q.lineJoin='round';q.stroke(lp);q.restore();
  return cp}
-/* ---------- design edit 33: a pose that stands (flexing, shocked) stands on something, at the foot of its tree ----------
+/* ---------- design edit 33: a pose that stands (flexing, the dab) stands on something, at the foot of its tree ----------
    The card's tree is behind it, as the scene frames it, with its ground and litter. In front lies a mossy rock (bark, mossy bark,
    palm, banana) or a fallen branch of the tree (forest) or culm (bamboo); its top follows the gecko's lowest pixels, its feet,
    which overlap it by CARD_STAND.sink, with a flat shadow where they stand. Seeded like the card's plant: the same tree draws the
