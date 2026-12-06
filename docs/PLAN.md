@@ -1,6 +1,6 @@
 # SHED plan
 
-Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec in Paris). Target: submit on **14 Dec**, keeping a day spare.
+Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec, UTC+1). Target: submit on **14 Dec**, keeping a day spare.
 
 ## Who does what
 
@@ -1255,7 +1255,14 @@ After submitting: keep the site and the data job running. Winners are announced 
     - judge review #4 before the video;
     - the figures marked "[check on submission day]" in `docs/submission.md`;
     - **start the warning-sign recheck by hand on or after 11 Dec, 21:41 UTC** (Actions, "census-recheck"). Until then `data/census-recheck.json` is a placeholder the page ignores.
-  - **Decisions for you, with my pick:**
+  - **Decisions for you, with my pick:** **atomiquest, 6 Dec: OG SHED's picks, which are the coder's except where noted.**
+    - 1: **not kept as built.** A fee setting the launchpad itself controls (on the curve, the launchpad program's vault; after migration, the platform's own account) is a fact about the launchpad, not a warning sign on each token. The token card still says it ("1% fee on every transfer; the launchpad can change it"), How we count names it under that launchpad, and the sign stays for a fee anyone else can still raise. Reason: otherwise the sign mostly says which launchpad a token came from, and the launchpad comparison reads as SHED singling one out.
+    - 2: yes, if it doesn't repeat finding 1's rows. 3, 4, 5, 11: as picked.
+    - 6: Helius stays without "(free plan)" until atomiquest confirms the plan.
+    - 7: take 2, 3 and 4; 6 stays out. On 3, atomiquest had left it on 5 Dec; taken now because the demo shows Last day and a launch under an hour old labelled "never really traded" is the easiest point to attack.
+    - 8: keep the backup trigger until Vercel's hourly check starts a run on its own (this morning's ran on GitHub's own schedule, 07:28 UTC); OG SHED watches for it.
+    - 9: already done (CLAUDE.md names shedgecko.app and says every push deploys).
+    - 10: the plan's mention reworded (OG SHED); the history left as it is; the Telegram invite stays.
     1. **StonkFun's fee authority** (below): keep as built.
     2. **The half-life alternative** (below): yes, as a note under finding 1.
     3. **The audit's points** (below, "From the accuracy audit"):
@@ -1272,7 +1279,7 @@ After submitting: keep the site and the data job running. Winners are announced 
     7. **The judge's top fixes** (below): take 2 (lead the story with the listings that forget the dead, and 77 against 12) for the storyteller now. Take 3 (don't call launches under a day old "dropped off" in Last day) with the data-analyst, as it's the easiest point for a sceptic. Take 4 (shorter finding notes) only if the look allows. 6 ("any token") stays out unless you lift the freeze.
     8. **The interim backup trigger** (a scheduled task in the coder's session, checking four times a day): disable it once Vercel's hourly check has started a run on its own. It hasn't yet, because pushes kept the data fresh; the last scheduled-task check ran at 02:35 UTC and started the 02:37 run.
     9. **CLAUDE.md's hosting line** still says a push deploys only when the site changed (`ignoreCommand`, dropped in `1fe7b84`) and names shedgecko.vercel.app: update it to shedgecko.app and every push deploys. Yours to edit.
-    10. **Personal details in the public repo:** the plan names Paris (your time zone) twice, and older versions in the history name it more often. A research note links the hackathon's builders' Telegram invite. My pick: leave both (the time zone is mild, the invite is public), or say and I'll reword the plan's two mentions.
+    10. **Personal details in the public repo:** the plan named a city (the team's time zone) twice, and older versions in the history name it more often. A research note links the hackathon's builders' Telegram invite. My pick: leave both (the time zone is mild, the invite is public), or say and I'll reword the plan's two mentions.
     11. **From the QA matrix** (below): leave the three small things.
 
 - **Judge check, 6 Dec night (judge, report only; not judge review #4). On `dbbf7bb`, live, 1,440 and 390, zero console errors.**
