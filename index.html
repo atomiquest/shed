@@ -3028,6 +3028,9 @@ function drawCard(t,logo){cwStart();
   pv=W8?pk:n<48?t.peak||pk:t.peak;
   l2=miss?`CoinGecko's ${res} candles miss most of its trading`:W8?`Daily volume${n>=48?', last 48 days it traded':''}${pv>0?`, peak ${money(pv)}`:''}`:n<48?`4-hour volume${pv>0?`, peak ${money(pv)}`:''}`:`Trading volume${pv>0?`, 4-hour peak ${money(pv)}`:''}`}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Liquidity, peak ${money(pk)} on day ${Math.floor(pa)+1}`}
+ // design edit 54 (6 Dec): with fewer than three candles the chart would be one wide flat block, so the card draws none and
+ // gives the peak in words in the text's stack (or the candles' gap, where they miss most of its trading)
+ const noCh=!!t.series&&t.series.length<3,lpk=!noCh?'':miss?l2:pv>0?`Peak ${res} volume ${money(pv)}`:'';
  const pkd=pk;pk=pk||1;const nq=pts.length-1;
  // one line per fact: the launch, the status, then trading and liquidity now. Whose liquidity figure it is, in a short mark: the
  // footer says "reads on Solana", so SHED's own read says "on Solana" only where the footer doesn't (data-analyst, 6 Dec)
@@ -3062,11 +3065,14 @@ function drawCard(t,logo){cwStart();
  // the label in ink, the facts quieter beside it
  if(wr.length){c.font=`600 ${WSZ}${WF}`;c.fillStyle=P.ink;const hw=c.measureText(WHD).width;c.fillText(WHD,500,ys);c.font=`500 ${WSZ}${WF}`;c.fillStyle=P.mute;
   wr.forEach((r,q)=>c.fillText(r,q?500:500+hw,ys+q*28,q?640:640-hw))}
+ if(lpk){c.fillStyle=P.ink;fit1(lpk,26,500);c.fillText(lpk,500,last+(wr.length?42:40),640)}
  const x0=500,x1=1140,y0=540,hh=Math.max(56,Math.min(120,y0-last-34)),px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
+ if(!noCh){
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=pl?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=pl?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
- c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,end=t.series?(fin?t.D:DAYS):(dd?t.D:T),dt=ck?dms(t.ck):dstr(end),dw=c.measureText(dt).width;fitFont(c,l2,x1-x0-dw-24,20,500,'Figtree');c.fillText(l2,x0,y0+30,x1-x0-dw-24);c.font='500 20px Figtree, sans-serif';c.textAlign='right';c.fillText(dt,x1,y0+30)}
+ c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,end=t.series?(fin?t.D:DAYS):(dd?t.D:T),dt=ck?dms(t.ck):dstr(end),dw=c.measureText(dt).width;fitFont(c,l2,x1-x0-dw-24,20,500,'Figtree');c.fillText(l2,x0,y0+30,x1-x0-dw-24);c.font='500 20px Figtree, sans-serif';c.textAlign='right';c.fillText(dt,x1,y0+30)}}
+ c.textAlign='right';c.fillStyle=P.mute;
  // the footer names SHED's labels and Solana once; a sample's says it is sample data and is never cut (fitFont shrinks it)
  const foot=cardFoot();c.font='500 19px Figtree, sans-serif';fitFont(c,foot,690,19,500,'Figtree');c.fillText(foot,x1,600);c.font='500 19px Figtree, sans-serif';c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
  cgCredit(c,60,581,!isSample());cwShow();
