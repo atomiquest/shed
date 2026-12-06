@@ -1243,6 +1243,13 @@ After submitting: keep the site and the data job running. Winners are announced 
   3. StonkFun's fee account is an ordinary account, not a PDA; it is in `lib/launchpad-accounts.js` in full (it has to be, to match), named in StonkFun's own public configs. The docs use short forms; the snapshot holds only launchpad ids. **Pick: fine for the public repo.**
   4. If StonkFun moves its fee setting to a new account, its tokens show the sign again until that account is proved and added. **Pick: that is the safe direction.**
 
+- **From item 3, not at the bar yet (7 Dec; data-analyst, designer, qa-tester). Built as below; say if you want otherwise.**
+  1. **Last day is now mostly young launches** (429 of 571 on the 09:00 snapshot): accurate, but that period now says "most launches are under a day old" more than "most die". **Pick: keep; Last week stays the default.**
+  2. **Scale size in Last day.** Every young launch keeps a scale; at main's scale size Last day's back has 293 scales, too few for 429, so Last day's scales are smaller than before (Last week's are unchanged). Where a band is full, young launches sit in a younger band, never above the "1 day" line. The other way, each in its own age band, needs over 5,500 scales, past the 4,000 budget, and slows playback. **Pick: as built.**
+  3. **Rosettes in Last day** open twice during playback (windows under 0.8 s left out) where before they stayed shut. **Pick: keep.**
+  4. **The snapshot still says "Never really traded"** for these launches; the page decides "not at the bar yet" from age at the snapshot time. Moving the label into the script would need a data-analyst change and a refresh. **Pick: leave; the page is where it shows.**
+  5. **Small things QA saw, not changed:** on phones the pale ring is about 4 px and reads as a pale scale at 1x; a young card's volume chart with one 4-hour candle draws as one full block; the gecko card headline runs to three lines in Last week; young launches in the scene aren't reachable by keyboard (as dropped ones aren't). **Pick: leave.**
+
 - **Morning summary, 7 Dec (the night list, 6 Dec; coder).**
   - **Done, all seven items, ticked in "Night list, 6 Dec" at the top of this plan:**
     - **QA matrix:** no blockers, zero console errors. Five fixes:
@@ -1292,7 +1299,13 @@ After submitting: keep the site and the data job running. Winners are announced 
          - 0 of 5 with signs; `launchpad_fee` all 3 (StonkFun 3, on the curve 0); "Snapshot reproduces these: yes".
          - The StonkFun card reads "On Solana, a fact and not a warning sign: a 1% fee on every transfer; the launchpad can change it."
          - Open points: "From item 2" under "Open questions for you".
-    3. [ ] Launches under a day old are "not at the bar yet", not "dropped off" (judge fix 3).
+    3. [x] **Launches under a day old are "not at the bar yet", not "dropped off"** (judge fix 3): `7c5b3f2` (data-analyst, designer, qa-tester; light QA: zero console errors and no overflow at 1,440 and 390, both motion settings).
+       - **What it is:** a launch under a day old that hasn't reached rule B's bar stays on the back as a pale ring (its own legend line), is counted apart in every view and sentence, never falls into the tail before it's a day old, and its card says SHED judges it once it is a day old. Liquidity failures stay real drop-offs at any age. Once a day old it keeps the script's date (launch + 1 hour); no survival figure or finding moves. Wallets treat their tokens under a day old the same way, in lists, sentences, card and all five posts.
+       - **Counts, before and after:**
+         - On the 6 Dec 07:28 snapshot: Last day 558 dropped off → 145 dropped off + 413 not at the bar yet; Last week 4,089 → 3,676 + 413 (4 still trading).
+         - On the 09:00 snapshot: Last day 571 = 142 dropped off + 429 not at the bar yet + 0 still trading; Last week 4,103 = 3,670 + 429 + 4.
+         - Closing sentence, Last day: "of 571 launches SHED followed, 142 dropped off, 429 not at the bar yet; none still trading." (before: all dropped off).
+       - **QA found, fixed before the push:** the 429 young launches made the whole gecko re-tile to scales about half the size and slowed playback; two of five wallet posts didn't name them; "0 dropped off" wording. Open points: "From item 3" under "Open questions for you".
     4. [ ] Lead with SHED's two original facts (judge fix 2).
     5. [ ] Each finding's note to one plain line (judge fix 4).
     6. [ ] The half-life alternative under finding 1, if it doesn't repeat the rows.
