@@ -2808,6 +2808,23 @@ let post={s:'',link:'',credit:false};
 const postOf=(s,link,credit)=>s+'\n\n'+link+(credit?'\n\n'+CREDIT:''),postText=()=>postOf(post.s,post.link,post.credit);
 // a guard that today's data never trips (the longest case is about 214): past X's 280, a token post loses the clause after
 // its colon, a card's post its last sentence
+/* The wallet's X post (design edit 43): version v (0 to 4) of the storyteller's five, with a form for one token, none dropped
+   off, none trading and no tail end shed yet; version 2 falls back to 1 when none dropped off, version 4 when there is one token.
+   Every slot is a count passed in; "trading" in place of "still trading" when some tokens' liquidity is unknown (unk). */
+function walletPost({gecko:g,n,dead,alive,ends,unk,v}){
+ const L=unk?'trading':'still trading',two=n===2,one=n===1,nn=fmt(n),
+  endsW=ends===1?'1 tail end':`${fmt(ends)} tail ends`,shed=ends?`has shed ${endsW}`:"hasn't shed a tail end yet",
+  ofMy=dead===0?(two?'Neither of my launchpad tokens dropped off.':`None of my ${nn} launchpad tokens dropped off.`):alive===0?(two?'Both of my launchpad tokens dropped off.':`All ${nn} of my launchpad tokens dropped off.`):`${fmt(dead)} of my ${nn} launchpad tokens dropped off.`;
+ if(v===1&&dead===0||v===3&&one)v=0;
+ if(v===1)return one?`My only launchpad token dropped off. It fell into the tail of ${g}, grown from my wallet. ${ends?`${endsW} ${ends===1?'has':'have'} come off so far.`:'No tail end has come off yet.'}`
+  :`${ofMy} ${dead===1?'It':'They'} fell into the tail of ${g}, grown from my wallet. ${ends?`${endsW} ${ends===1?'has':'have'} come off so far.`:'No tail end has come off yet.'}`;
+ if(v===2){const e3=ends?`${endsW} shed so far.`:'No tail end shed yet.';
+  return one?`Field note: ${g}, grown from my only launchpad token. ${dead?'It dropped off and fell into the tail.':`It is ${L}.`} ${e3}`
+   :`Field note: ${g}, grown from my ${nn} launchpad tokens. ${dead===0?(two?`Both are ${L}.`:`All ${nn} are ${L}.`):alive===0?`None are still trading; ${two?'both':'all of them'} fell into its tail.`:`${fmt(alive)} ${alive===1?'is':'are'} ${L}; the rest fell into its tail.`} ${e3}`}
+ if(v===3)return `My ${nn} launchpad tokens grew ${g}. ${dead===0?(two?'Neither of them dropped off':'None of them dropped off'):alive===0?(two?'Both of them dropped off':'All of them dropped off'):`${fmt(dead)} of them dropped off`}, and it ${shed}. Paste yours and see what hatches.`;
+ if(v===4)return one?`My only launchpad token became a scale on ${g}. ${dead?'It dropped off.':`It is ${L}.`} What does yours look like?`
+  :`Each of my ${nn} launchpad tokens became a scale on ${g}. ${dead===0?(two?`Both are ${L}.`:`All of them are ${L}.`):alive===0?(two?'Both dropped off.':'All of them dropped off.'):`${fmt(alive)} ${alive===1?'is':'are'} ${L} and ${fmt(dead)} dropped off.`} What does yours look like?`;
+ return `My wallet grew ${g}, and it ${shed}. ${one?(dead?'My only launchpad token dropped off.':`My only launchpad token is ${L}.`):ofMy} What did yours grow?`}
 function setPost(s,link,credit,tok){if(xLen(postOf(s,link,credit))>280){const k=tok?s.lastIndexOf(': '):-1,j=s.lastIndexOf('. ');s=k>0?s.slice(0,k)+'.':j>0?s.slice(0,j+1):s}
  post={s,link,credit};$('#share').dataset.href='https://x.com/intent/post?text='+encodeURIComponent(postText())}
 const logos=new Map();
@@ -3027,10 +3044,12 @@ function drawWalletCard(shot){
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
  cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. Of its ${fmt(n)} launchpad ${n===1?'token':'tokens'}, ${fmt(alive.length)} ${alive.length===1?'is':'are'} ${unk?'trading':'still trading'} and ${fmt(dead)} dropped off Solana's long tail. ${endsTxt()}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
- // the post (storyteller's 1g): the gecko it grew and one count, linked to the page, never to the wallet; the sample says it's made up
- {const mo=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1),ar=/^[aeiou]/i.test(mo)?'an':'a',my=WOWN?'my':'its',My=WOWN?'My':'Its';
-  setPost(sample?`SHED's sample wallet is made up, and it grew ${ar} ${mo}. A real wallet grows its own.`
-   :`${WOWN?'My':'This'} wallet grew ${ar} ${mo}. ${n===1?`${My} one launchpad token ${dead?'dropped off':unk?'is trading now':'is still trading'}.`:`${dead?fmt(dead):'None'} of ${my} ${fmt(n)} launchpad tokens dropped off.`} ${My} gecko ${DROPS.length?`has shed ${fmt(DROPS.length)} tail ${DROPS.length===1?'end':'ends'}`:"hasn't shed a tail end yet"}. What does yours look like?`,
+ // the post (design edit 43, storyteller's words, 6 Dec): first person for every real wallet, pasted or connected, since the
+ // person posting is sharing their own gecko; the gecko's kind only (the card shows its markings); one of five versions,
+ // seeded by the address as the first pose is. The sample's post is as it was. Linked to the page, never to the wallet.
+ {const kind=nm.split(', ')[0],mo=(MORPH&&MORPH.rare.length?'rare ':'')+kind.charAt(0).toLowerCase()+kind.slice(1),ar=/^[aeiou]/i.test(mo)?'an':'a';
+  setPost(sample?(()=>{const m0=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1);return `SHED's sample wallet is made up, and it grew ${/^[aeiou]/i.test(m0)?'an':'a'} ${m0}. A real wallet grows its own.`})()
+   :walletPost({gecko:`${ar} ${mo}`,n,dead,alive:alive.length,ends:DROPS.length,unk:!!unk,v:mul(hsh('shed-post|'+WADDR)*4294967296|0)()*5|0}),
    siteUrl(),!sample,false)}
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=false}
 /* ---------- the gecko card: the launches SHED followed at the end of their playback, the closing sentence, October's finding and the
