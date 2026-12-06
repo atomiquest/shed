@@ -1250,7 +1250,7 @@ After submitting: keep the site and the data job running. Winners are announced 
     1. [ ] The playback sentence says "launches" again, within three lines at 1,440 (storyteller if it runs long).
     2. [ ] The closing sentence within three lines at 1,440 with a launchpad lit and at 1,920 in Last week (storyteller, designer if the column is the cause).
     3. [ ] At 320 the "This end holds n of N dead tokens" label clear of the tail (designer).
-    4. [ ] A Your-wallet lookup's lede says "your wallet's".
+    4. [x] A Your-wallet lookup's lede says "your wallet's" ("Each scale is one of your wallet's launchpad tokens." / "The gecko has one scale: your wallet's one launchpad token."; This wallet and the sample unchanged).
     5. [ ] One ticker case in the wallet list and on the card: the token's own symbol as CoinGecko gives it.
     6. [ ] After a wallet lookup at 390 the result comes into view and focus moves to it.
     7. [x] Dates: the plan's entries written on 6 Dec after the night list said 7 Dec; now 6 Dec, and the same notes in METHOD, the spec, demo, submission, X post, the test workflow and `index.html`'s comments (41 in all; comments only in the page). Kept: the Bonk.fun and StonkFun backfill deadline (really 7 Dec 10:00 UTC), file names such as `story-7dec.md`, and commit messages.

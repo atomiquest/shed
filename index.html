@@ -3590,7 +3590,7 @@ function setLede(){const w=MODE==='wallet',el=$('#lede');
  {const pe=$('#prob'),pt=PHQ.matches?PROB_PH:PROB;pe.hidden=w;
   // each sentence in its own span, so a narrow column breaks the line between the two sentences and nowhere else (.prob span)
   if(pe.textContent!==pt)pe.replaceChildren(...pt.split('. ').flatMap((t,i,a)=>{const sp=document.createElement('span');sp.textContent=i<a.length-1?t+'.':t;return i?[' ',sp]:[sp]}))}
- const s=`${w&&N===1?`The gecko has one scale: ${WSAMPLE?"this sample wallet's one made-up":"this wallet's one"} launchpad token`:`Each scale is one ${w?`of ${WSAMPLE?"this sample wallet's made-up":"this wallet's"} launchpad tokens`:'Solana launch'}`}. It climbs the gecko's back while the token keeps trading and falls into the tail when it stops.`;
+ const s=`${w&&N===1?`The gecko has one scale: ${WSAMPLE?"this sample wallet's one made-up":WOWN?"your wallet's one":"this wallet's one"} launchpad token`:`Each scale is one ${w?`of ${WSAMPLE?"this sample wallet's made-up":WOWN?"your wallet's":"this wallet's"} launchpad tokens`:'Solana launch'}`}. It climbs the gecko's back while the token keeps trading and falls into the tail when it stops.`;
  if(el.textContent!==s)el.textContent=s}
 // Pump.fun's launches in October's week, as the October tab prints them ("about" unless the summary is a census); null if not fit for the page
 const pfEst=()=>{const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],v=r&&+r.estimated_period_total;if(!r||r.fit_for_page!==true||!(v>0))return null;
