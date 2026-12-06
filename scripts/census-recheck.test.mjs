@@ -22,6 +22,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(ROOT);
 const sha = p => createHash('sha256').update(readFileSync(p)).digest('hex');
 const censusHash = sha('data/census.json'), registryHash = sha('data/registry.json');
+// data/census-recheck.json holds a placeholder until the real run (complete false); the test must leave it as it was
+const recheckHash = existsSync('data/census-recheck.json') ? sha('data/census-recheck.json') : null;
 const censusText = readFileSync('data/census.json', 'utf8'), census = JSON.parse(censusText);
 const registry = JSON.parse(readFileSync('data/registry.json', 'utf8')).tokens || {};
 
@@ -335,7 +337,7 @@ server.close();
 rmSync(TMP, { recursive: true, force: true });
 check('data/census.json unchanged', sha('data/census.json') === censusHash);
 check('data/registry.json unchanged', sha('data/registry.json') === registryHash);
-check('no data/census-recheck.json written', !existsSync('data/census-recheck.json'));
+check('data/census-recheck.json not written', (existsSync('data/census-recheck.json') ? sha('data/census-recheck.json') : null) === recheckHash);
 
 console.log(`${pass} of ${pass + failed} checks pass`);
 process.exit(failed ? 1 : 0);

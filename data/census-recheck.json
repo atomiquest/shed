@@ -1,0 +1,4 @@
+{
+ "complete": false,
+ "about": "Placeholder, not a result: the warning-signs recheck (scripts/census-recheck.mjs, hand-run workflow census-recheck.yml) runs once, by hand, from 11 Dec 2026, 21:41 UTC, and replaces this file. It is here so the page's request for it finds a file instead of a 404 until then. The page shows nothing from it while complete is not true."
+}

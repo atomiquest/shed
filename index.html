@@ -3794,7 +3794,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t
 $('#barw').addEventListener('click',e=>{e.preventDefault();const wc=$('#wcheck'),r=wc.getBoundingClientRect(),top=$('#bar').getBoundingClientRect().bottom;
  if(r.top<top||r.bottom>innerHeight)wc.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});addrEl.focus({preventScroll:true})});
 fetch('data/census.json').then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{try{censusLine(c)}catch(e){findSet(1,null);$('#howc').hidden=true;findSync();return}
- // the recheck's file can't exist before a week after the cut (the script refuses), so it isn't asked for before then: no 404 in the console
+ // the recheck's file can't hold a result before a week after the cut (the script refuses), so it isn't asked for before then;
+ // until the hand run replaces it, data/census-recheck.json is a placeholder (complete false), so the request never 404s
  const due=Date.parse(c&&c.span&&c.span.launched_before)+7*DAYMS;if(!$('#f1').hidden&&Date.now()>=due)fetch('data/census-recheck.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(r=>{try{recheckLine(c,r)}catch(e){$('#f1r').hidden=true;$('#howcr').hidden=true}})});
 build();schedule();capSrc();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
 document.fonts&&document.fonts.ready.then(()=>{setLede();statMin()});
