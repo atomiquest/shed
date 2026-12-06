@@ -2,7 +2,9 @@
 
 Freeze queue item 9, updated for judge review #3, pick 10. This script follows the page as it is on https://shedgecko.app after design edit 21 (top bar, "What SHED found", survival in two tabs, How we count in folds, the "Built with" footer) and judge review #3's fixes: the Holm-corrected launchpad comparison, the running sentence that counts red and pale scales apart, the 24-hour liquidity finding and its line on the gecko card, and no GeckoTerminal credit on the sample wallet's made-up cards. It needs nothing new in the build. What it would like but the page can't show is under "Open questions for you". Two design edits still to come (22 and 23) will change the scene before the recording on 13 Dec; the shots are worded to survive them, and "Re-check after design edits 22 and 23" at the end lists what to look at again.
 
-**Changed on 5 Dec (pick 10).** The proof beat now opens on "What SHED found" and reads the 24-hour liquidity finding; the October figures move to the "A month later" tab; the fair-survival sentence comes from the "Which launches" fold and the endpoints from the "Built with" footer. The running sentence is named in beat 2. The wallet comparison says "by trading alone". The close shows the gecko card and names what comes next (30-day figures on 31 December) and Helius for the Solana reads. The first screen no longer carries the October finding, so the hook's figure is spoken over the first screen and shown later in beat 3. Stale README pointers now go to the README's sections or `docs/METHOD.md`. Voice-over cut from about 450 words to about 400.
+**Changed on 5 Dec (pick 10).** The proof beat now opens on "What SHED found" and reads the 24-hour liquidity finding; the October figures move to the October tab (now "October, a month later"); the fair-survival sentence comes from the "Which launches" fold and the endpoints from the "Built with" footer. The running sentence is named in beat 2. The wallet comparison says "by trading alone". The close shows the gecko card and names what comes next (30-day figures on 31 December) and Helius for the Solana reads. The first screen no longer carries the October finding, so the hook's figure is spoken over the first screen and shown later in beat 3. Stale README pointers now go to the README's sections or `docs/METHOD.md`. Voice-over cut from about 450 words to about 400.
+
+**Changed on 6 Dec (night docs pass).** Checked against `index.html` as it is now: the credit under "What SHED found" and the wallet facts is the text line "Source: GeckoTerminal" (the lockup stays under the scene and on every card); the October tab is "October, a month later"; the playback's pace line and the wallet status line are quoted as the page writes them; the wallet card shows no address; the wallet's X post is in the first person, one of five versions; "Change pose" prints nothing under the card. The live site is https://shedgecko.app (shedgecko.vercel.app still serves it).
 
 Length: about 2:52 with the end card. The playback sets the pace (it runs about 35 seconds), so time it on the day and adjust beat 2.
 
@@ -52,7 +54,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 **Shot 2.1, 0:15–0:17**
 - Screen: same frame.
 - Say: "This gecko follows a sample."
-- Click: **Play** (at 0:16). The button turns to **Pause**; the date under it starts moving; the speed label reads [read from the page: "N hours a second"].
+- Click: **Play** (at 0:16). The button turns to **Pause**; the date under it starts moving; the pace line under the timeline reads [read from the page, in the form "Each second plays N hours. Drag to go to any moment."].
 
 **Shot 2.2, 0:17–0:31**
 - Screen: the first day plays slowly. New scales appear low on the body and climb the back. Some turn pale, lift off and fall into the tail. On the left, the running sentence counts along: "[date]. [n] launches followed so far, [a] still trading, [b] about to stop." The red scales are the "still trading", the pale ones still on the back are the "about to stop".
@@ -63,7 +65,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 - Don't name where on the body a scale appears or any age band: design edit 23 moves them.
 
 **Shot 2.3, about 0:31–0:48**
-- Screen: the speed label says "speeding up", then [read from the page: "N days a second"]. The end of the tail fills. The label beside the tail reads "This end holds" / "[n] of [N] dead tokens" (the first number counts up as scales land). When the end is full, it breaks off, falls to the foot of the tree and lies in the pile; a new end grows back, and the next end breaks a little higher up the tail. The pile of shed tail ends grows.
+- Screen: the pace line changes to [read from the page, in the form "Speeding up to N days a second. Drag to go to any moment."], then to "Each second plays N days." with the same second sentence. The end of the tail fills. The label beside the tail reads "This end holds" / "[n] of [N] dead tokens" (the first number counts up as scales land). When the end is full, it breaks off, falls to the foot of the tree and lies in the pile; a new end grows back, and the next end breaks a little higher up the tail. The pile of shed tail ends grows.
 - Clicks: none.
 - Say, when the first tail end breaks (time it on the day):
   > When the end of the tail is full, it breaks off, drops to the foot of the tree and grows back. Real geckos break their tails to escape. This one sheds because the end is full.
@@ -87,7 +89,7 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 ### Beat 3. The proof (1:00–1:42)
 
 **Shot 3.1, 1:00–1:11**
-- Screen: scroll down past the scene to "What SHED found". Stop with the heading, the five findings and the line under them ("'Still trading' and 'dropped off' are SHED's labels ...", "How we count", "On-chain data powered by" with the lockup) in frame. The five, in order: all of Pump.fun since 1 Nov; day one, launchpad by launchpad; the looser rule; liquidity at the 24-hour mark; October's 30 days.
+- Screen: scroll down past the scene to "What SHED found". Stop with the heading, the five findings and the line under them ("'Still trading' and 'dropped off' are SHED's labels ...", "How we count", and the text credit "Source: GeckoTerminal") in frame. The lockup isn't here: it appears once on the page, under the scene, and on every card. The five, in order: all of Pump.fun since 1 Nov; day one, launchpad by launchpad; the looser rule; liquidity at the 24-hour mark; October's 30 days.
 - Clicks: scroll only (a mouse wheel reads better on video than the top bar's jump).
 - Say, reading both counts from the 24-hour finding:
   > What SHED found. Of the [n] launches SHED followed that kept trading for a day, [k] still held $5,000 in their pools at the 24-hour mark.
@@ -101,8 +103,8 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 - If the line under the rows is not shown (a pair of launchpads still differs after the Holm correction, and finding 2 then says "depending on the launchpad"), drop "at these sizes, none clearly lasts longer".
 
 **Shot 3.3, 1:22–1:31**
-- Screen: click the tab **A month later**. Frame its intro (it ends by saying these launches were judged by trading alone, so their figures don't compare with the launches SHED follows), the Pump.fun row ("1,000 sampled of about 308,000 launched that week": 0.7% (7 of 1,000), 0.2% (2 of 1,000), 0.1% (1 of 1,000)), and the source line "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." with its attribution.
-- Clicks: **A month later**.
+- Screen: click the tab **October, a month later**. Frame its intro (it ends by saying these launches were judged by trading alone, so their figures don't compare with the launches SHED follows), the Pump.fun row ("1,000 sampled of about 308,000 launched that week": 0.7% (7 of 1,000), 0.2% (2 of 1,000), 0.1% (1 of 1,000)), and the source line "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." with "How we count" and "Source: GeckoTerminal".
+- Clicks: **October, a month later**.
 - Say:
   > For 30 days, an October week listed from Solana itself, dead included: 1 of 1,000 Pump.fun launches still traded 30 days later.
 
@@ -121,13 +123,13 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
   > Now you. Connect a Solana wallet, or paste any address. SHED only reads it; it never asks you to sign.
 
 **Shot 4.2, 1:49–1:56**
-- Screen: the status line reads "Reading the wallet and checking each token with CoinGecko. This usually takes under 30 seconds." Hold it for a second, then the answer arrives. If the lookup takes long, use a plain jump cut from the status line to the answer (the warm-up should make this unnecessary).
+- Screen: the status line reads "Growing a new tail… Reading the wallet and checking each token with CoinGecko usually takes under 30 seconds." Hold it for a second, then the answer arrives. If the lookup takes long, use a plain jump cut from the status line to the answer (the warm-up should make this unnecessary).
 - Clicks: none.
 - Say:
   > It reads the wallet's token accounts from Solana and its trades from CoinGecko, and judges each token by the same rule.
 
 **Shot 4.3, 1:56–2:02**
-- Screen: the gecko is now the wallet's: its own pattern, its own tokens as scales. The playback runs; scales fall and tail ends drop. The status line under the wallet form ends "Your gecko: [read from the page]."
+- Screen: the gecko is now the wallet's: its own pattern, its own tokens as scales. The playback runs; scales fall and tail ends drop. The status line under the wallet form reads "Showing wallet [short address]: [n] launchpad tokens found. Your gecko: [name]." ("Your gecko" for a connected wallet; a pasted address reads "Its gecko".)
 - Clicks: none.
 - Say:
   > Your gecko gets its own pattern and a name: [read the name from the page].
@@ -139,13 +141,13 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
   > [Read the end sentence, in the form "Your wallet: X of Y dropped off. $TICKER has held on for Z."]
 
 **Shot 4.5, 2:07–2:15**
-- Screen: scroll down to the wallet facts, right under the scene: the comparison paragraph (the wallet beside the launches SHED follows; its second sentence starts "Still trading a day after launch, by trading alone: ..."), the lists "Still trading (n)" and "Stopped trading (n)", the line about token accounts and the SOL in them, and the source line with "On-chain data powered by".
+- Screen: scroll down to the wallet facts, right under the scene: the comparison paragraph (the wallet beside the launches SHED follows; its second sentence starts "Still trading a day after launch, by trading alone: ..."), the lists "Still trading (n)" and "Stopped trading (n)", the line about token accounts and the SOL in them, and the source line ("'Still trading' and 'stopped trading' are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.") with the text credit "Source: GeckoTerminal".
 - Clicks: scroll only.
 - Say:
   > Below: what still trades, what stopped, and the SOL left in stopped tokens' accounts.
 
 **Shot 4.6, 2:15–2:22**
-- Screen: the wallet card opens: the wallet's gecko, its name, the wallet's short address, the counts (launchpad tokens, still trading, dropped off) and "On-chain data powered by" with the lockup. Then X's post composer in a new tab, with the card's sentence, the link and "Data: @coingecko_api"; the line under the card's buttons says "Picture copied. Paste it into your post on X."
+- Screen: the wallet card opens: the wallet's gecko in a pose, its name, the counts (launchpad tokens, still trading, dropped off) and "On-chain data powered by" with the lockup. The card shows no address. Then X's post composer in a new tab, with the wallet's post (in the first person, one of five versions picked from the address, for example one that starts "My wallet grew …"; read it off the screen, don't script it), the link to the page and "Data: @coingecko_api"; the line under the card's buttons says "Picture copied. Paste it into your post on X."
 - Clicks: **Show the wallet card** (under the wallet form, in the left column), then **Share on X** (it copies the card picture and opens the post). Paste the picture into the composer (Ctrl+V or Cmd+V) and hold it for two seconds; close its tab without posting (or post, if you mean to). Close the card with **×**.
 - Say:
   > And a card to share.
@@ -232,7 +234,7 @@ About 400 words as written, with the bracketed sentences read at their usual len
 
 | Figure | Where it is on the page | Source |
 |---|---|---|
-| 1,000 Pump.fun launches picked at random, 25 to 31 Oct; 7 a day later, 2 a week later, 1 after 30 days (spoken in 1.2 and 3.3) | "What SHED found", the October finding; tab "A month later", Pump.fun row; the gecko card | `data/sample-30day-summary.json`: `window.from` 2026-10-25, `window.to` 2026-11-01 (exclusive); `launchpads["pump-fun"].sampled` 1000; `lasted["1"/"7"/"30"].unfound_left_out.k` 7 / 2 / 1 of `n` 1000 (the same with `unfound_as_dead`; `unfound` 0) |
+| 1,000 Pump.fun launches picked at random, 25 to 31 Oct; 7 a day later, 2 a week later, 1 after 30 days (spoken in 1.2 and 3.3) | "What SHED found", the October finding; tab "October, a month later", Pump.fun row; the gecko card | `data/sample-30day-summary.json`: `window.from` 2026-10-25, `window.to` 2026-11-01 (exclusive); `launchpads["pump-fun"].sampled` 1000; `lasted["1"/"7"/"30"].unfound_left_out.k` 7 / 2 / 1 of `n` 1000 (the same with `unfound_as_dead`; `unfound` 0) |
 | About 308,000 Pump.fun launches that week (on screen in 3.3; not spoken) | October tab, Pump.fun row | same file, `launchpads["pump-fun"].estimated_period_total` 308,289, shown rounded by the page |
 | $5,000 in its pools, $5,000 traded in 24 hours | "Still trading" fold; finding 3's note; the 24-hour finding | `data/snapshot.json`, `rules.alive_reserve_usd` 5000 and `rules.volume_24h_usd` 5000 (snapshot of 5 Dec 2026, 07:42 UTC) |
 | About a week before listings drop dead pools | How we count, "Which launches" | the page's own sentence; the dead-pool test, `data/deadpool-test.json` |
@@ -249,7 +251,7 @@ Every other number is read from the screen in the take.
 
 1. **A picked launchpad lights up a gecko that is out of view.** At 1,440, clicking a launchpad row lights its scales on the gecko, which is scrolled off the screen, so the proof beat can't show a row and its scales together. The script doesn't click a row. Scrolling the scene into view on a row click would be new behaviour.
 2. ~~**Section order.**~~ Settled by design edit 21: the scene and the wallet check, then (in a wallet's view) the wallet's facts, "What SHED found", "Survival by launchpad", "How we count", "Built with". Beat 3 scrolls down once through all of it; beat 4 scrolls back to the top.
-3. **Which wallet, and how much of it to show.** A real wallet shows its address in the field and the status line, its short address on the wallet card, and its token names. Is yours fine to show, or should beat 4 use the sample wallet? The comparison also needs at least 5 of the wallet's launchpad tokens launched since SHED's data begins on launchpads SHED follows; please check your wallet reaches it.
+3. **Which wallet, and how much of it to show.** A real wallet shows its address in the field and its short address in the status line, and its token names; the wallet card shows no address. Is yours fine to show, or should beat 4 use the sample wallet? The comparison also needs at least 5 of the wallet's launchpad tokens launched since SHED's data begins on launchpads SHED follows; please check your wallet reaches it.
 4. **Is the attribution on the first screen?** At 1,440 × 810 the credit under the scene ("On-chain data powered by" after the legend) sits at the bottom of the scene. Design edit 23 is meant to bring the whole gecko and its pile above the fold; whether the legend and credit come with them is for the qa-tester to check after it ships. If the credit is below the fold, either scroll a little in beat 2 (keeping the closing sentence in view) or add the credit as a small caption in the edit for beat 2.
 5. **The hook's numbers.** The brief's hook said "thousands of tokens launch every day" and "almost all die within hours". The page gives no per-day launch count: the closest is finding 1 (Pump.fun launches since 1 Nov, counted from Solana) and the one-day count of new pools per launchpad in `docs/METHOD.md`, "Which launchpads" (`data/coverage.json`). Dividing finding 1 by days would be a figure typed by hand, and the spec forbids quoting the one-hour stripe as a finding. So the hook uses the October week's "7 of 1,000 a day later". Since edit 21 it is not on the first screen; it shows in beat 3 and on the gecko card. A caption with it in shot 1.2 would put it on screen, read from the same file.
 6. **The opening card is made in the edit.** Shot 1.1 is one line of type on a plain ground, the only frame besides the end card that isn't the live page. If you'd rather stay on the page throughout, open on shot 1.2 and speak the question over it.
