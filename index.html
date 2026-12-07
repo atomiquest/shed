@@ -261,9 +261,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lpgb{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 10px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;line-height:1.3;text-align:center;cursor:pointer}
 .lpgb:hover{background:var(--pressed)}.lpgb:focus-visible{outline-offset:-3px}
 .lpgp{position:relative;display:block;width:100%;max-width:160px;margin-bottom:8px}.lpgb canvas{display:block;width:100%;height:auto}
-/* design edit 59: a gecko running or away takes no clicks. Running, it is drawn on one layer over the page (lprun: fixed to the
-   window, no wider, under the top bar, never taking a click so text under a runner stays selectable; shown only while one runs) */
-.lpgb[data-run]{pointer-events:none}.lprun{position:fixed;left:0;top:0;width:100%;height:100%;z-index:15;pointer-events:none}.lprun[hidden]{display:none}.lpgb b{font-weight:600}.lpgb small span{display:block;white-space:nowrap}
+/* design edit 59: a gecko running or away takes no clicks. Running, it is drawn on one layer over the page (lprun: under the top
+   bar, never taking a click so text under a runner stays selectable; shown only while one runs). Design edit 76: the layer lies
+   in the page with the row (absolute in the row's block, .lpg), so a scroll moves a runner and its place together; its size and
+   place are set as it runs (lpFrame), across the window and never past the page's foot */
+.lpgb[data-run]{pointer-events:none}.lpg{position:relative}.lprun{position:absolute;left:0;top:0;z-index:15;pointer-events:none;overflow-anchor:none;will-change:transform}.lprun[hidden]{display:none}.lpgb b{font-weight:600}.lpgb small span{display:block;white-space:nowrap}
 /* on the narrowest phones a caption line wider than its gecko wraps rather than running into the next (QA matrix, 7 Dec) */
 @media(max-width:359px){.lpgb small span{white-space:normal;text-wrap:balance}}.lpgb small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 /* phones: one row that scrolls sideways (the five stay side by side to compare, a gecko's height of page instead of three; the
@@ -4491,7 +4493,7 @@ function lpPaint(g){const c=g.cv,w=g.p?g.p.getBoundingClientRect().width:0,cw=w?
    path and the rest keeping its curl, so it never stretches or lies straight. The body is the gecko drawn once straight
    (lpFlat), cut into slices laid along the spine; the legs are drawn as limbs with their feet and toe pads in the leg's own
    shades (lpBody, which also draws the settled gecko in its frame, so the two hand over at the same pose by a 0.08 s cross). A frame loop runs only while a
-   gecko runs, on one canvas fixed over the window (lpLay), cleared and hidden after. Its frame meanwhile shows only its ends,
+   gecko runs, on one canvas in the page with the row (lpLay; design edit 76), cleared and hidden after. Its frame meanwhile shows only its ends,
    which stay where they lie. A run that is asked to turn back finishes first, then runs back. While a gecko runs or is away it is not clickable (pointer-events) and
    Tab passes it (tabindex); its name and aria-pressed are kept */
 const LPDIR=(()=>{const r=mul(hsh('shed-run')*4294967296|0),d=[0,1,2,3,4,5,6,7];for(let i=7;i>0;i--){const j=r()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d})();
@@ -4524,9 +4526,9 @@ function lpPath(C,back,th,side){const {rx,ry,M:m,Lt,sT}=C,rad=D=>C.Lb*(LPC.turn-
 // how far a point at (x, y) in the window goes along (ux, uy) before it leaves the window (0 if it is out already)
 const lpExit=(x,y,ux,uy,W,H)=>x<0||y<0||x>W||y>H?0:Math.min(ux>1e-6?(W-x)/ux:ux<-1e-6?-x/ux:Infinity,uy>1e-6?(H-y)/uy:uy<-1e-6?-y/uy:Infinity);
 const lpStride=(C,v)=>{const re=C.legs.length?C.legs[0].L1+C.legs[0].L2:60;return Math.max(LPC.Smin*re,Math.min(LPC.Smax*re,v/LPC.f))};
-// gecko g's run R at time now, in its frame's rect r, drawn on the layer's context x (d pixels a CSS pixel; the window W by H):
-// returns the box it drew, to be cleared next frame
-function lpCrawl(g,R,now,r,W,H,d,x){const C=g.cr,[bx0,by0,bx1]=LPG.box,u=r.width/(bx1-bx0),Lb=C.Lb,sT=C.sT,bs=C.bs,n=bs.length,
+// gecko g's run R at time now, in its frame's rect r, drawn on the layer's context x (d pixels a CSS pixel; the window W by H;
+// the layer's top left corner at lx, ly in the window, design edit 76): returns the box it drew, to be cleared next frame
+function lpCrawl(g,R,now,r,W,H,d,x,lx,ly){const C=g.cr,[bx0,by0,bx1]=LPG.box,u=r.width/(bx1-bx0),Lb=C.Lb,sT=C.sT,bs=C.bs,n=bs.length,
   cx=v=>r.left+(v-bx0)*u,cy=v=>r.top+(v-by0)*u;
  if(R.t0==null){const ax=r.left+g.o[0]*r.width,ay=r.top+g.o[1]*r.height;if(ax<0||ay<0||ax>W||ay>H){g.done();return null}
   const pth=R.P=lpPath(C,R.back,lpHead(g.id),hsh('turn|'+g.id)<.5?1:-1),m=120;R.t0=now;R.g=0;R.dp=0;R.w=0;R.ft=null;
@@ -4591,14 +4593,14 @@ function lpCrawl(g,R,now,r,W,H,d,x){const C=g.cr,[bx0,by0,bx1]=LPG.box,u=r.width
    else{if(st.lift!==c){if(st.cyc!==c-1){Object.assign(st,land(L,fr[j],LPC.duty*S/2-(LPC.duty+q)*S));st.cyc=c-1}st.from={x:st.x,y:st.y,fx:st.fx,fy:st.fy};st.lift=c}const e=q/sw;f=lpMix(st.from,land(L,fr[j],LPC.duty*S/2+(sw-q)*S),smooth(e),Math.sin(Math.PI*e))}}
   st.cur=f;return f});
  // drawn in the frame's scene units, mapped to the layer's pixels
- const G=d*u,ge=d*(r.left-bx0*u),gf=d*(r.top-by0*u);
+ const G=d*u,ge=d*(r.left-lx-bx0*u),gf=d*(r.top-ly-by0*u);
  // (its box: the spine and the body's half width round it, the feet and their toes, the shadow; wholly out of the window:
  // off, it has gone; back, not in yet)
  const hb=C.CX/C.KS+2,ft=36;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let j=0;j<n;j++){x0=Math.min(x0,X0[j]-hb);x1=Math.max(x1,X0[j]+hb+4);y0=Math.min(y0,Y0[j]-hb);y1=Math.max(y1,Y0[j]+hb+9)}
  for(const f of feet){x0=Math.min(x0,f.x-ft);x1=Math.max(x1,f.x+ft);y0=Math.min(y0,f.y-ft);y1=Math.max(y1,f.y+ft)}
  if(cx(x1)<0||cx(x0)>W||cy(y1)<0||cy(y0)>H){if(!R.back)g.done();return null}
  x.globalAlpha=al;lpBody(C,x,X0,Y0,feet,G,ge,gf);x.globalAlpha=1;
- return[Math.floor(d*cx(x0))-2,Math.floor(d*cy(y0))-2,Math.ceil(d*(x1-x0)*u)+4,Math.ceil(d*(y1-y0)*u)+4]}
+ return[Math.floor(d*(cx(x0)-lx))-2,Math.floor(d*(cy(y0)-ly))-2,Math.ceil(d*(x1-x0)*u)+4,Math.ceil(d*(y1-y0)*u)+4]}
 // the gecko drawn along a spine (X0, Y0 at the slices' ends, scene units) with its feet where they are, on context x at G pixels
 // a scene unit, offset (ge, gf): the shadow, the legs, then the body. The crawl draws every frame with it, and the frame draws
 // the settled gecko with it from its pose at rest (design edit 72), so the two are one picture where they meet
@@ -4638,19 +4640,35 @@ function lpLegs(C,x,feet,X0,Y0,bs){const n=bs.length,at=s=>{let j=0;while(j<n-2&
  x.beginPath();for(const g of segs)for(const t of g.L.T){const [dx,dy,,z]=toe(g,t,0),r=(t.stub?1.9:LIMB.padW/2)*z,cx=g.f.x+dx*(t.R*(1-.2*(g.f.h||0))-r),cy=g.f.y+dy*(t.R*(1-.2*(g.f.h||0))-r);
   x.moveTo(cx+r,cy);x.arc(cx,cy,r,0,TAU)}
  x.fillStyle=C.legs[0].pad;x.fill()}
-// the page layer: one canvas fixed over the window at its pixels (at most 2 a CSS pixel), made the first time a gecko runs
-const LPL={c:null,x:null,raf:0,d:1,w:0,h:0,dirty:[],max:2};
-function lpLay(){if(LPL.raf)return;if(!LPL.c){const c=LPL.c=document.createElement('canvas');c.className='lprun';c.hidden=true;c.setAttribute('aria-hidden','true');document.body.append(c);LPL.x=c.getContext('2d')}
+// the page layer (design edit 76; until then one canvas fixed over the window): one canvas in the page with the row, absolute in
+// the row's block (.lpg), at the window's pixels (at most 2 a CSS pixel), made the first time a gecko runs. A phone scrolls the
+// page between the page's own frames (the momentum after a flick) and Safari's bar grows and shrinks the window: a layer fixed to
+// the window stayed where the last frame drew it while the row moved on, so a runner and its place drifted apart by up to a
+// frame's scroll and more, and the hand-over to the frame snapped them together. In the page, a scroll moves both alike. Each
+// frame it is laid over the window as the page has it then (from the page's left edge, LPL.m above the window's top and LPL.mb
+// below its foot, where Safari's bottom bar uncovers more window before the page's next frame; never above the page's top or
+// past its foot, so the page is never taller): about the window's size, as the fixed layer was (a layer twice the window's
+// height measured about 3 ms a frame slower on the phone profile, its pixels copied every frame). It moves by a transform
+// (will-change), so laying it each frame costs no repaint
+const LPL={c:null,x:null,raf:0,d:1,w:0,h:0,t:null,l:null,m:32,mb:128,dirty:[],max:2};
+function lpLay(){if(LPL.raf)return;if(!LPL.c){const c=LPL.c=document.createElement('canvas');c.className='lprun';c.hidden=true;c.setAttribute('aria-hidden','true');LPG.el.append(c);LPL.x=c.getContext('2d')}
  LPL.raf=requestAnimationFrame(lpFrame)}
 function lpFrame(now){LPL.raf=0;const c=LPL.c,x=LPL.x,de=document.documentElement,W=de.clientWidth,H=de.clientHeight,d=Math.min(LPL.max,window.devicePixelRatio||1);
- if(c.hidden)c.hidden=false;
- if(W!==LPL.w||H!==LPL.h||d!==LPL.d){LPL.w=W;LPL.h=H;LPL.d=d;c.width=Math.round(W*d);c.height=Math.round(H*d);LPL.dirty=[]}
  x.setTransform(1,0,0,1,0,0);for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];
+ // (where the layer lies: e, the row's block in the window; wt, the window's top in the block's space; the page's top and foot
+ // there too)
+ const e=LPG.el.getBoundingClientRect(),wt=-e.top,pt=-e.top-scrollY,pb=document.body.getBoundingClientRect().bottom-e.top,
+  lh=Math.max(1,Math.min(Math.round(H+LPL.m+LPL.mb),Math.floor(pb-pt))),l=-Math.round(e.left),t=Math.round(Math.max(pt,Math.min(pb-lh,wt-LPL.m)));
+ if(W!==LPL.w||lh!==LPL.h||d!==LPL.d){LPL.w=W;LPL.h=lh;LPL.d=d;c.width=Math.round(W*d);c.height=Math.round(lh*d);c.style.width=W+'px';c.style.height=lh+'px';LPL.dirty=[]}
+ if(t!==LPL.t||l!==LPL.l){LPL.t=t;LPL.l=l;c.style.transform=`translate(${l}px,${t}px)`}
+ if(c.hidden)c.hidden=false;
+ const L=c.getBoundingClientRect(),dp=window.devicePixelRatio||1;
  for(const g of LPG.pics||[]){const R=g.rn;if(!g.busy||!R)continue;
   const q=g.p.getBoundingClientRect();if(!q.width){g.done();continue}
-  // (its frame where the browser puts the frame's canvas, on whole device pixels, so a gecko handed over doesn't shift)
-  const dp=window.devicePixelRatio||1,r={left:Math.round(q.left*dp)/dp,top:Math.round(q.top*dp)/dp,width:q.width,height:q.height};
-  const b=lpCrawl(g,R,now,r,W,H,d,x);if(b)LPL.dirty.push(b)}
+  // (its frame where the browser puts the frame's canvas against the layer, on whole device pixels, so a gecko handed over
+  // doesn't shift)
+  const r={left:L.left+Math.round((q.left-L.left)*dp)/dp,top:L.top+Math.round((q.top-L.top)*dp)/dp,width:q.width,height:q.height};
+  const b=lpCrawl(g,R,now,r,W,H,d,x,L.left,L.top);if(b)LPL.dirty.push(b)}
  x.setTransform(1,0,0,1,0,0);
  if(LPG.pics&&LPG.pics.some(g=>g.busy)){if(!LPL.raf)LPL.raf=requestAnimationFrame(lpFrame)}else{for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];c.hidden=true}}
 // take gecko g to where it should be (away or home); now: put it there at once
