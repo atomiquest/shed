@@ -252,11 +252,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 @media(max-width:860px){.fgrid,.folds,.bw{grid-template-columns:minmax(0,1fr)}.fgrid{gap:26px}}
 .panel>p{margin:0;max-width:62ch;color:var(--mute);text-wrap:pretty}#tpf>#ptext{margin:16px 0 0;max-width:62ch;color:var(--mute);text-wrap:pretty}.panel>p.ovl{margin:12px 0;color:var(--ink);font-size:15px}
 /* design edit 51: one small gecko per launchpad above the rows, five in a row; each a button that lights its launchpad on the scene */
-.lpg{max-width:1004px;margin:20px 0 0}.lpgh{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0;color:var(--mute);font-size:15px}.lpgh .linkbtn{font-size:14px;min-width:44px;min-height:44px}.lpgh{min-height:44px}
+.lpg{max-width:1004px;margin:20px 0 0}.lpgh{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0;color:var(--mute);font-size:15px}.lpgh{min-height:44px}
 /* qa, 6 Dec: the row's room is kept before its geckos are drawn (one placeholder the size of a gecko and its four label lines), so
    nothing below jumps when they appear */
 .lpgs:empty::before{content:'';display:block;box-sizing:content-box;width:min(160px,calc(100% - 20px));aspect-ratio:320/587;margin:10px auto 0;padding-bottom:111px}
-.lpgna{margin:6px 0 0;color:var(--mute);font-size:13px}
+.lpgna{margin:6px 0 0;color:var(--mute);font-size:13px}.lpgt{font-size:15px}
 .lpgs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 12px;margin:4px -10px 0}
 .lpgb{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 10px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;line-height:1.3;text-align:center;cursor:pointer}
 .lpgb:hover{background:var(--pressed)}.lpgb:focus-visible{outline-offset:-3px}
@@ -506,7 +506,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <div id="tpf">
   <p id="ptext">Of the launches SHED followed on each launchpad, the share still trading one week after launch. Pick a launchpad to see its own gecko.</p>
   <!-- design edit 51: one small gecko per launchpad, drawn by the scene's own code from that launchpad's launches in the period shown (lpGeckos) -->
-  <div class="lpg" id="lpg"><p class="lpgh"><span id="lpgh"></span><button class="linkbtn" id="lpgr" type="button" aria-label="Replay the launchpad geckos" hidden>Replay</button></p><div class="lpgs" id="lpgs"></div><p class="lpgna">SHED isn't affiliated with any launchpad.</p></div>
+  <div class="lpg" id="lpg"><p class="lpgh"><span id="lpgh"></span></p><div class="lpgs" id="lpgs"></div><p class="lpgna lpgt" id="lpgt">Tap a gecko to watch it shed.</p><p class="lpgna">SHED isn't affiliated with any launchpad.</p></div>
   <div class="lps" id="lps"></div>
   <p class="ovl" id="povl" hidden></p>
   <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
@@ -4180,22 +4180,26 @@ function lpPick(id){lpWant=id;
 function lpSet(id){id=id||null;if(MODE==='wallet'||id===LPV)return;LPV=id;useData(SOLT,DAYS,T0,{T,playing});lpUrl()}
 // a small gecko's name: its counts and what a click does (design edit 70: on SHED's launches it shows its own gecko above; in a
 // wallet's view it lights the wallet's tokens from that launchpad)
-function lpAria(one){for(const b of one?[one]:document.querySelectorAll('#lpgs .lpgb'))if(b.dataset.say)b.setAttribute('aria-label',`${b.dataset.say}. ${MODE==='wallet'?'Light its launches on the gecko above':'See its own gecko above'}`)}
+// (design edit 72: the small geckos don't shed; a tap shows the launchpad shedding as the big gecko, edit 70, and the line under
+// the row and each gecko's name say so; in a wallet's view a tap lights the wallet's launches from it, and they say that)
+// (the one that is the big gecko now says what a tap does then: brings back every launch, as the link under the scene does)
+function lpAria(one){const w=MODE==='wallet';$('#lpgt').textContent=w?'Tap a gecko to light its launches on the gecko above.':'Tap a gecko to watch it shed.';
+ for(const b of one?[one]:document.querySelectorAll('#lpgs .lpgb'))if(b.dataset.say)b.setAttribute('aria-label',`${b.dataset.say}. ${w?'Light its launches on the gecko above':LPV===b.dataset.id?'The big gecko above; back to every launch':'Watch it shed as the big gecko above'}`)}
 function lpUrl(){const u=new URL(location.href),v=MODE!=='wallet'&&LPV?LPSLUG[LPV]||LPV:null;if((u.searchParams.get('lp')||null)===v)return;if(v)u.searchParams.set('lp',v);else u.searchParams.delete('lp');history.replaceState(null,'',u.pathname+u.search+u.hash)}
 /* ---------- one small gecko per launchpad (design edits 51 and 59; the spec's "Launchpad geckos") ----------
    Above the rows, a gecko for each launchpad with launches in the period the scene shows, built by the scene's own code (alloc,
    build, schedule: the same spine, skin, tail ends and fallen ends) from that launchpad's launches alone, in its own skin
    (P.lpSkin, made into a plain morph). Since edit 59 (atomiquest, 7 Dec) no token sits on its body: it is its launchpad's skin
-   only, and its playback is its tail dropping one end at a time, as each end's worth of its launches stops trading, the ends
-   piling at its foot (the newest few, as on the scene). Under it its name and its counts as SHED's sentence gives them with that
-   launchpad lit (countAt). Each gecko is drawn once a period, when the section comes near the screen: at rest and sharp, its
-   body straight for the crawl (design edit 64), the bare stump left by each end, and each end as it lies. Drawing sets the
-   scene's state aside and puts it back as it was. Motion: the end state; the ends drop in turn the first time the row is in view and on Replay. When the row
-   is scrolled past (it leaves at the top) each gecko crawls off in its own direction, its ends staying where they lie, and runs
-   back when the row is in view again; the first time, they run in. A gecko away or running is not clickable or reached by
-   Tab. With reduced motion: the end state only, no running. In a wallet's view the row keeps SHED's launches of the period
-   last shown, as the rows below keep SHED's launches */
-const LPG={el:$('#lpg'),row:$('#lpgs'),S:4,gap:.45,W:160,foot:30,box:null,key:'',wait:0,pics:null,near:false,seen:false,inView:false,away:!RM,played:false,bh:0,fm:0,tm:[],drop:160,tick:80};
+   only. Since edit 72 (atomiquest, 7 Dec) it doesn't shed either: it stands whole, its tail whole, with every end its
+   launchpad's gecko shed in the period lying still at its foot; a tap shows that launchpad shedding as the big gecko (edit 70).
+   Under it its name and its counts as SHED's sentence gives them with that launchpad lit (countAt). Each gecko is drawn once a
+   period, when the section comes near the screen: its body straight for the crawl (design edit 64), its pose at rest, and its
+   pile of ends; the frame draws it at rest with the crawl's own code (lpBody). Drawing sets the scene's state aside and puts it
+   back as it was. When the row is scrolled past (at either edge, edit 68) each gecko crawls off in its own direction, its ends
+   staying where they lie, and runs back when the row is in view again; the first time, they run in. A gecko away or running
+   is not clickable or reached by Tab. With reduced motion: they are simply there, no running. In a wallet's view the row keeps
+   SHED's launches of the period last shown, as the rows below keep SHED's launches */
+const LPG={el:$('#lpg'),row:$('#lpgs'),W:160,foot:30,box:null,key:'',wait:0,pics:null,near:false,seen:false,inView:false,away:!RM,bh:0,fm:0};
 // (the row itself is never a Tab stop: on phones it scrolls, and Chrome makes a scroller focusable while none of its geckos is, qa 7 Dec)
 LPG.row.tabIndex=-1;
 const LPB=24;
@@ -4244,11 +4248,17 @@ function lpFlat(lg,sc){const rx=Float32Array.from(X),ry=Float32Array.from(Y),rw=
  const sT=ib*STEP,h0=.55*ipv*STEP,h1=.8*Ltot,bs=[0,h0];for(let j=1;j<=LPC.n;j++)bs.push(h0+(h1-h0)*j/LPC.n);for(let j=1;j<=LPC.nt;j++)bs.push(h1+(Ltot-h1)*j/LPC.nt);
  // (each slice only as wide as the body there, so the narrow tail copies little)
  const sx=bs.slice(0,-1).map((a,j)=>{let h=0;for(let i=Math.max(0,Math.floor(a/STEP)-2);i<=Math.min(M-1,Math.ceil(bs[j+1]/STEP)+2);i++)h=Math.max(h,RW[i]/2);return Math.min(hw,h+(j?6:18))*KS});
- return{sv:c,KS,CX:hw*KS,Y0:top*KS,rx,ry,rw,legs,M,Lb,Lt:Ltot,sT,ipv,bs,sx}}
-// draw launchpad l's gecko for period q: {id, name, c: its counts, end: canvas (at rest, twice the pixels), cr: its crawl's pieces (lpFlat),
-// st: [the bare stump each end leaves], ends: [{cv, x, y, w}: each end as it lies, its place and width a share of the frame],
-// t: [when each end drops], P: the playback's end, keep: how many ends the ground keeps, o: the body's middle (a run starts only
-// while it is in the window)}
+ // (the pose at rest, design edit 72: the spine at the slices' ends, each piece's length and heading, and the feet at home. The
+ // crawl ends exactly on it and the frame draws the settled gecko from it with the same code, so nothing jumps as it lands or
+ // leaves; the tail is laid piece by piece at these lengths, so it never stretches)
+ const nb=bs.length,RX=new Float32Array(nb),RY=new Float32Array(nb),RL=new Float32Array(nb),RA=new Float32Array(nb);
+ for(let j=0;j<nb;j++){const f=Math.min(M-1.001,bs[j]/STEP),i=f|0,e=f-i;RX[j]=rx[i]+(rx[i+1]-rx[i])*e;RY[j]=ry[i]+(ry[i+1]-ry[i])*e;
+  if(j){RL[j]=Math.hypot(RX[j]-RX[j-1],RY[j]-RY[j-1]);RA[j]=Math.atan2(RY[j]-RY[j-1],RX[j]-RX[j-1])}}
+ const rest={X:RX,Y:RY,feet:legs.map(L=>({x:L.J2[0],y:L.J2[1],fx:L.F0[0],fy:L.F0[1],h:0}))};
+ return{sv:c,KS,CX:hw*KS,Y0:top*KS,rx,ry,rw,legs,M,Lb,Lt:Ltot,sT,ipv,bs,sx,RL,RA,rest}}
+// draw launchpad l's gecko for period q: {id, name, c: its counts, w, h: the frame's size at twice the pixels, cr: its pieces
+// (lpFlat), drawn by the same code at rest and crawling, pile: every end it shed in the period lying at its foot, drawn once,
+// o: the body's middle (a run starts only while it is in the window)}. Design edit 72: no playback, the gecko whole
 // (the scene's state is kept aside as it is, every array and figure the drawing reads or writes, and put back as it was, so the
 // scene is exactly as before: no rebuild, nothing redrawn but the legs' small pictures)
 function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,PC,PMI,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar,G0:{ctrl:G.ctrl,ground:G.ground,h:G.h},ar:stage.style.getPropertyValue('--ar')},out=[];
@@ -4260,23 +4270,24 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,
    // scale is skin, and every scale of an end lying on the ground dead skin
    PORD=[];cycList=CY.map(()=>[]);
    // one frame for every gecko, the same scale for all so they compare: the scene's width (the fallen ends lie across it) and
-   // from the snout to the foot of the tree. shot(at, d, o): the gecko at playback position at (exact, as after a scrub; the
-   // tail whole, or with o.stump the bare stump the last end left), d pixels a unit of the frame
-   const shot=(at,d,o={},bx=LPG.box,w=LPG.W)=>{const [x0,y0,x1,y1]=bx,sc=w/(x1-x0),cw=Math.round(w*d),chh=Math.round((Math.max(y1,G.h)-y0)*sc*d);pX=Infinity;p=at;T=Math.min(DAYS,dOf(at));tailNow();if(o.stump&&curCyc>0)tailEnd=gK;pose();
+   // from the snout to the foot of the tree. shot(at, d): the gecko at playback position at (exact, as after a scrub), d pixels
+   // a unit of the frame
+   const shot=(at,d,bx=LPG.box,w=LPG.W)=>{const [x0,y0,x1,y1]=bx,sc=w/(x1-x0),cw=Math.round(w*d),chh=Math.round((Math.max(y1,G.h)-y0)*sc*d);pX=Infinity;p=at;T=Math.min(DAYS,dOf(at));tailNow();pose();
     const c=document.createElement('canvas');c.width=cw;c.height=chh;
     ctx=c.getContext('2d');dpr=d;k=sc;ox=-x0*sc;oy=-y0*sc;draw();ctx.setTransform(1,0,0,1,0,0);return c};
    // (the box: the gecko as the first one draws it in a generous frame, legs and toes included, trimmed at the top; across, the
    // scene's width or the gecko's, whichever is wider; down, the scene's foot of the tree, a little lower where a heap needs it)
    if(!LPG.box){let a=1e9,b=1e9,c=-1e9,d=-1e9;pX=Infinity;p=0;tailNow();pose();for(let i=0;i<M;i++){const h=RW[i]/2+150;a=Math.min(a,X[i]-h);c=Math.max(c,X[i]+h);b=Math.min(b,Y[i]-h);d=Math.max(d,Y[i]+h)}
-    const s=(c-a)/2,v=shot(0,1,{},[a,b,c,d],s*2),[px0,py0,px1]=drawnBox(v)||[0,0,v.width-1],u=(c-a)/v.width;LPG.box=[Math.min(a+(px0-3)*u,-4),b+(py0-3)*u,Math.max(a+(px1+4)*u,GEO.w+4),G.h+LPG.foot]}
+    const s=(c-a)/2,v=shot(0,1,[a,b,c,d],s*2),[px0,py0,px1]=drawnBox(v)||[0,0,v.width-1],u=(c-a)/v.width;LPG.box=[Math.min(a+(px0-3)*u,-4),b+(py0-3)*u,Math.max(a+(px1+4)*u,GEO.w+4),G.h+LPG.foot]}
    const [x0,y0,x1,y1]=LPG.box,fw=x1-x0,fh=Math.max(y1,G.h)-y0,sc=LPG.W/fw,dr=DROPS.filter(c=>dropT(c)<=P_END);
-   // each end as it lies at the foot (dead skin all over, as the scene's), drawn once at twice the pixels
-   const ends=dr.map(c=>{const [a,b,cc,d]=c.bb,pd=8,s=2*sc,v=document.createElement('canvas');v.width=Math.ceil((cc-a+2*pd)*s);v.height=Math.ceil((d-b+2*pd)*s);
-    const g=v.getContext('2d');g.setTransform(s,0,0,s,(pd-a)*s,(pd-b)*s);droppedTail(g,c,true);return{cv:v,x:(a-pd-x0)/fw,y:(b-pd-y0)/fh,w:v.width/s/fw}});
-   // (the crawl's pieces, design edit 64: the legs as this picture draws them, then the body drawn straight, lpFlat)
-   LPLEG=[];const end=shot(P_END,2),lg=LPLEG,mid=Math.round(.62*Lb/STEP);LPLEG=null;const cr=RM?null:lpFlat(lg,sc);
-   out.push({id:l.id,name:l.name,c:e,end,ends,t:dr.map(dropT),P:P_END,keep:KEEP,o:[(BX[mid]-x0)/fw,(BY[mid]-y0)/fh],
-    cr,st:RM?[]:dr.map(c=>shot(dropT(c),1,{stump:1}))})}}
+   // (its pieces, design edit 64: the legs as the picture at rest draws them, then the body drawn straight, lpFlat; the picture
+   // itself is not kept, design edit 72: the frame draws the settled gecko from the pieces, as the crawl does)
+   LPLEG=[];const end=shot(P_END,2),lg=LPLEG,mid=Math.round(.62*Lb/STEP);LPLEG=null;const cr=lpFlat(lg,sc);
+   // the pile: every end it shed in the period, each where it lay at the foot (dead skin all over, as the scene's), oldest first,
+   // drawn once at twice the pixels (design edit 72; until then the newest few, dropping one by one in a playback)
+   const pile=document.createElement('canvas'),W2=pile.width=end.width,H2=pile.height=end.height,px=pile.getContext('2d'),s2=W2/fw;
+   px.setTransform(s2,0,0,s2,-x0*s2,-y0*s2);for(const c of dr)droppedTail(px,c,true);px.setTransform(1,0,0,1,0,0);
+   out.push({id:l.id,name:l.name,c:e,w:W2,h:H2,pile,o:[(BX[mid]-x0)/fw,(BY[mid]-y0)/fh],cr})}}
  finally{LPPLAIN=0;LPFLAT=0;LPLEG=null;({toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,PC,PMI,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar}=S);Object.assign(G,S.G0);stage.style.setProperty('--ar',S.ar)}
  return out[0]}
 // what a gecko's counts say, in SHED's sentence's words with its launchpad lit, and when: "1,002 followed in the last week:
@@ -4294,43 +4305,30 @@ function lpGeckos(){const q=lpPeriod(),key=q.k+'|'+N0;if(!LPG.near||key===LPG.ke
  const next=()=>{if(LPG.job!==key)return;if(lpPeriod().k+'|'+N0!==key){LPG.job=null;return lpGeckos()}
   if(ls.length){out.push(lpDraw(q,ls.shift()));lpIdle(next);return}LPG.job=null;LPG.key=key;lpShow(q,out)};lpIdle(next)}
 const lpIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):setTimeout(f,60);
-function lpShow(q,pics){lpStop();LPG.pics=pics;LPG.played=false;LPG.el.hidden=!pics.length;
- $('#lpgh').textContent=`${q.pd?q.pd.lead:`Since ${dayOf(T00)}`}, each launchpad as its own gecko`;$('#lpgr').hidden=RM||!pics.length;
+function lpShow(q,pics){LPG.pics=pics;LPG.el.hidden=!pics.length;
+ $('#lpgh').textContent=`${q.pd?q.pd.lead:`Since ${dayOf(T00)}`}, each launchpad as its own gecko`;
  const mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
  LPG.row.replaceChildren(...pics.map(g=>{const b=mk('button','lpgb'),c=mk('canvas'),n=mk('b'),s=mk('small'),w=mk('span','lpgp');
-  b.type='button';b.dataset.id=g.id;b.setAttribute('aria-pressed',String(g.id===(lpWant===undefined?filter:lpWant)));c.width=g.end.width;c.height=g.end.height;g.cv=c;
+  b.type='button';b.dataset.id=g.id;b.setAttribute('aria-pressed',String(g.id===(lpWant===undefined?filter:lpWant)));c.width=g.w;c.height=g.h;g.cv=c;
   // the frame: one picture (c), the gecko over the ends lying at its foot; while the gecko runs or is away (split) only its
-  // ends, and the gecko is on the page's layer (lpFrame). (Each end its own element, shown and hidden, with an animation per
-  // drop, cost the phone about 10 ms a frame through the playback, qa 7 Dec: re-layering, paint and layout every change)
-  g.pn=-1;g.split=false;g.rn=null;w.style.aspectRatio=`${g.end.width}/${g.end.height}`;
+  // ends, and the gecko is on the page's layer (lpFrame)
+  g.split=false;g.rn=null;w.style.aspectRatio=`${g.w}/${g.h}`;
   w.append(c);w.setAttribute('aria-hidden','true');g.b=b;g.p=w;
   const ln=lpSays(g.c,q);n.textContent=g.name;s.append(...ln.flatMap((v,i)=>{const e=mk('span');e.textContent=v;return i?[' ',e]:[e]}));b.append(w,n,s);
   b.dataset.say=`${g.name}, ${ln.join(' ')}`;lpAria(b);
-  g.state=null;g.busy=false;g.wait=null;lpAt(g,Infinity);return b}));
+  g.state=null;g.busy=false;g.wait=null;lpPaint(g);return b}));
  for(const g of pics)lpGo(g,true);
  if(LPG.inView)lpHome()}
-// a gecko as it is at time u (seconds into its playback; Infinity: the end): its body whole or with the stump the last end left
-// (sh: its picture now), and the newest ends the ground keeps lying at its foot (pk: what they show now). With f (playing), an end
-// that dropped less than LPG.drop ms ago is still falling into place as the one the ground no longer keeps fades out
-function lpTimes(g){const S=LPG.S,t=[];for(let j=0;j<g.t.length;j++)t.push(Math.max(g.t[j]/g.P*S,j?t[j-1]+LPG.gap:0));return t}
-function lpAt(g,u,f){const t=g.tt||(g.tt=lpTimes(g)),n=t.filter(x=>x<=u).length,j=n-1,stump=j>=0&&u<t[j]+Math.min(LPG.gap*.9,(t[j+1]??Infinity)-t[j])*.7&&g.st[j],
-  im=stump||g.end;
- const d=f&&j>=0?Math.min(1,.3+.7*(u-t[j])*1000/LPG.drop):1,key=n+'|'+d;if(g.sh!==im||g.pn!==key){g.sh=im;g.pn=key;g.pd=[n,d];lpPaint(g)}}
-// draw what gecko g's frame shows: the ends and the gecko in one picture, or (split, while it runs or is away) the ends alone
-function lpPaint(g){const c=g.cv,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);lpPile(g,x,...g.pd);
- if(!g.split)x.drawImage(g.sh,0,0,c.width,c.height)}
-// the ends at the foot after n have dropped: the newest g.keep, drawn oldest first. d < 1: the newest still dropping (d of the
-// way down and faded in), the one before the newest g.keep fading out
-function lpPile(g,x,n,d){const W=g.cv.width,H=g.cv.height;
- for(let i=Math.max(0,n-g.keep-(d<1?1:0));i<n;i++){const e=g.ends[i],w=e.w*W,h=w*e.cv.height/e.cv.width,nw=i===n-1&&d<1,old=i<n-g.keep;
-  x.globalAlpha=nw?d:old?1-d:1;x.drawImage(e.cv,e.x*W,e.y*H-(nw?(1-d*d)*.45*h:0),w,h)}x.globalAlpha=1}
-// the playback: every gecko from its whole tail and bare ground, each end dropping in turn (LPG.S s for the whole period, an end
-// at least LPG.gap s after the one before), the stump showing a moment before the tail grows back. No frame loop: one clock for
-// all five, a timer every LPG.tick ms (a timer per change, about 125, cost the phone more than the drawing, qa 7 Dec)
-function lpStop(){for(const t of LPG.tm)clearTimeout(t);LPG.tm=[]}
-function lpPlay(){if(RM||!LPG.pics||!LPG.pics.length||LPG.away||!lpReady())return;lpStop();LPG.played=true;
- const end=Math.max(0,...LPG.pics.map(g=>{g.tt=null;lpAt(g,-1);const t=lpTimes(g);return t.length?t[t.length-1]+LPG.gap:0})),s0=performance.now();
- const tick=()=>{const u=(performance.now()-s0)/1000,on=u<end;for(const g of LPG.pics)lpAt(g,on?u:Infinity,on);LPG.tm=on?[setTimeout(tick,LPG.tick)]:[]};LPG.tm=[setTimeout(tick,LPG.tick)]}
+// draw what gecko g's frame shows: the ends at its foot and the gecko at rest, drawn by the crawl's own code from its pose at
+// rest (lpBody), so the frame and a crawl that has just landed (or is about to leave) are the same picture; or (split, while
+// it runs or is away) the ends alone. Design edit 72: the small geckos don't shed (no playback, stumps or regrowth); until
+// then their tails dropped an end at a time after they came home, and the frame showed the scene's own picture of the gecko,
+// so it changed legs, skin and eyes as a crawl handed over
+// (the frame's pixels are the page layer's, LPL.max a CSS pixel at most, so a gecko handed over is drawn at the same pixels)
+function lpPaint(g){const c=g.cv,w=g.p?g.p.getBoundingClientRect().width:0,cw=w?Math.round(w*Math.min(LPL.max,window.devicePixelRatio||1)):g.w;
+ if(c.width!==cw){c.width=cw;c.height=Math.round(cw*g.h/g.w)}
+ const x=c.getContext('2d'),[bx0,by0,bx1]=LPG.box,G=c.width/(bx1-bx0);x.clearRect(0,0,c.width,c.height);x.drawImage(g.pile,0,0,c.width,c.height);
+ if(!g.split){const R=g.cr.rest;lpBody(g.cr,x,R.X,R.Y,R.feet,G,-bx0*G,-by0*G)}}
 /* Running off and back (design edit 59; on the page, atomiquest, 7 Dec; a lizard's crawl, design edit 64, atomiquest, 7 Dec).
    Each launchpad has its own heading, one of the eight (up, down, either side and the diagonals), dealt from a seeded shuffle
    in the palette's order of launchpads, so each runs its own way and the same way every time. Off: it leaves its frame and
@@ -4350,8 +4348,10 @@ function lpPlay(){if(RM||!LPG.pics||!LPG.pics.length||LPG.away||!lpReady())retur
    lands and stays there while the body moves over it, then lifts and swings forward to land ahead. The stride lengthens with
    speed (up to what the legs reach, then the steps quicken), and both the stride and the wave advance with distance
    travelled, never with time, so feet never slide. Back, as it stops: a last small wiggle, the feet step into their places
-   and the tail curls back into its rest. The body is the gecko drawn once straight (lpFlat), cut into slices laid along the
-   spine; the legs are drawn as limbs with their feet and toe pads in the leg's own shades. A frame loop runs only while a
+   and the tail curls back into its rest. The tail (design edit 72) is laid at its resting lengths, its base following the
+   path and the rest keeping its curl, so it never stretches or lies straight. The body is the gecko drawn once straight
+   (lpFlat), cut into slices laid along the spine; the legs are drawn as limbs with their feet and toe pads in the leg's own
+   shades (lpBody, which also draws the settled gecko in its frame, so the two hand over at the same pose by a 0.08 s cross). A frame loop runs only while a
    gecko runs, on one canvas fixed over the window (lpLay), cleared and hidden after. Its frame meanwhile shows only its ends,
    which stay where they lie. A run that is asked to turn back finishes first, then runs back. While a gecko runs or is away it is not clickable (pointer-events) and
    Tab passes it (tabindex); its name and aria-pressed are kept */
@@ -4364,7 +4364,11 @@ const lpHead=id=>LPDIR[Math.max(0,Object.keys(P.lpSkin).indexOf(id))%8]*Math.PI/
 // long, one wave a stride; the spine at n points from halfway down the neck to four fifths of its length and nt more to the
 // tail's tip, for its curl (the head before them one slice), a slice over two of them where they turn less than merge
 // (radians); cap: no run off lasts longer
-const LPC={ta:.35,pivot:.45,de:.45,set:.55,T:1.2,Vmin:2.2,Vmax:3.4,turn:.3,tight:.1,f:7,Smin:1.2,Smax:2.6,duty:.55,lam:1.1,n:28,nt:20,merge:.14,cap:8};
+// (design edit 72) the tail: laid piece by piece at its resting lengths, its base following the path (up to tb of its length,
+// then handing over by tk) and the rest keeping its resting curl, a sway of up to sway radians at the tip travelling down it;
+// on arrival it curls back into its rest over curl s. fade: the frame and the layer hand a gecko over by crossing over fade s at
+// its pose at rest (the two draw the same picture, only on different pixel grids)
+const LPC={ta:.35,pivot:.45,de:.45,set:.55,T:1.2,Vmin:2.2,Vmax:3.4,turn:.3,tight:.1,f:7,Smin:1.2,Smax:2.6,duty:.55,lam:1.1,n:28,nt:20,merge:.14,cap:8,tb:.15,tk:.55,sway:.3,curl:.3,fade:.08};
 const lpWrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<=-Math.PI?a+2*Math.PI:a};
 // the path in the frame's scene units: pos(σ) = [x, y, heading]. Off, σ is the hips' way along it (0: the hips at rest; behind
 // them, the resting tail), the snout a body length ahead; back, the snout's (0: the snout at rest, the last body length its
@@ -4387,17 +4391,23 @@ function lpCrawl(g,R,now,r,W,H,d,x){const C=g.cr,[bx0,by0,bx1]=LPG.box,u=r.width
   cx=v=>r.left+(v-bx0)*u,cy=v=>r.top+(v-by0)*u;
  if(R.t0==null){const ax=r.left+g.o[0]*r.width,ay=r.top+g.o[1]*r.height;if(ax<0||ay<0||ax>W||ay>H){g.done();return null}
   const pth=R.P=lpPath(C,R.back,lpHead(g.id),hsh('turn|'+g.id)<.5?1:-1),m=120;R.t0=now;R.g=0;R.dp=0;R.w=0;R.ft=null;
-  if(!R.back){const est=pth.La+lpExit(cx(pth.ex),cy(pth.ey),Math.cos(pth.ea),Math.sin(pth.ea),W,H)/u+C.Lt+m-sT;R.V=Math.max(LPC.Vmin*Lb,Math.min(LPC.Vmax*Lb,est/LPC.T));R.s0=sT;
-   g.split=true;lpPaint(g)}
+  if(!R.back){const est=pth.La+lpExit(cx(pth.ex),cy(pth.ey),Math.cos(pth.ea),Math.sin(pth.ea),W,H)/u+C.Lt+m-sT;R.V=Math.max(LPC.Vmin*Lb,Math.min(LPC.Vmax*Lb,est/LPC.T));R.s0=sT}
   else{const Hh=sT+pth.La+lpExit(cx(pth.ex),cy(pth.ey),-Math.cos(pth.ea),-Math.sin(pth.ea),W,H)/u+m;R.s0=-Hh;R.H=Hh;
    R.V=Math.max(LPC.Vmin*Lb,Math.min(LPC.Vmax*Lb,Hh/LPC.T));if(R.V*LPC.de/2>Hh)R.V=2*Hh/LPC.de;R.Tl=(Hh-R.V*LPC.de/2)/R.V}}
- const t=(now-R.t0)/1000,pth=R.P;
+ // (off, the gecko holds its pose at rest through the hand-over, LPC.fade s, and only then sets off: t counts from there; qa,
+ // 7 Dec: setting off at once, the head had swung 6 to 9 px from the frame's copy while both showed, two heads for 3 frames)
+ const tr=(now-R.t0)/1000,t=R.back?tr:Math.max(0,tr-LPC.fade),pth=R.P;
  // distance travelled (dd) and speed (v): off, easing in, then steady; back, steady, then easing out to rest, then settling (ts)
  let dd,v,ts=-1;
  if(!R.back){const ta=LPC.ta,q=Math.min(1,t/ta);dd=t<ta?R.V*ta*(q*q*q-q*q*q*q/2):R.V*(ta/2+t-ta);v=R.V*smooth(q)}
  else if(t<R.Tl){dd=R.V*t;v=R.V}
  else{const w=Math.min(1,(t-R.Tl)/LPC.de);dd=R.Tl*R.V+R.V*LPC.de*(w-w*w*w+w*w*w*w/2);v=R.V*(1-smooth(w));if(w>=1){ts=t-R.Tl-LPC.de;dd=R.H}}
- if(R.back&&ts>=LPC.set||!R.back&&t>LPC.cap){g.done();return null}
+ if(R.back&&ts>=LPC.set+LPC.fade||!R.back&&t>LPC.cap){g.done();return null}
+ // the hand-over (design edit 72): off, the frame keeps the gecko at rest while the layer's, at the same pose, fades in over
+ // LPC.fade s, then gives it up, and only then does it set off; back, once it is wholly at rest the frame takes it, drawn by
+ // the same code from the same pose, and the layer's fades out over it. Either way the two copies are one pose while both show
+ let al=1;if(!R.back){if(tr<LPC.fade)al=tr/LPC.fade;else if(!g.split){g.split=true;lpPaint(g)}}
+ else if(ts>=LPC.set){if(g.split){g.split=false;lpPaint(g)}al=1-(ts-LPC.set)/LPC.fade}
  // off, the front half bends from its rest onto the path over the first LPC.pivot s (w), the head swinging round beside the
  // body; the steps go on as it bends (as far as the shoulders swing), so no foot is left behind
  const sh=R.s0+dd,S=lpStride(C,v),w=R.back?1:smooth(Math.min(1,t/LPC.pivot));
@@ -4411,15 +4421,21 @@ function lpCrawl(g,R,now,r,W,H,d,x){const C=g.cr,[bx0,by0,bx1]=LPG.box,u=r.width
    a1=Math.atan2(cpy,cpx),b1=Math.atan2(r1y-r0y,r1x-r0x);ap=ap==null?a1:ap+lpWrap(a1-ap);ar=ar==null?ap+lpWrap(b1-ap):ar+lpWrap(b1-ar);const f=e(j),a=ap+(ar-ap)*f,
    l1=l+(Math.hypot(r1x-r0x,r1y-r0y)-l)*f;BX[j]=BX[k]+Math.cos(a)*l1;BY[j]=BY[k]+Math.sin(a)*l1}};
  if(w<1)bend(jb-1,-1,-1,()=>1-w);
- const es=ts<0?0:smooth(Math.min(1,ts/LPC.set));if(ts>=0)bend(jb+1,n,1,j=>smooth(clamp01(es*1.7-.7*(bs[j]-sT)/(C.Lt-sT))));
- // the wave across the spine: amp along it times how fast it goes, travelling tailward a stride a wave; settling, only the
- // tail's last wiggle, fading
+ const ec=ts<0?0:smooth(Math.min(1,ts/LPC.curl));
+ // the wave across the trunk: amp along it times how fast it goes, travelling tailward a stride a wave (none once it stops)
  const lam=LPC.lam*Lb,sm=C.legs[0]?(C.legs[0].s+C.legs[C.legs.length-1].s)/2:.6*Lb,ph=Math.PI/2-2*Math.PI*(sm/lam-(1-LPC.duty)),
-  sp=ts<0?smooth(Math.min(1,v/(1.2*Lb))):.6*(1-es),
-  amp=s=>ts>=0?Lb*.09*clamp01((s-.8*sT)/(C.Lt-.8*sT)):s<=sT?Lb*(.006+.04*smooth(s/sT)):Lb*(.046+.1*Math.pow((s-sT)/(C.Lt-sT),1.2)),
-  X0=new Float32Array(n),Y0=new Float32Array(n);
- for(let j=0;j<n;j++){const a=Math.atan2(BY[Math.max(0,j-1)]-BY[Math.min(n-1,j+1)],BX[Math.max(0,j-1)]-BX[Math.min(n-1,j+1)]),y=sp*amp(bs[j])*Math.sin(2*Math.PI*(bs[j]/lam-R.g)+ph);
+  sp=ts<0?smooth(Math.min(1,v/(1.2*Lb))):0,amp=s=>Lb*(.006+.04*smooth(s/sT)),X0=new Float32Array(n),Y0=new Float32Array(n);
+ for(let j=0;j<=jb;j++){const a=Math.atan2(BY[Math.max(0,j-1)]-BY[Math.min(n-1,j+1)],BX[Math.max(0,j-1)]-BX[Math.min(n-1,j+1)]),y=sp*amp(bs[j])*Math.sin(2*Math.PI*(bs[j]/lam-R.g)+ph);
   X0[j]=BX[j]+Math.sin(a)*y;Y0[j]=BY[j]-Math.cos(a)*y}
+ // the tail (design edit 72; until then it lay on the path behind the hips, straight along a straight run and stretched by the
+ // wave, then swung into its curl as the gecko stopped): each piece at its resting length, turning from the one before by the
+ // path's turn there (its base, so it follows the body round a bend with a lag) or by its own turn at rest (the rest, so it
+ // keeps its curl), plus a sway travelling down it, most at the tip; on arrival every piece turns as at rest over LPC.curl s,
+ // the sway a last small wiggle fading. Its length never changes and it is never laid straight
+ const Lt=C.Lt-sT,sw0=ts<0?sp:.6*(1-ec);let th=Math.atan2(Y0[jb]-Y0[jb-1],X0[jb]-X0[jb-1]),pa=Math.atan2(BY[jb]-BY[jb-1],BX[jb]-BX[jb-1]),ps=0;
+ for(let j=jb+1;j<n;j++){const u=(bs[j]-sT)/Lt,pa1=Math.atan2(BY[j]-BY[j-1],BX[j]-BX[j-1]),c0=smooth(clamp01((u-LPC.tb)/LPC.tk)),c=c0+(1-c0)*ec,
+   y=sw0*LPC.sway*u*Math.sin(2*Math.PI*(bs[j]/lam-R.g)+ph);
+  th+=lpWrap(pa1-pa)*(1-c)+lpWrap(C.RA[j]-C.RA[j-1])*c+y-ps;pa=pa1;ps=y;X0[j]=X0[j-1]+Math.cos(th)*C.RL[j];Y0[j]=Y0[j-1]+Math.sin(th)*C.RL[j]}
  // the legs: a trot, each foot planted, or swinging from where it lifted to where it will land; settling, each steps home.
  // Where a foot lands: ahead of its resting place under the shoulder by half the stance (less how far the body has come since,
  // or plus how far it will come before), on the body's frame there (fr)
@@ -4436,17 +4452,23 @@ function lpCrawl(g,R,now,r,W,H,d,x){const C=g.cr,[bx0,by0,bx1]=LPG.box,u=r.width
    else{if(st.lift!==c){if(st.cyc!==c-1){Object.assign(st,land(L,fr[j],LPC.duty*S/2-(LPC.duty+q)*S));st.cyc=c-1}st.from={x:st.x,y:st.y,fx:st.fx,fy:st.fy};st.lift=c}const e=q/sw;f=lpMix(st.from,land(L,fr[j],LPC.duty*S/2+(sw-q)*S),smooth(e),Math.sin(Math.PI*e))}}
   st.cur=f;return f});
  // drawn in the frame's scene units, mapped to the layer's pixels
- const G=d*u,ge=d*(r.left-bx0*u),gf=d*(r.top-by0*u);x.setTransform(G,0,0,G,ge,gf);
+ const G=d*u,ge=d*(r.left-bx0*u),gf=d*(r.top-by0*u);
  // (its box: the spine and the body's half width round it, the feet and their toes, the shadow; wholly out of the window:
  // off, it has gone; back, not in yet)
  const hb=C.CX/C.KS+2,ft=36;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let j=0;j<n;j++){x0=Math.min(x0,X0[j]-hb);x1=Math.max(x1,X0[j]+hb+4);y0=Math.min(y0,Y0[j]-hb);y1=Math.max(y1,Y0[j]+hb+9)}
  for(const f of feet){x0=Math.min(x0,f.x-ft);x1=Math.max(x1,f.x+ft);y0=Math.min(y0,f.y-ft);y1=Math.max(y1,f.y+ft)}
  if(cx(x1)<0||cx(x0)>W||cy(y1)<0||cy(y0)>H){if(!R.back)g.done();return null}
+ x.globalAlpha=al;lpBody(C,x,X0,Y0,feet,G,ge,gf);x.globalAlpha=1;
+ return[Math.floor(d*cx(x0))-2,Math.floor(d*cy(y0))-2,Math.ceil(d*(x1-x0)*u)+4,Math.ceil(d*(y1-y0)*u)+4]}
+// the gecko drawn along a spine (X0, Y0 at the slices' ends, scene units) with its feet where they are, on context x at G pixels
+// a scene unit, offset (ge, gf): the shadow, the legs, then the body. The crawl draws every frame with it, and the frame draws
+// the settled gecko with it from its pose at rest (design edit 72), so the two are one picture where they meet
+function lpBody(C,x,X0,Y0,feet,G,ge,gf){const bs=C.bs,n=bs.length;x.setTransform(G,0,0,G,ge,gf);
  // the shadow under the body, as the picture at rest has it (4 and 9 units down and right)
  const nrm=j=>{const a=Math.max(0,j-1),b=Math.min(n-1,j+1),dx=X0[b]-X0[a],dy=Y0[b]-Y0[a],l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l]},hw=j=>C.rw[Math.min(C.M-1,Math.round(bs[j]/STEP))]/2;
  x.beginPath();for(let j=0;j<n;j++){const [a,b]=nrm(j),h=hw(j);x.lineTo(X0[j]+a*h+4,Y0[j]+b*h+9)}for(let j=n-1;j>=0;j--){const [a,b]=nrm(j),h=hw(j);x.lineTo(X0[j]-a*h+4,Y0[j]-b*h+9)}
  x.fillStyle=tint(P.shadow,.38);x.fill();
- lpLegs(C,x,feet,X0,Y0,bs,u*d);
+ lpLegs(C,x,feet,X0,Y0,bs);
  // the body: a slice of the straight picture between two points of the spine, turned and stretched to join them (overlapping
  // a little so no seam opens on the outside of a bend). The head is one slice; along the body a slice spans two of the spine's
  // points where it runs nearly straight (under LPC.merge), one where it bends, so a tight turn keeps a smooth outline
@@ -4456,12 +4478,11 @@ function lpCrawl(g,R,now,r,W,H,d,x){const C=g.cr,[bx0,by0,bx1]=LPG.box,u=r.width
    A=ty/K,B=-tx/K,Cc=st*tx/K,D=st*ty/K,ya=C.Y0+a*K,E=X0[j]-A*C.CX-Cc*ya,F=Y0[j]-B*C.CX-D*ya,s0=j?ya-ov:0,s1=k<n-1?C.Y0+b*K+ov:sv.height;
   x.setTransform(G*A,G*B,G*Cc,G*D,G*E+ge,G*F+gf);const h=Math.max(C.sx[j],C.sx[k-1]),x0=Math.max(0,C.CX-h-2),w=Math.min(sv.width,C.CX+h+2)-x0;
   x.drawImage(sv,x0,s0,w,s1-s0,x0,s0,w,s1-s0);j=k}
- x.setTransform(1,0,0,1,0,0);
- return[Math.floor(d*cx(x0))-2,Math.floor(d*cy(y0))-2,Math.ceil(d*(x1-x0)*u)+4,Math.ceil(d*(y1-y0)*u)+4]}
+ x.setTransform(1,0,0,1,0,0)}
 const lpMix=(a,b,e,h)=>{const fx=a.fx+(b.fx-a.fx)*e,fy=a.fy+(b.fy-a.fy)*e,l=Math.hypot(fx,fy)||1;return{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,fx:fx/l,fy:fy/l,h}};
 // the four legs from the spine: each shoulder or hip on the body's side, the elbow or knee bent outward to reach the foot
 // (h: lifted, its toes drawn a little smaller), upper and lower limb in the leg's shades with its outline, toes and pale pads
-function lpLegs(C,x,feet,X0,Y0,bs,px){const n=bs.length,at=s=>{let j=0;while(j<n-2&&bs[j+1]<s)j++;const w=(s-bs[j])/(bs[j+1]-bs[j]),dx=X0[j+1]-X0[j],dy=Y0[j+1]-Y0[j],l=Math.hypot(dx,dy)||1;
+function lpLegs(C,x,feet,X0,Y0,bs){const n=bs.length,at=s=>{let j=0;while(j<n-2&&bs[j+1]<s)j++;const w=(s-bs[j])/(bs[j+1]-bs[j]),dx=X0[j+1]-X0[j],dy=Y0[j+1]-Y0[j],l=Math.hypot(dx,dy)||1;
   return[X0[j]+dx*w,Y0[j]+dy*w,-dx/l,-dy/l]};
  const segs=C.legs.map((L,j)=>{const [sx0,sy0,fx,fy]=at(L.s),ox=L.sg*fy,oy=-L.sg*fx,sx=sx0+fx*L.sh[0]+ox*L.sh[1],sy=sy0+fy*L.sh[0]+oy*L.sh[1],f=feet[j];
   let dx=f.x-sx,dy=f.y-sy,dl=Math.hypot(dx,dy)||1e-6,ex,ey;
@@ -4487,7 +4508,9 @@ function lpFrame(now){LPL.raf=0;const c=LPL.c,x=LPL.x,de=document.documentElemen
  if(W!==LPL.w||H!==LPL.h||d!==LPL.d){LPL.w=W;LPL.h=H;LPL.d=d;c.width=Math.round(W*d);c.height=Math.round(H*d);LPL.dirty=[]}
  x.setTransform(1,0,0,1,0,0);for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];
  for(const g of LPG.pics||[]){const R=g.rn;if(!g.busy||!R)continue;
-  const r=g.p.getBoundingClientRect();if(!r.width){g.done();continue}
+  const q=g.p.getBoundingClientRect();if(!q.width){g.done();continue}
+  // (its frame where the browser puts the frame's canvas, on whole device pixels, so a gecko handed over doesn't shift)
+  const dp=window.devicePixelRatio||1,r={left:Math.round(q.left*dp)/dp,top:Math.round(q.top*dp)/dp,width:q.width,height:q.height};
   const b=lpCrawl(g,R,now,r,W,H,d,x);if(b)LPL.dirty.push(b)}
  x.setTransform(1,0,0,1,0,0);
  if(LPG.pics&&LPG.pics.some(g=>g.busy)){if(!LPL.raf)LPL.raf=requestAnimationFrame(lpFrame)}else{for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];c.hidden=true}}
@@ -4498,22 +4521,19 @@ function lpFrame(now){LPL.raf=0;const c=LPL.c,x=LPL.x,de=document.documentElemen
 // comes home)
 const lpOn=g=>{const r=g.p.getBoundingClientRect(),de=document.documentElement,x=r.left+g.o[0]*r.width,y=r.top+g.o[1]*r.height;
  return !r.width?'':x<0||x>de.clientWidth?'x':y<LPG.bh||y>de.clientHeight?'y':''};
-// ready to play: none running, each home or waiting for a sideways scroll, and one at least home
-const lpReady=()=>LPG.pics.every(x=>!x.busy&&(x.state==='home'||x.wait==='x'))&&LPG.pics.some(x=>x.state==='home');
 function lpGo(g,now){const want=LPG.away?'off':'home';if(g.busy||!g.b)return;const b=g.b;
  if(want==='home'&&g.state!=='home'&&!now&&!RM&&g.cr){const w=lpOn(g);if(w){if(g.wait!==w){g.wait=w;b.tabIndex=w==='x'?0:-1}return}}
  if(g.wait){g.wait=null;b.tabIndex=-1}
  if(g.state===want)return;
  g.done=()=>{g.busy=false;g.rn=null;g.state=want;g.split=want!=='home';lpPaint(g);if(want==='home'){b.tabIndex=0;delete b.dataset.run}
-  lpGo(g);if(LPG.pics&&lpReady()&&LPG.inView&&!LPG.played)lpPlay()};
+  lpGo(g)};
  b.tabIndex=-1;b.dataset.run='1';if(now||RM||!g.cr)return g.done();
  g.busy=true;g.rn={back:want==='home',t0:null};lpLay()}
 function lpHome(){if(!LPG.away||!LPG.pics)return;LPG.away=false;for(const g of LPG.pics)lpGo(g)}
 // home, the geckos still waiting looked at again (the row scrolled sideways or up and down, the window resized)
 function lpSide(){if(!LPG.away&&LPG.pics&&LPG.pics.some(g=>g.wait))for(const g of LPG.pics)if(g.wait)lpGo(g)}
-function lpAway(){if(LPG.away||RM)return;LPG.away=true;lpStop();if(LPG.pics)for(const g of LPG.pics){lpAt(g,Infinity);lpGo(g)}}
+function lpAway(){if(LPG.away||RM)return;LPG.away=true;if(LPG.pics)for(const g of LPG.pics)lpGo(g)}
 LPG.row.addEventListener('click',e=>{const b=e.target.closest('.lpgb');if(!b||LPG.pics&&LPG.pics.some(g=>g.b===b&&(g.busy||g.state!=='home')))return;const w0=lpWant===undefined?filter:lpWant;lpPick(w0===b.dataset.id?null:b.dataset.id)});
-$('#lpgr').addEventListener('click',lpPlay);
 // a gecko reached by Tab on a phone's sideways row scrolls fully into view (qa, 6 Dec); one focused while away (by a screen
 // reader) brings the row into view, and so the geckos home
 LPG.row.addEventListener('focusin',e=>{const b=e.target.closest('.lpgb');if(b&&(LPG.row.scrollWidth>LPG.row.clientWidth||LPG.away))b.scrollIntoView({block:'nearest',inline:'nearest'})});
@@ -4533,10 +4553,12 @@ if('IntersectionObserver' in window){
    fv=fr.height?Math.max(0,Math.min(1,(Math.min(fr.bottom,bot)-Math.max(fr.top,top))/fr.height)):0;
   if(!r.height)return;
   if(LPG.inView){LPG.fm=Math.max(LPG.fm,fv);if(!e.isIntersecting||fv<=LPG.fm-.2){LPG.inView=false;LPG.fm=fv;lpAway()}else lpSide()}
-  else{LPG.fm=Math.min(LPG.fm,fv);if(v>=.4&&fv>=LPG.fm+.2){LPG.inView=true;LPG.fm=fv;if(!LPG.seen){LPG.seen=true;lpGeckos()}if(LPG.away)lpHome();else if(!LPG.played)lpPlay()}}},
+  else{LPG.fm=Math.min(LPG.fm,fv);if(v>=.4&&fv>=LPG.fm+.2){LPG.inView=true;LPG.fm=fv;if(!LPG.seen){LPG.seen=true;lpGeckos()}if(LPG.away)lpHome()}}},
   {rootMargin:`-${bh}px 0px 0px 0px`,threshold:Array.from({length:41},(_,i)=>i/40)}).observe(LPG.row);
  LPG.row.addEventListener('scroll',lpSide,{passive:true});addEventListener('resize',lpSide,{passive:true})}
 else{LPG.near=true;LPG.away=false;LPG.inView=true;lpGeckos()}
+// a frame resized (the window, a phone turned): redrawn at its new pixels (design edit 72)
+addEventListener('resize',()=>{const dp=Math.min(LPL.max,window.devicePixelRatio||1);if(LPG.pics)for(const g of LPG.pics)if(g.cv&&g.p&&!g.busy){const w=g.p.getBoundingClientRect().width;if(w&&Math.round(w*dp)!==g.cv.width)lpPaint(g)}},{passive:true});
 $('#close').addEventListener('click',()=>dlg.close());
 $('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-gecko');openGeckoCard()});
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
