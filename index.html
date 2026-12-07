@@ -641,8 +641,11 @@ function liq(t,a){if(a<0||a>=t.age)return 0;const life=Number.isFinite(t.age)?t.
 const WD0=DAYS,T00=T0,ALL=toks.slice(),N0=ALL.length;
 // the tail is banded by the day each token dropped off (design edit 57): its pale tone, one of P.tailBands by its UTC day, kept
 // on the token (bd) so a period's or a launchpad's copies keep it; a wallet's tokens get theirs the first time they fall
-const tailBand=i=>{const t=toks[i];return t.bd??(t.bd=Number.isFinite(t.D)?(Math.floor((T0+t.D*DAYMS)/DAYMS)%3+3)%3:0)};
-for(const t of ALL)t.bd=Number.isFinite(t.D)?(Math.floor((T0+t.D*DAYMS)/DAYMS)%3+3)%3:0;
+// (a drop-off time is rounded to the nearest 10 s first: the snapshot keeps times to 0.0001 day, so a drop-off at a midnight
+// candle's end is stored a few seconds early and would take the day before's tone; accuracy check, 7 Dec)
+const dropTone=t=>Number.isFinite(t.D)?((Math.floor(Math.round((T0+t.D*DAYMS)/1e4)*1e4/DAYMS)%3)+3)%3:0;
+const tailBand=i=>{const t=toks[i];return t.bd??(t.bd=dropTone(t))};
+for(const t of ALL)t.bd=dropTone(t);
 // lasted a days: still trading a days after launch and not under the liquidity bar at any mark up to a (the script's
 // rule_check counts the same way: lasted_day needs m1 not 0, lasted_week m1 and m7, the month all three)
 const markOk=(t,a)=>!(a>=1&&t.m1===0)&&!(a>=7&&t.m7===0)&&!(a>=30&&t.m30===0);
@@ -3710,7 +3713,7 @@ function drawGeckoCard(shot,pc={}){cwStart();
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
  // no GeckoTerminal credit when the figures are made up (no snapshot loaded), as on the sample wallet's cards (pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,585,!sample);cwShow();
- cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` ${markSay(dm)}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
+ cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` Since ${dayOf(snap.window_start)}, ${markSay(dm).replace(/^Of/,'of')}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
  // the post (storyteller's 1f): the closing count only, counted as the closing sentence counts it (October stays on the picture)
  {let al=0,au=0,nn=0,yn=0;for(const t of toks)if(t.L<=DAYS){nn++;if(t.ny)yn++;else if(t.D>DAYS){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
