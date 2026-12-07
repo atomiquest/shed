@@ -1761,6 +1761,18 @@ function edgeFade(c,w,h,f){if(!(f>0))return;c.save();
  for(const [x0,y0,x1,y1,rx,ry,rw,rh] of [[0,0,f,0,0,0,f,h],[w,0,w-f,0,w-f,0,f,h],[0,0,0,f,0,0,w,f],[0,h,0,h-f,0,h-f,w,f]]){const g=c.createLinearGradient(x0,y0,x1,y1);
   for(let i=0;i<=10;i++){const t=i/10;g.addColorStop(t,tint(P.ground,1-t*t*(3-2*t)))}c.fillStyle=g;c.fillRect(rx,ry,rw,rh)}
  c.restore()}
+/* design edit 65 (atomiquest, 7 Dec): the top fades like the sides while the page scrolls. The sticky bar (#bar, the page colour
+   and its line) covers the stage's top once the scene scrolls under it, as it does on a phone to see the tail, and its edge then
+   cut the bark at full strength across the head, the fade hidden under the bar. CUT: the CSS px of the stage under the bar (0 at
+   rest). cutFade(c,f) moves the top fade to the bar's edge: over a tree that already carries a top fade of f px it lays only what
+   makes up the difference, so the tree fades from the page colour at the bar to none f px below it, as at the sides, and grows
+   continuously from nothing as the stage meets the bar. Drawn each frame over the tree before the gecko (zoomed in, also after it
+   with the view's narrow fade), only while CUT>0; CUT is read on scroll, on resize and when the page above changes height */
+let CUT=0;const BAR=$('#bar'),cutRead=()=>{const c=BAR&&H?Math.min(H,BAR.getBoundingClientRect().bottom-stage.getBoundingClientRect().top):0;CUT=c>.5?c:0};
+addEventListener('scroll',cutRead,{passive:true});if('ResizeObserver' in window)new ResizeObserver(cutRead).observe(document.body);
+function cutFade(c,f){if(!(CUT>0&&f>0)||c.canvas!==cv)return;const s=t=>t<=0?0:t>=1?1:t*t*(3-2*t),g=c.createLinearGradient(0,CUT,0,CUT+f);
+ for(let i=0;i<=20;i++){const t=i/20,o=s((CUT+t*f)/f);g.addColorStop(t,tint(P.ground,o>0?1-s(t)/o:1))}
+ c.save();c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=P.ground;c.fillRect(0,0,W,CUT);c.fillStyle=g;c.fillRect(0,CUT,W,f);c.restore()}
 /* a palm's trunk (grey-brown, fine fibres, the ring scars old fronds leave, uneven and gently bowed) and a giant bamboo's culm (old,
    dull olive-brown, fine lengthwise striae, a soft highlight down its round face, one node with its sheath scar) */
 function trunkOf(c,r,T){
@@ -1818,7 +1830,7 @@ function resize(){
  W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.max(1,Math.min(2,devicePixelRatio||1)*DQ);
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
  KB=Math.min(W/G.w,H/G.h);OXB=(W-G.w*KB)/2;OYB=(H-G.h*KB)/2;zView();
- if(DROPS.length)carryPlan();paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();
+ if(DROPS.length)carryPlan();paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();cutRead();
 }
 
 /* ---------- motion ---------- */
@@ -2361,7 +2373,7 @@ let LPPLAIN=0,LPFLAT=0,LPLEG=null;
 function draw(){
  HD0=POSE?Math.round(.25*Lb/STEP):0;
  if(BAKE&&!NOLAB&&ZM.z===1)bakeSetup();
- ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{bgBlit();paintPile();if(pileY<pile.height)ctx.drawImage(pile,0,pileY,pile.width,pile.height-pileY,0,pileY,pile.width,pile.height-pileY)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{bgBlit();paintPile();if(pileY<pile.height)ctx.drawImage(pile,0,pileY,pile.width,pile.height-pileY,0,pileY,pile.width,pile.height-pileY);cutFade(ctx,Math.round(W*EDGE.scene))}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(let i=0;i<N;i++)VIS[i]=0;
  ants(1);
  // the words by the break plane lie on the bark, under everything that moves: a falling end passes in front of them (qa, 4 Dec)
@@ -2395,7 +2407,7 @@ function draw(){
  {const h=hover>=0?hover:NOLAB?-1:aHL;if(h>=0&&VIS[h]===1){ctx.beginPath();ctx.arc(SX[h],SY[h],Math.max(CS[h]*.75,6/k),0,TAU);if(RGM[h]&&PMI[h]>=0&&PN[h]){const [x,y]=tat(PMI[h]),r=Math.max(CS[h]*.75,6/k);ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU)}ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}}
  // (zoomed in, design edit 50: the whole view softens into the page at its edges, so a gecko cut by the view's edge still
  // blends in as the tree does; the words are drawn over it, and kept clear of it)
- if(ZM.z>1&&!NOLAB){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);edgeFade(ctx,W,H,ZF);ctx.restore()}
+ if(ZM.z>1&&!NOLAB){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);edgeFade(ctx,W,H,ZF);ctx.restore();cutFade(ctx,ZF)}
  if(!NOLAB)labels();
  if(!NOLAB)aliveSync();
 }
