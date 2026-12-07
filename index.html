@@ -363,11 +363,14 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 /* design edit 15a, a bigger gecko (atomiquest's pick on round 9): the stage is as tall as the scene at the column's full width
    (--ar, the scene's height over its width, set in schedule()), but on desktop no taller than the screen less the margin
    (design edit 23, atomiquest, 5 Dec: was 1.25 screens), so at 1,440 x 810 and 1,440 x 900 the head, the tail tip, the
-   pile and the "dropped off" count share the first screen. On phones the scene fills the width up to 1.25 screens and
-   scrolls. Without container units the stage keeps the height above */
+   pile and the "dropped off" count share the first screen. The margin is the bar above the stage (it starts 81 px down)
+   and 19 px under it, kept clear by the stage's own bottom margin so the caption's first line doesn't peek in half cut:
+   the dropped ends at the foot of the tree end about 30 px inside the screen, not on its edge (atomiquest, 7 Dec, the
+   video's end frame at 1,440 x 810: was 80 px and no margin, which ran the stage 1 px past the screen). On phones the
+   scene fills the width up to 1.25 screens and scrolls. Without container units the stage keeps the height above */
 @supports (height:1cqw) and (height:1svh){.scene{container-type:inline-size}
- .stage{height:clamp(600px,min(calc(100cqw*var(--ar,2.01)),calc(100svh - 80px)),1350px)}
- @media(max-width:860px){.stage{height:max(540px,min(calc(100cqw*var(--ar,2.01)),calc(1.25*(100svh - 140px))))}}}
+ .stage{height:clamp(600px,min(calc(100cqw*var(--ar,2.01)),calc(100svh - 100px)),1350px);margin-bottom:19px}
+ @media(max-width:860px){.stage{height:max(540px,min(calc(100cqw*var(--ar,2.01)),calc(1.25*(100svh - 140px))));margin-bottom:0}}}
 @media(max-width:1100px){.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1;margin:0}}
 /* design edit 53 (6 Dec): the longer lede keeps the first screen's height on phones: tighter top, wordmark gap and lede lines */
 @media(max-width:640px){.intro{padding-top:8px}.word{margin-bottom:5px}.lede{line-height:1.4}}

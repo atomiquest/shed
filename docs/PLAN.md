@@ -27,7 +27,7 @@ One commit an item, in this order, ticked here; then a light QA matrix and still
 3. [x] **The classic gecko on a first visit, a visit gecko from the second.** A `localStorage` flag; where storage is refused, every visit counts as a first. From the second visit, a morph on arrival; "Another gecko" from a morph brings back the classic about one time in four.
 4. [x] **"What SHED found" leads with the 24-hour finding.** README, demo and submission list the same order.
 5. [x] **The launchpad rows say their window; one wording for how launches are picked.** Rows read "1,318 followed since 26 Nov, 1,036 judged" (computed from the snapshot's window), and the rows' intro names the date. The data-analyst found "picked by launch time" wrong for most launches: the line under the timeline now says how many in view were picked at a random time in their hour, the rest from before 3 Dec mostly from the end of their hour; README, submission and demo agree.
-6. [ ] **The dropped tail ends inside the end frame at 1,440 × 810.**
+6. [x] **The dropped tail ends inside the end frame at 1,440 × 810.** The desktop stage ran 1 px past the screen, and the lower end sat 11 px from the bottom; it now ends at the screen's foot, both ends whole about 30 px clear. The gecko is 2 to 3% smaller on desktop; phones unchanged. Stills: `docs/research/end-frame-7dec/`.
 7. [ ] **One line under the launchpad row; orange launchpad skins allowed.**
 8. [ ] **Performance, no visible change: launchpad geckos one per idle moment; the end label's font set only when it changes.**
 9. [ ] **The interim backup scheduled task disabled.**
