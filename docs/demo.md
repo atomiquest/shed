@@ -133,7 +133,7 @@ Shot by shot:
 ### Beat 3. The proof (1:04–1:53)
 
 **Shot 3.1, 1:04–1:14**
-- Screen: scroll down past the scene to "What SHED found". Stop with the heading, the five findings and the line under them ("'Still trading', 'dropped off' and 'never had a day with $5,000 traded' are SHED's labels ..." while finding 2's note uses the third, otherwise only the first two; "How we count", and the text credit "Source: GeckoTerminal") in frame. Each finding's note is one line. The lockup isn't here: it appears once on the page, under the scene, and on every card. The five, in order: all of Pump.fun since 1 Nov; day one, launchpad by launchpad; the looser rule; liquidity at the 24-hour mark; October's 30 days.
+- Screen: scroll down past the scene to "What SHED found". Stop with the heading, the five findings and the line under them ("'Still trading', 'dropped off' and 'never had a day with $5,000 traded' are SHED's labels ..." while the day-one finding's note uses the third, otherwise only the first two; "How we count", and the text credit "Source: GeckoTerminal") in frame. Each finding's note is one line. The lockup isn't here: it appears once on the page, under the scene, and on every card. The five, in order (the 24-hour finding first since 7 Dec): liquidity at the 24-hour mark; all of Pump.fun since 1 Nov; day one, launchpad by launchpad; the looser rule; October's 30 days.
 - Clicks: scroll only (a mouse wheel reads better on video than the top bar's jump).
 - Say, reading both counts from the 24-hour finding:
   > What SHED found: of the [n] launches it followed that kept trading for a day, [k] still held $5,000 in their pools at the 24-hour mark.

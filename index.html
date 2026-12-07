@@ -478,14 +478,15 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 </section>
 <!-- design edit 21: "What SHED found", four findings the page computes (findings() and censusLine()); it replaces the census band
      and the October line of the first screen. Each finding hides on its own when its data is missing or doesn't add up; the
-     section and its links in the top bar hide when all four do -->
+     section and its links in the top bar hide when all four do. The 24-hour finding (f5) leads: it is SHED's own, the one
+     people would share (atomiquest, 7 Dec, from the judge check) -->
 <section class="band findings" id="findings" aria-labelledby="fh" hidden>
  <h2 id="fh">What SHED found</h2>
  <div class="fgrid">
+  <div id="f5" hidden><p class="fs" id="f5s"></p><p class="fn" id="f5n"></p></div>
   <div id="f1" hidden><p class="fs" id="f1s"></p><p class="fn" id="f1n"></p><div id="f1r" hidden><p class="fn" id="f1rt"></p><a class="attr f1ra" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></div></div>
   <div id="f2" hidden><p class="fs" id="f2s"></p><p class="fn" id="f2n"></p></div>
   <div id="f3" hidden><p class="fs" id="f3s"></p><p class="fn" id="f3n"></p></div>
-  <div id="f5" hidden><p class="fs" id="f5s"></p><p class="fn" id="f5n"></p></div>
   <div id="f4" hidden><p class="fs" id="f4s"></p><p class="fn" id="f4n"></p></div>
  </div>
  <p class="msrc"><span id="flab"></span><a class="hlink" href="#hw-labels">How we count</a><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
