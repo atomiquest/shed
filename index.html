@@ -4725,9 +4725,13 @@ function frame(now){
   tailNow();if(playing&&curCyc>eyeCyc)eyeDrop();eyeCyc=curCyc;if(WATCH&&!ptr)tg=.25*Math.max(-1,Math.min(1,(WATCH[0]-BX[ipv])/60));
   headA+=(tg-headA)*Math.min(1,dt*3);
   if(!RM){const e=Math.round(.105*Lb/STEP),lt=ptr&&Math.hypot(ptr.x-X[e],ptr.y-Y[e])<220?.18:.32;lidB+=(lt-lidB)*Math.min(1,dt*4)}
-  pose();
-  draw();texts()}
+  // the scene draws only while its stage is on screen (or within half a screen of it, STON): off screen the clock, the playback,
+  // the sentence and the timeline go on as ever, and the first frame back draws the moment the clock has reached, since every
+  // scale, end and ant is placed from the playback's time, not from frames drawn (atomiquest, 7 Dec: most of a phone's frame time
+  // went to a scene no one could see)
+  if(STON){pose();draw()}texts()}
  requestAnimationFrame(frame)}
+let STON=true;if('IntersectionObserver' in window)new IntersectionObserver(es=>{STON=es[es.length-1].isIntersecting},{rootMargin:'50% 0px'}).observe(stage);
 {const per=$('#per');
  const qs=new URLSearchParams(location.search),qp=qs.get('p'),qt=qs.get('t'),ok=k=>PERIODS.some(x=>x.k===k)||k==='all';let k0=ok(qp)?qp:PDEF;
  // a token's link opens a period that holds it: the one asked for, else the shortest that does, else the whole window
