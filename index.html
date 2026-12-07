@@ -186,6 +186,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .zoom button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--mute);font:500 20px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:color .15s}
 .zoom button:hover{color:var(--ink)}.zoom #z1{font-size:13px;font-weight:600}.zoom button[aria-disabled=true]{color:var(--hint);cursor:default}.zoom button:focus-visible{outline-offset:0}
 @media(max-width:860px),(pointer:coarse){.zoom button{width:44px;height:44px}}
+/* design edit 56: "Scroll to zoom", once a visit, the first time a mouse rests on the scene: beside "+" in the scene's label
+   style (Figtree 14, muted, a bark halo), so it never covers the gecko's head. Not announced (aria-hidden): the buttons say zoom */
+.zhint{position:absolute;right:calc(100% + 10px);top:3px;font:500 14px/34px Figtree,sans-serif;color:var(--mute);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s;text-shadow:0 0 2px var(--bark),0 0 3px var(--bark),0 0 6px var(--bark)}
+.zhint.on{opacity:1}@media(max-width:860px),(pointer:coarse){.zhint{line-height:44px}}@media(prefers-reduced-motion:reduce){.zhint{transition:none}}
 .tip{position:absolute;z-index:2;pointer-events:none;width:max-content;max-width:min(320px,80vw);background:var(--tip);border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.35;transform:translate(-50%,calc(-100% - 16px))}
 .controls{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center}
 .btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--skin);background:var(--skin);color:var(--on-skin);cursor:pointer}
@@ -443,7 +447,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   </section>
  </div>
  <figure class="scene">
-  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko"><button type="button" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out" title="Zoom out" aria-disabled="true">−</button><button type="button" id="z1" aria-label="Back to whole gecko" title="Back to whole gecko" aria-disabled="true">1×</button><span class="sr" id="zlive" aria-live="polite"></span></div><div class="tip" id="tip" hidden></div>
+  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko"><button type="button" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out" title="Zoom out" aria-disabled="true">−</button><button type="button" id="z1" aria-label="Back to whole gecko" title="Back to whole gecko" aria-disabled="true">1×</button><span class="sr" id="zlive" aria-live="polite"></span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
    <!-- design edit 16: the way into the cards without tapping a scale. A button over the "N still trading" words the end of the
         playback draws by the shoulders; it lists the tokens still trading (and those trading with liquidity unknown), each opening its card -->
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
@@ -1829,18 +1833,22 @@ function legs(){
   if(!front&&!NOLAB){const xs=g.J.map(j=>j[0]),ys=g.J.map(j=>j[1]);for(const t of g.T){const d=t.R-LIMB.padL/2;xs.push(t.x+t.dx*d);ys.push(t.y+t.dy*d)}HLEG[sx<X[i]?0:1]=[Math.min(...xs)-8,Math.min(...ys)-13,Math.max(...xs)+8,Math.max(...ys)+8]}
   if(NOLAB){limbDraw(ctx,g.J,g.T,o);continue}
   // the live scene: the leg at rest as a picture made once (legSprite), turned about the shoulder or hip by its sway
-  const r0=wob?geo(0):g,Dx=(sx*k+ox)*dpr,Dy=(sy*k+oy)*dpr,L=legSprite(slot++,[k,dpr,ZM.z>1?'':ox,ZM.z>1?'':oy,o.r,tx.toFixed(5),ty.toFixed(5),MORPH?MORPH.seed:''].join(),r0.J,r0.T,o,Dx,Dy);
-  ctx.save();ctx.setTransform(1,0,0,1,Dx,Dy);if(wob)ctx.rotate(Math.atan2(g.u[1],g.u[0])-Math.atan2(r0.u[1],r0.u[0]));ctx.drawImage(L.cv,-L.ax,-L.ay);ctx.restore()}}
+  const r0=wob?geo(0):g,Dx=(sx*k+ox)*dpr,Dy=(sy*k+oy)*dpr,L=legSprite(slot++,[k,dpr,ZM.z>1?'':ox,ZM.z>1?'':oy,o.r,tx.toFixed(5),ty.toFixed(5),MORPH?MORPH.seed:''].join(),r0.J,r0.T,o,Dx,Dy),f=k*dpr/L.s;
+  ctx.save();ctx.setTransform(f,0,0,f,Dx,Dy);if(wob)ctx.rotate(Math.atan2(g.u[1],g.u[0])-Math.atan2(r0.u[1],r0.u[0]));ctx.drawImage(L.cv,-L.ax,-L.ay);ctx.restore()}}
 // the live scene's legs, each a picture of the leg at rest (key: what it depends on), made in the scene's own pixel grid with
 // the shoulder or hip where it falls within its device pixel (Dx, Dy), so a leg that isn't swaying is copied without resampling.
 // A leg's scales are hundreds of small shapes, too many to draw every frame (design edit 25: frame time no worse); the
 // sway turns the whole leg a little (it turned the upper and lower limb apart, by at most 1.4 degrees)
+// While a zoom is moving (the wheel's ZM.w or the buttons' glide ZM.g), a leg drawn at a scale within 12% of the one wanted
+// is reused, scaled, rather than made again every frame (about 10 ms a frame on a desktop); once the zoom rests the key
+// differs and the leg is made afresh at its exact scale, so a resting scene looks as before
 const LEGC=[];
 function legSprite(slot,key,J,T,o,Dx,Dy){let L=LEGC[slot];if(L&&L.key===key)return L;
- const s=k*dpr,[sx,sy]=J[0],m=Math.max(o.W[0]/2,o.mu?o.mu[1]:0)+(o.e??4)+2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ const s=k*dpr,rk=key.split(',').slice(4).join()+','+dpr;if(L&&(ZM.w||ZM.g)&&L.rk===rk&&Math.abs(s/L.s-1)<.12)return L;
+ const [sx,sy]=J[0],m=Math.max(o.W[0]/2,o.mu?o.mu[1]:0)+(o.e??4)+2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const [x,y,r] of [...J.map(([x,y])=>[x,y,m]),...T.map(t=>[t.x+t.dx*t.R,t.y+t.dy*t.R,LIMB.padW*t.z])]){x0=Math.min(x0,x-r);y0=Math.min(y0,y-r);x1=Math.max(x1,x+r);y1=Math.max(y1,y+r)}
  const ax=Math.ceil((sx-x0)*s)+2+Dx-Math.floor(Dx),ay=Math.ceil((sy-y0)*s)+2+Dy-Math.floor(Dy);
- L=LEGC[slot]={key,cv:document.createElement('canvas'),ax,ay};L.cv.width=Math.ceil(ax+(x1-sx)*s)+2;L.cv.height=Math.ceil(ay+(y1-sy)*s)+2;
+ L=LEGC[slot]={key,rk,s,cv:document.createElement('canvas'),ax,ay};L.cv.width=Math.ceil(ax+(x1-sx)*s)+2;L.cv.height=Math.ceil(ay+(y1-sy)*s)+2;
  const g=L.cv.getContext('2d');g.setTransform(s,0,0,s,ax-sx*s,ay-sy*s);limbDraw(g,J,T,o);return L}
 /* ---------- a card pose's limbs, head and gold marks (design edit 33) ---------- */
 // its four limbs (POSES' limbs; over: those in front of the body, drawn after it), each drawn by pawLimb() with its paw from pawLay() (design edit 36); a planted hind foot is set by its ankle
@@ -2734,6 +2742,8 @@ function endLabel(){
  // where the two lines would leave no lead between the tail and the stage's edge (a 320 px phone), the count breaks before
  // "dead tokens": three narrower lines, so the words stay clear of the tail with a lead to it (atomiquest, 6 Dec)
  const zl=ZM.z>1?ZF:SE.l,zr=ZM.z>1?W-ZF:SE.r,sp=rt?(zr-ox-4)/k-(BX[i]+ux*h):BX[i]+ux*h-(zl+4-ox)/k,w3=sp-tw-5/k<4/k;if(w3)tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)}`).width,ctx.measureText(dt).width);
+ // (zoomed in between the levels, design edit 56: where even three lines don't fit beside the tail, the words step aside)
+ if(ZM.z>1&&sp<tw+5/k){ctx.textBaseline='alphabetic';return}
  const hh=fs*(w3?1.95:1.3);
  let nh=0;for(const j of cycList[curCyc]||[])if(p>=arrT(j))nh++;const n2=`${fmt(Math.min(nh,ROOM))} of ${fmt(ROOM)}`,ln=w3?[l1,n2,dt]:[l1,`${n2} ${dt}`];
  let bx=BX[i]+ux*h+dx*ll;if(rt)bx=Math.min(bx,(zr-ox-4)/k-tw-5/k);else bx=Math.max(bx,(zl+4-ox)/k+tw+5/k);
@@ -3685,26 +3695,35 @@ cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=hover>=0?h
    To see the scales and their motion up close: 1x, 2x and 4x from the buttons at the stage's corner, a double-click or double-tap
    on a spot, or "+", "-" and "0" while the scene has focus (arrow keys pan). Zoomed in, a drag pans, the view kept inside the stage.
    The scene is drawn afresh at the zoom (zView: k, ox and oy are the view's), only what is in view, so scales stay sharp; the
-   tree is painted at the zoom too, its fade on the view's edges. The wheel and page scroll never zoom; a touch never pinches.
+   tree is painted at the zoom too, its fade on the view's edges. The wheel zooms only over a resting pointer (design edit 56,
+   below); a page scroll never zooms; a touch never pinches.
    A changed period, a wallet, Back and the sample wallet go back to 1x (useData); cards are drawn at their own scale as ever */
-const ZL=[1,2,4],zoomEl=$('#zoom'),zin=$('#zin'),zout=$('#zout'),z1b=$('#z1'),zlive=$('#zlive');let zDrag=null,zEat=false,zTap=null,zPend=false,zPT='mouse';
-const zAim=()=>ZM.g?ZM.g.b.z:ZM.z;
+const ZL=[1,2,4],zoomEl=$('#zoom'),zhint=$('#zhint'),zin=$('#zin'),zout=$('#zout'),z1b=$('#z1'),zlive=$('#zlive');let zDrag=null,zEat=false,zTap=null,zPend=false,zPT='mouse';
+// where the zoom is going: a glide's end, the wheel's aim (ZM.w, design edit 56) or where it is
+const zAim=()=>ZM.g?ZM.g.b.z:ZM.w?ZM.w.z:ZM.z;
 // whether a box of words (view pixels) fits the zoomed view: clear of its soft edge and of the zoom buttons (ZR, their box on the
 // stage, which moves as they stick under the bar)
 let ZR=null;for(const t of ['scroll','resize'])addEventListener(t,()=>{ZR=null},{passive:true});
 function zFits(a,b,c,d){const m=ZF*.6;if(a<m||b<m||c>W-m||d>H-m)return false;
  if(!ZR){const r=zoomEl.getBoundingClientRect(),q=stage.getBoundingClientRect();ZR=[r.left-q.left-6,r.top-q.top-6,r.right-q.left+6,r.bottom-q.top+6]}return c<ZR[0]||a>ZR[2]||d<ZR[1]||b>ZR[3]}
 function zUI(say){const z=zAim();zin.setAttribute('aria-disabled',String(z>=4));for(const b of [zout,z1b])b.setAttribute('aria-disabled',String(z<=1));
- stage.classList.toggle('zoomed',z>1);if(say)zlive.textContent=z>1?`Zoomed in ${z}×`:'Whole gecko'}
-function zApply(){zView();hover=-1;tip.hidden=true;if(ZM.g||(ZM.z>1?bgNear():BGV.k===k&&BGV.ox===ox&&BGV.oy===oy))return;paintBg()}
+ stage.classList.toggle('zoomed',z>1);if(say)zlive.textContent=zTxt(z)}
+const zTxt=z=>z>1?`Zoomed in ${+z.toFixed(1)}×`:'Whole gecko';
+function zApply(){zView();hover=-1;tip.hidden=true;if(ZM.g||ZM.w&&BGV.k&&k/BGV.k<1.5&&k/BGV.k>.67||(ZM.z>1?bgNear():BGV.k===k&&BGV.ox===ox&&BGV.oy===oy))return;paintBg()}
 // to level z, the point (px, py) of the view (CSS pixels) staying where it is; with motion a 200 ms glide (zFrame), else a jump
 function zTo(z,px,py){z=Math.max(1,Math.min(4,z));const X=ZM.x+px/ZM.z,Y=ZM.y+py/ZM.z,a={z:ZM.z,x:ZM.x,y:ZM.y},b={z,x:Math.max(0,Math.min(W-W/z,X-px/z)),y:Math.max(0,Math.min(H-H/z,Y-py/z))};
- ZM.g=null;zDrag=null;stage.classList.remove('panning');
+ ZM.g=ZM.w=null;zDrag=null;stage.classList.remove('panning');
  if(b.z!==a.z||b.x!==a.x||b.y!==a.y){if(RM){Object.assign(ZM,b);zApply()}else{ZM.g={a,b,t0:performance.now()};if(b.z<a.z){Object.assign(ZM,b);zView();paintBg();Object.assign(ZM,a);zView()}}}
  zUI(true)}
-// each frame: the glide (the view's box moves straight from one to the other, so the point kept stays put) or a pan's last move
-function zFrame(now){const g=ZM.g;zPend=false;if(g){const u=Math.min(1,(now-g.t0)/200),e=1-(1-u)**3,{a,b}=g,w=W/a.z+(W/b.z-W/a.z)*e;
- if(u>=1){ZM.z=b.z;ZM.x=b.x;ZM.y=b.y;ZM.g=null}else{ZM.z=W/w;ZM.x=a.x+(b.x-a.x)*e;ZM.y=a.y+(b.y-a.y)*e}}zApply()}
+// each frame: the glide (the view's box moves straight from one to the other, so the point kept stays put), the wheel's zoom
+// easing to its aim (ZM.w: a 70 ms time constant, at once with reduced motion; the point under the pointer stays put) or a pan's last move
+function zFrame(now){const g=ZM.g,w=ZM.w;zPend=false;if(g){const u=Math.min(1,(now-g.t0)/200),e=1-(1-u)**3,{a,b}=g,w=W/a.z+(W/b.z-W/a.z)*e;
+ if(u>=1){ZM.z=b.z;ZM.x=b.x;ZM.y=b.y;ZM.g=null}else{ZM.z=W/w;ZM.x=a.x+(b.x-a.x)*e;ZM.y=a.y+(b.y-a.y)*e}}
+ else if(w){let z=ZM.z*(w.z/ZM.z)**(RM?1:1-Math.exp(-Math.max(0,now-w.t)/70));w.t=now;if(Math.abs(z/w.z-1)<.002)z=w.z;zAt(z,w.px,w.py);
+  // the wheel at rest (160 ms without a turn): a zoom just over 1x goes back to the whole gecko; the level is said once
+  if(z!==w.z||now-zWT<160)zPend=true;else if(z>1&&z<1.05){w.z=1;zPend=true}else{ZM.w=null;clearTimeout(zSay);zSay=setTimeout(()=>{if(!ZM.w&&!ZM.g&&zlive.textContent!==zTxt(ZM.z))zUI(true)},400)}}zApply()}
+// to level z, the point (px, py) of the view staying put (as far as the stage allows: zView keeps the view inside it)
+function zAt(z,px,py){const X=ZM.x+px/ZM.z,Y=ZM.y+py/ZM.z;ZM.z=z;ZM.x=X-px/z;ZM.y=Y-py/z}
 // the middle of the part of the stage on screen (under the bar), in the view's pixels: where the buttons and keys zoom
 function zMid(){const r=stage.getBoundingClientRect(),t=Math.max(r.top,$('#bar').getBoundingClientRect().bottom),b=Math.min(r.bottom,innerHeight);return[W/2,b>t+40?(t+b)/2-r.top:H/2]}
 const zStep=d=>{const z=zAim(),[px,py]=zMid();zTo(d>0?ZL.find(l=>l>z)||4:d<0?[...ZL].reverse().find(l=>l<z)||1:1,px,py)};
@@ -3714,7 +3733,7 @@ stage.addEventListener('keydown',e=>{if(e.target!==cv&&!zoomEl.contains(e.target
  else if(e.target===cv&&ZM.z>1&&!ZM.g&&/^Arrow/.test(q)){const s=.2/ZM.z;if(q==='ArrowLeft')ZM.x-=W*s;if(q==='ArrowRight')ZM.x+=W*s;if(q==='ArrowUp')ZM.y-=H*s;if(q==='ArrowDown')ZM.y+=H*s;zPend=true}
  else return;e.preventDefault()});
 // a drag pans while zoomed in (past a few pixels, so a click or tap still picks a scale); the click that ends a drag picks nothing
-cv.addEventListener('pointerdown',e=>{zEat=false;zPT=e.pointerType;if(ZM.z>1&&!ZM.g&&e.isPrimary&&e.button===0)zDrag={id:e.pointerId,cx:e.clientX,cy:e.clientY,x:ZM.x,y:ZM.y,on:false}});
+cv.addEventListener('pointerdown',e=>{zEat=false;zPT=e.pointerType;if(ZM.w){zAt(ZM.w.z,ZM.w.px,ZM.w.py);ZM.w=null;zApply();zUI(true)}if(ZM.z>1&&!ZM.g&&e.isPrimary&&e.button===0)zDrag={id:e.pointerId,cx:e.clientX,cy:e.clientY,x:ZM.x,y:ZM.y,on:false}});
 stage.addEventListener('pointermove',e=>{const d=zDrag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.cx,dy=e.clientY-d.cy;
  if(!d.on){if(Math.hypot(dx,dy)<(e.pointerType==='mouse'?4:8))return;d.on=true;try{cv.setPointerCapture(d.id)}catch(x){}stage.classList.add('panning')}
  ZM.x=d.x-dx/ZM.z;ZM.y=d.y-dy/ZM.z;zPend=true;e.stopPropagation()},true);
@@ -3726,6 +3745,54 @@ stage.addEventListener('click',e=>{if(e.target!==cv)return;if(zEat){zEat=false;e
  if(zTap&&now-zTap.t<280&&Math.hypot(mx-zTap.x,my-zTap.y)<(tch?32:12)){clearTimeout(zTap.tm);zTap=null;e.stopPropagation();if(zAim()<4)zTo(ZL.find(l=>l>zAim()),mx,my);return}
  if(zTap)clearTimeout(zTap.tm);zTap=null;if(zAim()>=4)return;
  const h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);e.stopPropagation();zTap={t:now,x:mx,y:my,tm:setTimeout(()=>{zTap=null;if(h>=0){tip.hidden=true;openCard(h)}},280)}},true);
+/* ---------- the wheel zooms (design edit 56, atomiquest, 6 Dec; changes edit 50's "no zoom on the wheel") ----------
+   Only over a resting pointer, so the page never traps a scroll. A wheel gesture is a run of wheel events less than ZGAP apart (a
+   trackpad's stream and the momentum after the fingers lift, or a spun mouse wheel); its first event decides it, and the whole
+   gesture keeps that decision, so a page scroll's momentum tail never turns into a zoom. It zooms when the pointer is on the
+   scene, came onto it at least ZDW ago, and the page itself hasn't scrolled for ZQ (a wheel left to the page counts as a scroll,
+   so at the page's top or foot, where it can't move, a slow spin still isn't caught); not when it starts sideways or with Shift (a
+   sideways swipe is never stopped: it may be the browser's back), and not when it starts down at 1x (that scrolls the page). In
+   a zoom gesture the page stays still: at 4x a wheel up does nothing; zoomed out to 1x, a wheel down stops for ZHOLD (so a
+   flick's momentum doesn't fling the page at once) and then the gesture goes on as the page's scroll. Ctrl or Cmd with the wheel, and a trackpad pinch (a wheel with ctrlKey; Safari's gesture events), always
+   zoom over the scene. Zoom is continuous from 1x to 4x: a mouse notch (100 px) is x1.41, a pinch follows the fingers */
+const ZQ=500,ZDW=300,ZGAP=200,ZHOLD=300;let zScrT=-1e9,zInT=-1e9,zGst=null,zWT=-1e9,zSay=0,zPin=null,zTch=0,zHT=0,zHP=null;
+let zHintDone=false;try{zHintDone=sessionStorage.getItem('shed-zoom-hint')==='1'}catch(x){}
+const zRested=now=>now-zScrT>=ZQ&&now-zInT>=ZDW;
+// a wheel turn or a pinch step: the aim times f, kept between 1x and 4x, at the point (px, py) of the view
+function zWheel(f,px,py){if(ZM.g)ZM.g=null;if(zDrag){zDrag=null;stage.classList.remove('panning')}const z=Math.max(1,Math.min(4,(ZM.w?ZM.w.z:ZM.z)*f));
+ ZM.w={z:z>3.995?4:z<1.0005?1:z,px,py,t:ZM.w?ZM.w.t:performance.now()};zWT=performance.now();zPend=true;clearTimeout(zSay);zUI(false);zHintOff(true)}
+addEventListener('scroll',()=>{zScrT=performance.now();if(!zHintDone&&zHP)zHintSoon()},{passive:true});
+stage.addEventListener('pointerenter',()=>{zInT=performance.now()});
+stage.addEventListener('wheel',e=>{const now=performance.now(),u=e.deltaMode===1?33:e.deltaMode===2?H:1,dx=e.deltaX*u,dy=e.deltaY*u,go=now-(zGst?zGst.t:-1e9)>ZGAP;
+ if(!G||!dx&&!dy){if(zGst&&!go)zGst.t=now;return}
+ // (by where the pointer is, not the event's target: Firefox keeps sending a gesture's wheels to where it began, even once the
+ // page has moved the scene away from the pointer)
+ const [px,py]=local(e);if(px<0||py<0||px>W||py>H)return;
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey){e.preventDefault();zGst={t:now,zoom:true};if(zPin===null)zWheel(Math.exp(-Math.max(-50,Math.min(50,dy))/100),px,py);return}
+ const side=e.shiftKey||Math.abs(dx)>Math.abs(dy);
+ if(go)zGst={t:now,zoom:!side&&e.cancelable&&zRested(now)&&!(dy>0&&zAim()<=1),at1:0};else zGst.t=now;
+ if(!zGst.zoom||side||!e.cancelable)return;
+ // zoomed out to 1x and still going down: a stop of ZHOLD, then the rest of the gesture is the page's
+ if(dy>0&&zAim()<=1){if(!zGst.at1)zGst.at1=now;else if(now-zGst.at1>ZHOLD){zGst.zoom=false;return}}else zGst.at1=0;
+ e.preventDefault();zWheel(2**(-Math.max(-200,Math.min(200,dy))/200),px,py)},{passive:false});
+// every wheel left to the page, over the scene or anywhere else, counts as a page scroll and carries its gesture on, so a scroll
+// that began off the scene is still the page's when the scene comes under the pointer (Firefox also keeps sending a scroll's
+// wheels to where it began, so the scene may not see them at all)
+addEventListener('wheel',e=>{if(!zHintDone)zHP=[e.clientX,e.clientY];if(e.defaultPrevented||!e.deltaX&&!e.deltaY)return;const now=performance.now();if(zGst&&now-zGst.t<=ZGAP){zGst.t=now;if(zGst.zoom)return}else zGst={t:now,zoom:false,at1:0};zScrT=now},{passive:true});
+// Safari reports a trackpad pinch as gesture events, not wheels; on a touch screen these are a finger pinch, which stays off
+stage.addEventListener('touchstart',e=>{zTch=e.touches.length},{passive:true});for(const t of ['touchend','touchcancel'])stage.addEventListener(t,e=>{zTch=e.touches.length},{passive:true});
+stage.addEventListener('gesturestart',e=>{if(zTch||!G)return;e.preventDefault();zPin=e.scale||1},{passive:false});
+stage.addEventListener('gesturechange',e=>{if(zPin===null)return;e.preventDefault();const [px,py]=local(e);zWheel(e.scale/zPin,px,py);zPin=e.scale},{passive:false});
+stage.addEventListener('gestureend',e=>{if(zPin===null)return;e.preventDefault();zPin=null},{passive:false});
+// the hint: once a visit, when a mouse has rested on the scene (ZQ and ZDW as for the wheel, and 600 ms without a move or a
+// scroll; zHP, where the mouse is, from its moves and wheels, so a scroll that stops with the scene under it counts); gone
+// after 4 s, when the pointer leaves the scene or at the first wheel zoom
+function zHintSoon(){clearTimeout(zHT);zHT=setTimeout(()=>{const P=zHP,now=performance.now();if(zHintDone||!P||!G||$('#dlg').open||!zRested(now))return;
+ const el=document.elementFromPoint(P[0],P[1]);if(!el||!stage.contains(el))return;zHintDone=true;try{sessionStorage.setItem('shed-zoom-hint','1')}catch(x){}
+ zhint.classList.add('on');zHT=setTimeout(()=>zHintOff(),4000)},600)}
+function zHintOff(done){if(done&&!zHintDone){zHintDone=true;clearTimeout(zHT)}zhint.classList.remove('on')}
+stage.addEventListener('pointermove',e=>{if(zHintDone||e.pointerType!=='mouse')return;zHP=[e.clientX,e.clientY];zHintSoon()});
+stage.addEventListener('pointerleave',()=>{zHP=null;if(zhint.classList.contains('on'))zHintOff()});
 play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=0;T=0;slider.value=0;pX=-Infinity}else if(pX===Infinity)pX=p;if(RM)pX=Infinity;playing=true}started=true;label()});
 // a scrub seats the tokens afresh (design edit 7), so a moment looks the same however the visitor got to it
 slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;tokTile.fill(-1);T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
@@ -4186,7 +4253,7 @@ function useData(list,days,t0){
  for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
  slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny);$('#lgn').hidden=!toks.some(t=>t.ny);
  setLede();capSrc();$('#closer').hidden=MODE==='wallet';lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
- srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;if(typeof lpGeckos==='function')setTimeout(lpGeckos,0);if(ZM.z>1||ZM.g){ZM.z=1;ZM.x=ZM.y=0;ZM.g=null;zDrag=null;zUI(true)}resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
+ srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;if(typeof lpGeckos==='function')setTimeout(lpGeckos,0);if(ZM.z>1||ZM.g||ZM.w){ZM.z=1;ZM.x=ZM.y=0;ZM.g=ZM.w=null;zDrag=null;zUI(true)}resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
   const D=dd?Math.max(L+.05*DAYMS,Math.min(now-.1*DAYMS,L+Math.max(.1,Math.pow(r(),3)*40)*DAYMS)):null;
