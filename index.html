@@ -3121,11 +3121,15 @@ function antPaint(m){
  for(const kind of [1,2]){ctx.fillStyle=kind===1?P.pale:tint(P.pale,.3);ctx.beginPath();
   for(let j=0;j<m;j++){const o=j*9;if(ANT[o+6]!==kind)continue;ap(j,sx,sy);hex(ctx,AX,AY,ANT[o+2]*ca+ANT[o+4]*sa,ANT[o+3]*ca+ANT[o+5]*sa,sr);ctx.closePath()}
   ctx.lineWidth=.5;ctx.strokeStyle=P.antFar;ctx.stroke();ctx.fill()}}
-// growth bands across the back, like rings: a line between the rows on either side of each fixed age that fits in the window
+// growth bands across the back, like rings: a line between the rows on either side of each fixed age that fits in the window.
+// Design edit 80 (atomiquest, 7 Dec): as thin as the age lines beside the gecko (1 px), in the skin's band colour at 45% (1.6 px
+// at 75% before), and ending one back scale (dBody) inside the outline, so the lines mark the ages without cutting the body:
+// the silhouette stays whole, and a dark skin's light lines no longer read as a ladder's rungs. Each still shows on every skin
+// about as the age lines show on the bark (1.8 to 2.1:1 and CIEDE2000 15 to 20 against the three scale shades; the age lines 2.0:1, 16 to 17)
 function bandS(q){let lo=1e9,hi=-1e9;for(const r of ROWS){if(r.b<q)lo=Math.min(lo,r.s);else hi=Math.max(hi,r.s)}return lo>1e8||hi<-1e8?sAt(ht(BANDS[q][0])):(lo+hi)/2}
 function bands(){
- ctx.lineWidth=1.6/k;ctx.strokeStyle=tint(look().band,.75);ctx.beginPath();
- for(let q=1;q<BANDS.length;q++){const f=bandS(q)/STEP,i=Math.round(f),a=Math.min(M-2,Math.floor(f)),x=X[a]+(X[a+1]-X[a])*(f-a),y=Y[a]+(Y[a+1]-Y[a])*(f-a),h=WA[i]/2-1.5;ctx.moveTo(x+NX[i]*h,y+NY[i]*h);ctx.lineTo(x-NX[i]*h,y-NY[i]*h)}
+ ctx.lineWidth=1/k;ctx.strokeStyle=tint(look().band,.45);ctx.beginPath();
+ for(let q=1;q<BANDS.length;q++){const f=bandS(q)/STEP,i=Math.round(f),a=Math.min(M-2,Math.floor(f)),x=X[a]+(X[a+1]-X[a])*(f-a),y=Y[a]+(Y[a+1]-Y[a])*(f-a),h=WA[i]/2-dBody;if(h<=0)continue;ctx.moveTo(x+NX[i]*h,y+NY[i]*h);ctx.lineTo(x-NX[i]*h,y-NY[i]*h)}
  ctx.stroke()}
 // the tail's break planes are not drawn (design edit 10, atomiquest, 4 Dec: no line across the tail where it can break). Nor is
 // a line where a regrown end joins the stump (design edit 17): the next break now comes a segment higher, so that line sat in
