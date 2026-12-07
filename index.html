@@ -146,6 +146,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
    The two rows of links are the same four, one shown at a time, so the tab order follows what is seen. Anchors land under the
    bar (scroll-padding), and the page scrolls smoothly only without reduced motion */
 :root{--barh:57px;scroll-padding-top:calc(var(--barh) + 12px)}
+section[tabindex="-1"]:focus,details[tabindex="-1"]:focus{outline:none}
 @media(prefers-reduced-motion:no-preference){:root{scroll-behavior:smooth}}
 .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar-in{display:flex;align-items:center;gap:0 12px;max-width:1400px;height:calc(var(--barh) - 1px);margin:0 auto;padding:0 max(5vw,16px)}
@@ -5446,6 +5447,32 @@ try{findings()}catch(e){for(const i of [2,3,4,5])findSet(i,null);findSync()}
 $('#nvlab').textContent=neverTxt();
 // a link to one of How we count's folds opens it, and the browser then scrolls to it (the top bar's link leaves the folds as they are)
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t=a&&document.getElementById(a.getAttribute('href').slice(1));if(t&&t.localName==='details'&&!t.hidden)t.open=true});
+// links to a section land at its top (PLAN, decision 10 after edits 65 to 71): the page above can still grow after the jump
+// (the findings appear once the data is in, fonts load, the scene fits), which left the browser's own jump up to a screen off.
+// So SHED scrolls there itself, aiming each frame at the section as it is then, and holds it in place while the page settles
+// (until it has kept still for 0.75 s, at most 4 s), letting go the moment the visitor scrolls, touches or presses a key.
+// The address keeps the #section, as the browser's jump would; a link followed from the keyboard moves focus to the section.
+{let hold=0,sb='';const root=document.documentElement,pad=()=>parseFloat(getComputedStyle(root).scrollPaddingTop)||0,
+ stop=()=>{if(hold){cancelAnimationFrame(hold);hold=0;root.style.scrollBehavior=sb}},
+ go=(el,smooth,key)=>{stop();sb=root.style.scrollBehavior;root.style.scrollBehavior='auto';
+  let t0=0,y0=0,D=0,calm=0,last=null,landed=false;const start=performance.now();
+  const step=now=>{hold=0;
+   if(!el.getClientRects().length){if(now-start<4000)hold=requestAnimationFrame(step);else stop();return}
+   const want=Math.max(0,Math.min(scrollY+el.getBoundingClientRect().top-pad(),root.scrollHeight-innerHeight));
+   if(!t0){t0=now;y0=scrollY;D=smooth?Math.min(900,350+Math.abs(want-y0)/6):0}
+   const k=D?Math.min(1,(now-t0)/D):1,y=k<1?y0+(want-y0)*(1-Math.pow(1-k,3)):want;
+   if(Math.abs(scrollY-y)>.5)scrollTo(0,y);
+   if(k>=1){if(!landed){landed=true;if(key){if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
+    calm=last!==null&&Math.abs(want-last)<.5?calm+1:0;last=want}
+   if(k<1||(now-t0<D+4000&&calm<45))hold=requestAnimationFrame(step);else stop()};
+  hold=requestAnimationFrame(step)};
+ for(const ev of ['wheel','touchstart','keydown','pointerdown'])addEventListener(ev,stop,{passive:true,capture:true});
+ document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest('a[href^="#"]'),id=a&&decodeURIComponent(a.getAttribute('href').slice(1)),el=id&&document.getElementById(id);
+  if(!el||el.hidden||(a.closest('dialog')&&!el.closest('dialog')))return;
+  e.preventDefault();const u=new URL(location.href);u.hash=id;if(u.href!==location.href)history.pushState(null,'',u);go(el,!RM,e.detail===0)});
+ // a page opened at a #section: the browser jumps on load, then SHED holds the section in place while the page builds above it
+ {const id=location.hash.slice(1),el=id&&document.getElementById(decodeURIComponent(id));if(el)go(el,false,false)}}
 // the top bar's "Check your wallet" (design edit 21): brings the wallet check into view, if it isn't, and puts the cursor in the
 // address field; the same in a wallet's view, where it checks another
 $('#barw').addEventListener('click',e=>{e.preventDefault();const wc=$('#wcheck'),r=wc.getBoundingClientRect(),top=$('#bar').getBoundingClientRect().bottom;
