@@ -773,55 +773,87 @@ let TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE=[],KAP,HK,NBR=[];
    scale may take; PO, whose mark holds a scale this frame; PZ and PN, the scales of each token's mark besides its own;
    MKF, how near a scale is to a mark already placed this frame */
 let MK=1,PNB=[],PO=new Int32Array(0),PZ=new Int32Array(0),PN=new Uint8Array(0),MKF=new Uint8Array(0),PQ=new Uint8Array(0),PG=new Float32Array(0);
-/* Motifs (design edit 57, atomiquest, 6 Dec: the gecko as a kaleidoscope; docs/specs/hourglass.md, "Motifs"). Every token
-   still trading is a motif of its own, not a single red scale ("Red: still trading, one motif a token"): one of MOTIF's eight,
-   picked from its mint (motifOf: a stable hash, so it never changes and its card shows the same one). Its own scale is the
-   centre, placed exactly as before; the motif grows round it with the time the token has traded (motifN: one scale at launch,
-   a few on its first day, whole by MOTIF.whole hours), in the reds, an orange and a gold centre, so red still means trading.
-   It only takes free scales of the back that touch no other token's scale and no other motif, oldest token first, so a
-   crowded young bar keeps its single scales and two motifs never run together (placeTokens); a token on the left of the
-   spine wears its motif mirrored, so tokens that climb side by side read as a pattern across the back. It is a function of
-   the time shown, so a played run, a scrub and reduced motion agree, and a played run shows it grow scale by scale. As the
+/* Motifs (design edit 57, atomiquest, 6 Dec: the gecko as a kaleidoscope; whole at page size, 7 Dec; docs/specs/hourglass.md,
+   "Motifs"). Every token still trading is a motif of its own, not a single red scale ("Red: still trading, one motif a token"):
+   one of MOTIF's eight, picked from its mint (motifOf: a stable hash, so it never changes and its card shows the same one). Its
+   own scale is the centre, placed exactly as before; the motif grows round it with the time the token has traded (motifLv: its
+   own scale at launch, then the whole motif at one ring, two, ... its area growing with the time traded, whole at MOTIF.whole
+   hours: a day), in the reds, an orange and a gold, so red still means trading. Whole, it is about MOTIF.px CSS px across at
+   1x wherever it is drawn (motifL: the rings that takes at the gecko's scale size), so its shape reads without zooming. It
+   only takes free scales of the back that touch no other token's scale and no other motif, oldest token first: where its
+   whole motif doesn't fit it is drawn whole at fewer rings, or trimmed where that keeps most of it, so a crowded young bar
+   keeps its single scales and two motifs never run together (placeTokens, motifsPlace); a token on the left
+   of the spine wears its motif mirrored, so tokens that climb side by side read as a pattern across the back. It is a function
+   of the time shown, so a played run, a scrub and reduced motion agree, and a played run shows it grow ring by ring. As the
    token starts to go pale its motif closes in MARKS.shut s (an edit 15b mark of a wallet's stays). Warning signs: the dark
-   edge round every scale of it; liquidity unknown: every scale of it ringed. Edit 22's rosette is the flower. RGM: whether a
-   token wears its motif this frame (RGU stays -1: nothing to wait for at the end beat); PQ, the colour of each scale of it
-   and PG, how far that scale has grown; MKS: every mark scale drawn this frame, so a point anywhere on a mark picks it.
+   edge round every scale of it; liquidity unknown: every scale of it ringed. Edit 22's rosette is the flower at one ring. RGM:
+   whether a token wears its motif this frame (RGU stays -1: nothing to wait for at the end beat); PQ, the colour of each scale
+   of it and PG, how far that scale has grown; MKS: every mark scale drawn this frame, so a point anywhere on a mark picks it.
    A launch not at the bar yet (t.ny) is not trading and never red (judge fix 3) */
 const MARKS={shut:.25};
 // the still-trading bracket (design edit 24), in CSS px: from its line to the words (10 px clear of its stroke), its ticks; and how long
 // it takes to draw
 const BRK={gap:11.5,tick:6,draw:.46};
-// cells: the scales after the token's own, in the order they grow: [rows toward the hips, half-scales across (to the right of
-// a token right of the spine), colour: 0 deep red (with the bright red's small highlight), 1 bright red, 2 orange]. The centre
-// wears a gold heart once the motif has grown past it
-const MOTIF={whole:168,z:18,names:['flower','eyespot','star','diamond','ring','chevron','crescent','cluster'],cells:(()=>{
- const I=[[-1,1],[1,-1],[0,2],[0,-2],[1,1],[-1,-1]],C=[[-2,2],[2,-2],[0,4],[0,-4],[2,2],[-2,-2]],E=[[-2,0],[2,0],[-1,3],[1,-3],[1,3],[-1,-3]],c=(L,k)=>L.map(([a,b])=>[a,b,k]);
- return[c(I,0),                                               // flower: edit 22's rosette, six deep red petals
-  [...c(I,2),...c(C,0),...c(E,0)],                            // eyespot: an orange ring inside a deep red one
-  [...c(I,1),...c(C,0)],                                      // six-armed star: a bright red heart, deep red arms
-  [...c(I,0),[-2,0,1],[2,0,1],[0,4,1],[0,-4,1]],              // diamond: four bright red points round a deep red heart
-  [...c(C,0),...c(E,2)],                                      // ring: deep red and orange round a ring of skin
-  [[1,-1,0],[1,1,0],[0,-2,2],[0,2,2],[2,-2,0],[2,2,0],[1,-3,2],[1,3,2]], // chevron: pointing up the back, deep red inside, orange outside
-  [[-1,-1,2],[1,-1,2],[0,-2,2],[0,-4,0],[-2,0,0],[2,0,0],[-1,-3,0],[1,-3,0],[-2,-2,0],[2,-2,0],[-2,2,0],[2,2,0]], // crescent: opening away from the spine
-  [[1,1,0],[0,2,0],[-1,1,1],[1,3,2],[2,2,0],[2,0,2],[0,4,0]]]})()}; // cluster: a bunch to one side and down
-const motifOf=t=>t.mf??(t.mf=hsh((t.mint||t.tick+'|'+t.L)+'|shed-motif')*MOTIF.cells.length|0);
-// how many scales of its motif token i has grown by the time shown, as a fraction (1: its own scale only); a wallet's tokens
-// with marks of 3 or 7 (edit 15b) have at least that many from launch
-const motifN=i=>{const t=toks[i],L=MOTIF.cells[motifOf(t)].length,a=Math.max(0,(Math.min(T,t.D)-t.L)*24);return Math.max(MK>1?MK:1,1+L*Math.sqrt(clamp01(a/MOTIF.whole)))};
+// MOTIF.at(f, L): motif f drawn whole at L rings round the token's scale, found once per motif and size: its scales, nearest ring
+// first, each [rows toward the hips, half-scales across (to the right of a token right of the spine), colour: 0 deep red (with the
+// bright red's small highlight), 1 bright red, 2 orange, 3 gold, ring]. One rule a motif, so it keeps its shape at every size. The
+// centre wears a gold heart once the motif has grown round it. z: the most scales a motif takes (MOTIF.hi rings)
+const MOTIF={whole:24,px:32,lo:2,hi:5,z:90,keep:.6,names:['flower','eyespot','star','diamond','ring','chevron','crescent','cluster'],sh:new Map(),
+ at(f,L){const key=f*16+L;let o=this.sh.get(key);if(o)return o;o=[];
+  for(let k=1;k<=L;k++)for(let dr=-k;dr<=k;dr++)for(let dc=-2*k;dc<=2*k;dc++){if((dr+dc)&1||Math.max(Math.abs(dr),(Math.abs(dr)+Math.abs(dc))/2)!==k)continue;
+   const a=Math.abs(dc),b=Math.abs(dr),corner=b===k&&a===k||!dr&&a===2*k;let c=-1;
+   switch(f){
+    case 0:c=k===1?(L>1?2:0):corner?-1:0;break;                                  // flower: deep red petals between spokes of skin, an orange heart
+    case 1:c=[0,2,3][(L-k)%3];break;                                              // eyespot: rings of deep red, orange and gold, from the outside in
+    case 2:c=k===1?1:corner?0:-1;break;                                           // six-armed star: a bright red heart, deep red arms
+    case 3:{const d=a/(2*L)+b/L;c=L===1?(dr?0:1):d>1+1e-9?-1:!dr&&a===2*L||b===L&&a<=1?1:d>1-1/L-1e-9?0:2;break} // diamond: a deep red rim, four bright red points, orange inside
+    case 4:c=L===1?(corner?0:2):k===L?(corner?0:2):k===L-1&&L>2?0:-1;break;      // ring: deep red and orange round a ring of skin
+    case 5:c=dr>=1&&a===dr?0:dr>=0&&a===dr+2?2:-1;break;                          // chevron: a V pointing up the back, deep red inside, orange outside
+    case 6:c=k===L&&dc<=L?0:k===L-1&&dc<0?2:L===1&&dc<0?0:-1;break;              // crescent: deep red, an orange inner edge, opening away from the spine
+    case 7:{const x=dc/2-L*.55,y=(dr-L*.5)*.87,h=((dr+8)*73+(dc+16)*151)%20;c=Math.hypot(x,y)<=L*.8+.4?(h<11?0:h<16?2:1):-1;break} // cluster: a bunch to one side and down
+   }
+   if(c>=0)o.push([dr,dc,c,k])}
+  this.sh.set(key,o);return o}};
+const motifOf=t=>t.mf??(t.mf=hsh((t.mint||t.tick+'|'+t.L)+'|shed-motif')*MOTIF.names.length|0);
+// the rings a whole motif takes here: about MOTIF.px CSS px across or more at 1x at the gecko's scale size (the scene's at 1x, so
+// zooming never changes it and its cards match it; a launchpad gecko's own, MOTK), never under MOTIF.lo rings, nor over MOTIF.hi
+// on a launchpad gecko and one fewer on the scene (where it would cover over half the back's width on the smallest phones)
+let MOTK=0;
+const motifL=()=>Math.max(MOTIF.lo,Math.min(MOTK?MOTIF.hi:MOTIF.hi-1,Math.ceil((MOTIF.px/(dBody*(MOTK||KB))-1)/2)));
+// how far token i's motif has grown by the time shown, in rings (0: its own scale only; Lw: whole), its area growing with the time
+// traded; a wallet's tokens with marks of 3 or 7 (edit 15b) have at least one ring from launch
+const motifLv=(i,Lw)=>{const t=toks[i],a=Math.max(0,(Math.min(T,t.D)-t.L)*24);return Math.max(MK>1?1:0,Lw*Math.sqrt(clamp01(a/MOTIF.whole)))};
 let RGM=new Uint8Array(0),RGU=new Float32Array(0),MKS=[],NYL={of:null,i:[]};
 // (SEAT: the tokens placeTokens has seated this frame before the launches not at the bar yet, oldest first)
 const SEAT=[];
 function marksPlan(){RGM=new Uint8Array(N);RGU=new Float32Array(N).fill(-1)}
-// token i (on scale c) takes its motif's scales, as far as it has grown: ok(z) says whether scale z may be taken. g: how far it
-// has closed (1: open)
-// (MCC: each scale's motif scales, by scale and motif, found once per lattice)
+// (MCC: each scale's motif scales, by scale, motif and rings, found once per lattice: a launchpad gecko's lattice has its own)
 const MCC=new Map();
-function motifAt(c,f){const k=c*MOTIF.cells.length+f;let a=MCC.get(k);if(a)return a;const m=MOTIF.cells[f],r=ROWS[TROW[c]],sd=TLT[c]<0?-1:1,
+function motifAt(c,f,L){if(MCC.of!==ROWS){MCC.clear();MCC.of=ROWS}const k=(c*8+f)*8+L;let a=MCC.get(k);if(a)return a;const m=MOTIF.at(f,L),r=ROWS[TROW[c]],sd=TLT[c]<0?-1:1,
  d0=Math.round(2*TU[c]/dBody),J0=ROWS[0].J;a=new Int32Array(m.length).fill(-1);
  for(let q=0;q<m.length;q++){const [dr,dc]=m[q],rr=ROWS[r.J+dr-J0];if(rr&&rr.J===r.J+dr)a[q]=rr.at.get(d0+dc*sd)??-1}MCC.set(k,a);return a}
-function motifPlace(i,c,ok,g=1){const nf=motifN(i);if(nf<2)return;const f=motifOf(toks[i]),m=MOTIF.cells[f],a=motifAt(c,f);
- for(let q=0;q<m.length&&q+1<nf;q++){const z=a[q];if(z<0||!ok(z))continue;
-  const o=i*MOTIF.z+PN[i]++;PO[z]=i;PZ[o]=z;PQ[o]=m[q][2];PG[o]=g*clamp01((nf-q-1)*2.5)}}
+// the tokens in list (oldest first) take their motifs' scales, as far as each has grown: first every one whole at the most rings at
+// which every scale of it is one can(z, i) allows; then each that came out smaller than its size, in the scales left, trimmed at
+// its size to the scales it may take that join its token's scale through each other (no piece lies apart, where it could be read
+// as another token's), where that keeps MOTIF.keep of it and more scales than its whole one, or no ring fit whole. So a trimmed
+// motif never takes the room of a younger one's whole. pay(a, s) agrees to the scales taken (s 1) or gives them back (s -1).
+// The outer ring pops in over the last 0.4 of its step. g(i): how far it has closed (1: open); Lw: the rings it is whole at
+function motifsPlace(list,can,pay,g,Lw){const short=[];
+ for(const i of list){const c=tokTile[i],lv=motifLv(i,Lw),n=Math.floor(lv+1e-9),top=lv-n>.6?n+1:n;if(top<1)continue;const f=motifOf(toks[i]);
+  let L=top;for(;L>=1;L--){const a=motifAt(c,f,L);let ok=true;for(const z of a)if(z<0||!can(z,i)){ok=false;break}if(ok&&pay(a,1)){motifPut(i,f,L,a,null,lv,g(i));break}}
+  if(L<top)short.push(i,c,f,top,lv)}
+ for(let j=0;j<short.length;j+=5){const i=short[j],c=short[j+1],f=short[j+2],top=short[j+3],lv=short[j+4],o=i*MOTIF.z,w=PN[i],a=motifAt(c,f,top),m=MOTIF.at(f,top);
+  // (nothing to gain where no scale of its first ring is free, its whole one aside)
+  let r1=false;for(let q=0;q<m.length&&m[q][3]===1&&!r1;q++){const z=a[q];r1=z>=0&&(PO[z]===i||PO[z]<0&&can(z,i))}if(!r1)continue;
+  const had=PZ.slice(o,o+w);for(const z of had)PO[z]=-1;PN[i]=0;if(w)pay(had,-1);
+  const av=new Set(),keep=new Set(),st=[c];for(const z of a)if(z>=0&&can(z,i))av.add(z);
+  while(st.length){const x=st.pop();for(const y of NBR[x])if(av.has(y)&&!keep.has(y)){keep.add(y);st.push(y)}}
+  if(keep.size&&(!w||keep.size>=MOTIF.keep*a.length&&keep.size>w)&&pay([...keep],1)){motifPut(i,f,top,a,keep,lv,g(i));continue}
+  // (else its whole one back as it was)
+  if(w){const q=PQ.slice(o,o+w),r=PG.slice(o,o+w);pay(had,1);for(let k=0;k<w;k++){PO[had[k]]=i;PZ[o+k]=had[k];PQ[o+k]=q[k];PG[o+k]=r[k]}PN[i]=w}}}
+// token i's motif f at L rings on scales a (keep: only those), grown to lv rings, closed to g
+function motifPut(i,f,L,a,keep,lv,g){const m=MOTIF.at(f,L),n=Math.floor(lv+1e-9),go=L>n?clamp01((lv-n-.6)/.4):1;
+ for(let q=0;q<m.length;q++){const z=a[q];if(keep&&!keep.has(z))continue;const o=i*MOTIF.z+PN[i]++;PO[z]=i;PZ[o]=z;PQ[o]=m[q][2];PG[o]=g*(m[q][3]===L?go:1)}}
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
 let MORPH=null,SKC=P.scales;const NYP=matchMedia('(max-width:640px)');
 /* the tail: CAP dead per tail end; cycles of filling and dropping; the tail now */
@@ -2358,9 +2390,12 @@ function placeTokens(){
  function motifs(){MKS.length=0;RGM.fill(0);let room=null;
   // (room is counted the first time a motif asks for a scale under the day line)
   const left=()=>{let n=0;for(const r of ROWS)if(r.b<dB)for(const z of r.t)if(occ[z]<0)n++;if(NYL.of!==PORD)NYL={of:PORD,i:PORD.filter(i=>toks[i].ny)};for(const i of NYL.i)if(p>=pB[i]&&p<Math.min(pD[i],det(i)))n--;return n};
-  let i=-1;const ok=z=>{if(occ[z]>=0||PO[z]>=0)return false;for(const a of NBR[z])if(occ[a]>=0&&occ[a]!==i||PO[a]>=0&&PO[a]!==i)return false;if(dB>=0&&ROWS[TROW[z]].b<dB){if(room===null)room=left();if(room<=0)return false;room--}return true};
-  const ex=RM||pX===Infinity;for(i of SEAT){const c=tokTile[i];if(c<0||toks[i].ny||!(p<pLo[i]+(ex?0:MARKS.shut)))continue;RGM[i]=1;
-   motifPlace(i,c,ok,ex?1:1-smooth(clamp01((p-pLo[i])/MARKS.shut)))}}
+  // (can: a free scale inside the outline, touching no other token's scale or motif; pay: whether the scales under the day line
+  // among a, if any, leave that room, and takes them from it)
+  const can=(z,i)=>{if(occ[z]>=0||PO[z]>=0||TCUT[z]>=0)return false;for(const a of NBR[z])if(occ[a]>=0&&occ[a]!==i||PO[a]>=0&&PO[a]!==i)return false;return true},
+   pay=(a,s)=>{if(dB<0)return true;let n=0;for(const z of a)if(ROWS[TROW[z]].b<dB)n++;if(!n)return true;if(room===null)room=left();if(s>0&&n>room)return false;room-=s*n;return true};
+  const ex=RM||pX===Infinity,on=[];for(const i of SEAT){const c=tokTile[i];if(c<0||toks[i].ny||!(p<pLo[i]+(ex?0:MARKS.shut)))continue;RGM[i]=1;on.push(i)}
+  motifsPlace(on,can,pay,i=>ex?1:1-smooth(clamp01((p-pLo[i])/MARKS.shut)),motifL())}
  // each mark takes the free scales round its token's, oldest token first
  if(pm)for(const i of ORD){const c=tokTile[i];if(c<0||RGM[i]&&PN[i])continue;for(const z of PNB[c])if(occ[z]<0&&PO[z]<0){PO[z]=i;PZ[i*MOTIF.z+PN[i]++]=z}}}
 /* On a card pose every mark can be counted (design edit 33): as many separate red marks as tokens still trading. The scene lets
@@ -2373,7 +2408,7 @@ function placeTokens(){
    more tokens on the back than can stand apart, those left over keep their own scales.
    Every mark shows whole (design edit 35): none goes under the head or a limb drawn over the body (FIG.cover: headCover() and
    figLimbs()), and a mark of several scales only where its whole ring shows, uncut by the outline, a rosette with all six */
-const POSE_GAP={one:2.3,ring:4.3};
+const POSE_GAP={one:2.3,ring:4.3,motif:1.5};
 function poseSpread(){const keep=tokTile.slice(),on=ORD.filter(i=>tokTile[i]>=0),cv0=FIG.cover||[];if(!on.length)return keep;
  const S=z=>ROWS[TROW[z]].s,pm=MK>1,all=[];for(const r of ROWS)for(const z of r.t)if(TCUT[z]<0)all.push(z);
  // free: a scale that shows: not under the head or a limb drawn over the body (FIG.cover). whole: a scale whose mark shows whole
@@ -2388,11 +2423,14 @@ function poseSpread(){const keep=tokTile.slice(),on=ORD.filter(i=>tokTile[i]>=0)
   // (those left over: the nearest scale to their own that shows; if none is left, any)
   for(const i of on)if(!at.has(i)){const c=keep[i];let best=-1,bd=1e9;for(const L of [one,all]){for(const z of L){if(used.includes(z))continue;const d=Math.hypot(S(z)-S(c),TLT[z]-TLT[c]);if(d<bd){bd=d;best=z}}if(best>=0)break}if(best>=0){at.set(i,best);used.push(best)}}
   return at};
- const ring=(pm||on.some(i=>RGM[i]))&&lay(POSE_GAP.ring,true),at=ring||lay(POSE_GAP.one,false);
+ // (with motifs, design edit 57, first far enough apart that each shows whole at the scene's size, motifL rings, if all fit)
+ const mw=on.some(i=>RGM[i]),ring=(pm||mw)&&(mw&&lay(2*motifL()+POSE_GAP.motif,true)||lay(POSE_GAP.ring,true)),at=ring||lay(POSE_GAP.one,false);
  for(const i of on)occ[keep[i]]=-1;for(const i of on){const z=at.get(i);if(z===undefined){tokTile[i]=-1;continue}occ[z]=i;tokTile[i]=z}
  PO.fill(-1);PN.fill(0);
- // (a motif, design edit 57, takes the scales of it that show whole and touch no other mark: it may be trimmed, never cut)
- if(ring)for(const i of on){const c=tokTile[i];if(RGM[i]){motifPlace(i,c,z=>{if(occ[z]>=0||PO[z]>=0||TCUT[z]>=0||!free(z))return false;for(const a of NBR[z])if(occ[a]>=0&&occ[a]!==i||PO[a]>=0&&PO[a]!==i)return false;return true});continue}
+ // (a motif, design edit 57, takes the scales of it that show whole and touch no other mark: it may be shrunk or trimmed, never
+ // cut; the motifs first, then the marks)
+ if(ring)motifsPlace(on.filter(i=>RGM[i]),(z,i)=>{if(occ[z]>=0||PO[z]>=0||TCUT[z]>=0||!free(z))return false;for(const a of NBR[z])if(occ[a]>=0&&occ[a]!==i||PO[a]>=0&&PO[a]!==i)return false;return true},()=>true,()=>1,motifL());
+ if(ring)for(const i of on){const c=tokTile[i];if(RGM[i])continue;
   const an=z=>Math.atan2(TSS[z]-TSS[c],TLT[z]-TLT[c]);for(const z of PNB[c].slice().sort((x,y)=>an(x)-an(y)))if(occ[z]<0&&PO[z]<0&&TCUT[z]<0){PO[z]=i;PZ[i*MOTIF.z+PN[i]++]=z}}
  else for(const i of on)RGM[i]=0;
  return keep}
@@ -2526,7 +2564,7 @@ function skinTiles(end){
   const mo=q>=0&&RGM[i],mr=mo?mr0*PG[i*MOTIF.z+q]:mr0;if(mr<.02)continue;if(q>=0)MKS.push(i,x,y,dBody/2);
   if(off){if(!toks[i].ny)hex(dim,x,y,tx,ty,mr);continue}
   // living: deep red with a small bright highlight; loosening: turning pale in place. A motif's scales (design edit 57) in its
-  // colours (PQ: deep red, bright red or orange), and its own scale, once the motif has grown round it, bright red with a gold
+  // colours (PQ: deep red, bright red, orange or gold), and its own scale, once the motif has grown round it, bright red with a gold
   // heart, so two that touch still show two tokens; while it closes its scales stay red as they shrink. Liquidity unknown: every
   // scale a ring round a hole of skin. Not at the bar yet (t.ny, judge fix 3; design edit 57): fresh skin, a moulted look in the
   // gecko's own greens (freshCol), from launch on, a fresh heart in a thin ring of its skin, so a block of them reads as new
@@ -2534,7 +2572,7 @@ function skinTiles(end){
   const pc=mo?PQ[i*MOTIF.z+q]:-1,cen=q<0&&RGM[i]&&pn>0;
   if(PR&&NT&&(toks[i].ny||f>0&&!mo)){if(toks[i].ny)hex(nyt,x,y,tx,ty,mr);else{hex(ring,x,y,tx,ty,mr);if(f>=1)hex(pale[0],x,y,tx,ty,mr*.55);else mixed.push([x,y,tx,ty,mr*.55,f])}}
   else if(toks[i].ny)hex(frP(q<0?t:PZ[i*MOTIF.z+q]),x,y,tx,ty,mr*.7);else if(f>=1&&!mo)hex(pale[0],x,y,tx,ty,mr);else if(f>0&&!mo)mixed.push([x,y,tx,ty,mr,f]);
-  else{const R0=mr,a=pc===2?orange:pc===1||cen?redHi:red;if(ulq){hex(a,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else if(pc>0||cen){hex(a,x,y,tx,ty,R0);if(cen)hex(gold,x,y,tx,ty,R0*.5)}else{hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
+  else{const R0=mr,a=pc===3?gold:pc===2?orange:pc===1||cen?redHi:red;if(ulq){hex(a,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else if(pc>0||cen){hex(a,x,y,tx,ty,R0);if(cen)hex(gold,x,y,tx,ty,R0*.5)}else{hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
   // warning signs: a dark edge all round the scale, outside the red (so it reads the same on a full scale and a ringed one);
   // about a pixel and a half on screen whatever the scale's size, so it still shows where a scale is only a few pixels across. It is
   // stroked after the reds, so a marked scale keeps its whole outline where trading scales sit side by side (qa, 3 Dec)
@@ -3158,12 +3196,16 @@ const tokPose=t=>{const st=t.D<=(t.series?DAYS:T)?'dead':t.ny?'ny':t.unk?'unk':'
 // the skin of the visit's gecko (design edit 58), for the token card's piece of the back: its three shades, the line between
 // scales, and whether it is dark (a dark skin wears the bright red as the fill, as on the scene)
 const vSkin=()=>{const v=VISIT_MORPH;return v?{cols:v.cols,line:v.look.line,dark:v.look.dark}:{cols:P.scales,line:P.tileLine,dark:false}};
-function motifFace(c,t){const V=vSkin(),m=MOTIF.cells[motifOf(t)],a=Math.max(0,((t.series?DAYS:T)-t.L)*24),nf=Math.max(MK>1?MK:1,1+m.length*Math.sqrt(clamp01(a/MOTIF.whole))),R=24,S3=Math.sqrt(3),r=mul(hsh('shed-card-face|'+t.mint)*4294967296|0),on=new Map();
- m.forEach(([dr,dc,k],q)=>{const g=clamp01((nf-q-1)*2.5);if(g>.02)on.set(dr+','+dc,[k,g])});
+function motifFace(c,t,logo=false){const V=vSkin(),f=motifOf(t),a=Math.max(0,((t.series?DAYS:T)-t.L)*24),Lw=motifL(),lv=Math.max(MK>1?1:0,Lw*Math.sqrt(clamp01(a/MOTIF.whole))),
+  n=Math.floor(lv+1e-9),top=lv-n>.6?n+1:n,go=clamp01((lv-n-.6)/.4),S3=Math.sqrt(3),r=mul(hsh('shed-card-face|'+t.mint)*4294967296|0),on=new Map();
+ // (the motif as on the scene, whole at Lw rings, as large as fits the face, which is 121 to a point, a little clear of its rim; beside a logo, which sits on
+ // the face's top left corner, smaller and moved down and right, so the logo never covers it)
+ const R0=Math.floor(Math.min(97/(Lw*S3+.75),112/(2*Lw+.86))),R=logo?Math.round(R0*.76):R0,X0=logo?R*.92:0;
+ if(top>0)for(const [dr,dc,k,ring] of MOTIF.at(f,top)){const g=top>n&&ring===top?go:1;if(g>.02)on.set(dr+','+dc,[k,g])}
  c.save();hexPath(c,121);c.fillStyle=V.line;c.fill();c.clip();
- for(let dr=-4;dr<=4;dr++)for(let dc=-8;dc<=8;dc++){if((dr+dc)&1)continue;const x=dc*S3*R/2,y=dr*1.5*R,o=on.get(dr+','+dc),cen=!dr&&!dc,rr=R*.86,sh=r()*3|0;
+ for(let dr=-8;dr<=8;dr++)for(let dc=-16;dc<=16;dc++){if((dr+dc)&1)continue;const x=X0+dc*S3*R/2,y=X0+dr*1.5*R,o=on.get(dr+','+dc),cen=!dr&&!dc,rr=R*.86;if(Math.abs(x)>125||Math.abs(y)>140)continue;const sh=r()*3|0;
   if(!o&&!cen){c.beginPath();hex(c,x,y,0,1,rr);c.fillStyle=V.cols[sh];c.fill();continue}
-  const k=cen?(on.size?1:0):o[0],rg=cen?rr:rr*o[1];c.beginPath();hex(c,x,y,0,1,rg);c.fillStyle=k===2?P.motif.orange:V.dark?P.red:P.redHi;c.fill();
+  const k=cen?(on.size?1:0):o[0],rg=cen?rr:rr*o[1];c.beginPath();hex(c,x,y,0,1,rg);c.fillStyle=k===3?P.motif.gold:k===2?P.motif.orange:V.dark?P.red:P.redHi;c.fill();
   if(k===0){c.beginPath();hex(c,x+rg*.14,y+rg*.14,0,1,rg*.86);c.fillStyle=V.dark?P.redHi:P.red;c.fill()}
   if(cen&&on.size){c.beginPath();hex(c,x,y,0,1,rr*.5);c.fillStyle=P.motif.gold;c.fill()}}
  c.restore()}
@@ -3172,7 +3214,7 @@ function tokScale(c,x,y,r,s,logo,warn,t=null){const dd=s==='dead',ny=s==='ny',pl
  c.save();c.translate(x,y);c.scale(z,z);
  if(warn){hexPath(c,155+3.5/z);c.lineJoin='miter';c.lineWidth=7/z;c.strokeStyle=STD_LOOK.warn;c.stroke()}
  hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=ny?vSkin().cols[1]:pl?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=ny?P.fresh[0]:pl?P.pale:uk?vSkin().cols[1]:P.red;c.fill();
- if(s==='alive'&&t){motifFace(c,t);if(logo){c.save();c.translate(-92,-70);hexPath(c,50);c.save();c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=104/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);c.restore();hexPath(c,50);c.lineWidth=10;c.strokeStyle=P.redHi;c.stroke();c.restore()}c.restore();return}
+ if(s==='alive'&&t){motifFace(c,t,!!logo);if(logo){c.save();c.translate(-92,-70);hexPath(c,50);c.save();c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=104/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);c.restore();hexPath(c,50);c.lineWidth=10;c.strokeStyle=P.redHi;c.stroke();c.restore()}c.restore();return}
  if(logo){c.save();hexPath(c,136);c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=280/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
   hexPath(c,138);c.lineWidth=pl?30:34;c.strokeStyle=pl?P.pale:P.red;c.stroke();hexPath(c,119);c.lineWidth=3;c.strokeStyle=pl?P.paleShade:P.redHi;c.stroke()}
  else if(!uk&&!ny){c.save();c.translate(-26,-22);hexPath(c,74);c.fillStyle=pl?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
@@ -3948,7 +3990,7 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,
    // carried off are gone, as on the scene)
    const shot=(at,d,bx=LPG.box,w=LPG.W)=>{const [x0,y0,x1,y1]=bx,sc=w/(x1-x0),cw=Math.round(w*d),chh=Math.round((Math.max(y1,G.h)-y0)*sc*d);pX=Infinity;p=at;T=Math.min(DAYS,dOf(at));tailNow();pose();
     const c=document.createElement('canvas'),pl=document.createElement('canvas');c.width=pl.width=cw;c.height=pl.height=chh;
-    ctx=c.getContext('2d');dpr=d;k=sc;ox=-x0*sc;oy=-y0*sc;draw();
+    ctx=c.getContext('2d');dpr=d;k=sc;MOTK=sc;ox=-x0*sc;oy=-y0*sc;draw();
     const q2=pl.getContext('2d');q2.setTransform(d*k,0,0,d*k,d*ox,d*oy);for(const c2 of DROPS)if(p>=settleT(c2)&&carried(c2)===0)droppedTail(q2,c2,true);
     ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over';ctx.drawImage(pl,0,0);ctx.globalCompositeOperation='source-over';return c};
    // (the box: the gecko as the first one draws it in a generous frame, legs and toes included, trimmed at the top; across, the
@@ -3957,7 +3999,7 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,
     const s=(c-a)/2,v=shot(0,1,[a,b,c,d],s*2),[px0,py0,px1]=drawnBox(v)||[0,0,v.width-1],u=(c-a)/v.width;LPG.box=[Math.min(a+(px0-3)*u,-4),b+(py0-3)*u,Math.max(a+(px1+4)*u,GEO.w+4),G.h+LPG.foot]}
    const e=countAt(toks,null,DAYS,false);
    out.push({id:l.id,name:l.name,c:e,end:shot(P_END,2),fr:RM?[]:Array.from({length:LPG.F},(_,j)=>shot(P_END*(j+.5)/(LPG.F+.5),1))})}}
- finally{({toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar}=S);Object.assign(G,S.G0);stage.style.setProperty('--ar',S.ar)}
+ finally{MOTK=0;({toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar}=S);Object.assign(G,S.G0);stage.style.setProperty('--ar',S.ar)}
  return out[0]}
 // what a gecko's counts say, in SHED's sentence's words with its launchpad lit, and when: "1,002 followed in the last week:
 // 126 not at the bar yet, none still trading" ("trading now" where some trade with liquidity unknown; "shown" on a thinned

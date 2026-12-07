@@ -18,6 +18,20 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec, UTC+1). Target: submit on
 
 How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
+## Morning list, 7 Dec (atomiquest took every pick in the morning summary, plus two from OG SHED)
+
+One commit an item, in this order, ticked here; then a light QA matrix and stills at the top of Open questions.
+
+1. [x] **Motifs read at 1×.** Each motif keeps its shape at any size on the back's lattice and is drawn at the fewest rings that make it at least 32 px across at 1× (4 rings on the scene at 1,440 and 390, 2 on the sample wallet, 5 on the launchpad row); whole at a day of trading, smaller before; never on a label or another motif (trimmed, never moved). Placing costs about 0.1 ms a frame more at 4× CPU; phone frame times within the noise. Stills: `docs/research/motifs-1x-7dec/`.
+2. [ ] **Fresh skin closer to the gecko's own green.**
+3. [ ] **The classic gecko on a first visit, a visit gecko from the second.**
+4. [ ] **"What SHED found" leads with the 24-hour finding.**
+5. [ ] **The launchpad rows say their window; one wording for how launches are picked.**
+6. [ ] **The dropped tail ends inside the end frame at 1,440 × 810.**
+7. [ ] **One line under the launchpad row; orange launchpad skins allowed.**
+8. [ ] **Performance, no visible change: launchpad geckos one per idle moment; the end label's font set only when it changes.**
+9. [ ] **The interim backup scheduled task disabled.**
+
 ## Night list (2), 6 to 7 Dec (atomiquest, asleep: edits 55 to 58, then QA, docs and the capture dry run)
 
 One commit an item, ticked here; anything for atomiquest goes under "Open questions for you" with OG SHED's pick.
