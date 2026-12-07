@@ -283,7 +283,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .vals,.lph .vals{display:flex;gap:12px}
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
-.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.vg{flex-basis:100%;margin:0 0 2px;color:var(--mute);font-size:14px}.vg[hidden]{display:none}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--orange) 0 2.4px,var(--red) 3px)}.sw.p{background:var(--pale);margin-left:10px}
+.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.vg{flex-basis:100%;margin:0 0 2px;color:var(--mute);font-size:14px}.vg[hidden]{display:none}.vgb{position:relative;margin:0;padding:0;border:0;background:none;color:var(--skin2);font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.vgb[hidden]{display:none}.vgb::after{content:"";position:absolute;inset:-14px 0}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--orange) 0 2.4px,var(--red) 3px)}.sw.p{background:var(--pale);margin-left:10px}
 .statsv{margin:-14px 0 0;color:var(--mute);font-size:17px;font-variant-numeric:tabular-nums}.gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
@@ -472,7 +472,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span></p><p class="legend"><i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
+  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span><button class="vgb" id="vgb" type="button" hidden>Back to every launch</button></p><p class="legend"><i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
  </figure>
 </main>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
@@ -504,7 +504,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <!-- two tabs (aria-pressed buttons): the launches SHED follows, and the onchain sample of one past week ("A month later" until edit 21) -->
  <div class="tabs" id="stabs" role="group" aria-label="Which launches" hidden><button type="button" id="tabf" aria-pressed="true" aria-controls="tpf">Launches SHED follows</button><button type="button" id="tabm" aria-pressed="false" aria-controls="month">A month later</button></div>
  <div id="tpf">
-  <p id="ptext">Of the launches SHED followed on each launchpad, the share still trading one week after launch. Pick a launchpad to light up its scales.</p>
+  <p id="ptext">Of the launches SHED followed on each launchpad, the share still trading one week after launch. Pick a launchpad to see its own gecko.</p>
   <!-- design edit 51: one small gecko per launchpad, drawn by the scene's own code from that launchpad's launches in the period shown (lpGeckos) -->
   <div class="lpg" id="lpg"><p class="lpgh"><span id="lpgh"></span><button class="linkbtn" id="lpgr" type="button" aria-label="Replay the launchpad geckos" hidden>Replay</button></p><div class="lpgs" id="lpgs"></div><p class="lpgna">SHED isn't affiliated with any launchpad.</p></div>
   <div class="lps" id="lps"></div>
@@ -905,6 +905,10 @@ function pairsPlace(list,row,ok,pay,g,soft=false,done=[]){const f=patFam(),miss=
  return miss}
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
 let MORPH=null,SKC=P.scales;const NYP=matchMedia('(max-width:640px)');
+/* a launchpad picked shows its own gecko on the main scene (design edit 70, atomiquest, 7 Dec): LPV, the launchpad shown (null:
+   every launch), kept in the address as ?lp= (LPSLUG); SOLT, every launch of the period on screen (the scene's toks then hold
+   only LPV's launches) */
+let LPV=null,SOLT=[];const LPSLUG={'pump-fun':'pumpfun','letsbonk-fun':'bonkfun',stonkfun:'stonkfun','raydium-launchlab':'launchlab','meteora-dbc':'meteora'};
 /* the tail: CAP dead per tail end; cycles of filling and dropping; the tail now */
 let pileY=0,CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileKey='',WATCH=null,SINCE=Infinity;
 /* The tail's end breaks off (design edit 7, atomiquest's pick C, 4 Dec; docs/research/tail-anatomy.md and the spec's "The
@@ -1625,7 +1629,7 @@ let VISIT_MORPH=VG_FORCE||VG_FIRST?null:visitGecko();MORPH=VISIT_MORPH;
 // the olive, written out); on a morph (the visit's gecko and a wallet's) a darker tone of the very scale it sits on (freshOf); a launchpad's gecko, its own shade a quarter of
 // the way to white (it carries no tokens since edit 59)
 const FRESH=new Map();
-function freshCol(z){const m=MORPH;if(!m)return P.fresh[TSH[z]%3];if(m.ix&&m.ix.light!==undefined)return freshOf(SKC[TSH[z]]);
+function freshCol(z){const m=MORPH;if(!m)return P.fresh[TSH[z]%3];if(m.ix&&m.ix.light!==undefined)return freshOf(SKC[TSH[z]]);if(m.lp){const q=TSH[z],g=q-q%3;return m.wf&&m.wf.get(q)||freshOf(SKC[q],{cols:SKC.slice(g,g+3)})}
  const c=SKC[TSH[z]];let f=FRESH.get(c);if(!f)FRESH.set(c,f=mixHex(c,'#FFFFFF',.25));return f}
 // the fresh tone of a skin colour on gecko m (found once a colour; atomiquest, 7 Dec: a touch DARKER, the same hue, so the back
 // reads as one skin; far from CoinGecko's green and the pale by being darker)
@@ -2606,6 +2610,9 @@ function skinTiles(end){
  // (a pair's orange scales and its gold heart, design edit 61; a launch not at the bar yet as fresh skin, by colour)
  const orange=new Path2D(),gold=new Path2D(),fresh=new Map(),frP=z=>{const c=freshCol(z);let a=fresh.get(c);if(!a)fresh.set(c,a=new Path2D());return a};
  // (a split on the trunk, design edit 69: each skin scale the line crosses, drawn into both sides' shades, each side clipped to it)
+ // (a launchpad's gecko on the scene, design edit 70: on a white back a scale about to stop is a pale heart in a dark-green ring,
+ // WR; a liquidity-unknown ring's hole in the skin it sits on, holeP)
+ const WR=MORPH&&MORPH.ring,ring=WR?new Path2D():null,holes=MORPH&&MORPH.lp?new Map():null,holeP=z=>{const c=SKC[TSH[z]];let a=holes.get(c);if(!a)holes.set(c,a=new Path2D());return a};
  const CUT=MORPH&&MORPH.cut,cuts=CUT?[new Map(),new Map()]:null,cutP=(t,sd)=>{const q=CUT.set.get(t)[sd];let a=cuts[sd].get(q);if(!a)cuts[sd].set(q,a=new Path2D());return a};
  // the dead in the end filling now, by the scale they take (filled)
  const ce=CY[curCyc]||CY[CY.length-1],K=ce.K,filled=new Int32Array(tileN).fill(-1);
@@ -2663,8 +2670,9 @@ function skinTiles(end){
   // (t.ny, judge fix 3): plain fresh skin, a lighter tone of the scale it sits on (freshCol), the whole scale, so the back reads
   // as one skin: never red, never pale
   const pc=mo?PQ[i*PAT.z+q]&7:q<0&&RGM[i]?PC[i]:0;
-  if(toks[i].ny)hex(frP(q<0?t:PZ[i*PAT.z+q]),x,y,tx,ty,mr);else if(f>=1&&!mo)hex(pale[0],x,y,tx,ty,mr);else if(f>0&&!mo)mixed.push([x,y,tx,ty,mr,f]);
-  else{const R0=mr;if(ulq){hex(pc?orange:red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else if(pc){hex(orange,x,y,tx,ty,R0);if(pc===3)hex(gold,x,y,tx,ty,R0*.5)}else{hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
+  if(toks[i].ny)hex(frP(q<0?t:PZ[i*PAT.z+q]),x,y,tx,ty,mr);else if(WR&&f>0&&!mo&&WR.has(TSH[t])){hex(ring,x,y,tx,ty,mr);if(f>=1)hex(pale[0],x,y,tx,ty,mr*.55);else mixed.push([x,y,tx,ty,mr*.55,f])}
+  else if(f>=1&&!mo)hex(pale[0],x,y,tx,ty,mr);else if(f>0&&!mo)mixed.push([x,y,tx,ty,mr,f]);
+  else{const R0=mr;if(ulq){hex(pc?orange:red,x,y,tx,ty,R0);hex(holes?holeP(q<0?t:PZ[i*PAT.z+q]):hole,x,y,tx,ty,R0*.5)}else if(pc){hex(orange,x,y,tx,ty,R0);if(pc===3)hex(gold,x,y,tx,ty,R0*.5)}else{hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
   // warning signs: a dark edge all round the scale, outside the red (so it reads the same on a full scale and a ringed one);
   // about a pixel and a half on screen whatever the scale's size, so it still shows where a scale is only a few pixels across. It is
   // stroked after the reds, so a marked scale keeps its whole outline where trading scales sit side by side (qa, 3 Dec)
@@ -2682,16 +2690,17 @@ function skinTiles(end){
   ctx.setTransform(1,0,0,1,0,0);layBlit(LAY[3]);layBlit(LAY[4]);layBlit(LAY[5],0,Math.floor(BK.head*ipv));layBlit(LAY[1],ib+BK.sway,iK);layBlit(LAY[2],iK+BK.shiver,M-1);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy)}
  // the skin of an end that is breaking off turns to dead skin as the crack runs, so it falls as it will lie
  if(crack>=0){ctx.globalAlpha=smooth(crack);ctx.fillStyle=P.deadSkin;ctx.fill(dead);ctx.globalAlpha=1}
+ if(ring){ctx.fillStyle=MORPH.ringCol;ctx.fill(ring)}
  for(const [c,a] of fresh){ctx.fillStyle=c;ctx.fill(a)}P.tailBands.forEach((c,j)=>{ctx.fillStyle=c;ctx.fill(pale[j])});
  // a dark skin (design edit 20) wears the bright red as the fill with the deep red as its rim, and a light warning edge
- {const lk=look(),dk=lk.dark;ctx.fillStyle=dk?P.red:P.redHi;ctx.fill(redHi);ctx.fillStyle=dk?P.redHi:P.red;ctx.fill(red);ctx.fillStyle=P.motif.orange;ctx.fill(orange);ctx.fillStyle=P.motif.gold;ctx.fill(gold);ctx.fillStyle=SKC[1];ctx.fill(hole);ctx.strokeStyle=lk.warn}ctx.lineWidth=WMW;ctx.lineJoin='round';ctx.stroke(wmk);
+ {const lk=look(),dk=lk.dark;ctx.fillStyle=dk?P.red:P.redHi;ctx.fill(redHi);ctx.fillStyle=dk?P.redHi:P.red;ctx.fill(red);ctx.fillStyle=P.motif.orange;ctx.fill(orange);ctx.fillStyle=P.motif.gold;ctx.fill(gold);ctx.fillStyle=SKC[1];ctx.fill(hole);if(holes)for(const [c,a] of holes){ctx.fillStyle=c;ctx.fill(a)}ctx.strokeStyle=lk.warn}ctx.lineWidth=WMW;ctx.lineJoin='round';ctx.stroke(wmk);
  for(const [x,y,tx,ty,r,f] of mixed){ctx.fillStyle=f<.5?lerp(look().dark?P.redHi:P.red,P.pile[1],f*2):lerp(P.pile[1],P.pale,f*2-1);ctx.beginPath();hex(ctx,x,y,tx,ty,r);ctx.fill()}
  ctx.fillStyle=tint(P.red,.3);ctx.fill(dim);ctx.fillStyle=tint(P.pale,.35);ctx.fill(dimPale)}
 // the head keeps its own markings: nostrils, ear openings, a red stripe from each nostril to the eye, and the eyes
 function head(){
  if(HD0){figHead();return}
  const ino=Math.max(1,Math.round(.022*Lb/STEP)),iea=Math.round(.205*Lb/STEP),eaa=Math.atan2(-NX[iea],NY[iea]),ie=Math.round(.105*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]);
- if(!LPPLAIN){ctx.strokeStyle=tint(P.redHi,.85);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();
+ if(!LPPLAIN&&!(MORPH&&MORPH.plainHead)){ctx.strokeStyle=tint(P.redHi,.85);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();
  for(const sg of [1,-1]){const a=WA[ino]*.3*sg,b=(WA[ie]/2-24)*sg,i1=ino+2,i2=ie-6;ctx.moveTo(X[i1]+NX[i1]*a,Y[i1]+NY[i1]*a);ctx.lineTo(X[i2]+NX[i2]*b,Y[i2]+NY[i2]*b)}ctx.stroke()}
  ctx.fillStyle=P.nostril;ctx.beginPath();
  for(const sg of [1,-1]){let h=WA[ino]*.3*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU);h=(WA[iea]/2-6)*sg;x=X[iea]+NX[iea]*h;y=Y[iea]+NY[iea]*h;ctx.moveTo(x+3.2*Math.cos(eaa),y+3.2*Math.sin(eaa));ctx.ellipse(x,y,3.2,2.2,eaa,0,TAU)}ctx.fill();
@@ -3292,7 +3301,8 @@ function statText(np,nw){
   // its own sentence, a lit launchpad in its survival row's own words ("894 followed"); every count and label as before. A
   // lit launchpad's survival in the whole window goes on the line under the sentence (svTxt, #statsv)
   const hd=pl?(np?'':filter?`${nm}, ${PERD.lead.toLowerCase()}: `:`${PERD.lead}: `):filter?`${nm}: `:'';
-  const tot=LIVE?(filter?`${fmt(n)} ${thin?'shown':'followed'}`:thin?`${fmt(n)} ${lch} shown`:`SHED\u00a0followed ${fmt(n)} ${lch}`)
+  // (a launchpad's own gecko, design edit 70, in the scene's own words: "Pump.fun, last week: SHED followed 1,007 launches.")
+  const tot=LIVE?(filter&&!LPV?`${fmt(n)} ${thin?'shown':'followed'}`:thin?`${fmt(n)} ${lch} shown`:`SHED\u00a0followed ${fmt(n)} ${lch}`)
    :(filter?`${fmt(n)} launched`:`${fmt(n)} ${n===1?'token':'tokens'} launched`);
   return `${hd}${tot}. ${fmt(dd)}${dro}${LIVE?nyc:''}; ${stl}${wt}.`}
  if(!n)return 'The tail is about to grow.';
@@ -3598,7 +3608,7 @@ const MINT_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
    shedgecko.vercel.app (the same page); a preview or localhost links to itself */
 function siteUrl(){const h=location.hostname;return h==='shedgecko.app'||h==='shedgecko.vercel.app'?'https://shedgecko.app/':location.origin+location.pathname}
 function shareUrl(t){const base=siteUrl(),m=t&&!isSample()&&String(t.mint||'');
- const inScene=m&&MINT_RE.test(m)&&(MODE!=='wallet'||ALL.some(x=>x.mint===m)),q=[inScene?`t=${m}`:'',PH()?`p=${PERD.k}`:''].filter(Boolean).join('&');return q?`${base}?${q}`:base}
+ const inScene=m&&MINT_RE.test(m)&&(MODE!=='wallet'||ALL.some(x=>x.mint===m)),q=[inScene?`t=${m}`:'',PH()?`p=${PERD.k}`:'',MODE!=='wallet'&&LPV?`lp=${LPSLUG[LPV]||LPV}`:''].filter(Boolean).join('&');return q?`${base}?${q}`:base}
 /* ---------- posts on X (design edits 13 and 14; the words are the storyteller's, 4 Dec) ----------
    one sentence, a blank line, the link, a blank line, the credit, all in the intent's text (with &url= X would put the link
    after the credit). Launchpad names lose their dot so X doesn't turn them into links; the picture and the page keep the
@@ -3662,7 +3672,7 @@ function loadLogo(url){if(!url)return Promise.resolve(null);
 let cardPng={p:Promise.resolve(null),file:null,done:true},opener=null;
 // the wallet card's file name: the gecko's name (shed-gecko-melanistic-lined.png), never letters of the address (design edit 34)
 const geckoSlug=()=>(MORPH?MORPH.plain.split(', ')[0]:'Giant day gecko').toLowerCase().replace(/\bgecko\b/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'gecko';
-const cardFile=()=>{if(CARD==='gecko')return `shed-solana-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':geckoSlug()}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
+const cardFile=()=>{if(CARD==='gecko')return `shed-${LPV?LPSLUG[LPV]||'launchpad':'solana'}-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':geckoSlug()}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
 function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
 function showCard(i,lg){drawCard(toks[i],lg);makePng()}
 /* design edit 46 (6 Dec): the card fits the window without a scrollbar. Above 640 px (where the words are in the picture) the
@@ -3931,23 +3941,26 @@ function geckoFacts(){const f0=filter,h0=HOLD,t0=T;filter=null;HOLD=false;T=DAYS
   oct={span,n:g('30').n,k1:g('1').k,k7:g('7').k,k30:g('30').k}}
  return {line,bare,unk,pads,oct,trading,warn}}
 // pc: a pose's card angle, for a check only (the gecko card shows the climbing gecko)
+// (a launchpad's own gecko, design edit 70: its name in the title, "Pump.fun's long tail", its launches only in every figure, so
+// no figure for every launchpad: the 24-hour mark line goes, and October's Pump.fun week stays on Pump.fun's card alone)
 function drawGeckoCard(shot,pc={}){cwStart();
- const c=c2,{bare,unk,pads,oct,trading}=geckoFacts(),sample=isSample(),line=PH()?`${PERD.lead}: ${bare}`:bare.replace(/^of /,'Of ');
+ const lpn=LPV&&LPM[LPV]?LPM[LPV].name:null,ttl=lpn?`${lpn}'s long tail`:"Solana's long tail",f0=geckoFacts(),oct=lpn&&LPV!=='pump-fun'?null:f0.oct;
+ const c=c2,{bare,unk,pads,trading}=f0,sample=isSample(),line=PH()?`${PERD.lead}: ${bare}`:bare.replace(/^of /,'Of ');
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  // the gecko, laid on the diagonal as on the wallet card, on its plant (design edit 26)
  {const L=cardLay(shot,pc.a??-.8);cardTree(c,cardFit(L));L.put(c)}
  logoMark(c,42,89,33.75);
  c.textBaseline='alphabetic';
  const W0=530;let y=158;
- c.fillStyle=P.ink;fitFont(c,"Solana's long tail",W0,54,800,'Anybody');c.fillText("Solana's long tail",40,y);
- {const ph=FS&&FS.per_launchpad_per_hour,sub=ph>0?`A sample: up to ${fmt(ph)} ${ph===1?'launch':'launches'} an hour on ${pads===1?'1 Solana launchpad':`each of ${fmt(pads)} Solana launchpads`}${PH()?'':`, ${dstr(0)} to ${dstr(DAYS)}`}`
-   :`Launches SHED followed on ${fmt(pads)} Solana ${pads===1?'launchpad':'launchpads'}, ${PH()?`made ${PH()}`:`${dstr(0)} to ${dstr(DAYS)}`}${sample?' (sample data)':''}`;c.fillStyle=P.mute;fitFont(c,sub,W0,22,500,'Figtree');
+ c.fillStyle=P.ink;fitFont(c,ttl,W0,54,800,'Anybody');c.fillText(ttl,40,y);
+ {const ph=FS&&FS.per_launchpad_per_hour,sub=ph>0?`A sample: up to ${fmt(ph)} ${ph===1?'launch':'launches'} an hour on ${lpn?lpn:pads===1?'1 Solana launchpad':`each of ${fmt(pads)} Solana launchpads`}${PH()?'':`, ${dstr(0)} to ${dstr(DAYS)}`}`
+   :`Launches SHED followed on ${lpn?lpn:`${fmt(pads)} Solana ${pads===1?'launchpad':'launchpads'}`}, ${PH()?`made ${PH()}`:`${dstr(0)} to ${dstr(DAYS)}`}${sample?' (sample data)':''}`;c.fillStyle=P.mute;fitFont(c,sub,W0,22,500,'Figtree');
   // too long for one line even at the smallest size (the whole window's dates): two lines at 18 px
   if(c.measureText(sub).width>W0){c.font='500 18px Figtree, sans-serif';y+=12;for(const l of wrapLines(c,sub,W0))c.fillText(l,40,y+=24)}else c.fillText(sub,40,y+=38)}
  // October's block and the 24-hour mark line, measured first so the closing sentence can make room for them
  const e=oct?pfEst():null,hd=oct?`In an earlier week, ${oct.span}, SHED picked ${fmt(oct.n)}${e?` of ${e}`:''} Pump.fun launches at random. Still trading:`:'';
  c.font='500 20px Figtree, sans-serif';const octH=oct?30+wrapLines(c,hd,W0).length*26+64+26:0;
- const dm=sample?null:dayMark();
+ const dm=sample||lpn?null:dayMark();
  // the closing sentence, as on the page
  let fz=36;c.font=`600 ${fz}px Anybody, sans-serif`;while(fz>28&&wrapLines(c,line,W0).length>2){fz-=2;c.font=`600 ${fz}px Anybody, sans-serif`}while(fz>24&&wrapLines(c,line,W0).length>3){fz-=2;c.font=`600 ${fz}px Anybody, sans-serif`}
  // a step smaller (24 px at least) where that alone keeps the 24-hour line on the card: the whole window's two-line subtitle (item 5, 6 Dec)
@@ -3967,7 +3980,7 @@ function drawGeckoCard(shot,pc={}){cwStart();
  {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
  // no GeckoTerminal credit when the figures are made up (no snapshot loaded), as on the sample wallet's cards (pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,585,!sample);cwShow();
- cardTxt=`Solana's long tail${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` Since ${dayOf(snap.window_start)}, ${markSay(dm).replace(/^Of/,'of')}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
+ cardTxt=`${ttl}${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` Since ${dayOf(snap.window_start)}, ${markSay(dm).replace(/^Of/,'of')}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
  // the post (storyteller's 1f): the closing count only, counted as the closing sentence counts it (October stays on the picture)
  {let al=0,au=0,nn=0,yn=0;for(const t of toks)if(t.L<=DAYS){nn++;if(t.ny)yn++;else if(t.D>DAYS){if(t.unk&&!Number.isFinite(t.D))au++;else al++}}
@@ -3975,7 +3988,7 @@ function drawGeckoCard(shot,pc={}){cwStart();
   const k=al+au,vb=au?'trading now':'still trading',of=`the ${fmt(nn)} ${nn===1?'launch':'launches'} ${LIVE&&SAMPLED>N0?'shown':'SHED followed'}`,
    rest=yn?` ${fmt(yn)} ${yn===1?'is':'are'} under a day old and not at SHED's bar yet${k+yn<nn?'; the rest dropped off':''}.`:k&&k<nn?' The rest dropped off.':'';
   setPost(sample?"Solana's long tail, drawn from SHED's made-up sample data. The real one is at the link."
-   :`${k+yn<nn?"The long tail doesn't last long. ":''}${PH()?`${PERD.lead} on Solana launchpads`:'On Solana launchpads'}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${rest}`,shareUrl(null),!sample,false)}
+   :`${k+yn<nn?"The long tail doesn't last long. ":''}${PH()?`${PERD.lead} on ${lpn||'Solana launchpads'}`:`On ${lpn||'Solana launchpads'}`}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${rest}`,shareUrl(null),!sample,false)}
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#vnote').hidden=true;$('#posebtn').hidden=true}
 async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('600 36px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
@@ -4148,10 +4161,12 @@ const stageAt=()=>stage.offsetHeight>innerHeight?'start':'center';
 const afterScroll=f=>{let done=false,y=scrollY,n=0;const go=()=>{if(done)return;done=true;removeEventListener('scrollend',go);f()};addEventListener('scrollend',go);
  const tick=()=>{if(done)return;if(Math.abs(scrollY-y)<.5){if(++n>8)return go()}else{n=0;y=scrollY}requestAnimationFrame(tick)};requestAnimationFrame(tick);setTimeout(go,1500)};
 lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;const w0=lpWant===undefined?filter:lpWant;lpPick(w0===b.dataset.id?null:b.dataset.id)});
-// light a launchpad's scales on the scene (null: none) and bring the scene into view where it isn't: a row (which toggles) or a small gecko (design edit 51)
+// pick a launchpad (null: none) and bring the scene into view where it isn't: a row or a small gecko (design edit 51), either of
+// which toggles. On SHED's launches the scene turns into that launchpad's own gecko (design edit 70, lpSet); in a wallet's view
+// it lights the wallet's tokens from that launchpad, as before
 function lpPick(id){lpWant=id;
  for(const x of document.querySelectorAll('#lps .lp,#lpgs .lpgb'))x.setAttribute('aria-pressed',String(x.dataset.id===id));
- const light=()=>{if(lpWant!==id)return;lpWant=undefined;filter=id;pileKey='';statMin()};
+ const light=()=>{if(lpWant!==id)return;lpWant=undefined;if(MODE!=='wallet')return lpSet(id);filter=id;pileKey='';statMin()};
  const r=stage.getBoundingClientRect(),seen=(Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/Math.min(r.height,innerHeight);
  if(!id||seen>.85)return light();
  // on narrow screens the sentence above the scene shows too (it can run a line longer once lit); where the screen is too
@@ -4159,6 +4174,14 @@ function lpPick(id){lpWant=id;
  const fit=()=>{light();if(!NARROW.matches)return;const lo=stage.getBoundingClientRect().bottom-innerHeight,hi=statEl.getBoundingClientRect().top-8-Math.max(0,$('#bar').getBoundingClientRect().bottom),dy=lo<=hi?Math.min(hi,Math.max(lo,0)):hi;
   if(Math.abs(dy)>.5)scrollBy({top:dy,behavior:RM?'auto':'smooth'})};
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'end':stageAt()});if(RM)fit();else afterScroll(fit)}
+// the scene as launchpad id's own gecko (design edit 70; null: the visit's gecko and every launch): built afresh from that
+// launchpad's launches in the period on screen, in its skin (lpMorph), at the moment on screen (the playback runs on, or stays
+// where it was); the address keeps it (?lp=)
+function lpSet(id){id=id||null;if(MODE==='wallet'||id===LPV)return;LPV=id;useData(SOLT,DAYS,T0,{T,playing});lpUrl()}
+// a small gecko's name: its counts and what a click does (design edit 70: on SHED's launches it shows its own gecko above; in a
+// wallet's view it lights the wallet's tokens from that launchpad)
+function lpAria(one){for(const b of one?[one]:document.querySelectorAll('#lpgs .lpgb'))if(b.dataset.say)b.setAttribute('aria-label',`${b.dataset.say}. ${MODE==='wallet'?'Light its launches on the gecko above':'See its own gecko above'}`)}
+function lpUrl(){const u=new URL(location.href),v=MODE!=='wallet'&&LPV?LPSLUG[LPV]||LPV:null;if((u.searchParams.get('lp')||null)===v)return;if(v)u.searchParams.set('lp',v);else u.searchParams.delete('lp');history.replaceState(null,'',u.pathname+u.search+u.hash)}
 /* ---------- one small gecko per launchpad (design edits 51 and 59; the spec's "Launchpad geckos") ----------
    Above the rows, a gecko for each launchpad with launches in the period the scene shows, built by the scene's own code (alloc,
    build, schedule: the same spine, skin, tail ends and fallen ends) from that launchpad's launches alone, in its own skin
@@ -4176,15 +4199,24 @@ const LPG={el:$('#lpg'),row:$('#lpgs'),S:4,gap:.45,W:160,foot:30,box:null,key:''
 // (the row itself is never a Tab stop: on phones it scrolls, and Chrome makes a scroller focusable while none of its geckos is, qa 7 Dec)
 LPG.row.tabIndex=-1;
 const LPB=24;
-function lpMorph(id){const S=P.lpSkin[id],ln=(h,m)=>mixHex(h,'#000000',m),g=S.grad,
+function lpMorph(id,scene=false){const S=P.lpSkin[id],ln=(h,m)=>mixHex(h,'#000000',m),g=S.grad,
   at=u=>{let j=0;while(j<g.length-2&&u>g[j+1][0])j++;const [u0,a]=g[j],[u1,b]=g[j+1],m=clamp01((u-u0)/(u1-u0));return a.map((x,q)=>mixHex(x,b[q],m))},
   bands=g?Array.from({length:LPB},(_,b)=>at((b+.5)/LPB)):[],c=g?bands[LPB-1]:S.scales,cols=[...c,...bands.flat(),...(S.head||[])],
   hd=S.head||(g?bands[0]:c),mid=g?bands[LPB>>1]:c,dk=ln(mid[2],.45),edge=S.edge||ln(dk,.35),seed=hsh('lp|'+id)*4294967296|0,H0=3+bands.length*3;
  const m={sample:false,tree:VISIT_TREE,base:id,main:'plain',texture:'plain',accent:null,rare:[],dens:0,curl:1,pad:0,seed,cols,ix:{},geo:{},plain:'',name:'',
   look:{limb:c[1],pad:P.pad,lid:hd[0],orbit:hd[1],ring:null,dark:false,line:ln(mid[2],.5),edge,limbEdge:S.edge||ln(dk,.25),hi:null,band:ln(dk,.5),warn:P.warn,limbs:null}};
+ // on the main scene (design edit 70) the gecko carries its launchpad's tokens: lp, fresh skin a darker tone of the very shade a
+ // scale sits on (freshCol) and a liquidity-unknown ring's hole in it; ring, the shades of a white back (Pump.fun's), where a
+ // scale about to stop is a pale one ringed in the outline's dark green; no red stripe on the head (only tokens are red); hip,
+ // the shades at the hips, for the legend's swatches
+ if(scene){m.lp=true;m.plainHead=true;m.plain=m.name=`${LPM[id]?LPM[id].name:id}'s gecko`;m.ring=S.head&&S.split?new Set([H0,H0+1,H0+2]):null;m.ringCol=S.edge||edge;
+  // (fresh skin on a white back: each white shade at the darkest one's lightness less 3, 4.5 and 6, its own tint kept, so a
+  // young launch is a darker tone of the white, as the classic's fresh is of the olive; freshOf, keyed on hue, finds no
+  // darker tone of a near-neutral white)
+  if(m.ring){const dk=lab(S.head[2]);m.wf=new Map(S.head.map((c,i)=>{const [,A,B]=lab(c);return[H0+i,labHex(dk[0]-3-1.5*i,A,B)]}))}}
  // legs and feet: their own shades (all four, or the front pair), else the body's where they join it
  m.paint=()=>{const r=mul(seed^0x5bd1e995),f=.37*Lb,h=HIND.leg*Lb,sp=S.split==='trunk'?(f+h)/2:S.split!=null?S.split*Ltot:-1,on=s=>sp>=0?(s<sp?S.head:c):g?at(s/Ltot):c;
-  m.look.limbs=[S.limbs&&!S.front?S.limbs:S.headTo==='hips'?S.head:on(h),S.limbs||(S.front?S.head:on(f))];
+  m.look.limbs=[S.limbs&&!S.front?S.limbs:S.headTo==='hips'?S.head:on(h),S.limbs||(S.front?S.head:on(f))];m.hip=S.headTo==='hips'?c:on(HIND.hip*Lb);
   // (a split on the trunk, design edit 69: the scales the line crosses are cut along it, each half in its side's shade; LPCUT)
   const ct=[];m.cut=null;
   for(let t=0;t<tileN;t++){const s=TSS[t],z=r();
@@ -4194,7 +4226,7 @@ function lpMorph(id){const S=P.lpSkin[id],ln=(h,m)=>mixHex(h,'#000000',m),g=S.gr
  return m}
 // the period the row shows: the scene's, or in a wallet's view the one last shown; its launches, length and start
 function lpPeriod(){const k=MODE==='wallet'?(SOL&&SOL.per||PDEF):PERD?PERD.k:'all',pd=PERIODS.find(x=>x.k===k)||null;
- return{k,pd,list:MODE==='wallet'?(pd?perList(k):ALL):toks,days:pd?pd.d:WD0}}
+ return{k,pd,list:MODE==='wallet'?(pd?perList(k):ALL):SOLT,days:pd?pd.d:WD0}}
 // the crawl's pieces (design edit 64), from the gecko just drawn at rest (scene units throughout): its spine and widths as
 // they lie (rx, ry, rw), each leg in its spine point's own frame (forward toward the head, out to its
 // side: shoulder, wrist, lengths, toes, colours), and its body drawn straight, head up, with no legs or shadow, at twice the
@@ -4273,7 +4305,7 @@ function lpShow(q,pics){lpStop();LPG.pics=pics;LPG.played=false;LPG.el.hidden=!p
   g.pn=-1;g.split=false;g.rn=null;w.style.aspectRatio=`${g.end.width}/${g.end.height}`;
   w.append(c);w.setAttribute('aria-hidden','true');g.b=b;g.p=w;
   const ln=lpSays(g.c,q);n.textContent=g.name;s.append(...ln.flatMap((v,i)=>{const e=mk('span');e.textContent=v;return i?[' ',e]:[e]}));b.append(w,n,s);
-  b.setAttribute('aria-label',`${g.name}, ${ln.join(' ')}. Light its launches on the gecko above`);
+  b.dataset.say=`${g.name}, ${ln.join(' ')}`;lpAria(b);
   g.state=null;g.busy=false;lpAt(g,Infinity);return b}));
  for(const g of pics)lpGo(g,true);
  if(LPG.inView)lpHome()}
@@ -4832,13 +4864,17 @@ const short=a=>a.slice(0,4)+'…'+a.slice(-4);
 const OFFLINE='Wallet lookups run on the live site, which checks each token with CoinGecko on its server. Try the sample wallet to see how it looks.';
 function capSrc(){const sm=isSample();$('#srcattr').hidden=sm;$('#lgown').hidden=sm;$('#lgown').textContent=lqAll()?"These labels are SHED's, from CoinGecko and Solana data":"These labels are SHED's, from CoinGecko data";const m=$('#madeup');m.hidden=!sm;
  m.textContent=MODE==='wallet'?'Made-up sample wallet, not CoinGecko data':'Sample data for the design preview, not CoinGecko data'}
-function useData(list,days,t0){
- toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
- alloc();ranks();build();schedule();filter=null;hover=-1;cur=-1;tip.hidden=true;
- for(const x of document.querySelectorAll('#lps .lp,#lpgs .lpgb'))x.setAttribute('aria-pressed','false');
+// keep ({T, playing}): the moment on screen and whether it plays, kept (design edit 70: a launchpad's gecko picked or put back);
+// otherwise the playback starts over. On SHED's launches the scene holds LPV's launches alone, in its gecko (SOLT keeps them all)
+function useData(list,days,t0,keep=null){
+ toks=list.slice().sort((a,b)=>a.L-b.L);
+ if(MODE!=='wallet'){SOLT=toks;if(LPV&&!toks.some(t=>t.lp.id===LPV))LPV=null;if(LPV)toks=toks.filter(t=>t.lp.id===LPV);MORPH=LPV?lpMorph(LPV,true):VISIT_MORPH;lpUrl()}
+ N=toks.length;DAYS=days;T0=t0;
+ alloc();ranks();build();schedule();filter=MODE!=='wallet'&&LPV||null;hover=-1;cur=-1;tip.hidden=true;
+ for(const x of document.querySelectorAll('#lps .lp,#lpgs .lpgb'))x.setAttribute('aria-pressed',String(!!filter&&x.dataset.id===filter));lpAria();
  slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny);$('#lgn').hidden=!toks.some(t=>t.ny);
  setLede();capSrc();$('#closer').hidden=MODE==='wallet';lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
- srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;if(typeof lpGeckos==='function')setTimeout(lpGeckos,0);if(ZM.z>1||ZM.g||ZM.w){ZM.z=1;ZM.x=ZM.y=0;ZM.g=ZM.w=null;zDrag=null;zUI(true)}resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
+ srcNote();if(keep){T=Math.min(DAYS,keep.T);p=T>=DAYS?P_END:pOf(T);pX=keep.playing&&!RM?p:Infinity}else{T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity}slider.value=T;if(typeof lpGeckos==='function')setTimeout(lpGeckos,0);if(ZM.z>1||ZM.g||ZM.w){ZM.z=1;ZM.x=ZM.y=0;ZM.g=ZM.w=null;zDrag=null;zUI(true)}resize();playing=keep?keep.playing&&p<P_END:!RM;lastS='';lastD='';lastV='';pileKey='';label();statMin();vgLine()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
   const D=dd?Math.max(L+.05*DAYMS,Math.min(now-.1*DAYMS,L+Math.max(.1,Math.pow(r(),3)*40)*DAYMS)):null;
@@ -4931,10 +4967,13 @@ function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=VISIT_M
 function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet':'Check your own wallet';$('#wwhat').hidden=w;vgLine()}
 // design edit 58: the visit's gecko named under the scene (not in a wallet's view, which names the wallet's); edit 66: no button,
 // the line says a reload brings another
-function vgLine(){const nm=VISIT_MORPH?VISIT_MORPH.plain:'',lo=nm.charAt(0).toLowerCase()+nm.slice(1);$('#vg').hidden=MODE==='wallet';
- $('#vgn').textContent=VISIT_MORPH?`This visit's gecko: ${/^[aeiou]/i.test(lo)?'an':'a'} ${lo}. Reload for another.`:"This visit's gecko: the giant day gecko, SHED's own. Reload for another.";
- // the legend's swatches sit on this gecko's skin (a wallet's view keeps them as they were)
- const lg=$('#vg+.legend').style;if(MODE!=='wallet'&&VISIT_MORPH){lg.setProperty('--skin',VISIT_MORPH.cols[1]);lg.setProperty('--fresh',freshOf(VISIT_MORPH.cols[1],VISIT_MORPH))}else{lg.removeProperty('--skin');lg.removeProperty('--fresh')}}
+// design edit 70: on a launchpad's own gecko the line names it, "Pump.fun's gecko.", with "Back to every launch" (vgb)
+function vgLine(){const nm=VISIT_MORPH?VISIT_MORPH.plain:'',lo=nm.charAt(0).toLowerCase()+nm.slice(1),lv=MODE!=='wallet'&&LPV&&MORPH&&MORPH.lp;$('#vg').hidden=MODE==='wallet';
+ $("#vgn").textContent=lv?`${MORPH.plain}. `:VISIT_MORPH?`This visit's gecko: ${/^[aeiou]/i.test(lo)?'an':'a'} ${lo}. Reload for another.`:"This visit's gecko: the giant day gecko, SHED's own. Reload for another.";$('#vgb').hidden=!lv;
+ // the legend's swatches sit on this gecko's skin (a wallet's view keeps them as they were; a launchpad's gecko, its skin at the hips)
+ const lg=$('#vg+.legend').style,sk=lv?MORPH.hip:MODE!=='wallet'&&VISIT_MORPH?VISIT_MORPH.cols:null;
+ if(sk){lg.setProperty('--skin',sk[1]);lg.setProperty('--fresh',lv?freshOf(sk[1],{cols:sk}):freshOf(sk[1],VISIT_MORPH))}else{lg.removeProperty('--skin');lg.removeProperty('--fresh')}}
+$('#vgb').addEventListener('click',()=>{lpPick(null);$('#cv').focus({preventScroll:true})});
 vgLine();
 $('#back').addEventListener('click',()=>{if(!SOL)return;const had=document.activeElement===$('#back');backToSolana();wst.textContent='Showing the launches SHED follows again.';
  // #back sits in #wact, which backToSolana hides: keep the keyboard in the wallet check, on its first control (QA, 6 Dec night)
@@ -5009,7 +5048,11 @@ let STON=true;if('IntersectionObserver' in window)new IntersectionObserver(es=>{
  per.replaceChildren(...opts.map(([k,nm])=>{const b=document.createElement('button');b.type='button';b.dataset.p=k;b.textContent=nm;b.setAttribute('aria-pressed','false');return b}));
  per.hidden=!PERIODS.length;
  if(qp?qp!==k0:k0!==PDEF){const u=new URL(location.href);u.searchParams.set('p',k0);history.replaceState(null,'',u.pathname+u.search+u.hash)}
- const [l,d,t0]=pickPeriod(k0);toks=l.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=d;T0=t0;alloc();ranks();
+ const [l,d,t0]=pickPeriod(k0);toks=l.slice().sort((a,b)=>a.L-b.L);SOLT=toks;
+ // a link with ?lp= opens on that launchpad's own gecko (design edit 70), unless the token it opens is another launchpad's
+ {const ql=qs.get('lp'),id=Object.keys(LPSLUG).find(x=>LPSLUG[x]===ql);if(id&&toks.some(t=>t.lp.id===id)&&!(tk&&tk.lp.id!==id)){LPV=id;toks=toks.filter(t=>t.lp.id===id);MORPH=lpMorph(id,true);filter=id;
+   for(const x of document.querySelectorAll('#lps .lp'))x.setAttribute('aria-pressed',String(x.dataset.id===id))}lpUrl();vgLine()}
+ N=toks.length;DAYS=d;T0=t0;alloc();ranks();
  per.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b||MODE==='wallet')return;const k=b.dataset.p;if(k===(PERD?PERD.k:'all'))return;
   started=true;useData(...pickPeriod(k));const u=new URL(location.href);u.searchParams.set('p',k);history.replaceState(null,'',u.pathname+u.search+u.hash)})}
 T=RM?DAYS:0;slider.max=DAYS;slider.value=T;
@@ -5022,16 +5065,16 @@ function tabTo(m){m=!!m&&MV;$('#tabf').setAttribute('aria-pressed',String(!m));$
 try{monthView()}catch(e){MV=false;$('#howm').hidden=true}
 tabTo(false);$('#stabs').hidden=!MV;$('#stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabTo(b.id==='tabm')});
 {const span=H1?'one day':MONTH?'one week and one month':'one week';
- $('#ptext').textContent=LIVE?`Share of the launches ${SAMPLED>N0?'shown':'SHED followed'} since ${dayOf(T00)} still trading ${span} after launch, with the 95% range where the true share very likely falls. Pick a launchpad to light up its scales.`:`Share of tokens still trading ${span} after launch. Pick a launchpad to light up its scales.`}
+ $('#ptext').textContent=LIVE?`Share of the launches ${SAMPLED>N0?'shown':'SHED followed'} since ${dayOf(T00)} still trading ${span} after launch, with the 95% range where the true share very likely falls. Pick a launchpad to see its own gecko.`:`Share of tokens still trading ${span} after launch. Pick a launchpad to see its own gecko.`}
 howNote();howMark();howWarn();try{howLooser()}catch(e){$('#howl').hidden=true}
 // the source line next to the controls: where the data shown comes from, and a link to "How we count"
 const WTXT0=()=>WSAMPLE?'This sample wallet is made up for the preview; a real wallet is read from CoinGecko and Solana RPC.':"This wallet's launchpad tokens, from CoinGecko data and Solana RPC.";
-function srcNote(){const src=$('#src1'),a=document.createElement('a'),w=MODE==='wallet',rnd=toks.every(t=>t.rt),
+function srcNote(){const src=$('#src1'),a=document.createElement('a'),w=MODE==='wallet',tl=w?toks:SOLT,rnd=tl.every(t=>t.rt),
   // how the launches are picked, the rate from the snapshot; "at random times" for all only while every launch in view was (item 0c.2,
   // storyteller, 4 Dec); otherwise how many were, and the rest from before random times began, mostly the end of their hour (data-analyst,
   // 7 Dec: "picked by launch time" hid that most were random picks; the README and the submission say the same)
-  rk=toks.filter(t=>t.rt).length,rt0=FS&&Date.parse(FS.random_time_from),
-  smp=LIVE&&!w&&FS&&FS.per_launchpad_per_hour>0?`SHED follows a sample: up to ${fmt(FS.per_launchpad_per_hour)} launches an hour on each launchpad, ${rnd?'picked at random times in their hour, never by how they did':`never picked by how they did; ${fmt(rk)} of ${fmt(toks.length)} at a random time in their hour, the rest${rt0?` (before ${dayOf(rt0)})`:''} mostly from the end of their hour`}.${SAMPLED>N0?` The gecko shows an even ${fmt(N0)} of the ${fmt(SAMPLED)} it follows.`:''} `:'',
+  rk=tl.filter(t=>t.rt).length,rt0=FS&&Date.parse(FS.random_time_from),
+  smp=LIVE&&!w&&FS&&FS.per_launchpad_per_hour>0?`SHED follows a sample: up to ${fmt(FS.per_launchpad_per_hour)} launches an hour on each launchpad, ${rnd?'picked at random times in their hour, never by how they did':`never picked by how they did; ${fmt(rk)} of ${fmt(tl.length)} at a random time in their hour, the rest${rt0?` (before ${dayOf(rt0)})`:''} mostly from the end of their hour`}.${SAMPLED>N0?` The gecko shows an even ${fmt(N0)} of the ${fmt(SAMPLED)} it follows.`:''} `:'',
   txt=w?WTXT0():LIVE?`${smp}Live CoinGecko data as of ${asOf}.`:'This preview uses sample data, not real launches.';
  a.href=w?'#hw-wallet':'#hw-launches';a.textContent='How we count';
  // design edit 8: the period picker's note, a reason to look again. It names no refresh frequency (atomiquest, 4 Dec):
@@ -5192,7 +5235,7 @@ fetch('data/census.json').then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{t
  // the recheck's file can't hold a result before a week after the cut (the script refuses), so it isn't asked for before then;
  // until the hand run replaces it, data/census-recheck.json is a placeholder (complete false), so the request never 404s
  const due=Date.parse(c&&c.span&&c.span.launched_before)+7*DAYMS;if(!$('#f1').hidden&&Date.now()>=due)fetch('data/census-recheck.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(r=>{try{recheckLine(c,r)}catch(e){$('#f1r').hidden=true;$('#howcr').hidden=true}})});
-build();schedule();capSrc();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();
+build();schedule();capSrc();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();if(LPV)vgLine();
 document.fonts&&document.fonts.ready.then(()=>{setLede();statMin()});
 const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage);
 requestAnimationFrame(frame);

@@ -14,6 +14,8 @@ Freeze queue item 9, updated for judge review #3, pick 10. This script follows t
 
 **Changed on 7 Dec (design edits 50 to 58).** Three new moments: a 4× zoom on one motif, which then opens its card (2.5); the ants carrying a whole tail end off, spoken over the playback (2.3); and the launchpad geckos, one picked to light its launches on the scene (3.5, which also brings the page back to the top for beat 4). To fit, beat 2's lines, the 24-hour line in 3.1, the wallet beat's lines and the close are shorter, and the end card is a second shorter. Pale rings are gone from the page: a launch not at the bar yet is now fresh skin, and every token still trading is a red motif (legend: "Red: still trading, one motif a token"). The video uses `?gecko=classic`, so the classic giant day gecko is on screen in every take (the page otherwise draws a different skin each visit). Edits 22 and 23 have shipped, so the old re-check list is replaced by "Walk it once on the day" at the end. Open question 1 is settled: a row or a launchpad gecko now brings the scene into view.
 
+**Changed on 7 Dec (design edit 70, a launchpad's own gecko).** In shot 3.5 the picked launchpad gecko no longer lights scales on the big gecko: the main scene turns into that launchpad's gecko, in its colours, drawn from its launches alone, and the sentence gives its counts. The line under the scene reads "[Launchpad]'s gecko. Back to every launch". Its spoken line changes to match. Beat 4's wallet comes back to that launchpad's gecko.
+
 **Changed on 7 Dec (design edit 71, one mark a token).** Each token still trading is now one red mark, no longer a mirrored pair; tokens of a similar age sit across the spine from each other, so the back stays symmetric, and an odd one out sits on the spine. The legend's first line is "Red: still trading, one mark a token". Shot 2.5 zooms on one mark; pointing at a mark rings only that mark.
 
 **Changed on 7 Dec (design edit 61, the back as one pattern).** The motifs are gone. Every token still trading is now a red pair of marks, one either side of the spine, the same shape for every token on a gecko (spots on the classic, so spots in every take), grown by the time it has traded; launches not at the bar yet are plain scales of slightly darker skin. The legend's first line is "Red: still trading, one pair of marks a token". Shot 2.5 zooms on one pair, and its line now says only what a pair means and that its size is time traded (the shape carries no data). The zoom buttons are "+" and "−" only (design edit 62). Length unchanged.
@@ -48,7 +50,7 @@ Shot by shot:
 | 3.2 | 1:14–1:26 | Survival by launchpad: the launchpad geckos and the rows |
 | 3.3 | 1:26–1:34 | October, a month later |
 | 3.4 | 1:34–1:46 | Which launches; Built with (endpoints) |
-| 3.5 | 1:46–1:53 | Top bar "Survival"; click one launchpad gecko; the scene lights |
+| 3.5 | 1:46–1:53 | Top bar "Survival"; click one launchpad gecko; the scene becomes its gecko |
 | 4.1 | 1:53–2:00 | Connect wallet |
 | 4.2 | 2:00–2:05 | The lookup |
 | 4.3 | 2:05–2:10 | Your gecko and its name |
@@ -165,18 +167,18 @@ Shot by shot:
   > Why it's fair: CoinGecko's listings start dropping dead pools after about a week, so SHED follows each launch from its first days. Launches from megafilter, pools from tokens multi, stops from four-hour candles.
 - Since design edit 53 this is the only place the video says the lists drop dead pools; keep it. Where it comes from: the dead-pool test (`data/deadpool-test.json`, 2 Dec) and the "Fair survival" rule. Say "listings" or "lists of new launches", never "CoinGecko forgets": the test was of the launch listings (`/onchain/pools/megafilter`); a dead token's own address still answers in `tokens/multi`.
 
-**Shot 3.5, 1:46–1:53 (one launchpad gecko lights the scene)**
-- Screen: the top bar's **Survival** link jumps back to "Survival by launchpad"; the row of five small geckos is at its top, each in its launchpad's colours, its name and counts under it. A click on the gecko picked before recording scrolls the page up to the scene: that launchpad's scales are lit and the rest dimmed, and the sentence on the left now counts that launchpad's launches. The page is back at the top, where beat 4 starts.
+**Shot 3.5, 1:46–1:53 (one launchpad gecko takes the scene)**
+- Screen: the top bar's **Survival** link jumps back to "Survival by launchpad"; the row of five small geckos is at its top, each in its launchpad's colours, its name and counts under it. A click on the gecko picked before recording scrolls the page up to the scene, which turns into that launchpad's own gecko, in its colours, drawn from its launches alone, at the same moment; the sentence on the left now counts that launchpad's launches, and the line under the scene reads "[Launchpad]'s gecko. Back to every launch". The page is back at the top, where beat 4 starts.
 - Clicks: **Survival** (top bar); the picked launchpad gecko.
 - Say:
-  > Each launchpad has a gecko of its own. Pick one, and its launches light up on the big one.
+  > Each launchpad has a gecko of its own. Pick one, and it takes the big gecko's place, drawn from its launches alone.
 - The small geckos' colours are each launchpad's own, taken from its site or token image, and mean nothing more: never say or suggest a launchpad made, sponsors or endorses SHED, and don't compare the five aloud (the rows in 3.2 did that, with their ranges).
-- The wallet lookup in beat 4 loads the wallet's own scene, which clears the lit launchpad; nothing to undo.
+- The wallet lookup in beat 4 loads the wallet's own scene; "Back to SHED's launches" would bring back the launchpad's gecko ("Back to every launch" under the scene clears it). Nothing to undo for the video.
 
 ### Beat 4. You (1:53–2:28)
 
 **Shot 4.1, 1:53–2:00**
-- Screen: 3.5 left the page at the scene, the launchpad still lit. "Check your own wallet" sits in the left column under the timeline (scroll up a little if the first screen isn't quite in view); beside it, SHED says it only reads the wallet and never asks you to sign.
+- Screen: 3.5 left the page at the scene, the launchpad's gecko still on it. "Check your own wallet" sits in the left column under the timeline (scroll up a little if the first screen isn't quite in view); beside it, SHED says it only reads the wallet and never asks you to sign.
 - Clicks: **Connect wallet**. The wallet's pop-up asks to connect; click its **Connect** button. There is no signing step.
 - Say:
   > Now you. Connect a Solana wallet, or paste any address. SHED only reads it; it never asks you to sign.
@@ -283,7 +285,7 @@ About 410 words as written (7 Dec: the zoom, ants and launchpad lines add about 
 
 - **Usefulness, for a specific user:** the hook (what SHED does, and what trading alone misses), the method beat (why survival counted from the launch lists looks better than it is), the token card (a survivor, and its warning signs if the option in shot 2.5 is taken), the wallet beat (your own tokens, judged the same way), the close (the four people it's for: someone about to buy a new launch, someone checking a survivor, someone with a wallet, and people who explain crypto).
 - **CoinGecko data at work:** the gecko and its sentence (every scale is a token judged from CoinGecko data), the token card, "What SHED found", the launchpad rows, the endpoints named in "Which launches" and "Built with" (megafilter, tokens/multi, OHLCV), the wallet lookup (CoinGecko trades). The page names the rest (token info, wallet PnL, `/simple/price`); the README's "How CoinGecko API is used" has them in a table, and `docs/METHOD.md`, "CoinGecko API calls in full", has every call.
-- **Execution:** one unbroken path through the live site: play, a 4× zoom and a card, findings, the launchpad geckos and rows, the October tab, a launchpad lit on the scene, a real wallet, a card shared to X, the gecko card. The end card gives the repo; the README's "Run it locally" runs it.
+- **Execution:** one unbroken path through the live site: play, a 4× zoom and a card, findings, the launchpad geckos and rows, the October tab, a launchpad's own gecko on the scene, a real wallet, a card shared to X, the gecko card. The end card gives the repo; the README's "Run it locally" runs it.
 - **Solana integration:** Connect wallet (public address only, no signing), the wallet's token accounts and the SOL in them, pool reserves read on Solana for the "still trading" rule and at each launch's 24-hour mark (the finding in shot 3.1), and the October launch list from Solana's own creation transactions, all read through Helius RPC (named on the October tab's source line and in "Built with").
 - **Design and demo:** the playback is the one orchestrated moment; the script stays quiet while it runs and speaks over what the visitor does. The zoom shows the red marks up close and says what one means (one token still trading; its size is time traded); the ants show what happens to old ends without a count moving; the launchpad geckos link a row to the scene in one click.
 - **Track lens, original, accurate, shareable:** the hook gives the tagline, what SHED does and one of SHED's two original facts (volume alone counts more launches as lasting a day than their pools do); the method beat gives the other (the lists forget the dead); the 24-hour finding is SHED's own reading on Solana, which volume alone can't show; the launchpad comparison claims no difference its samples can't carry; the method says why the sample is fair; the labels are said to be SHED's; the token, wallet and gecko cards are made to share.
@@ -338,7 +340,7 @@ Design edits 22 and 23 have shipped (the old re-check list for them is replaced 
 2. **The ants (2.3).** When the first carry starts in that snapshot's week, so "ants" falls on it; the whole playback's length (time beat 2 again).
 3. **The end state (2.4).** Whether the closing sentence, the "still trading" and "dropped off" labels and the pile are all in frame at once without scrolling.
 4. **The mark (2.5, "Before you record" 6).** The picked mark's place and size (full or medium), that two double-clicks frame it at 4× with the buttons clear of it, and that its card opens on one click on it.
-5. **The launchpad geckos (3.2, 3.5).** How much of the gecko row and the rows fits one screen; that the picked gecko scrolls the page up with its launchpad lit; that the wallet in beat 4 then opens unlit.
+5. **The launchpad geckos (3.2, 3.5).** How much of the gecko row and the rows fits one screen; that the picked gecko scrolls the page up and the scene becomes its gecko; that the wallet in beat 4 then opens as the wallet's own gecko.
 6. **The wallet's gecko (4.3, 4.6).** The wallet card's gecko, its red marks (in the shape its skin wears) and its pose.
 7. **The gecko card (5.1).** Its picture of the gecko and the pile, and that the 24-hour line and the credit still fit.
 8. **Total time.** Under 2:58 with the end card; if not, the cut order is under "Length" at the top.
