@@ -6,7 +6,7 @@ How to use it:
 
 - **Figures in square brackets are read on submission day,** from "What SHED found" on https://shedgecko.app, in one snapshot (check the "as of" time under the timeline):
   - **[J]:** the launches judged, in the note under the 24-hour finding.
-  - **[N]:** the first count in that finding's sentence, "Of the [N] launches SHED followed that kept trading for a day".
+  - **[N]:** the first count in that finding's sentence, "[N] launches kept trading for a day".
   - **[M]:** the second count, "[M] still held $5,000 in their pools at the 24-hour mark".
 
   Never post figures from this file or from memory. If the 24-hour finding isn't on the page that day, post 3 waits.
@@ -30,13 +30,13 @@ Source: the dead-pool test (`data/deadpool-test.json`, 2 Dec), `docs/METHOD.md`,
 
 ## Post 3 (fact b), about 266 characters with today's widths, 280 with the widest slots
 
-> Of [J, read on submission day] launches SHED picked at random and followed past their first day, [N, read on submission day] kept trading for a day by volume alone ($5,000 traded in 24 hours).
+> Of [J, read on submission day] launches SHED picked at random times and followed past day one, [N, read on submission day] kept trading for a day by volume alone ($5,000 traded in 24 hours).
 >
 > Read on Solana at the 24-hour mark, [M, read on submission day] of those [N] still held $5,000 in their pools.
 >
 > Volume says [N]. The pools say [M].
 
-"Picked at random" because [J] counts only the launches picked at a random time in their hour, as the finding's note says, not every launch SHED follows.
+"Picked at random times" because [J] counts only the launches picked at a random time in their hour, as the finding's note says, not every launch SHED follows.
 
 Source: the 24-hour finding (`#f5` in `index.html`). [N] is `dayMark().N`. [M] is `rule_check.day_mark.rt.all.passed` in `data/snapshot.json`. [J] is `rule_check.day_mark.rt.all.judged`. [M] counts only launches whose pools passed. Launches whose pools couldn't be checked are not in it, so don't write "[M] lasted a day": the snapshot's `lasted` count includes them and can be higher.
 

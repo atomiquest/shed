@@ -250,11 +250,11 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .wallet>p{margin:0;max-width:62ch;color:var(--mute)}
 .wallet h2,.panel h2,.findings h2,.how h2{margin:0 0 8px;font:600 clamp(24px,2.4vw,32px)/1.1 Anybody,sans-serif}
 /* design edit 21: "What SHED found", four computed sentences in the live sentence's voice, two by two on a desktop, each with
-   one note; no cards, no shadows. The labels line and the credit once, under all four */
+   one note; no cards, no shadows. Design edit 84 (7 Dec): under all four, "SHED's labels." and the credit, once */
 .findings{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin:22px 0 18px}
 .fs{margin:0;max-width:30ch;color:var(--ink);font:500 clamp(21px,2vw,27px)/1.25 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-wrap:pretty}
-.fn{margin:10px 0 0;max-width:56ch;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;text-wrap:pretty}.fn a{color:var(--skin2);}#f2n a{position:relative}#f2n a::after{content:"";position:absolute;inset:-13px 0}.fn a{text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--skin2) 45%,transparent)}.fn a:hover,.fn a:focus-visible{text-decoration-color:currentColor}
+.fn{margin:10px 0 0;max-width:56ch;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;text-wrap:pretty}.fn a{color:var(--skin2);}.fn a{text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--skin2) 45%,transparent)}.fn a:hover,.fn a:focus-visible{text-decoration-color:currentColor}
 .hlink{display:inline-flex;align-items:center;min-height:44px;color:var(--skin2);font-size:13px}
 /* Survival's two tabs: the period picker's segmented look, left-aligned under the intro */
 .tabs{display:flex;width:fit-content;max-width:100%;margin:18px 0 6px;padding:3px;gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--deep)}
@@ -268,8 +268,8 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .bw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(24px,4vw,48px)}
 .bw h3{margin:0 0 4px;font:600 15px Figtree,sans-serif;color:var(--ink)}.bw p{margin:0;max-width:46ch}.bw code{font-size:13px;color:var(--ink)}
 .foot h2{margin:0 0 16px;font:600 20px/1.2 Anybody,sans-serif;color:var(--ink)}.fend{margin:20px 0 0}.fend span{display:block}
-/* judge review #3, pick 5: with five findings, the 24-hour mark sits beside the looser rule (the two that say what SHED's rule
-   does) and the last one shown, October's earlier week, runs across both columns, its note under it as in the others (findSync) */
+/* judge review #3, pick 5: an odd number of findings shown (one hidden for want of data) runs the last one shown across both
+   columns, its note under it as in the others (findSync). Design edit 84: four, two by two */
 .fgrid>.fwide:not([hidden]){grid-column:1/-1}#f5n a{position:relative}#f5n a::after{content:"";position:absolute;inset:-13px 0}
 @media(max-width:860px){.fgrid,.folds,.bw{grid-template-columns:minmax(0,1fr)}.fgrid{gap:26px}}
 .panel>p{margin:0;max-width:62ch;color:var(--mute);text-wrap:pretty}#tpf>#ptext{margin:16px 0 0;max-width:62ch;color:var(--mute);text-wrap:pretty}.panel>p.ovl{margin:12px 0;color:var(--ink);font-size:15px}
@@ -516,17 +516,17 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 <!-- design edit 21: "What SHED found", four findings the page computes (findings() and censusLine()); it replaces the census band
      and the October line of the first screen. Each finding hides on its own when its data is missing or doesn't add up; the
      section and its links in the top bar hide when all four do. The 24-hour finding (f5) leads: it is SHED's own, the one
-     people would share (atomiquest, 7 Dec, from the judge check) -->
+     people would share (atomiquest, 7 Dec, from the judge check). Design edit 84 (atomiquest, 7 Dec): only what the page doesn't
+     say elsewhere, so the launchpads' range of day-one shares (f2) went, the Survival rows show it -->
 <section class="band findings" id="findings" aria-labelledby="fh" hidden>
  <h2 id="fh">What SHED found</h2>
  <div class="fgrid">
   <div id="f5" hidden><p class="fs" id="f5s"></p><p class="fn" id="f5n"></p></div>
   <div id="f1" hidden><p class="fs" id="f1s"></p><p class="fn" id="f1n"></p><div id="f1r" hidden><p class="fn" id="f1rt"></p><a class="attr f1ra" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></div></div>
-  <div id="f2" hidden><p class="fs" id="f2s"></p><p class="fn" id="f2n"></p></div>
   <div id="f3" hidden><p class="fs" id="f3s"></p><p class="fn" id="f3n"></p></div>
   <div id="f4" hidden><p class="fs" id="f4s"></p><p class="fn" id="f4n"></p></div>
  </div>
- <p class="msrc"><span id="flab"></span><a class="hlink" href="#hw-labels">How we count</a><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
+ <p class="msrc"><span>SHED's labels.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
 </section>
 <section class="band panel" id="survival" aria-labelledby="sh">
  <h2 id="sh">Survival by launchpad</h2>
@@ -564,9 +564,8 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <details id="hw-wallet"><summary>Your wallet</summary><p>A lookup finds the tokens a wallet has traded with CoinGecko's <code>/onchain/wallets/{address}/pnl</code> (the token list only, never a profit figure) or <code>/onchain/networks/solana/wallets/{address}/trades</code>, and the tokens it holds from Solana RPC (<code>getTokenAccountsByOwner</code>). Each token is then checked with <code>/onchain/networks/solana/tokens/multi</code> and its 4-hour <code>/onchain/networks/solana/tokens/{address}/ohlcv</code> candles, under the same rule as the gecko above.<span id="howwm" hidden> The test of liquidity at the 24-hour mark is for the launches SHED follows only, so the wallet comparison leaves it out on both sides.</span> The SOL in a wallet's stopped token accounts is read from Solana RPC, and its dollar value uses CoinGecko's <code>/simple/price</code>. A token's address in the same box is told apart on Solana (<code>getAccountInfo</code>: a mint account is a token) and judged live by the same rule, from <code>tokens/multi</code>, the pools CoinGecko lists for it (<code>/onchain/networks/solana/tokens/{address}/pools</code>), its candles and, if it trades now, its token info for the warning signs. Its card names its launchpad, or says it is not a launchpad launch SHED covers, and one line under it counts what became of the launches SHED followed on the same launchpad in the period shown (for a token from no such launchpad, of every launch SHED followed).</p></details>
   <details id="howw" hidden><summary>Warning signs</summary><p id="howwt"></p></details>
   <details id="howc" hidden><summary>All of Pump.fun</summary><p id="howct"></p><p id="howcr" hidden></p></details>
-  <details id="hw-data"><summary>The data</summary><p>The page reads four files, and you can open them just as it does: <a href="data/snapshot.json">data/snapshot.json</a>, the launches SHED follows and their survival as of the last data run; <a href="data/census.json">data/census.json</a>, the Pump.fun census, one dated run; <a href="data/sample-30day-summary.json">data/sample-30day-summary.json</a>, the October week, one dated sample; and <a href="data/coverage.json">data/coverage.json</a>, one day's count of new pools on each launchpad, which sets the order of the rows. They are written from CoinGecko's API, and the first three also from SHED's own reads on Solana, by the scripts in the public repo, <a href="https://github.com/atomiquest/shed">github.com/atomiquest/shed</a>, whose history keeps every earlier version of each file.</p></details>
+  <details id="hw-data"><summary>The data</summary><p>The page reads four files, and you can open them just as it does: <a href="data/snapshot.json">data/snapshot.json</a>, the launches SHED follows and their survival as of the last data run; <a href="data/census.json">data/census.json</a>, the Pump.fun census, one dated run; <a href="data/sample-30day-summary.json">data/sample-30day-summary.json</a>, the October week, one dated sample; and <a href="data/coverage.json">data/coverage.json</a>, one day's count of new pools on each launchpad, which sets the order of the rows. They are written from CoinGecko's API, and the first three also from SHED's own reads on Solana, by the scripts in the public repo, <a href="https://github.com/atomiquest/shed">github.com/atomiquest/shed</a>, whose history keeps every earlier version of each file. <a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">On-chain data powered by GeckoTerminal</a>.</p></details>
   <details id="hw-labels"><summary>Whose labels</summary><p>"Still trading", "dropped off", "<span id="nvlab">never really traded</span>", "too young to tell" (under a day old, not yet judged), "liquidity unknown", "trading now" (those two together), warning signs, loosening ("about to stop") and the wallet comparison are SHED's own labels, worked out from <span id="wlfrom">CoinGecko data</span>. They are not CoinGecko fields. A liquidity figure marked "SHED's read on Solana" on a card, or "read on Solana by SHED" in a wallet's list, is SHED's own reading of a pool's accounts on Solana, not a CoinGecko figure; one marked "CoinGecko" is CoinGecko's figure for the token's main pool.</p></details>
-  <p class="msrc"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
 </section>
 <!-- "Built with" (design edit 21): the endpoints and Solana reads the README's "How CoinGecko API is used" and "How Solana is used" list -->
@@ -5490,38 +5489,39 @@ const tabLink=(txt,m)=>{if(m&&!MV)return document.createTextNode(txt);const a=do
 // counted as dropped off (its guard: the same launches lasted with them counted as dropped off or left out)
 function octUnfound(){const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],K=['1','7','30'],A=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_as_dead,g=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_left_out;
  return r&&r.fit_for_page===true&&r.unfound>0&&SS30.window&&K.every(a=>A(a)&&g(a)&&A(a).n>0&&g(a).n>0&&A(a).k===g(a).k)&&g('30').n!==A('30').n?`CoinGecko couldn't find ${fmt(r.unfound)} of the Pump.fun launches; "What SHED found" counts them as dropped off, and the same launches lasted either way. `:''}
-// How we count, "Survival by launchpad": the counts behind the second finding's range (and note), set by findings(), which runs after howNote()
+// How we count, "Survival by launchpad": the share that never had a day at the volume bar (finding 2's note until design edit 84),
+// set by findings(), which runs after howNote()
 function how4f(t){let sp=$('#how4f');if(!sp){sp=document.createElement('span');sp.id='how4f';$('#how4').append(sp)}sp.textContent=t}
 const NV_CUT=.5;
-function findings(){const wd=n=>['','one','two','three','four','five','six','seven','eight','nine'][n]||fmt(n),vb=v=>v===1?'was':'were';let f2never=false;
- // 2. the rows' first column, over launchpads with at least WEEK_MIN launches judged: the low end where a row shows a range
- {const R2=rowsH.filter(r=>r.kn&&r.kn[1]>=WEEK_MIN);let s=null,n=[],h4='';
-  if(LIVE&&R2.length>=2){const lo=Math.min(...R2.map(r=>(r.knl?r.knl[0]:r.kn[0])/r.kn[1])),hi=Math.max(...R2.map(r=>r.w)),j=R2.map(r=>r.kn[1]);
-   s=`Of the launches ${SAMPLED>N0&&!RC?'shown':'SHED followed'}, ${pc1(lo)}% to ${pc1(hi)}% were still trading ${H1?'a day later':'a week later'}, ${ROWSPLIT[0]===true?'depending on the launchpad':'launchpad by launchpad'}.`;
-   h4=` In "What SHED found", the range of launchpads' shares comes from the ${wd(R2.length)} with at least ${fmt(WEEK_MIN)} launches judged, ${fmt(Math.min(...j))} to ${fmt(Math.max(...j))} on each, using a row's low end where it gives a range.`;
-   /* the note (data-analyst, 6 Dec): on each of these rows, of the same launches judged (picked at a random time, at least a
-      day old), the share that never had a day at the volume bar. Shown only where each row's set is its judged count, with the
-      rows at NV_CUT or more as one range (two at least) and at most one row under it named apart; else item 5's line */
-   const nv=H1&&RTON&&snap.rules&&snap.rules.volume_24h_usd!=null?R2.map(r=>{const set=FAIR.filter(t=>t.lp===r.l&&D1(t)&&t.L<=WD0-1),rc=rcN(r.l.id);
-     return {r,n:set.length,k:set.filter(NEVER).length,ok:!!rc&&rc[1]===set.length&&set.length>0}}):[],
+function findings(){const wd=n=>['','one','two','three','four','five','six','seven','eight','nine'][n]||fmt(n),vb=v=>v===1?'was':'were';
+ // the launchpads' day-one shares were finding 2 until design edit 84 (the Survival rows show them). What its note said, kept in
+ // How we count, "Survival by launchpad" (data-analyst, 6 Dec): on each row with at least WEEK_MIN launches judged, of the same
+ // launches judged (picked at a random time, at least a day old), the share that never had a day at the volume bar. Shown only
+ // where each row's set is its judged count, with the rows at NV_CUT or more as one range (two at least) and at most one row
+ // under it named apart
+ {const R2=rowsH.filter(r=>r.kn&&r.kn[1]>=WEEK_MIN);let h4='';
+  if(LIVE&&R2.length>=2&&H1&&RTON&&snap.rules&&snap.rules.volume_24h_usd!=null){
+   const nv=R2.map(r=>{const set=FAIR.filter(t=>t.lp===r.l&&D1(t)&&t.L<=WD0-1),rc=rcN(r.l.id);
+     return {r,n:set.length,k:set.filter(NEVER).length,ok:!!rc&&rc[1]===set.length&&set.length>0}}),
     G=nv.filter(x=>x.k/x.n>=NV_CUT),O=nv.filter(x=>x.k/x.n<NV_CUT);
-   if(nv.length&&nv.every(x=>x.ok)&&G.length>=2&&O.length<=1){const v=G.map(x=>x.k/x.n),lo=pc1(Math.min(...v)),hi=pc1(Math.max(...v)),gn=G.map(x=>x.n),o=O[0];
-    n=[tabLink(`On ${wd(G.length)} launchpads, ${lo===hi?lo:`${lo}% to ${hi}`}% of the launches judged ${neverTxt()}${o?`; on ${o.r.l.name}, ${pc1(o.k/o.n)}%`:''}.`,false)];f2never=true;
-    h4+=` The note under it gives, of the same launches judged, the share that ${neverTxt()}: ${Math.min(...gn)===Math.max(...gn)?fmt(gn[0]):`${fmt(Math.min(...gn))} to ${fmt(Math.max(...gn))}`} judged on each of the ${wd(G.length)} launchpads where it is ${fmt(NV_CUT*100)}% or more${o?`, and ${fmt(o.n)} on ${o.r.l.name}`:''}.`}
-   else n=[tabLink(`Across ${wd(R2.length)} launchpads${ROWSPLIT[0]===false&&ROWSPLIT.some(v=>v!==false)?'; at these sample sizes, none clearly lasts longer than another':''}.`,false)]}
-  findSet(2,s,n);how4f(h4)}
+   if(nv.every(x=>x.ok)&&G.length>=2&&O.length<=1){const v=G.map(x=>x.k/x.n),lo=pc1(Math.min(...v)),hi=pc1(Math.max(...v)),gn=G.map(x=>x.n),o=O[0];
+    h4=` Of the launches the rows judge a day after launch, the share that ${neverTxt()} is ${lo===hi?lo:`${lo}% to ${hi}`}% on ${wd(G.length)} launchpads (${Math.min(...gn)===Math.max(...gn)?fmt(gn[0]):`${fmt(Math.min(...gn))} to ${fmt(Math.max(...gn))}`} judged on each)${o?` and ${pc1(o.k/o.n)}% on ${o.r.l.name} (${fmt(o.n)} judged)`:''}.`}}
+  how4f(h4)}
  // 3. the same launches under a looser rule: How we count's figures (looserFigs)
  {const F=looserFigs();let s=null,n=[];
-  if(F){const {x,r,b,n:m,L,M,k,same}=F,when=x.window.period!=='all'&&Number.isFinite(x.window.days)?`made in the last ${fmt(x.window.days)} days`:`made since ${dayOf(Date.parse(x.window.from))}`;
-   s=`A looser rule would count ${fmt(L)} of the ${fmt(m)} launches SHED followed that were ${when} as still trading. SHED's rule counts ${fmt(M)}.`;
+  if(F){const {x,r,b,n:m,L,M,k,same}=F,days=x.window.period!=='all'&&Number.isFinite(x.window.days)?x.window.days:null,
+    // design edit 84: fewer words. "Launches SHED followed" stays: "last week's 4,089 launches" alone would read as all of Solana's
+    lead=days===7?`Of the last week's ${fmt(m)} launches SHED followed`:`Of the ${fmt(m)} launches SHED followed that were made ${days!=null?`in the last ${fmt(days)} days`:`since ${dayOf(Date.parse(x.window.from))}`}`;
+   s=`${lead}, a looser rule would call ${fmt(L)} still trading. SHED's rule counts ${fmt(M)}.`;
    n=[`Looser: $${fmt(r.liquidity_usd)} of liquidity and $${fmt(r.volume_24h_usd)} traded; SHED's: ${same?`$${fmt(b.liquidity_usd)} of each`:`$${fmt(b.liquidity_usd)} of liquidity and $${fmt(b.volume_24h_usd)} traded`}, liquidity read on Solana.`]}
   findSet(3,s,n)}
  // 5. liquidity at the 24-hour mark (judge review #3, pick 5): of the launches that lasted a day by trading alone, how many still
  // held the bar in their pools at the mark; How we count's fold (markLine) tells the same counts the same way
  {const m=dayMark();let s=null,n=[];
   if(markShown(m)){const {b}=m,a=document.createElement('a');a.href='#howk';a.textContent='pools read on Solana by SHED'
-   s=markSay(m);
-   n=[`${fmt(b.judged)} launches judged, picked at random times; `,a,'.']}
+   // design edit 84: fewer words; the card keeps markSay. The note gives the launches judged, the set the first count is from
+   s=`${fmt(m.N)} ${m.N===1?'launch':'launches'} kept trading for a day. ${b.passed?fmt(b.passed):'None'} still held ${m.bar} in their pools at the 24-hour mark.`;
+   n=[`Of ${fmt(b.judged)} launches judged, picked at random times; `,a,'.']}
   findSet(5,s,n)}
  // 4. October's week, Pump.fun: launches CoinGecko couldn't find count as dropped off, and both ways of counting must agree on who lasted
  {const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],K=['1','7','30'],A=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_as_dead,g=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_left_out;let s=null,n=[];
@@ -5530,9 +5530,8 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
    s=`Of ${fmt(A('30').n)} Pump.fun launches from ${span}, picked at random, ${fmt(k('30'))} ${vb(k('30'))} still trading 30 days later.`;
    n=[tabLink(`A day later ${fmt(k('1'))} ${vb(k('1'))} still trading, a week later ${fmt(k('7'))}${MKR?', judged by trading alone':''}.`,true)]}
   findSet(4,s,n)}
- $('#flab').textContent=`${f2never?`"Still trading", "dropped off" and "${neverTxt()}"`:'"Still trading" and "dropped off"'} are SHED's labels from CoinGecko data${LIVE&&snap.rules&&snap.rules.liquidity_onchain_scope==='volume_24h_usd'?" and SHED's reads of pools on Solana":''}, not CoinGecko fields.`;
  findSync()}
-try{findings()}catch(e){for(const i of [2,3,4,5])findSet(i,null);findSync()}
+try{findings()}catch(e){for(const i of [3,4,5])findSet(i,null);how4f('');findSync()}
 $('#nvlab').textContent=neverTxt();
 // a link to one of How we count's folds opens it, and the browser then scrolls to it (the top bar's link leaves the folds as they are)
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t=a&&document.getElementById(a.getAttribute('href').slice(1));if(t&&t.localName==='details'&&!t.hidden)t.open=true});

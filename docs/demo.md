@@ -72,7 +72,7 @@ Shot by shot:
 1. **Browser.** Chrome in a clean profile, with only the Solana wallet extension you'll connect (Phantom, Solflare or Backpack). Viewport 1,440 × 810 CSS px (16:9) at 100% zoom; on a Retina screen this records at 2,880 × 1,620. Bookmarks bar off. No dev tools, terminal, `.env`, Vercel, Helius or GitHub settings on screen at any point (keys).
 2. **Motion on.** Turn reduced motion off in the system for the main take (macOS: System Settings, Accessibility, Display, Reduce motion). See "Reduced motion and fallback takes" for the other case.
 3. **Same data for every take.** Check the line under the timeline ("Too many hatch to watch them all: SHED picks up to [N] an hour on each launchpad, never by how they did. CoinGecko data as of [date, time] UTC; the last day moves on with each refresh."). The data refreshes during the day, so record all takes within one snapshot: start soon after a refresh has landed and check the "as of" time before each take. If it changes between takes, don't splice those takes together. Write the "as of" time down: it is the snapshot every spoken figure belongs to.
-   - **The hook's three counts.** In that snapshot, scroll to "What SHED found" and write down, from the 24-hour finding, [D] (the first count in its sentence, "Of the [D] launches SHED followed that kept trading for a day"), [H] (the second, "[H] still held $5,000 in their pools at the 24-hour mark") and [J] (the launches judged, in its note). Speak them in shot 1.2 exactly as written there. If the 24-hour finding isn't shown in that snapshot (it hides when too few launches have been read), don't speak fact (b): use the fallback in shot 1.2.
+   - **The hook's three counts.** In that snapshot, scroll to "What SHED found" and write down, from the 24-hour finding, [D] (the first count in its sentence, "[D] launches kept trading for a day"), [H] (the second, "[H] still held $5,000 in their pools at the 24-hour mark") and [J] (the launches judged, in its note). Speak them in shot 1.2 exactly as written there. If the 24-hour finding isn't shown in that snapshot (it hides when too few launches have been read), don't speak fact (b): use the fallback in shot 1.2.
 4. **Warm the wallet.** Look up the wallet you'll use once, a few minutes before the take. The server keeps the answer for 15 minutes, so the recorded lookup answers quickly. It is still the real lookup.
 5. **Set the opening frame.** Load https://shedgecko.app/?gecko=classic (the classic giant day gecko; without it the page draws a different skin each visit after the first). The period picker is on "Last week". The playback starts by itself once the gecko is on screen, so click **Pause**, then drag the timeline thumb all the way to the left. The button now reads **Play**, the gecko's back is bare and its tail empty. Scroll to the very top.
 6. **Pick the mark and the card in advance.** Names and tickers are shown exactly as their creators wrote them. At the end of the playback, hover a few red marks on the back (pointing at a mark rings it) and pick one whose name is fine to broadcast and whose mark is among the biggest: a full mark, with its gold centre, if a token has traded a week by then; otherwise a medium one, from a day of trading, with its orange heart. The biggest marks sit outermost, high on the back. Note where it sits: the marks are laid out from the moment shown, so at the end of the playback, in the same snapshot and window size, it is in the same place on every reload (shot 2.5).
@@ -97,9 +97,9 @@ Shot by shot:
 - Screen: cut to the first screen. Top: the bar (the icon, "What SHED found", "Survival", "How we count", "Built with", "Code on GitHub", "Check a wallet or token"). Left: the SHED wordmark, the tagline ("The long tail doesn't last long."), the lede ("Each scale is one Solana launch. It climbs the gecko's back while the token trades and falls into the tail when it stops. SHED follows launches from their first days, so the dead stay counted."), the **Play** button, the period picker, the timeline at its left end, the line on how launches are picked and the data's time, and "Check a wallet or token". Right: the gecko on the bark, its back bare, tail empty.
 - Clicks: none. Hold still.
 - Say, with the three counts written down before the take ("Before you record", 3):
-  > Each scale is one Solana launch. SHED follows launches from their first days, so the dead stay counted. Of [J] picked at random, [D] lasted a day by trading alone. Read on Solana, [H] still held $5,000 in their pools.
+  > Each scale is one Solana launch. SHED follows launches from their first days, so the dead stay counted. Of [J] picked at random times, [D] lasted a day by trading alone. Read on Solana, [H] still held $5,000 in their pools.
 - The first two sentences are the lede on screen, less its middle sentence (beat 2 shows the climbing and falling). Read them as the page has them on the day.
-- "Picked at random": [J] counts only the launches picked at a random time in their hour, as the finding's note says, not every launch SHED follows.
+- "Picked at random times": [J] counts only the launches picked at a random time in their hour, as the finding's note says, not every launch SHED follows.
 - The counts aren't on this screen: they are the 24-hour finding's, on screen in shot 3.1. An option for the edit: lay a crop of that finding, taken from the shot 3.1 frames of the same take, over the second half of this shot. Never a caption typed in the edit. See open question 5.
 - If the 24-hour finding isn't shown in that snapshot, say instead: "Each scale is one Solana launch. SHED follows launches from their first days, so the dead stay counted, and reads their pools on Solana itself." and keep the counts out of the hook.
 - About 45 words in 15 seconds with 1.1, as before; time it on the day.
@@ -147,10 +147,10 @@ Shot by shot:
 ### Beat 3. The proof (1:04–1:53)
 
 **Shot 3.1, 1:04–1:14**
-- Screen: scroll down past the scene to "What SHED found". Stop with the heading, the five findings and the line under them ("'Still trading', 'dropped off' and 'never had a day with $5,000 traded' are SHED's labels ..." while the day-one finding's note uses the third, otherwise only the first two; "How we count", and the text credit "Source: GeckoTerminal") in frame. Each finding's note is one line. The lockup isn't here: it appears once on the page, under the scene, and on every card. The five, in order (the 24-hour finding first since 7 Dec): liquidity at the 24-hour mark; all of Pump.fun since 1 Nov; day one, launchpad by launchpad; the looser rule; October's 30 days.
+- Screen: scroll down past the scene to "What SHED found". Stop with the heading, the four findings and the line under them ("SHED's labels." and the text credit "Source: GeckoTerminal") in frame. Each finding's note is one line. The lockup isn't here: it appears once on the page, under the scene, and on every card. The four, in order (the 24-hour finding first since 7 Dec; the launchpads' day-one range left the findings on 7 Dec, design edit 84, as the Survival rows show it): liquidity at the 24-hour mark; all of Pump.fun since 1 Nov; the looser rule; October's 30 days.
 - Clicks: scroll only (a mouse wheel reads better on video than the top bar's jump).
 - Say, reading both counts from the 24-hour finding:
-  > What SHED found: of the [n] launches it followed that kept trading for a day, [k] still held $5,000 in their pools at the 24-hour mark.
+  > What SHED found: [n] launches kept trading for a day. [k] still held $5,000 in their pools at the 24-hour mark.
 - Read the counts exactly as that finding gives them. If its sentence is worded differently on the day, read its own words, keep both counts, and claim no ratio the page doesn't print.
 - These are the hook's [D] and [H], now on screen: they must be the same numbers spoken in shot 1.2, from the same snapshot.
 
@@ -160,7 +160,7 @@ Shot by shot:
 - At 1,440 × 810 the geckos, the rows and the line under them may not all fit one screen. Frame the geckos and the first rows, then scroll a little to the line under the rows as the first sentence ends.
 - Say:
   > Launchpad by launchpad, with samples and 95% ranges: at these sizes, none clearly lasts longer. "Still trading" is SHED's label: $5,000 in its pools, $5,000 traded in a day.
-- If the line under the rows is not shown (a pair of launchpads still differs after the Holm correction, and finding 2 then says "depending on the launchpad"), drop "at these sizes, none clearly lasts longer".
+- If the line under the rows is not shown (a pair of launchpads still differs after the Holm correction), drop "at these sizes, none clearly lasts longer".
 
 **Shot 3.3, 1:26–1:34**
 - Screen: click the tab **October, a month later**. Frame its intro (it ends by saying these launches were judged by trading alone, so their figures don't compare with the launches SHED follows), the Pump.fun row ("1,000 sampled of about 308,000 launched that week": 0.7% (7 of 1,000), 0.2% (2 of 1,000), 0.1% (1 of 1,000)), and the source line "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." with "How we count" and "Source: GeckoTerminal".
@@ -258,7 +258,7 @@ Square brackets: read from the screen in that take.
 
 > The long tail doesn't last long.
 >
-> Each scale is one Solana launch. SHED follows launches from their first days, so the dead stay counted. Of [J] picked at random, [D] lasted a day by trading alone. Read on Solana, [H] still held $5,000 in their pools.
+> Each scale is one Solana launch. SHED follows launches from their first days, so the dead stay counted. Of [J] picked at random times, [D] lasted a day by trading alone. Read on Solana, [H] still held $5,000 in their pools.
 >
 > This gecko follows a sample.
 >
@@ -270,7 +270,7 @@ Square brackets: read from the screen in that take.
 >
 > Up close, each red mark is one token still trading. Its size is how long it has traded. And each opens its card.
 >
-> What SHED found: of the [n] launches it followed that kept trading for a day, [k] still held $5,000 in their pools at the 24-hour mark.
+> What SHED found: [n] launches kept trading for a day. [k] still held $5,000 in their pools at the 24-hour mark.
 >
 > Launchpad by launchpad, with samples and 95% ranges: at these sizes, none clearly lasts longer. "Still trading" is SHED's label: $5,000 in its pools, $5,000 traded in a day.
 >
@@ -278,7 +278,7 @@ Square brackets: read from the screen in that take.
 >
 > Why it's fair: CoinGecko's listings start dropping dead pools after about a week, so SHED follows each launch from its first days. Launches from megafilter, pools from tokens multi, stops from four-hour candles.
 >
-> Each launchpad has a gecko of its own. Pick one, and its launches light up on the big one.
+> Each launchpad has a gecko of its own. Pick one, and it takes the big gecko's place, drawn from its launches alone.
 >
 > Now you. Connect a Solana wallet, or paste any address. SHED only reads it; it never asks you to sign.
 >
