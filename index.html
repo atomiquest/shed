@@ -565,7 +565,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <details id="howw" hidden><summary>Warning signs</summary><p id="howwt"></p></details>
   <details id="howc" hidden><summary>All of Pump.fun</summary><p id="howct"></p><p id="howcr" hidden></p></details>
   <details id="hw-data"><summary>The data</summary><p>The page reads four files, and you can open them just as it does: <a href="data/snapshot.json">data/snapshot.json</a>, the launches SHED follows and their survival as of the last data run; <a href="data/census.json">data/census.json</a>, the Pump.fun census, one dated run; <a href="data/sample-30day-summary.json">data/sample-30day-summary.json</a>, the October week, one dated sample; and <a href="data/coverage.json">data/coverage.json</a>, one day's count of new pools on each launchpad, which sets the order of the rows. They are written from CoinGecko's API, and the first three also from SHED's own reads on Solana, by the scripts in the public repo, <a href="https://github.com/atomiquest/shed">github.com/atomiquest/shed</a>, whose history keeps every earlier version of each file.</p></details>
-  <details id="hw-labels"><summary>Whose labels</summary><p>"Still trading", "dropped off", "<span id="nvlab">never really traded</span>", "too young to tell" (under a day old, not yet judged), "liquidity unknown", "trading now" (those two together), warning signs, loosening ("about to stop"), copycat notes (a card says how many launches in the data shown share its ticker, ignoring case; the contract address tells them apart) and the wallet comparison are SHED's own labels, worked out from <span id="wlfrom">CoinGecko data</span>. They are not CoinGecko fields. A liquidity figure marked "SHED's read" on a card, or "read on Solana by SHED" in a wallet's list, is SHED's own reading of a pool's accounts on Solana, not a CoinGecko figure; one marked "CoinGecko" is CoinGecko's figure for the token's main pool.</p></details>
+  <details id="hw-labels"><summary>Whose labels</summary><p>"Still trading", "dropped off", "<span id="nvlab">never really traded</span>", "too young to tell" (under a day old, not yet judged), "liquidity unknown", "trading now" (those two together), warning signs, loosening ("about to stop") and the wallet comparison are SHED's own labels, worked out from <span id="wlfrom">CoinGecko data</span>. They are not CoinGecko fields. A liquidity figure marked "SHED's read on Solana" on a card, or "read on Solana by SHED" in a wallet's list, is SHED's own reading of a pool's accounts on Solana, not a CoinGecko figure; one marked "CoinGecko" is CoinGecko's figure for the token's main pool.</p></details>
   <p class="msrc"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
 </section>
@@ -3347,8 +3347,9 @@ const utcStr=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short
 // a wallet's cards say when its reply was read (generated_at), not when the card is drawn: a cached reply can be up to about
 // 75 minutes old (atomiquest, 6 Dec)
 const wAsOf=()=>utcStr(WAT||Date.now());
-// the token card's footer (design edit 47): SHED's labels and Solana once; the wallet and gecko cards keep lblFrom()
-const cardFoot=()=>isSample()?"Sample data, not real figures. SHED's labels":`SHED's labels, from CoinGecko data${lqAll()?' and reads on Solana':''}, as of ${MODE==='wallet'?wAsOf():asOf}`;
+// the token card's footer (design edit 47; design edit 81, atomiquest, 7 Dec: only what a shared card needs, whose labels and
+// when, a wallet's token with its reply's time; the GeckoTerminal credit beside it names the data): the wallet and gecko cards keep lblFrom()
+const cardFoot=()=>isSample()?"Sample data, not real figures. SHED's labels":`SHED's labels as of ${MODE==='wallet'?wAsOf():asOf}`;
 // phones (≤640 px): shorter stat lines and lede, same figures and conditions; checked on every call, so a resize switches them
 const PHQ=matchMedia('(max-width:640px)');
 // Mid-playback the sentence says what the eye sees (judge review #3, accuracy point 3; atomiquest's pick 3, 5 Dec). A token the
@@ -3475,10 +3476,6 @@ function cwShow(){const box=$('#ctext'),R=CW||[];CW=null;const out=[],el=(tag,cl
 // the card's big scale is the logo's (docs/research/logo): a regular hexagon with points left and right, crisp corners, upright
 function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
-// how many launches in the data shown share a ticker (copycats are launches too; the card names them, the address tells them apart);
-// counted whatever the case, as before, while every ticker is shown as CoinGecko gives it (atomiquest, 6 Dec)
-let tickFor=null,tickN=new Map();
-function tickCount(tk){const src=MODE==='wallet'?toks:ALL;if(tickFor!==src){tickFor=src;tickN=new Map();for(const x of src){const k=x.tick.toUpperCase();tickN.set(k,(tickN.get(k)||0)+1)}}return tickN.get(String(tk).toUpperCase())||1}
 /* ---------- design edit 49 (atomiquest, 6 Dec; direction 3 of docs/research/art/2026-12-06-card-directions.jpg): the gecko reacts ----------
    The token card's picture is the visit's gecko (tokenShot: never a wallet's morph; design edit 58: the one on screen) on a
    branch before its tree, in a card pose with the token's own scale. Still trading: proud (flexing or hands on hips beside its scale on the branch, or pointing up at it held
@@ -3597,13 +3594,13 @@ function drawCard(t,logo){cwStart();
  tokPic(c,t,logo);c.textAlign='left';
  logoMark(c,502,97,33.75);
  c.textBaseline='alphabetic';c.fillStyle=P.ink;{const tk=cash(t.tick);fitFont(c,tk,640,88,800,'Anybody');c.fillText(tk,500,205)}
- // design edit 47 (atomiquest, 6 Dec): fewer words, "Solana" once (in the footer). The copycat count is by ticker, whatever the
- // case (tickCount), so the note says "ticker", never "name" (data-analyst, 6 Dec)
- const nk=tickCount(t.tick),cpy=MODE==='wallet'?(WSAMPLE?"of the sample wallet's tokens":"of this wallet's tokens"):SAMPLED>N0?'launches shown':LIVE?'launches SHED follows':'tokens in this sample';
- {const tail=chkOut(t)?chkCopy(t,cpy,true):nk>1?` · one of ${fmt(nk)} ${cpy} with this ticker`:'';let name=t.name;
+ // design edit 47 (atomiquest, 6 Dec): fewer words. Design edit 81 (atomiquest, 7 Dec): the name alone under the ticker, no count of
+ // the launches sharing its ticker (on the picture, the page text under it and the screen-reader text; the address on Copy
+ // address tells them apart)
+ {let name=t.name;
   // a long name is shortened with an ellipsis so the whole line fits at a readable size
-  c.font='500 20px Figtree, sans-serif';while(name.length>4&&c.measureText(name+tail).width>640)name=name.slice(0,-2).trimEnd()+'…',name=name.replace(/……$/,'…');
-  const nm=name+tail;c.fillStyle=P.mute;fitFont(c,nm,640,28,500,'Figtree');c.fillText(nm,500,248)}
+  c.font='500 20px Figtree, sans-serif';while(name.length>4&&c.measureText(name).width>640)name=name.slice(0,-2).trimEnd()+'…',name=name.replace(/……$/,'…');
+  c.fillStyle=P.mute;fitFont(c,name,640,28,500,'Figtree');c.fillText(name,500,248)}
  const W8=MODE==='wallet'||!!t.chk,res=W8?'daily':'4-hour',lc1=s=>s.charAt(0).toLowerCase()+s.slice(1);
  let pts=[],pk=0,pa=0,l2,miss=false,pv=0;
  // the chart's label carries the peak (design edit 47). Snapshot cards: t.peak, the true 4-hour peak; from 48 points on the
@@ -3620,8 +3617,9 @@ function drawCard(t,logo){cwStart();
  const noCh=!!t.series&&t.series.length<(W8?2:3),lpk=!noCh?'':miss?l2:pv>0?`Peak ${res} volume ${money(pv)}`:'';
  const pkd=pk;pk=pk||1;const nq=pts.length-1;
  // one line per fact: the launch, the status, then trading and liquidity now. Whose liquidity figure it is, in a short mark: the
- // footer says "reads on Solana", so SHED's own read says "on Solana" only where the footer doesn't (data-analyst, 6 Dec)
- const rd=`SHED's read${lqAll()?'':' on Solana'}`,src=t.lq==='chain'?` (${rd})`:t.lq==='pool'?' (CoinGecko)':'',
+ // footer said "reads on Solana", so SHED's own read said "on Solana" only where the footer didn't (data-analyst, 6 Dec); since
+ // design edit 81 the footer doesn't, so it always does
+ const rd="SHED's read on Solana",src=t.lq==='chain'?` (${rd})`:t.lq==='pool'?' (CoinGecko)':'',
   l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,
   na=noAge(t),// a checked token from no launchpad SHED covers: no age (decision 15); when it dropped off is a date
   l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}`:t.ck!=null?ckTxt(t.cause,t.ck,dms):na?`Dropped off on ${dstr(t.D)}: ${lc1(t.cause)}`:/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${lc1(t.cause.replace(/ at .*$/,''))}`:`Dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${lc1(t.cause).replace(/^pools under (\$[\d,]+ at )/,'pools still under $1')}`)
@@ -3681,7 +3679,6 @@ function drawCard(t,logo){cwStart();
   fn=!dd&&!ny&&!isSample()?failN(t):null,nd=fn===1?'24-hour':`${fn}-day`;
  cardTxt=(t.chk?chkSay(t,dd,a,false):tokenLine(t,dd,a,false))
   +(dd&&!NEVER(t)&&t.ck==null?` SHED's reason: ${l3.slice(l3.indexOf(': ')+2)}.`:'')
-  +(chkOut(t)?chkCopy(t,cpy,false):nk>1?` It is one of ${fmt(nk)} ${cpy} with the ticker ${t.tick}; the address tells them apart.`:'')
   +(!dd&&t.series&&t.v24!=null?` In the last 24 hours, ${money(t.v24)} of it traded across its pools.`:'')
   +(!dd&&!t.unk?(!t.series?` Its liquidity now is ${money(liq(t,a))}.`:t.lq==='chain'?` The largest of its pools SHED read on Solana held ${money(t.reserve)} of liquidity.`:t.lq==='pool'?` CoinGecko's figure for its main pool's liquidity is ${money(t.reserve)}.`:` Its liquidity is ${money(t.reserve)}.`):'')
   +lqx
@@ -3823,7 +3820,7 @@ async function openCard(i){cur=i;CARD='token';CHK=null;CKM=null;dlg.setAttribute
    on the card alone, and it never enters the scene. A launch SHED follows (in the scene's ALL) lights its own scale (CKM), with
    the scene at the end of its playback, in a period and on a gecko that hold it, as a ?t= link opens it */
 let CHK=null,CKM=null,CKI=-1,CKK=null,CKT=-9;
-const NOLP={id:'',name:'',none:true},tNow=t=>t.now??DAYS,chkOut=t=>!!t.chk&&!t.chk.inAll;
+const NOLP={id:'',name:'',none:true},tNow=t=>t.now??DAYS;
 // A launch SHED follows takes its drop-off date and reason from the snapshot (decision 13 after edit 74: the server sends them,
 // drop_off_from 'snapshot'); where the live state differs from the snapshot's (followed.state, at followed.snapshot_at) the note
 // under the card says so (was; decision 14). lqx: why its liquidity is unknown, where it's the exchanges (liquidity.unreadable;
@@ -3839,14 +3836,11 @@ function chkTok(j){const x=j.token,at=Date.parse(j.generated_at)||Date.now(),ny=
  t.now=(at-T0)/DAYMS;t.chk={at,state:j.state,inAll:LIVE&&ALL.some(y=>y.mint===x.m),
   was:LIVE&&fw&&fw.in_snapshot&&CKS[fw.state]&&fw.state!==j.state&&Number.isFinite(fa)?{state:fw.state,at:fa}:null,
   lqx:t.unk&&CKX[un]?un:null};return t}
-// the copycat note for a checked token SHED doesn't follow: how many it does follow share its ticker (it is none of them)
-function chkCopy(t,cpy,pic){tickCount(t.tick);const k=tickN.get(String(t.tick).toUpperCase())||0;if(!k)return '';const w=k===1?cpy.replace(/^launches/,'launch'):cpy;
- return pic?` · ${fmt(k)} ${w} ${k===1?'shares':'share'} this ticker`:` ${fmt(k)} ${w} ${k===1?'shares':'share'} its ticker, ${t.tick}; the address tells them apart.`}
 // the first line of the card for a token not from a launchpad SHED covers. No date and no age anywhere for such a token (decision 15
 // after edit 74): its first pool on CoinGecko is only the earliest on the first page of its pools (wrapped SOL's read 1 May)
 const chkL1=()=>'Not a launchpad launch SHED covers',noAge=t=>!!(t.chk&&t.lp.none);
 // the footer: when it was checked, in place of the snapshot's time (the picture travels alone, so a time, not "just now")
-const chkFoot=t=>`SHED's labels, from CoinGecko data${lqAll()?' and reads on Solana':''}, checked live ${utcStr(t.chk.at)}`;
+const chkFoot=t=>`SHED's labels, checked live ${utcStr(t.chk.at)}`;
 // its one fact, for the screen-reader text and the post (post: the post's names); SHED's live check, never the scene's verdict
 function chkSay(t,dd,a,post){const tk=post?postTick(t):cash(t.tick),
   why=t.chk.lqx?`: ${CKX[t.chk.lqx]} on Solana`:'',unk=`With its liquidity unknown, SHED doesn't count it as still trading${why}.`;
@@ -4132,7 +4126,7 @@ function drawWalletCard(shot){cwStart();
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);cwShow();
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
- cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. ${n===1?`Its one launchpad token ${yn?"is under a day old and too young to tell":dead?"dropped off Solana's long tail":unk?"is trading on Solana's long tail; its liquidity is unknown":"is still trading on Solana's long tail"}. ${endsTxt('The gecko')}`:`${yn&&yn===n?`Its ${fmt(n)} launchpad ${n===1?'token is':'tokens are'} under a day old and too young to tell`:`Of${WCUT&&WCUT.n&&!sample?'the':'its'} ${fmt(n)} launchpad ${n===1?'token':'tokens'}${WCUT&&WCUT.n&&!sample?' SHED judged':''}, ${(n===1||yn)&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${yn&&!dead?'none':fmt(dead)} dropped off Solana's long tail${yn?`; ${fmt(yn)} ${yn===1?'is':'are'} under a day old and too young to tell`:''}`}. ${endsTxt()}`}`;
+ cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. ${n===1?`Its one launchpad token ${yn?"is under a day old and too young to tell":dead?"dropped off Solana's long tail":unk?"is trading on Solana's long tail; its liquidity is unknown":"is still trading on Solana's long tail"}. ${endsTxt('The gecko')}`:`${yn&&yn===n?`Its ${fmt(n)} launchpad ${n===1?'token is':'tokens are'} under a day old and too young to tell`:`Of ${WCUT&&WCUT.n&&!sample?'the':'its'} ${fmt(n)} launchpad ${n===1?'token':'tokens'}${WCUT&&WCUT.n&&!sample?' SHED judged':''}, ${(n===1||yn)&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${yn&&!dead?'none':fmt(dead)} dropped off Solana's long tail${yn?`; ${fmt(yn)} ${yn===1?'is':'are'} under a day old and too young to tell`:''}`}. ${endsTxt()}`}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
  // the post (design edit 43, storyteller's words, 6 Dec): first person for every real wallet, pasted or connected, since the
  // person posting is sharing their own gecko; the gecko's kind only (the card shows its markings); one of five versions,
