@@ -2842,8 +2842,11 @@ function bands(){
 // the room the label names: an end's own; the final break's (design edit 44) only once the clock has stopped, and until then
 // the room of the end it stands in for, while what has landed fits it
 function roomNow(){const c=CY[curCyc];if(!c||!c.mg||p>=P_DAYS)return CAP;let n=0;for(const j of cycList[curCyc])if(p>=arrT(j))n++;return n<=c.cap0?c.cap0:CAP}
+const ELF={q:'',c:null,n:''};
 function endLabel(){
- const fs=(W<640?12:13)/k;ctx.font=`500 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';
+ // the font is set only when it changes (perf check, 7 Dec: parsing it each frame cost 1.5 to 2.4 ms at 4x CPU); ELF keeps what was
+ // asked and what the canvas made of it, so a font another label set in between is noticed and replaced
+ const fs=(W<640?12:13)/k,fq=`500 ${fs}px Figtree, sans-serif`;if(ELF.q!==fq||ELF.c!==ctx||ctx.font!==ELF.n){ctx.font=fq;ELF.q=fq;ELF.c=ctx;ELF.n=ctx.font}ctx.textBaseline='middle';ctx.lineJoin='round';
  const halo=(txt,x,y)=>{ctx.strokeStyle=P.bark;ctx.lineWidth=3/k;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
  // how many dead the end filling now holds, of how many it holds when it breaks off: arithmetic, stated so the drops are
  // never read as a finding. Ends differ (design edit 17: each breaks a segment higher, so each has room for as many or
@@ -4017,14 +4020,16 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,
 // scene; "since 26 Nov" for the whole window; "launched" on sample data, which has no bar). One line per phrase
 const lpSays=(c,q)=>{const tr=c.al+c.au,thin=LIVE&&SAMPLED>N0,ny=LIVE&&c.yn>0,ph=q.pd?q.pd.ph:`since ${dayOf(T00)}`;
  return [`${fmt(c.n)} ${LIVE?(thin?'shown':'followed'):'launched'}`,`${ph}${ny?':':','}`,...(ny?[`${fmt(c.yn)} not at the bar yet,`]:[]),`${tr?fmt(tr):'none'} ${c.au?'trading now':'still trading'}`]};
-// one gecko a task (about 40 ms on a phone held to a quarter of its speed), so scrolling never stalls; a new period starts over
+// one gecko an idle moment (150 to 520 ms each on a phone held to a quarter of its speed, perf check 7 Dec), never five tasks in a row,
+// so frames, scrolling and clicks get through between them; where requestIdleCallback is missing (Safari), a short timer stands in; a new period starts over
 // (never while the gecko above is on screen and the row isn't yet: the playback and its end beat keep every frame; they wait
 // for a scroll that takes the scene away or brings the row into view)
 function lpGeckos(){const q=lpPeriod(),key=q.k+'|'+N0;if(!LPG.near||key===LPG.key||key===LPG.job)return;
  {const on=e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};if(on(stage)&&!on($('#survival'))){if(!LPG.wait){LPG.wait=1;addEventListener('scroll',()=>{LPG.wait=0;lpGeckos()},{passive:true,once:true})}return}}LPG.job=key;
  const ls=LP.filter(l=>P.lpSkin[l.id]&&q.list.some(t=>t.lp===l)),out=[];
  const next=()=>{if(LPG.job!==key)return;if(lpPeriod().k+'|'+N0!==key){LPG.job=null;return lpGeckos()}
-  if(ls.length){out.push(lpDraw(q,ls.shift()));setTimeout(next,0);return}LPG.job=null;LPG.key=key;lpShow(q,out)};next()}
+  if(ls.length){out.push(lpDraw(q,ls.shift()));lpIdle(next);return}LPG.job=null;LPG.key=key;lpShow(q,out)};lpIdle(next)}
+const lpIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):setTimeout(f,60);
 function lpShow(q,pics){clearTimeout(LPG.raf);LPG.raf=0;LPG.pics=pics;LPG.el.hidden=!pics.length;
  $('#lpgh').textContent=`${q.pd?q.pd.lead:`Since ${dayOf(T00)}`}, each launchpad as its own gecko`;$('#lpgr').hidden=RM||!pics.length;
  LPG.row.replaceChildren(...pics.map(g=>{const b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('b'),s=document.createElement('small');
