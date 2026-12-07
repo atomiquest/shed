@@ -6,6 +6,6 @@
   "scripts": {
     "data": "node scripts/fetch-snapshot.mjs",
     "data:test": "node scripts/fetch-snapshot.mjs --limit 40",
-    "test": "node scripts/own-market.test.mjs && node scripts/census-recheck.test.mjs && node scripts/gecko-pin.test.mjs"
+    "test": "node scripts/own-market.test.mjs && node scripts/census-recheck.test.mjs && node scripts/gecko-pin.test.mjs && node scripts/token-check.test.mjs"
   }
 }

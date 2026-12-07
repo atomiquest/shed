@@ -355,6 +355,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .btn.addr code{margin-left:.45em;font:500 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
 @media(max-width:560px){.dact .btn{flex:1 1 auto;justify-content:center}}
 [hidden]{display:none!important}
+.chk{margin:10px 0 0;max-width:72ch;font-size:15px;line-height:1.4;color:var(--mute);font-variant-numeric:tabular-nums;text-wrap:pretty}.chk b{color:var(--ink);font-weight:600}
 .dcap{display:none;margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}.vnote{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}@media(max-width:640px){.dcap:not([hidden]){display:block}}
 #cpimg{display:inline-flex;align-items:center;justify-content:center;min-width:158px}.cwrap{position:relative}.cglink{position:absolute;display:block;border-radius:6px}.cglink::before{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,24px);transform:translateY(-50%);border-radius:inherit}.cglink:focus-visible{outline:none}.cglink:focus-visible::before{outline:3px solid var(--skin2);outline-offset:0}
 /* phone pass item 1 (6 Dec): on a phone the card's words read as page text (#ctext, from cwShow()) above the picture, which is shared as it is */
@@ -457,12 +458,12 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <div class="whead"><h2 id="wch">Check your own wallet</h2></div>
    <form class="wform" id="wform">
     <button class="btn" id="connect" type="button">Connect wallet</button>
-    <label class="sr" for="addr">Solana wallet address</label>
-    <input id="addr" name="addr" type="text" autocomplete="off" spellcheck="false" placeholder="or paste a Solana address">
-    <button class="btn ghost" type="submit">Show this wallet</button>
+    <label class="sr" for="addr">Solana wallet or token address</label>
+    <input id="addr" name="addr" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a Solana wallet or token address">
+    <button class="btn ghost" type="submit">Check</button>
    </form>
    <p class="wstatus" id="wstatus" aria-live="polite"></p>
-   <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to SHED's launches</button></span><span class="wwhat" id="wwhat">Its launchpad tokens become the gecko's scales.</span> <span id="wsign">SHED only reads it and never asks you to sign.</span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
+   <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to SHED's launches</button></span><span class="wwhat" id="wwhat">A token's address opens its card; a wallet's launchpad tokens become the gecko's scales.</span> <span id="wsign">SHED only reads it and never asks you to sign.</span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
   </section>
  </div>
  <figure class="scene">
@@ -532,7 +533,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <details id="howk" hidden><summary>Liquidity at the 24-hour mark</summary><p id="howkt"></p></details>
   <details id="hw-survival"><summary>Survival by launchpad</summary><p id="how4"></p></details>
   <details id="howm" hidden><summary id="howmh">A month later</summary><p id="howmt"></p></details>
-  <details id="hw-wallet"><summary>Your wallet</summary><p>A lookup finds the tokens a wallet has traded with CoinGecko's <code>/onchain/wallets/{address}/pnl</code> (the token list only, never a profit figure) or <code>/onchain/networks/solana/wallets/{address}/trades</code>, and the tokens it holds from Solana RPC (<code>getTokenAccountsByOwner</code>). Each token is then checked with <code>/onchain/networks/solana/tokens/multi</code> and its 4-hour <code>/onchain/networks/solana/tokens/{address}/ohlcv</code> candles, under the same rule as the gecko above.<span id="howwm" hidden> The test of liquidity at the 24-hour mark is for the launches SHED follows only, so the wallet comparison leaves it out on both sides.</span> The SOL in a wallet's stopped token accounts is read from Solana RPC, and its dollar value uses CoinGecko's <code>/simple/price</code>.</p></details>
+  <details id="hw-wallet"><summary>Your wallet</summary><p>A lookup finds the tokens a wallet has traded with CoinGecko's <code>/onchain/wallets/{address}/pnl</code> (the token list only, never a profit figure) or <code>/onchain/networks/solana/wallets/{address}/trades</code>, and the tokens it holds from Solana RPC (<code>getTokenAccountsByOwner</code>). Each token is then checked with <code>/onchain/networks/solana/tokens/multi</code> and its 4-hour <code>/onchain/networks/solana/tokens/{address}/ohlcv</code> candles, under the same rule as the gecko above.<span id="howwm" hidden> The test of liquidity at the 24-hour mark is for the launches SHED follows only, so the wallet comparison leaves it out on both sides.</span> The SOL in a wallet's stopped token accounts is read from Solana RPC, and its dollar value uses CoinGecko's <code>/simple/price</code>. A token's address in the same box is told apart on Solana (<code>getAccountInfo</code>: a mint account is a token) and judged live by the same rule, from <code>tokens/multi</code>, the pools CoinGecko lists for it (<code>/onchain/networks/solana/tokens/{address}/pools</code>), its candles and, if it trades now, its token info for the warning signs. Its card names its launchpad, or says it is not a launchpad launch SHED covers, and one line under it counts what became of the launches SHED followed on the same launchpad in the period shown (for a token from no such launchpad, of every launch SHED followed).</p></details>
   <details id="howw" hidden><summary>Warning signs</summary><p id="howwt"></p></details>
   <details id="howc" hidden><summary>All of Pump.fun</summary><p id="howct"></p><p id="howcr" hidden></p></details>
   <details id="hw-data"><summary>The data</summary><p>The page reads four files, and you can open them just as it does: <a href="data/snapshot.json">data/snapshot.json</a>, the launches SHED follows and their survival as of the last data run; <a href="data/census.json">data/census.json</a>, the Pump.fun census, one dated run; <a href="data/sample-30day-summary.json">data/sample-30day-summary.json</a>, the October week, one dated sample; and <a href="data/coverage.json">data/coverage.json</a>, one day's count of new pools on each launchpad, which sets the order of the rows. They are written from CoinGecko's API, and the first three also from SHED's own reads on Solana, by the scripts in the public repo, <a href="https://github.com/atomiquest/shed">github.com/atomiquest/shed</a>, whose history keeps every earlier version of each file.</p></details>
@@ -554,6 +555,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <button class="x" id="close" type="button" aria-label="Close card"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <div class="ctext" id="ctext"></div>
  <div class="cwrap"><canvas id="cc" width="1200" height="630"></canvas><a class="cglink" id="cglink" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral" aria-label="On-chain data powered by GeckoTerminal" hidden></a></div>
+ <p class="chk" id="chk" hidden></p>
  <p class="sr" id="cardtxt"></p>
  <p class="dcap" id="dcap" aria-hidden="true" hidden></p>
  <div class="dact"><button class="btn share" id="share" type="button" aria-describedby="sharehow">Share on X</button><button class="btn ghost" id="cpimg" type="button">Copy image</button><button class="btn ghost" id="svimg" type="button" hidden>Save image</button><button class="btn ghost" id="posebtn" type="button" hidden>Change pose</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a><button class="btn ghost addr" id="copyaddr" type="button" hidden>Copy address <code id="mint"></code></button></div>
@@ -2432,6 +2434,17 @@ function draw(){
  {const h=hover>=0?hover:NOLAB?-1:aHL;if(h>=0&&VIS[h]===1){ctx.beginPath();ctx.arc(SX[h],SY[h],Math.max(CS[h]*.75,6/k),0,TAU);if(RGM[h]&&PMI[h]>=0&&PN[h]){const [x,y]=tat(PMI[h]),r=Math.max(CS[h]*.75,6/k);ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU)}ctx.lineWidth=2/k;ctx.strokeStyle=P.ink;ctx.stroke()}}
  // (zoomed in, design edit 50: the whole view softens into the page at its edges, so a gecko cut by the view's edge still
  // blends in as the tree does; the words are drawn over it, and kept clear of it)
+ // (a launch SHED follows, checked from the wallet box, design edit 74: its scale ringed in ink over a dark ring, so it shows on
+ // red, pale and skin alike, with its ticker beside it, until another lookup or card; as its card closes a second ring closes in
+ // on it, 0.9 s, none with reduced motion)
+ if(CKM&&!NOLAB){if(CKK!==toks){CKK=toks;CKI=toks.findIndex(t=>t.mint===CKM)}const h=CKI;
+  if(h>=0&&VIS[h]===1){const r=Math.max(CS[h]*.9,9/k),u=RM?1:Math.min(1,(time-CKT)/.9),e=1-(1-u)*(1-u)*(1-u),x=SX[h],y=SY[h];ctx.save();
+   const ring=(rr,w,c)=>{ctx.beginPath();ctx.arc(x,y,rr,0,TAU);ctx.lineWidth=w/k;ctx.strokeStyle=c;ctx.stroke()};
+   ring(r,5,P.ground);ring(r,2.4,P.ink);
+   // the ticker, on the side away from the spine, in ink edged with the ground
+   const tk=cash(toks[h].tick),fs=13/k,lf=x<BX[ipv];ctx.font=`600 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.textAlign=lf?'right':'left';ctx.lineJoin='round';
+   const tx=x+(lf?-1:1)*(r+5/k);ctx.lineWidth=4/k;ctx.strokeStyle=P.ground;ctx.strokeText(tk,tx,y);ctx.fillStyle=P.ink;ctx.fillText(tk,tx,y);
+   if(u<1){ctx.globalAlpha=e<.15?e/.15:1-(e-.15)/.85*.6;ring(r*(1+5*(1-e)),2.4,P.ink)}ctx.restore()}}
  if(ZM.z>1&&!NOLAB){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);edgeFade(ctx,W,H,ZF);ctx.restore();cutFade(ctx,ZF)}
  if(!NOLAB)labels();
  if(!NOLAB)aliveSync();
@@ -3399,7 +3412,7 @@ const TOKP={alive:[1,2,3],dead:[6,4],ny:['curious'],unk:['think']},
   curious:{h:300,box:[56,470],x:330,onAt:'fOp',dx:-8,r:26},think:{h:400,box:[60,470],x:270,sc:'fT',dx:6,dy:-6,r:40}},
  TOKB={y:494,h:46,x1:478},TOKA={s:3.1,gap:21,x:16};
 // the state as drawCard reads it (dropped off, not at the bar yet, liquidity unknown, else still trading) and the mint's pose for it
-const tokPose=t=>{const st=t.D<=(t.series?DAYS:T)?'dead':t.ny?'ny':t.unk?'unk':'alive',L=TOKP[st];return {st,key:L[hsh('shed-token-pose|'+(t.mint||t.tick+'|'+t.L))*L.length|0]}};
+const tokPose=t=>{const st=t.D<=(t.series?tNow(t):T)?'dead':t.ny?'ny':t.unk?'unk':'alive',L=TOKP[st];return {st,key:L[hsh('shed-token-pose|'+(t.mint||t.tick+'|'+t.L))*L.length|0]}};
 // the token's scale at (x, y), r across to a point: the card's big scale as it was before (its logo, rim, crack), at this size; warning signs, a
 // dark edge round the outside, as on the scene; a scale still trading glows
 // a still-trading token's card scale shows its mark (design edit 61; edit 57's motif until then): its face a small piece of the
@@ -3488,7 +3501,7 @@ function tokDraw(c,t,logo){const {st,key}=tokPose(t),L=TOKL[key],pz=TOKV[key]||P
  if(L.sc){const [x,y]=P2(at[L.sc]);sc(x+L.dx*s,y+L.dy*s,L.r)}
  c.setTransform(1,0,0,1,0,0)}
 function drawCard(t,logo){cwStart();
- const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L,ny=!dd&&!!t.ny,pl=dd||ny;// ny: not at the bar yet, on the back: fresh skin (design edit 57), its card scale fresh green in a skin rim, no crack
+ const c=c2,TT=t.series?tNow(t):T,dd=t.D<=TT,a=dd?t.age:TT-t.L,ny=!dd&&!!t.ny,pl=dd||ny;// ny: not at the bar yet, on the back: fresh skin (design edit 57), its card scale fresh green in a skin rim, no crack
  // the picture: the gecko reacts to the token's own scale (design edit 49)
  tokPic(c,t,logo);c.textAlign='left';
  logoMark(c,502,97,33.75);
@@ -3496,11 +3509,11 @@ function drawCard(t,logo){cwStart();
  // design edit 47 (atomiquest, 6 Dec): fewer words, "Solana" once (in the footer). The copycat count is by ticker, whatever the
  // case (tickCount), so the note says "ticker", never "name" (data-analyst, 6 Dec)
  const nk=tickCount(t.tick),cpy=MODE==='wallet'?(WSAMPLE?"of the sample wallet's tokens":"of this wallet's tokens"):SAMPLED>N0?'launches shown':LIVE?'launches SHED follows':'tokens in this sample';
- {const tail=nk>1?` · one of ${fmt(nk)} ${cpy} with this ticker`:'';let name=t.name;
+ {const tail=chkOut(t)?chkCopy(t,cpy,true):nk>1?` · one of ${fmt(nk)} ${cpy} with this ticker`:'';let name=t.name;
   // a long name is shortened with an ellipsis so the whole line fits at a readable size
   c.font='500 20px Figtree, sans-serif';while(name.length>4&&c.measureText(name+tail).width>640)name=name.slice(0,-2).trimEnd()+'…',name=name.replace(/……$/,'…');
   const nm=name+tail;c.fillStyle=P.mute;fitFont(c,nm,640,28,500,'Figtree');c.fillText(nm,500,248)}
- const W8=MODE==='wallet',res=W8?'daily':'4-hour',lc1=s=>s.charAt(0).toLowerCase()+s.slice(1);
+ const W8=MODE==='wallet'||!!t.chk,res=W8?'daily':'4-hour',lc1=s=>s.charAt(0).toLowerCase()+s.slice(1);
  let pts=[],pk=0,pa=0,l2,miss=false,pv=0;
  // the chart's label carries the peak (design edit 47). Snapshot cards: t.peak, the true 4-hour peak; from 48 points on the
  // script adds candles together, so the label stops calling the points 4-hour (data-analyst, 6 Dec). Wallet and sample cards:
@@ -3540,7 +3553,7 @@ function drawCard(t,logo){cwStart();
  const yl1=298,yl3=yl1+44,yl5=yl3+40,ys=(l5?yl5:yl3)+36,last=wr.length?ys+28*(wr.length-1):l5?yl5:yl3;
  // each line at the largest whole size that fits, a line up to 3% over its width counting as fitting (fillText narrows it)
  const fit1=(s,size,wt)=>{let z=size;do{c.font=`${wt} ${z}px Figtree, sans-serif`}while(c.measureText(s).width>640*1.03&&--z>14)};
- c.fillStyle=P.ink;fit1(l1,30,500);c.fillText(l1,500,yl1,640);
+ {const l=t.lp.none?chkL1(t):l1;c.fillStyle=P.ink;fit1(l,30,500);c.fillText(l,500,yl1,640)}
  c.fillStyle=pl?P.shed:P.skinLight;fit1(l3,30,600);c.fillText(l3,500,yl3,640);
  if(l5){c.fillStyle=P.ink;fit1(l5,26,500);c.fillText(l5,500,yl5,640)}
  // the label in ink, the facts quieter beside it
@@ -3552,10 +3565,10 @@ function drawCard(t,logo){cwStart();
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=pl?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=pl?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
- c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,end=t.series?(fin?t.D:DAYS):(dd?t.D:T),dt=ck?dms(t.ck):dstr(end),dw=c.measureText(dt).width;fitFont(c,l2,x1-x0-dw-24,20,500,'Figtree');c.fillText(l2,x0,y0+30,x1-x0-dw-24);c.font='500 20px Figtree, sans-serif';c.textAlign='right';c.fillText(dt,x1,y0+30)}}
+ c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,end=t.series?(fin?t.D:tNow(t)):(dd?t.D:T),dt=ck?dms(t.ck):dstr(end),dw=c.measureText(dt).width;fitFont(c,l2,x1-x0-dw-24,20,500,'Figtree');c.fillText(l2,x0,y0+30,x1-x0-dw-24);c.font='500 20px Figtree, sans-serif';c.textAlign='right';c.fillText(dt,x1,y0+30)}}
  c.textAlign='right';c.fillStyle=P.mute;
  // the footer names SHED's labels and Solana once; a sample's says it is sample data and is never cut (fitFont shrinks it)
- const foot=cardFoot();c.font='500 19px Figtree, sans-serif';fitFont(c,foot,690,19,500,'Figtree');c.fillText(foot,x1,600);c.font='500 19px Figtree, sans-serif';c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
+ const foot=t.chk?chkFoot(t):cardFoot();c.font='500 19px Figtree, sans-serif';fitFont(c,foot,690,19,500,'Figtree');c.fillText(foot,x1,600);c.font='500 19px Figtree, sans-serif';c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
  cgCredit(c,60,581,!isSample());cwShow();
  // the screen-reader text: the post's sentence in the card's own names, then in plain sentences what the picture shortened
  // (it may say "Solana" as often as it needs)
@@ -3567,9 +3580,9 @@ function drawCard(t,logo){cwStart();
   lqx=dd||isSample()?'':t.unk?(!lqAll()?(Number.isFinite(lqU)?` CoinGecko reports under $${fmt(lqU)} for its main pool${t.lqw?`, and ${lqS.replace(' its liquidity',' it')}`:''}.`:''):t.lqw?(Number.isFinite(lqU)&&t.reserve>=lqU?` ${lqS}; CoinGecko reports ${money(t.reserve)} for its main pool, a figure SHED does not use until it has checked it.`:` ${lqS}${Number.isFinite(lqU)?`, and CoinGecko reports under $${fmt(lqU)} for its main pool`:''}.`):''):lqAll()&&t.lq==='pool'&&t.lqw?` Its liquidity figure is CoinGecko's; SHED ${lqN?'did not get to check':'could not check'} it on Solana.`:'',
   // a token trading now that failed a mark: off the picture (beside "Still trading" it read as a contradiction), kept here (data-analyst, 6 Dec)
   fn=!dd&&!ny&&!isSample()?failN(t):null,nd=fn===1?'24-hour':`${fn}-day`;
- cardTxt=tokenLine(t,dd,a,false)
+ cardTxt=(t.chk?chkSay(t,dd,a,false):tokenLine(t,dd,a,false))
   +(dd&&!NEVER(t)&&t.ck==null?` SHED's reason: ${l3.slice(l3.indexOf(': ')+2)}.`:'')
-  +(nk>1?` It is one of ${fmt(nk)} ${cpy} with the ticker ${t.tick}; the address tells them apart.`:'')
+  +(chkOut(t)?chkCopy(t,cpy,false):nk>1?` It is one of ${fmt(nk)} ${cpy} with the ticker ${t.tick}; the address tells them apart.`:'')
   +(!dd&&t.series&&t.v24!=null?` In the last 24 hours, ${money(t.v24)} of it traded across its pools.`:'')
   +(!dd&&!t.unk?(!t.series?` Its liquidity now is ${money(liq(t,a))}.`:t.lq==='chain'?` The largest of its pools SHED read on Solana held ${money(t.reserve)} of liquidity.`:t.lq==='pool'?` CoinGecko's figure for its main pool's liquidity is ${money(t.reserve)}.`:` Its liquidity is ${money(t.reserve)}.`):'')
   +lqx
@@ -3583,7 +3596,7 @@ function drawCard(t,logo){cwStart();
  {const dc=$('#dcap'),whole=wlAll.every(x=>wr.join(' ').includes(x));dc.hidden=!wlAll.length||whole;dc.textContent=wlAll.length?`Warning signs, SHED's reading: ${wlAll.join(' · ')}`:''}
  $('#cardtxt').textContent=cardTxt;
  // the post: one sentence, the token's own card link, the credit; sample data goes without a cashtag or the credit
- setPost(isSample()?"A made-up token from SHED's sample data. The real launches are at the link.":tokenLine(t,dd,a,true),shareUrl(t),!isSample(),true);
+ setPost(isSample()?"A made-up token from SHED's sample data. The real launches are at the link.":(t.chk?chkSay(t,dd,a,true):tokenLine(t,dd,a,true)),shareUrl(t),!isSample(),!t.chk);
  // Copy address: the short address on the button, the whole one in its name (hidden for sample data and tokens without one)
  $('#posebtn').hidden=true;
  {const ca=$('#copyaddr'),mint=t.mint&&!isSample()?String(t.mint):'';ca.hidden=!mint;$('#mint').textContent=mint?short(mint):'';
@@ -3672,7 +3685,7 @@ function loadLogo(url){if(!url)return Promise.resolve(null);
 let cardPng={p:Promise.resolve(null),file:null,done:true},opener=null;
 // the wallet card's file name: the gecko's name (shed-gecko-melanistic-lined.png), never letters of the address (design edit 34)
 const geckoSlug=()=>(MORPH?MORPH.plain.split(', ')[0]:'Giant day gecko').toLowerCase().replace(/\bgecko\b/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'gecko';
-const cardFile=()=>{if(CARD==='gecko')return `shed-${LPV?LPSLUG[LPV]||'launchpad':'solana'}-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':geckoSlug()}.png`;const t=toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
+const cardFile=()=>{if(CARD==='gecko')return `shed-${LPV?LPSLUG[LPV]||'launchpad':'solana'}-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':geckoSlug()}.png`;const t=CHK||toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
 function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
 function showCard(i,lg){drawCard(toks[i],lg);makePng()}
 /* design edit 46 (6 Dec): the card fits the window without a scrollbar. Above 640 px (where the words are in the picture) the
@@ -3689,7 +3702,7 @@ function fitDlg(){if(!dlg.open)return;const wrap=$('.cwrap'),m=$('.dmsg'),vh=doc
  dlg.style.marginTop=Math.max(8,Math.floor((vh-rest-ch-keep)/2))+'px'}
 const fitSoon=()=>{cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(fitDlg)};
 new ResizeObserver(fitSoon).observe(dlg);addEventListener('resize',fitSoon);
-async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Token card');const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const det=t.cd?cardDetails(t):null,lp=det?det.then(()=>{cardFill(t);return loadLogo(t.img)}):loadLogo(t.img);
+async function openCard(i){cur=i;CARD='token';CHK=null;CKM=null;dlg.setAttribute('aria-label','Token card');const t=toks[i],same=()=>cur===i&&toks[i]===t;if(!dlg.open)opener=document.activeElement;const det=t.cd?cardDetails(t):null,lp=det?det.then(()=>{cardFill(t);return loadLogo(t.img)}):loadLogo(t.img);
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  if(!same())return;
  // a logo that is already loaded (or arrives within a moment) is drawn straight away, without a flash of the plain scale
@@ -3697,6 +3710,77 @@ async function openCard(i){cur=i;CARD='token';dlg.setAttribute('aria-label','Tok
  showCard(i,lg||null);$('#copied').textContent='';if(!dlg.open)dlg.showModal();
  if(lg===undefined)lp.then(im=>{if(im&&same()&&dlg.open)showCard(i,im)});
  if(det)det.then(()=>{if(same()&&dlg.open)viewLink(t)})}
+/* ---------- check any token (design edit 74, 7 Dec): a token's address in "Check your wallet" opens its card ----------
+   api/wallet.js tells a token from a wallet on Solana and judges a token live by SHED's rule, as a wallet's tokens are (kind
+   'token': its state, the card's fields with L, D and S in ms, its launchpad or null, whether SHED follows it). Its card is a
+   scale's card drawn from that reply (CHK while it is open): its times in the scene's days (T0), with its own now, the check's
+   time (tNow), so its age, pose and words are as checked, never as of the snapshot; its volume daily, as a wallet's tokens.
+   Too young to tell: D Infinity, as the page does for ny. Not a launchpad launch SHED covers: NOLP stands in for its launchpad
+   on the card alone, and it never enters the scene. A launch SHED follows (in the scene's ALL) lights its own scale (CKM), with
+   the scene at the end of its playback, in a period and on a gecko that hold it, as a ?t= link opens it */
+let CHK=null,CKM=null,CKI=-1,CKK=null,CKT=-9;
+const NOLP={id:'',name:'',none:true},tNow=t=>t.now??DAYS,chkOut=t=>!!t.chk&&!t.chk.inAll;
+function chkTok(j){const x=j.token,at=Date.parse(j.generated_at)||Date.now(),ny=j.state==='too_young',L=(+x.L-T0)/DAYMS,
+  D=x.D==null||ny?Infinity:(+x.D-T0)/DAYMS,t=mk(x,L,D,ny?L:Number.isFinite(D)?D:null);
+ if(ny)t.ny=true;if(!t.lp)t.lp=NOLP;
+ // a drop-off for liquidity alone is dated at the check (as a wallet's token, wChecked)
+ if(!ny&&wChecked(x,at,j.rules&&typeof j.rules==='object'?j.rules:null))t.ck=at;
+ t.now=(at-T0)/DAYMS;t.chk={at,state:j.state,inAll:LIVE&&ALL.some(y=>y.mint===x.m)};return t}
+// the copycat note for a checked token SHED doesn't follow: how many it does follow share its ticker (it is none of them)
+function chkCopy(t,cpy,pic){tickCount(t.tick);const k=tickN.get(String(t.tick).toUpperCase())||0;if(!k)return '';const w=k===1?cpy.replace(/^launches/,'launch'):cpy;
+ return pic?` · ${fmt(k)} ${w} ${k===1?'shares':'share'} this ticker`:` ${fmt(k)} ${w} ${k===1?'shares':'share'} its ticker, ${t.tick}; the address tells them apart.`}
+// the first line of the card for a token not from a launchpad SHED covers: its launch date is its first pool's on CoinGecko
+const chkL1=t=>`Not a launchpad launch SHED covers · first pool ${dstr(t.L)}`;
+// the footer: when it was checked, in place of the snapshot's time (the picture travels alone, so a time, not "just now")
+const chkFoot=t=>`SHED's labels, from CoinGecko data${lqAll()?' and reads on Solana':''}, checked live ${utcStr(t.chk.at)}`;
+// its one fact, for the screen-reader text and the post (post: the post's names); SHED's live check, never the scene's verdict
+function chkSay(t,dd,a,post){const tk=post?postTick(t):cash(t.tick),
+  on=t.lp.none?`${tk}, not a launchpad launch SHED covers, got its first pool on ${postDate(t.L)}`:`${tk} launched on ${post?postPad(t.lp):t.lp.name} on ${postDate(t.L)}`;
+ let s;
+ if(t.ny&&!dd){const b=barTxt();s=`${on}; ${nyAge(a)} later it is too young to tell by SHED's rule${b?` (${b})`:''}. SHED can judge it once it is a day old.`}
+ else if(dd)s=t.ck!=null?`${on} and ${ckTxt(t.cause,t.ck,ms=>PDATE.format(new Date(ms)),2)}.`:NEVER(t)?`${on} and ${neverTxt()}.`:`${on} and dropped off ${t.age<1/24?'within its first hour':offAfter(t)}.`;
+ else s=t.unk?`${on} and is trading ${ageStr(a)} later. With its liquidity unknown, SHED doesn't count it as still trading.`:`${on} and still trades ${ageStr(a)} later.`;
+ return `SHED's live check: ${s}`}
+// the line of context under the card, from the snapshot: what happened to the launches SHED followed on the same launchpad
+// in the period the scene shows (lpPeriod and countAt, as the closing sentence and edit 70 count them); for a token from no
+// launchpad SHED covers, every launch SHED followed (data-analyst's advice: "too young to tell" named when there are any)
+function chkCtx(t){if(!LIVE)return '';const q=lpPeriod(),id=t.lp.none?null:t.lp.id,{n,al,au,yn}=countAt(q.list,id,q.days);if(!n)return '';
+ const thin=SAMPLED>N0,pd=q.pd?q.pd.ph:`since ${dayOf(T00)}`,who=id?`${t.lp.name} ${n===1?'launch':'launches'}`:`${n===1?'launch':'launches'}`,
+  how=`${thin?'shown':'SHED followed'}${id?'':' on Solana launchpads'} ${pd}`;
+ if(n===1)return `The one ${who} ${how} ${yn?'is too young to tell':al?'still trades':au?'trades with liquidity unknown':'dropped off'}.`;
+ const parts=[`${al?fmt(al):'none'} still ${al===1?'trades':'trade'}`,au?`${fmt(au)} ${au===1?'trades':'trade'} with liquidity unknown`:'',yn?`${fmt(yn)} ${yn===1?'is':'are'} too young to tell`:''].filter(Boolean);
+ return `Of the ${fmt(n)} ${who} ${how}, ${parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0]}.`}
+// the scene holds a launch SHED follows: SHED's launches (a wallet's view goes back to them), its launchpad's gecko or every
+// launch, and a period that holds it (the shortest, as a ?t= link picks; the whole window's button is added if no period does), at the end
+// of the playback. Where its scale is then, from a frame drawn at once: 'lit' on the scene, 'under' a newer end in the pile, or
+// 'gone' with an end the ants carried off (the scene's own VIS); null if the scene doesn't hold it
+function sceneHold(m){const tk=ALL.find(t=>t.mint===m);if(!tk)return false;
+ if(LPV&&LPV!==tk.lp.id)lpPick(null);
+ const has=k=>k==='all'||tk.L>=WD0-PERIODS.find(x=>x.k===k).d-1e-9;
+ if(!has(PERD?PERD.k:'all')){const k=(PERIODS.find(x=>has(x.k))||{k:'all'}).k,per=$('#per');
+  if(k==='all'&&!per.querySelector('[data-p="all"]')){const b=document.createElement('button');b.type='button';b.dataset.p='all';b.textContent=`Since ${dayOf(T00)}`;b.setAttribute('aria-pressed','false');per.append(b)}
+  useData(...pickPeriod(k));const u=new URL(location.href);u.searchParams.set('p',k);history.replaceState(null,'',u.pathname+u.search+u.hash)}
+ started=true;playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();const i=toks.findIndex(t=>t.mint===m);if(i<0)return null;
+ if(!M)return 'lit';tailNow();pose();draw();return VIS[i]===1?'lit':VIS[i]===4?'gone':'under'}
+// the check's own lines under the picture: that it was checked live (how long ago: a reply can come from the server's cache),
+// whether its scale is lit, and the context line
+// (with reduced motion no ants come: an old end fades out where it lies)
+const CHKW={lit:'its scale is lit on the gecko',under:'its scale lies under a newer tail end in the pile',gone:RM?'its scale fell in an old tail end, gone from the scene':'its scale fell in a tail end the ants have since carried off'};
+function chkNote(t,lit){const el=$('#chk'),ago=Math.max(0,Math.round((Date.now()-t.chk.at)/60e3)),b=document.createElement('b'),cx=chkCtx(t);
+ b.textContent=`Checked live ${ago<2?'just now':`${ago} minutes ago`}.`;
+ el.replaceChildren(b,` ${lit?`SHED follows this launch: ${CHKW[lit]}. `:t.chk.inAll?'SHED follows this launch. ':''}${cx}`);el.hidden=false}
+async function openCheck(j){const m=String(j.token.m||j.address);
+ if(MODE==='wallet')backToSolana();
+ const lit=LIVE&&!!(j.followed&&j.followed.in_snapshot)?sceneHold(m):null;CKM=lit==='lit'?m:null;CKK=null;
+ const t=chkTok(j);cur=-1;CARD='token';CHK=t;dlg.setAttribute('aria-label','Token card, checked live');if(!dlg.open)opener=document.activeElement;
+ wst.textContent=`That's a token: ${cash(t.tick)}${t.lp.none?', not a launchpad launch SHED covers':` on ${t.lp.name}`}.${lit?` SHED follows it: ${CHKW[lit]}.`:''}`;
+ {const u=new URL(location.href);u.searchParams.set('t',m);history.replaceState(null,'',u.pathname+u.search+u.hash)}
+ const lp=loadLogo(t.img);
+ try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
+ if(CHK!==t)return;
+ const lg=await Promise.race([lp,new Promise(r=>setTimeout(()=>r(undefined),150))]);if(CHK!==t)return;
+ drawCard(t,lg||null);makePng();chkNote(t,lit);$('#copied').textContent='';if(!dlg.open)dlg.showModal();
+ if(lg===undefined)lp.then(im=>{if(im&&CHK===t&&dlg.open){drawCard(t,im);makePng()}})}
 /* ---------- the wallet card: the wallet's gecko at the end of its playback, its name and its counts ---------- */
 /* the gecko at the end of its playback, alone (no bark, pile, labels or band lines), drawn at SHOT px per scene unit on the
    stage canvas resized for the moment (as a window resize would), copied out trimmed to what was drawn, then the scene is
@@ -3990,12 +4074,12 @@ function drawGeckoCard(shot,pc={}){cwStart();
   setPost(sample?"Solana's long tail, drawn from SHED's made-up sample data. The real one is at the link."
    :`${k+yn<nn?"The long tail doesn't last long. ":''}${PH()?`${PERD.lead} on ${lpn||'Solana launchpads'}`:`On ${lpn||'Solana launchpads'}`}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${rest}`,shareUrl(null),!sample,false)}
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#vnote').hidden=true;$('#posebtn').hidden=true}
-async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
+async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';CHK=null;dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('600 36px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  // the card is every launchpad SHED follows, so a picked launchpad is set aside for the picture and put back after
  const f0=filter;filter=null;pileKey='';let shot;try{shot=geckoShot()}finally{filter=f0;pileKey=''}
  drawGeckoCard(shot);makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
-async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
+async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';CHK=null;dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  drawWalletCard(geckoShot(cardPose()));makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
 /* ---------- the still-trading list (design edit 16): the way into the cards without tapping a scale ----------
@@ -4571,6 +4655,14 @@ dlg.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.meta
 // Esc returns focus to what opened the card; a card opened from a scale or a ?t= link has no such control, so focus goes to the
 // scene's canvas (tabindex -1: focusable from here, never a tab stop), near the gecko (atomiquest, 6 Dec)
 dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.body&&o.isConnected&&typeof o.focus==='function')o.focus();else $('#cv').focus({preventScroll:true})});
+// a checked token's card closing (design edit 74; after the focus above): the address bar drops ?t=, and a lit scale gets a ring closing in on it; the scene is brought into view, as after
+// a wallet lookup; where it sits above the wallet check (one column), focus goes to it
+dlg.addEventListener('close',()=>{if(!CHK)return;CHK=null;$('#chk').hidden=true;$('#chk').replaceChildren();
+ {const u=new URL(location.href);u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+ if(!CKM||!toks.some(t=>t.mint===CKM))return;CKT=time;
+ const sr=$('#stat').getBoundingClientRect(),gr=stage.getBoundingClientRect();
+ if(sr.bottom<=gr.top+1){stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()});$('#cv').focus({preventScroll:true})}
+ else stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()})});
 // the card's buttons (design edits 13, 14 and 32): Share on X copies the picture and opens the post in one click; Copy image
 // copies it as a step people see, then they paste it into X themselves. Save image takes Copy image's place only where a
 // browser can't copy a picture. Phones get one Share, the system share sheet with the picture. Every message goes to the
@@ -4605,7 +4697,7 @@ dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.
   drawWalletCard(geckoShot(cardPose()));makePng();
   // design edit 42: the pose speaks for itself, so no visible line; screen readers still hear which pose (emptied first, so a repeat is announced)
   msg('');const pl=$('#poselive');pl.textContent='';setTimeout(()=>{pl.textContent=`Pose ${WPOSE+1} of ${POSES.length}.`},60)});
- $('#copyaddr').addEventListener('click',async()=>{const m=String(toks[cur]?.mint||'');if(!m)return;window.gcEvent&&window.gcEvent('copy-address');
+ $('#copyaddr').addEventListener('click',async()=>{const m=String((CHK||toks[cur])?.mint||'');if(!m)return;window.gcEvent&&window.gcEvent('copy-address');
   try{await navigator.clipboard.writeText(m);msg(`Address copied: ${short(m)}.`)}catch(e){msg(`Copying is blocked here. The address is ${m}.`)}})}
 
 
@@ -4949,9 +5041,11 @@ function wCut(cs,ok,j){const el=$('#wcut');WCUT=null;el.hidden=true;el.textConte
  el.textContent=head+tail+'.';el.hidden=false}
 function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  const now=Date.now(),ok=list.filter(x=>LPM[x.lp]&&Number.isFinite(+x.L));
+ // a pasted address the server told is a wallet (design edit 74: one box takes a wallet or a token); a connected one, as before
+ const said=!sample&&!own&&!!j&&j.kind==='wallet'&&!!j.kind_from&&j.kind_from!=='unknown';
  const capped=cnt&&cnt.total>cnt.checked?` (checked ${fmt(cnt.checked)} of its ${fmt(cnt.total)} token accounts, those ending in pump or bonk first)`:'';
  if(!ok.length){const why=j&&j.accounts&&j.accounts.capped==='size'?` This wallet has more token accounts than SHED can read at once, so only part of it was checked.`:j&&j.accounts&&j.accounts.read!==true?" SHED couldn't read this wallet's token accounts on Solana just now, so try again in a few minutes.":j&&j.degraded?' Some CoinGecko reads were slow, so try again in a few minutes.':'';
-  if(MODE==='wallet')backToSolana();$('#wfacts').hidden=true;$('#wres').hidden=true;wst.textContent=`No launchpad tokens found in ${short(addr)}${capped}.${why} Showing the launches SHED follows; try another wallet.`;return}
+  if(MODE==='wallet')backToSolana();$('#wfacts').hidden=true;$('#wres').hidden=true;wst.textContent=`${said?"That's a wallet: no":'No'} launchpad tokens found in ${short(addr)}${capped}.${why} Showing the launches SHED follows; try another wallet.`;return}
  // the scene spans at least 7 days (the playback and the timeline are built for days) and always ends now, so a token's
  // age (DAYS - L) is its real age: a young wallet's span starts before its first launch instead of running past now.
  // Design edit 52 (atomiquest, 6 Dec): it starts at the lookup's cut-off (capped.complete_since: every launchpad token found
@@ -4972,7 +5066,7 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  useData(ok.map(x=>{const L=(x.L-t0)/DAYMS,D=x.D==null||x.ny?Infinity:(x.D-t0)/DAYMS,t=mk(x,L,D,x.ny?L:Number.isFinite(D)?D:null);if(x.ny)t.ny=true;if(x.ck!=null)t.ck=x.ck;return t}),(now-t0)/DAYMS,t0);
  WPOSE=poseStart(sample?SAMPLE_MORPH:addr);
  wact.hidden=false;wHead();
- wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:`Showing wallet ${short(addr)}: ${ok.length===1?'one launchpad token':`${fmt(ok.length)} launchpad tokens`} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
+ wst.textContent=(sample?`Showing a sample wallet with ${ok.length} made-up launchpad tokens.`:said?`That's a wallet: ${short(addr)}, ${ok.length===1?'one launchpad token':`${fmt(ok.length)} launchpad tokens`} found${capped}.`:`Showing wallet ${short(addr)}: ${ok.length===1?'one launchpad token':`${fmt(ok.length)} launchpad tokens`} found${capped}.`)+` ${sample?'Sample gecko':WOWN?'Your gecko':'Its gecko'}: ${MORPH.name}.`;
  try{wFacts(j,ok,sample)}catch(e){$('#wfacts').hidden=true}
  $('#wres').hidden=$('#wfacts').hidden;{const t1=ok.length===1?'token':'tokens';$('#wrh').textContent=sample?`The sample wallet's launchpad ${t1}`:WOWN?`Your launchpad ${t1}`:`This wallet's launchpad ${t1}`}
  // where the sentence sits right above the scene (one column: phones and tablets), the result is the sentence and the gecko: bring
@@ -4982,16 +5076,23 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  if(sr.bottom<=gr.top+1){$('#stat').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});$('#cv').focus({preventScroll:true})}
  else stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()})}
 let LOOK=0;
-async function lookup(raw,own=false){
+// link: a ?t= link's token not in the snapshot, checked live (design edit 74)
+async function lookup(raw,own=false,link=false){
  const addr=String(raw||'').trim(),me=++LOOK;
- if(!addr){wst.textContent='Paste a Solana wallet address first, or connect a wallet.';return}
+ if(!addr){wst.textContent='Paste a Solana wallet or token address first, or connect a wallet.';return}
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)){wst.textContent="That doesn't look like a Solana address. Check it and try again.";return}
  if(navigator.onLine===false){wst.textContent="You seem to be offline. Check your connection and try again.";return}
- window.gcEvent&&window.gcEvent('wallet-lookup');
- wst.textContent='Growing a new tail… Reading the wallet and checking each token with CoinGecko usually takes under 30 seconds.';
+ window.gcEvent&&window.gcEvent(link?'token-link':'wallet-lookup');CKM=null;
+ // one box, a wallet or a token (design edit 74): which one is known only from the reply
+ wst.textContent=own?'Growing a new tail… Reading the wallet and checking each token with CoinGecko usually takes under 30 seconds.':link?'Checking this token live with CoinGecko and Solana…'
+  :'Growing a new tail… A token takes a few seconds; a wallet, each of its tokens checked with CoinGecko, usually under 30.';
  const ac=typeof AbortController==='function'?new AbortController():null,slow=setTimeout(()=>{if(me===LOOK)wst.textContent='Still checking. Wallets with many tokens take longer; this stops after about a minute.'},12000),stop=setTimeout(()=>ac&&ac.abort(),65000);
  try{const r=await fetch('/api/wallet?address='+encodeURIComponent(addr),ac?{signal:ac.signal}:{});let j=null;try{j=await r.json()}catch(e){}
   if(me!==LOOK)return;
+  // a token (design edit 74): its card, judged live; its plain errors as the server words them
+  if(j&&j.kind==='token'){if(r.ok&&j.token&&j.state){window.gcEvent&&window.gcEvent('token-check');openCheck(j);return}
+   wst.textContent=j.error?(/^(unknown_token|no_pool|no_own_pool)$/.test(j.code||'')?`That's a token. ${j.error}`:String(j.error)):"Couldn't read that token right now. Try again in a minute.";return}
+  if(link&&r.ok&&j){wst.textContent="The address in this link is a wallet, not a token. Check it here to see its gecko.";return}
   if(!r.ok||!j){wst.textContent=j&&j.error?String(j.error):r.status===404?OFFLINE:"Couldn't read that wallet right now. Try again in a minute.";demo.hidden=false;return}
   const cnt=Number.isFinite(j.checked)&&Number.isFinite(j.total)?{checked:j.checked,total:j.total}:null;
   showWallet(addr,Array.isArray(j.tokens)?j.tokens:[],false,own,cnt,j)}
@@ -5283,7 +5384,9 @@ const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage
 requestAnimationFrame(frame);
 {const q=new URLSearchParams(location.search).get('t'),i=q&&MINT_RE.test(q)?toks.findIndex(t=>t.mint===q):-1;
  if(i>=0){window.gcEvent&&window.gcEvent('token-link');started=true;playing=false;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();openCard(i);
-  dlg.addEventListener('close',()=>{const u=new URL(location.href);u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)},{once:true})}}
+  dlg.addEventListener('close',()=>{const u=new URL(location.href);u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)},{once:true})}
+ // a token not in the snapshot (design edit 74): checked live, as from the wallet box, its address in the box
+ else if(q&&MINT_RE.test(q)){addrEl.value=q;lookup(q,false,true)}}
 // the top bar marks the section in view (design edit 28): the last one whose top has passed a line a third of the way down
 // the screen below the bar; none while the gecko's first screen holds that line. Clicking a marked link still scrolls to it.
 {const navs=[...document.querySelectorAll('.bnav a[href^="#"]')],bar=$('#bar');let raf=0;

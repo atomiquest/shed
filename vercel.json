@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/wallet.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "data/snapshot.json"
     }
   },
   "crons": [

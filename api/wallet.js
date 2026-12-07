@@ -1,5 +1,10 @@
 // GET /api/wallet?address=<solana address>
-// Finds the launchpad tokens a wallet holds or has traded, and whether each is still trading, under the same rules
+// One address, a wallet or a token (design edit 74, 7 Dec). SHED reads the address's account on Solana first
+// (getAccountInfo, jsonParsed): a mint account of either token program (SPL Token or Token-2022) is a token, and gets
+// the token check (checkToken, below: one token judged live by SHED's rule, kind 'token'); anything else is a wallet,
+// as before (kind 'wallet'). Only when that read fails does CoinGecko decide: an address its tokens/multi lists is a
+// token (CoinGecko lists tokens, never wallets), any other a wallet.
+// For a wallet: finds the launchpad tokens it holds or has traded, and whether each is still trading, under the same rules
 // as the scene (scripts/fetch-snapshot.mjs). Runs on the server (Vercel), so the CoinGecko key never reaches the browser.
 //
 // Where the tokens come from (queue item 9, probe run 46999081087 on 2 Dec):
@@ -19,6 +24,12 @@
 
 import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX, PUBLIC_RPC, KEY_HELPERS } from '../lib/onchain-liquidity.js';
 import { poolRow, ownMarket, ownVolume, OWN_MARKET_RULE } from '../lib/own-market.js';
+import { readMints } from '../lib/onchain-mint.js';
+import { asCount, listedPool, warningFacts, warningSignsOf, infoSaid } from '../lib/warning-signs.js';
+import { unpackSnapshot } from '../lib/snapshot-format.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
 const CG = 'https://pro-api.coingecko.com/api/v3';
 const RPC = process.env.SOLANA_RPC_URL || PUBLIC_RPC; // can hold a key: never logged, never in a reply
@@ -26,6 +37,7 @@ const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQd
 // CoinGecko DEX ids. Bonk.fun ('letsbonk-fun') and StonkFun ('stonkfun') have their own ids; 'raydium-launchlab'
 // holds the other LaunchLab pools (docs/research/launchpads.md).
 const LAUNCHPADS = ['pump-fun', 'letsbonk-fun', 'stonkfun', 'raydium-launchlab', 'meteora-dbc', 'boop-fun'];
+const LAUNCHPAD_NAMES = { 'pump-fun': 'Pump.fun', 'letsbonk-fun': 'Bonk.fun', stonkfun: 'StonkFun', 'raydium-launchlab': 'Raydium LaunchLab', 'meteora-dbc': 'Meteora DBC', 'boop-fun': 'Boop.fun' };
 // Vanity mint suffixes. tokens/multi's top_pools does not list a graduated token's launch pool (0 of 26 checked,
 // data/coverage.json), so a graduated token is recognised by its suffix, by a trade of this wallet on its launch pool,
 // or not at all.
@@ -97,6 +109,10 @@ const LIMITS = {
   chain_list_ms: 3000,   // their pool lists from CoinGecko give up after this long
   chain_call_ms: 2500,   // one RPC call's timeout (one retry, in the module)
   chain_ms: 7000,        // the whole step, lists and price call included
+  // The token check (design edit 74):
+  kind_ms: 2500,         // the read on Solana that tells a token from a wallet (one call, one retry)
+  kind_cg_ms: 4000,      // CoinGecko's answer to the same question, asked only when that read failed
+  signs_ms: 6000,        // the warning signs' two reads (the mint account on Solana, CoinGecko's tokens/info), side by side
 };
 const CANDLE = 4 * 3600e3, WINDOW = 24 * 3600e3, HOUR = 3600e3, DAY = 24 * HOUR;
 
@@ -109,26 +125,35 @@ export default async function handler(req, res) {
   const key = process.env.COINGECKO_API_KEY;
   if (!key) return send(res, 500, { error: 'The server has no CoinGecko key set up yet.' });
 
+  // a reply kept: 15 minutes, or 2 for a degraded one and for a token check's "not found" (a launch can be minutes old)
   const hit = cache.get(address);
-  if (hit && Date.now() - hit.at < (hit.body.degraded ? 2 : 15) * 60e3) return send(res, 200, hit.body);
+  if (hit && Date.now() - hit.at < (hit.body.degraded || hit.body.code || (hit.status || 200) !== 200 ? 2 : 15) * 60e3) return send(res, hit.status || 200, hit.body);
 
   const t0 = Date.now();
   const ctx = { key, calls: 0, failed: {}, t0, deadline: t0 + LIMITS.total_ms, timing: {} };
+  let what = { kind: 'wallet' };
   try {
+    what = await addressKind(address, ctx);
+    if (what.kind === 'token') {
+      const { status, body } = await checkToken(address, ctx, what);
+      if (status === 200 || status === 404) cache.set(address, { at: Date.now(), status, body });
+      return send(res, status, body);
+    }
     const body = await lookup(address, ctx);
     if (!body) return send(res, 502, { error: "Couldn't read that wallet right now. Try again in a minute." });
-    cache.set(address, { at: Date.now(), body });
+    body.kind_from = what.from;
+    cache.set(address, { at: Date.now(), status: 200, body });
     send(res, 200, body);
   } catch (e) {
-    console.error('wallet lookup failed:', String(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 200));
-    send(res, 502, { error: "Couldn't read that wallet right now. Try again in a minute." });
+    console.error(`${what.kind} lookup failed:`, String(e?.message || e).replace(/https?:\/\/\S+/g, '[url]').slice(0, 200));
+    send(res, 502, what.kind === 'token' ? TOKEN_ERRORS.unreadable(address) : { error: "Couldn't read that wallet right now. Try again in a minute." });
   }
 }
 
 function send(res, status, body) {
   res.setHeader('Content-Type', 'application/json');
   // A reply cut short by slow or failed reads (degraded) is kept for 2 minutes only, so a retry can do better.
-  if (status === 200) res.setHeader('Cache-Control', body.degraded ? 's-maxage=120' : 's-maxage=900, stale-while-revalidate=3600');
+  if (status === 200) res.setHeader('Cache-Control', body.degraded || body.code ? 's-maxage=120' : 's-maxage=900, stale-while-revalidate=3600');
   res.status(status).send(JSON.stringify(body));
 }
 
@@ -449,6 +474,7 @@ async function lookup(address, ctx) {
   const unreadRpc = unread ? look.filter(c => c.rpc && !c.multi).length : 0;
   const tokens = judged.sort((a, b) => b.L - a.L);
   return {
+    kind: 'wallet', // design edit 74: the address is no mint account (kind_from says how that was told)
     address,
     checked: look.filter(c => c.rpc).length - unreadRpc, total: rpcMints.length, // token accounts' mints checked, of all (page: "checked N of M")
     tokens,
@@ -647,6 +673,7 @@ async function judge(t, ctx, now) {
     const at = Date.parse(p.attributes?.pool_created_at);
     if (Number.isFinite(at) && at <= created) { created = at; launchPool = p.attributes.address; }
   }
+  t.judgedLaunchPool = launchPool; // the token check reads its launch date's source and its curve's fee holder by it
   // Every pool that list names (letters and digits only: an address goes into a request path).
   const listed = (pools?.data || []).map(p => p?.attributes?.address).filter(a => typeof a === 'string' && /^[A-Za-z0-9]{8,64}$/.test(a) && !foreign.has(a));
   // A pool's candles: rows, [] if CoinGecko has none, null if the read failed.
@@ -744,4 +771,263 @@ async function judge(t, ctx, now) {
     ...(t.img ? { img: t.img } : {}),
     ...(t.cg ? { cg: t.cg } : {}),
   };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The token check (design edit 74, 7 Dec): one token address, judged live by SHED's rule, as a wallet's tokens are
+// ---------------------------------------------------------------------------------------------------------------
+//
+// What a check reads. On Solana: the address's account (addressKind), and for a token trading now its mint account
+// again through lib/onchain-mint.js (the warning sign authority) and its pools' reserves (chainStep, as above). From
+// CoinGecko, in this order (cg(), counted in calls):
+//   1. /onchain/networks/solana/tokens/multi/{mint}?include=top_pools  the token (name, symbol, logo, coin id, its
+//      24-hour volume) and its top pools; a token CoinGecko doesn't list is "unknown"
+//   2. /onchain/networks/solana/tokens/{mint}/pools  every pool CoinGecko lists for it (first page), asked beside 1:
+//      its launch pool and launch date, its own market (design edit 67) and the warning signs' trade counts
+//   3. /onchain/simple/networks/solana/token_price/{quote mints}  only when its own 24-hour volume is at the bar: the
+//      price of the quote token in its pools, for the reading on Solana
+//   4. /onchain/networks/solana/tokens/{mint}/ohlcv/hour?aggregate=4  its 4-hour candles (judge)
+//   5. /onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=4  up to 4 more, only for a token with more than one
+//      pool of its own (or with a 24-hour volume its candles don't back), as the scene reads them; and
+//      tokens/{mint}/ohlcv/day once, only for a token older than 1,000 candles that dropped off
+//   6. /onchain/networks/solana/tokens/{mint}/info  only for a token trading now: holders, for the warning signs
+// So 3 calls for a token that dropped off with one pool, 5 for one trading on its curve, 7 for one trading after it
+// left its curve (its curve and its new pool both read). At most 11 (no token chart at CoinGecko, so its launch and main
+// pools' candles are read, plus 4 more pools), and a call retried after a 429 or a 5xx counts again (cg(), up to 3
+// tries). When the read on Solana that tells a token from a wallet fails, call 1 is made first to decide, and reused.
+//
+// Its launchpad: the launchpad of a launchpad pool that CoinGecko names the token as the base of (its top pools or its
+// list; launchpad.from 'pool'), else a launchpad's vanity suffix (from 'suffix'), as the wallet lookup finds one; else
+// null: not a launchpad launch SHED covers, and it is still judged. Its launch date: that launch pool's creation
+// (launched.from 'launch_pool'), else the earliest creation of its own pools CoinGecko lists (from 'first_pool'; a
+// token with many pools may have older ones beyond the first page).
+//
+// state, from the judged token exactly as the page reads a snapshot token (index.html, notYet and the card's state):
+//   still_trading      rule B passes: D null, liquidity known (lq chain or pool)
+//   liquidity_unknown  trading at the bar, liquidity unknown (lq unknown): D null; SHED doesn't count it as still trading
+//   too_young          never had 24 hours at the bar (c 'Never really traded') and under a day old at the check
+//   dropped_off        anything else
+// followed: whether the token is one of the launches SHED follows, in data/snapshot.json of this deployment (the same
+// file the page loads), with its row there (i) and f (1 followed from birth, 2 backfilled). The registry
+// (data/registry.json) isn't deployed; a launch in it but not in the snapshot (outside the hourly sample) isn't shown.
+
+const NEVER_TRADED = 'Never really traded';
+const GT_POOL = 'https://www.geckoterminal.com/solana/pools/';
+const UTM = '?utm_source=shed&utm_medium=referral';
+// Plain errors, with kind 'token' and a code the page can tell apart.
+const TOKEN_ERRORS = {
+  unreadable: a => ({ kind: 'token', address: a, code: 'unreadable', error: "Couldn't read that token right now. Try again in a minute." }),
+  unknown: a => ({ kind: 'token', address: a, code: 'unknown_token', error: "CoinGecko has no data for this token yet, so SHED can't judge it. A token minutes old may not be listed yet." }),
+  noPool: a => ({ kind: 'token', address: a, code: 'no_pool', error: "CoinGecko lists no pool for this token, so SHED can't tell whether it trades." }),
+  noOwnPool: a => ({ kind: 'token', address: a, code: 'no_own_pool', error: "CoinGecko lists this token only as the price unit of other tokens' pools: it has no market of its own for SHED to judge." }),
+};
+const tokenMint = d => (typeof d?.attributes?.address === 'string' ? d.attributes.address : String(d?.id || '').replace(/^solana_/, ''));
+
+// The address's account on Solana: { ok: true, mint, program } or { ok: false } when the read failed. A mint account is
+// one owned by either token program that the RPC decodes as type 'mint'; where it sends the raw bytes instead (an
+// extension it can't decode), an 82-byte SPL Token account, or a Token-2022 account whose account-type byte (165) says
+// mint. No account at all (a wallet never funded) is no mint. The RPC URL can hold a key: never logged or returned.
+async function readAccountKind(address) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(RPC, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(LIMITS.kind_ms),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getAccountInfo', params: [address, { encoding: 'jsonParsed', commitment: 'confirmed' }] }),
+      });
+      if (!r.ok) { if (r.status === 429 || r.status >= 500) { await sleep(300); continue; } break; }
+      const j = await r.json();
+      if (j?.error || !j?.result || !('value' in j.result)) { await sleep(300); continue; }
+      const v = j.result.value;
+      if (v === null) return { ok: true, mint: false, program: null };
+      const program = v?.owner === TOKEN_PROGRAMS[0] ? 'token' : v?.owner === TOKEN_PROGRAMS[1] ? 'token-2022' : null;
+      if (!program) return { ok: true, mint: false, program: null };
+      let mint = false;
+      if (v.data && typeof v.data === 'object' && !Array.isArray(v.data)) mint = v.data.parsed?.type === 'mint';
+      else if (Array.isArray(v.data) && v.data[1] === 'base64' && typeof v.data[0] === 'string') {
+        const d = Buffer.from(v.data[0], 'base64');
+        mint = program === 'token' ? d.length === 82 : d.length === 82 || (d.length > 165 && d[165] === 1);
+      }
+      return { ok: true, mint, program: mint ? program : null };
+    } catch { /* a timeout or a network error: tried once more */ }
+  }
+  return { ok: false };
+}
+
+// 'token' or 'wallet', and how SHED told (from: 'solana', 'coingecko', or 'unknown' when neither could say: a wallet,
+// as before). multi: CoinGecko's reply when it decided, reused by checkToken.
+async function addressKind(address, ctx) {
+  const r = await readAccountKind(address);
+  if (r.ok) return r.mint ? { kind: 'token', from: 'solana', program: r.program } : { kind: 'wallet', from: 'solana' };
+  const j = await cg(ctx, 'tokens/multi', `/onchain/networks/solana/tokens/multi/${address}`, { include: 'top_pools' }, ctx.t0 + LIMITS.kind_cg_ms);
+  if (j && (j.data || []).some(d => tokenMint(d) === address)) return { kind: 'token', from: 'coingecko', program: null, multi: j };
+  // a wallet: the failed call is not the wallet's, so it doesn't mark the wallet's reply degraded
+  if (j === null) delete ctx.failed['tokens/multi'];
+  return { kind: 'wallet', from: j === null ? 'unknown' : 'coingecko' };
+}
+
+// The deployment's own snapshot (vercel.json includes data/snapshot.json with this function): mint -> its row, read
+// once per server instance. null when it can't be read (followed is then null: unknown).
+let follow;
+function followedOf(mint) {
+  if (follow === undefined) {
+    follow = null;
+    const paths = [];
+    try { paths.push(fileURLToPath(new URL('../data/snapshot.json', import.meta.url))); } catch { /* no file URL */ }
+    paths.push(join(process.cwd(), 'data', 'snapshot.json'));
+    for (const p of paths) {
+      try {
+        const s = unpackSnapshot(JSON.parse(readFileSync(p, 'utf8')));
+        if (!Array.isArray(s.tokens)) continue;
+        follow = { at: s.generated_at ?? null, rows: new Map(s.tokens.map((x, i) => [x.m, { i, f: x.f }])) };
+        break;
+      } catch { /* next path */ }
+    }
+  }
+  if (!follow) return null;
+  const x = follow.rows.get(mint);
+  return x ? { in_snapshot: true, i: x.i, f: x.f, snapshot_at: follow.at } : { in_snapshot: false, snapshot_at: follow.at };
+}
+
+// The state's name from a judged token (as the page reads it; see above).
+function stateOf(r, now) {
+  if (r.D === null) return r.lq === 'unknown' ? 'liquidity_unknown' : 'still_trading';
+  return r.c === NEVER_TRADED && now - r.L < DAY ? 'too_young' : 'dropped_off';
+}
+
+// The 24-hour trades of its own top pools (tokens/multi), for the warning signs only where its pool list gives none, as
+// the script's step 2 reads them: the trades added over the pools, and the pool with the most of them.
+function topTrades(objs, foreign) {
+  let trades = NaN, busy = null;
+  for (const p of objs) {
+    if (!p?.attributes?.address || foreign.has(p.attributes.address)) continue;
+    const tx = p.attributes.transactions?.h24;
+    if (tx && Number.isFinite(+tx.buys) && Number.isFinite(+tx.sells)) {
+      const n = +tx.buys + +tx.sells;
+      trades = (Number.isFinite(trades) ? trades : 0) + n;
+      if (!busy || n > busy.trades) busy = { trades: n, buyers: asCount(tx.buyers), sellers: asCount(tx.sellers), traders: asCount(tx.unique_traders) };
+    }
+  }
+  return { trades, busy };
+}
+
+// Returns { status, body }: 200 with the judged token, or 200 with a plain error and its code (no 404: a browser logs those as console errors) (unknown token, no pool, no pool of its
+// own), 502 when CoinGecko couldn't be read.
+async function checkToken(mint, ctx, what) {
+  const now = Date.now();
+  const multiP = what.multi ? Promise.resolve(what.multi) : cg(ctx, 'tokens/multi', `/onchain/networks/solana/tokens/multi/${mint}`, { include: 'top_pools' });
+  const listP = cg(ctx, 'token pools', `/onchain/networks/solana/tokens/${mint}/pools`);
+  const [multi, list] = await Promise.all([multiP, listP]);
+  const fail = (status, body) => ({ status, body: { ...body, kind_from: what.from, calls: ctx.calls, generated_at: new Date(now).toISOString() } });
+  if (multi === null) return fail(502, TOKEN_ERRORS.unreadable(mint));
+  const tok = (multi.data || []).find(d => tokenMint(d) === mint);
+  if (!tok) return fail(200, TOKEN_ERRORS.unknown(mint));
+
+  const included = new Map((multi.included || []).filter(x => x.type === 'pool').map(x => [x.id, x]));
+  const top = (tok.relationships?.top_pools?.data || []).map(ref => included.get(ref.id)).filter(p => p?.attributes?.address);
+  const listed = list && Array.isArray(list.data) ? list.data.filter(p => p?.attributes?.address) : [];
+  if (!top.length && !listed.length) return list === null ? fail(502, TOKEN_ERRORS.unreadable(mint)) : fail(200, TOKEN_ERRORS.noPool(mint));
+  const byAddr = new Map([...listed, ...top].map(p => [p.attributes.address, p]));
+  const dexOf = p => p?.relationships?.dex?.data?.id;
+
+  // its launch pool: the earliest launchpad pool that names it as the base (a launchpad pool quoted in it is another
+  // token's launch); else a vanity suffix; else none
+  const at = p => Date.parse(p?.attributes?.pool_created_at);
+  const lpPool = [...byAddr.values()].filter(p => LAUNCHPADS.includes(dexOf(p)) && sideOf(p, mint) === 'base')
+    .sort((a, b) => (Number.isFinite(at(a)) ? at(a) : Infinity) - (Number.isFinite(at(b)) ? at(b) : Infinity))[0] || null;
+  const suffix = SUFFIX.find(([s]) => mint.endsWith(s))?.[1] || null;
+  const lp = lpPool ? dexOf(lpPool) : suffix;
+
+  // its own market (design edit 67), from every pool known for it; its main pool: its own top pool with the most
+  // liquidity, else its own listed pool with the most (as the scene's ownPools)
+  const rowsTop = top.map(p => poolRow(p, mint)), rowsAll = [...rowsTop, ...listed.map(p => poolRow(p, mint))];
+  const own = ownMarket(rowsAll, { mint, launchPool: lpPool?.attributes?.address || null, launchpads: LAUNCHPADS });
+  const isOwn = p => !own.foreign.has(p.attributes.address);
+  const mineTop = top.filter(isOwn), mineAll = [...byAddr.values()].filter(isOwn);
+  if (!mineAll.length) return list === null ? fail(502, TOKEN_ERRORS.unreadable(mint)) : fail(200, TOKEN_ERRORS.noOwnPool(mint));
+  const main = (mineTop.length ? mineTop : mineAll).reduce((a, b) => ((+b.attributes.reserve_in_usd || 0) > (+a.attributes.reserve_in_usd || 0) ? b : a));
+  const created = Math.min(...mineAll.map(at).filter(Number.isFinite));
+  if (!Number.isFinite(created)) return fail(502, TOKEN_ERRORS.unreadable(mint));
+  const liq = +main.attributes.reserve_in_usd || 0;
+  const { lq } = judgeLiquidity({ reported: liq, unknownBelow: RULES.liquidity_unknown_below_usd, bar: RULES.alive_reserve_usd });
+  const vol24Token = parseFloat(tok.attributes?.volume_usd?.h24 ?? main.attributes?.volume_usd?.h24);
+  const vol24 = ownVolume(vol24Token, rowsAll, own.foreign);
+  const t = {
+    mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, img: imageUrl(tok.attributes?.image_url), cg: coinId(tok.attributes?.coingecko_coin_id),
+    main: main.attributes.address, mainDex: sideOf(main, mint) === 'quote' ? null : dexOf(main), launchPool: lpPool?.attributes?.address || null,
+    mainName: own.inverted.has(main.attributes.address) && typeof main.attributes.name === 'string' ? main.attributes.name.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 80) : null,
+    pools: mineAll.map(p => p.attributes.address).filter(isAddr),
+    rows: rowsTop, cq: own.curveQuote, foreign: own.foreign, vol24Token,
+    created, liq, lq, vol24,
+    stoppedNow: (lq === 'pool' && liq < RULES.alive_reserve_usd) || (Number.isFinite(vol24) && vol24 < RULES.volume_24h_usd),
+    // its pool list, already read (poolList() reuses it); a failed read is asked again by judge()
+    poolsP: list === null ? undefined : Promise.resolve(list),
+  };
+  ctx.timing.lookup_ms = Date.now() - ctx.t0;
+
+  // liquidity read on Solana when its own 24-hour volume may be at the bar, then its candles (as a wallet's tokens)
+  const onchain = atVolumeBar(t) ? await chainStep([t], ctx).catch(() => {
+    const run = { ...chainBlank(), error: true, at_volume_bar: 1, asked: 1, failed: 1 };
+    if (!t.chainJudged) chainJudge(t, { ok: false, reason: 'not read: the read on Solana stopped' }, run);
+    return run;
+  }) : chainBlank();
+  const r = await judge(t, ctx, now);
+  if (!r) return fail(502, { ...TOKEN_ERRORS.unreadable(mint), ...(Object.keys(ctx.failed).length ? { failed: ctx.failed } : {}) });
+  if (r.lq === 'chain' && Number.isFinite(t.liqCg)) r.rg = Math.round(t.liqCg); // CoinGecko's figure beside SHED's reading, as the snapshot's rg
+  ctx.timing.judged_ms = Date.now() - ctx.t0;
+
+  // warning signs, for a token trading now (still trading or liquidity unknown), as the scene's: its mint account on
+  // Solana and CoinGecko's tokens/info, side by side; facts, signs met (ws) and not measurable (wu); ws null = not checked
+  let signsRead = null;
+  if (r.D === null) {
+    const until = Math.min(ctx.deadline, Date.now() + LIMITS.signs_ms);
+    const launchPool = t.judgedLaunchPool || t.launchPool;
+    const [mints, info] = await Promise.all([
+      readMints({ fetch, rpcUrl: RPC, mints: [mint], pools: launchPool ? new Map([[mint, launchPool]]) : null, maxMints: 1, timeoutMs: LIMITS.chain_call_ms, deadline: until }).catch(() => null),
+      cg(ctx, 'token info', `/onchain/networks/solana/tokens/${mint}/info`, {}, until),
+    ]);
+    const m = mints?.results?.get(mint);
+    signsRead = { mint_account: m?.ok ? 'read' : 'failed', info: info === null ? 'failed' : info === NONE ? 'none' : 'read' };
+    const a = info && info !== NONE ? info.data?.attributes : null;
+    if (a && typeof a === 'object' && infoSaid(a)) {
+      const fin = (t.poolsP ? await t.poolsP.catch(() => null) : null);
+      const { trades, busy } = topTrades(top, t.foreign);
+      const facts = {
+        listed: fin && Array.isArray(fin.data) ? fin.data.map(p => listedPool(p, mint)) : null, foreign: t.foreign,
+        trades24: trades, busiest: busy, liq: t.liq, v24: r.v24, lq: t.lq,
+      };
+      const w = warningFacts(facts, a, now, { mint: new Map(), freeze: new Map() }, m);
+      const { ws, wu } = warningSignsOf(w);
+      Object.assign(r, { w, ws, ...(wu.length ? { wu } : {}) });
+    } else r.ws = null;
+  }
+
+  const lpOut = lp ? { id: lp, name: LAUNCHPAD_NAMES[lp] || lp, from: lpPool ? 'pool' : 'suffix' } : null;
+  const mainObj = r.p ? byAddr.get(r.p) : null;
+  const body = {
+    kind: 'token',
+    address: mint,
+    kind_from: what.from,           // 'solana': its mint account; 'coingecko': that read failed and CoinGecko lists it as a token
+    token_program: what.program,    // 'token' (SPL Token), 'token-2022', or null when CoinGecko told
+    state: stateOf(r, now),         // still_trading, liquidity_unknown, too_young or dropped_off (SHED's labels)
+    token: r,                       // the card: a snapshot token's fields, with L, D and S in ms (as a wallet's tokens)
+    launchpad: lpOut,               // null: not a launchpad launch SHED covers (still judged)
+    launched: { at: r.L, from: t.judgedLaunchPool ? 'launch_pool' : 'first_pool' },
+    main_pool: r.p ? {
+      address: r.p, dex: dexOf(mainObj) || null,
+      ...(typeof mainObj?.attributes?.name === 'string' ? { name: mainObj.attributes.name.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 80) } : {}),
+      url: GT_POOL + r.p + UTM,
+    } : null,
+    liquidity: { usd: r.r, source: r.lq === 'chain' ? 'solana' : r.lq === 'pool' ? 'coingecko' : 'unknown', ...(r.lqw ? { why: r.lqw } : {}), ...(Number.isFinite(r.rg) ? { coingecko_usd: r.rg } : {}) },
+    signs: r.D === null ? { checked: Array.isArray(r.ws), met: r.ws || [], unmeasured: r.wu || [], ...signsRead } : null,
+    followed: followedOf(mint),
+    onchain,
+    calls: ctx.calls,
+    ...(Object.keys(ctx.failed).length ? { failed: ctx.failed } : {}),
+    degraded: Object.keys(ctx.failed).length > 0 || (r.D === null && !Array.isArray(r.ws)),
+    rules: RULES,
+    generated_at: new Date(now).toISOString(),
+    ms: Date.now() - ctx.t0,
+    timing: ctx.timing,
+  };
+  return { status: 200, body };
 }

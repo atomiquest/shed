@@ -173,6 +173,53 @@ The run made 10,250 CoinGecko calls (`data/sample-30day.json`).
 | `/simple/price?ids=solana&vs_currencies=usd` | The dollar value of the SOL in the stopped tokens' accounts |
 
 In the last wallet probe (3 Dec), six lookups made 2 to 50 CoinGecko calls each. A lookup checks at most the 40 newest launchpad tokens plus 20 older ones that may still be trading, so a big wallet answers in about 20 seconds. Whatever it couldn't cover is listed on the page under "Not complete".
+### The token check
+
+"Check your wallet" takes a token's address as well as a wallet's (design edit 74, 7 Dec). The same function, `api/wallet.js`, answers both, and it decides which from Solana, not from the address's look: it reads the address's account (`getAccountInfo`, parsed). An account that the SPL Token or Token-2022 program owns and that is a mint is a token; anything else, including an address with no account at all, is a wallet, looked up as above. Only when that read fails does CoinGecko decide: an address `tokens/multi` lists is a token (CoinGecko lists tokens, never wallets), any other a wallet.
+
+A token is judged live, by the rule the scene uses and the wallet lookup uses for a wallet's tokens, in this order:
+
+1. **Its own market** (design edit 67, "Its own market" below). From its top pools and the pools CoinGecko lists for it, SHED keeps only the pools that are its own. A token CoinGecko lists only as the price unit of other tokens' pools has no market of its own: the check says so and judges nothing.
+2. **Its main pool** is its own pool with the most liquidity, and its 24-hour volume is CoinGecko's figure for the token less the volume of the other tokens' markets.
+3. **Liquidity read on Solana.** When that volume is at the bar, SHED reads every pool of its own on Solana, as for the scene ("Liquidity read on Solana" below). A failed read is "liquidity unknown", never a pass.
+4. **Rule B** on its 4-hour candles, the same code as a wallet's tokens: when it last had $5,000 traded in 24 hours, and whether its liquidity holds $5,000 now.
+5. **Warning signs**, only for a token trading now, by the same code as the scene (`lib/warning-signs.js`): its mint account read on Solana (`lib/onchain-mint.js`) and CoinGecko's holder count. They never change the state.
+
+The result is one of four states, SHED's labels, read from the judged token exactly as the page reads a token in the snapshot:
+
+- **still trading**: rule B passes, with liquidity known;
+- **liquidity unknown**: trading at the bar, but SHED couldn't read its liquidity, so it doesn't count it as still trading;
+- **too young to tell**: under a day old at the check, and its trading hasn't reached $5,000 in 24 hours yet;
+- **dropped off**: anything else.
+
+It also gives the token's launchpad and launch date where CoinGecko's pools show them: a launchpad pool that names the token as its base is its launch pool, and that pool's creation is its launch date. A token with no such pool but a launchpad's vanity suffix (`pump`, `bonk`, `boop`) is counted as that launchpad's, as in the wallet lookup, and its launch date is then the earliest of its own pools CoinGecko lists. A token with neither is "not a launchpad launch SHED covers" and is still judged; for a token with many pools that date is only the earliest on CoinGecko's first page of 20.
+
+Whether SHED follows it comes from `data/snapshot.json` of the same deployment, the file the page loads (`vercel.json` ships it with the function): its row there, and whether it was followed from birth. `data/registry.json` is not deployed, so a launch SHED follows but doesn't show (beyond the hourly sample) reads as not followed. The live check can differ from the snapshot's verdict on the same token, since it is newer.
+
+CoinGecko calls a check makes, cached like a wallet (15 minutes, 2 when a read failed or the token wasn't found):
+
+| Endpoint | When |
+|---|---|
+| `/onchain/networks/solana/tokens/multi/{address}?include=top_pools` | Always: the token, its 24-hour volume and its top pools. Not listed: "CoinGecko has no data for this token yet" |
+| `/onchain/networks/solana/tokens/{address}/pools` | Always, beside the first: every pool CoinGecko lists for it (its launch pool, its own market, the signs' trade counts). No pool at all: "CoinGecko lists no pool for this token" |
+| `/onchain/simple/networks/solana/token_price/{addresses}` | When its volume is at the bar and a pool read on Solana holds a balance: the quote token's price |
+| `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4` | Always: its candles |
+| `/onchain/networks/solana/pools/{address}/ohlcv/hour?aggregate=4` | Up to 4, for a token with more than one pool of its own (or a 24-hour volume its candles don't back), and its launch and main pools' first where CoinGecko has no token chart; `/ohlcv/day` once for a dropped-off token older than 1,000 candles |
+| `/onchain/networks/solana/tokens/{address}/info` | For a token trading now: holders, for the warning signs |
+
+So 3 calls for a token that dropped off with one pool, 5 for one trading on its curve, 7 for one trading after it left its curve. At most 11, for a token CoinGecko has no token chart for and with several pools, and a call retried after a rate limit or a server error counts again. On Solana: one `getAccountInfo`, and for a token at the bar or trading now the same `getMultipleAccounts` reads as the scene's. The CoinGecko key and the RPC URL stay on the server; neither is ever in a reply or a log.
+
+On the page (`index.html`, `openCheck`), a token's reply opens the same card as a scale's, drawn from the reply alone:
+
+- **As checked, not as of the snapshot.** Its age, its state's pose and its words are worked out at the check's time (`generated_at`), and its chart is daily volume, as for a wallet's tokens. The picture's footer gives the check's time ("checked live 7 Dec, 16:12 UTC"), since a picture travels alone; under the card, "Checked live just now" (or how many minutes ago, for a reply the server kept). A drop-off for liquidity alone is dated at the check, as for a wallet.
+- **Its launchpad**, or "Not a launchpad launch SHED covers" with the date of its first pool on CoinGecko. Warning signs as on every card, for a token trading now.
+- **One line of context**, from the snapshot, by the code the closing sentence uses (`countAt` over the period the scene shows): of the launches SHED followed on the same launchpad in that period, how many still trade, how many trade with liquidity unknown and how many are too young to tell. For a token from no launchpad SHED covers, the same over every launch SHED followed. The line describes those launches, not this token.
+- **A launch SHED follows** (in the snapshot's scene) gets a ring and its ticker round its scale, wherever the snapshot put it: on the back or in the tail. The scene goes to the end of its playback, in a period and on a gecko that hold it, as a `?t=` link does. Where the ants have carried its tail end off, or a newer end covers it in the pile, the line says so instead. The scale shows the snapshot's verdict; the card shows the live one, and the two can differ.
+- **`?t=<mint>`** stays in the address bar while the card is open. A link to a token SHED follows opens its card from the data, as before; a link to any other token runs the live check.
+- **Errors** are the server's own plain words, after "That's a token." where the address is a token CoinGecko can't judge; nonsense input keeps the wallet lookup's message.
+- **The post** reads "SHED's live check: …" and describes what happened, never what to do.
+
+Tested with stand-ins for CoinGecko and the RPC (`scripts/token-check.test.mjs`, in `npm test`): a token still trading, one that dropped off, one too young to tell, one with liquidity unknown, one not from a launchpad, one that is only another token's quote (with and without a pool of its own), a wallet, a read on Solana that fails, and nonsense input. The page was tried against the same replies, served from a local stand-in for the function (never committed). Not yet tried against the live API from the deployed function.
 
 ### Token logos
 
@@ -314,6 +361,7 @@ This is the README's former "How Solana is used" in full; the README keeps a sho
 - **Pool reserves, read from Solana accounts.** For every token that meets the trading bar, whatever liquidity CoinGecko reports for it, the data job and the wallet lookup read the token's pools on Solana themselves (`lib/onchain-liquidity.js`, RPC `getMultipleAccounts`): the curve of Pump.fun, Raydium LaunchLab or Meteora DBC, or the pool account of Meteora DAMM v2, PumpSwap or Raydium CPMM, its vault token accounts and the quote token's mint, each checked against the layout before a number is taken (a Pump.fun curve quoted in SOL holds the SOL in its own account). That reading is the liquidity rule B uses for the token ("Liquidity read on Solana", above). On 4 Dec the 24 tokens it was built for took 2 RPC calls to read (55 pool accounts, then 31 pools' vaults and the SOL mint). The module never logs or returns the RPC URL, and an error names only the RPC method and a short reason.
 - **Pools as they were at a launch's 24-hour mark.** For every launch that traded for a day (and at 7 and 30 days), the data job rebuilds its pools' balances at the mark from Solana transactions (`lib/onchain-marks.js`: `getSignaturesForAddress`, `getTransaction` with `maxSupportedTransactionVersion` 1, `getBlockTime` and `getBlock` to find a block at the mark, `getMultipleAccounts` for the pools now), including the curve programs' own trade events for the exact reserve. A launch under $5,000 at its mark did not last to it ("Liquidity at the 24-hour mark", above). The script never prints the RPC URL, which holds a key.
 - **Mint accounts, for the authority sign.** For every token still trading, the data job reads its mint account on Solana (`lib/onchain-mint.js`, RPC `getMultipleAccounts` with `jsonParsed`, 100 mints a call): the mint and freeze authority and the Token-2022 extensions that let someone tax, block or take transfers (see "Warning signs"). For a transfer fee Raydium LaunchLab's program holds on the curve, it also reads the token's launch pool and its platform config (`getMultipleAccounts`, two calls at most per 100 such tokens), to see whose the fee setting becomes after the curve. The census script reads them the same way. The wallet lookup shows no warning signs and doesn't read them.
+- **A token or a wallet.** The address pasted in "Check your wallet" is read on Solana first (`getAccountInfo`, parsed): a mint account of the SPL Token or Token-2022 program is a token, which SHED checks on its own ("The token check" above); anything else is a wallet. For a token trading now, its mint account is read again for the authority sign (`lib/onchain-mint.js`).
 - **Wallet connect.** "Connect wallet" uses the Solana wallet the browser injects (Phantom, Solflare, Backpack, or any wallet that provides `window.solana`) and asks only for its public address. Visitors can also paste any address. SHED never asks a wallet to sign a message or a transaction: the lookup is read-only.
 - **Token accounts.** The server reads the wallet's token accounts from Solana RPC (`getTokenAccountsByOwner`, for both the Token and Token-2022 programs): every token it holds, the empty accounts of tokens it sold down to zero, and the lamports in each account. It is the fallback when CoinGecko's wallet endpoints fail, and the source of the SOL locked as rent deposits in the accounts of tokens that stopped trading, which closing those accounts would return. SHED only reports it; it doesn't close anything. The read stops at about 40,000 accounts. The live site uses Helius through `SOLANA_RPC_URL`; without it, the public mainnet RPC.
 
@@ -321,15 +369,16 @@ This is the README's former "How Solana is used" in full; the README keeps a sho
 
 ```
 index.html                       the page: top bar, gecko and timeline, wallet check and view, "What SHED found", survival by launchpad (two tabs), "How we count" folds, "Built with" footer, token cards
-api/wallet.js                    serverless wallet lookup (Solana RPC + CoinGecko)
+api/wallet.js                    serverless wallet lookup and token check, one address either way (Solana RPC + CoinGecko)
+lib/warning-signs.js             the warning signs' facts and rule, shared by the data script and the token check
 lib/onchain-liquidity.js         pool reserves read from Solana accounts, shared by the data script and the wallet lookup
 lib/onchain-marks.js             pool reserves rebuilt as they were at a launch's 24-hour, 7-day and 30-day marks (data script only)
-lib/onchain-mint.js              mint accounts read on Solana for the authority warning sign (the data script and the census script)
+lib/onchain-mint.js              mint accounts read on Solana for the authority warning sign (the data script, the census script and the token check)
 lib/launchpad-accounts.js        the launchpads' own accounts that hold a transfer fee's setting, each proved on Solana (read by lib/onchain-mint.js)
 api/refresh.js                   the data refresh's backup trigger, called by Vercel's hourly cron
 api/logo.js                      same-origin copy of a token's logo (CoinGecko and GeckoTerminal image hosts only), so the card can be saved as a picture
 api/info.js                      read-only lookup of CoinGecko's info on one token; not called by the page
-vercel.json                      gives the wallet function up to 60 seconds, and sets the hourly cron for api/refresh.js
+vercel.json                      gives the wallet function up to 60 seconds and ships data/snapshot.json with it, and sets the hourly cron for api/refresh.js
 assets/GT-Lockup-1.svg           official GeckoTerminal lockup (Brand Kit), used for attribution; never modified
 assets/og-image.png              the link preview: the plain gecko and the wordmark, no figures
 scripts/fetch-snapshot.mjs       builds data/snapshot.json and data/registry.json from the CoinGecko API (and pool reserves from Solana RPC)
