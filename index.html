@@ -66,7 +66,7 @@ const SPECIES={
   // own shade, 15.2 or more from the pale and the tail bands; in greyscale 1.25:1 lighter than its shade, 1.46:1 or more from the
   // pale and 2.97:1 or more from the red; motif: a pair's orange heart and the full mark's gold heart, with the two reds above; tailBands: the dead in the tail, banded by the day they dropped off (the pale, a lighter and
   // a darker one; each at least 1.54:1 from the skin in greyscale, as the pale's shade needs 1.35:1)
-  fresh:['#7EBA8E','#74AF83','#69A378'],motif:{orange:'#E0661A',gold:'#F2B82E'},tailBands:['#CDD68F','#E4E8B6','#B4C46B'],
+  fresh:['#5F8A03','#5A8600','#578200'],motif:{orange:'#E0661A',gold:'#F2B82E'},tailBands:['#CDD68F','#E4E8B6','#B4C46B'],
   // a dropped tail end is dead all over (qa, 4 Dec): its skin (every scale of it that holds no token: the ones its outline cuts,
   // and in a wallet's the scales between the patches) and the line between its scales and its outline. A dull khaki, 3:1
   // darker than either pale and never the living green, so it is neither a token nor live skin
@@ -1586,7 +1586,7 @@ function morphName(){if(MODE!=='wallet'||!MORPH)return null;const tags=[MORPH.ra
    cards draw the one on screen (tokenShot).
    Red, pale and the pairs read on every common base as on the classic (red 2.40:1 or more in greyscale, the classic 2.35:1).
    Only bases where the classic's fresh greens stayed 15 or more from all three skin shades are drawn (VG_BASES, edit 58; moss,
-   fern, sage and jade are not). Since design edit 61 a morph's fresh skin is a lighter tone of its own scales (freshOf) */
+   fern, sage and jade are not). Since design edit 61 a morph's fresh skin is a darker tone of its own scales (freshOf) */
 const VG_CLASSIC=1/4,VG_FORCE=new URLSearchParams(location.search).get('gecko')==='classic',
  VG_BASES=['olive','lime','lavender','electric','bluegrey','golden','tan','charcoal','black'];
 // not: the gecko on screen, never drawn again (null: the classic, so a morph)
@@ -1596,17 +1596,16 @@ function visitGecko(not){if(not!==null&&Math.random()<VG_CLASSIC)return null;
 let VG_FIRST=true;try{VG_FIRST=localStorage.getItem('shed-visited')!=='1';localStorage.setItem('shed-visited','1')}catch(x){}
 // a first visit: the classic; from the second, a morph (visitGecko(null): never the classic, nothing to avoid)
 let VISIT_MORPH=VG_FORCE||VG_FIRST?null:visitGecko(null);MORPH=VISIT_MORPH;
-// fresh skin (design edit 61, atomiquest, 7 Dec: plain, a slightly lighter tone of the same scales, so the back reads as one
-// skin): a launch not at the bar yet on scale z. The classic's own three (P.fresh, by the scale's shade); on a morph (the visit's
-// gecko and a wallet's) a lighter tone of the very scale it sits on (freshOf); a launchpad's gecko, its own shade a quarter of
+// fresh skin (design edit 61, atomiquest, 7 Dec: plain, a slightly darker tone of the same skin, the same hue, so the back reads
+// as one skin): a launch not at the bar yet on scale z. The classic's own three (P.fresh, by the scale's shade: freshOf's rule on
+// the olive, written out); on a morph (the visit's gecko and a wallet's) a darker tone of the very scale it sits on (freshOf); a launchpad's gecko, its own shade a quarter of
 // the way to white (it carries no tokens since edit 59)
 const FRESH=new Map();
 function freshCol(z){const m=MORPH;if(!m)return P.fresh[TSH[z]%3];if(m.ix&&m.ix.light!==undefined)return freshOf(SKC[TSH[z]]);
  const c=SKC[TSH[z]];let f=FRESH.get(c);if(!f)FRESH.set(c,f=mixHex(c,'#FFFFFF',.25));return f}
-// the lighter tone of a skin colour (found once a colour): the nearest to it (CIEDE2000, a turn of hue counting a little extra) that
-// is lighter, at least FR.own from it so the launches not at the bar yet still read, FR.cg from CoinGecko's #8DC63F, FR.pale from
-// the pale, its shade and the tail's bands, and FR.grey darker than the pale in greyscale, so it is never taken for a dead scale
-const FR={own:10,cg:15.5,pale:15,grey:1.15},LABS=new Map();
+// the fresh tone of a skin colour on gecko m (found once a colour; atomiquest, 7 Dec: a touch DARKER, the same hue, so the back
+// reads as one skin; far from CoinGecko's green and the pale by being darker)
+const FR={under:2.5,step:1.5,deep:5,cg:15.5,pale:15},LABS=new Map();
 const lab=h=>{let o=LABS.get(h);if(o)return o;const [r,g,b]=rgb(h).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,
  X=f((.4124*r+.3576*g+.1805*b)/.95047),Y=f(.2126*r+.7152*g+.0722*b),Z=f((.0193*r+.1192*g+.9505*b)/1.08883);o=[116*Y-16,500*(X-Y),200*(Y-Z)];LABS.set(h,o);return o};
 function labHex(L,A,B){const fy=(L+16)/116,fx=fy+A/500,fz=fy-B/200,fi=t=>t**3>.008856?t**3:(t-16/116)/7.787,X=fi(fx)*.95047,Y=fi(fy),Z=fi(fz)*1.08883;let out='#';
@@ -1617,12 +1616,18 @@ function de00(p,q){const [L1,a1,b1]=p,[L2,a2,b2]=q,r=Math.PI/180,C1=Math.hypot(a
  let hb=h1+h2;if(c1*c2)hb=Math.abs(h1-h2)<=180?hb/2:hb<360?(hb+360)/2:(hb-360)/2;
  const T=1-.17*Math.cos((hb-30)*r)+.24*Math.cos(2*hb*r)+.32*Math.cos((3*hb+6)*r)-.2*Math.cos((4*hb-63)*r),th=30*Math.exp(-(((hb-275)/25)**2)),c7=cb**7,RC=2*Math.sqrt(c7/(c7+25**7)),
  SL=1+.015*(Lb-50)**2/Math.sqrt(20+(Lb-50)**2),SC=1+.045*cb,SH=1+.015*cb*T,RT=-Math.sin(2*th*r)*RC;return Math.sqrt((dL/SL)**2+(dC/SC)**2+(dH/SH)**2+RT*(dC/SC)*(dH/SH))}
-function freshOf(h){let f=FRESH.get('o'+h);if(f)return f;const s=lab(h),Ls=s[0],Cs=Math.hypot(s[1],s[2]),hs=Math.atan2(s[2],s[1]),cg=lab('#8DC63F'),pl=[P.pale,P.paleShade,...P.tailBands].map(lab),Yp=((lab(P.pale)[0]+16)/116)**3;
- let best=null,bs=1e9,back=null,bm=-1e9;
- for(let dL=2;dL<=30;dL++)for(const cf of [1,.9,.8,.7,.6,.5])for(const dh of [0,8,-8,16,-16,24,-24,32,-32]){const L=Ls+dL;if(L>96)continue;const a=hs+dh*Math.PI/180,x=labHex(L,Cs*cf*Math.cos(a),Cs*cf*Math.sin(a));if(!x)continue;
-  const q=lab(x),dO=de00(q,s),m=Math.min(dO-FR.own,de00(q,cg)-FR.cg,Math.min(...pl.map(z=>de00(q,z)))-FR.pale,30*((Yp+.05)/(((q[0]+16)/116)**3+.05)-FR.grey));
-  if(m>=0){const sc=dO+.5*Math.abs(dh)+6*(1-cf);if(sc<bs){bs=sc;best=x}}else if(m>bm){bm=m;back=x}}
- f=best||back||h;FRESH.set('o'+h,f);return f}
+function freshOf(h,m=MORPH){const b=m?m.cols.slice(0,3):P.scales,key='o'+h+'|'+b.join();let f=FRESH.get(key);if(f)return f;
+ const s=lab(h),Cs=Math.hypot(s[1],s[2]),hs=Math.atan2(s[2],s[1]),cg=lab('#8DC63F'),pl=[P.pale,P.paleShade,...P.tailBands].map(lab),bi=b.indexOf(h),
+  dk=lab(b.reduce((x,y)=>lab(y)[0]<lab(x)[0]?y:x)),ref=bi>=0?dk:s,need=bi>=0?FR.under+FR.step*bi:FR.deep;
+ // a base shade: under the gecko's darkest shade by FR.under, then FR.step more a shade (CIEDE2000, so a dark skin gets as clear
+ // a step as a light one), so a young launch is darker than any ordinary scale; any other colour on the back: FR.deep deeper than
+ // itself. Deeper still, if need be, to keep FR.cg from CoinGecko's #8DC63F and FR.pale from the pale, its shade and the tail's
+ // bands; the hue kept, the chroma eased only to stay in gamut
+ let L=Math.min(s[0],dk[0]+(bi>=0?0:99)),part=null,bd=-1;f=null;
+ for(;L>1&&!f;L-=.25)for(const cf of [1,.97,.94,.9,.85,.8,.7]){const x=labHex(L,Cs*cf*Math.cos(hs),Cs*cf*Math.sin(hs));if(!x)continue;const q=lab(x);
+  if(de00(q,cg)>=FR.cg&&Math.min(...pl.map(z=>de00(q,z)))>=FR.pale){const d=de00(q,ref);if(d>=need)f=x;else if(d>bd){bd=d;part=x}}break}
+ // (near black, where no darker tone is that far below: the deepest there is)
+ f=f||part||h;FRESH.set(key,f);return f}
 const STD_LOOK={limb:P.limb,pad:P.pad,lid:P.scales[0],orbit:P.scales[1],ring:null,dark:false,line:P.tileLine,edge:P.outline,limbEdge:P.limbEdge,band:P.band,warn:P.warn},look=()=>MORPH?MORPH.look:STD_LOOK;
 function paintMorph(){
  const m=MORPH;SKC=m?m.cols:P.scales;if(!m)return;if(m.paint)return m.paint();
@@ -3307,7 +3312,7 @@ const tokPose=t=>{const st=t.D<=(t.series?DAYS:T)?'dead':t.ny?'ny':t.unk?'unk':'
 // scales, and whether it is dark (a dark skin wears the bright red as the fill, as on the scene)
 const vSkin=()=>{const v=VISIT_MORPH;return v?{cols:v.cols,line:v.look.line,dark:v.look.dark}:{cols:P.scales,line:P.tileLine,dark:false}};
 // the visit gecko's fresh skin on a card: a lighter tone of its middle shade (the classic's own fresh green)
-const vFresh=()=>VISIT_MORPH?freshOf(VISIT_MORPH.cols[0]):P.fresh[0];
+const vFresh=()=>VISIT_MORPH?freshOf(VISIT_MORPH.cols[0],VISIT_MORPH):P.fresh[0];
 function markFace(c,t,logo=false){const V=vSkin(),f=patFam(VISIT_MORPH),[s,g]=patStep(Math.max(0,((t.series?DAYS:T)-t.L)*24)),sh=PAT.at(f,s),
   S3=Math.sqrt(3),r=mul(hsh('shed-card-face|'+t.mint)*4294967296|0),on=new Map();
  // (the scales sized so the family's full mark fits the face, which is 121 to a point, a little clear of its rim, so a younger mark
@@ -4700,7 +4705,7 @@ function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another 
 function vgLine(){const nm=VISIT_MORPH?VISIT_MORPH.plain:'Giant day gecko',lo=nm.charAt(0).toLowerCase()+nm.slice(1);$('#vg').hidden=MODE==='wallet';
  $('#vgn').textContent=`Today's gecko: ${/^[aeiou]/i.test(lo)?'an':'a'} ${lo}.`;
  // the legend's swatches sit on this gecko's skin (a wallet's view keeps them as they were)
- const lg=$('#vg+.legend').style;if(MODE!=='wallet'&&VISIT_MORPH){lg.setProperty('--skin',VISIT_MORPH.cols[1]);lg.setProperty('--fresh',freshOf(VISIT_MORPH.cols[1]))}else{lg.removeProperty('--skin');lg.removeProperty('--fresh')}}
+ const lg=$('#vg+.legend').style;if(MODE!=='wallet'&&VISIT_MORPH){lg.setProperty('--skin',VISIT_MORPH.cols[1]);lg.setProperty('--fresh',freshOf(VISIT_MORPH.cols[1],VISIT_MORPH))}else{lg.removeProperty('--skin');lg.removeProperty('--fresh')}}
 function vgSet(m){VISIT_MORPH=m;TSHOT.clear();if(MODE!=='wallet'){MORPH=m;if(TSH.length===tileN&&tileN){const R2=mul(91);for(let q=0;q<tileN;q++)TSH[q]=R2()*3|0;paintMorph();SKV++;LEGC.length=0;pileKey=''}}vgLine()}
 vgLine();$('#vgb').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('another-gecko');vgSet(visitGecko(VISIT_MORPH));$('#vglive').textContent=$('#vgn').textContent;
  const u=new URL(location.href);if(u.searchParams.has('gecko')){u.searchParams.delete('gecko');history.replaceState(null,'',u.pathname+u.search+u.hash)}});
