@@ -79,10 +79,11 @@ const SPECIES={
   // scales: one skin, snout to tail tip; grad: a gradient along the body instead, [where (0 the snout, 1 the tail's tip), its
   // three shades], mixed between the stops; head: the head's own shades, to the neck (white or light only where no token
   // sits; headTo 'hips': the whole body, the tail keeping the skin; split: the head's shades from the snout to this share of
-  // the whole length, tail included, the skin from there to the tip, and each leg as where it joins); limbs: the legs' and feet's own shades, front: on the
+  // the whole length, tail included, or with 'trunk' to halfway between the front and hind legs (design edit 69), the skin
+  // from there to the tip, on a clean straight line across, and each leg as where it joins); limbs: the legs' and feet's own shades, front: on the
   // front legs only; edge: the outline; mix: how many bands a scale's band may stray (a short turn of mixed scales between two
   // stops that sit close). Lines are made in code
-  lpSkin:{'pump-fun':{src:'#52D390',scales:['#21AF6F','#03A565','#059A5E'],head:['#FFFFFF','#EAEEEF','#D6DDDF'],split:.5,edge:'#0C3C30'},
+  lpSkin:{'pump-fun':{src:'#52D390',scales:['#21AF6F','#03A565','#059A5E'],head:['#FFFFFF','#EAEEEF','#D6DDDF'],split:'trunk',edge:'#0C3C30'},
    'letsbonk-fun':{src:'#FC8E03',scales:['#D48B08','#C78200','#B77808']},
    stonkfun:{src:'#69AAC1',scales:['#63A3BA','#5898AF','#4E8EA5'],limbs:['#B6D1D9','#A4C5CF','#97B5BE']},
    'raydium-launchlab':{src:'#C002FF',grad:[[0,['#C876FE','#C364FE','#BD4FFE']],[.25,['#968CFF','#8C7EFE','#8372F8']],[.5,['#6897FE','#588CFF','#4C80F7']],[.7,['#20A3E9','#0398DE','#038ECF']],[.86,['#1EA9BF','#0C9EB3','#0B93A7']],[1,['#1DACA3','#06A198','#08968D']]]},
@@ -2583,6 +2584,8 @@ function skinTiles(end){
  const WMW=1.4/k,green=SKC.map(()=>new Path2D()),red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),wmk=new Path2D(),pale=P.tailBands.map(()=>new Path2D()),dim=new Path2D(),dimPale=new Path2D(),dead=new Path2D(),mixed=[];
  // (a pair's orange scales and its gold heart, design edit 61; a launch not at the bar yet as fresh skin, by colour)
  const orange=new Path2D(),gold=new Path2D(),fresh=new Map(),frP=z=>{const c=freshCol(z);let a=fresh.get(c);if(!a)fresh.set(c,a=new Path2D());return a};
+ // (a split on the trunk, design edit 69: each skin scale the line crosses, drawn into both sides' shades, each side clipped to it)
+ const CUT=MORPH&&MORPH.cut,cuts=CUT?[new Map(),new Map()]:null,cutP=(t,sd)=>{const q=CUT.set.get(t)[sd];let a=cuts[sd].get(q);if(!a)cuts[sd].set(q,a=new Path2D());return a};
  // the dead in the end filling now, by the scale they take (filled)
  const ce=CY[curCyc]||CY[CY.length-1],K=ce.K,filled=new Int32Array(tileN).fill(-1);
  for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<K;j++)filled[ce.tl[slotOf[i]*K+j]]=i;
@@ -2597,7 +2600,8 @@ function skinTiles(end){
   if(lg&&!(dk&&n<=iK+BK.shiver)){const r=TRD[t]*.86;
    if(tr&&end<M-1){const nn=Math.min(end,n+Math.ceil(r/STEP));if(end-nn<Math.min(24,end-gK)&&(ct>=0||Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r>WO[nn]/2)){put(t,0);continue}}
    const i=ct<0?filled[t]:-1;
-   if(i<0){put(t,1+sh);if(dk){const [x,y,tx,ty]=tat(t);if(ct>=0)cutHex(dead,x,y,tx,ty,r,ct);else hex(dead,x,y,tx,ty,r)}continue}
+   if(i<0&&CUT&&CUT.set.has(t))put(t,0);
+   else if(i<0){put(t,1+sh);if(dk){const [x,y,tx,ty]=tat(t);if(ct>=0)cutHex(dead,x,y,tx,ty,r,ct);else hex(dead,x,y,tx,ty,r)}continue}
    const off=filter&&toks[i].lp.id!==filter;
    if((RM||pX===Infinity||p-arrT(i)>=.1)&&!(off&&dk)){put(t,off?110+sh:100+tailBand(i));const [x,y]=tat(t);SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;continue}
    put(t,0)}
@@ -2609,8 +2613,9 @@ function skinTiles(end){
   // on a tail growing back, only the scales that lie whole inside its tapering tip (its width where the scale ends)
   if(tr&&end<M-1){const nn=Math.min(end,n+Math.ceil(r/STEP));if(end-nn<Math.min(24,end-gK)&&(ct>=0||Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r>WO[nn]/2))continue}
   // a scale the outline cuts is skin, never a token's
-  if(ct>=0){if(TKD[t]===2){cutHex(green[sh],x,y,tx,ty,r,ct);if(dk)cutHex(dead,x,y,tx,ty,r,ct)}else cutLive(green[sh],t,ct);continue}
+  if(ct>=0){if(TKD[t]===2){cutHex(green[sh],x,y,tx,ty,r,ct);if(dk)cutHex(dead,x,y,tx,ty,r,ct)}else if(CUT&&CUT.set.has(t)){cutLive(cutP(t,0),t,ct);cutLive(cutP(t,1),t,ct)}else cutLive(green[sh],t,ct);continue}
   const i=TKD[t]===2?filled[t]:occ[t],RR0=r;
+  if(i<0&&CUT&&CUT.set.has(t)){hex(cutP(t,0),x,y,tx,ty,r);hex(cutP(t,1),x,y,tx,ty,r);continue}
   if(i<0){hex(green[sh],x,y,tx,ty,r);if(dk)hex(dead,x,y,tx,ty,r);continue}
   const off=filter&&toks[i].lp.id!==filter;
   if(off){hex(green[sh],x,y,tx,ty,r);if(dk)hex(dead,x,y,tx,ty,r)}
@@ -2644,6 +2649,14 @@ function skinTiles(end){
   // stroked after the reds, so a marked scale keeps its whole outline where trading scales sit side by side (qa, 3 Dec)
   if((f<=0||mo)&&toks[i].warn&&!toks[i].ny){hex(wmk,x,y,tx,ty,mr+WMW*Math.min(1,gs)/2);wmk.closePath()}}}
  green.forEach((g,j)=>{ctx.fillStyle=SKC[j];ctx.fill(g)});
+ // (the split's line: straight across the trunk at its place on the spine; the head's side, then the rest, each clipped to its
+ // side, then the line between scales along it, as wide as the line between two scales)
+ if(CUT&&(cuts[0].size||cuts[1].size)){const m=CUT.s/STEP,[cx,cy]=atF(m,0),[hx,hy]=atF(m-2,0),[ax,ay]=atF(m,-1),L=Math.hypot(hx-cx,hy-cy)||1,ux=(hx-cx)/L,uy=(hy-cy)/L,
+   la=Math.hypot(ax-cx,ay-cy)||1,vx=(ax-cx)/la,vy=(ay-cy)/la,F=4*Lb;
+  cuts.forEach((mp,sd)=>{const g=sd?-1:1;ctx.save();ctx.beginPath();ctx.moveTo(cx+vx*F,cy+vy*F);ctx.lineTo(cx-vx*F,cy-vy*F);ctx.lineTo(cx-vx*F+g*ux*F,cy-vy*F+g*uy*F);ctx.lineTo(cx+vx*F+g*ux*F,cy+vy*F+g*uy*F);ctx.closePath();ctx.clip();
+   for(const [q,a] of mp){ctx.fillStyle=SKC[q];ctx.fill(a)}ctx.restore()});
+  const u=new Path2D();for(const a of cuts[0].values())u.addPath(a);
+  ctx.save();ctx.clip(u);ctx.beginPath();ctx.moveTo(cx+vx*F,cy+vy*F);ctx.lineTo(cx-vx*F,cy-vy*F);ctx.lineWidth=.24*TRD[CUT.set.keys().next().value];ctx.strokeStyle=look().line;ctx.stroke();ctx.restore()}
  if(bk){rested(()=>{for(let g=1;g<6;g++)layFlush(LAY[g],bakeAdd(LAY[g]),bakeInk)});
   ctx.setTransform(1,0,0,1,0,0);layBlit(LAY[3]);layBlit(LAY[4]);layBlit(LAY[5],0,Math.floor(BK.head*ipv));layBlit(LAY[1],ib+BK.sway,iK);layBlit(LAY[2],iK+BK.shiver,M-1);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy)}
  // the skin of an end that is breaking off turns to dead skin as the crack runs, so it falls as it will lie
@@ -4149,10 +4162,14 @@ function lpMorph(id){const S=P.lpSkin[id],ln=(h,m)=>mixHex(h,'#000000',m),g=S.gr
  const m={sample:false,tree:VISIT_TREE,base:id,main:'plain',texture:'plain',accent:null,rare:[],dens:0,curl:1,pad:0,seed,cols,ix:{},geo:{},plain:'',name:'',
   look:{limb:c[1],pad:P.pad,lid:hd[0],orbit:hd[1],ring:null,dark:false,line:ln(mid[2],.5),edge,limbEdge:S.edge||ln(dk,.25),hi:null,band:ln(dk,.5),warn:P.warn,limbs:null}};
  // legs and feet: their own shades (all four, or the front pair), else the body's where they join it
- m.paint=()=>{const r=mul(seed^0x5bd1e995),f=.37*Lb,h=HIND.leg*Lb,sp=S.split!=null?S.split*Ltot:-1,on=s=>sp>=0?(s<sp?S.head:c):g?at(s/Ltot):c;
+ m.paint=()=>{const r=mul(seed^0x5bd1e995),f=.37*Lb,h=HIND.leg*Lb,sp=S.split==='trunk'?(f+h)/2:S.split!=null?S.split*Ltot:-1,on=s=>sp>=0?(s<sp?S.head:c):g?at(s/Ltot):c;
   m.look.limbs=[S.limbs&&!S.front?S.limbs:S.headTo==='hips'?S.head:on(h),S.limbs||(S.front?S.head:on(f))];
+  // (a split on the trunk, design edit 69: the scales the line crosses are cut along it, each half in its side's shade; LPCUT)
+  const ct=[];m.cut=null;
   for(let t=0;t<tileN;t++){const s=TSS[t],z=r();
-   if(S.head&&(sp>=0?s<sp:S.headTo==='hips'?TKD[t]!==2:s<ipv*STEP))TSH[t]+=H0;else if(g)TSH[t]+=3+3*Math.max(0,Math.min(LPB-1,Math.floor(s/Ltot*LPB+(z-.5)*(S.mix||.8))))}};
+   if(S.split==='trunk'&&TKD[t]!==2&&TI[t]>=HD0&&Math.abs(s-sp)<TRD[t]*.86)ct.push(t,TSH[t]+H0,TSH[t]);
+   if(S.head&&(sp>=0?s<sp:S.headTo==='hips'?TKD[t]!==2:s<ipv*STEP))TSH[t]+=H0;else if(g)TSH[t]+=3+3*Math.max(0,Math.min(LPB-1,Math.floor(s/Ltot*LPB+(z-.5)*(S.mix||.8))))}
+  if(ct.length){const set=new Map();for(let j=0;j<ct.length;j+=3)set.set(ct[j],[ct[j+1],ct[j+2]]);m.cut={s:sp,set}}};
  return m}
 // the period the row shows: the scene's, or in a wallet's view the one last shown; its launches, length and start
 function lpPeriod(){const k=MODE==='wallet'?(SOL&&SOL.per||PDEF):PERD?PERD.k:'all',pd=PERIODS.find(x=>x.k===k)||null;
