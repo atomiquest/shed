@@ -1343,6 +1343,8 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+- **atomiquest, 7 Dec (10:20), on the decisions of edits 59 and 60 and the morning batch:** OG SHED's picks, except the launchpad geckos' clipping. **No clipping at all: the geckos live on the page.** As they run off they leave their frames and run across the page in any direction, over the text if their path crosses it, and off the edge of the window; as the row comes back into view they run in from the window's edges to their places. Drawn on one page-wide layer that takes no clicks and sits under the top bar, used only while a gecko runs. Also built: the main scene stops drawing while off screen (no visible change); the motif list frozen as it is (the spec says so); Pump.fun's unused settings removed. Everything else picked "keep" stays as it is.
+
 **Design edits 59 and 60 (7 Dec): done**, one commit each, ticked under "Design edits". Light QA (1,440 × 900, 1,440 × 810, 390; motion on and reduced; a first and a second visit; the launchpad row scrolled in and out five times): zero console errors, nothing wider than the screen; pin test passes. The qa-tester checked edit 59 alone first (no blockers; its three small issues fixed).
 - **Stills:** the row settled, `docs/research/launchpad-run-7dec/row-settled-1440.jpg`; the row mid-run, `row-running-off-1440.jpg` and `row-running-back-1440.jpg` (the same folder; also a stump mid-playback and the row at 390); an ant team on a full end, `docs/research/ant-teams-7dec/full-end-on-its-way-1440.jpg` (gathered: `full-end-gathered-1440.jpg`; at 4×: `full-end-on-its-way-4x-1440.jpg`; a short end's four: `short-end-team-4x-1440.jpg`).
 - **Decisions, OG SHED's pick in each:**
