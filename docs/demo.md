@@ -12,7 +12,9 @@ Freeze queue item 9, updated for judge review #3, pick 10. This script follows t
 
 **Changed on 6 Dec (design edit 53, the first screen's words).** The line under the wordmark is now the tagline, "The long tail doesn't last long.", and the lede says what SHED does: "Each scale is one Solana launch. It climbs the gecko's back while the token trades and falls into the tail when it stops. SHED follows launches from their first days, so the dead stay counted." The hook follows the same order: the opening card carries the tagline (1.1), then the first screen with what SHED does and fact (b) (1.2). Fact (a), that the launch lists drop dead pools after about a week, leaves the hook and the first screen; it is spoken in the method beat (3.4) over the "Which launches" fold, which still carries it in the page's own words.
 
-Length: about 2:52 with the end card. The playback sets the pace (it runs about 35 seconds), so time it on the day and adjust beat 2.
+**Changed on 7 Dec (design edits 50 to 58).** Three new moments: a 4× zoom on one motif, which then opens its card (2.5); the ants carrying a whole tail end off, spoken over the playback (2.3); and the launchpad geckos, one picked to light its launches on the scene (3.5, which also brings the page back to the top for beat 4). To fit, beat 2's lines, the 24-hour line in 3.1, the wallet beat's lines and the close are shorter, and the end card is a second shorter. Pale rings are gone from the page: a launch not at the bar yet is now fresh skin, and every token still trading is a red motif (legend: "Red: still trading, one motif a token"). The video uses `?gecko=classic`, so the classic giant day gecko is on screen in every take (the page otherwise draws a different skin each visit). Edits 22 and 23 have shipped, so the old re-check list is replaced by "Walk it once on the day" at the end. Open question 1 is settled: a row or a launchpad gecko now brings the scene into view.
+
+Length: about 2:55 with the end card, 5 seconds under the limit. The playback sets the pace, so time it on the day and adjust beat 2. If a take runs over 2:58, cut in this order: the last sentence of 5.1 (the footer and the end card carry it), the second sentence of 3.2 (the line under the findings carries the labels), the option in 2.5.
 
 Figures: the only numbers typed here are fixed ones: the October sample (25 to 31 Oct, Pump.fun: 1,000 picked, 7 / 2 / 1 still trading a day, a week and 30 days later; "about 308,000" only as it shows on screen), the rule ($5,000 and $5,000), the 95% range, "about a week", and the dates 1 Dec and 31 Dec. Everything else is marked **[read from the page]** and is read off the screen in that take, never from this script. The hook's [J], [D] and [H] are **read on submission day** from the 24-hour finding, before the takes and from the same snapshot. Before recording, ask the data-analyst to confirm the fixed figures against `data/sample-30day-summary.json`, `data/snapshot.json` and the page.
 
@@ -21,11 +23,36 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 | Time | Beat | On screen | Judges' criteria it serves |
 |---|---|---|---|
 | 0:00–0:15 | 1. The hook | The tagline (a plain card), then the first screen: what SHED does, and the 24-hour count spoken over it, gecko not yet played | Usefulness (the problem, and who has it), track lens (the insight) |
-| 0:15–1:00 | 2. The gecko | Play: scales climb, pale, fall; tail ends drop; the closing sentence lands; one token card | Design and demo, CoinGecko data at work, track lens (shareable) |
-| 1:00–1:42 | 3. The proof | What SHED found, Survival by launchpad (both tabs), How we count, Built with | CoinGecko data at work, accuracy, Solana (reads on Solana, onchain launch list) |
-| 1:42–2:22 | 4. You | Connect wallet, your gecko, wallet facts, wallet card, Share on X | Solana integration, usefulness, track lens (sharing) |
-| 2:22–2:45 | 5. Close | Back to SHED's launches, the gecko card, the footer | Usefulness (the four people it's for), what's next, attribution |
-| 2:45–2:52 | End card | Address, repo, attribution | Execution, attribution |
+| 0:15–1:04 | 2. The gecko | Play: scales climb, pale, fall; tail ends drop and ants carry the old ones off; the closing sentence lands; a 4× zoom on one motif and its card | Design and demo, CoinGecko data at work, track lens (shareable) |
+| 1:04–1:53 | 3. The proof | What SHED found, Survival by launchpad (both tabs), How we count, Built with, then one launchpad gecko lighting its launches on the scene | CoinGecko data at work, accuracy, Solana (reads on Solana, onchain launch list) |
+| 1:53–2:28 | 4. You | Connect wallet, your gecko, wallet facts, wallet card, Share on X | Solana integration, usefulness, track lens (sharing) |
+| 2:28–2:48 | 5. Close | Back to SHED's launches, the gecko card, the footer | Usefulness (the four people it's for), what's next, attribution |
+| 2:48–2:55 | End card | Address, repo, attribution | Execution, attribution |
+
+Shot by shot:
+
+| Shot | Time | What happens |
+|---|---|---|
+| 1.1 | 0:00–0:04 | Tagline card |
+| 1.2 | 0:04–0:15 | First screen; what SHED does; the 24-hour counts spoken |
+| 2.1 | 0:15–0:17 | Play |
+| 2.2 | 0:17–0:30 | The first day: scales climb, pale, fall |
+| 2.3 | 0:30–0:41 | Tail ends break; ants carry an old end off whole |
+| 2.4 | 0:41–0:49 | The closing sentence |
+| 2.5 | 0:49–1:04 | Double-click twice to 4× on a motif; click it for its card; back to 1× |
+| 3.1 | 1:04–1:14 | What SHED found: the 24-hour finding |
+| 3.2 | 1:14–1:26 | Survival by launchpad: the launchpad geckos and the rows |
+| 3.3 | 1:26–1:34 | October, a month later |
+| 3.4 | 1:34–1:46 | Which launches; Built with (endpoints) |
+| 3.5 | 1:46–1:53 | Top bar "Survival"; click one launchpad gecko; the scene lights |
+| 4.1 | 1:53–2:00 | Connect wallet |
+| 4.2 | 2:00–2:05 | The lookup |
+| 4.3 | 2:05–2:10 | Your gecko and its name |
+| 4.4 | 2:10–2:14 | The wallet's end sentence |
+| 4.5 | 2:14–2:22 | Wallet facts |
+| 4.6 | 2:22–2:28 | Wallet card, Share on X |
+| 5.1 | 2:28–2:48 | Back, the gecko card, the footer |
+| End card | 2:48–2:55 | Address, repo, attribution |
 
 ## Before you record
 
@@ -34,8 +61,10 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 3. **Same data for every take.** Check the line under the timeline ("SHED follows a sample: up to [N] launches an hour on each launchpad, picked at random times. Live CoinGecko data as of [date, time] UTC."). The data refreshes during the day, so record all takes within one snapshot: start soon after a refresh has landed and check the "as of" time before each take. If it changes between takes, don't splice those takes together. Write the "as of" time down: it is the snapshot every spoken figure belongs to.
    - **The hook's three counts.** In that snapshot, scroll to "What SHED found" and write down, from the 24-hour finding, [D] (the first count in its sentence, "Of the [D] launches SHED followed that kept trading for a day"), [H] (the second, "[H] still held $5,000 in their pools at the 24-hour mark") and [J] (the launches judged, in its note). Speak them in shot 1.2 exactly as written there. If the 24-hour finding isn't shown in that snapshot (it hides when too few launches have been read), don't speak fact (b): use the fallback in shot 1.2.
 4. **Warm the wallet.** Look up the wallet you'll use once, a few minutes before the take. The server keeps the answer for 15 minutes, so the recorded lookup answers quickly. It is still the real lookup.
-5. **Set the opening frame.** Load https://shedgecko.app. The period picker is on "Last week". The playback starts by itself once the gecko is on screen, so click **Pause**, then drag the timeline thumb all the way to the left. The button now reads **Play**, the gecko's back is bare and its tail empty. Scroll to the very top.
-6. **Pick the card in advance.** Names and tickers are shown exactly as their creators wrote them. Hover a few red scales on the back at the end of the playback and pick one whose name is fine to broadcast (see shot 2.5).
+5. **Set the opening frame.** Load https://shedgecko.app/?gecko=classic (the classic giant day gecko; without it the page draws a different skin each visit, and the line under the scene reads "Today's gecko: a …"). Don't press **Another gecko** during the take unless you take the option in 5.1: it drops `?gecko=classic`. The period picker is on "Last week". The playback starts by itself once the gecko is on screen, so click **Pause**, then drag the timeline thumb all the way to the left. The button now reads **Play**, the gecko's back is bare and its tail empty. Scroll to the very top.
+6. **Pick the motif and the card in advance.** Names and tickers are shown exactly as their creators wrote them. At the end of the playback, hover a few red motifs on the back and pick one whose name is fine to broadcast and whose motif is whole or nearly (high on the back: it has traded about a week or more, so its full shape shows at 4×). Note where it sits; its shape comes from its mint, so it is the same on every reload of the same snapshot (shot 2.5).
+   - **Pick the launchpad gecko for 3.5** too: any of the five. Say nothing that ranks it.
+   - **Zoom once in rehearsal.** The first time a mouse rests on the scene in a tab, a small "Scroll to zoom" hint shows beside **+** for a few seconds. It is the page's own; if it shows during the take, leave it.
 7. **Rehearse the gecko card.** In shot 5.1 "Share this gecko" only works at the end of the playback. Try the clicks once before the take.
 8. **Record picture first, voice second.** Read the figures from the recorded frames, so the words match the screen exactly.
 
@@ -62,125 +91,137 @@ Figures: the only numbers typed here are fixed ones: the October sample (25 to 3
 - About 45 words in 15 seconds with 1.1, as before; time it on the day.
 - "$5,000" is the rule's bar (`rules.alive_reserve_usd`); "lasted a day" by trading alone means at least $5,000 traded in the 24 hours ending a day or more after launch. Don't say "died" or "rugged": the finding says only that the pools held less than $5,000 at the mark, or couldn't be checked.
 
-### Beat 2. The gecko (0:15–1:00)
+### Beat 2. The gecko (0:15–1:04)
 
 **Shot 2.1, 0:15–0:17**
 - Screen: same frame.
 - Say: "This gecko follows a sample."
 - Click: **Play** (at 0:16). The button turns to **Pause**; the date under it starts moving; the pace line under the timeline reads [read from the page, in the form "Each second plays N hours. Drag to go to any moment."].
 
-**Shot 2.2, 0:17–0:31**
-- Screen: the first day plays slowly. New scales appear low on the body and climb the back. Some turn pale, lift off and fall into the tail. On the left, the running sentence counts along: "[n] launches so far, [a] still trading, [b] about to stop." (the date is in the readout under it) The red scales are the "still trading", the pale ones still on the back are the "about to stop". Only in the playback's last day does the sentence add ", [c] not at the bar yet": launches under a day old at the data's time whose trading hasn't reached the bar, drawn as pale rings on the back, which never fall into the tail. So in this shot the voice-over's "red still trading, pale about to stop" matches the screen; don't name the rings here.
+**Shot 2.2, 0:17–0:30**
+- Screen: the first day plays slowly. New scales appear low on the body and climb the back; a token still trading grows a small red motif round its scale. Some turn pale, lift off and fall into the tail. On the left, the running sentence counts along: "[n] launches so far, [a] still trading, [b] about to stop." (the date is in the readout under it) The red motifs are the "still trading", the pale scales still on the back are the "about to stop". Only in the playback's last day does the sentence add ", [c] not at the bar yet": launches under a day old at the data's time whose trading hasn't reached the bar, drawn as fresh green skin on the back, which never falls into the tail. Don't name the fresh skin here.
 - Clicks: none.
 - Say:
-  > Up to [N, read from the line under the timeline] launches an hour on each launchpad, picked at random times. Each is a scale: it climbs the back while its token trades, turns pale shortly before it stops, then falls into the tail. The count on the left matches: red still trading, pale about to stop.
+  > Up to [N, read from the line under the timeline] launches an hour on each launchpad, picked at random times. Each is a scale: it climbs the back while its token trades, turns pale shortly before it stops, then falls into the tail.
 - If the line under the timeline reads "picked by launch time, never by how they did" on recording day, say that in place of "picked at random times".
-- Don't name where on the body a scale appears or any age band: design edit 23 moves them.
+- Don't name any age band; the "At launch" marker by the hind legs is on screen and needs no words.
 
-**Shot 2.3, about 0:31–0:48**
-- Screen: the pace line changes to [read from the page, in the form "Speeding up to N days a second. Drag to go to any moment."], then to "Each second plays N days." with the same second sentence. The end of the tail fills. The label beside the tail reads "This end holds" / "[n] of [N] dead tokens" (the first number counts up as scales land). When the end is full, it breaks off, falls to the foot of the tree and lies in the pile; a new end grows back, and the next end breaks a little higher up the tail. The pile of shed tail ends grows.
+**Shot 2.3, 0:30–0:41 (tail ends, and the ants)**
+- Screen: the pace line changes to [read from the page, in the form "Speeding up to N days a second. Drag to go to any moment."], then to "Each second plays N days." with the same second sentence. The end of the tail fills, its pale scales banded in three tones by the day they dropped off. The label beside the tail reads "This end holds" / "[n] of [N] dead tokens" (the first number counts up as scales land). When the end is full, it breaks off, falls to the foot of the tree and lies in the pile; a new end grows back. Once the ground holds the few ends it keeps, a line of ants walks in along the strip under the pile, gathers under the oldest end, lifts it and carries it off whole, out toward the front of the stage, as the next end lands.
 - Clicks: none.
-- Say, when the first tail end breaks (time it on the day):
-  > When the end of the tail is full, it breaks off, drops to the foot of the tree and grows back. Real geckos break their tails to escape. This one sheds because the end is full.
-- Then let the scene play in silence until the end.
+- Say, starting when the first tail end breaks, so "ants" falls on the first carry (time it on the day):
+  > When the end of the tail is full, it breaks off and grows back. Old ends don't stay: ants carry them off whole, and the count keeps them.
+- "The count keeps them": the number by the pile counts the whole period's drop-offs, carried ends included (spec, "Old tails"). Then let the scene play in silence until the end.
 
-**Shot 2.4, about 0:48–0:55 (the playback ends)**
-- Screen: the last scales settle. The closing sentence and the two labels arrive together: next to the shoulders, [read from the page] "still trading"; next to the pile, [read from the page] "dropped off". The sentence on the left reads [read from the page], in the form "Last week: SHED followed Y launches. X dropped off, V not at the bar yet; Z still trading." (", V not at the bar yet" only when there are any, and ", W with warning signs" at the end when some show them). The pile's count counts only the dropped off; the launches not at the bar yet sit on the back as pale rings, the legend's "Pale ring: not at SHED's bar yet, under a day old". **Share this gecko** becomes active under it. The button reads **Replay**.
+**Shot 2.4, 0:41–0:49 (the playback ends)**
+- Screen: the last scales settle. The closing sentence and the two labels arrive together: next to the shoulders, [read from the page] "still trading"; next to the pile, [read from the page] "dropped off". The sentence on the left reads [read from the page], in the form "Last week: SHED followed Y launches. X dropped off, V not at the bar yet; Z still trading." (", V not at the bar yet" only when there are any, and ", W with warning signs" at the end when some show them). The pile's count counts only the dropped off; the launches not at the bar yet sit on the back as fresh skin, the legend's "Fresh skin: not at SHED's bar yet, under a day old". Under the scene: "Today's gecko: a giant day gecko." and the legend, its first line "Red: still trading, one motif a token". **Share this gecko** becomes active under the sentence. The button reads **Replay**.
 - Clicks: none.
 - Say:
-  > [Read the sentence: "Last week: SHED followed Y launches. X dropped off, V not at the bar yet; Z still trading."] The red scales are the few still trading. The pile is what dropped off.
+  > [Read the sentence: "Last week: SHED followed Y launches. X dropped off, V not at the bar yet; Z still trading."] The few in red still trade.
 - "Not at the bar yet" is SHED's label for launches under a day old whose trading hasn't reached the bar yet; read it as it stands. Don't call them dead or dropped off: SHED judges them once they are a day old. If the sentence has no such clause, read it without.
 - If the sentence says "trading now" instead of "still trading" (some tokens trade where SHED couldn't read the liquidity on Solana), read it as it stands and add nothing.
 
-**Shot 2.5, about 0:55–1:00**
-- Screen: point at a red scale on the back (the one picked before recording). The tooltip shows its ticker, launchpad and status. Click it. The token card opens: the token's logo, its launchpad and launch date, its busiest 4-hour volume, how long it has lasted, its liquidity and trading in the last 24 hours, the 4-hour volume chart, the data's time, "Labels are SHED's", and "On-chain data powered by" with the GeckoTerminal lockup.
-- Clicks: the red scale; then, after the line, the **×** in the card's top-right corner.
-- Fallback if hitting a small scale is fiddly: click the **still trading** count beside the gecko's shoulders (its "See which" line); it lists the tokens still trading, and a click on the picked one opens the same card.
-- Say:
-  > Every scale is a real token with its own card.
-- Option, for the person asking "is it really alive?": if a red scale with a dark edge is fit to broadcast, pick that one, so its card shows the "Warning signs" line, and say instead (about 3 seconds longer): "Every scale is a real token with its own card. A dark edge marks warning signs: SHED's label, a fact, not a verdict."
+**Shot 2.5, 0:49–1:04 (4× on one motif, then its card)**
+- Screen: the pointer goes to the motif picked before recording. A double-click zooms in on that spot to 2×, a second double-click to 4×; the scene is redrawn at the zoom, so the scales stay sharp. The motif is plain to see: deep and bright red scales and orange, round the token's own scale at its heart, bright red with a gold centre. The buttons **+**, **−** and **1×** stay at the scene's top right. Hold two seconds. Then a single click on the motif opens its card at once: the gecko (the classic, as on screen) in a proud pose beside a piece of its back carrying the same motif; the launch line, "Still trading after …", the 24-hour trading and liquidity line marked "(SHED's read)" or "(CoinGecko)", warning signs only when there are some, the 4-hour volume chart (or, with fewer than three candles, "Peak 4-hour volume …" as a line of text), "one of … launches SHED follows with this ticker", the footer "SHED's labels, from CoinGecko data and reads on Solana, as of …", and "On-chain data powered by" with the GeckoTerminal lockup.
+- Clicks: double-click the motif; double-click it again; hold; click it once; after the line, **×** in the card's corner; then **1×** (its name: "Back to whole gecko").
+- Fallback if the double-click lands off the motif: **+** twice, then drag the scene to bring the motif to the middle. Below 4× a single click waits a moment before opening a card (it may be the first of a double-click); at 4× it opens at once.
+- Say, over the zoom and the card:
+  > Up close, each motif is one token still trading. Its shape comes from its mint, its size from how long it has traded. And each opens its card.
+- What the words rest on: one motif a token still trading (the legend's words); its shape picked by a hash of its mint address, so it is the same on the card and on every visit; it grows from one scale at launch to the whole motif at a week of trading (`docs/METHOD.md`, "Reading the gecko"). Don't call a big motif "strong" or "healthy": its size is time traded, nothing else, and a crowded motif can be trimmed.
+- Option, for the person asking "is it really alive?": if a motif with a dark edge is fit to broadcast, pick that one, so its card shows the warning-signs line, and add (about 3 seconds): "A dark edge marks warning signs: SHED's label, a fact, not a verdict."
 
-### Beat 3. The proof (1:00–1:42)
+### Beat 3. The proof (1:04–1:53)
 
-**Shot 3.1, 1:00–1:11**
+**Shot 3.1, 1:04–1:14**
 - Screen: scroll down past the scene to "What SHED found". Stop with the heading, the five findings and the line under them ("'Still trading', 'dropped off' and 'never had a day with $5,000 traded' are SHED's labels ..." while finding 2's note uses the third, otherwise only the first two; "How we count", and the text credit "Source: GeckoTerminal") in frame. Each finding's note is one line. The lockup isn't here: it appears once on the page, under the scene, and on every card. The five, in order: all of Pump.fun since 1 Nov; day one, launchpad by launchpad; the looser rule; liquidity at the 24-hour mark; October's 30 days.
 - Clicks: scroll only (a mouse wheel reads better on video than the top bar's jump).
 - Say, reading both counts from the 24-hour finding:
-  > What SHED found. Of the [n] launches SHED followed that kept trading for a day, [k] still held $5,000 in their pools at the 24-hour mark.
+  > What SHED found: of the [n] launches it followed that kept trading for a day, [k] still held $5,000 in their pools at the 24-hour mark.
 - Read the counts exactly as that finding gives them. If its sentence is worded differently on the day, read its own words, keep both counts, and claim no ratio the page doesn't print.
 - These are the hook's [D] and [H], now on screen: they must be the same numbers spoken in shot 1.2, from the same snapshot.
 
-**Shot 3.2, 1:11–1:22**
-- Screen: scroll on to "Survival by launchpad", tab **Launches SHED follows** (pressed by default). Frame the intro, the rows and the line under them. Each row shows a launchpad name, "[N] followed, [M] judged", a small survival curve, and the figure in the column the header names (one week after launch once every launchpad has 100 launches a week old; one day until then, and the "Survival by launchpad" fold in How we count says when the switch comes), with "k of n" and "95%: lo–hi" under it. Under the rows: "At these sample sizes ... no launchpad's launches clearly last longer than another's."
-- Clicks: none. Don't click a row (see open question 1).
+**Shot 3.2, 1:14–1:26**
+- Screen: scroll on to "Survival by launchpad", tab **Launches SHED follows** (pressed by default). Frame the intro, the row of small launchpad geckos with the line above them ("Last week, each launchpad as its own gecko"), the rows and the line under them. The first time the geckos come into view they play together once, each stepping to its end state; let it run under the words. Each row shows a launchpad name, "[N] followed, [M] judged", a small survival curve, and the figure in the column the header names (one week after launch once every launchpad has 100 launches a week old; one day until then, and the "Survival by launchpad" fold in How we count says when the switch comes), with "k of n" and "95%: lo–hi" under it. Under the rows: "At these sample sizes ... no launchpad's launches clearly last longer than another's."
+- Clicks: none. Don't click a row or a gecko yet: either scrolls the page up to the scene (3.5 does that, last).
+- At 1,440 × 810 the geckos, the rows and the line under them may not all fit one screen. Frame the geckos and the first rows, then scroll a little to the line under the rows as the first sentence ends.
 - Say:
   > Launchpad by launchpad, with samples and 95% ranges: at these sizes, none clearly lasts longer. "Still trading" is SHED's label: $5,000 in its pools, $5,000 traded in a day.
 - If the line under the rows is not shown (a pair of launchpads still differs after the Holm correction, and finding 2 then says "depending on the launchpad"), drop "at these sizes, none clearly lasts longer".
 
-**Shot 3.3, 1:22–1:31**
+**Shot 3.3, 1:26–1:34**
 - Screen: click the tab **October, a month later**. Frame its intro (it ends by saying these launches were judged by trading alone, so their figures don't compare with the launches SHED follows), the Pump.fun row ("1,000 sampled of about 308,000 launched that week": 0.7% (7 of 1,000), 0.2% (2 of 1,000), 0.1% (1 of 1,000)), and the source line "Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API." with "How we count" and "Source: GeckoTerminal".
 - Clicks: **October, a month later**.
 - Say:
   > For 30 days, an October week listed from Solana itself, dead included: 1 of 1,000 Pump.fun launches still traded 30 days later.
 
-**Shot 3.4, 1:31–1:42**
+**Shot 3.4, 1:34–1:46**
 - Screen: scroll down to "How we count" and click the fold **Which launches** open. Frame its sentence "Older launches are left out: CoinGecko's listings start dropping dead pools after about a week, so an older sample would flatter survival." and `/onchain/pools/megafilter` in code type. Then scroll on to "Built with": the CoinGecko API block names `/onchain/pools/megafilter`, `tokens/multi`, 4-hour OHLCV, token info and wallet PnL and trades; the Solana block reads "Read through Helius RPC: ...".
 - Clicks: **Which launches** (the fold's heading).
 - Say:
   > Why it's fair: CoinGecko's listings start dropping dead pools after about a week, so SHED follows each launch from its first days. Launches from megafilter, pools from tokens multi, stops from four-hour candles.
 - Since design edit 53 this is the only place the video says the lists drop dead pools; keep it. Where it comes from: the dead-pool test (`data/deadpool-test.json`, 2 Dec) and the "Fair survival" rule. Say "listings" or "lists of new launches", never "CoinGecko forgets": the test was of the launch listings (`/onchain/pools/megafilter`); a dead token's own address still answers in `tokens/multi`.
 
-### Beat 4. You (1:42–2:22)
+**Shot 3.5, 1:46–1:53 (one launchpad gecko lights the scene)**
+- Screen: the top bar's **Survival** link jumps back to "Survival by launchpad"; the row of five small geckos is at its top, each in its launchpad's colours, its name and counts under it. A click on the gecko picked before recording scrolls the page up to the scene: that launchpad's scales are lit and the rest dimmed, and the sentence on the left now counts that launchpad's launches. The page is back at the top, where beat 4 starts.
+- Clicks: **Survival** (top bar); the picked launchpad gecko.
+- Say:
+  > Each launchpad has a gecko of its own. Pick one, and its launches light up on the big one.
+- The small geckos' colours are each launchpad's own, taken from its site or token image, and mean nothing more: never say or suggest a launchpad made, sponsors or endorses SHED, and don't compare the five aloud (the rows in 3.2 did that, with their ranges).
+- The wallet lookup in beat 4 loads the wallet's own scene, which clears the lit launchpad; nothing to undo.
 
-**Shot 4.1, 1:42–1:49**
-- Screen: scroll back to the top. "Check your own wallet" sits in the left column under the timeline; beside it, SHED says it only reads the wallet and never asks you to sign.
+### Beat 4. You (1:53–2:28)
+
+**Shot 4.1, 1:53–2:00**
+- Screen: 3.5 left the page at the scene, the launchpad still lit. "Check your own wallet" sits in the left column under the timeline (scroll up a little if the first screen isn't quite in view); beside it, SHED says it only reads the wallet and never asks you to sign.
 - Clicks: **Connect wallet**. The wallet's pop-up asks to connect; click its **Connect** button. There is no signing step.
 - Say:
   > Now you. Connect a Solana wallet, or paste any address. SHED only reads it; it never asks you to sign.
 
-**Shot 4.2, 1:49–1:56**
+**Shot 4.2, 2:00–2:05**
 - Screen: the status line reads "Growing a new tail… Reading the wallet and checking each token with CoinGecko usually takes under 30 seconds." Hold it for a second, then the answer arrives. If the lookup takes long, use a plain jump cut from the status line to the answer (the warm-up should make this unnecessary).
 - Clicks: none.
 - Say:
-  > It reads the wallet's token accounts from Solana and its trades from CoinGecko, and judges each token by the same rule.
+  > Token accounts from Solana, trades from CoinGecko, and each token judged by the same rule.
 
-**Shot 4.3, 1:56–2:02**
-- Screen: the gecko is now the wallet's: its own pattern, its own tokens as scales. The playback runs; scales fall and tail ends drop. The status line under the wallet form reads "Showing wallet [short address]: [n] launchpad tokens found. Your gecko: [name]." ("Your gecko" for a connected wallet; a pasted address reads "Its gecko".)
+**Shot 4.3, 2:05–2:10**
+- Screen: the gecko is now the wallet's: its own pattern, its own tokens as scales, the ones still trading as motifs on top of the pattern; the "Today's gecko" line under the scene is hidden (the wallet's gecko is named in the status line). The playback runs; scales fall and tail ends drop. The status line under the wallet form reads "Showing wallet [short address]: [n] launchpad tokens found. Your gecko: [name]." ("Your gecko" for a connected wallet; a pasted address reads "Its gecko".)
 - Clicks: none.
 - Say:
   > Your gecko gets its own pattern and a name: [read the name from the page].
 
-**Shot 4.4, 2:02–2:07**
+**Shot 4.4, 2:10–2:14**
 - Screen: the wallet's playback is long, so skip to its end.
 - Clicks: drag the timeline thumb all the way to the right. The sentence becomes the wallet's end sentence.
 - Say:
   > [Read the end sentence, in the form "Your wallet: X of Y dropped off. $TICKER has held on for Z."]
 - If the wallet holds tokens under a day old that haven't reached the bar, the sentence counts them apart (", V not at the bar yet" after "dropped off"; or "V of Y not at the bar yet, none dropped off"). Read it as it stands.
 
-**Shot 4.5, 2:07–2:16**
+**Shot 4.5, 2:14–2:22**
 - Screen: scroll down to the wallet facts, right under the scene: the comparison paragraph (the wallet beside the launches SHED follows; its second sentence starts "Still trading a day after launch, by trading alone: ..."), the lists "Still trading (n)" and "Stopped trading (n)" (when the wallet has tokens not at the bar yet, the first reads "On the gecko's back (n): [a] still trading, [c] not at SHED's bar yet"), the line about token accounts and the SOL in them ("Your stopped launchpad tokens occupy [n] token accounts[, [e] of them empty,] holding [X] SOL (about $[Y] at CoinGecko's SOL price) as rent deposits, which closing them, once empty, would return."), and the source line ("'Still trading' and 'stopped trading' are SHED's labels, from CoinGecko data and SHED's reads of pools on Solana; the SOL figure is read from Solana RPC.") with the text credit "Source: GeckoTerminal".
 - Clicks: scroll only.
 - Say, reading [n] and [X] off that line:
-  > Below: what still trades and what stopped. Your stopped tokens' [n] token accounts hold [X] SOL in rent deposits; closing an empty account returns its deposit.
-- A fact about the accounts, not advice: never "you should close them". "An empty account" because a token account can only be closed once it holds no tokens; the page's line counts the empty ones apart where some are.
+  > Below: what still trades and what stopped. Your stopped tokens' [n] token accounts hold [X] SOL in rent deposits.
+- A fact about the accounts, not advice: never "you should close them". The page's line on screen says the rest (closing them, once empty, would return the SOL); the voice-over leaves it to the screen to save time (7 Dec).
 - If the wallet has no stopped token accounts (the line isn't there), say: "Below: what still trades and what stopped."
 
-**Shot 4.6, 2:16–2:22**
-- Screen: the wallet card opens: the wallet's gecko in a pose, its name, the counts (launchpad tokens, still trading, dropped off; a line under them counts any "under a day old, not at SHED's bar yet") and "On-chain data powered by" with the lockup. The card shows no address. Then X's post composer in a new tab, with the wallet's post (in the first person, one of five versions picked from the address, for example one that starts "My wallet grew …"; read it off the screen, don't script it), the link to the page and "Data: @coingecko_api"; the line under the card's buttons says "Picture copied. Paste it into your post on X."
+**Shot 4.6, 2:22–2:28**
+- Screen: the wallet card opens: the wallet's gecko in a pose, its motifs on its back, its name, the counts (launchpad tokens, still trading, dropped off; a line under them counts any "under a day old, not at SHED's bar yet") and "On-chain data powered by" with the lockup. The card shows no address. Then X's post composer in a new tab, with the wallet's post (in the first person, one of five versions picked from the address, for example one that starts "My wallet grew …"; read it off the screen, don't script it), the link to the page and "Data: @coingecko_api"; the line under the card's buttons says "Picture copied. Paste it into your post on X."
 - Clicks: **Show the wallet card** (under the wallet form, in the left column), then **Share on X** (it copies the card picture and opens the post). Paste the picture into the composer (Ctrl+V or Cmd+V) and hold it for two seconds; close its tab without posting (or post, if you mean to). Close the card with **×**.
 - Say:
   > And a card to share.
 
-### Beat 5. Close (2:22–2:45)
+### Beat 5. Close (2:28–2:48)
 
-**Shot 5.1, 2:22–2:45**
-- Screen: the main gecko back, then its card, then the footer.
+**Shot 5.1, 2:28–2:48**
+- Screen: the main gecko back (the classic again: "Back" brings the visit's gecko back, and `?gecko=classic` set it), then its card, then the footer.
 - Clicks: **Back to SHED's launches** (it returns to the launches SHED follows and replays by itself). Click **Pause** and drag the timeline thumb all the way to the right: the closing sentence shows and **Share this gecko** becomes active. Click it: the gecko card opens with the closing count, October's finding, the 24-hour line, the data's time and "On-chain data powered by" with the lockup. Hold two seconds, close it with **×**, then scroll to the "Built with" footer for the last line ("Data powered by CoinGecko API"; "Read through Helius RPC: ..."; "Built for the Long Tail hackathon on Solana."; "SHED is independent, not made or endorsed by CoinGecko.").
 - Say:
-  > SHED is for anyone about to buy a new launch, checking a survivor, looking back at a wallet, or explaining this in one picture. Next, on 31 December: 30-day figures for its own launches. Data from the CoinGecko API, on-chain data powered by GeckoTerminal, Solana read through Helius. Built independently for the Long Tail hackathon.
+  > SHED is for anyone about to buy a new launch, checking a survivor, looking back at a wallet, or explaining this in one picture. Next, on 31 December: 30-day figures. Data from the CoinGecko API, on-chain data powered by GeckoTerminal, Solana read through Helius. Built independently for the Long Tail hackathon.
 - If **Share this gecko** stays greyed, wait for the replay to end instead of dragging, or drop the card and go straight to the footer; the words stay the same.
+- Option (about 3 seconds, inside the 5 spare): before **Share this gecko**, click **Another gecko** under the scene once. The skin changes on the frame on screen, nothing else moves, and the line reads "Today's gecko: a …"; the card then draws that gecko (what you see is what you share). No extra words, or "A new gecko every visit." if there is room. It drops `?gecko=classic` from the address, so take it only in the last take of the day or reload the opening URL before the next.
+- If over time, drop "Built independently for the Long Tail hackathon." first: the footer on screen and the end card say it.
 
-### End card (2:45–2:52)
+### End card (2:48–2:55)
 
 - Bark-brown ground, the SHED wordmark (the scale eye), and:
   - shedgecko.app
@@ -200,15 +241,15 @@ Square brackets: read from the screen in that take.
 >
 > This gecko follows a sample.
 >
-> Up to [N] launches an hour on each launchpad, picked at random times. Each is a scale: it climbs the back while its token trades, turns pale shortly before it stops, then falls into the tail. The count on the left matches: red still trading, pale about to stop.
+> Up to [N] launches an hour on each launchpad, picked at random times. Each is a scale: it climbs the back while its token trades, turns pale shortly before it stops, then falls into the tail.
 >
-> When the end of the tail is full, it breaks off, drops to the foot of the tree and grows back. Real geckos break their tails to escape. This one sheds because the end is full.
+> When the end of the tail is full, it breaks off and grows back. Old ends don't stay: ants carry them off whole, and the count keeps them.
 >
-> [Last week: SHED followed Y launches. X dropped off, V not at the bar yet; Z still trading.] The red scales are the few still trading. The pile is what dropped off.
+> [Last week: SHED followed Y launches. X dropped off, V not at the bar yet; Z still trading.] The few in red still trade.
 >
-> Every scale is a real token with its own card.
+> Up close, each motif is one token still trading. Its shape comes from its mint, its size from how long it has traded. And each opens its card.
 >
-> What SHED found. Of the [n] launches SHED followed that kept trading for a day, [k] still held $5,000 in their pools at the 24-hour mark.
+> What SHED found: of the [n] launches it followed that kept trading for a day, [k] still held $5,000 in their pools at the 24-hour mark.
 >
 > Launchpad by launchpad, with samples and 95% ranges: at these sizes, none clearly lasts longer. "Still trading" is SHED's label: $5,000 in its pools, $5,000 traded in a day.
 >
@@ -216,35 +257,37 @@ Square brackets: read from the screen in that take.
 >
 > Why it's fair: CoinGecko's listings start dropping dead pools after about a week, so SHED follows each launch from its first days. Launches from megafilter, pools from tokens multi, stops from four-hour candles.
 >
+> Each launchpad has a gecko of its own. Pick one, and its launches light up on the big one.
+>
 > Now you. Connect a Solana wallet, or paste any address. SHED only reads it; it never asks you to sign.
 >
-> It reads the wallet's token accounts from Solana and its trades from CoinGecko, and judges each token by the same rule.
+> Token accounts from Solana, trades from CoinGecko, and each token judged by the same rule.
 >
 > Your gecko gets its own pattern and a name: [name].
 >
 > [Your wallet: X of Y dropped off. $TICKER has held on for Z.]
 >
-> Below: what still trades and what stopped. Your stopped tokens' [n] token accounts hold [X] SOL in rent deposits; closing an empty account returns its deposit.
+> Below: what still trades and what stopped. Your stopped tokens' [n] token accounts hold [X] SOL in rent deposits.
 >
 > And a card to share.
 >
-> SHED is for anyone about to buy a new launch, checking a survivor, looking back at a wallet, or explaining this in one picture. Next, on 31 December: 30-day figures for its own launches. Data from the CoinGecko API, on-chain data powered by GeckoTerminal, Solana read through Helius. Built independently for the Long Tail hackathon.
+> SHED is for anyone about to buy a new launch, checking a survivor, looking back at a wallet, or explaining this in one picture. Next, on 31 December: 30-day figures. Data from the CoinGecko API, on-chain data powered by GeckoTerminal, Solana read through Helius. Built independently for the Long Tail hackathon.
 
-About 410 words as written (6 Dec: the hook is about 45 words, up from about 35, and stays about 45 after design edit 53; time beat 1 on the day and keep it to 15 seconds), with the bracketed sentences read at their usual length, read calmly with the pauses the playback needs.
+About 410 words as written (7 Dec: the zoom, ants and launchpad lines add about 60, and about as many come out: beat 2's count line, the tail's escape line, the token-card line, the rent clause and a few words elsewhere), with the bracketed sentences read at their usual length, read calmly with the pauses the playback needs. The hook stays about 45 words; time beat 1 on the day and keep it to 15 seconds.
 
 ## What each criterion gets
 
 - **Usefulness, for a specific user:** the hook (what SHED does, and what trading alone misses), the method beat (why survival counted from the launch lists looks better than it is), the token card (a survivor, and its warning signs if the option in shot 2.5 is taken), the wallet beat (your own tokens, judged the same way), the close (the four people it's for: someone about to buy a new launch, someone checking a survivor, someone with a wallet, and people who explain crypto).
 - **CoinGecko data at work:** the gecko and its sentence (every scale is a token judged from CoinGecko data), the token card, "What SHED found", the launchpad rows, the endpoints named in "Which launches" and "Built with" (megafilter, tokens/multi, OHLCV), the wallet lookup (CoinGecko trades). The page names the rest (token info, wallet PnL, `/simple/price`); the README's "How CoinGecko API is used" has them in a table, and `docs/METHOD.md`, "CoinGecko API calls in full", has every call.
-- **Execution:** one unbroken path through the live site: play, card, findings, rows, the October tab, a real wallet, a card shared to X, the gecko card. The end card gives the repo; the README's "Run it locally" runs it.
+- **Execution:** one unbroken path through the live site: play, a 4× zoom and a card, findings, the launchpad geckos and rows, the October tab, a launchpad lit on the scene, a real wallet, a card shared to X, the gecko card. The end card gives the repo; the README's "Run it locally" runs it.
 - **Solana integration:** Connect wallet (public address only, no signing), the wallet's token accounts and the SOL in them, pool reserves read on Solana for the "still trading" rule and at each launch's 24-hour mark (the finding in shot 3.1), and the October launch list from Solana's own creation transactions, all read through Helius RPC (named on the October tab's source line and in "Built with").
-- **Design and demo:** the playback is the one orchestrated moment; the script stays quiet while it runs and speaks over what the visitor does.
+- **Design and demo:** the playback is the one orchestrated moment; the script stays quiet while it runs and speaks over what the visitor does. The zoom shows the motifs up close and says what each part of one means (one token still trading; shape from the mint; size from time traded); the ants show what happens to old ends without a count moving; the launchpad geckos link a row to the scene in one click.
 - **Track lens, original, accurate, shareable:** the hook gives the tagline, what SHED does and one of SHED's two original facts (volume alone counts more launches as lasting a day than their pools do); the method beat gives the other (the lists forget the dead); the 24-hour finding is SHED's own reading on Solana, which volume alone can't show; the launchpad comparison claims no difference its samples can't carry; the method says why the sample is fair; the labels are said to be SHED's; the token, wallet and gecko cards are made to share.
 - **No financial advice:** every line describes what happened. No line says what to buy, sell or hold, and none calls a launchpad or token better.
 
 ## Reduced motion and fallback takes
 
-- **With reduced motion on,** the page opens on the end state: survivors on the back (with the pale rings of any launches not at the bar yet), the pile at the foot of the tree, the closing sentence and the two labels, and the button reads **Replay**. Replay then runs the timeline in data time, without the pale beat, the arcs or the falling tail ends (they appear where they end up). For the demo, record with reduced motion off.
+- **With reduced motion on,** the page opens on the end state: survivors on the back as motifs (with the fresh skin of any launches not at the bar yet), the pile at the foot of the tree, the closing sentence and the two labels, and the button reads **Replay**. Replay then runs the timeline in data time, without the pale beat, the arcs or the falling tail ends (they appear where they end up); no ants come, and an old end fades out where it lies. Zoom jumps between levels instead of gliding, and the launchpad geckos show their end state with no Replay. For the demo, record with reduced motion off.
 - **If the playback stutters on the recording machine** (the page lowers its drawing sharpness on slow frames): close other tabs and apps and record again. If it still stutters, record beat 2 by dragging the timeline thumb slowly from the left end to the right over about 30 seconds. Scales climb and fall and the pile builds in data time, with full tail ends appearing in the pile instead of falling. The words stay the same.
 - **If the wallet won't connect on camera,** paste the same address into the field and click **Show this wallet**; say "or paste any address" over it.
 - **If no real wallet fits** (too few launchpad tokens, or you'd rather not show one), click **Try a sample wallet** under the wallet form. It is labelled "Showing a sample wallet with N made-up launchpad tokens" and its gecko "Sample gecko: [name]". Change the words in 4.1 to 4.5: "This one is a made-up sample wallet; a real one is read from Solana and CoinGecko." Its facts don't include the SOL line, so drop that clause. Its card says "Sample data, not real figures" and, because its data is made up, carries no "On-chain data powered by" line or lockup (nor do its tokens' cards); don't describe a credit on it. Its X post says the wallet is made up.
@@ -264,30 +307,33 @@ About 410 words as written (6 Dec: the hook is about 45 words, up from about 35,
 | 100 launches a week old before week-one figures (in a stage direction, not spoken) | How we count, "Survival by launchpad" | `WEEK_MIN` in `index.html` |
 | Up to [N] launches an hour on each launchpad (spoken in 2.2, read from the screen) | The line under the timeline | `fair_set.per_launchpad_per_hour` in `data/snapshot.json` (6 in the 5 Dec, 07:42 UTC snapshot; read it off the screen on the day) |
 | [n] and [k], the 24-hour finding (spoken in 3.1, read from the screen) | "What SHED found", the 24-hour finding | computed by the page from `data/snapshot.json`; never typed here |
+| 4× and 2×, the zoom levels (in stage directions, not spoken) | The zoom buttons; the live line "Zoomed in 2×", "Zoomed in 4×" | `index.html` (design edit 50); a view setting, not a figure from the data |
+| A motif is whole at a week of trading (in stage directions and "Before you record" 6, not spoken) | Not on the page; the motif's size on screen | `index.html`, `motifN()` (1 + L × √(hours ÷ 168)); `docs/METHOD.md`, "Reading the gecko" |
+| Eight motifs (not spoken) | The motifs on the back | `index.html`, `MOTIF`; spec, "Motifs" |
 
 Every other number is read from the screen in the take.
 
 ## Open questions for you
 
-1. **A picked launchpad lights up a gecko that is out of view.** At 1,440, clicking a launchpad row lights its scales on the gecko, which is scrolled off the screen, so the proof beat can't show a row and its scales together. The script doesn't click a row. Scrolling the scene into view on a row click would be new behaviour.
-2. ~~**Section order.**~~ Settled by design edit 21: the scene and the wallet check, then (in a wallet's view) the wallet's facts, "What SHED found", "Survival by launchpad", "How we count", "Built with". Beat 3 scrolls down once through all of it; beat 4 scrolls back to the top.
+1. ~~**A picked launchpad lights up a gecko that is out of view.**~~ Settled by design edit 51 (6 Dec): a row or a launchpad gecko now lights its launchpad and brings the scene into view. Shot 3.5 uses a launchpad gecko.
+2. ~~**Section order.**~~ Settled by design edit 21: the scene and the wallet check, then (in a wallet's view) the wallet's facts, "What SHED found", "Survival by launchpad", "How we count", "Built with". Beat 3 scrolls down once through all of it, and its last shot (3.5) brings the page back up to the scene for beat 4.
 3. **Which wallet, and how much of it to show.** A real wallet shows its address in the field and its short address in the status line, and its token names; the wallet card shows no address. Is yours fine to show, or should beat 4 use the sample wallet? The comparison also needs at least 5 of the wallet's launchpad tokens launched since SHED's data begins on launchpads SHED follows; please check your wallet reaches it.
-4. **Is the attribution on the first screen?** At 1,440 × 810 the credit under the scene ("On-chain data powered by" after the legend) sits at the bottom of the scene. Design edit 23 is meant to bring the whole gecko and its pile above the fold; whether the legend and credit come with them is for the qa-tester to check after it ships. If the credit is below the fold, either scroll a little in beat 2 (keeping the closing sentence in view) or add the credit as a small caption in the edit for beat 2.
+4. **Is the attribution on the first screen?** At 1,440 × 810 the credit under the scene ("On-chain data powered by" after the legend) sits at the bottom of the scene. Design edit 23 brought the whole gecko and its pile above the fold; whether the legend and credit come with them (now under the "Today's gecko" line too) is for the qa-tester to check. If the credit is below the fold, either scroll a little in beat 2 (keeping the closing sentence in view) or add the credit as a small caption in the edit for beat 2.
 5. **The hook's numbers (6 Dec: the hook now speaks SHED's two facts; what follows is kept for the record. Later on 6 Dec, design edit 53 took fact (a) and the problem line off the first screen and out of the hook: it is spoken in 3.4 only, and the card in 1.1 carries the tagline).** Fact (a) has no figure but "about a week"; fact (b)'s three counts are the 24-hour finding's, which is not on the first screen. Shot 1.2 offers a crop of that finding from the same take, never a typed caption. The problem-line proposal in `docs/research/story-7dec.md` is built (6 Dec), so fact (a) is on the first screen in the page's own words, "Listings forget the dead after about a week. Not here.", and shot 1.1's card repeats it once before the page appears (see open question 6). Before 6 Dec: the brief's hook said "thousands of tokens launch every day" and "almost all die within hours". The page gives no per-day launch count: the closest is finding 1 (Pump.fun launches since 1 Nov, counted from Solana) and the one-day count of new pools per launchpad in `docs/METHOD.md`, "Which launchpads" (`data/coverage.json`). Dividing finding 1 by days would be a figure typed by hand, and the spec forbids quoting the one-hour stripe as a finding. So the hook uses the October week's "7 of 1,000 a day later". Since edit 21 it is not on the first screen; it shows in beat 3 and on the gecko card. A caption with it in shot 1.2 would put it on screen, read from the same file.
 6. **The opening card is made in the edit.** Shot 1.1 is one line of type on a plain ground, the only frame besides the end card that isn't the live page. If you'd rather stay on the page throughout, open on shot 1.2 and speak the question over it.
 7. **Rows read week one by the recording.** The rows switch from day one to week one when every launchpad has 100 launches a week old (the "Survival by launchpad" fold gives the expected time, likely before 13 Dec). Shot 3.2 is worded for either. Whether the line under the rows shows depends on the Holm-corrected comparison on the day; the conditional in 3.2 covers both.
 8. **Video description and thumbnail.** The video should carry the attribution in its description too ("Data powered by CoinGecko API; on-chain data powered by GeckoTerminal") with the independence line. The thumbnail comes from the illustrator; it must not show CoinGecko's mascot.
 9. **The 24-hour finding's words: settled (coder, 5 Dec).** Shot 3.1 speaks the page's own sentence, with the two counts read off the screen, so there is nothing for the data-analyst to re-check.
 
-## Re-check after design edits 22 and 23
+## Walk it once on the day
 
-Neither is done yet (edit 23: shorter tail base, "At launch" at the hind legs, the whole gecko and pile above the fold at 1,440 × 810; edit 22: survivor markings, pending atomiquest's pick). After each ships, walk the script on the live page at 1,440 × 810 and check:
+Design edits 22 and 23 have shipped (the old re-check list for them is replaced by this one). Once atomiquest calls the look final, and before the takes, walk the script once on the live page at 1,440 × 810 with `?gecko=classic` and check:
 
-1. **Opening frame (1.2, "Before you record" 5).** What the paused, rewound scene looks like, and whether the gecko, the pile's place and the credit under the scene are all on the first screen.
-2. **Where scales appear (2.2).** The script says only "low on the body". If edit 23 labels "At launch" by the hind legs, the words still hold; don't add band names unless they're on screen.
-3. **The tail (2.3).** With a shorter tail base: the "This end holds" label's place, how far up each new break is, and how long the playback runs (time beat 2 again).
-4. **The end state (2.4).** Whether the closing sentence, the "still trading" and "dropped off" labels and the pile are all in frame at once without scrolling (edit 23's aim), so the scroll option in open question 4 can go.
-5. **Survivor markings (2.4, 2.5).** If edit 22 adds markings to surviving scales, say nothing about them unless they're plain on screen; if they change what "red" means, change "The red scales are the few still trading" to match the legend's words.
-6. **Picking a scale (2.5, "Before you record" 6).** The picked scale's place moves with the body; pick it again on the day.
-7. **The wallet's gecko (4.3, 4.6).** The wallet card's gecko and pose after the body changes.
-8. **The gecko card (5.1).** Its picture of the gecko and the pile, and that the 24-hour line and the credit still fit.
+1. **Opening frame (1.2, "Before you record" 5).** The paused, rewound scene; whether the gecko, the pile's place and the credit under the scene are on the first screen. The "Today's gecko" line now sits between the scene and the legend, so the credit is a line lower than before (open question 4).
+2. **The ants (2.3).** When the first carry starts in that snapshot's week, so "ants" falls on it; the whole playback's length (time beat 2 again).
+3. **The end state (2.4).** Whether the closing sentence, the "still trading" and "dropped off" labels and the pile are all in frame at once without scrolling.
+4. **The motif (2.5, "Before you record" 6).** The picked motif's place, that two double-clicks frame it at 4× with the buttons clear of it, and that its card opens on one click.
+5. **The launchpad geckos (3.2, 3.5).** How much of the gecko row and the rows fits one screen; that the picked gecko scrolls the page up with its launchpad lit; that the wallet in beat 4 then opens unlit.
+6. **The wallet's gecko (4.3, 4.6).** The wallet card's gecko, its motifs and its pose.
+7. **The gecko card (5.1).** Its picture of the gecko and the pile, and that the 24-hour line and the credit still fit.
+8. **Total time.** Under 2:58 with the end card; if not, the cut order is under "Length" at the top.

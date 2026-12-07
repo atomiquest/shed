@@ -18,6 +18,24 @@ Deadline: **15 Dec 2026, 23:59 UTC** (00:59 on 16 Dec, UTC+1). Target: submit on
 
 How to set each one up, and the rules for working together: `docs/TEAM.md`.
 
+## Night list (2), 6 to 7 Dec (atomiquest, asleep: edits 55 to 58, then QA, docs and the capture dry run)
+
+One commit an item, ticked here; anything for atomiquest goes under "Open questions for you" with OG SHED's pick.
+
+1. [x] **The two late launchpad tweaks** (Pump.fun white to the hips, Meteora orange-red with a purple tail): `6eb6b49`.
+2. [x] **Design edit 55, ants carry a whole tail end:** `f5cd4dd`.
+3. [x] **Design edit 56, the wheel zooms on the gecko without trapping the page:** `099770e`.
+4. [x] **Design edit 57, the gecko as a kaleidoscope:** `5176469`.
+5. [x] **Design edit 58, a different gecko on every visit:** `f7897e2`.
+6. [ ] **Full QA matrix** for edits 50 to 58 and the launchpad colours (1,920 to 320, motion on and reduced, keyboard only, Chrome, Firefox and WebKit, wheel and trackpad never trapped, every card state with Share, Copy and Save, zero console errors).
+7. [ ] **Performance** during playback on the phone profile and at 1,440, at 1× and 4×, with the launchpad row in view, against the last measurement.
+8. [ ] **Accessibility of the new controls** (zoom buttons, "Another gecko", the launchpad geckos, the scroll hint).
+9. [ ] **Accuracy:** the launchpad geckos' captions, motif growth, the tail's drop-off bands, and no count moved by 55 to 58.
+10. [x] **Docs:** README, METHOD, demo and submission cover zoom, the visit gecko, the launchpad geckos, the motifs and the ants; new demo beats (4× on a motif, ants carrying an end off, the launchpad row; about 2:55 with the end card). Screenshots, the GIF and the clip stay placeholders until the look is final.
+11. [x] **Capture dry run:** `scripts/capture.mjs`, run once against the live site into a git-ignored folder, clean; how to run it is under "Waiting for atomiquest's look is final" (after the design edits). `9259ef0`.
+12. [ ] **Judge check, report only:** under Open questions as "Judge check, 6 Dec night (2)".
+13. [ ] **Morning summary** at the top of Open questions.
+
 ## Night list, 6 Dec (atomiquest, asleep: fixes, accuracy and accessibility only, no change to the look)
 
 1. [x] **Full QA matrix** (qa-tester), everything since the last full matrix, with the two known leftovers (overflow at 320 px, focus leaving a card after its last control).
