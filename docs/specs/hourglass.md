@@ -400,6 +400,8 @@ In "Survival by launchpad", above the rows: one small gecko for each launchpad w
    - **A white back** (`paleRing`, `nyTint`; Pump.fun only): a scale about to stop (pale, and while it turns pale) is drawn as a pale scale at 0.55 of its size inside a ring of `paleRing`, so it doesn't vanish into the white; a launch not at the bar yet is a whole scale in `nyTint`, a faint green, instead of the pale ring round a hole of skin. Red, rosettes and the warning edge are drawn as everywhere. Hooked in `skinTiles()` for a skin that sets both; every other gecko draws as before (checked pixel for pixel).
    - Lines between scales are a darker mix of the body's middle shade, the outline and limb outline a darker one still (or `edge`); eyes, toe pads and the reds are the standard gecko's; the lid and eye ring take the head's shades.
 
+   - **Orange skins are allowed here** (atomiquest, 7 Dec): Bonk.fun's amber and Meteora's orange-red are the launchpads' own colours, an exception to the wallet geckos' rule of no red, orange or pink skin ("Wallet gecko", point 2). Every mark still reads on them (the reds by their deep red and dark edge). Under the row one plain line, "SHED isn't affiliated with any launchpad.", so no colour reads as an endorsement.
+
    Sources (colours read on 6 Dec; pump.fun refuses automated browsers, so its colours are as published in its token image on CoinGecko):
 
    | Launchpad | Where the colours were read | Colours | Shift applied | Skin |

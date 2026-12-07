@@ -255,6 +255,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 /* qa, 6 Dec: the row's room is kept before its geckos are drawn (one placeholder the size of a gecko and its four label lines), so
    nothing below jumps when they appear */
 .lpgs:empty::before{content:'';display:block;box-sizing:content-box;width:min(160px,calc(100% - 20px));aspect-ratio:320/587;margin:10px auto 0;padding-bottom:111px}
+.lpgna{margin:6px 0 0;color:var(--mute);font-size:13px}
 .lpgs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 12px;margin:4px -10px 0}
 .lpgb{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 10px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;line-height:1.3;text-align:center;cursor:pointer}
 .lpgb:hover{background:var(--pressed)}.lpgb:focus-visible{outline-offset:-3px}
@@ -501,7 +502,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <div id="tpf">
   <p id="ptext">Of the launches SHED followed on each launchpad, the share still trading one week after launch. Pick a launchpad to light up its scales.</p>
   <!-- design edit 51: one small gecko per launchpad, drawn by the scene's own code from that launchpad's launches in the period shown (lpGeckos) -->
-  <div class="lpg" id="lpg"><p class="lpgh"><span id="lpgh"></span><button class="linkbtn" id="lpgr" type="button" aria-label="Replay the launchpad geckos" hidden>Replay</button></p><div class="lpgs" id="lpgs"></div></div>
+  <div class="lpg" id="lpg"><p class="lpgh"><span id="lpgh"></span><button class="linkbtn" id="lpgr" type="button" aria-label="Replay the launchpad geckos" hidden>Replay</button></p><div class="lpgs" id="lpgs"></div><p class="lpgna">SHED isn't affiliated with any launchpad.</p></div>
   <div class="lps" id="lps"></div>
   <p class="ovl" id="povl" hidden></p>
   <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
