@@ -38,7 +38,7 @@ Without `data/snapshot.json` the page runs on made-up sample data, labelled as s
 
 ## What SHED follows
 
-SHED can't follow every launch, so it follows a sample: up to 6 launches an hour on each of five launchpads (2 until 4 Dec), never picked by how they did. From 3 Dec each is picked at a random time in its hour, and the hours then still under 7 days old were drawn again the same way, so most followed launches were picked so; the rest mostly came from the end of their hour. Only random-time picks count toward day-one figures, and the earliest hours hold fewer. The line under the timeline gives the count for what's in view.
+SHED can't follow every launch, so it follows a sample: up to 6 launches an hour on each of five launchpads (2 until 4 Dec), never picked by how they did. From 3 Dec each is picked at a random time in its hour, and the hours then still under 7 days old were drawn again the same way, so most followed launches were picked so; the rest were picked as the newest of their hour, mostly late in it. Only random-time picks count toward day-one figures, and the earliest hours hold fewer. How we count, "Which launches", gives the count.
 
 In a random sample of 1,000 Pump.fun launches from 25 to 31 Oct, listed from Solana so the dead are in it, 7 were still trading a day after launch, judged by trading alone. The page never gives one rate for all launchpads together.
 
