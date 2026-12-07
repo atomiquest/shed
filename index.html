@@ -724,7 +724,7 @@ const signSrc=t=>(t.ws||[]).includes('authority')&&t.w&&t.w.ao==='chain'?'CoinGe
 // year where the window is long, or for a date more than 300 days before its end (a wallet's older token, design edit 52)
 const DF={};const dms=ms=>{const y=DAYS>300||ms<T0+(DAYS-300)*DAYMS?1:DAYS<=1.5?2:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y===1?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:y===2?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(ms))+(y===2?' UTC':'')},dstr=d=>dms(T0+d*DAYMS);
 const cash=s=>'$'+String(s??'').replace(/^\$+/,'');// a ticker with its $, once ($MFRG is a real ticker)
-const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d+(d===1?' day':' days')};
+const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d.toLocaleString('en-GB')+(d===1?' day':' days')};
 const NEVER=t=>t.cause===NYC&&!t.ny,neverTxt=()=>{const v=snap&&snap.rules&&snap.rules.volume_24h_usd;return v!=null?`never had a day with $${fmt(v)} traded`:'never really traded'};
 // when a launch dropped off, in words: one that failed its 24-hour (or 7-day) liquidity test and is dated at or just before
 // that mark says "by its 24-hour mark", never "after 24 hours" or "after 1 day", which would read as lasting to it
@@ -3729,8 +3729,8 @@ function chkTok(j){const x=j.token,at=Date.parse(j.generated_at)||Date.now(),ny=
 // the copycat note for a checked token SHED doesn't follow: how many it does follow share its ticker (it is none of them)
 function chkCopy(t,cpy,pic){tickCount(t.tick);const k=tickN.get(String(t.tick).toUpperCase())||0;if(!k)return '';const w=k===1?cpy.replace(/^launches/,'launch'):cpy;
  return pic?` · ${fmt(k)} ${w} ${k===1?'shares':'share'} this ticker`:` ${fmt(k)} ${w} ${k===1?'shares':'share'} its ticker, ${t.tick}; the address tells them apart.`}
-// the first line of the card for a token not from a launchpad SHED covers: its launch date is its first pool's on CoinGecko
-const chkL1=t=>`Not a launchpad launch SHED covers · first pool ${dstr(t.L)}`;
+// the first line of the card for a token not from a launchpad SHED covers: its launch date is its first pool's on CoinGecko, with the full year (it can be years old)
+const chkL1=t=>`Not a launchpad launch SHED covers · first pool ${postDate(t.L)}`;
 // the footer: when it was checked, in place of the snapshot's time (the picture travels alone, so a time, not "just now")
 const chkFoot=t=>`SHED's labels, from CoinGecko data${lqAll()?' and reads on Solana':''}, checked live ${utcStr(t.chk.at)}`;
 // its one fact, for the screen-reader text and the post (post: the post's names); SHED's live check, never the scene's verdict
