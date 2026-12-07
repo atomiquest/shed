@@ -4195,7 +4195,7 @@ function lpUrl(){const u=new URL(location.href),v=MODE!=='wallet'&&LPV?LPSLUG[LP
    back when the row is in view again; the first time, they run in. A gecko away or running is not clickable or reached by
    Tab. With reduced motion: the end state only, no running. In a wallet's view the row keeps SHED's launches of the period
    last shown, as the rows below keep SHED's launches */
-const LPG={el:$('#lpg'),row:$('#lpgs'),S:4,gap:.45,W:160,foot:30,box:null,key:'',wait:0,pics:null,near:false,seen:false,inView:false,away:!RM,played:false,tm:[],drop:160,tick:80};
+const LPG={el:$('#lpg'),row:$('#lpgs'),S:4,gap:.45,W:160,foot:30,box:null,key:'',wait:0,pics:null,near:false,seen:false,inView:false,away:!RM,played:false,bh:0,fm:0,tm:[],drop:160,tick:80};
 // (the row itself is never a Tab stop: on phones it scrolls, and Chrome makes a scroller focusable while none of its geckos is, qa 7 Dec)
 LPG.row.tabIndex=-1;
 const LPB=24;
@@ -4306,7 +4306,7 @@ function lpShow(q,pics){lpStop();LPG.pics=pics;LPG.played=false;LPG.el.hidden=!p
   w.append(c);w.setAttribute('aria-hidden','true');g.b=b;g.p=w;
   const ln=lpSays(g.c,q);n.textContent=g.name;s.append(...ln.flatMap((v,i)=>{const e=mk('span');e.textContent=v;return i?[' ',e]:[e]}));b.append(w,n,s);
   b.dataset.say=`${g.name}, ${ln.join(' ')}`;lpAria(b);
-  g.state=null;g.busy=false;lpAt(g,Infinity);return b}));
+  g.state=null;g.busy=false;g.wait=null;lpAt(g,Infinity);return b}));
  for(const g of pics)lpGo(g,true);
  if(LPG.inView)lpHome()}
 // a gecko as it is at time u (seconds into its playback; Infinity: the end): its body whole or with the stump the last end left
@@ -4328,7 +4328,7 @@ function lpPile(g,x,n,d){const W=g.cv.width,H=g.cv.height;
 // at least LPG.gap s after the one before), the stump showing a moment before the tail grows back. No frame loop: one clock for
 // all five, a timer every LPG.tick ms (a timer per change, about 125, cost the phone more than the drawing, qa 7 Dec)
 function lpStop(){for(const t of LPG.tm)clearTimeout(t);LPG.tm=[]}
-function lpPlay(){if(RM||!LPG.pics||!LPG.pics.length||LPG.away||LPG.pics.some(g=>g.busy||g.state!=='home'))return;lpStop();LPG.played=true;
+function lpPlay(){if(RM||!LPG.pics||!LPG.pics.length||LPG.away||!lpReady())return;lpStop();LPG.played=true;
  const end=Math.max(0,...LPG.pics.map(g=>{g.tt=null;lpAt(g,-1);const t=lpTimes(g);return t.length?t[t.length-1]+LPG.gap:0})),s0=performance.now();
  const tick=()=>{const u=(performance.now()-s0)/1000,on=u<end;for(const g of LPG.pics)lpAt(g,on?u:Infinity,on);LPG.tm=on?[setTimeout(tick,LPG.tick)]:[]};LPG.tm=[setTimeout(tick,LPG.tick)]}
 /* Running off and back (design edit 59; on the page, atomiquest, 7 Dec; a lizard's crawl, design edit 64, atomiquest, 7 Dec).
@@ -4338,7 +4338,7 @@ function lpPlay(){if(RM||!LPG.pics||!LPG.pics.length||LPG.away||LPG.pics.some(g=
    from the window's edge along the same line, facing home, and settles in its place. The run starts from its frame wherever
    the frame is now (the page may scroll, the phone's row slide, the window change size mid-run): its path is laid in the
    frame's own units and moves with the frame; a frame already out of the window (scrolled out sideways on a phone) has no
-   run to show.
+   run off to show, and home, it waits away until it is scrolled to, then crawls home (design edit 68).
    The crawl (lpCrawl): each runner is drawn every frame along a bending spine. The path is a smooth curve. Off, it starts at
    the hips, behind them its own resting tail, turns on an arc from the way its trunk points to its heading (tighter for a
    bigger turn), then runs straight; as it sets off the front half bends from its rest onto the path, so the head swings round
@@ -4492,12 +4492,25 @@ function lpFrame(now){LPL.raf=0;const c=LPL.c,x=LPL.x,de=document.documentElemen
  x.setTransform(1,0,0,1,0,0);
  if(LPG.pics&&LPG.pics.some(g=>g.busy)){if(!LPL.raf)LPL.raf=requestAnimationFrame(lpFrame)}else{for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];c.hidden=true}}
 // take gecko g to where it should be (away or home); now: put it there at once
-function lpGo(g,now){const want=LPG.away?'off':'home';if(g.busy||g.state===want||!g.b)return;const b=g.b;
+// (design edit 68: home, a gecko whose body is not on screen yet, its frame scrolled out sideways on a phone or still under the
+// top bar or below the window, waits away (wait: 'x' sideways, 'y' up or down) and crawls home once it is, so every run home
+// is seen. A gecko waiting sideways stays a Tab stop, so the keyboard can still reach it: focused, it scrolls into view and
+// comes home)
+const lpOn=g=>{const r=g.p.getBoundingClientRect(),de=document.documentElement,x=r.left+g.o[0]*r.width,y=r.top+g.o[1]*r.height;
+ return !r.width?'':x<0||x>de.clientWidth?'x':y<LPG.bh||y>de.clientHeight?'y':''};
+// ready to play: none running, each home or waiting for a sideways scroll, and one at least home
+const lpReady=()=>LPG.pics.every(x=>!x.busy&&(x.state==='home'||x.wait==='x'))&&LPG.pics.some(x=>x.state==='home');
+function lpGo(g,now){const want=LPG.away?'off':'home';if(g.busy||!g.b)return;const b=g.b;
+ if(want==='home'&&g.state!=='home'&&!now&&!RM&&g.cr){const w=lpOn(g);if(w){if(g.wait!==w){g.wait=w;b.tabIndex=w==='x'?0:-1}return}}
+ if(g.wait){g.wait=null;b.tabIndex=-1}
+ if(g.state===want)return;
  g.done=()=>{g.busy=false;g.rn=null;g.state=want;g.split=want!=='home';lpPaint(g);if(want==='home'){b.tabIndex=0;delete b.dataset.run}
-  lpGo(g);if(LPG.pics&&LPG.pics.every(x=>x.state==='home'&&!x.busy)&&LPG.inView&&!LPG.played)lpPlay()};
+  lpGo(g);if(LPG.pics&&lpReady()&&LPG.inView&&!LPG.played)lpPlay()};
  b.tabIndex=-1;b.dataset.run='1';if(now||RM||!g.cr)return g.done();
  g.busy=true;g.rn={back:want==='home',t0:null};lpLay()}
 function lpHome(){if(!LPG.away||!LPG.pics)return;LPG.away=false;for(const g of LPG.pics)lpGo(g)}
+// home, the geckos still waiting looked at again (the row scrolled sideways or up and down, the window resized)
+function lpSide(){if(!LPG.away&&LPG.pics&&LPG.pics.some(g=>g.wait))for(const g of LPG.pics)if(g.wait)lpGo(g)}
 function lpAway(){if(LPG.away||RM)return;LPG.away=true;lpStop();if(LPG.pics)for(const g of LPG.pics){lpAt(g,Infinity);lpGo(g)}}
 LPG.row.addEventListener('click',e=>{const b=e.target.closest('.lpgb');if(!b||LPG.pics&&LPG.pics.some(g=>g.b===b&&(g.busy||g.state!=='home')))return;const w0=lpWant===undefined?filter:lpWant;lpPick(w0===b.dataset.id?null:b.dataset.id)});
 $('#lpgr').addEventListener('click',lpPlay);
@@ -4505,17 +4518,24 @@ $('#lpgr').addEventListener('click',lpPlay);
 // reader) brings the row into view, and so the geckos home
 LPG.row.addEventListener('focusin',e=>{const b=e.target.closest('.lpgb');if(b&&(LPG.row.scrollWidth>LPG.row.clientWidth||LPG.away))b.scrollIntoView({block:'nearest',inline:'nearest'})});
 // drawn when the section comes within a screen of view (and again for a new period once it has been). Seen in the window under
-// the top bar: the row in view (60% of it, or of the window where it is taller) with its frames clear of the bar: the first
-// time, drawn and run in, then played; after a period change, played; away, run home. Leaving at the top: away as soon as a
-// fifth of a frame has gone under the bar, so the geckos are still on screen as they set off across the page (until 7 Dec at
-// under 35% of the row in view, by when the frames had long gone); leaving at the bottom they stay
+// the top bar, alike at either edge (design edit 68, atomiquest, 7 Dec; until then they ran off only at the top and stayed when
+// the row left at the bottom, so a row coming back from below had them home already). Coming back: once 40% of the row is in
+// view (of the window where the row is taller) and a fifth of a frame more is in view than when it was most out (fm), the first
+// time drawn and run in, then played; after a period change, played; away, run home, each gecko once its body is on screen
+// (lpGo). Leaving: away as soon as a fifth of a frame has gone past either edge since the frames were most in view, so the
+// geckos are still on screen as they set off across the page; or at once when the row is gone. (The fifth either way keeps
+// the two apart: a pixel's jiggle of the page never sends them off and back)
 if('IntersectionObserver' in window){
  new IntersectionObserver(es=>{LPG.near=es[es.length-1].isIntersecting;lpGeckos()},{rootMargin:'100% 0px'}).observe($('#survival'));
- const bh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||0;
- new IntersectionObserver(es=>{const e=es[es.length-1],r=e.boundingClientRect,v=e.intersectionRect.height/(Math.min(r.height,e.rootBounds?e.rootBounds.height:innerHeight)||1),
-   top=e.rootBounds?e.rootBounds.top:bh,f=LPG.row.querySelector('.lpgp'),fr=f?f.getBoundingClientRect():r,lost=r.height>0&&fr.top<top-.2*fr.height;
-  if(v>=.6&&fr.top>=top-.05*fr.height){LPG.inView=true;if(!LPG.seen){LPG.seen=true;lpGeckos()}if(LPG.away)lpHome();else if(!LPG.played)lpPlay()}
-  else if(lost||v<.35){LPG.inView=false;if(lost)lpAway()}},{rootMargin:`-${bh}px 0px 0px 0px`,threshold:Array.from({length:41},(_,i)=>i/40)}).observe(LPG.row)}
+ const bh=LPG.bh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||0;
+ new IntersectionObserver(es=>{const e=es[es.length-1],r=e.boundingClientRect,rb=e.rootBounds,top=rb?rb.top:bh,bot=rb?rb.bottom:innerHeight,
+   v=e.intersectionRect.height/(Math.min(r.height,bot-top)||1),f=LPG.row.querySelector('.lpgp'),fr=f?f.getBoundingClientRect():r,
+   fv=fr.height?Math.max(0,Math.min(1,(Math.min(fr.bottom,bot)-Math.max(fr.top,top))/fr.height)):0;
+  if(!r.height)return;
+  if(LPG.inView){LPG.fm=Math.max(LPG.fm,fv);if(!e.isIntersecting||fv<=LPG.fm-.2){LPG.inView=false;LPG.fm=fv;lpAway()}else lpSide()}
+  else{LPG.fm=Math.min(LPG.fm,fv);if(v>=.4&&fv>=LPG.fm+.2){LPG.inView=true;LPG.fm=fv;if(!LPG.seen){LPG.seen=true;lpGeckos()}if(LPG.away)lpHome();else if(!LPG.played)lpPlay()}}},
+  {rootMargin:`-${bh}px 0px 0px 0px`,threshold:Array.from({length:41},(_,i)=>i/40)}).observe(LPG.row);
+ LPG.row.addEventListener('scroll',lpSide,{passive:true});addEventListener('resize',lpSide,{passive:true})}
 else{LPG.near=true;LPG.away=false;LPG.inView=true;lpGeckos()}
 $('#close').addEventListener('click',()=>dlg.close());
 $('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-gecko');openGeckoCard()});
