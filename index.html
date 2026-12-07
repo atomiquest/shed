@@ -1966,7 +1966,7 @@ function legs(){
  if(POSE){figLimbs();return}
  const lk=look(),px=k*dpr;let slot=0;
  for(const [tf,front] of [[.37,1],[HIND.leg,0]])for(const sg of [1,-1]){
-  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=(RM?0:.025*Math.sin(time*1.3+tf*9+sg))+LSTRIDE*(front?sg:-sg);
+  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.025*Math.sin(time*1.3+tf*9+sg);
   const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
   const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55;
   // the limb's joints and foot with a sway of wb: diagonal stride, same-side front and hind legs posed opposite; widths taper
@@ -1976,7 +1976,7 @@ function legs(){
    const ex=sx+u[0]*L1,ey=sy+u[1]*L1,wx=ex+l[0]*L2,wy=ey+l[1]*L2;return{J:[[sx,sy],[ex,ey],[wx,wy]],T:footToes(wx,wy,hd[0],hd[1],sg,front),L1,u}};
   const g=geo(wob),o={lk,W:[26,16],mu:[g.L1*.55,15],r:legR(),seed:(front?1:3)+(sg>0?0:1),px,cols:lk.limbs&&lk.limbs[front]};
   if(!front&&!NOLAB){const xs=g.J.map(j=>j[0]),ys=g.J.map(j=>j[1]);for(const t of g.T){const d=t.R-LIMB.padL/2;xs.push(t.x+t.dx*d);ys.push(t.y+t.dy*d)}HLEG[sx<X[i]?0:1]=[Math.min(...xs)-8,Math.min(...ys)-13,Math.max(...xs)+8,Math.max(...ys)+8]}
-  if(NOLAB){limbDraw(ctx,g.J,g.T,o);continue}
+  if(NOLAB){if(LPLEG)LPLEG.push({i,sg,front,J:g.J,T:g.T,c:o.cols||SKC,lk});limbDraw(ctx,g.J,g.T,o);continue}
   // the live scene: the leg at rest as a picture made once (legSprite), turned about the shoulder or hip by its sway
   const r0=wob?geo(0):g,Dx=(sx*k+ox)*dpr,Dy=(sy*k+oy)*dpr,L=legSprite(slot++,[k,dpr,ZM.z>1?'':ox,ZM.z>1?'':oy,o.r,tx.toFixed(5),ty.toFixed(5),MORPH?MORPH.seed:''].join(),r0.J,r0.T,o,Dx,Dy),f=k*dpr/L.s;
   ctx.save();ctx.setTransform(f,0,0,f,Dx,Dy);if(wob)ctx.rotate(Math.atan2(g.u[1],g.u[0])-Math.atan2(r0.u[1],r0.u[0]));ctx.drawImage(L.cv,-L.ax,-L.ay);ctx.restore()}}
@@ -2352,8 +2352,9 @@ function cutLive(c,t,o){const r=TRD[t]*.86,s=TI[t]*STEP+TDS[t],u=TLT[t],e=o+1+CU
 // the gecko's drop shadow, drawn under it (none under a pose that stands clear of the tree: cardGround draws its own)
 function shadowUnder(end){if(POSE&&POSE.sh===null)return;const sh=POSE&&POSE.sh||[4,9];ctx.save();ctx.translate(sh[0],sh[1]);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();if(HD0)figHead('sil');ctx.restore()}
 let NOLAB=false,CARD='token',WADDR='';
-// the launchpad geckos (design edit 59): LPPLAIN draws a head with no red stripe; LSTRIDE swings the legs into a running stride
-let LPPLAIN=0,LSTRIDE=0;
+// the launchpad geckos (design edit 59): LPPLAIN draws a head with no red stripe. For their crawl (design edit 64): LPFLAT
+// draws the body alone (no legs, no shadow), and LPLEG, when a list, collects each leg's joints and toes as legs() draws them
+let LPPLAIN=0,LPFLAT=0,LPLEG=null;
 function draw(){
  HD0=POSE?Math.round(.25*Lb/STEP):0;
  if(BAKE&&!NOLAB&&ZM.z===1)bakeSetup();
@@ -2367,8 +2368,7 @@ function draw(){
  if(!NOLAB)carryDraw();ants(2);
  const br=RM?0:Math.sin(time*2.1)*.035*(1+(SINCE>=0&&SINCE<3?Math.sin(Math.PI*SINCE/3):0)),end=tailEnd;
  for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i>gK&&i<=end&&end-i<Math.min(24,end-gK))WO[i]*=Math.max(.06,(end-i)/Math.min(24,end-gK));LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
- shadowUnder(end);
- legs();if(HD0)figHead('edge');
+ if(!LPFLAT){shadowUnder(end);legs()}if(HD0)figHead('edge');
  // the skin: the line between scales underneath, then every scale, coloured by what it holds
  skin(end);ctx.fillStyle=look().line;ctx.fill();
  // an end that is breaking off dies as the crack runs across it: the line between its scales here, its skin in skinTiles
@@ -4115,14 +4115,14 @@ function lpPick(id){lpWant=id;
    (P.lpSkin, made into a plain morph). Since edit 59 (atomiquest, 7 Dec) no token sits on its body: it is its launchpad's skin
    only, and its playback is its tail dropping one end at a time, as each end's worth of its launches stops trading, the ends
    piling at its foot (the newest few, as on the scene). Under it its name and its counts as SHED's sentence gives them with that
-   launchpad lit (countAt). Each gecko is drawn once a period, when the section comes near the screen: at rest and sharp, two
-   running strides, the bare stump left by each end, and each end as it lies. Drawing sets the scene's state aside and puts it
-   back as it was. Motion: the end state; the ends drop in turn the first time the row is in view and on Replay. When the row
-   is scrolled past (it leaves at the top) each gecko runs off in its own direction, its ends staying where they lie, and runs
+   launchpad lit (countAt). Each gecko is drawn once a period, when the section comes near the screen: at rest and sharp, its
+   body straight for the crawl (design edit 64), the bare stump left by each end, and each end as it lies. Drawing sets the
+   scene's state aside and puts it back as it was. Motion: the end state; the ends drop in turn the first time the row is in view and on Replay. When the row
+   is scrolled past (it leaves at the top) each gecko crawls off in its own direction, its ends staying where they lie, and runs
    back when the row is in view again; the first time, they run in. A gecko away or running is not clickable or reached by
    Tab. With reduced motion: the end state only, no running. In a wallet's view the row keeps SHED's launches of the period
    last shown, as the rows below keep SHED's launches */
-const LPG={el:$('#lpg'),row:$('#lpgs'),S:4,gap:.45,W:160,foot:30,box:null,key:'',wait:0,pics:null,near:false,seen:false,inView:false,away:!RM,played:false,tm:[],run:600,far:1100,leg:70,drop:160,tick:80};
+const LPG={el:$('#lpg'),row:$('#lpgs'),S:4,gap:.45,W:160,foot:30,box:null,key:'',wait:0,pics:null,near:false,seen:false,inView:false,away:!RM,played:false,tm:[],drop:160,tick:80};
 // (the row itself is never a Tab stop: on phones it scrolls, and Chrome makes a scroller focusable while none of its geckos is, qa 7 Dec)
 LPG.row.tabIndex=-1;
 const LPB=24;
@@ -4141,12 +4141,28 @@ function lpMorph(id){const S=P.lpSkin[id],ln=(h,m)=>mixHex(h,'#000000',m),g=S.gr
 // the period the row shows: the scene's, or in a wallet's view the one last shown; its launches, length and start
 function lpPeriod(){const k=MODE==='wallet'?(SOL&&SOL.per||PDEF):PERD?PERD.k:'all',pd=PERIODS.find(x=>x.k===k)||null;
  return{k,pd,list:MODE==='wallet'?(pd?perList(k):ALL):toks,days:pd?pd.d:WD0}}
-// a running stride trimmed to what it draws (the page layer draws only that): {cv, x, y, w, h}, its box a share of the frame
-function lpCrop(v){const b=drawnBox(v);if(!b)return null;const a=Math.max(0,b[0]-1),t=Math.max(0,b[1]-1),w=Math.min(v.width,b[2]+2)-a,h=Math.min(v.height,b[3]+2)-t,o=document.createElement('canvas');
- o.width=w;o.height=h;o.getContext('2d').drawImage(v,a,t,w,h,0,0,w,h);return{cv:o,x:a/v.width,y:t/v.height,w:w/v.width,h:h/v.height}}
-// draw launchpad l's gecko for period q: {id, name, c: its counts, end: canvas (at rest, twice the pixels), run: [two strides, trimmed],
+// the crawl's pieces (design edit 64), from the gecko just drawn at rest (scene units throughout): its spine and widths as
+// they lie (rx, ry, rw), each leg in its spine point's own frame (forward toward the head, out to its
+// side: shoulder, wrist, lengths, toes, colours), and its body drawn straight, head up, with no legs or shadow, at twice the
+// frame's pixels down a strip (sv; the spine down its middle at CX, a point s along the spine at Y0 + s*KS), to be cut into
+// slices and laid along a bending spine as it runs (lpCrawl)
+function lpFlat(lg,sc){const rx=Float32Array.from(X),ry=Float32Array.from(Y),rw=Float32Array.from(WO),nx=Float32Array.from(NX),ny=Float32Array.from(NY);
+ let hw=0;for(let i=0;i<M;i++)hw=Math.max(hw,RW[i]/2);hw+=18;const top=24,KS=2*sc,c=document.createElement('canvas');
+ c.width=Math.ceil(2*hw*KS);c.height=Math.ceil((Ltot+2*top)*KS);
+ for(let i=0;i<M;i++){X[i]=0;Y[i]=i*STEP;NX[i]=-1;NY[i]=0}
+ ctx=c.getContext('2d');dpr=2;k=sc;ox=hw*sc;oy=top*sc;LPFLAT=1;draw();LPFLAT=0;ctx.setTransform(1,0,0,1,0,0);
+ const legs=lg.map(L=>{const {i,sg,front,J,T}=L,tx=ny[i],ty=-nx[i],ux=nx[i]*sg,uy=ny[i]*sg,
+   rel=(x,y)=>[-((x-rx[i])*tx+(y-ry[i])*ty),(x-rx[i])*ux+(y-ry[i])*uy],dir=(dx,dy)=>[-(dx*tx+dy*ty),dx*ux+dy*uy],q=L.c;
+  return{i,sg,front,s:i*STEP,sh:rel(...J[0]),wr:rel(...J[2]),J2:J[2],F0:[-tx,-ty],L1:Math.hypot(J[1][0]-J[0][0],J[1][1]-J[0][1]),L2:Math.hypot(J[2][0]-J[1][0],J[2][1]-J[1][1]),
+   T:T.map(t=>({d:dir(t.dx,t.dy),R:t.R,stub:t.stub,z:t.z})),col:mixHex(mixHex(q[0],q[1],.5),q[2],1/3),edge:L.lk.limbEdge,pad:L.lk.pad}});
+ const sT=ib*STEP,h0=.55*ipv*STEP,h1=.8*Ltot,bs=[0,h0];for(let j=1;j<=LPC.n;j++)bs.push(h0+(h1-h0)*j/LPC.n);for(let j=1;j<=LPC.nt;j++)bs.push(h1+(Ltot-h1)*j/LPC.nt);
+ // (each slice only as wide as the body there, so the narrow tail copies little)
+ const sx=bs.slice(0,-1).map((a,j)=>{let h=0;for(let i=Math.max(0,Math.floor(a/STEP)-2);i<=Math.min(M-1,Math.ceil(bs[j+1]/STEP)+2);i++)h=Math.max(h,RW[i]/2);return Math.min(hw,h+(j?6:18))*KS});
+ return{sv:c,KS,CX:hw*KS,Y0:top*KS,rx,ry,rw,legs,M,Lb,Lt:Ltot,sT,ipv,bs,sx}}
+// draw launchpad l's gecko for period q: {id, name, c: its counts, end: canvas (at rest, twice the pixels), cr: its crawl's pieces (lpFlat),
 // st: [the bare stump each end leaves], ends: [{cv, x, y, w}: each end as it lies, its place and width a share of the frame],
-// t: [when each end drops], P: the playback's end, keep: how many ends the ground keeps, o: the body's middle, for turning}
+// t: [when each end drops], P: the playback's end, keep: how many ends the ground keeps, o: the body's middle (a run starts only
+// while it is in the window)}
 // (the scene's state is kept aside as it is, every array and figure the drawing reads or writes, and put back as it was, so the
 // scene is exactly as before: no rebuild, nothing redrawn but the legs' small pictures)
 function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,PC,PMI,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar,G0:{ctrl:G.ctrl,ground:G.ground,h:G.h},ar:stage.style.getPropertyValue('--ar')},out=[];
@@ -4159,10 +4175,10 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,
    PORD=[];cycList=CY.map(()=>[]);
    // one frame for every gecko, the same scale for all so they compare: the scene's width (the fallen ends lie across it) and
    // from the snout to the foot of the tree. shot(at, d, o): the gecko at playback position at (exact, as after a scrub; the
-   // tail whole, or with o.stump the bare stump the last end left), d pixels a unit of the frame, its legs in o.st's stride
-   const shot=(at,d,o={},bx=LPG.box,w=LPG.W)=>{const [x0,y0,x1,y1]=bx,sc=w/(x1-x0),cw=Math.round(w*d),chh=Math.round((Math.max(y1,G.h)-y0)*sc*d);pX=Infinity;p=at;T=Math.min(DAYS,dOf(at));tailNow();if(o.stump&&curCyc>0)tailEnd=gK;LSTRIDE=o.st||0;pose();
+   // tail whole, or with o.stump the bare stump the last end left), d pixels a unit of the frame
+   const shot=(at,d,o={},bx=LPG.box,w=LPG.W)=>{const [x0,y0,x1,y1]=bx,sc=w/(x1-x0),cw=Math.round(w*d),chh=Math.round((Math.max(y1,G.h)-y0)*sc*d);pX=Infinity;p=at;T=Math.min(DAYS,dOf(at));tailNow();if(o.stump&&curCyc>0)tailEnd=gK;pose();
     const c=document.createElement('canvas');c.width=cw;c.height=chh;
-    ctx=c.getContext('2d');dpr=d;k=sc;ox=-x0*sc;oy=-y0*sc;draw();ctx.setTransform(1,0,0,1,0,0);LSTRIDE=0;return c};
+    ctx=c.getContext('2d');dpr=d;k=sc;ox=-x0*sc;oy=-y0*sc;draw();ctx.setTransform(1,0,0,1,0,0);return c};
    // (the box: the gecko as the first one draws it in a generous frame, legs and toes included, trimmed at the top; across, the
    // scene's width or the gecko's, whichever is wider; down, the scene's foot of the tree, a little lower where a heap needs it)
    if(!LPG.box){let a=1e9,b=1e9,c=-1e9,d=-1e9;pX=Infinity;p=0;tailNow();pose();for(let i=0;i<M;i++){const h=RW[i]/2+150;a=Math.min(a,X[i]-h);c=Math.max(c,X[i]+h);b=Math.min(b,Y[i]-h);d=Math.max(d,Y[i]+h)}
@@ -4171,10 +4187,11 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,
    // each end as it lies at the foot (dead skin all over, as the scene's), drawn once at twice the pixels
    const ends=dr.map(c=>{const [a,b,cc,d]=c.bb,pd=8,s=2*sc,v=document.createElement('canvas');v.width=Math.ceil((cc-a+2*pd)*s);v.height=Math.ceil((d-b+2*pd)*s);
     const g=v.getContext('2d');g.setTransform(s,0,0,s,(pd-a)*s,(pd-b)*s);droppedTail(g,c,true);return{cv:v,x:(a-pd-x0)/fw,y:(b-pd-y0)/fh,w:v.width/s/fw}});
-   const end=shot(P_END,2),mid=Math.round(.62*Lb/STEP);
+   // (the crawl's pieces, design edit 64: the legs as this picture draws them, then the body drawn straight, lpFlat)
+   LPLEG=[];const end=shot(P_END,2),lg=LPLEG,mid=Math.round(.62*Lb/STEP);LPLEG=null;const cr=RM?null:lpFlat(lg,sc);
    out.push({id:l.id,name:l.name,c:e,end,ends,t:dr.map(dropT),P:P_END,keep:KEEP,o:[(BX[mid]-x0)/fw,(BY[mid]-y0)/fh],
-    run:RM?[]:[shot(P_END,1,{st:.42}),shot(P_END,1,{st:-.42})].map(lpCrop).filter(Boolean),st:RM?[]:dr.map(c=>shot(dropT(c),1,{stump:1}))})}}
- finally{LPPLAIN=0;LSTRIDE=0;({toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,PC,PMI,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar}=S);Object.assign(G,S.G0);stage.style.setProperty('--ar',S.ar)}
+    cr,st:RM?[]:dr.map(c=>shot(dropT(c),1,{stump:1}))})}}
+ finally{LPPLAIN=0;LPFLAT=0;LPLEG=null;({toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,PC,PMI,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar}=S);Object.assign(G,S.G0);stage.style.setProperty('--ar',S.ar)}
  return out[0]}
 // what a gecko's counts say, in SHED's sentence's words with its launchpad lit, and when: "1,002 followed in the last week:
 // 126 not at the bar yet, none still trading" ("trading now" where some trade with liquidity unknown; "shown" on a thinned
@@ -4228,24 +4245,153 @@ function lpStop(){for(const t of LPG.tm)clearTimeout(t);LPG.tm=[]}
 function lpPlay(){if(RM||!LPG.pics||!LPG.pics.length||LPG.away||LPG.pics.some(g=>g.busy||g.state!=='home'))return;lpStop();LPG.played=true;
  const end=Math.max(0,...LPG.pics.map(g=>{g.tt=null;lpAt(g,-1);const t=lpTimes(g);return t.length?t[t.length-1]+LPG.gap:0})),s0=performance.now();
  const tick=()=>{const u=(performance.now()-s0)/1000,on=u<end;for(const g of LPG.pics)lpAt(g,on?u:Infinity,on);LPG.tm=on?[setTimeout(tick,LPG.tick)]:[]};LPG.tm=[setTimeout(tick,LPG.tick)]}
-/* Running off and back (design edit 59; on the page, atomiquest, 7 Dec). Each launchpad has its own heading, one of the eight
-   (up, down, either side and the diagonals), dealt from a seeded shuffle in the palette's order of launchpads, so each runs its
-   own way and the same way every time. Off: it leaves its frame, turns to its heading as it sets off and speeds away across the
-   page (over the text if its path crosses it) until it is wholly out of the window; back: it comes in from the window's edge
-   along the same line facing home, slows, and turns to face up as it settles. The run's line starts at its frame wherever the
-   frame is now (the page may scroll, the phone's row slide, the window change size mid-run), so the distance to the window's
-   edge is worked out every frame; a frame already out of the window (scrolled out sideways on a phone) has no run to show.
-   A run takes LPG.run ms, longer for a longer way (up to LPG.far). The runner is drawn on one canvas fixed over the window
-   (lpLay), as one picture moved and turned, its legs swapping between two strides every LPG.leg ms; a frame loop runs only
-   while a gecko runs, and the layer is cleared and hidden after. Its frame meanwhile shows only its ends, which stay where
-   they lie. A run that is asked to turn back finishes first, then runs back. While a gecko runs or is away it is not
-   clickable (pointer-events) and Tab passes it (tabindex); its name and aria-pressed are kept */
+/* Running off and back (design edit 59; on the page, atomiquest, 7 Dec; a lizard's crawl, design edit 64, atomiquest, 7 Dec).
+   Each launchpad has its own heading, one of the eight (up, down, either side and the diagonals), dealt from a seeded shuffle
+   in the palette's order of launchpads, so each runs its own way and the same way every time. Off: it leaves its frame and
+   crawls away across the page (over the text if its path crosses it) until it is wholly out of the window; back: it comes in
+   from the window's edge along the same line, facing home, and settles in its place. The run starts from its frame wherever
+   the frame is now (the page may scroll, the phone's row slide, the window change size mid-run): its path is laid in the
+   frame's own units and moves with the frame; a frame already out of the window (scrolled out sideways on a phone) has no
+   run to show.
+   The crawl (lpCrawl): each runner is drawn every frame along a bending spine. The path is a smooth curve. Off, it starts at
+   the hips, behind them its own resting tail, turns on an arc from the way its trunk points to its heading (tighter for a
+   bigger turn), then runs straight; as it sets off the front half bends from its rest onto the path, so the head swings round
+   beside the body (a lizard turns about its hips), and the tail follows the trail, its curl unrolling. Back: straight in, an
+   arc that meets its resting trunk at the hips, and up the trunk to its snout. Every point of the spine is on the path where
+   the body was that far back, plus a travelling S-wave head to tail (lateral undulation): small at the head, more along the
+   trunk, most at the tail end, travelling tailward, so the tail follows with a lag. Speed eases in from rest (off) and out to
+   rest (back), steady between. The legs trot: front-left with hind-right, then the other pair; a foot is planted where it
+   lands and stays there while the body moves over it, then lifts and swings forward to land ahead. The stride lengthens with
+   speed (up to what the legs reach, then the steps quicken), and both the stride and the wave advance with distance
+   travelled, never with time, so feet never slide. Back, as it stops: a last small wiggle, the feet step into their places
+   and the tail curls back into its rest. The body is the gecko drawn once straight (lpFlat), cut into slices laid along the
+   spine; the legs are drawn as limbs with their feet and toe pads in the leg's own shades. A frame loop runs only while a
+   gecko runs, on one canvas fixed over the window (lpLay), cleared and hidden after. Its frame meanwhile shows only its ends,
+   which stay where they lie. A run that is asked to turn back finishes first, then runs back. While a gecko runs or is away it is not clickable (pointer-events) and
+   Tab passes it (tabindex); its name and aria-pressed are kept */
 const LPDIR=(()=>{const r=mul(hsh('shed-run')*4294967296|0),d=[0,1,2,3,4,5,6,7];for(let i=7;i>0;i--){const j=r()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d})();
 const lpHead=id=>LPDIR[Math.max(0,Object.keys(P.lpSkin).indexOf(id))%8]*Math.PI/4;
-// at u (0 to 1) of a run: how far along its line (a share of the way) and how it is turned (degrees, 0 facing up)
-function lpPose(g,back,u){const th=lpHead(g.id);let f=th*180/Math.PI+90;f=((f%360)+540)%360-180;const turn=back?(f>0?f-180:f+180):f,
-  a=back?smooth(clamp01((u-.72)/.28)):smooth(Math.min(1,u/.3)),wg=7*Math.sin(u*Math.PI*8)*(back?1-a:Math.min(1,u/.2));
- return[back?Math.pow(1-u,1.7):Math.pow(u,1.7),(back?turn*(1-a):turn*a)+wg]}
+// the crawl's numbers. Lengths in body lengths (Lb, snout to vent) or the front leg's reach (upper and lower limb), times in
+// s: speed eases in over ta (the front half bending onto the path over pivot), out over de, then settles over set; V, the steady speed, is the run's length over T, from Vmin
+// to Vmax a second; the turning radius is turn, less tight for each half turn (a U-turn bends round beside its own body);
+// stride v/f, from Smin to Smax reaches (beyond that the steps quicken); a foot planted duty of each stride; the wave lam
+// long, one wave a stride; the spine at n points from halfway down the neck to four fifths of its length and nt more to the
+// tail's tip, for its curl (the head before them one slice), a slice over two of them where they turn less than merge
+// (radians); cap: no run off lasts longer
+const LPC={ta:.35,pivot:.45,de:.45,set:.55,T:1.2,Vmin:2.2,Vmax:3.4,turn:.3,tight:.1,f:7,Smin:1.2,Smax:2.6,duty:.55,lam:1.1,n:28,nt:20,merge:.14,cap:8};
+const lpWrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<=-Math.PI?a+2*Math.PI:a};
+// the path in the frame's scene units: pos(σ) = [x, y, heading]. Off, σ is the hips' way along it (0: the hips at rest; behind
+// them, the resting tail), the snout a body length ahead; back, the snout's (0: the snout at rest, the last body length its
+// resting trunk). D: how far it turns
+function lpPath(C,back,th,side){const {rx,ry,M:m,Lt,sT}=C,rad=D=>C.Lb*(LPC.turn-LPC.tight*Math.abs(D)/Math.PI),
+  rest=s=>{const f=Math.max(0,Math.min(m-1.001,s/STEP)),i=f|0,w=f-i,a=Math.atan2(ry[i]-ry[i+1],rx[i]-rx[i+1]),x=rx[i]+(rx[i+1]-rx[i])*w,y=ry[i]+(ry[i+1]-ry[i])*w,
+   e=s<0?s:s>Lt?s-Lt:0;return[x-Math.cos(a)*e,y-Math.sin(a)*e,a]},
+  arc=(x0,y0,a0,D)=>{const g=D<0?-1:1,r=rad(D),cx=x0-r*g*Math.sin(a0),cy=y0+r*g*Math.cos(a0);return{len:r*Math.abs(D),at:l=>{const a=a0+g*l/r;return[cx+r*g*Math.sin(a),cy-r*g*Math.cos(a),a]}}},
+  turn=D=>Math.abs(D)>Math.PI-.05?Math.PI*side:D,j=Math.round(sT/STEP),ab=Math.atan2(ry[j-8]-ry[j+8],rx[j-8]-rx[j+8]);
+ if(!back){const D=turn(lpWrap(th-ab)),A=arc(rx[j],ry[j],ab,D),[ex,ey,a1]=A.at(A.len);
+  return{D,La:A.len,ex,ey,ea:a1,pos:q=>q<=0?rest(sT-q):q<=A.len?A.at(q):[ex+Math.cos(a1)*(q-A.len),ey+Math.sin(a1)*(q-A.len),a1]}}
+ const be=th+Math.PI,D=turn(lpWrap(ab-be)),g=D<0?-1:1,r=rad(D),cx=rx[j]-r*g*Math.sin(ab),cy=ry[j]+r*g*Math.cos(ab),px=cx+r*g*Math.sin(be),py=cy-r*g*Math.cos(be),A=arc(px,py,be,D);
+ return{D,La:A.len,ex:px,ey:py,ea:be,pos:q=>q>=-sT?rest(-q):q>=-sT-A.len?A.at(q+sT+A.len):[px-Math.cos(be)*(-sT-A.len-q),py-Math.sin(be)*(-sT-A.len-q),be]}}
+// how far a point at (x, y) in the window goes along (ux, uy) before it leaves the window (0 if it is out already)
+const lpExit=(x,y,ux,uy,W,H)=>x<0||y<0||x>W||y>H?0:Math.min(ux>1e-6?(W-x)/ux:ux<-1e-6?-x/ux:Infinity,uy>1e-6?(H-y)/uy:uy<-1e-6?-y/uy:Infinity);
+const lpStride=(C,v)=>{const re=C.legs.length?C.legs[0].L1+C.legs[0].L2:60;return Math.max(LPC.Smin*re,Math.min(LPC.Smax*re,v/LPC.f))};
+// gecko g's run R at time now, in its frame's rect r, drawn on the layer's context x (d pixels a CSS pixel; the window W by H):
+// returns the box it drew, to be cleared next frame
+function lpCrawl(g,R,now,r,W,H,d,x){const C=g.cr,[bx0,by0,bx1]=LPG.box,u=r.width/(bx1-bx0),Lb=C.Lb,sT=C.sT,bs=C.bs,n=bs.length,
+  cx=v=>r.left+(v-bx0)*u,cy=v=>r.top+(v-by0)*u;
+ if(R.t0==null){const ax=r.left+g.o[0]*r.width,ay=r.top+g.o[1]*r.height;if(ax<0||ay<0||ax>W||ay>H){g.done();return null}
+  const pth=R.P=lpPath(C,R.back,lpHead(g.id),hsh('turn|'+g.id)<.5?1:-1),m=120;R.t0=now;R.g=0;R.dp=0;R.w=0;R.ft=null;
+  if(!R.back){const est=pth.La+lpExit(cx(pth.ex),cy(pth.ey),Math.cos(pth.ea),Math.sin(pth.ea),W,H)/u+C.Lt+m-sT;R.V=Math.max(LPC.Vmin*Lb,Math.min(LPC.Vmax*Lb,est/LPC.T));R.s0=sT;
+   g.split=true;lpPaint(g)}
+  else{const Hh=sT+pth.La+lpExit(cx(pth.ex),cy(pth.ey),-Math.cos(pth.ea),-Math.sin(pth.ea),W,H)/u+m;R.s0=-Hh;R.H=Hh;
+   R.V=Math.max(LPC.Vmin*Lb,Math.min(LPC.Vmax*Lb,Hh/LPC.T));if(R.V*LPC.de/2>Hh)R.V=2*Hh/LPC.de;R.Tl=(Hh-R.V*LPC.de/2)/R.V}}
+ const t=(now-R.t0)/1000,pth=R.P;
+ // distance travelled (dd) and speed (v): off, easing in, then steady; back, steady, then easing out to rest, then settling (ts)
+ let dd,v,ts=-1;
+ if(!R.back){const ta=LPC.ta,q=Math.min(1,t/ta);dd=t<ta?R.V*ta*(q*q*q-q*q*q*q/2):R.V*(ta/2+t-ta);v=R.V*smooth(q)}
+ else if(t<R.Tl){dd=R.V*t;v=R.V}
+ else{const w=Math.min(1,(t-R.Tl)/LPC.de);dd=R.Tl*R.V+R.V*LPC.de*(w-w*w*w+w*w*w*w/2);v=R.V*(1-smooth(w));if(w>=1){ts=t-R.Tl-LPC.de;dd=R.H}}
+ if(R.back&&ts>=LPC.set||!R.back&&t>LPC.cap){g.done();return null}
+ // off, the front half bends from its rest onto the path over the first LPC.pivot s (w), the head swinging round beside the
+ // body; the steps go on as it bends (as far as the shoulders swing), so no foot is left behind
+ const sh=R.s0+dd,S=lpStride(C,v),w=R.back?1:smooth(Math.min(1,t/LPC.pivot));
+ R.g+=ts>=0?(now-(R.tp??now))/1000*3.2:((dd-R.dp)+(w-R.w)*Math.abs(pth.D)*.25*Lb)/S;R.dp=dd;R.w=w;R.tp=now;
+ // the spine's base at the slices' ends (BX, BY): on the path; off, bending onto it from its rest (angles blended from the hips
+ // forward); back, settling, the tail turning back to its rest from the hips out, its base first
+ const PX=new Float32Array(n),PY=new Float32Array(n);for(let j=0;j<n;j++){const q=pth.pos(sh-bs[j]);PX[j]=q[0];PY[j]=q[1]}
+ const BX=PX.slice(),BY=PY.slice(),rp=s=>{const f=Math.min(C.M-1.001,s/STEP),i=f|0,e=f-i;return[C.rx[i]+(C.rx[i+1]-C.rx[i])*e,C.ry[i]+(C.ry[i+1]-C.ry[i])*e]};
+ let jb=0;while(jb<n-1&&bs[jb+1]<=sT)jb++;
+ const bend=(j0,j1,st,e)=>{let ap=null,ar=null;for(let j=j0;j!==j1;j+=st){const k=j-st,[r1x,r1y]=rp(bs[j]),[r0x,r0y]=rp(bs[k]),cpx=PX[j]-PX[k],cpy=PY[j]-PY[k],l=Math.hypot(cpx,cpy),
+   a1=Math.atan2(cpy,cpx),b1=Math.atan2(r1y-r0y,r1x-r0x);ap=ap==null?a1:ap+lpWrap(a1-ap);ar=ar==null?ap+lpWrap(b1-ap):ar+lpWrap(b1-ar);const f=e(j),a=ap+(ar-ap)*f,
+   l1=l+(Math.hypot(r1x-r0x,r1y-r0y)-l)*f;BX[j]=BX[k]+Math.cos(a)*l1;BY[j]=BY[k]+Math.sin(a)*l1}};
+ if(w<1)bend(jb-1,-1,-1,()=>1-w);
+ const es=ts<0?0:smooth(Math.min(1,ts/LPC.set));if(ts>=0)bend(jb+1,n,1,j=>smooth(clamp01(es*1.7-.7*(bs[j]-sT)/(C.Lt-sT))));
+ // the wave across the spine: amp along it times how fast it goes, travelling tailward a stride a wave; settling, only the
+ // tail's last wiggle, fading
+ const lam=LPC.lam*Lb,sm=C.legs[0]?(C.legs[0].s+C.legs[C.legs.length-1].s)/2:.6*Lb,ph=Math.PI/2-2*Math.PI*(sm/lam-(1-LPC.duty)),
+  sp=ts<0?smooth(Math.min(1,v/(1.2*Lb))):.6*(1-es),
+  amp=s=>ts>=0?Lb*.09*clamp01((s-.8*sT)/(C.Lt-.8*sT)):s<=sT?Lb*(.006+.04*smooth(s/sT)):Lb*(.046+.1*Math.pow((s-sT)/(C.Lt-sT),1.2)),
+  X0=new Float32Array(n),Y0=new Float32Array(n);
+ for(let j=0;j<n;j++){const a=Math.atan2(BY[Math.max(0,j-1)]-BY[Math.min(n-1,j+1)],BX[Math.max(0,j-1)]-BX[Math.min(n-1,j+1)]),y=sp*amp(bs[j])*Math.sin(2*Math.PI*(bs[j]/lam-R.g)+ph);
+  X0[j]=BX[j]+Math.sin(a)*y;Y0[j]=BY[j]-Math.cos(a)*y}
+ // the legs: a trot, each foot planted, or swinging from where it lifted to where it will land; settling, each steps home.
+ // Where a foot lands: ahead of its resting place under the shoulder by half the stance (less how far the body has come since,
+ // or plus how far it will come before), on the body's frame there (fr)
+ const fr=C.legs.map(L=>{let j=0;while(j<n-2&&bs[j+1]<L.s)j++;const e=(L.s-bs[j])/(bs[j+1]-bs[j]),dx=BX[j]-BX[j+1],dy=BY[j]-BY[j+1],l=Math.hypot(dx,dy)||1;
+   return[BX[j]+(BX[j+1]-BX[j])*e,BY[j]+(BY[j+1]-BY[j])*e,dx/l,dy/l]}),
+  land=(L,f,a)=>{const ox=L.sg*f[3],oy=-L.sg*f[2],k=L.wr[0]*.35+a,o=L.wr[1];return{x:f[0]+f[2]*k+ox*o,y:f[1]+f[3]*k+oy*o,fx:f[2],fy:f[3]}},sw=1-LPC.duty;
+ if(!R.ft)R.ft=C.legs.map((L,j)=>({...(R.back?land(L,fr[j],LPC.duty*S/2):{x:L.J2[0],y:L.J2[1],fx:L.F0[0],fy:L.F0[1]}),cyc:(L.front?L.sg>0:L.sg<0)?-1:0,lift:null,from:null}));
+ const feet=C.legs.map((L,j)=>{const st=R.ft[j],o=(L.front?L.sg>0:L.sg<0)?0:.5;let f;
+  if(ts>=0){if(st.lift!=='home'){st.from={...(st.cur||st)};st.lift='home'}const [w0,w1]=o?[.35,.9]:[0,.55],e=smooth(clamp01((ts/LPC.set-w0)/(w1-w0)));
+   f=lpMix(st.from,{x:L.J2[0],y:L.J2[1],fx:L.F0[0],fy:L.F0[1]},e,Math.sin(Math.PI*e))}
+  else{const q0=R.g+o,c=Math.floor(q0),q=q0-c;
+   if(q>=sw){if(st.cyc!==c){Object.assign(st,land(L,fr[j],LPC.duty*S/2-(q-sw)*S));st.cyc=c}f={x:st.x,y:st.y,fx:st.fx,fy:st.fy,h:0}}
+   // (a stance missed between two frames: the foot lifts from where that stance put it)
+   else{if(st.lift!==c){if(st.cyc!==c-1){Object.assign(st,land(L,fr[j],LPC.duty*S/2-(LPC.duty+q)*S));st.cyc=c-1}st.from={x:st.x,y:st.y,fx:st.fx,fy:st.fy};st.lift=c}const e=q/sw;f=lpMix(st.from,land(L,fr[j],LPC.duty*S/2+(sw-q)*S),smooth(e),Math.sin(Math.PI*e))}}
+  st.cur=f;return f});
+ // drawn in the frame's scene units, mapped to the layer's pixels
+ const G=d*u,ge=d*(r.left-bx0*u),gf=d*(r.top-by0*u);x.setTransform(G,0,0,G,ge,gf);
+ // (its box: the spine and the body's half width round it, the feet and their toes, the shadow; wholly out of the window:
+ // off, it has gone; back, not in yet)
+ const hb=C.CX/C.KS+2,ft=36;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let j=0;j<n;j++){x0=Math.min(x0,X0[j]-hb);x1=Math.max(x1,X0[j]+hb+4);y0=Math.min(y0,Y0[j]-hb);y1=Math.max(y1,Y0[j]+hb+9)}
+ for(const f of feet){x0=Math.min(x0,f.x-ft);x1=Math.max(x1,f.x+ft);y0=Math.min(y0,f.y-ft);y1=Math.max(y1,f.y+ft)}
+ if(cx(x1)<0||cx(x0)>W||cy(y1)<0||cy(y0)>H){if(!R.back)g.done();return null}
+ // the shadow under the body, as the picture at rest has it (4 and 9 units down and right)
+ const nrm=j=>{const a=Math.max(0,j-1),b=Math.min(n-1,j+1),dx=X0[b]-X0[a],dy=Y0[b]-Y0[a],l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l]},hw=j=>C.rw[Math.min(C.M-1,Math.round(bs[j]/STEP))]/2;
+ x.beginPath();for(let j=0;j<n;j++){const [a,b]=nrm(j),h=hw(j);x.lineTo(X0[j]+a*h+4,Y0[j]+b*h+9)}for(let j=n-1;j>=0;j--){const [a,b]=nrm(j),h=hw(j);x.lineTo(X0[j]-a*h+4,Y0[j]-b*h+9)}
+ x.fillStyle=tint(P.shadow,.38);x.fill();
+ lpLegs(C,x,feet,X0,Y0,bs,u*d);
+ // the body: a slice of the straight picture between two points of the spine, turned and stretched to join them (overlapping
+ // a little so no seam opens on the outside of a bend). The head is one slice; along the body a slice spans two of the spine's
+ // points where it runs nearly straight (under LPC.merge), one where it bends, so a tight turn keeps a smooth outline
+ const sv=C.sv,K=C.KS,ov=2,ang=(a,b)=>Math.atan2(Y0[b]-Y0[a],X0[b]-X0[a]);
+ for(let j=0;j<n-1;){let k=j+1;if(j&&k<n-1&&Math.abs(lpWrap(ang(k,k+1)-ang(j,k)))<LPC.merge)k++;
+  const a=bs[j],b=bs[k],dx=X0[k]-X0[j],dy=Y0[k]-Y0[j],l=Math.hypot(dx,dy)||1e-6,tx=dx/l,ty=dy/l,st=l/(b-a),
+   A=ty/K,B=-tx/K,Cc=st*tx/K,D=st*ty/K,ya=C.Y0+a*K,E=X0[j]-A*C.CX-Cc*ya,F=Y0[j]-B*C.CX-D*ya,s0=j?ya-ov:0,s1=k<n-1?C.Y0+b*K+ov:sv.height;
+  x.setTransform(G*A,G*B,G*Cc,G*D,G*E+ge,G*F+gf);const h=Math.max(C.sx[j],C.sx[k-1]),x0=Math.max(0,C.CX-h-2),w=Math.min(sv.width,C.CX+h+2)-x0;
+  x.drawImage(sv,x0,s0,w,s1-s0,x0,s0,w,s1-s0);j=k}
+ x.setTransform(1,0,0,1,0,0);
+ return[Math.floor(d*cx(x0))-2,Math.floor(d*cy(y0))-2,Math.ceil(d*(x1-x0)*u)+4,Math.ceil(d*(y1-y0)*u)+4]}
+const lpMix=(a,b,e,h)=>{const fx=a.fx+(b.fx-a.fx)*e,fy=a.fy+(b.fy-a.fy)*e,l=Math.hypot(fx,fy)||1;return{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,fx:fx/l,fy:fy/l,h}};
+// the four legs from the spine: each shoulder or hip on the body's side, the elbow or knee bent outward to reach the foot
+// (h: lifted, its toes drawn a little smaller), upper and lower limb in the leg's shades with its outline, toes and pale pads
+function lpLegs(C,x,feet,X0,Y0,bs,px){const n=bs.length,at=s=>{let j=0;while(j<n-2&&bs[j+1]<s)j++;const w=(s-bs[j])/(bs[j+1]-bs[j]),dx=X0[j+1]-X0[j],dy=Y0[j+1]-Y0[j],l=Math.hypot(dx,dy)||1;
+  return[X0[j]+dx*w,Y0[j]+dy*w,-dx/l,-dy/l]};
+ const segs=C.legs.map((L,j)=>{const [sx0,sy0,fx,fy]=at(L.s),ox=L.sg*fy,oy=-L.sg*fx,sx=sx0+fx*L.sh[0]+ox*L.sh[1],sy=sy0+fy*L.sh[0]+oy*L.sh[1],f=feet[j];
+  let dx=f.x-sx,dy=f.y-sy,dl=Math.hypot(dx,dy)||1e-6,ex,ey;
+  if(dl>=L.L1+L.L2-.01){ex=sx+dx/dl*L.L1;ey=sy+dy/dl*L.L1}
+  else{const a=(L.L1*L.L1-L.L2*L.L2+dl*dl)/(2*dl),h=Math.sqrt(Math.max(0,L.L1*L.L1-a*a)),mx=sx+dx/dl*a,my=sy+dy/dl*a,qx=-dy/dl*h,qy=dx/dl*h,s=(qx*ox+qy*oy)>=0?1:-1;ex=mx+qx*s;ey=my+qy*s}
+  return{L,sx,sy,ex,ey,f,ox:f.fy*L.sg,oy:-f.fx*L.sg}});
+ // (a few strokes for all four: the outlines, then the limbs in each colour; the toes, and their pads, too small for outlines)
+ const toe=(g,t,cut)=>{const z0=1-.2*(g.f.h||0),dx=g.f.fx*t.d[0]+g.ox*t.d[1],dy=g.f.fy*t.d[0]+g.oy*t.d[1];return[dx,dy,t.R*z0-cut*t.z*z0,t.z*z0]},
+  limbs=(gs,part)=>{x.beginPath();for(const g of gs){if(part===0){x.moveTo(g.sx,g.sy);x.lineTo(g.ex,g.ey)}else if(part===1){x.moveTo(g.ex,g.ey);x.lineTo(g.f.x,g.f.y)}
+   else for(const t of g.L.T){const [dx,dy,l]=toe(g,t,t.stub?3.4:LIMB.padL);x.moveTo(g.f.x,g.f.y);x.lineTo(g.f.x+dx*l,g.f.y+dy*l)}}x.stroke()};
+ x.lineCap='round';x.lineJoin='round';x.strokeStyle=C.legs[0].edge;
+ for(const [k,w] of [[0,30],[1,20]]){x.lineWidth=w;limbs(segs,k)}
+ for(const col of new Set(segs.map(g=>g.L.col))){const gs=segs.filter(g=>g.L.col===col);x.strokeStyle=col;for(const [k,w] of [[0,26],[1,16],[2,LIMB.shaft]]){x.lineWidth=w;limbs(gs,k)}}
+ x.beginPath();for(const g of segs)for(const t of g.L.T){const [dx,dy,,z]=toe(g,t,0),r=(t.stub?1.9:LIMB.padW/2)*z,cx=g.f.x+dx*(t.R*(1-.2*(g.f.h||0))-r),cy=g.f.y+dy*(t.R*(1-.2*(g.f.h||0))-r);
+  x.moveTo(cx+r,cy);x.arc(cx,cy,r,0,TAU)}
+ x.fillStyle=C.legs[0].pad;x.fill()}
 // the page layer: one canvas fixed over the window at its pixels (at most 2 a CSS pixel), made the first time a gecko runs
 const LPL={c:null,x:null,raf:0,d:1,w:0,h:0,dirty:[],max:2};
 function lpLay(){if(LPL.raf)return;if(!LPL.c){const c=LPL.c=document.createElement('canvas');c.className='lprun';c.hidden=true;c.setAttribute('aria-hidden','true');document.body.append(c);LPL.x=c.getContext('2d')}
@@ -4256,25 +4402,14 @@ function lpFrame(now){LPL.raf=0;const c=LPL.c,x=LPL.x,de=document.documentElemen
  x.setTransform(1,0,0,1,0,0);for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];
  for(const g of LPG.pics||[]){const R=g.rn;if(!g.busy||!R)continue;
   const r=g.p.getBoundingClientRect();if(!r.width){g.done();continue}
-  const sp=g.run[Math.floor((now-(R.t0??now))/LPG.leg)%2]||g.run[0],px=r.left+g.o[0]*r.width,py=r.top+g.o[1]*r.height,th=lpHead(g.id),vx=Math.cos(th),vy=Math.sin(th),
-   x0=(sp.x-g.o[0])*r.width,y0=(sp.y-g.o[1])*r.height,x1=x0+sp.w*r.width,y1=y0+sp.h*r.height,rs=Math.sqrt(Math.max(x0*x0,x1*x1)+Math.max(y0*y0,y1*y1))+2,
-   out=(qx,qy)=>qx<-rs||qy<-rs||qx>W+rs||qy>H+rs,ex=(q,v,L)=>v>1e-6?(L+rs-q)/v:v<-1e-6?(-rs-q)/v:Infinity,
-   D=out(px,py)?0:Math.max(0,Math.min(ex(px,vx,W),ex(py,vy,H)));
-  // the first frame of a run: its length, and (off) the frame gives up its gecko as the layer takes it, in the same frame
-  if(R.t0==null){R.t0=now;R.dur=Math.min(LPG.far,Math.max(LPG.run,LPG.run+(D-300)*.5));if(!R.back){g.split=true;lpPaint(g)}}
-  const u=(now-R.t0)/R.dur;if(u>=1||!D&&u>0){g.done();continue}
-  const [f,rot]=lpPose(g,R.back,u),qx=px+vx*D*f,qy=py+vy*D*f;if(out(qx,qy))continue;
-  const a=rot*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);x.setTransform(cs*d,sn*d,-sn*d,cs*d,qx*d,qy*d);x.drawImage(sp.cv,x0,y0,x1-x0,y1-y0);
-  // (cleared next frame: the turned picture's own box, not the square round its circle)
-  const hx=(Math.abs(cs)*(x1-x0)+Math.abs(sn)*(y1-y0))/2,hy=(Math.abs(sn)*(x1-x0)+Math.abs(cs)*(y1-y0))/2,mx=qx+cs*(x0+x1)/2-sn*(y0+y1)/2,my=qy+sn*(x0+x1)/2+cs*(y0+y1)/2;
-  LPL.dirty.push([Math.floor((mx-hx)*d)-2,Math.floor((my-hy)*d)-2,Math.ceil(2*hx*d)+4,Math.ceil(2*hy*d)+4])}
+  const b=lpCrawl(g,R,now,r,W,H,d,x);if(b)LPL.dirty.push(b)}
  x.setTransform(1,0,0,1,0,0);
  if(LPG.pics&&LPG.pics.some(g=>g.busy)){if(!LPL.raf)LPL.raf=requestAnimationFrame(lpFrame)}else{for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];c.hidden=true}}
 // take gecko g to where it should be (away or home); now: put it there at once
 function lpGo(g,now){const want=LPG.away?'off':'home';if(g.busy||g.state===want||!g.b)return;const b=g.b;
  g.done=()=>{g.busy=false;g.rn=null;g.state=want;g.split=want!=='home';lpPaint(g);if(want==='home'){b.tabIndex=0;delete b.dataset.run}
   lpGo(g);if(LPG.pics&&LPG.pics.every(x=>x.state==='home'&&!x.busy)&&LPG.inView&&!LPG.played)lpPlay()};
- b.tabIndex=-1;b.dataset.run='1';if(now||RM||!g.run.length)return g.done();
+ b.tabIndex=-1;b.dataset.run='1';if(now||RM||!g.cr)return g.done();
  g.busy=true;g.rn={back:want==='home',t0:null};lpLay()}
 function lpHome(){if(!LPG.away||!LPG.pics)return;LPG.away=false;for(const g of LPG.pics)lpGo(g)}
 function lpAway(){if(LPG.away||RM)return;LPG.away=true;lpStop();if(LPG.pics)for(const g of LPG.pics){lpAt(g,Infinity);lpGo(g)}}
