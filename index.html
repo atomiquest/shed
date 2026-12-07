@@ -61,11 +61,13 @@ const SPECIES={
   // warn: the dark edge around a token still trading that shows warning signs (a contour outside the scale, never a new red)
   red:'#8E2306',redHi:'#C13105',warn:'#160D06',pale:'#CDD68F',paleShade:'#ABC05E',shed:'#CDD68F',pile:['#CDD68F','#C4CF82','#B8C771','#ABC05E'],
   // the gecko as a kaleidoscope (design edit 57, atomiquest, 6 Dec; docs/specs/hourglass.md, "Motifs"). fresh: a launch not at the
-  // bar yet, a moulted look in a brighter, cooler green than the olive (each shade CIEDE2000 15.5 to 17.1 from #8DC63F, 19.5 or
-  // more from the pale, 3.5:1 from the red in greyscale); motif: a still-trading token's motif, its orange scales and its gold
+  // bar yet, a moulted look: new skin, lighter and softer than the olive (7 Dec: lighter, not the teal of edit 57; a lighter
+  // green of the olive's own hue is CoinGecko's #8DC63F, so it leans a little cool and soft): each shade CIEDE2000 15.9 to 16.3
+  // from #8DC63F, 16.6 or more from the skin, 16.2 or more from the pale and 15 from the tail bands, 1.15:1 or more from the skin,
+  // 1.44:1 from the pale and 3.6:1 from the red in greyscale; motif: a still-trading token's motif, its orange scales and its gold
   // heart, with the two reds above; tailBands: the dead in the tail, banded by the day they dropped off (the pale, a lighter and
   // a darker one; each at least 1.54:1 from the skin in greyscale, as the pale's shade needs 1.35:1)
-  fresh:['#5DB780','#58B37C','#53AE77'],motif:{orange:'#E0661A',gold:'#F2B82E'},tailBands:['#CDD68F','#E4E8B6','#B4C46B'],
+  fresh:['#80BB8F','#7CB78B','#78B387'],motif:{orange:'#E0661A',gold:'#F2B82E'},tailBands:['#CDD68F','#E4E8B6','#B4C46B'],
   // a dropped tail end is dead all over (qa, 4 Dec): its skin (every scale of it that holds no token: the ones its outline cuts,
   // and in a wallet's the scales between the patches) and the line between its scales and its outline. A dull khaki, 3:1
   // darker than either pale and never the living green, so it is neither a token nor live skin
@@ -1561,8 +1563,8 @@ function morphName(){if(MODE!=='wallet'||!MORPH)return null;const tags=[MORPH.ra
    Red, pale and the motifs read on every common base as on the classic (red 2.40:1 or more in greyscale, the classic 2.35:1).
    Fresh skin is the scene's hundreds of launches not at the bar yet, and a base's own lighter shade (a wallet's fresh skin) is
    only CIEDE2000 3.5 to 7.4 from its skin, so it doesn't read there: the visit's gecko wears the classic's fresh greens (P.fresh,
-   freshCol), 16.1 from the olive, and only bases where they stay 15 or more from all three skin shades are drawn (VG_BASES;
-   moss 13.6, sage 10.6, fern 5.1 and jade 3.6 are not) */
+   freshCol), 16.6 from the olive, and only bases where they stay 15 or more from all three skin shades are drawn (VG_BASES;
+   olive 16.7 the closest drawn; moss 11.8, fern 9.8, sage 8.3 and jade 8.1 are not) */
 const VG_CLASSIC=1/4,VG_FORCE=new URLSearchParams(location.search).get('gecko')==='classic',
  VG_BASES=['olive','lime','lavender','electric','bluegrey','golden','tan','charcoal','black'];
 // not: the gecko on screen, never drawn again (null: the classic; undefined on arrival)
