@@ -794,15 +794,15 @@ let MK=1,PNB=[],PO=new Int32Array(0),PZ=new Int32Array(0),PN=new Uint8Array(0),M
    then a mirrored pair of marks a token), in one family a gecko, never mixed (patFam: spots on the classic, like a real day
    gecko's dorsal spots; on a morph, chevrons on a chevroned one, bars on a banded or tiger-banded one, spots otherwise). The same
    shape for every token on that gecko, grown by the time the token has traded (patStep: one cell, a small mark from PAT.hrs[0]
-   hours, a medium one from a day, the full mark from a week). The back stays symmetric: tokens of a similar age in one band are
-   paired with each other across the spine, one mark either side at the same distance and a shared row between their two
-   heights, and a band's odd one out sits on the spine. Two colours only: red (deep red with its small bright highlight, swapped
-   on a dark skin as everywhere) with an orange heart, and a gold heart in the full mark only. The marks are laid out first each
-   frame, a function of the time shown (so a played run, a scrub and reduced motion agree), biggest first: each pair takes a
-   place in its row (or one or two rows off, in its band) where both marks fit whole inside the outline, at least a scale clear
-   of it, touch no other mark and do not touch each other, the full and medium ones outermost and the smaller ones inside them;
-   where they don't fit the bigger is drawn a step smaller (pairsPlace). The token's own scale is the heart of its mark (PMI
-   stays -1: no mirror). As the token starts to go pale its mark closes in MARKS.shut s (an edit 15b mark of a wallet's stays).
+   hours, a medium one from a day, the full mark from a week). The marks are scattered like a real day gecko's red spots, never
+   mirrored (design edit 75, atomiquest, 7 Dec; edit 71 paired tokens of a similar age across the spine): down the back, in order
+   of launch, they alternate sides, each at its own row, never level with another, with a small seeded offset across. Two
+   colours only: red (deep red with its small bright highlight, swapped on a dark skin as everywhere) with an orange heart, and
+   a gold heart in the full mark only. The marks are laid out first each frame, a function of the time shown (so a played run,
+   a scrub and reduced motion agree), biggest first: each takes a place in its row (or the nearest row of its band) where it
+   fits whole inside the outline, at least a scale clear of it, and touches no other mark, the full and medium ones outermost
+   and the smaller ones inside them; where it doesn't fit it is drawn a step smaller (marksPlace). The token's own scale is the
+   heart of its mark (PMI stays -1: no mirror). As the token starts to go pale its mark closes in MARKS.shut s (an edit 15b mark of a wallet's stays).
    Warning signs: the dark edge round every scale of it; liquidity unknown: every scale of it a ring round a hole of skin. RGM:
    whether a token wears its mark this frame (RGU stays -1: nothing to wait for at the end beat); PQ, the colour of each mark
    scale (0 red, 2 orange, 3 orange with a gold heart) and PG, how far that scale has grown; PC, the colour of the token's own
@@ -840,21 +840,26 @@ const patFam=(m=MORPH)=>{const k=m&&m.main;return k==='chevron'?2:k==='banded'||
 function patStep(a){let s=0;while(s<3&&a>=PAT.hrs[s])s++;const g=s?clamp01((a-PAT.hrs[s-1])/(PAT.hrs[s-1]*PAT.grow)):1;return MK>1&&s<1?[1,1]:[s,g]}
 let RGM=new Uint8Array(0),RGU=new Float32Array(0),MKS=[],NYL={of:null,i:[]},PC=new Uint8Array(0),PMI=new Int32Array(0),PAIRX=0,PAIRY=0;
 function marksPlan(){RGM=new Uint8Array(N);RGU=new Float32Array(N).fill(-1);PC=new Uint8Array(N);PMI=new Int32Array(N).fill(-1)}
-// the tokens in list take their marks, one a token (design edit 71, atomiquest, 7 Dec: the mirrored pairs read as the same coin
-// shown twice). Tokens of a similar age in one band are paired with each other across the spine: the band's tokens in order of
-// launch, neighbours paired, and with an odd count the one whose leaving keeps the pairs closest in age (the youngest on a tie)
-// sits alone on the spine, where its mark is its own mirror. row.get(i), the row of token i's height (a pair takes the row
-// halfway between its two, in their band); ok(z), a scale it may take besides being free; pay(a, s), whether the scales a may
-// be taken (s 1) under the day line (or given back, s -1); g(i), how far its mark has closed (1: open). Biggest first, then the
-// oldest: each pair goes in its row if it fits there, else the nearest row of its band where it does, the two marks at the
-// same distance either side (the older on its own side, Q's, the younger on the other), each as grown by its own time traded,
-// at the place across nearest the bigger one's step's (PAT.fr), never outside a bigger mark beside it; where they don't fit,
-// the bigger is drawn a step smaller, then both. Where a crowded band (the first hours of a busy launch day) has no room left
-// even for two single scales a scale clear of the outline, a single scale may sit nearer the outline, and failing that in the
-// nearest row of a band beside (PAIRY counts them). A pair that fits nowhere is placed as two lone marks on their own sides;
-// one that still fits nowhere keeps a single scale of its own, apart from the marks if it can (PAIRX counts them). soft (the
-// marks closing as their tokens start to go pale, laid out after the open ones, in done): each alone on its own side, and one
-// that doesn't fit whole in its band is left out (returned), and its token is seated as any other
+// the tokens in list take their marks, one a token, scattered like a day gecko's red spots (design edit 75, atomiquest, 7 Dec:
+// edit 71 paired tokens of a similar age across the spine, so two of them sat as mirror images, the same flower at the same
+// height either side, and read as one coin twice). Down the back, in order of launch, the marks alternate sides (sides: each
+// token's side, 0 or 1, from spotSides, fixed for the run by spotPlan), so the back is roughly balanced and never mirrored; tr,
+// their rows (spotRows). row.get(i), the row of token i's height; ok(z), a scale it may take besides being free; pay(a, s),
+// whether the scales a may be taken (s 1) under the day line (or given back, s -1); g(i), how far its mark has closed (1:
+// open). Biggest first, then the oldest: each mark goes in its own row if it fits there, else the nearest row of its band where
+// it does (toward the hips on a tie), never level with another mark: a row beside another mark's costs SPOT.lev rows more, and
+// a row level with one is taken only where the band has no other, never at the mirrored place across (SPOT.mir). Across, it
+// sits on its side at the place nearest its step's share of the free room (PAT.fr), moved by its own seeded offset (up to
+// SPOT.off half-scales either way, from a hash of its mint, so the same snapshot always draws the same back) and kept out of
+// line with the marks near it (a place within a scale of one up to twice SPOT.gap and one rows off on its side, or SPOT.gap rows off
+// across, costs SPOT.col half-scales more), never outside a bigger mark beside it on its side; every scale whole inside the
+// outline, a scale clear of it, free, and touching no other mark; where it doesn't fit it is drawn a step smaller. Where a
+// crowded band (the first hours of a busy launch day) has no room left even for a single scale a scale clear of the outline, it
+// may sit nearer the outline, and failing that in the nearest row of a band beside (PAIRY counts them), then on the spine; one
+// that still fits nowhere keeps a single scale of its own, apart from the marks if it can (PAIRX counts them). soft (the marks
+// closing as their tokens start to go pale, laid out after the open ones, in done, on their sides and rows (tr) as they were
+// open): a single cell may sit nearer the outline or on the spine, and one that doesn't fit whole in its band is left out
+// (returned), and its token is seated as any other
 // (the scales of family f's mark at step s centred d half-scales right of the spine (sd 0) or left of it (sd 1) in row ri, or
 // null where they don't all lie whole inside the outline (loose: a scale clear of it): found once per lattice)
 const PGEO=new Map();
@@ -862,48 +867,67 @@ function markGeo(ri,d,f,s,loose,sd){if(PGEO.of!==ROWS){PGEO.clear();PGEO.of=ROWS
  const R=ROWS[ri];a=[];for(const [dr,dc] of PAT.at(f,s)){const rr=ROWS[ri+dr];if(!rr||rr.J!==R.J+dr){a=null;break}
   const z=rr.at.get(sd?-(d+dc):d+dc);if(z===undefined||TCUT[z]>=0||!loose&&NBR[z].length<6){a=null;break}a.push(z)}
  PGEO.set(k,a);return a}
-function pairsPlace(list,row,ok,pay,g,soft=false,done=[]){const f=patFam(),miss=[],st=new Map(),side=i=>Q[i]&1?0:1;
+// each token's side of the spine (SIDE, 0 or 1), fixed for the whole run so a mark never hops across the back as others come and
+// go: two tokens next to each other in age while both trade go on opposite sides wherever they can, weighed by how long they sit
+// side by side (at SPOT.k moments through the run) and at the run's end most of all (SPOT.end), so the back at the end
+// alternates exactly. In order of launch each takes the side that clashes least with the older ones beside it (a tie: seeded
+// by its mint), then each in turn changes side where that clashes less (SPOT.pass rounds). spotPlan() runs with schedule();
+// spotSides(list), the sides of list's tokens (in order of launch, one side then the other where SIDE has none)
+const SPOT={off:4,lev:3,mir:2,gap:2,col:6,k:600,end:1e3,pass:4};let SIDE=new Int8Array(0);
+function spotPlan(){SIDE=new Int8Array(N);const red=[];for(let i=0;i<N;i++)if(!toks[i].ny&&Math.min(pLo[i],pD[i])>pB[i])red.push(i);
+ red.sort((x,y)=>toks[x].L-toks[y].L||x-y);const n=red.length,end=red.map(i=>Math.min(pLo[i],pD[i])),E=new Map();let nx=0,act=[];
+ for(let s=0;s<=SPOT.k;s++){const at=s<SPOT.k?P_DAYS*(s+.5)/SPOT.k:P_END,w=s<SPOT.k?1:SPOT.end*SPOT.k;
+  while(nx<n&&pB[red[nx]]<=at)act.push(nx++);act=act.filter(k=>at<end[k]);
+  for(let q=1;q<act.length;q++){const key=act[q-1]*n+act[q];E.set(key,(E.get(key)||0)+w)}}
+ const nb=red.map(()=>[]);for(const [key,w] of E){const a=Math.floor(key/n),b=key%n;nb[a].push([b,w]);nb[b].push([a,w])}
+ const S=new Int8Array(n).fill(-1),cost=(k,s)=>{let c=0;for(const [q,w] of nb[k])if(S[q]===s)c+=w;return c};
+ for(let k=0;k<n;k++){const c0=cost(k,0),c1=cost(k,1);S[k]=c0<c1?0:c1<c0?1:hsh(toks[red[k]].mint+'|shed-side')<.5?1:0}
+ for(let r=0;r<SPOT.pass;r++)for(let k=0;k<n;k++){const o=1-S[k];if(cost(k,o)<cost(k,S[k]))S[k]=o}
+ red.forEach((i,k)=>SIDE[i]=S[k])}
+function spotSides(list){const m=new Map();if(SIDE.length===N)for(const i of list)m.set(i,SIDE[i]);else list.slice().sort((x,y)=>toks[x].L-toks[y].L||x-y).forEach((i,k)=>m.set(i,k&1));return m}
+// the rows of list's marks (tg) and how far apart each band's are (gm): in each band, in order of launch, each as near its own
+// row (row.get(i)) as it can be, never above an older one's, SPOT.gap rows apart where the band has room for that, else one
+// (and then a row beside another mark's costs no more), else as few to a row as it can be; so the sides alternate down the
+// back as drawn. The scene finds them for the open marks and those closing together, so a closing mark keeps its row
+function spotRows(list,row){const tg=new Map(),gm=new Map(),bb=new Map();for(const i of list){const r=row.get(i);if(r===undefined||r<0)continue;const b=ROWS[r].b;let a=bb.get(b);if(!a)bb.set(b,a=[]);a.push(i)}
+ for(const [b,a] of bb){a.sort((x,y)=>toks[x].L-toks[y].L||x-y);let lo=1e9,hi=-1;ROWS.forEach((R,ri)=>{if(R.b===b){lo=Math.min(lo,ri);hi=Math.max(hi,ri)}});
+  const n=a.length,gp=(n-1)*SPOT.gap<=hi-lo?SPOT.gap:n-1<=hi-lo?1:0,m=gp?1:Math.ceil(n/(hi-lo+1)),g1=gp||1,r=a.map(i=>row.get(i)*m);
+  for(let k=1;k<n;k++)r[k]=Math.max(r[k],r[k-1]+g1);for(let k=n-1;k>=0;k--)r[k]=Math.max(lo*m,Math.min(r[k],k<n-1?r[k+1]-g1:hi*m+m-1));a.forEach((i,k)=>{tg.set(i,Math.floor(r[k]/m));gm.set(i,gp)})}
+ return {tg,gm}}
+function marksPlace(list,row,ok,pay,g,soft=false,done=[],sides=spotSides(list),tr=spotRows(list,row)){const f=patFam(),miss=[],st=new Map();
  for(const i of list){const t=toks[i];st.set(i,patStep(Math.max(0,(Math.min(T,t.D)-t.L)*24)))}
  const taken=(z,i)=>occ[z]>=0&&occ[z]!==i||PO[z]>=0&&PO[z]!==i,clear=(z,i)=>{if(taken(z,i)||!ok(z))return false;for(const y of NBR[z])if(taken(y,i))return false;return true};
- // the units: pairs of tokens of a similar age in one band, and the odd one out of a band alone on the spine
- const U=[];
- if(soft){for(const i of list)if(row.get(i)>=0)U.push([i])}
- else{const bb=new Map();for(const i of list){const r=row.get(i);if(r===undefined||r<0)continue;const b=ROWS[r].b;let a=bb.get(b);if(!a)bb.set(b,a=[]);a.push(i)}
-  for(const a of bb.values()){a.sort((x,y)=>toks[x].L-toks[y].L||x-y);const n=a.length,L=q=>toks[a[q]].L;let sk=-1;
-   if(n&1){const pre=[0],suf=new Array(n+1).fill(0);for(let q=1;q<n;q+=2)pre.push(pre[pre.length-1]+L(q)-L(q-1));for(let q=n-2;q>0;q-=2)suf[q]=suf[q+2<=n?q+2:n]+L(q+1)-L(q);
-    let bc=Infinity;for(let q=0;q<n;q+=2){const c=pre[q/2]+(q+1<n?suf[q+1]:0);if(c<=bc){bc=c;sk=q}}}
-   for(let q=0;q<n;)if(q===sk){U.push([a[q]]);q++}else{U.push([a[q],a[q+1]]);q+=2}}}
- const big=u=>Math.max(...u.map(i=>st.get(i)[0])),old=u=>Math.min(...u.map(i=>toks[i].L));
- U.sort((x,y)=>big(y)-big(x)||old(x)-old(y));
- // place tokens us (one or two) on sides sds (-1: on the spine), from row r0 in band b
- const place=(us,sds,r0,b)=>{const s0=us.map(i=>st.get(i)[0]),ss=s0.slice();
-  for(;;){const sh=ss.map(s=>PAT.at(f,s)),w=Math.max(...sh.map(x=>x.w)),sm=Math.max(...ss),up=Math.min(...sh.map(x=>x.up)),dn=Math.max(...sh.map(x=>x.dn)),sp=sds[0]<0;
-   for(const loose of sm||soft?[false]:[false,true]){
-    for(const away of loose?[false,true]:[false])for(let dr0=0;dr0<ROWS.length;dr0++)for(const ri of dr0?[r0-dr0,r0+dr0]:[r0]){const R=ROWS[ri];if(!R||(R.b!==b)!==away)continue;
-     // (each place across: every mark whole, a scale clear of the outline, free, touching no other mark, and no scale of a
-     // pair nearer the spine than two half-scales, so the two never touch; then not outside a bigger mark beside it)
-     const fits=[],geo=[];
-     for(const d of sp?(R.at.has(0)?[0]:[]):R.pos){if(!sp&&d-w<2)continue;const A=us.map((i,k)=>markGeo(ri,d,f,ss[k],loose,Math.max(0,sds[k])));if(A.some(x=>!x))continue;geo.push(d);let fok=true;
-      for(let k=0;k<us.length&&fok;k++)for(const z of A[k])if(!clear(z,us[k])){fok=false;break}
-      if(fok)for(const q of done)if(q[4]>sm&&ri+up<=q[0]+q[3]+1&&ri+dn>=q[0]+q[2]-1&&d+w>=q[1]-q[5]){fok=false;break}
+ const U=list.filter(i=>{const r=row.get(i);return r!==undefined&&r>=0});U.sort((x,y)=>st.get(y)[0]-st.get(x)[0]||toks[x].L-toks[y].L||x-y);
+ const {tg,gm}=tr,cen=done.cen||(done.cen=new Int16Array(ROWS.length));
+ // place token i on side sd (-1: on the spine), from row r0 in band b; done holds every mark placed: [row, place across, rows
+ // up and down, step, half-width, side]
+ const place=(i,sd,r0,b)=>{const s0=st.get(i)[0],sp=sd<0,lv1=(gm.get(i)??SPOT.gap)>=SPOT.gap,off=sp?0:(2*hsh(toks[i].mint+'|shed-spot')-1)*SPOT.off;
+  for(let s=s0;;s--){const sh=PAT.at(f,s),w=sh.w,big=done.filter(q=>q[6]===sd&&q[4]>s);
+   for(const loose of s?[false]:[false,true])for(const away of loose&&!soft?[false,true]:[false]){
+    // (its rows, nearest its own first: beside another mark's SPOT.lev rows dearer, level with one last)
+    const rs=[];for(let ri=0;ri<ROWS.length;ri++){if((ROWS[ri].b!==b)!==away)continue;rs.push([Math.abs(ri-r0)+(ri<r0?.1:0)+1e3*cen[ri]+(lv1?SPOT.lev*((cen[ri-1]||0)+(cen[ri+1]||0)):0),ri])}
+    rs.sort((x,y)=>x[0]-y[0]);
+    for(const [,ri] of rs){const R=ROWS[ri],lv=cen[ri]?done.filter(q=>q[0]===ri&&q[6]!==sd):[],fits=[],geo=[];
+     for(const d of sp?(R.at.has(0)?[0]:[]):R.pos){if(!sp&&d-w<1)continue;const A=markGeo(ri,d,f,s,loose,Math.max(0,sd));if(!A)continue;geo.push(d);let fok=true;
+      for(const z of A)if(!clear(z,i)){fok=false;break}
+      if(fok)for(const q of big)if(ri+sh.up<=q[0]+q[3]+1&&ri+sh.dn>=q[0]+q[2]-1&&d+w>=q[1]-q[5]){fok=false;break}
+      if(fok)for(const q of lv)if(Math.abs(q[1]-d)<SPOT.mir){fok=false;break}
       if(fok)fits.push([d,A])}
      if(!fits.length)continue;
-     const lo=geo[0],hi=geo[geo.length-1],want=lo+(hi-lo)*PAT.fr[sm];fits.sort((x,y)=>Math.abs(x[0]-want)-Math.abs(y[0]-want)||x[0]-y[0]);
-     let pick=null;for(const ft of fits)if(pay(ft[1].flat(),1)){pick=ft;break}if(!pick)continue;
-     const [d,A]=pick;done.push([ri,d,up,dn,sm,w]);if(away)PAIRY++;
-     us.forEach((i,k)=>{const a=A[k],h=sh[k],gi=g(i),[,g0]=st.get(i);let own=-1;for(let q=0;q<h.length;q++)if(!h[q][0]&&!h[q][1])own=a[q];
-      occ[own]=i;tokTile[i]=own;LAST[i]=own;PMI[i]=-1;
-      for(let q=0;q<h.length;q++){const c=h[q][2],gr=ss[k]===s0[k]&&h.nu[q]?g0:1;if(a[q]===own){PC[i]=c;continue}const kk=i*PAT.z+PN[i]++;PO[a[q]]=i;PZ[kk]=a[q];PQ[kk]=c;PG[kk]=gi*gr}});
+     const lo=geo[0],hi=geo[geo.length-1],w0=lo+(hi-lo)*PAT.fr[s]+off,want=w0>hi?2*hi-w0:w0<lo?2*lo-w0:w0,nr=done.filter(q=>q[6]===sd?Math.abs(q[0]-ri)<=2*SPOT.gap+1:q[6]>=0&&Math.abs(q[0]-ri)<=SPOT.gap),col=d=>nr.some(q=>Math.abs(q[1]-d)<2)?SPOT.col:0;
+     for(const ft of fits)ft.push(Math.abs(ft[0]-want)+col(ft[0]));fits.sort((x,y)=>x[2]-y[2]||x[0]-y[0]);
+     let pick=null;for(const ft of fits)if(pay(ft[1],1)){pick=ft;break}if(!pick)continue;
+     const [d,A]=pick,gi=g(i),[,g0]=st.get(i);done.push([ri,d,sh.up,sh.dn,s,w,sd]);cen[ri]++;if(away)PAIRY++;
+     let own=-1;for(let q=0;q<sh.length;q++)if(!sh[q][0]&&!sh[q][1])own=A[q];
+     occ[own]=i;tokTile[i]=own;LAST[i]=own;PMI[i]=-1;
+     for(let q=0;q<sh.length;q++){const c=sh[q][2],gr=s===s0&&sh.nu[q]?g0:1;if(A[q]===own){PC[i]=c;continue}const kk=i*PAT.z+PN[i]++;PO[A[q]]=i;PZ[kk]=A[q];PQ[kk]=c;PG[kk]=gi*gr}
      return true}}
-   // (a step smaller: the bigger mark first, then both)
-   if(sm===0)return false;const lo2=Math.min(...ss);for(let k=0;k<ss.length;k++)if(ss[k]===sm&&(ss[k]>lo2||ss.every(x=>x===sm)))ss[k]--}};
+   if(!s)return false}};
  const lone=i=>{PAIRX++;const r0=row.get(i),b=ROWS[r0].b;let best=-1,bd=1e9;for(const R of ROWS){if(R.b!==b)continue;const wl=TLT[R.t[R.pref[Q[i]]]];for(const z of R.t){if(taken(z,i)||TCUT[z]>=0||!ok(z))continue;const d=Math.abs(TLT[z]-wl)+dBody*Math.abs(R.s-ROWS[r0].s)+(clear(z,i)?0:1e5);if(d<bd){bd=d;best=z}}}
   if(best>=0){occ[best]=i;tokTile[i]=best;LAST[i]=best;PC[i]=0}};
- for(const u of U){const r0=row.get(u[0]),b=ROWS[r0].b;
-  if(u.length===2){const [i,j]=u,rm=Math.round((r0+row.get(j))/2),sd=side(i);if(place(u,[sd,1-sd],ROWS[rm].b===b?rm:r0,b))continue;
-   for(const x of u)if(!place([x],[x===i?sd:1-sd],row.get(x),b))lone(x);continue}
-  const i=u[0];if(soft){if(!place([i],[side(i)],r0,b))miss.push(i);continue}
-  if(!place([i],[-1],r0,b)&&!place([i],[side(i)],r0,b))lone(i)}
+ for(const i of U){const r0=tg.get(i),b=ROWS[r0].b,sd=sides.get(i)??(Q[i]&1);
+  if(soft){if(!place(i,sd,r0,b)&&!place(i,-1,r0,b))miss.push(i);continue}
+  if(!place(i,sd,r0,b)&&!place(i,-1,r0,b))lone(i)}
  return miss}
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
 let MORPH=null,SKC=P.scales;const NYP=matchMedia('(max-width:640px)');
@@ -1006,6 +1030,7 @@ function schedule(){
   pLo[i]=t.S==null||!Number.isFinite(pD[i])&&!t.ny?pD[i]:Math.min(pD[i],Math.max(pB[i],pOf(t.S)));
   pDet[i]=Number.isFinite(pD[i])?Math.max(pD[i],pLo[i]+.4*tempo(pD[i])):Infinity;
   if(Number.isFinite(pDet[i]))P_END=Math.max(P_END,pDet[i])}
+ spotPlan();
  // each token's place across the back: the first place not taken by a token launched in the 6 hours before it that is
  // still trading when it launches, so tokens launched together climb together as one pattern. Where a place and the same
  // place on the other side are as free, the token takes the side where the tokens still trading when it launches (launched
@@ -2465,7 +2490,7 @@ function placeTokens(){
  const pm=MK>1,dB=HB.findIndex(a=>a>=24);occ.fill(-1);PO.fill(-1);PN.fill(0);PMI.fill(-1);if(pm)MKF.fill(0);
  const cost=pm?(z,wl)=>{let n=MKF[z];for(const a of PNB[z])n+=MKF[a];return Math.abs(TLT[z]-wl)+BACK.push*dBody*n}:(z,wl)=>{let n=0;for(const a of NBR[z])if(occ[a]>=0)n++;return Math.abs(TLT[z]-wl)+(n===0?0:n<=2?-BACK.pull*dBody*n:BACK.push*dBody*n)};
  const near=c=>{const f=[c,...PNB[c]];for(const z of f){MKF[z]=Math.min(250,MKF[z]+2);for(const a of NBR[z])if(!f.includes(a))MKF[a]=Math.min(250,MKF[a]+1)}};
- // the marks (design edit 61; one a token since edit 71) first: every token still trading, its mark at its height, paired across the spine; then every other token on the
+ // the marks (design edit 61; one a token since edit 71) first: every token still trading, its mark at its height, sides alternating (edit 75); then every other token on the
  // back takes a free scale as before (a scale is busy where a token or a pair's mark holds it)
  pairs();
  for(let q=0,nq=PORD.length;q<nq;q++){const i=PORD[q];if(RGM[i])continue;const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
@@ -2499,8 +2524,8 @@ function placeTokens(){
   const left=()=>{let n=0;for(const r of ROWS)if(r.b<dB)for(const z of r.t)if(occ[z]<0&&PO[z]<0)n++;return n-others},
    pay=(a,s)=>{if(dB<0)return true;let n=0;for(const z of a)if(ROWS[TROW[z]].b<dB)n++;if(!n)return true;if(room===null)room=left();if(s>0&&n>room)return false;room-=s*n;return true};
   // (the open pairs first; then those closing, only where they still fit: one that doesn't is a single scale going pale)
-  const done=[],cl=on.filter(i=>p>=pLo[i]);pairsPlace(on.filter(i=>p<pLo[i]),row,()=>true,pay,()=>1,false,done);
-  for(const i of pairsPlace(cl,row,()=>true,pay,i=>1-smooth(clamp01((p-pLo[i])/MARKS.shut)),true,done))RGM[i]=0;
+  const done=[],cl=on.filter(i=>p>=pLo[i]),sd=spotSides(on),tr=spotRows(on,row);marksPlace(on.filter(i=>p<pLo[i]),row,()=>true,pay,()=>1,false,done,sd,tr);
+  for(const i of marksPlace(cl,row,()=>true,pay,i=>1-smooth(clamp01((p-pLo[i])/MARKS.shut)),true,done,sd,tr))RGM[i]=0;
   if(pm)for(const i of on)if(tokTile[i]>=0)near(tokTile[i])}
  // each mark takes the free scales round its token's, oldest token first
  if(pm)for(const i of ORD){const c=tokTile[i];if(c<0||RGM[i]&&PN[i])continue;for(const z of PNB[c])if(occ[z]<0&&PO[z]<0){PO[z]=i;PZ[i*PAT.z+PN[i]++]=z}}}
@@ -2526,7 +2551,7 @@ function poseSpread(){const keep=tokTile.slice(),on=ORD.filter(i=>tokTile[i]>=0)
  // two off, or a step smaller), so the pairs still never touch and each can be counted; then every other token, kept clear of them
  const red=on.filter(i=>RGM[i]),rest=on.filter(i=>!RGM[i]),row=new Map();for(const i of red)row.set(i,TROW[keep[i]]);
  for(const i of on)occ[keep[i]]=-1;PO.fill(-1);PN.fill(0);PMI.fill(-1);
- if(red.length)pairsPlace(red,row,free,()=>true,()=>1);
+ if(red.length)marksPlace(red,row,free,()=>true,()=>1);
  const pz=[];for(const i of red)if(tokTile[i]>=0){pz.push(tokTile[i]);for(let q=0;q<PN[i];q++)pz.push(PZ[i*PAT.z+q])}
  const lay=(D,strict)=>{const at=new Map(),used=pz.slice(),rg=D>POSE_GAP.one,one=all.filter(free),mk=rg?all.filter(z=>whole(z,PNB,0)):one;
   for(const i of rest){const c=keep[i],b=ROWS[TROW[c]].b;let best=-1,bc=1e9;
