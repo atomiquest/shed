@@ -282,7 +282,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .vals,.lph .vals{display:flex;gap:12px}
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
-.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.vg{flex-basis:100%;margin:0 0 2px;color:var(--mute);font-size:14px}.vg[hidden]{display:none}.vg .linkbtn{min-height:44px;margin-left:2px}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--orange) 0 2.4px,var(--red) 3px)}.sw.p{background:var(--pale);margin-left:10px}
+.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.vg{flex-basis:100%;margin:0 0 2px;color:var(--mute);font-size:14px}.vg[hidden]{display:none}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--orange) 0 2.4px,var(--red) 3px)}.sw.p{background:var(--pale);margin-left:10px}
 .statsv{margin:-14px 0 0;color:var(--mute);font-size:17px;font-variant-numeric:tabular-nums}.gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
@@ -471,7 +471,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span> <button class="linkbtn" id="vgb" type="button" aria-describedby="vgd">Another gecko</button><span class="sr" id="vgd">A new skin for the same gecko; every scale and count stays.</span><span class="sr" id="vglive" aria-live="polite"></span></p><p class="legend"><i class="sw r"></i>Red: still trading, one pair of marks a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
+  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span></p><p class="legend"><i class="sw r"></i>Red: still trading, one pair of marks a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
  </figure>
 </main>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
@@ -1581,24 +1581,23 @@ function morphName(){if(MODE!=='wallet'||!MORPH)return null;const tags=[MORPH.ra
 /* design edit 58 (atomiquest, 6 Dec): a different gecko on every visit. A first visit shows the giant day gecko, SHED's classic
    (VISIT_MORPH null), the gecko of the video and the README pictures (atomiquest, 7 Dec; remembered in a localStorage flag,
    and where storage is refused every visit counts as a first); from the second visit the main scene wears a common morph,
-   morphOf of a random key (never a rare part, the aurora or the starry gecko: those stay a wallet's to grow). "Another gecko"
-   works from the first visit, and from a morph it brings back the classic about one time in four. ?gecko=classic always shows
+   morphOf of a random key (never a rare part, the aurora or the starry gecko: those stay a wallet's to grow). A visitor keeps
+   the gecko they get; a reload brings another (design edit 66, atomiquest, 7 Dec: no "Another gecko" button). ?gecko=classic always shows
    the classic (README pictures, the GIF, the video, the link preview). Only the skin changes: its tail curls as the classic's and it climbs the visit's tree, so every
-   scale, label and count stays where it is. It stays through the visit, period and launchpad changes included; "Another
-   gecko" (vgSet) puts a new one on the frame on screen; a wallet's view wears the wallet's own; the gecko card and token
+   scale, label and count stays where it is. It stays through the visit, period and launchpad changes included; a wallet's view wears the wallet's own; the gecko card and token
    cards draw the one on screen (tokenShot).
    Red, pale and the pairs read on every common base as on the classic (red 2.40:1 or more in greyscale, the classic 2.35:1).
    Only bases where the classic's fresh greens stayed 15 or more from all three skin shades are drawn (VG_BASES, edit 58; moss,
    fern, sage and jade are not). Since design edit 61 a morph's fresh skin is a darker tone of its own scales (freshOf) */
-const VG_CLASSIC=1/4,VG_FORCE=new URLSearchParams(location.search).get('gecko')==='classic',
+const VG_FORCE=new URLSearchParams(location.search).get('gecko')==='classic',
  VG_BASES=['olive','lime','lavender','electric','bluegrey','golden','tan','charcoal','black'];
-// not: the gecko on screen, never drawn again (null: the classic, so a morph)
-function visitGecko(not){if(not!==null&&Math.random()<VG_CLASSIC)return null;
- for(;;){const m=morphOf('visit|'+Math.random().toString(36).slice(2));if(m.rare.length||!VG_BASES.includes(m.base)||not&&m.plain===not.plain)continue;
+// a common morph for the visit (never a rare part)
+function visitGecko(){
+ for(;;){const m=morphOf('visit|'+Math.random().toString(36).slice(2));if(m.rare.length||!VG_BASES.includes(m.base))continue;
  m.curl=1;m.tree=VISIT_TREE;return m}}
 let VG_FIRST=true;try{VG_FIRST=localStorage.getItem('shed-visited')!=='1';localStorage.setItem('shed-visited','1')}catch(x){}
-// a first visit: the classic; from the second, a morph (visitGecko(null): never the classic, nothing to avoid)
-let VISIT_MORPH=VG_FORCE||VG_FIRST?null:visitGecko(null);MORPH=VISIT_MORPH;
+// a first visit: the classic; from the second, a morph
+let VISIT_MORPH=VG_FORCE||VG_FIRST?null:visitGecko();MORPH=VISIT_MORPH;
 // fresh skin (design edit 61, atomiquest, 7 Dec: plain, a slightly darker tone of the same skin, the same hue, so the back reads
 // as one skin): a launch not at the bar yet on scale z. The classic's own three (P.fresh, by the scale's shade: freshOf's rule on
 // the olive, written out); on a morph (the visit's gecko and a wallet's) a darker tone of the very scale it sits on (freshOf); a launchpad's gecko, its own shade a quarter of
@@ -4892,16 +4891,13 @@ demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
 function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=VISIT_MORPH;WCUT=null;$('#wcut').hidden=true;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
 // the wallet check's heading (design edit 16): in a wallet's view the same place checks another
 function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet':'Check your own wallet';$('#wwhat').hidden=w;vgLine()}
-// design edit 58: the visit's gecko named under the scene (not in a wallet's view, which names the wallet's), and "Another gecko":
-// a new skin on the frame on screen, no replay. The scales keep their places, so every count stays: their base shades are laid
-// again as tiles() lays them (mul(91)), then the morph's paint, and the scales baked for the old skin go (SKV)
-function vgLine(){const nm=VISIT_MORPH?VISIT_MORPH.plain:'Giant day gecko',lo=nm.charAt(0).toLowerCase()+nm.slice(1);$('#vg').hidden=MODE==='wallet';
- $('#vgn').textContent=`Today's gecko: ${/^[aeiou]/i.test(lo)?'an':'a'} ${lo}.`;
+// design edit 58: the visit's gecko named under the scene (not in a wallet's view, which names the wallet's); edit 66: no button,
+// the line says a reload brings another
+function vgLine(){const nm=VISIT_MORPH?VISIT_MORPH.plain:'',lo=nm.charAt(0).toLowerCase()+nm.slice(1);$('#vg').hidden=MODE==='wallet';
+ $('#vgn').textContent=VISIT_MORPH?`This visit's gecko: ${/^[aeiou]/i.test(lo)?'an':'a'} ${lo}. Reload for another.`:"This visit's gecko: the giant day gecko, SHED's own. Reload for another.";
  // the legend's swatches sit on this gecko's skin (a wallet's view keeps them as they were)
  const lg=$('#vg+.legend').style;if(MODE!=='wallet'&&VISIT_MORPH){lg.setProperty('--skin',VISIT_MORPH.cols[1]);lg.setProperty('--fresh',freshOf(VISIT_MORPH.cols[1],VISIT_MORPH))}else{lg.removeProperty('--skin');lg.removeProperty('--fresh')}}
-function vgSet(m){VISIT_MORPH=m;TSHOT.clear();if(MODE!=='wallet'){MORPH=m;if(TSH.length===tileN&&tileN){const R2=mul(91);for(let q=0;q<tileN;q++)TSH[q]=R2()*3|0;paintMorph();SKV++;LEGC.length=0;pileKey=''}}vgLine()}
-vgLine();$('#vgb').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('another-gecko');vgSet(visitGecko(VISIT_MORPH));$('#vglive').textContent=$('#vgn').textContent;
- const u=new URL(location.href);if(u.searchParams.has('gecko')){u.searchParams.delete('gecko');history.replaceState(null,'',u.pathname+u.search+u.hash)}});
+vgLine();
 $('#back').addEventListener('click',()=>{if(!SOL)return;const had=document.activeElement===$('#back');backToSolana();wst.textContent='Showing the launches SHED follows again.';
  // #back sits in #wact, which backToSolana hides: keep the keyboard in the wallet check, on its first control (QA, 6 Dec night)
  if(had)$('#connect').focus({preventScroll:true})});
