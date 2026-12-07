@@ -2323,11 +2323,12 @@ function draw(){
  if(BAKE&&!NOLAB&&ZM.z===1)bakeSetup();
  ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{bgBlit();paintPile();if(pileY<pile.height)ctx.drawImage(pile,0,pileY,pile.width,pile.height-pileY,0,pileY,pile.width,pile.height-pileY)}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(let i=0;i<N;i++)VIS[i]=0;
- if(!NOLAB)carryDraw();
- ants();
+ ants(1);
  // the words by the break plane lie on the bark, under everything that moves: a falling end passes in front of them (qa, 4 Dec)
  if(!NOLAB)endLabel();
  for(const c of CY)if(c.drop!==undefined&&!(c.eDrop<=pX)&&p>=c.drop&&p<c.settle)droppedTail(ctx,c,false);
+ // ends on their way are the nearest things at the foot of the tree: in front of one landing where they lay (design edit 60)
+ if(!NOLAB)carryDraw();ants(2);
  const br=RM?0:Math.sin(time*2.1)*.035*(1+(SINCE>=0&&SINCE<3?Math.sin(Math.PI*SINCE/3):0)),end=tailEnd;
  for(let i=0;i<M;i++){const s=i*STEP;let w=RW[i];if(i<=ib){const t=s/Lb;if(t>.35&&t<.95)w*=1+br*Math.sin(Math.PI*(t-.35)/.6)}const h=w/2;WA[i]=w;WO[i]=w;if(end<M-1&&i>gK&&i<=end&&end-i<Math.min(24,end-gK))WO[i]*=Math.max(.06,(end-i)/Math.min(24,end-gK));LXa[i]=X[i]+NX[i]*h;LYa[i]=Y[i]+NY[i]*h;RXa[i]=X[i]-NX[i]*h;RYa[i]=Y[i]-NY[i]*h}
  shadowUnder(end);
@@ -2709,43 +2710,70 @@ function paintPile(){let key=filter+'|'+W+'x'+H;
    then is finished on the idle clock (antOver, seconds since the end), a few seconds in which the closing numbers are
    already up. Then the pile is the same as after jumping to the end.
    Pace: the ants walk in at CARRY.speed (design edit 30's ants: side on, legs stepping in alternating threes, one stride cycle
-   every CARRY.step units walked, antennae out, amber-brown), in single file at least CARRY.space apart, stand CARRY.wait under
-   the end, and walk it off at CARRY.load units a second, easing in over CARRY.acc seconds. How many: one ant for about every
-   CARRY.per pale scales in the end, at least CARRY.min and at most CARRY.ants (c.an), half as many on phones, spread along it.
-   Where the ends are longest (LONG: two lie there, and the next lands where the one before last lay, about every 1.6 s in a
-   busy week) the old end must be gone by the time the next one lands in its place: it is lifted as the end after it breaks
-   off, its ants set out up to CARRY.early seconds before it breaks off, walking in along the strip under the ends (they hurry, never more than CARRY.hurry times their pace, and an ant that could not be there in time stays away) and hold it by its leading
-   CARRY.front of its length, and it goes as fast as that needs (vc). Legs never step faster than they would at CARRY.legV.
-   (an, as: how many ants an end gets and how long the old carry took, by its size; the throws in simulateDrops still go by
-   as, so the ends lie where they did. secs, gap, secsMin: for as.) */
-const CARRY={keep:3,secs:4,ants:8,per:10,min:3,gap:.3,secsMin:2,speed:100,step:14.4,wait:.3,space:24,hurry:1.8,lift:.5,up:6.5,load:90,acc:.5,rest:.35,front:.5,turn:[.12,.9,80],grow:.0012,sway:.025,bob:.8,legV:110,edge:30,fade:.6,longLift:.35,longAcc:.3,early:1.5};
+   every CARRY.step units walked, antennae out, amber-brown), in single file at least CARRY.space apart.
+   The team (design edit 60, atomiquest, 7 Dec: four ants didn't look like teamwork; a whole end is heavy): one ant for about
+   every CARRY.team[0] units of the end's length, CARRY.team[1] to CARRY.team[2] (c.na; the same on phones, at every zoom and in a
+   wallet's view), evenly along its whole length, taking turns on its near side and its far side (CARRY.far: that one beyond
+   its upper edge, a little smaller, under the end once it is lifted, so the end hides its legs; it climbs over the end to get
+   there). They gather: every ant stands in its place CARRY.wait before the lift; they lift it together over CARRY.lift
+   seconds and walk it off slower than one ant walks, at CARRY.load units a second (easing in over CARRY.acc), the end and the
+   team rocking as one (CARRY.bob; a roll of at most CARRY.roll units at its ends), and the end sags a little between them
+   (carryDraw). Where the ends are longest (LONG: two lie there, and the next lands where the one before last lay, about every
+   1.6 s in a busy week) the old end is lifted as the end after it breaks off and goes out at the front (CARRY.turn); at the
+   team's pace two can be on their way at once, the older nearer and in front. Its ants set out up to CARRY.early seconds before
+   it breaks off, walking in along the strip under the ends (they hurry, never more than CARRY.hurry times their pace, and an
+   ant that could not be there in time stays away). Legs never step faster than they would at CARRY.legV.
+   (an, as: how many ants an end got before edit 60 and how long the old carry took, by its size; the throws in simulateDrops
+   still go by as, so the ends lie where they did. per, min, ants, secs, gap, secsMin: for as.) */
+const CARRY={keep:3,secs:4,ants:8,per:10,min:3,gap:.3,secsMin:2,speed:100,step:14.4,wait:.8,space:24,hurry:1.8,lift:.6,up:6.5,load:68,acc:.7,rest:.35,turn:[.25,1.1,50],grow:.0012,sway:.025,roll:1.2,bob:.7,legV:110,edge:30,fade:.6,early:4,team:[25,4,16],far:[4.5,.9],sag:[.06,1.6,.004],sagPx:10};
 let DROPS=[],pCar=new Float64Array(0),antOver=0,CXL=0,CXR=0,CYB=0;
-// where an ant of a carried end stands, at share u of the way across the part they hold from the side it leaves by: [x, its
-// feet], so the end, lifted CARRY.up, rests on its back (its back 7.6 units over its feet)
-function spotAt(c,u){const [x0,,x1]=c.bb,m=Math.min(8,(x1-x0)/6),d=m+u*c.span*(x1-x0-2*m),x=c.dir>0?x1-d:x0+d;return [x,c.pf[Math.max(0,Math.min(c.pf.length-1,Math.round((x-x0)/2)))]+7.6-CARRY.up]}
+// where an ant of a carried end stands, at share u of the way along it from the side it leaves by: [x, its feet], so the end,
+// lifted CARRY.up, rests on its back (its back 7.6 units over its feet)
+// (on the far side, far: its feet CARRY.far[0] beyond the end's upper edge, so the end, lifted, hides its legs)
+function spotAt(c,u,far){const [x0,,x1]=c.bb,m=Math.min(8,(x1-x0)/6),d=m+u*(x1-x0-2*m),x=c.dir>0?x1-d:x0+d,b=Math.max(0,Math.min(c.pf.length-1,Math.round((x-x0)/2)));return [x,far?c.pt[b]-CARRY.far[0]:c.pf[b]+7.6-CARRY.up]}
+// ant a of an end's team of c.na: evenly along the whole end, taking turns on the near side (even a) and the far side (odd a:
+// beyond its upper edge, further back, a little smaller)
+const teamU=(c,a)=>(a+.5)/c.na;
 function carryPlan(){
  pCar=new Float64Array(N).fill(Infinity);
  // the stage's edges at 1x, in scene units (on a wide screen the stage is wider than the scene, the bark going on to its edges)
  const sw=stage.clientWidth,sh=stage.clientHeight,kb=sw&&sh?Math.min(sw/G.w,sh/G.h):1,ext=sw&&sh?Math.max(0,(sw/kb-G.w)/2):0;CXL=-ext-CARRY.edge;CXR=G.w+ext+CARRY.edge;CYB=(sw&&sh?Math.max(G.h,(sh/kb+G.h)/2):G.h)+6;
- const land=c=>c.drop+c.tL/(c.pa||1),A=CARRY;let prev=-Infinity;
+ const land=c=>c.drop+c.tL/(c.pa||1),A=CARRY;const gone=[];
  DROPS.forEach((c,di)=>{const n=M-c.iK;c.di=di;c.e0=c.e1=Infinity;c.spr=null;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let q=0;q<n;q++)for(const sg of [1,-1]){const h=RW[c.iK+q]/2*sg,x=c.fx[q]+c.fnx[q]*h,y=c.fy[q]+c.fny[q]*h;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   c.bb=[x0,y0,x1,y1];c.cx=(x0+x1)/2;c.cy=(y0+y1)/2;
-  // its lower edge across (pf: the lowest point of its outline in each 2-unit strip from x0), where its ants stand
-  const pf=c.pf=new Float32Array(Math.ceil((x1-x0)/2)+1).fill(-1e9);for(let q=0;q<n;q++)for(const sg of [1,-1]){const h=RW[c.iK+q]/2*sg,b=Math.round((c.fx[q]+c.fnx[q]*h-x0)/2);if(b>=0&&b<pf.length)pf[b]=Math.max(pf[b],c.fy[q]+c.fny[q]*h)}
-  for(let b=1;b<pf.length;b++)if(pf[b]<-1e8)pf[b]=pf[b-1];for(let b=pf.length-2;b>=0;b--)if(pf[b]<-1e8)pf[b]=pf[b+1];
+  // its lower edge across (pf: the lowest point of its outline every 2 units from x0, where its ants stand), read along every
+  // edge of the outline, its cut face too (design edit 60: read from the outline's points alone, the strips by a slanted cut
+  // face held only its upper corner, and an ant stood on top of the end there)
+  const pf=c.pf=new Float32Array(Math.ceil((x1-x0)/2)+1).fill(-1e9),pt=c.pt=new Float32Array(pf.length).fill(1e9),ol=[];for(const sg of [1,-1])for(let j=0;j<n;j++){const q=sg>0?j:n-1-j,h=RW[c.iK+q]/2*sg;ol.push(c.fx[q]+c.fnx[q]*h,c.fy[q]+c.fny[q]*h)}
+  for(let e=0,ne=ol.length/2;e<ne;e++){const ax=ol[2*e],ay=ol[2*e+1],f=(e+1)%ne,bx=ol[2*f],by=ol[2*f+1],lo=Math.max(0,Math.ceil((Math.min(ax,bx)-x0)/2)),hi=Math.min(pf.length-1,Math.floor((Math.max(ax,bx)-x0)/2));
+   for(let b=lo;b<=hi;b++){const x=x0+2*b,y=bx===ax?Math.max(ay,by):ay+(by-ay)*(x-ax)/(bx-ax),yt=bx===ax?Math.min(ay,by):y;if(y>pf[b])pf[b]=y;if(yt<pt[b])pt[b]=yt}}
+  for(let b=1;b<pf.length;b++){if(pf[b]<-1e8)pf[b]=pf[b-1];if(pt[b]>1e8)pt[b]=pt[b-1]}for(let b=pf.length-2;b>=0;b--){if(pf[b]<-1e8)pf[b]=pf[b+1];if(pt[b]>1e8)pt[b]=pt[b+1]}
   const t=DROPS[di+KEEP];if(!t)return;
   // off by the nearer side, level (or, LONG, setting off level and turning out at the front, CARRY.turn): how far until it is
   // past the stage's side or foot; held from the end that leads; the farthest an ant walks in (along the strip, then up to it)
-  c.dir=x1-CXL<=CXR-x0?-1:1;c.xe=c.dir<0?CXL:CXR;c.cpath=LONG?A.turn:[0,0,1];{const sx=c.dir<0?x1-CXL:CXR-x0;let d=0;while(d<4e3){const [u,v]=pathAt(c,d);if(u>=sx||c.cy+v-A.up-A.bob+(y0-8-c.cy)*(1+A.grow*v)>=CYB)break;d+=1}c.D=d}c.span=LONG?A.front:1;
-  const [xf,yf]=spotAt(c,1),far=Math.abs(xf-c.xe)+Math.max(0,G.ground+ANTF.lanes[0]-yf);
-  c.lift=LONG?A.longLift:A.lift;c.acc=LONG?A.longAcc:A.acc;
-  if(LONG){const pv=DROPS[di+1];c.s0=c.drop-A.early;c.e0=Math.max(pv.drop,prev-c.lift);c.vc=Math.max(A.load,c.D/Math.max(.3,land(t)-c.e0-c.lift-c.acc/2))}
-  else{c.s0=c.settle;let L=Math.max(t.settle,prev+A.rest,c.s0+A.wait+far/(A.hurry*A.speed));
+  c.dir=x1-CXL<=CXR-x0?-1:1;c.xe=c.dir<0?CXL:CXR;c.cpath=LONG?A.turn:[0,0,1];{const sx=c.dir<0?x1-CXL:CXR-x0;let d=0;while(d<4e3){const [u,v]=pathAt(c,d);if(u>=sx||c.cy+v-A.up-A.bob+(y0-8-c.cy)*(1+A.grow*v)>=CYB)break;d+=1}c.D=d}
+  // the team (design edit 60): one ant for about every CARRY.team[0] units of the end's length, CARRY.team[1] to [2]; where they
+  // hold it (sx, across, sorted), where it sags between them
+  c.na=Math.max(A.team[1],Math.min(A.team[2],Math.round((n-1)*STEP/A.team[0])));c.sx=Float32Array.from({length:c.na},(_,a)=>spotAt(c,teamU(c,a))[0]).sort();
+  c.rl=Math.min(A.sway,A.roll/Math.max(1,(x1-x0)/2));c.sg=0;for(let a=1;a<c.na;a++)c.sg=Math.max(c.sg,Math.min(A.sag[1],A.sag[0]*(c.sx[a]-c.sx[a-1])));
+  let far=0;for(let a=0;a<c.na;a++){const [xf,yf]=spotAt(c,teamU(c,a),a&1);far=Math.max(far,Math.abs(xf-c.xe)+Math.abs(G.ground+ANTF.lanes[0]-yf))}
+  c.lift=A.lift;c.acc=A.acc;c.vc=A.load;
+  // LONG: lifted as the end after it breaks off, once it has lain still for the team to gather (CARRY.wait), whatever the one
+  // before is doing (at the team's pace one end takes longer than the ends come, so two can be on their way); it is in front of
+  // the one that lands in its place
+  if(LONG){const pv=DROPS[di+1];c.s0=c.drop-A.early;c.e0=Math.max(pv.drop,c.settle+A.wait)}
+  // ends on their way may follow one another (design edit 60: at the team's pace, one at a time kept a wallet's ants on 9 s
+  // after its playback): one leaving by the other side goes at once, one leaving by the same side once the end ahead on that
+  // side is CARRY.space clear of it (or at once if it already is; CARRY.rest after that one's lift at least). At one pace and
+  // one easing, the gap between them then only grows
+  else{c.s0=c.settle;let L=Math.max(t.settle,c.s0+A.wait+(far+(c.na-1)*A.space)/A.speed);
+   for(const q of gone)if(q.dir===c.dir){const need=(c.dir<0?q.bb[2]-x0:x1-q.bb[0])+A.space,h=q.vc*q.acc/2;
+    L=Math.max(L,q.e0+A.rest,need<=0?-Infinity:q.e0+q.lift+(need<=h?Math.sqrt(2*q.acc*need/q.vc):need/q.vc+q.acc/2))}
    // never while an end on the ground still twitches
    for(let again=true;again;){again=false;for(const d of DROPS)if(d.drop!==undefined&&L>=land(d)&&L<d.settle-1e-9){L=d.settle;again=true}}
-   c.e0=L;c.vc=A.load}
-  c.e1=c.e0+c.lift+c.acc/2+c.D/c.vc;prev=c.e1;
+   c.e0=L}
+  c.e1=c.e0+c.lift+c.acc/2+c.D/c.vc;gone.push(c);
   for(const i of cycList[di])pCar[i]=c.e0})}
 // a point d along a carried end's path, [ahead, toward the viewer], and its heading there: it turns at an even rate from
 // path[0] to path[1] radians below level over the first path[2] units, then goes straight
@@ -2754,7 +2782,7 @@ function pathAt(c,d){const [a0,a1,L]=c.cpath;if(a0===a1)return [d*Math.cos(a0),d
 // how far an end being carried has gone at tp (from its lift): [dx, dy, tilt, distance walked, how far lifted (0 to 1), its size as it
 // comes nearer, its heading], in scene units, about its middle (c.cx, c.cy)
 function carryAt(c,tp){const A=CARRY,u=tp-c.e0,l=smooth(clamp01(u/c.lift)),w=u-c.lift,s=w<=0?0:w<c.acc?c.vc*w*w/(2*c.acc):c.vc*(w-c.acc/2),[ah,fw,hd]=pathAt(c,s);
- return [c.dir*ah,fw-A.up*l+A.bob*Math.sin(s*Math.PI/A.step)*l,A.sway*Math.sin(s/40+c.di)*l,s,l,1+A.grow*fw,hd]}
+ return [c.dir*ah,fw-A.up*l+A.bob*Math.sin(s*Math.PI/A.step)*l,c.rl*Math.sin(s/40+c.di)*l,s,l,1+A.grow*fw,hd]}
 // how much of a dropped end is gone at p (plus the ants' time after the end): 0 still lying, 1 off the stage (or faded out)
 function carried(c){const t=DROPS[c.di+KEEP];if(!t)return 0;
  if(t.eDrop<=pX)return p<t.eDrop?0:RM&&!NOLAB&&p<P_END?Math.max(1e-6,Math.min(1,(p-t.eDrop)/CARRY.fade)):1;
@@ -2764,16 +2792,32 @@ function endSprite(c){const s=dpr*k,key=s+'|'+filter;if(c.spr&&c.spr.key===key)r
  const [x0,y0,x1,y1]=c.bb,pd=8,cv2=document.createElement('canvas');cv2.width=Math.ceil((x1-x0+2*pd)*s);cv2.height=Math.ceil((y1-y0+2*pd)*s);
  const g=cv2.getContext('2d');g.setTransform(s,0,0,s,(pd-x0)*s,(pd-y0)*s);droppedTail(g,c,true);
  return c.spr={cv:cv2,key,x:x0-pd,y:y0-pd,w:cv2.width/s,h:cv2.height/s}}
+// (the older first on top: where two are on their way, it is the nearer). Lifted, it sags a little between its ants (design
+// edit 60): drawn in strips across, each sheared so the strips meet, the end's lower edge level at each ant and lowest midway
+// between two (CARRY.sag: a share of the gap, at most so many units), its two ends past the last ants drooping a little more
+// with the distance; a few strips between two ants, more as they come apart on screen (one about every CARRY.sagPx pixels).
+// Where the deepest sag between two ants (c.sg) is under a pixel on screen (a phone at 1x) the end is drawn whole
 function carryDraw(){
- for(const c of DROPS){if(!(p>=settleT(c)))continue;const g=carried(c);if(!(g>0&&g<1))continue;const S=endSprite(c);ctx.save();
-  if(DROPS[c.di+KEEP].eDrop<=pX)ctx.globalAlpha=1-g;
-  else{const [dx,dy,th,,,z]=carryAt(c,p+antOver);ctx.translate(c.cx+dx,c.cy+dy);ctx.rotate(th);ctx.scale(z,z);ctx.translate(-c.cx,-c.cy)}
-  ctx.drawImage(S.cv,S.x,S.y,S.w,S.h);ctx.restore()}}
-/* The trail, drawn over the end it carries and under everything that falls. Ant a of an end stands under the spine point at
-   share (a + 0.5) / na of the way from its leading end (over the part they hold): its feet just in front of the end's lower
-   edge there, its back under it once lifted. It walks in along the strip (the lane nearer the bark, ANTF.lanes[0]) from the
-   edge the end will leave by, climbs straight up to its place, turns to face that edge, and walks out with the end. A few
-   dozen ants at most, five strokes and four fills a frame. None with reduced motion, after scrubbing, or in the card pictures.
+ for(let di=DROPS.length-1;di>=0;di--){const c=DROPS[di];if(!(p>=settleT(c)))continue;const g=carried(c);if(!(g>0&&g<1))continue;const S=endSprite(c);ctx.save();
+  if(DROPS[c.di+KEEP].eDrop<=pX){ctx.globalAlpha=1-g;ctx.drawImage(S.cv,S.x,S.y,S.w,S.h);ctx.restore();continue}
+  const [dx,dy,th,,l,z]=carryAt(c,p+antOver);ctx.translate(c.cx+dx,c.cy+dy);ctx.rotate(th);ctx.scale(z,z);ctx.translate(-c.cx,-c.cy);
+  const sx=c.sx,n=sx.length;if(!(l>0)||!n||c.sg*l*k*z<1){ctx.drawImage(S.cv,S.x,S.y,S.w,S.h);ctx.restore();continue}
+  const A=CARRY.sag,x0=S.x,x1=S.x+S.w,pu=S.cv.width/S.w,ov=1/pu,M=ctx.getTransform(),
+   sagAt=x=>{if(x<=sx[0]){const d=sx[0]-x;return A[2]*d*d}if(x>=sx[n-1]){const d=x-sx[n-1];return A[2]*d*d}
+    let j=1;while(sx[j]<x)j++;const a=sx[j-1],b=sx[j];return b>a?Math.min(A[1],A[0]*(b-a))*Math.sin(Math.PI*(x-a)/(b-a)):0};
+  let xa=x0,ya=sagAt(x0)*l;const step=(e,q)=>{for(let i=1;i<=q;i++){const xb=xa+(e-xa)/(q-i+1),yb=sagAt(xb)*l,sl=(yb-ya)/(xb-xa),w=Math.min(xb-xa+ov,x1-xa);
+   if(xb-xa>1e-6&&w>0){const f=ya-sl*xa;ctx.setTransform(M.a+M.c*sl,M.b+M.d*sl,M.c,M.d,M.e+M.c*f,M.f+M.d*f);ctx.drawImage(S.cv,(xa-x0)*pu,0,w*pu,S.cv.height,xa,S.y,w,S.h)}xa=xb;ya=yb}};
+  const per=g=>Math.max(2,Math.min(6,Math.ceil(g*k*z/CARRY.sagPx)));
+  step(sx[0],per(sx[0]-x0));for(let j=1;j<n;j++)step(sx[j],per(sx[j]-sx[j-1]));step(x1,per(x1-sx[n-1]));
+  ctx.restore()}}
+/* The trail, in three passes: ants(0), the teams' far side, behind the pile (so behind the end they hold, lying or lifted);
+   ants(1), the near side of the teams whose end still lies, over the pile and under what falls and the ends on their way;
+   ants(2), the near side of the teams carrying, over the ends they carry and the ends falling (draw). Ant a of an end stands
+   under the spine point at share (a + 0.5) / na of the way from its leading end: its feet just in front of the end's lower
+   edge there, its back under it once lifted (on the far side, its feet CARRY.far[0] beyond the upper edge). It walks in along the strip (the lane nearer the bark,
+   ANTF.lanes[0]) from the edge the end will leave by, climbs straight up to its place, turns to face that edge, and walks out
+   with the end. A few dozen ants at most, five strokes and four fills a pass. None with reduced motion, after scrubbing, or in
+   the card pictures.
    ANTF, the ant side on, in scene units: x forward, y toward its feet, from the middle of its mesosoma; it stands on its feet
    (feet below that). parts: gaster, petiole, mesosoma, head (x, y, rx, ry, tilt); legs: front, middle, hind (hip x, foot x
    at rest), each foot swinging sw either side of rest and lifted up to lift; scale: the one it carries (x, y, size, tilt);
@@ -2790,30 +2834,48 @@ function antLegs(j,far){const o=j*9,F=ANTF,dy=far?-.6:0,dx=far?.3:0;
  for(let L=0;L<3;L++){const ph=ANT[o+7]+((L===1)!==far?.5:0),fr=ph-Math.floor(ph),st=fr<.5,off=st?F.sw-4*F.sw*fr:-F.sw+4*F.sw*(fr-.5),lift=st?0:F.lift*Math.sin(Math.PI*(fr-.5)*2);
   const hx=F.legs[L][0]+dx,fx=F.legs[L][1]+off+dx,fy=F.feet-lift+dy,kx=hx+(fx-hx)*.5+(L===2?-1:L===0?.8:0);
   ap(j,hx,.5+dy);ctx.moveTo(AX,AY);ap(j,kx,-1.4+dy);ctx.lineTo(AX,AY);ap(j,fx,fy);ctx.lineTo(AX,AY)}}
-function ants(){
+function ants(ps){
  if(NOLAB||RM||pX===Infinity||DROPS.length<=KEEP)return;
- const tp=p+antOver,v=CARRY.speed,A=CARRY;let m=0;
+ const tp=p+antOver,v=CARRY.speed,A=CARRY,F=A.far;let m=0;
  const put=(x,y,hx,hy,sg,load,s,a,c,z=1)=>{const w=m*9;hx*=z;hy*=z;ANT[w]=x;ANT[w+1]=y;ANT[w+2]=hx;ANT[w+3]=hy;ANT[w+4]=sg>0?-hy:hy;ANT[w+5]=sg>0?hx:-hx;ANT[w+6]=load;ANT[w+7]=s/A.step+a*.37;ANT[w+8]=a*1.7+c.di;m++};
- for(const c of DROPS){const t=DROPS[c.di+KEEP];if(!t||t.eDrop<=pX||!(tp>=c.s0&&tp<c.e1))continue;const na=Math.min(16,PHQ.matches?Math.max(2,Math.round(c.an/2)):c.an),
+ for(const c of DROPS){const t=DROPS[c.di+KEEP];if(!t||t.eDrop<=pX||!(tp>=c.s0&&tp<c.e1)||ps===2&&!(tp>c.e0))continue;const up2=tp>c.e0;const na=c.na,
    xe=c.xe,din=-c.dir;
   // each ant's place (X, its feet at Y), its lane, its climb, and when it sets out: as late as lets it walk in at CARRY.speed and
   // stand CARRY.wait before the lift, then earlier where it would walk in less than CARRY.space behind the ant ahead; never
   // before s0 (then it hurries)
-  for(let a=0;a<na;a++){const [X,Y]=spotAt(c,(a+.5)/na),
+  for(let a=0;a<na;a++){const [X,Y]=spotAt(c,teamU(c,a),a&1);const
     jit=((a*7+c.di*3)%5-2)*.3,yi=G.ground+ANTF.lanes[0]+jit,o=a*8,ci=Math.max(.01,Math.abs(yi-Y)/v);
    AP[o]=X;AP[o+1]=Y;AP[o+2]=yi;AP[o+3]=ci;AP[o+4]=c.e0-A.wait-ci-Math.abs(X-xe)/v;AO[a]=a}
   const ao=AO.subarray(0,na).sort((x,y)=>AP[y*8+4]-AP[x*8+4]);for(let z=1;z<na;z++)AP[ao[z]*8+4]=Math.min(AP[ao[z]*8+4],AP[ao[z-1]*8+4]-A.space/v);
   for(let z=na-1,q=0;z>=0;z--){const o=ao[z]*8;AP[o+5]=0;if(AP[o+4]<c.s0){AP[o+4]=c.s0+q*A.space/(A.hurry*v);AP[o+5]=1;q++}}
   const [dx,dy,th,sw,ll,z,hd]=tp>c.e0?carryAt(c,tp):[0,0,0,0,0,1,0],ht=hd*.5,ct=Math.cos(th),st=Math.sin(th),lr=Math.min(1,A.legV/c.vc);
-  for(let a=0;a<na&&m<128;a++){const o=a*8,X=AP[o],Y=AP[o+1],yi=AP[o+2],ci=AP[o+3],D=Math.abs(X-xe),up=c.e0-A.wait-ci;
+  for(let a=0;a<na&&m<128;a++){if(ps===1?!(a&1)&&up2:a&1)continue;const o=a*8,X=AP[o],Y=AP[o+1],yi=AP[o+2],ci=AP[o+3],D=Math.abs(X-xe),up=c.e0-A.wait-ci,zs=a&1?F[1]:1;
    const t0=AP[o+4],vi=AP[o+5]?Math.max(v,D/Math.max(.05,up-t0)):v;if(vi>A.hurry*v+1e-6||tp<t0)continue;const ta=t0+D/vi,cs=Math.max(ta,up);
    if(tp<ta)put(xe+din*vi*(tp-t0),yi,din,0,din,0,vi*(tp-t0),a,c);
    // there before its time (single file made it set out early): it stands on the strip facing in, then climbs
    else if(tp<cs)put(X,yi,din,0,din,0,D,a,c);
-   else if(tp<cs+ci)put(X,yi+(Y-yi)*(tp-cs)/ci,0,Y<yi?-1:1,din,0,D+v*(tp-cs),a,c);
-   // under the end: it turns to face the edge, then walks with the end, its back under the end's lower edge as it sways
-   else{const rx=(X-c.cx)*z,ry=(Y-c.cy)*z;put(c.cx+dx+rx*ct-ry*st,c.cy+dy+A.up*ll*z+rx*st+ry*ct,c.dir*Math.cos(ht),Math.sin(ht),c.dir,3,D+Math.abs(Y-yi)+sw*lr,a,c,z)}}}
- if(m)antPaint(m)}
+   else if(tp<cs+ci)put(X,yi+(Y-yi)*(tp-cs)/ci,0,Y<yi?-1:1,din,0,D+v*(tp-cs),a,c,1+(zs-1)*(tp-cs)/ci);
+   // under the end: the team stands gathered, facing the edge, lifts together and walks with the end, each back under it as it
+   // sways (a far ant smaller, behind it)
+   else{const rx=(X-c.cx)*z,ry=(Y-c.cy)*z;put(c.cx+dx+rx*ct-ry*st,c.cy+dy+A.up*ll*z+rx*st+ry*ct,c.dir*Math.cos(ht),Math.sin(ht),c.dir,3,D+Math.abs(Y-yi)+sw*lr,a,c,z*zs)}}}
+ if(m){if(k<ASP.k)antBlit(m);else antPaint(m)}}
+/* Small ants as pictures (design edit 60: teams of up to 16 tripled the ants on a phone, and drawing each as shapes cost a
+   phone at 4x CPU about 2 ms a frame more). Where an ant is under about 21 pixels long (k under ASP.k: the scene at 1x on any
+   screen) each is one picture drawn at its place, heading and size: the ant as antPaint draws it, made once at the scale it is
+   seen at (the next quarter octave up, so a zoom remakes them a few times, not every frame), for ASP.n steps of its stride,
+   without and with mandibles, without and with the rim of a climbing ant. Its antennae
+   keep one pose there; zoomed in, ants are drawn as shapes again, antennae twitching. */
+const ASP={k:1.25,n:12,key:'',f:[]};
+function antFrames(){const s=2**(Math.ceil(Math.log2(dpr*k)*4)/4),key=s.toFixed(4);if(ASP.key===key)return ASP.f;
+ const c0=ctx,keep=ANT.slice(0,9),f=[],w=Math.ceil(24*s),h=Math.ceil(12.5*s);
+ try{for(const ld of [0,3])for(const rim of [0,1])for(let ph=0;ph<ASP.n;ph++){const cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;ctx=cv2.getContext('2d');ctx.setTransform(s,0,0,s,12*s,11*s);
+  ANT.set([0,0,1,rim?1e-9:0,0,1,ld,ph/ASP.n,-time*7]);antPaint(1);f.push(cv2)}}
+ finally{ctx=c0;ANT.set(keep)}
+ ASP.key=key;return ASP.f=f}
+function antBlit(m){const f=antFrames(),S=dpr*k,E=dpr*ox,F=dpr*oy,n=ASP.n;
+ for(let j=0;j<m;j++){const o=j*9,ph=ANT[o+7]-Math.floor(ANT[o+7]),fr=f[(ANT[o+6]?2*n:0)+(ANT[o+3]?n:0)+Math.round(ph*n)%n];
+  ctx.setTransform(S*ANT[o+2],S*ANT[o+3],S*ANT[o+4],S*ANT[o+5],S*ANT[o]+E,S*ANT[o+1]+F);ctx.drawImage(fr,-12,-11,24,12.5)}
+ ctx.setTransform(S,0,0,S,E,F)}
 // the first m ants of ANT, as laid out above, on ctx (the token card's ants too, design edit 49)
 function antPaint(m){
  const F=ANTF;ctx.lineCap='round';ctx.lineJoin='round';
