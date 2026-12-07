@@ -30,7 +30,7 @@ One commit an item, in this order, ticked here; then a light QA matrix and still
 6. [x] **The dropped tail ends inside the end frame at 1,440 × 810.** The desktop stage ran 1 px past the screen, and the lower end sat 11 px from the bottom; it now ends at the screen's foot, both ends whole about 30 px clear. The gecko is 2 to 3% smaller on desktop; phones unchanged. Stills: `docs/research/end-frame-7dec/`.
 7. [x] **One line under the launchpad row; orange launchpad skins allowed.** The exception is in the spec's "Launchpad geckos", point 3.
 8. [x] **Performance, no visible change: launchpad geckos one per idle moment; the end label's font set only when it changes.** Each launchpad gecko waits for an idle moment (a short timer in Safari); the row shows about 0.4 s later, all at once as before. The font cache works (4 sets in 310 frames) but setting the font cost only about 2 µs, so the label's cost (about 0.5 ms a frame at 4× CPU) is drawing the outlined text; left as is.
-9. [ ] **The interim backup scheduled task disabled.**
+9. [x] **The interim backup scheduled task disabled.** Off on 7 Dec (kept, not deleted): Vercel's hourly backup started its first run on its own at 03:05 UTC, 6 h 37 min after the 20:28 scheduled run.
 
 ## Night list (2), 6 to 7 Dec (atomiquest, asleep: edits 55 to 58, then QA, docs and the capture dry run)
 
