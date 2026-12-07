@@ -1774,8 +1774,28 @@ function build(){
  gMaxY=0;for(let i=0;i<M;i++)gMaxY=Math.max(gMaxY,BY[i]+RW[i]/2);G.ground=Math.round(gMaxY+16+HIPW+6);G.h=G.ground+14;
 }
 
+/* ---------- a GPU reset (a fix from atomiquest's PC, 7 Dec) ----------
+   A weak GPU can reset (Chrome on Windows over D3D11, Intel graphics): every canvas held on the GPU loses its pixels at once
+   (contextlost) and comes back empty a second or two later (contextrestored). The canvases drawn afresh every frame (the
+   scene, the launchpads' run layer) come back by themselves on their next frame. A picture drawn once and reused lies on a
+   canvas held in the computer's own memory (mkCv(w, h, true): willReadFrequently keeps it off the GPU), which a reset can't
+   wipe: the small geckos' body strips and frames, the card and the pictures it is made from. The few pictures copied onto
+   the scene every frame (the tree, the pile, the legs, the ants' frames, a carried end, the baked scales) stay on the GPU,
+   where copying them costs nothing, and each part of the page registers how to drop and redraw its own (gpuDrop): once the
+   last canvas is back (gpuBack, 60 ms after the last contextrestored), gpuRedraw runs them all, and everything is drawn
+   again exactly as it was. Every canvas the page makes comes from mkCv, and every one is listened to: the ones that lost their
+   pixels are noted (GPU.hit), so where the browser draws even the CPU's canvases through its GPU process (Chrome with no GPU
+   acceleration, where a crash of that process wipes them all) those pictures are made again too */
+const GPU={drops:[],t:0,down:false,shot:false,n:0,hit:new WeakSet()};
+function mkCv(w,h,cpu){const c=document.createElement('canvas');if(w!=null){c.width=w;c.height=h}if(cpu)c.getContext('2d',{willReadFrequently:true});return gpuWatch(c)}
+function gpuWatch(c){c.addEventListener('contextlost',gpuLost);c.addEventListener('contextrestored',gpuBack);return c}
+const gpuDrop=f=>GPU.drops.push(f),onCpu=x=>!!(x.getContextAttributes&&x.getContextAttributes().willReadFrequently);
+function gpuLost(e){GPU.down=true;GPU.n++;GPU.hit.add(e.target)}
+function gpuBack(){clearTimeout(GPU.t);GPU.t=setTimeout(gpuRedraw,60)}
+function gpuRedraw(){GPU.t=0;GPU.down=false;for(const f of GPU.drops)try{f()}catch(e){}GPU.hit=new WeakSet()}
+
 /* ---------- canvases ---------- */
-const stage=$('#stage'),cv=$('#cv');let ctx=cv.getContext('2d');const bg=document.createElement('canvas'),bgc=bg.getContext('2d'),pile=document.createElement('canvas'),pc=pile.getContext('2d');
+const stage=$('#stage'),cv=gpuWatch($('#cv'));let ctx=cv.getContext('2d');const bg=mkCv(),bgc=bg.getContext('2d'),pile=mkCv(),pc=pile.getContext('2d');
 function leaf(c,x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(l*.3,-w,l*.72,-w*.8,l,0);c.bezierCurveTo(l*.72,w*.8,l*.3,w,0,0);c.fillStyle=col;c.fill();c.strokeStyle=tint(P.vein,.08);c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.lineTo(l*.96,0);for(let i=1;i<7;i++){const p=l*i/7,v=w*.55*Math.sin(Math.PI*i/7);c.moveTo(p,0);c.lineTo(p+l*.08,-v);c.moveTo(p,0);c.lineTo(p+l*.08,v)}c.stroke();c.restore()}
 /* the tree behind the gecko (design edit 15; TREES above), painted once per resize into the background canvas, so it costs no
    frame time. Flat illustration like the gecko (atomiquest, round 10): crisp shapes, no blur, no out-of-focus leaves, no light
@@ -1802,7 +1822,7 @@ function paintBg(c=bgc){const T=treeNow(),r=mul(3),zm=c===bgc&&!CARD_BG&&ZM.z>1,
 // margin in CSS pixels), so a pan only lays it at an offset (whole device pixels) until the view leaves the margin; the fade on the
 // view's edges (vgCanvas) goes over it. During a 200 ms glide the tree painted for the larger of the two views is laid scaled, and
 // painted afresh when the glide ends. At 1x the tree with its fade is copied as ever
-let BGV={k:0,ox:0,oy:0,m:0};const vg=document.createElement('canvas');
+let BGV={k:0,ox:0,oy:0,m:0};const vg=mkCv();
 function vgCanvas(){if(vg.width!==cv.width||vg.height!==cv.height||vg.dataset.w!==String(W)){vg.width=cv.width;vg.height=cv.height;vg.dataset.w=W;const c=vg.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);edgeFade(c,W,H,Math.round(W*EDGE.scene))}return vg}
 const bgNear=()=>BGV.k===k&&Math.abs(ox-BGV.ox)<BGV.m&&Math.abs(oy-BGV.oy)<BGV.m;
 function bgBlit(){const B=BGV;if(B.k===k&&B.ox===ox&&B.oy===oy&&!B.m)ctx.drawImage(bg,0,0);
@@ -1838,7 +1858,7 @@ function trunkOf(c,r,T){
  if(T==='palm'){for(let n=0;n<140;n++){const x=r()*W,ph=r()*TAU;c.strokeStyle=tint(n%3?P.palm[1]:P.palm[2],.18+r()*.2);c.lineWidth=.6+r()*1.6;c.beginPath();for(let y=-10;y<=H+10;y+=14){const xx=x+Math.sin(y/70+ph)*2.5;y<0?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}
   // the rings keep to the trunk's sides, outside the scene (they fade out over 60 units at its edges): across the middle
   // (labels, gecko, label leads) they would read as more band lines. Drawn on their own layer, the middle cut out, laid on
-  const o=document.createElement('canvas');o.width=c.canvas.width;o.height=c.canvas.height;const q=o.getContext('2d');q.setTransform(c.getTransform());
+  const o=mkCv(c.canvas.width,c.canvas.height,onCpu(c)),q=o.getContext('2d');q.setTransform(c.getTransform());
   let y=-r()*40*k;while(y<H){const sag=(6+r()*8)*k,th=(2+r()*2.5)*k;for(const [col,a,dy,w] of [[P.palm[3],.55,0,th],[P.palm[2],.35,th*1.4,th*.8]]){q.strokeStyle=tint(col,a);q.lineWidth=w;q.beginPath();let on=true;for(let x=-10;x<=W+10;x+=8){const u=(x-W/2)/(W/2),yy=y+dy+sag-sag*u*u+Math.sin(x/37+y)*1.2;if(r()<.04)on=!on;if(on)q.lineTo(x,yy);else q.moveTo(x,yy)}q.stroke()}y+=(38+r()*46)*k}
   const x0=ox+30*k,x1=ox+490*k,L=x1-x0+60*k,m=q.createLinearGradient(x0-30*k,0,x1+30*k,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(60*k/L,'rgba(0,0,0,.92)');m.addColorStop(1-60*k/L,'rgba(0,0,0,.92)');m.addColorStop(1,'rgba(0,0,0,0)');
   q.globalCompositeOperation='destination-out';q.fillStyle=m;q.fillRect(-10,-10,W+20,H+20);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.restore()}
@@ -1891,6 +1911,15 @@ function resize(){
  KB=Math.min(W/G.w,H/G.h);OXB=(W-G.w*KB)/2;OYB=(H-G.h*KB)/2;zView();
  if(DROPS.length)carryPlan();paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();cutRead();
 }
+// after a GPU reset (gpuRedraw): the scene's pictures on the GPU are made again exactly as they were: each leg's picture from
+// what it was drawn from (a leg's picture keeps the sub-pixel place its hip had when it was made), the ants' frames at the
+// moment they were made (their antennae), every baked scale's layer redrawn whole as it stands (layRedo, the layout kept),
+// the pile, a carried end's picture and a zoomed view's fade made again as next drawn; the tree is painted again at once, for
+// the view as it is. The frame after draws the scene as it was: the playback's time, period, launchpad, zoom and a wallet's
+// gecko are the page's state, which a reset doesn't touch
+const layRedo=L=>{if(!L||!L.dm)return;L.dirty.length=0;L.dm.fill(1);for(let q=0;q<L.dm.length;q++)L.dirty.push(q)};
+gpuDrop(()=>{LEGC.forEach((L,i)=>{if(L){LEGC[i]=null;L.again()}});if(ASP.key){ASP.key='';ASP.keep=true}LAY.forEach(layRedo);for(const c of CY){layRedo(c.lay);c.spr=null}
+ pileKey='';vg.dataset.w='';if(W&&H)paintBg()});
 
 /* ---------- motion ---------- */
 // how much of the head's turn a point of the neck takes, 0 at the shoulders to 1 at the head (design edit 7). The head turns about
@@ -2062,12 +2091,12 @@ function legs(){
 // is reused, scaled, rather than made again every frame (about 10 ms a frame on a desktop); once the zoom rests the key
 // differs and the leg is made afresh at its exact scale, so a resting scene looks as before
 const LEGC=[];
-function legSprite(slot,key,J,T,o,Dx,Dy){let L=LEGC[slot];if(L&&L.key===key)return L;
- const s=k*dpr,rk=key.split(',').slice(4).join()+','+dpr;if(L&&(ZM.w||ZM.g)&&L.rk===rk&&Math.abs(s/L.s-1)<.12)return L;
+function legSprite(slot,key,J,T,o,Dx,Dy,s=k*dpr){let L=LEGC[slot];if(L&&L.key===key)return L;
+ const rk=key.split(',').slice(4).join()+','+dpr;if(L&&(ZM.w||ZM.g)&&L.rk===rk&&Math.abs(s/L.s-1)<.12)return L;
  const [sx,sy]=J[0],m=Math.max(o.W[0]/2,o.mu?o.mu[1]:0)+(o.e??4)+2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const [x,y,r] of [...J.map(([x,y])=>[x,y,m]),...T.map(t=>[t.x+t.dx*t.R,t.y+t.dy*t.R,LIMB.padW*t.z])]){x0=Math.min(x0,x-r);y0=Math.min(y0,y-r);x1=Math.max(x1,x+r);y1=Math.max(y1,y+r)}
  const ax=Math.ceil((sx-x0)*s)+2+Dx-Math.floor(Dx),ay=Math.ceil((sy-y0)*s)+2+Dy-Math.floor(Dy);
- L=LEGC[slot]={key,rk,s,cv:document.createElement('canvas'),ax,ay};L.cv.width=Math.ceil(ax+(x1-sx)*s)+2;L.cv.height=Math.ceil(ay+(y1-sy)*s)+2;
+ L=LEGC[slot]={key,rk,s,cv:mkCv(),ax,ay,again:()=>legSprite(slot,key,J,T,o,Dx,Dy,s)};L.cv.width=Math.ceil(ax+(x1-sx)*s)+2;L.cv.height=Math.ceil(ay+(y1-sy)*s)+2;
  const g=L.cv.getContext('2d');g.setTransform(s,0,0,s,ax-sx*s,ay-sy*s);limbDraw(g,J,T,o);return L}
 /* ---------- a card pose's limbs, head and gold marks (design edit 33) ---------- */
 // its four limbs (POSES' limbs; over: those in front of the body, drawn after it), each drawn by pawLimb() with its paw from pawLay() (design edit 36); a planted hind foot is set by its ankle
@@ -2591,7 +2620,7 @@ function poseSpread(){const keep=tokTile.slice(),on=ORD.filter(i=>tokTile[i]>=0)
    The end the ants are taking apart has a layer of its own (droppedTail): its whole scales lie still, only the few at the
    cut shrink as shapes. Card pictures (NOLAB) are always drawn as shapes. */
 const LAY=[0,1,2,3,4,5].map(()=>mkLay());let TG=new Uint8Array(0),TJ=new Int32Array(0),bakeKey='';
-function mkLay(){return{cv:document.createElement('canvas'),g:null,n:0,on:0,st:null,cr:null,cells:[],dm:null,dirty:[],seen:null,stamp:0,cs:8,gw:0,x0:0,y0:0,ss:1,ids:[],key:''}}
+function mkLay(){return{cv:mkCv(),g:null,n:0,on:0,st:null,cr:null,cells:[],dm:null,dirty:[],seen:null,stamp:0,cs:8,gw:0,x0:0,y0:0,ss:1,ids:[],key:''}}
 // a layer for n scales: box(j) is the room scale j takes, in scene units
 function laySet(L,n,box,ss=1){
  const B=new Float32Array(n*4),s=dpr*k*ss,ex=dpr*ox*ss,ey=dpr*oy*ss,up=v=>Math.ceil(v/ss)*ss;let a=1e9,b=1e9,c=-1e9,d=-1e9,big=0;
@@ -2967,7 +2996,7 @@ function carried(c){const t=DROPS[c.di+KEEP];if(!t)return 0;
  const tp=p+antOver;return tp<=c.e0?0:tp>=c.e1?1:(tp-c.e0)/(c.e1-c.e0)}
 // a carried end, drawn once at the scale it is seen at (its own canvas), then moved with its ants each frame
 function endSprite(c){const s=dpr*k,key=s+'|'+filter;if(c.spr&&c.spr.key===key)return c.spr;
- const [x0,y0,x1,y1]=c.bb,pd=8,cv2=document.createElement('canvas');cv2.width=Math.ceil((x1-x0+2*pd)*s);cv2.height=Math.ceil((y1-y0+2*pd)*s);
+ const [x0,y0,x1,y1]=c.bb,pd=8,cv2=mkCv();cv2.width=Math.ceil((x1-x0+2*pd)*s);cv2.height=Math.ceil((y1-y0+2*pd)*s);
  const g=cv2.getContext('2d');g.setTransform(s,0,0,s,(pd-x0)*s,(pd-y0)*s);droppedTail(g,c,true);
  return c.spr={cv:cv2,key,x:x0-pd,y:y0-pd,w:cv2.width/s,h:cv2.height/s}}
 // (the older first on top: where two are on their way, it is the nearer). Lifted, it sags a little between its ants (design
@@ -3040,10 +3069,10 @@ function ants(ps){
    without and with mandibles, without and with the rim of a climbing ant. Its antennae
    keep one pose there; zoomed in, ants are drawn as shapes again, antennae twitching. */
 const ASP={k:1.25,n:12,key:'',f:[]};
-function antFrames(){const s=2**(Math.ceil(Math.log2(dpr*k)*4)/4),key=s.toFixed(4);if(ASP.key===key)return ASP.f;
+function antFrames(){const s=2**(Math.ceil(Math.log2(dpr*k)*4)/4),key=s.toFixed(4);if(ASP.key===key)return ASP.f;const tm=ASP.keep?ASP.t:time;ASP.keep=false;ASP.t=tm;
  const c0=ctx,keep=ANT.slice(0,9),f=[],w=Math.ceil(24*s),h=Math.ceil(12.5*s);
- try{for(const ld of [0,3])for(const rim of [0,1])for(let ph=0;ph<ASP.n;ph++){const cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;ctx=cv2.getContext('2d');ctx.setTransform(s,0,0,s,12*s,11*s);
-  ANT.set([0,0,1,rim?1e-9:0,0,1,ld,ph/ASP.n,-time*7]);antPaint(1);f.push(cv2)}}
+ try{for(const ld of [0,3])for(const rim of [0,1])for(let ph=0;ph<ASP.n;ph++){const cv2=mkCv(w,h);ctx=cv2.getContext('2d');ctx.setTransform(s,0,0,s,12*s,11*s);
+  ANT.set([0,0,1,rim?1e-9:0,0,1,ld,ph/ASP.n,-tm*7]);antPaint(1);f.push(cv2)}}
  finally{ctx=c0;ANT.set(keep)}
  ASP.key=key;return ASP.f=f}
 function antBlit(m){const f=antFrames(),S=dpr*k,E=dpr*ox,F=dpr*oy,n=ASP.n;
@@ -3382,7 +3411,7 @@ function texts(){
 const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
 
 /* ---------- shed card ---------- */
-const cc=$('#cc'),c2=cc.getContext('2d'),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/GT-Lockup-1.svg';
+const cc=gpuWatch($('#cc')),c2=cc.getContext('2d',{willReadFrequently:true}),dlg=$('#dlg'),cgImg=new Image();cgImg.src='assets/GT-Lockup-1.svg';
 // the card's GeckoTerminal credit (label + lockup, top edge at y, in the card's current font) and, in the window, a transparent
 // link laid over it from the same numbers (design edit 31): one credit in a card's window, the one in the picture; none on made-up cards
 function cgCredit(c,x,y,on){const a=$('#cglink');a.hidden=!on;if(!on)return;const lbl='On-chain data powered by';let w;CWG=true;
@@ -3496,7 +3525,7 @@ function tokTree(c){if(TOKT){c.setTransform(1,0,0,1,0,0);c.drawImage(TOKT,0,0);r
  q.strokeStyle=P.barkFissure;q.lineWidth=2;q.beginPath();for(let y=-10;y<=640;y+=10)q.lineTo(150+5*Math.sin(y/90),y);q.stroke();q.beginPath();for(let y=-10;y<=640;y+=10)q.lineTo(372+5*Math.sin(y/110+2),y);q.stroke();
  // under the words the card stays as it was: the tree fades out left of them
  const m=q.createLinearGradient(420,0,500,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'#000');q.globalCompositeOperation='destination-out';q.fillStyle=m;q.fillRect(420,0,780,630);q.globalCompositeOperation='source-over';
- const t=document.createElement('canvas');t.width=1200;t.height=630;const tc=t.getContext('2d');tc.fillStyle=P.ground;tc.fillRect(0,0,1200,630);tc.drawImage(o,0,0);cardEdge(tc);TOKT=t;c.setTransform(1,0,0,1,0,0);c.drawImage(t,0,0)}
+ const t=mkCv(1200,630,true),tc=t.getContext('2d');tc.fillStyle=P.ground;tc.fillRect(0,0,1200,630);tc.drawImage(o,0,0);cardEdge(tc);TOKT=t;c.setTransform(1,0,0,1,0,0);c.drawImage(t,0,0)}
 function tokBranch(c,y,fa,fb){const r=mul(hsh('shed-token-branch')*4294967296|0),o=scr('plant',1200,630),q=o.getContext('2d'),{h,x1}=TOKB,p=new Path2D();
  p.moveTo(-20,y);for(let x=-20;x<=x1+30;x+=6)p.lineTo(x,y+1.2*(1+Math.sin(x/41)));for(let x=x1+30;x>=-20;x-=6)p.lineTo(x,y+h+1.5*Math.sin(x/53));p.closePath();
  q.setTransform(1,0,0,1,0,0);q.save();q.clip(p);q.fillStyle=P.bark;q.fillRect(-20,y-4,x1+60,h+12);q.save();q.translate(-20,y+h+6);q.rotate(-Math.PI/2);barkTex(q,r,h+12,x1+60);q.restore();
@@ -3727,7 +3756,12 @@ let cardPng={p:Promise.resolve(null),file:null,done:true},opener=null;
 const geckoSlug=()=>(MORPH?MORPH.plain.split(', ')[0]:'Giant day gecko').toLowerCase().replace(/\bgecko\b/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'gecko';
 const cardFile=()=>{if(CARD==='gecko')return `shed-${LPV?LPSLUG[LPV]||'launchpad':'solana'}-${PERD?PERD.k+'-':''}${LIVE?String(snap.generated_at).slice(0,10):'sample'}.png`;if(CARD==='wallet')return `shed-gecko-${WSAMPLE?'sample':geckoSlug()}.png`;const t=CHK||toks[cur];return `shed-${String(t?.tick||'').replace(/[^A-Za-z0-9]/g,'')||'token'}${t?.mint&&!isSample()?'-'+String(t.mint).replace(/[^A-Za-z0-9]/g,'').slice(0,4):''}.png`};
 function makePng(){const mine={file:null,done:false};mine.p=new Promise(res=>{try{cc.toBlob(b=>res(b||null),'image/png')}catch(e){res(null)}}).then(b=>{mine.done=true;if(b)mine.file=new File([b],cardFile(),{type:'image/png'});return b});cardPng=mine}
-function showCard(i,lg){drawCard(toks[i],lg);makePng()}
+function showCard(i,lg){CARDRE=()=>showCard(i,lg);drawCard(toks[i],lg);makePng()}
+// the card open now, drawn again (CARDRE) after a GPU reset if its gecko was copied from the stage while the GPU was down (GPU.shot):
+// that copy came out empty, and so would any pose the token cards keep (TSHOT); or if the card or a picture it keeps lost its
+// pixels after all (GPU.hit). A card drawn before the reset is on the CPU, intact
+let CARDRE=null;gpuDrop(()=>{const h=c=>GPU.hit.has(c);let re=GPU.shot||h(cc)||[...TSHOT.values()].some(h);GPU.shot=false;if(TOKT&&h(TOKT)){TOKT=null;re=true}
+ if(re){TSHOT.clear();if(dlg.open&&CARDRE)CARDRE()}});
 /* design edit 46 (6 Dec): the card fits the window without a scrollbar. Above 640 px (where the words are in the picture) the
    picture scales down to leave room for the buttons and one message line; the shared image stays 1,200 x 630. The box's top is
    pinned, so a message appearing below the buttons grows it downward into the kept room instead of moving it (two lines on a
@@ -3841,8 +3875,8 @@ async function openCheck(j){const m=String(j.token.m||j.address);
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  if(CHK!==t)return;
  const lg=await Promise.race([lp,new Promise(r=>setTimeout(()=>r(undefined),150))]);if(CHK!==t)return;
- drawCard(t,lg||null);makePng();chkNote(t,lit);$('#copied').textContent='';if(!dlg.open)dlg.showModal();
- if(lg===undefined)lp.then(im=>{if(im&&CHK===t&&dlg.open){drawCard(t,im);makePng()}})}
+ CARDRE=()=>{drawCard(t,lg||null);makePng()};CARDRE();chkNote(t,lit);$('#copied').textContent='';if(!dlg.open)dlg.showModal();
+ if(lg===undefined)lp.then(im=>{if(im&&CHK===t&&dlg.open){CARDRE=()=>{drawCard(t,im);makePng()};CARDRE()}})}
 /* ---------- the wallet card: the wallet's gecko at the end of its playback, its name and its counts ---------- */
 /* the gecko at the end of its playback, alone (no bark, pile, labels or band lines), drawn at SHOT px per scene unit on the
    stage canvas resized for the moment (as a window resize would), copied out trimmed to what was drawn, then the scene is
@@ -3854,15 +3888,18 @@ const SHOT=1.15;
 function drawnBox(cn){const w=cn.width,h=cn.height,d=cn.getContext('2d').getImageData(0,0,w,h).data,A=(x,y)=>d[(y*w+x)*4+3]>8;
  let b=0,e=h-1,a=0,c=w-1;const row=y=>{for(let x=0;x<w;x++)if(A(x,y))return true;return false},col=x=>{for(let y=b;y<=e;y++)if(A(x,y))return true;return false};
  while(b<h&&!row(b))b++;if(b===h)return null;while(!row(e))e--;while(!col(a))a++;while(!col(c))c--;return [a,b,c,e]}
+// (the picture copied off the stage as pixels, not drawn: a canvas on the CPU that has a GPU canvas drawn into it is wiped by a
+// GPU reset with it, measured 7 Dec)
+const shotCopy=(o,a,b)=>o.getContext('2d').putImageData(cv.getContext('2d').getImageData(a,b,o.width,o.height),0,0);
 function geckoShot(pz=null){
  playing=false;if(DQ<1){DQ=1;slowN=0;resize()}started=true;pX=Infinity;T=DAYS;p=P_END;slider.value=T;label();hover=-1;tip.hidden=true;
  const keep={w:cv.width,h:cv.height,dpr,k,ox,oy,headA,blinkT};POSE=pz;headA=0;blinkT=-9;tailNow();pose();
  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<M;i++){const h=(RW[i]||0)/2+(pz?250:110);x0=Math.min(x0,X[i]-h);x1=Math.max(x1,X[i]+h);y0=Math.min(y0,Y[i]-h);y1=Math.max(y1,Y[i]+h)}
- const o=document.createElement('canvas');
+ const o=mkCv(null,null,true);if(GPU.down)GPU.shot=true;
  try{cv.width=Math.ceil((x1-x0)*SHOT);cv.height=Math.ceil((y1-y0)*SHOT);dpr=1;k=SHOT;ox=-x0*SHOT;oy=-y0*SHOT;NOLAB=true;draw();
   // trim to the drawn pixels
   const [a,b,c,e]=drawnBox(cv)||[0,0,cv.width-1,cv.height-1];if(POSE&&POSE.lay)o.gy=FIG.ly*k+oy-b;
-  o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height)}
+  o.width=c-a+1;o.height=e-b+1;shotCopy(o,a,b)}
  finally{POSE=null;NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
  return o}
 /* design edit 49: a token card's gecko is the visit's (no wallet morph; design edit 58: the skin on screen, the classic with
@@ -3874,13 +3911,13 @@ function geckoShot(pz=null){
 const TSHOT=new Map(),TOKG_BANDS=BASE.filter(b=>b[0]<=168);
 function tokenShot(pz){if(TSHOT.has(pz))return TSHOT.get(pz);
  const S={Lb,ib,M,BX,BY,RW,Ltot,ipv,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,iHip,iSh,iB,BNX,BNY,KAP,HK,gMaxY,G0:{ctrl:G.ctrl,ground:G.ground,h:G.h},MORPH,SKC,toks,ND,BANDS,HB,HL,HS,HTOP,MK,dBody,dTail,tileN,TI,TSS,TKD,TSH,TCUT,TCUT0,occ,tokTile,TLT,TRD,TDS,TU,TR0,TDS0,CUTS,TT,TE,SEGL,PL,WP,B0,NEND,ROWS,TROW,NBR,PNB,PO,MKF,PZ,PN,SKV,
-  T,p,pX,time,hover,headA,blinkT,w:cv.width,h:cv.height,dpr,k,ox,oy},F0={...FIG},o=document.createElement('canvas');
+  T,p,pX,time,hover,headA,blinkT,w:cv.width,h:cv.height,dpr,k,ox,oy},F0={...FIG},o=mkCv(null,null,true);if(GPU.down)GPU.shot=true;
  try{MORPH=VISIT_MORPH;build();toks=[];ND=0;BANDS=TOKG_BANDS;HB=BANDS.map(b=>b[0]);HL=HB.map(a=>Math.log1p(a));HS=1/(HB.length-.25);HTOP=Math.log1p(HB[HB.length-1]);tiles();toks=S.toks;
   T=0;p=-1;pX=Infinity;time=0;hover=-1;POSE=pz;headA=0;blinkT=-9;FIG.at={};tailNow();pose();
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<M;i++){const h=(RW[i]||0)/2+250;x0=Math.min(x0,X[i]-h);x1=Math.max(x1,X[i]+h);y0=Math.min(y0,Y[i]-h);y1=Math.max(y1,Y[i]+h)}
   cv.width=Math.ceil((x1-x0)*SHOT);cv.height=Math.ceil((y1-y0)*SHOT);dpr=1;k=SHOT;ox=-x0*SHOT;oy=-y0*SHOT;NOLAB=true;draw();
   const [a,b,c,e]=drawnBox(cv)||[0,0,cv.width-1,cv.height-1];if(POSE.lay)o.gy=FIG.ly*k+oy-b;
-  o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height);
+  o.width=c-a+1;o.height=e-b+1;shotCopy(o,a,b);
   const px=([x,y,s])=>[x*k+ox-a,y*k+oy-b,s];o.at={head:px([X[HD0],Y[HD0],FIG.fs])};for(const q in FIG.at)o.at[q]=px(FIG.at[q])}
  finally{POSE=null;NOLAB=false;({Lb,ib,M,BX,BY,RW,Ltot,ipv,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,iHip,iSh,iB,BNX,BNY,KAP,HK,gMaxY,MORPH,SKC,toks,ND,BANDS,HB,HL,HS,HTOP,MK,dBody,dTail,tileN,TI,TSS,TKD,TSH,TCUT,TCUT0,occ,tokTile,TLT,TRD,TDS,TU,TR0,TDS0,CUTS,TT,TE,SEGL,PL,WP,B0,NEND,ROWS,TROW,NBR,PNB,PO,MKF,PZ,PN,SKV,T,p,pX,time,hover,headA,blinkT,dpr,k,ox,oy}=S);
   Object.assign(G,S.G0);for(const q in FIG)if(!(q in F0))delete FIG[q];Object.assign(FIG,F0);cv.width=S.w;cv.height=S.h;tailNow();pose();draw()}
@@ -4030,7 +4067,7 @@ function cardGround(c,F,T,py,lg){const r=mul(hsh('shed-card-plant|'+T)*429496729
  q.globalCompositeOperation='destination-out';q.fillStyle=m;q.fillRect(0,0,x1,630);q.globalCompositeOperation='source-over';
  c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);CARD_SURF={path:p,x1,top}}
 // a canvas kept between cards (several per card would otherwise be made and thrown away each time), cleared and sized
-const SCR={},scr=(id,w,h)=>{const c=SCR[id]||(SCR[id]=document.createElement('canvas'));c.width=w;c.height=h;return c};
+const SCR={},scr=(id,w,h)=>{const c=SCR[id]||(SCR[id]=mkCv(null,null,true));c.width=w;c.height=h;return c};
 function drawWalletCard(shot){cwStart();
  // a launch not at the bar yet (t.ny, judge fix 3) is in neither column: a line under them counts it
  const c=c2,now=Date.now(),n=toks.length,alive=toks.filter(t=>!(t.D<=DAYS)&&!t.ny),unk=alive.filter(t=>t.unk).length,yn=toks.filter(t=>t.ny).length,dead=n-alive.length-yn,sample=WSAMPLE;
@@ -4136,12 +4173,12 @@ function drawGeckoCard(shot,pc={}){cwStart();
   setPost(sample?"Solana's long tail, drawn from SHED's made-up sample data. The real one is at the link."
    :`${k+yn<nn?"The long tail doesn't last long. ":''}${PH()?`${PERD.lead} on ${lpn||'Solana launchpads'}`:`On ${lpn||'Solana launchpads'}`}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${rest}`,shareUrl(null),!sample,false)}
  $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#vnote').hidden=true;$('#posebtn').hidden=true}
-async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';CHK=null;dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
+async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';CARDRE=openGeckoCard;CHK=null;dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('600 36px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  // the card is every launchpad SHED follows, so a picked launchpad is set aside for the picture and put back after
  const f0=filter;filter=null;pileKey='';let shot;try{shot=geckoShot()}finally{filter=f0;pileKey=''}
  drawGeckoCard(shot);makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
-async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';CHK=null;dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
+async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;CARD='wallet';CARDRE=openWalletCard;CHK=null;dlg.setAttribute('aria-label','Wallet card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  drawWalletCard(geckoShot(cardPose()));makePng();$('#copied').textContent='';if(!dlg.open)dlg.showModal()}
 /* ---------- the still-trading list (design edit 16): the way into the cards without tapping a scale ----------
@@ -4383,7 +4420,7 @@ function lpPeriod(){const k=MODE==='wallet'?(SOL&&SOL.per||PDEF):PERD?PERD.k:'al
 // frame's pixels down a strip (sv; the spine down its middle at CX, a point s along the spine at Y0 + s*KS), to be cut into
 // slices and laid along a bending spine as it runs (lpCrawl)
 function lpFlat(lg,sc){const rx=Float32Array.from(X),ry=Float32Array.from(Y),rw=Float32Array.from(WO),nx=Float32Array.from(NX),ny=Float32Array.from(NY);
- let hw=0;for(let i=0;i<M;i++)hw=Math.max(hw,RW[i]/2);hw+=18;const top=24,KS=2*sc,c=document.createElement('canvas');
+ let hw=0;for(let i=0;i<M;i++)hw=Math.max(hw,RW[i]/2);hw+=18;const top=24,KS=2*sc,c=mkCv(null,null,true);
  c.width=Math.ceil(2*hw*KS);c.height=Math.ceil((Ltot+2*top)*KS);
  for(let i=0;i<M;i++){X[i]=0;Y[i]=i*STEP;NX[i]=-1;NY[i]=0}
  ctx=c.getContext('2d');dpr=2;k=sc;ox=hw*sc;oy=top*sc;LPFLAT=1;draw();LPFLAT=0;ctx.setTransform(1,0,0,1,0,0);
@@ -4419,7 +4456,7 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,
    // feet and tail (LPG.box). shot(at, d): the gecko at playback position at (exact, as after a scrub), d pixels
    // a unit of the frame
    const shot=(at,d,bx=LPG.box,w=LPG.W)=>{const [x0,y0,x1,y1]=bx,sc=w/(x1-x0),cw=Math.round(w*d),chh=Math.round((y1-y0)*sc*d);pX=Infinity;p=at;T=Math.min(DAYS,dOf(at));tailNow();pose();
-    const c=document.createElement('canvas');c.width=cw;c.height=chh;
+    const c=mkCv(cw,chh,true);
     ctx=c.getContext('2d');dpr=d;k=sc;ox=-x0*sc;oy=-y0*sc;draw();ctx.setTransform(1,0,0,1,0,0);return c};
    // (the box: the gecko as the first one draws it in a generous frame, legs and toes included, trimmed at the top; across, the
    // scene's width or the gecko's, whichever is wider; down, LPG.ar of its width, the frame's shape the page reserves for the
@@ -4453,8 +4490,8 @@ const lpIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):
 function lpShow(q,pics){LPG.pics=pics;LPG.el.hidden=!pics.length;
  $('#lpgh').textContent=`${q.pd?q.pd.lead:`Since ${dayOf(T00)}`}, each launchpad as its own gecko`;
  const mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
- LPG.row.replaceChildren(...pics.map(g=>{const b=mk('button','lpgb'),c=mk('canvas'),n=mk('b'),s=mk('small'),w=mk('span','lpgp');
-  b.type='button';b.dataset.id=g.id;b.setAttribute('aria-pressed',String(g.id===(lpWant===undefined?filter:lpWant)));c.width=g.w;c.height=g.h;g.cv=c;
+ LPG.row.replaceChildren(...pics.map(g=>{const b=mk('button','lpgb'),c=mkCv(g.w,g.h,true),n=mk('b'),s=mk('small'),w=mk('span','lpgp');
+  b.type='button';b.dataset.id=g.id;b.setAttribute('aria-pressed',String(g.id===(lpWant===undefined?filter:lpWant)));g.cv=c;
   // the frame: one picture (c), the gecko at rest; while the gecko runs or is away (split) empty, the gecko on the page's
   // layer (lpFrame)
   g.split=false;g.rn=null;w.style.aspectRatio=`${g.w}/${g.h}`;
@@ -4463,17 +4500,21 @@ function lpShow(q,pics){LPG.pics=pics;LPG.el.hidden=!pics.length;
   b.dataset.say=`${g.name}, ${ln.join(' ')}`;lpAria(b);
   g.state=null;g.busy=false;g.wait=null;lpPaint(g);return b}));
  for(const g of pics)lpGo(g,true);
- if(LPG.inView)lpHome()}
+ if(LPG.inView)lpHome();else if(!RM)lpIdle(()=>{if(!LPL.raf)lpLaySize()})}
 // draw what gecko g's frame shows: the gecko at rest, drawn by the crawl's own code from its pose at rest (lpBody), so the
 // frame and a crawl that has just landed (or is about to leave) are the same picture; or (split, while it runs or is away)
 // nothing (design edit 77: no ends lie at its foot). Design edit 72: the small geckos don't shed (no playback, stumps or regrowth); until
 // then their tails dropped an end at a time after they came home, and the frame showed the scene's own picture of the gecko,
 // so it changed legs, skin and eyes as a crawl handed over
-// (the frame's pixels are the page layer's, LPL.max a CSS pixel at most, so a gecko handed over is drawn at the same pixels)
+// (the frame's pixels: LPL.max a CSS pixel at most; until 7 Dec the layer's too, now fewer, LPL.cap, the cross-fade handing a gecko between the two)
 function lpPaint(g){const c=g.cv,w=g.p?g.p.getBoundingClientRect().width:0,cw=w?Math.round(w*Math.min(LPL.max,window.devicePixelRatio||1)):g.w;
  if(c.width!==cw){c.width=cw;c.height=Math.round(cw*g.h/g.w)}
  const x=c.getContext('2d'),[bx0,by0,bx1]=LPG.box,G=c.width/(bx1-bx0);x.clearRect(0,0,c.width,c.height);
  if(!g.split){const R=g.cr.rest;lpBody(g.cr,x,R.X,R.Y,R.feet,G,-bx0*G,-by0*G)}}
+// after a GPU reset: each frame drawn again from its pieces, as it was; a gecko mid-run is drawn by the run layer's next frame
+// where its run has got to. The pieces are on the CPU: should a browser have wiped them all the same (GPU.hit), the five are
+// drawn afresh as when the row first came near, each gecko at home
+gpuDrop(()=>{const P=LPG.pics||[];if(P.some(g=>GPU.hit.has(g.cr.sv))){LPG.key=null;lpGeckos();return}for(const g of P)if(g.cv)lpPaint(g)});
 /* Running off and back (design edit 59; on the page, atomiquest, 7 Dec; a lizard's crawl, design edit 64, atomiquest, 7 Dec).
    Each launchpad has its own heading, one of the eight (up, down, either side and the diagonals), dealt from a seeded shuffle
    in the palette's order of launchpads, so each runs its own way and the same way every time. Off: it leaves its frame and
@@ -4654,19 +4695,34 @@ function lpLegs(C,x,feet,X0,Y0,bs){const n=bs.length,at=s=>{let j=0;while(j<n-2&
 // past its foot, so the page is never taller): about the window's size, as the fixed layer was (a layer twice the window's
 // height measured about 3 ms a frame slower on the phone profile, its pixels copied every frame). It moves by a transform
 // (will-change), so laying it each frame costs no repaint
-const LPL={c:null,x:null,raf:0,d:1,w:0,h:0,t:null,l:null,m:32,mb:128,dirty:[],max:2};
-function lpLay(){if(LPL.raf)return;if(!LPL.c){const c=LPL.c=document.createElement('canvas');c.className='lprun';c.hidden=true;c.setAttribute('aria-hidden','true');LPG.el.append(c);LPL.x=c.getContext('2d')}
- LPL.raf=requestAnimationFrame(lpFrame)}
-function lpFrame(now){LPL.raf=0;const c=LPL.c,x=LPL.x,de=document.documentElement,W=de.clientWidth,H=de.clientHeight,d=Math.min(LPL.max,window.devicePixelRatio||1);
+// (a fix from atomiquest's PC, 7 Dec: lighter as the row arrives) The layer is made once, in an idle moment after the five
+// geckos are drawn (lpShow), not by the first run's frame: as wide as the window and as tall as a run needs, which is the
+// window and its two margins, since a run crosses the window. It is made again only when the window's width or pixel ratio
+// changes, the window grows taller than it was made for (Safari's bar going away: then once) or the page gets shorter than
+// it; never as the row arrives, and a shorter window keeps it. At most LPL.cap = 1.5 device pixels a CSS pixel: its pixels
+// are copied every frame a gecko runs, and at 2 (edit 76) a phone's runs measured slower than before edit 76, at 1.5 level
+// with it or better (phone profile, qa's recorder, 7 Dec); 14 MB at the PC's 1,552 x 847 (17 at its 1.65). The frames keep
+// LPL.max = 2 (lpPaint): a gecko at rest is as sharp as ever, and the 0.08 s cross-fade hands it between the two grids, as
+// it does on a phone, whose 3 the frames never matched
+const LPL={c:null,x:null,raf:0,d:1,w:0,h:0,t:null,l:null,m:32,mb:128,dirty:[],max:2,cap:1.5};
+function lpLaySize(){let c=LPL.c;if(!c){c=LPL.c=mkCv();c.className='lprun';c.hidden=true;c.setAttribute('aria-hidden','true');LPG.el.append(c);LPL.x=c.getContext('2d')}
+ const de=document.documentElement,W=de.clientWidth,H=de.clientHeight,d=Math.min(LPL.cap,window.devicePixelRatio||1),pg=Math.floor(document.body.getBoundingClientRect().bottom+scrollY),
+  need=Math.max(1,Math.min(Math.round(H+LPL.m+LPL.mb),pg));
+ if(W!==LPL.w||d!==LPL.d||need>LPL.h||LPL.h>pg){LPL.w=W;LPL.h=need;LPL.d=d;c.width=Math.round(W*d);c.height=Math.round(need*d);c.style.width=W+'px';c.style.height=need+'px';LPL.dirty=[];
+  // (its pixels are made now, empty, rather than by the first run's frame)
+  LPL.x.clearRect(0,0,1,1)}}
+function lpLay(){if(LPL.raf)return;lpLaySize();LPL.raf=requestAnimationFrame(lpFrame)}
+function lpFrame(now){LPL.raf=0;lpLaySize();const c=LPL.c,x=LPL.x,de=document.documentElement,W=de.clientWidth,H=de.clientHeight,d=LPL.d;
  x.setTransform(1,0,0,1,0,0);for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];
  // (where the layer lies: e, the row's block in the window; wt, the window's top in the block's space; the page's top and foot
  // there too)
  const e=LPG.el.getBoundingClientRect(),wt=-e.top,pt=-e.top-scrollY,pb=document.body.getBoundingClientRect().bottom-e.top,
-  lh=Math.max(1,Math.min(Math.round(H+LPL.m+LPL.mb),Math.floor(pb-pt))),l=-Math.round(e.left),t=Math.round(Math.max(pt,Math.min(pb-lh,wt-LPL.m)));
- if(W!==LPL.w||lh!==LPL.h||d!==LPL.d){LPL.w=W;LPL.h=lh;LPL.d=d;c.width=Math.round(W*d);c.height=Math.round(lh*d);c.style.width=W+'px';c.style.height=lh+'px';LPL.dirty=[]}
- if(t!==LPL.t||l!==LPL.l){LPL.t=t;LPL.l=l;c.style.transform=`translate(${l}px,${t}px)`}
- if(c.hidden)c.hidden=false;
- const L=c.getBoundingClientRect(),dp=window.devicePixelRatio||1;
+  lh=LPL.h,l=-Math.round(e.left),t=Math.round(Math.max(pt,Math.min(pb-lh,wt-LPL.m)));
+ // (where the layer will be, worked out rather than read back after moving it: reading the page's layout after a write made
+ // the browser lay the page out again in the middle of every frame, which cost a phone's runs a frame in three (qa, 7 Dec).
+ // The block has no border or padding, so the layer's corner is the block's plus its offset; it is moved and shown once
+ // every frame's place has been read, below)
+ const L={left:e.left+l,top:e.top+t},dp=window.devicePixelRatio||1;
  for(const g of LPG.pics||[]){const R=g.rn;if(!g.busy||!R)continue;
   const q=g.p.getBoundingClientRect();if(!q.width){g.done();continue}
   // (its frame where the browser puts the frame's canvas against the layer, on whole device pixels, so a gecko handed over
@@ -4674,7 +4730,8 @@ function lpFrame(now){LPL.raf=0;const c=LPL.c,x=LPL.x,de=document.documentElemen
   const r={left:L.left+Math.round((q.left-L.left)*dp)/dp,top:L.top+Math.round((q.top-L.top)*dp)/dp,width:q.width,height:q.height};
   const b=lpCrawl(g,R,now,r,W,H,d,x,L.left,L.top);if(b)LPL.dirty.push(b)}
  x.setTransform(1,0,0,1,0,0);
- if(LPG.pics&&LPG.pics.some(g=>g.busy)){if(!LPL.raf)LPL.raf=requestAnimationFrame(lpFrame)}else{for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];c.hidden=true}}
+ if(LPG.pics&&LPG.pics.some(g=>g.busy)){if(t!==LPL.t||l!==LPL.l){LPL.t=t;LPL.l=l;c.style.transform=`translate(${l}px,${t}px)`}if(c.hidden)c.hidden=false;if(!LPL.raf)LPL.raf=requestAnimationFrame(lpFrame)}
+ else{for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];c.hidden=true}}
 // take gecko g to where it should be (away or home); now: put it there at once
 // (design edit 68: home, a gecko whose body is not on screen yet, its frame scrolled out sideways on a phone or still under the
 // top bar or below the window, waits away (wait: 'x' sideways, 'y' up or down) and crawls home once it is, so every run home
