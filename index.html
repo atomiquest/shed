@@ -256,7 +256,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lpgs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 12px;margin:4px -10px 0}
 .lpgb{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 10px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;line-height:1.3;text-align:center;cursor:pointer}
 .lpgb:hover{background:var(--pressed)}.lpgb:focus-visible{outline-offset:-3px}
-.lpgp{position:relative;display:block;width:100%;max-width:160px;margin-bottom:8px}.lpgb canvas{display:block;width:100%;height:auto}.lpgb b{font-weight:600}.lpgb small span{display:block;white-space:nowrap}.lpgb small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lpgp{position:relative;display:block;width:100%;max-width:160px;margin-bottom:8px}.lpgb canvas{display:block;width:100%;height:auto}.lpgb b{font-weight:600}.lpgb small span{display:block;white-space:nowrap}
+/* on the narrowest phones a caption line wider than its gecko wraps rather than running into the next (QA matrix, 7 Dec) */
+@media(max-width:359px){.lpgb small span{white-space:normal;text-wrap:balance}}.lpgb small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 /* phones: one row that scrolls sideways (the five stay side by side to compare, a gecko's height of page instead of three; the
    third gecko cut at the edge shows there is more), snapping to each gecko */
 @media(max-width:640px){.lpgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(5vw,16px);scrollbar-width:thin;margin:4px calc(-1 * max(5vw,16px)) 0;padding:0 max(5vw,16px) 4px;gap:4px}.lpgs{scroll-snap-type:x proximity}.lpgb{flex:0 0 42%;scroll-snap-align:start;padding:10px 6px 12px}.lpgb:last-child{scroll-snap-align:end}.lpgs:empty::before{flex:0 0 42%;width:auto;margin:10px 0 0;padding-bottom:130px}}
