@@ -202,6 +202,21 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .zoom button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--ink);font:500 24px/1 Figtree,sans-serif;cursor:pointer;transition:color .15s;text-shadow:0 0 2px var(--bark),0 0 4px var(--bark),0 1px 8px var(--bark)}
 .zoom button[aria-disabled=true]{color:var(--mute);cursor:default}.zoom button:focus-visible{outline-offset:0}
 @media(max-width:860px),(pointer:coarse){.zoom button{width:44px;height:44px}}
+/* design edit 82 (atomiquest, 7 Dec): "Share this gecko" on the scene, at its top left across from the zoom buttons; the one
+   share button. It fades in once as the clock stops and stays (there from the start with reduced motion). Its box takes no room
+   (height 0), so nothing under it moves; at 1x it stays at the scene's top, so it never rides over the age labels as the page
+   scrolls; zoomed in it sticks under the bar as the zoom buttons do, and the words drawn on the view step aside from it (zFits).
+   Filled in the scene's own dark (the tooltip's), ink words and a bark-light rim: it reads on every tree and leaves Replay the
+   one green button */
+.gsh{position:relative;z-index:3;height:0}.stage.zoomed .gsh{position:sticky;top:calc(var(--barh) + 10px)}
+.gsh .btn{position:absolute;top:0;left:12px;white-space:nowrap;background:var(--tip);border-color:var(--line-hi);color:var(--ink);transition:opacity .6s ease-out}
+.gsh[data-off] .btn{opacity:0;visibility:hidden;transition:none}
+@media(max-width:860px),(pointer:coarse){.gsh .btn{top:3px}}
+/* on a phone up to 400 px wide, and beside the column from 861 to 999 px, its words take two lines, so it stays clear of the
+   gecko's head (at 320 px the head comes within 123 px of the left edge); 44 px tall either way */
+@media(max-width:640px){.gsh .btn{left:8px;padding:0 14px;font-size:14px}}
+@media(max-width:400px),(min-width:861px) and (max-width:999px){.gsh .btn{padding:4px 12px;border-radius:14px;line-height:1.15;text-align:left}.gsh .btn span{display:block}}
+@media(prefers-reduced-motion:reduce){.gsh .btn{transition:none}}
 /* design edit 56: "Scroll to zoom", once a visit, the first time a mouse rests on the scene: beside "+" in the scene's label
    style (Figtree 14, muted, a bark halo), so it never covers the gecko's head. Not announced (aria-hidden): the buttons say zoom */
 .zhint{position:absolute;right:calc(100% + 10px);top:3px;font:500 14px/34px Figtree,sans-serif;color:var(--mute);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s;text-shadow:0 0 2px var(--bark),0 0 3px var(--bark),0 0 6px var(--bark)}
@@ -297,7 +312,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
 .src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.vg{flex-basis:100%;margin:0 0 2px;color:var(--mute);font-size:14px}.vg[hidden]{display:none}.vgb{position:relative;margin:0;padding:0;border:0;background:none;color:var(--skin2);font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.vgb[hidden]{display:none}.vgb::after{content:"";position:absolute;inset:-14px 0}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--orange) 0 2.4px,var(--red) 3px)}.sw.p{background:var(--pale);margin-left:10px}
-.statsv{margin:-14px 0 0;color:var(--mute);font-size:17px;font-variant-numeric:tabular-nums}.gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}
+.statsv{margin:-14px 0 0;color:var(--mute);font-size:17px;font-variant-numeric:tabular-nums}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .srcnote a{color:var(--skin2);white-space:nowrap;position:relative}.srcnote a::after{content:"";position:absolute;inset:-14px 0} /* a 44 px tap height that leaves the line's height and the focus ring alone (design edit 8: the line now wraps on a desktop) */
@@ -378,7 +393,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  .ctext .attr{flex-wrap:wrap;row-gap:4px;margin-top:2px;font-size:14px;color:var(--mute)}.ctext .attr span{white-space:nowrap}.cwrap .cglink{display:none}}
 .btn .ck{width:16px;height:16px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.statsv{order:2;margin:-6px 0 12px}.gshare{order:2;margin:-4px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.statsv{order:2;margin:-6px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
 /* design edit 15a, a bigger gecko (atomiquest's pick on round 9): the stage is as tall as the scene at the column's full width
    (--ar, the scene's height over its width, set in schedule()), but on desktop no taller than the screen less the margin
    (design edit 23, atomiquest, 5 Dec: was 1.25 screens), so at 1,440 x 810 and 1,440 x 900 the head, the tail tip, the
@@ -395,9 +410,6 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 @media(max-width:640px){.intro{padding-top:8px}.word{margin-bottom:5px}.lede{line-height:1.4}}
 @media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1}.wcheck .wform input{flex-basis:260px}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.tabs{width:100%}.tabs button{flex:1 1 0;padding:4px 10px;font-size:14px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:88px}}
 @media(max-width:380px){.tabs button{font-size:13px;padding:4px 7px}}
-/* phone pass item 3 (6 Dec): on a phone "Share this gecko" waits under the scene, by Replay, so the scene starts a row higher and
-   the first screen has no empty row while the month plays */
-@media(max-width:640px){.gshare{order:4;margin:16px 0 0}.gshare[data-off]{display:none}}
 /* phone pass item 4 (6 Dec): the period buttons as tall as the other controls (44 px), 8 px apart in their track */
 @media(max-width:640px){.per{gap:8px}.per button{min-height:44px}}
 /* under 510 the legend's red and pale entries (472 px on one line since design edit 61's longer red entry, 429 before) no longer fit beside the page's margins: the pale one takes its own line */
@@ -456,7 +468,6 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   </header>
   <p class="stat" id="stat">The gecko is waking up.</p>
   <p class="statsv" id="statsv" hidden></p>
-  <p class="gshare" id="gshare"><button class="btn ghost" id="gcard" type="button">Share this gecko</button></p>
   <div class="controls">
    <button class="btn" id="play" type="button">Play</button>
    <p class="when"><output class="day" id="day" aria-live="off">1 Nov</output></p>
@@ -480,7 +491,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   </section>
  </div>
  <figure class="scene">
-  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko" aria-describedby="zkeys"><button type="button" id="zin" aria-label="Zoom in, now 1×" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out, now 1×" title="Zoom out" aria-disabled="true">−</button><span class="sr" id="zlive" aria-live="polite"></span><span class="sr" id="zkeys">Zoomed in, the arrow keys move the view.</span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
+  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="gsh" id="gshare" data-off><button class="btn" id="gcard" type="button">Share this <span>gecko</span></button></div><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko" aria-describedby="zkeys"><button type="button" id="zin" aria-label="Zoom in, now 1×" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out, now 1×" title="Zoom out" aria-disabled="true">−</button><span class="sr" id="zlive" aria-live="polite"></span><span class="sr" id="zkeys">Zoomed in, the arrow keys move the view.</span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
    <!-- design edit 16: the way into the cards without tapping a scale. A button over the "N still trading" words the end of the
         playback draws by the shoulders; it lists the tokens still trading (and those trading with liquidity unknown), each opening its card -->
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
@@ -3164,7 +3175,9 @@ function labels(){
  let yl=-1e9;for(let q=BANDS.length-1;q>=0;q--){const txt=BANDS[q][1];const f=(q?bandS(q):sHip())/STEP,i=Math.round(f),a=Math.min(M-2,Math.floor(f)),xl=Math.min(LXa[i],RXa[i]),y=Y[a]+(Y[a+1]-Y[a])*(f-a);if(y-yl<fs*1.35)continue;yl=y;
   // (zoomed in, design edit 50: the words keep their size and stay at the view's left edge while their line has room to reach
   // the gecko; where it hasn't, they step aside, and the band line itself still marks the age)
-  let xa=x0;if(ZM.z>1){xa=Math.max(x0,(ZF+4-ox)/k+ctx.measureText(txt).width);if(xl-3-(xa+6/k)<14/k)continue}
+  let xa=x0;if(ZM.z>1){xa=Math.max(x0,(ZF+4-ox)/k+ctx.measureText(txt).width);if(xl-3-(xa+6/k)<14/k)continue;
+   // (design edit 82: nor under "Share this gecko")
+   if(!sFits(ox+xa*k-ctx.measureText(txt).width*k,oy+y*k-fs*k*.7,ox+xa*k,oy+y*k+fs*k*.7))continue}
   ctx.strokeStyle=tint(P.mute,.3);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(xa+6/k,y);ctx.lineTo(xl-3,y);ctx.stroke();
   ctx.textAlign='right';ctx.fillStyle=tint(P.mute,.95);halo(txt,xa,y)}
  ctx.textAlign='left';
@@ -3391,7 +3404,7 @@ function statText(np,nw){
 // so the sentence stays within three lines, storyteller, 6 Dec); the same figures as its row in "Survival by launchpad"
 function svTxt(){if(MODE==='wallet'||!filter||PERD)return '';const fl=FAIR.filter(t=>t.lp.id===filter),[s7,n7]=H1?[0,0]:survN(fl,7),[s30,n30]=MONTH?survN(fl.filter(F1),30):[0,0],[s1,n1]=survN(fl.filter(D1),1);
  return n7?`${s7?fmt(s7):'None'} of ${fmt(n7)} judged lasted a week${MONTH&&n30?`, ${s30?fmt(s30):'none'} of ${fmt(n30)} a month`:''}.`:n1?`${s1?fmt(s1):'None'} of ${fmt(n1)} judged lasted a day.`:''}
-let lastSV='',lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOLD=false;
+let lastSV='',lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOLD=false,SR=null;
 // the legend's warning-signs line: of the tokens trading at the time shown (still trading and liquidity unknown), how many show signs;
 // when none of them shows any, the plain key (atomiquest, 6 Dec: "0 of 1 trading show warning signs" read oddly)
 // the signs are read once, at the snapshot, so the count is of the tokens trading now and shows only at the end of the playback
@@ -3404,7 +3417,8 @@ function texts(){
  // while playing, the sentence keeps its running form until the labels arrive, then the closing sentence fades in with them
  HOLD=playing&&!RM&&p<P_END-.5;const s=statText(),u=unkTxt();if(u!==lastU){$('#lgun').textContent=u;lastU=u}
  if(WS&&MODE!=='wallet'){const w=warnTxt();if(w!==lastW){$('#lgwn').textContent=w;lastW=w}}
- {const gs=MODE==='wallet'?'w':T>=DAYS&&!HOLD?'on':'off';if(gs!==lastG){const el=$('#gshare');el.hidden=gs==='w';el.toggleAttribute('data-off',gs==='off');$('#gcard').disabled=gs!=='on';lastG=gs}}
+ // "Share this gecko" (design edit 82): fades in as the clock stops and stays, a Replay, a period, a launchpad or a wallet included
+ if(lastG!=='on'&&T>=DAYS&&N){$('#gshare').removeAttribute('data-off');lastG='on';SR=null}
  if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MODE==='wallet'&&MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s+(svTxt()?' '+svTxt():''));lastS=s}
  {const v=svTxt();if(v!==lastSV){const e=$('#statsv');e.textContent=v;e.hidden=!v;lastSV=v;cv.setAttribute('aria-label',cv.getAttribute('aria-label').replace(/ [^.]*judged lasted a [^.]*\.$/,'')+(v?' '+v:''))}}
  // the readout (design edit 27): the date alone while playing (the hour in the last day), the window's end time at the end
@@ -4248,13 +4262,15 @@ const ZL=[1,2,4],zoomEl=$('#zoom'),zhint=$('#zhint'),zin=$('#zin'),zout=$('#zout
 const zAim=()=>ZM.g?ZM.g.b.z:ZM.w?ZM.w.z:ZM.z;
 // whether a box of words (view pixels) fits the zoomed view: clear of its soft edge and of the zoom buttons (ZR, their box on the
 // stage, which moves as they stick under the bar)
-let ZR=null;for(const t of ['scroll','resize'])addEventListener(t,()=>{ZR=null},{passive:true});
+let ZR=null;for(const t of ['scroll','resize'])addEventListener(t,()=>{ZR=SR=null},{passive:true});
 function zFits(a,b,c,d){const m=ZF*.6;if(a<m||b<m||c>W-m||d>H-m)return false;
- if(!ZR){const r=zoomEl.getBoundingClientRect(),q=stage.getBoundingClientRect();ZR=[r.left-q.left-6,r.top-q.top-6,r.right-q.left+6,r.bottom-q.top+6]}return c<ZR[0]||a>ZR[2]||d<ZR[1]||b>ZR[3]}
+ if(!ZR){const r=zoomEl.getBoundingClientRect(),q=stage.getBoundingClientRect();ZR=[r.left-q.left-6,r.top-q.top-6,r.right-q.left+6,r.bottom-q.top+6]}return (c<ZR[0]||a>ZR[2]||d<ZR[1]||b>ZR[3])&&sFits(a,b,c,d)}
+// clear of "Share this gecko" (design edit 82; SR, its box on the stage, once it shows)
+function sFits(a,b,c,d){if(lastG!=='on')return true;if(!SR){const r=$('#gcard').getBoundingClientRect(),q=stage.getBoundingClientRect();SR=[r.left-q.left-6,r.top-q.top-6,r.right-q.left+6,r.bottom-q.top+6]}return c<SR[0]||a>SR[2]||d<SR[1]||b>SR[3]}
 function zUI(say){const z=zAim(),lv=`, now ${+z.toFixed(1)}×`;zin.setAttribute('aria-disabled',String(z>=4));zout.setAttribute('aria-disabled',String(z<=1));
  // (design edit 62: no level on screen; the buttons' names say it, "Zoom in, now 2×")
  zin.setAttribute('aria-label','Zoom in'+lv);zout.setAttribute('aria-label','Zoom out'+lv);
- stage.classList.toggle('zoomed',z>1);if(say)zlive.textContent=zTxt(z)}
+ stage.classList.toggle('zoomed',z>1);SR=null;if(say)zlive.textContent=zTxt(z)}
 const zTxt=z=>z>1?`Zoomed in ${+z.toFixed(1)}×`:'Whole gecko';
 function zApply(){zView();hover=-1;tip.hidden=true;if(ZM.g||ZM.w&&BGV.k&&k/BGV.k<1.5&&k/BGV.k>.67||(ZM.z>1?bgNear():BGV.k===k&&BGV.ox===ox&&BGV.oy===oy))return;paintBg()}
 // to level z, the point (px, py) of the view (CSS pixels) staying where it is; with motion a 200 ms glide (zFrame), else a jump
@@ -4784,7 +4800,7 @@ else{LPG.near=true;LPG.away=false;LPG.inView=true;lpGeckos()}
 // a frame resized (the window, a phone turned): redrawn at its new pixels (design edit 72)
 addEventListener('resize',()=>{const dp=Math.min(LPL.max,window.devicePixelRatio||1);if(LPG.pics)for(const g of LPG.pics)if(g.cv&&g.p&&!g.busy){const w=g.p.getBoundingClientRect().width;if(w&&Math.round(w*dp)!==g.cv.width)lpPaint(g)}},{passive:true});
 $('#close').addEventListener('click',()=>dlg.close());
-$('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-gecko');openGeckoCard()});
+$('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{const w=MODE==='wallet';window.gcEvent&&window.gcEvent(w?'wallet-card':'share-gecko');w?openWalletCard():openGeckoCard()});
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
  dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(e.target===dlg&&downOut&&out(e))dlg.close();downOut=false})}
 // focus stays in an open card (judge review #3, pick 7): showModal() makes the page inert, but Tab past the card's last control
