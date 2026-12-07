@@ -149,7 +149,8 @@ function handle(W, url, init) {
       const x = W.info.get(mint); if (!x || x.F.gone || (x.F.inactiveOnly && !inactive)) continue;
       data.push({ id: `solana_${mint}`, type: 'token', attributes: { address: mint, volume_usd: { h24: x.F.vol === null ? null : String(x.F.vol) } }, relationships: { top_pools: { data: [{ id: `solana_${x.main}`, type: 'pool' }] } } });
       const reserve = x.F.cgReserve ?? (x.F.curveSol ? 40000 : 2 * (x.F.sol ?? 0) * SOL_USD);
-      included.push({ id: `solana_${x.main}`, type: 'pool', attributes: { address: x.main, reserve_in_usd: String(reserve), volume_usd: { h24: String(x.F.vol ?? 0) } } });
+      included.push({ id: `solana_${x.main}`, type: 'pool', attributes: { address: x.main, reserve_in_usd: String(reserve), volume_usd: { h24: String(x.F.vol ?? 0) } },
+        ...(W.quoted?.has(mint) ? { relationships: { base_token: { data: { id: `solana_${fake(`other:${mint}`)}`, type: 'token' } }, quote_token: { data: { id: `solana_${mint}`, type: 'token' } } } } : {}) });
     }
     return json(200, { data, included });
   }
@@ -223,7 +224,20 @@ const expectedCounts = plan => {
   check('normal: no key in the output', !JSON.stringify(out).includes(KEY));
   check('normal: attribution as the census', /CoinGecko API \(GeckoTerminal onchain endpoints\)/.test(out.attribution));
   check('normal: census sha256 recorded', out.census.sha256 === censusHash);
+  check('normal: own-market report, no pool sides in the replies, nothing changes', C.own_market && C.own_market.compared === 276 && C.own_market.with_foreign_pool === 0 && C.own_market.changed === 0, JSON.stringify(C.own_market && { ...C.own_market, about: undefined }));
   console.log(`normal run: ${out.api.coingecko_calls} CoinGecko calls (${JSON.stringify(out.api.by_step)}), ${out.api.rpc_calls} RPC calls`);
+}
+
+// The own-market report (design edit 67): one token still trading whose only pool is named with it as the quote of
+// another token. The verdicts keep the census's rule; the report says that token would drop off under the new one.
+{
+  const W = buildWorld(PLAN), first = members.find(x => x.group === 'with' && W.fates.get(x.row.m) === 'pool_alive').row.m;
+  W.quoted = new Set([first]);
+  const { out, logs } = await runIn(W), E = expectedCounts(PLAN), O = out.counts.own_market;
+  check('own market: the verdicts keep the census rule', out.counts.with_warning_signs.still_trading === E.with.still_trading && out.tokens.find(t => t.m === first).r === 'still trading');
+  check('own market: one token with a foreign pool, one verdict changed, still trading to dropped off, with signs', O.with_foreign_pool === 1 && O.foreign_pools === 1 && O.changed === 1 && O.changed_with === 1 && O.changes['still trading -> dropped off'] === 1, JSON.stringify({ ...O, about: undefined }));
+  check('own market: the report line says so', logs.some(l => /^Own-market rule \(design edit 67\), not used for these counts: .*it would change 1 verdict \(1 still trading -> dropped off; 1 with warning signs, 0 without\)/.test(l)), logs.filter(l => /Own-market/.test(l)).join(' | '));
+  check('own market: no new top-level key', JSON.stringify(Object.keys(out)) === JSON.stringify(['generated_at', 'complete', 'incomplete_because', 'purpose', 'attribution', 'census', 'recheck', 'headline', 'rule', 'method', 'counts', 'stats', 'api', 'tokens']));
 }
 
 // ---------------------------------------------------------------------------------------------

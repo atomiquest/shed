@@ -18,6 +18,7 @@
 //   may be at the volume bar, whatever CoinGecko reports for them, as the scene's script reads them (chainStep).
 
 import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX, PUBLIC_RPC, KEY_HELPERS } from '../lib/onchain-liquidity.js';
+import { poolRow, ownMarket, ownVolume, OWN_MARKET_RULE } from '../lib/own-market.js';
 
 const CG = 'https://pro-api.coingecko.com/api/v3';
 const RPC = process.env.SOLANA_RPC_URL || PUBLIC_RPC; // can hold a key: never logged, never in a reply
@@ -69,6 +70,7 @@ const RULES = {
   liquidity_unpriced_curve: ONCHAIN_RULE.unpriced_curve,
   liquidity_onchain_pool_factor: ONCHAIN_RULE.pool_factor, liquidity_onchain_curve_factor: ONCHAIN_RULE.curve_factor,
   liquidity_onchain_programs: ONCHAIN_RULE.programs, liquidity_onchain_curves: ONCHAIN_RULE.curves,
+  own_market: OWN_MARKET_RULE.text, // design edit 67, as the script (lib/own-market.js)
   drop_off: 'end of the last 4-hour candle at which the 24 hours of candles ending there held volume_24h_usd; one hour after launch if they never did; now if only liquidity fails',
 };
 const LOOSE = { share_of_peak: 0.1, min_candle_usd: 1000 }; // the pale phase before a scale falls (as the script)
@@ -354,26 +356,38 @@ async function lookup(address, ctx) {
       const c = cand.get(mint);
       if (!c) continue;
       c.multi = true;
-      const mine = (tok.relationships?.top_pools?.data || []).map(ref => pools.get(ref.id)).filter(Boolean);
+      const all = (tok.relationships?.top_pools?.data || []).map(ref => pools.get(ref.id)).filter(Boolean);
       // Only a launchpad pool that names the token as its base is its launch pool (a launchpad pool quoted in this
       // token is someone else's launch); then a trade of this wallet on a launchpad pool whose base it is; then a suffix.
-      const lpPool = mine.find(p => LAUNCHPADS.includes(p.relationships?.dex?.data?.id) && sideOf(p, mint) === 'base') || null;
+      const lpPool = all.find(p => LAUNCHPADS.includes(p.relationships?.dex?.data?.id) && sideOf(p, mint) === 'base') || null;
       const lp = lpPool?.relationships.dex.data.id || c.dex || SUFFIX.find(([s]) => mint.endsWith(s))?.[1];
+      // Its own market (design edit 67, RULES.own_market): a pool that is another token's market counts for nothing
+      // here. A token with no pool of its own among its top pools has no market of its own: no launch time SHED can
+      // read from it, so it is left out of the list, as a token with no pool is.
+      const rows = all.map(p => poolRow(p, mint));
+      const own = ownMarket(rows, { mint, launchPool: lpPool?.attributes?.address || null, launchpads: LAUNCHPADS });
+      const mine = all.filter(p => !own.foreign.has(p.attributes?.address));
       if (!lp || !mine.length) continue;
       const main = mine.reduce((a, b) => (+b.attributes.reserve_in_usd > +a.attributes.reserve_in_usd ? b : a));
-      // The launch time from the token's own pools only (never one where it is the quote); none: left out.
-      const created = Math.min(...mine.filter(p => sideOf(p, mint) !== 'quote').map(p => Date.parse(p.attributes.pool_created_at)).filter(Number.isFinite));
+      // The launch time from the token's own pools only (never another token's market); none: left out.
+      const created = Math.min(...mine.map(p => Date.parse(p.attributes.pool_created_at)).filter(Number.isFinite));
       if (!Number.isFinite(created)) continue;
       // As far as CoinGecko gives it: its figure where it is liquidity_unknown_below_usd or more, else unknown. Final
       // only for a token under the volume bar; chainStep reads the listed tokens that may be at it and judges them again.
       const liq = +main.attributes.reserve_in_usd || 0, { lq } = judgeLiquidity({ reported: liq, unknownBelow: RULES.liquidity_unknown_below_usd, bar: RULES.alive_reserve_usd });
-      const vol24 = parseFloat(tok.attributes?.volume_usd?.h24 ?? main.attributes?.volume_usd?.h24);
+      // the token's volume_usd.h24 (every pool it is in, both sides) less its foreign pools' own; ownOf() takes off the
+      // ones its pool list adds
+      const vol24Token = parseFloat(tok.attributes?.volume_usd?.h24 ?? main.attributes?.volume_usd?.h24);
+      const vol24 = ownVolume(vol24Token, rows, own.foreign);
       const liqFails = lq === 'pool' && liq < RULES.alive_reserve_usd;
       found.push({
         c, mint, lp, name: tok.attributes?.name, symbol: tok.attributes?.symbol, img: imageUrl(tok.attributes?.image_url), cg: coinId(tok.attributes?.coingecko_coin_id),
         // mainDex: the main pool's DEX where the token is its base (a launchpad pool quoted in it is not its curve)
         main: main.attributes.address, mainDex: sideOf(main, mint) === 'quote' ? null : main.relationships?.dex?.data?.id, launchPool: lpPool?.attributes?.address || null,
-        pools: mine.map(p => p.attributes?.address).filter(isAddr), // every pool tokens/multi names for it
+        // mainName: CoinGecko's name for its main pool where it names the token as the quote (its own pair the other way round)
+        mainName: own.inverted.has(main.attributes.address) && typeof main.attributes.name === 'string' ? main.attributes.name.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 80) : null,
+        pools: mine.map(p => p.attributes?.address).filter(isAddr), // every pool of its own tokens/multi names for it
+        rows, cq: own.curveQuote, foreign: own.foreign, vol24Token,
         created, liq, lq, vol24,
         // Known to have stopped without reading candles: under the bar traded in 24 hours, or liquidity under the bar by
         // CoinGecko's figure. For a token at the volume bar that figure stands only while SHED has no reading of its
@@ -492,6 +506,28 @@ async function lookup(address, ctx) {
 // One token under rule B, as scripts/fetch-snapshot.mjs judges the scene's
 // ---------------------------------------------------------------------------------------------------------------
 
+// Its own market again with its pool list's rows added (design edit 67): the foreign pools, its volume less theirs,
+// and, where its main pool turns out to be another token's market (a pool pairing it with a token that launched priced
+// in it), its largest own pool instead, with CoinGecko's figure for it (only before the read on Solana judged it).
+// Returns the foreign pools' addresses.
+function ownOf(t, list) {
+  const rows = [...t.rows, ...((list && list !== NONE ? list.data : null) || []).map(p => poolRow(p, t.mint))];
+  const own = ownMarket(rows, { mint: t.mint, launchPool: t.launchPool, launchpads: LAUNCHPADS, curveQuote: t.cq });
+  t.foreign = own.foreign; if (own.curveQuote) t.cq = own.curveQuote;
+  t.vol24 = ownVolume(t.vol24Token, rows, own.foreign);
+  t.pools = t.pools.filter(p => !own.foreign.has(p));
+  if (t.main && own.foreign.has(t.main)) {
+    const best = rows.filter(r => r.address && !own.foreign.has(r.address)).reduce((a, b) => (!a || b.reserve > a.reserve ? b : a), null);
+    t.main = best?.address || t.launchPool || null; t.mainDex = null; t.mainName = null;
+    if (!t.chainJudged) {
+      t.liq = best && Number.isFinite(best.reserve) ? best.reserve : 0; t.liqCg = t.liq;
+      t.lq = judgeLiquidity({ reported: t.liq, unknownBelow: RULES.liquidity_unknown_below_usd, bar: RULES.alive_reserve_usd }).lq;
+    }
+  }
+  t.stoppedNow = t.stoppedNow || (Number.isFinite(t.vol24) && t.vol24 < RULES.volume_24h_usd);
+  return own.foreign;
+}
+
 // Every pool CoinGecko lists for the token (first page), read once per lookup: the JSON, NONE (none listed) or null
 // (the read failed).
 const poolList = (t, ctx, until) => (t.poolsP ??= cg(ctx, 'token pools', `/onchain/networks/solana/tokens/${t.mint}/pools`, {}, until));
@@ -540,12 +576,13 @@ async function chainStep(tokens, ctx) {
     const lists = await each(ask, LIMITS.parallel, t => poolList(t, ctx, Math.min(end, Date.now() + LIMITS.chain_list_ms)));
     ask.forEach((t, i) => {
       if (lists[i] === null) { t.poolsP = undefined; return; } // not read: judge() may ask again with its own time
-      listed.set(t.mint, (lists[i]?.data || []).map(p => p?.attributes?.address).filter(isAddr));
+      const foreign = ownOf(t, lists[i]); // never another token's market (design edit 67)
+      listed.set(t.mint, (lists[i]?.data || []).map(p => p?.attributes?.address).filter(a => isAddr(a) && !foreign.has(a)));
     });
     const res = await readLiquidity({
       fetch, rpcUrl: RPC, barUsd: R, timeoutMs: LIMITS.chain_call_ms, deadline: end, maxPools: LIMITS.chain_pools,
       // CoinGecko's main pool first, so it is always among the pools read
-      tokens: ask.filter(t => listed.has(t.mint)).map(t => ({ mint: t.mint, pools: [...new Set([t.main, t.launchPool, ...t.pools, ...listed.get(t.mint)].filter(Boolean))] })),
+      tokens: ask.filter(t => listed.has(t.mint)).map(t => ({ mint: t.mint, pools: [...new Set([t.main, t.launchPool, ...t.pools, ...listed.get(t.mint)].filter(p => p && !t.foreign.has(p)))] })),
       prices: async mints => {
         const ms = mints.filter(isAddr).slice(0, TOKEN_PRICE_MAX);
         return parseTokenPrices(await cg(ctx, 'token price', `/onchain/simple/networks/solana/token_price/${ms.join(',')}`, {}, end), ms);
@@ -603,6 +640,7 @@ async function judge(t, ctx, now) {
   ]);
   if (list === null && graduated && !t.launchPool) return null; // a graduated token's launch time is unknown: not judged on a guess
   const pools = list === null ? undefined : list; // the list failed for a token whose launch pool is known: judged on its chart, as before
+  const foreign = ownOf(t, pools); // its own market (design edit 67): these pools count for nothing below
   let created = t.created, launchPool = t.launchPool;
   for (const p of pools?.data || []) {
     if (!LAUNCHPADS.includes(p.relationships?.dex?.data?.id) || sideOf(p, t.mint) !== 'base') continue; // its own launch pools only
@@ -610,12 +648,13 @@ async function judge(t, ctx, now) {
     if (Number.isFinite(at) && at <= created) { created = at; launchPool = p.attributes.address; }
   }
   // Every pool that list names (letters and digits only: an address goes into a request path).
-  const listed = (pools?.data || []).map(p => p?.attributes?.address).filter(a => typeof a === 'string' && /^[A-Za-z0-9]{8,64}$/.test(a));
+  const listed = (pools?.data || []).map(p => p?.attributes?.address).filter(a => typeof a === 'string' && /^[A-Za-z0-9]{8,64}$/.test(a) && !foreign.has(a));
   // A pool's candles: rows, [] if CoinGecko has none, null if the read failed.
   const poolRows = async pool => { const j = await ohlcv('pool', pool, 1000, true); return j === null ? null : j?.data?.attributes?.ohlcv_list || []; };
   const candlePools = [], traded = []; // traded: pools with trading in reach; one beyond the launch pool means it left the curve
   if (chart === null) return null; // candles unread: not judged
-  let rows = chart?.data?.attributes?.ohlcv_list;
+  // with a foreign pool known, CoinGecko's token chart (its "most liquid" pool) may be that pool: its own pools are read instead
+  let rows = foreign.size ? null : chart?.data?.attributes?.ohlcv_list;
   if (!rows) { // CoinGecko has no token chart: its launch and main pools' own candles
     rows = [];
     for (const pool of new Set([launchPool, t.main].filter(Boolean))) {
@@ -638,7 +677,7 @@ async function judge(t, ctx, now) {
   // alone, never with the running sum). A token with only one known pool has it read by address only when volume_usd.h24 isn't
   // backed by its candles, as before.
   const high = () => Number.isFinite(t.vol24) && t.vol24 >= V && t.vol24 > RULES.h24_max_over_candles * m.c28;
-  const known = [...new Set([launchPool, t.main, ...listed].filter(Boolean))]; // every pool of the token known here
+  const known = [...new Set([launchPool, t.main, ...listed].filter(p => p && !foreign.has(p)))]; // every pool of its own known here
   const others = known.filter(p => !candlePools.includes(p)).slice(0, 4);      // those not read yet (without a token chart, two were read above)
   if (others.length && (known.length > 1 || high())) {
     const chartSeries = series;
@@ -691,7 +730,7 @@ async function judge(t, ctx, now) {
     daily = [...by.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
   }
   return {
-    s: t.symbol || '', n: t.name || t.symbol || '', m: t.mint, lp: t.lp, p: t.main,
+    s: t.symbol || '', n: t.name || t.symbol || '', m: t.mint, lp: t.lp, p: t.main, ...(t.mainName ? { pn: t.mainName } : {}),
     L: created, D: death, S: loose,
     c: alive ? null : v24 >= V ? `${t.lq === 'pool' ? 'Main pool' : 'Pools'} under $${RULES.alive_reserve_usd.toLocaleString('en-US')} of liquidity` // "Pools": lq chain, SHED's reading on Solana
       : (res === '4h' ? m.q === null : !days.some(([, x]) => x.v >= V)) ? 'Never really traded' : !leftCurve ? 'Stalled on the bonding curve'

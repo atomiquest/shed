@@ -354,7 +354,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 .btn.addr code{margin-left:.45em;font:500 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
 @media(max-width:560px){.dact .btn{flex:1 1 auto;justify-content:center}}
 [hidden]{display:none!important}
-.dcap{display:none;margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}@media(max-width:640px){.dcap:not([hidden]){display:block}}
+.dcap{display:none;margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}.vnote{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}@media(max-width:640px){.dcap:not([hidden]){display:block}}
 #cpimg{display:inline-flex;align-items:center;justify-content:center;min-width:158px}.cwrap{position:relative}.cglink{position:absolute;display:block;border-radius:6px}.cglink::before{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,24px);transform:translateY(-50%);border-radius:inherit}.cglink:focus-visible{outline:none}.cglink:focus-visible::before{outline:3px solid var(--skin2);outline-offset:0}
 /* phone pass item 1 (6 Dec): on a phone the card's words read as page text (#ctext, from cwShow()) above the picture, which is shared as it is */
 .ctext{display:none}
@@ -556,6 +556,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <p class="sr" id="cardtxt"></p>
  <p class="dcap" id="dcap" aria-hidden="true" hidden></p>
  <div class="dact"><button class="btn share" id="share" type="button" aria-describedby="sharehow">Share on X</button><button class="btn ghost" id="cpimg" type="button">Copy image</button><button class="btn ghost" id="svimg" type="button" hidden>Save image</button><button class="btn ghost" id="posebtn" type="button" hidden>Change pose</button><a class="btn ghost view" id="view" target="_blank" rel="noopener" hidden></a><button class="btn ghost addr" id="copyaddr" type="button" hidden>Copy address <code id="mint"></code></button></div>
+ <p class="vnote" id="vnote" hidden></p>
  <p class="sr" id="sharehow">Copies the card picture, then opens a post on X in a new tab.</p>
  <p class="dmsg"><output id="copied"></output></p><p class="sr" id="poselive" aria-live="polite"></p>
 </dialog>
@@ -595,13 +596,15 @@ function looseAt(x,L,D){if(!Number.isFinite(D))return null;if('S' in x)return x.
 // characters are removed: they change nothing visible, but U+202E would reverse the text on the card and in the share text.
 const unesc=v=>String(v).replace(/&(amp|lt|gt|quot|#39);/g,(m,e)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[e]).replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'');
 const logoUrl=v=>typeof v==='string'&&/^https:\/\//.test(v)&&!/missing\.png/.test(v)?v:null;
-const coinId=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9-]{0,99}$/.test(v)?v:null,poolId=v=>typeof v==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)?v:null;
+const coinId=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9-]{0,99}$/.test(v)?v:null,poolId=v=>typeof v==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)?v:null,
+ // pn (design edit 67): CoinGecko's name for a token's main pool where it names the token as the pool's quote (its own pair the other way round); older snapshots have none
+ poolName=v=>typeof v==='string'&&v.trim()&&v.length<=80?unesc(v).replace(/[\u0000-\u001f\u007f]/g,'').trim()||null:null;
 // the warning signs this page knows how to word (the GT Score stopped being one on 3 Dec: atomiquest's answer (a) in design edit 6)
 const SIGN_IDS=['vol_liq','few_traders','few_holders','authority'];
 // liquidity at the 24-hour, 7-day and 30-day marks, read on Solana by SHED (the script's rules.liquidity_at_mark): 1 passed,
 // 0 failed (the launch did not last to that mark, whatever its trading), -1 read with no verdict; absent = not read
 const MKV=v=>v===1||v===0||v===-1?v:undefined;
-const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed')||'Unnamed',tick:unesc(x.s||'?').trim().replace(/^\$+/,'').slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,rt:x.rt===1,lq:x.lq||null,unk:x.lq==='unknown',m1:MKV(x.m1),m7:MKV(x.m7),m30:MKV(x.m30),lqw:typeof x.lqw==='string'?x.lqw:null,lqm:typeof x.lqm==='string'&&Number.isFinite(Date.parse(x.lqm))?Date.parse(x.lqm):null,w:x.w&&typeof x.w==='object'?x.w:null,ws:Array.isArray(x.ws)?x.ws.filter(v=>SIGN_IDS.includes(v)):x.ws===null?null:undefined,wu:Array.isArray(x.wu)?x.wu:[],warn:!Number.isFinite(D)&&Array.isArray(x.ws)&&x.ws.some(v=>SIGN_IDS.includes(v)),j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
+const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),pn:poolName(x.pn),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed')||'Unnamed',tick:unesc(x.s||'?').trim().replace(/^\$+/,'').slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,rt:x.rt===1,lq:x.lq||null,unk:x.lq==='unknown',m1:MKV(x.m1),m7:MKV(x.m7),m30:MKV(x.m30),lqw:typeof x.lqw==='string'?x.lqw:null,lqm:typeof x.lqm==='string'&&Number.isFinite(Date.parse(x.lqm))?Date.parse(x.lqm):null,w:x.w&&typeof x.w==='object'?x.w:null,ws:Array.isArray(x.ws)?x.ws.filter(v=>SIGN_IDS.includes(v)):x.ws===null?null:undefined,wu:Array.isArray(x.wu)?x.wu:[],warn:!Number.isFinite(D)&&Array.isArray(x.ws)&&x.ws.some(v=>SIGN_IDS.includes(v)),j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
 // Not at the bar yet (judge fix 3; atomiquest, 6 Dec): a launch under a day old at the snapshot that rule B doesn't count as
 // still trading only because its trading hasn't reached the bar, and that no refresh ever counted as still trading. The script
 // marks exactly these "Never really traded" (rules.drop_off: one hour after launch if the 24 hours of candles never held
@@ -3532,9 +3535,11 @@ function drawCard(t,logo){cwStart();
   if(mint){ca.title=mint;ca.setAttribute('aria-label','Copy address '+mint)}else{ca.removeAttribute('title');ca.removeAttribute('aria-label')}}
  viewLink(t)}
 // the token on CoinGecko: its coin page if it has one, otherwise its main pool on GeckoTerminal (not in the picture)
-function viewLink(t){cardFill(t);const vw=$('#view'),utm='?utm_source=shed&utm_medium=referral',live=!isSample();
+function viewLink(t){cardFill(t);const vw=$('#view'),utm='?utm_source=shed&utm_medium=referral',live=!isSample(),vn=$('#vnote');vn.hidden=true;vn.textContent='';
  if(live&&t.cg){vw.href=`https://www.coingecko.com/en/coins/${t.cg}${utm}`;vw.textContent='View on CoinGecko';vw.hidden=false}
- else if(live&&t.pool){vw.href=`https://www.geckoterminal.com/solana/pools/${t.pool}${utm}`;vw.textContent='View on GeckoTerminal';vw.hidden=false}
+ else if(live&&t.pool){vw.href=`https://www.geckoterminal.com/solana/pools/${t.pool}${utm}`;vw.textContent='View on GeckoTerminal';vw.hidden=false;
+  // its own pool, which CoinGecko names the other way round (design edit 67): say so, so the pair's order doesn't read as another token's market
+  if(t.pn){const pr=t.pn.split(' / '),q=pr.length===2?pr[0].trim():'',tk=cash(t.tick);vn.textContent=q?`GeckoTerminal names this pool \u201c${t.pn}\u201d: ${tk} launched priced in ${q}, so this is ${tk}'s own market.`:`GeckoTerminal names this pool \u201c${t.pn}\u201d, the other way round: it is ${tk}'s own market, paired with the token it launched priced in.`;vn.hidden=false}}
  else{vw.removeAttribute('href');vw.hidden=true}}
 // the slim snapshot's cards folder (CARDS_AT): each scene token's main pool and logo, keyed by mint, in parts by mint; a part
 // is loaded once, at the first card that needs it (t.cd), and a failed load is tried again at the next card. cardFill puts
@@ -3542,7 +3547,7 @@ function viewLink(t){cardFill(t);const vw=$('#view'),utm='?utm_source=shed&utm_m
 // when its card opens)
 const CARDS=new Map(),CPART=new Map(),cPart=t=>SF.cardPart(t.mint,CARDS_AT.parts);
 function cardDetails(t){const i=cPart(t);if(!CARDS.has(i))CARDS.set(i,fetch(`data/${CARDS_AT.dir}/${i}.json`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{let m=null;try{m=j&&j.part===i?SF.cardMap(j):null}catch(e){}if(m)CPART.set(i,m);else CARDS.delete(i)}));return CARDS.get(i)}
-function cardFill(t){const m=t&&t.cd&&CPART.get(cPart(t));if(m){const e=m.get(t.mint)||{};t.img=logoUrl(e.img);t.pool=poolId(e.p);t.cd=false}}
+function cardFill(t){const m=t&&t.cd&&CPART.get(cPart(t));if(m){const e=m.get(t.mint)||{};t.img=logoUrl(e.img);t.pool=poolId(e.p);t.pn=poolName(e.pn);t.cd=false}}
 const MINT_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 /* the address posts link to (edit 38.4): from the live site always https://shedgecko.app/, also when the visit came in on
    shedgecko.vercel.app (the same page); a preview or localhost links to itself */
@@ -3868,7 +3873,7 @@ function drawWalletCard(shot){cwStart();
   setPost(sample?(()=>{const m0=(MORPH&&MORPH.rare.length?'rare ':'')+nm.charAt(0).toLowerCase()+nm.slice(1);return `SHED's sample wallet is made up, and it grew ${/^[aeiou]/i.test(m0)?'an':'a'} ${m0}. A real wallet grows its own.`})()
    :walletPost({gecko:`${ar} ${mo}`,n,dead,alive:alive.length,young:yn,ends:DROPS.length,unk:!!unk,v:mul(hsh('shed-post|'+WADDR)*4294967296|0)()*5|0}),
    siteUrl(),!sample,false)}
- $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=false}
+ $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#vnote').hidden=true;$('#posebtn').hidden=false}
 /* ---------- the gecko card: the launches SHED followed at the end of their playback, the closing sentence, October's finding and the
    snapshot time (freeze part 2, item 6). Every figure is computed here from the snapshot and the 30-day summary. ---------- */
 function wrapLines(c,txt,w){const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w){out.push(line);line=word}else line=t}if(line)out.push(line);if(CW&&c===c2)for(const l of out.slice(1))CWW.add(l);return out}
@@ -3926,7 +3931,7 @@ function drawGeckoCard(shot,pc={}){cwStart();
    rest=yn?` ${fmt(yn)} ${yn===1?'is':'are'} under a day old and not at SHED's bar yet${k+yn<nn?'; the rest dropped off':''}.`:k&&k<nn?' The rest dropped off.':'';
   setPost(sample?"Solana's long tail, drawn from SHED's made-up sample data. The real one is at the link."
    :`${k+yn<nn?"The long tail doesn't last long. ":''}${PH()?`${PERD.lead} on Solana launchpads`:'On Solana launchpads'}: ${k?fmt(k):'none'} of ${of} ${k>1?'are':'is'} ${vb}.${rest}`,shareUrl(null),!sample,false)}
- $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#posebtn').hidden=true}
+ $('#copyaddr').hidden=true;$('#view').hidden=true;$('#view').removeAttribute('href');$('#vnote').hidden=true;$('#posebtn').hidden=true}
 async function openGeckoCard(){if(MODE==='wallet'||!toks.length)return;cur=-1;CARD='gecko';dlg.setAttribute('aria-label','Gecko card');if(!dlg.open)opener=document.activeElement;
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('600 36px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
  // the card is every launchpad SHED follows, so a picked launchpad is set aside for the picture and put back after
@@ -4615,7 +4620,9 @@ function howChain(ru,uk){const oc=(snap.run&&snap.run.onchain)||null,N=Number.is
 // its order, each with its count, shown only when the counts add up to the tokens that could not be read. What a curve reading
 // counts (answer 4: the Pump.fun and LaunchLab curves read too) is said when rules.liquidity_onchain_curves names the curves. The formula and the
 // programs SHED decodes are in docs/METHOD.md. Every figure is the snapshot's: rules and run.onchain.
-function howChainAll(ru){const oc=(snap.run&&snap.run.onchain)||null,N=Number.isFinite,bar=`$${fmt(ru.alive_reserve_usd)}`,U=ru.liquidity_unknown_below_usd,
+// design edit 67: a snapshot made with the own-market rule (rules.own_market) says so in one line; an older one judged every pool
+const OWN_LINE="A token is judged by its own pools: a pool where CoinGecko prices another token in it is that token's market and counts for neither its trading nor its liquidity, while a pool pairing it with the token it launched priced in stays its own, even where GeckoTerminal names that pair the other way round.";
+function howChainAll(ru){const OWNM=typeof ru.own_market==='string',oc=(snap.run&&snap.run.onchain)||null,N=Number.isFinite,bar=`$${fmt(ru.alive_reserve_usd)}`,U=ru.liquidity_unknown_below_usd,
   list=a=>a.length>1?`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:a.join(''),
   cv=Array.isArray(ru.liquidity_onchain_curves)?ru.liquidity_onchain_curves.filter(x=>typeof x==='string'):[],cf=ru.liquidity_onchain_curve_factor,
   pend=Array.isArray(ru.liquidity_onchain_reader_pending)?ru.liquidity_onchain_reader_pending.filter(x=>typeof x==='string'):[],nr=pend.length&&N(oc&&oc.no_reader)?oc.no_reader:0; // pend: a snapshot made before the curves were read (until the next data run)
@@ -4624,7 +4631,7 @@ function howChainAll(ru){const oc=(snap.run&&snap.run.onchain)||null,N=Number.is
  const hi=ok&&N(oc.coingecko_at_bar_read_under)?oc.coingecko_at_bar_read_under:0;
  const got=!ok?[]:[oc.under_bar?`${fmt(oc.under_bar)} held under ${bar}${hi?` (${oc.under_bar===1?'':`${fmt(hi)} of them `}where CoinGecko reports ${bar} or more)`:''}`:'',oc.at_bar?`${fmt(oc.at_bar)} held ${bar} or more`:'',oc.failed?(oc.read?`${fmt(oc.failed)} could not be read`:'none could be read'):'no read failed',N(oc.not_asked_over_limit)&&oc.not_asked_over_limit?`${fmt(oc.not_asked_over_limit)} ${oc.not_asked_over_limit===1?'was':'were'} not read (over the refresh's limit)`:''].filter(Boolean);
  const run=!ok?'':!oc.at_volume_bar?' On this refresh no token met the trading bar.':` On this refresh ${fmt(oc.at_volume_bar)} ${oc.at_volume_bar===1?'token':'tokens'} met the trading bar: ${list(got)}.`;
- codeText($('#how2'),[`A token counts as still trading if one of its pools holds at least ${bar} and it meets the trading bar: at least $${fmt(ru.volume_24h_usd)} of the token traded, across all its pools on Solana (as GeckoTerminal counts it; CoinGecko's coin page adds the token's other markets), in the last 24 hours${ru.h24_max_over_candles?` (CoinGecko's 24-hour figure, or the sum of its 4-hour candles where that figure is more than ${ru.h24_max_over_candles} times what the candles show)`:''}, from `,EP.multi,`. CoinGecko's liquidity figure in the same reply can stay high after a pool is emptied, and on a curve it counts unsold tokens, so for every token at the trading bar SHED reads the pools on Solana itself (RPC `,EP.accts,", quote tokens priced by ",EP.price,`) and uses that reading: under ${bar}, the token has dropped off.${cv.length&&cf===1?` For a token still on its launchpad's curve (SHED reads the ${list(cv)} curves), the reading is the curve's quote reserve, the SOL or other quote token buyers paid in, in US dollars and counted once; the unsold tokens on the curve are never counted.`:''} A token under the trading bar has dropped off whatever its pools hold, so it is not read.${run} The formula is in docs/METHOD.md.`]);
+ codeText($('#how2'),[`A token counts as still trading if one of its pools holds at least ${bar} and it meets the trading bar: at least $${fmt(ru.volume_24h_usd)} of the token traded, across ${OWNM?'its own':'all its'} pools on Solana (as GeckoTerminal counts it; CoinGecko's coin page adds the token's other markets), in the last 24 hours${ru.h24_max_over_candles?` (CoinGecko's 24-hour figure, or the sum of its 4-hour candles where that figure is more than ${ru.h24_max_over_candles} times what the candles show)`:''}, from `,EP.multi,`.${OWNM?` ${OWN_LINE}`:''} CoinGecko's liquidity figure in the same reply can stay high after a pool is emptied, and on a curve it counts unsold tokens, so for every token at the trading bar SHED reads the pools on Solana itself (RPC `,EP.accts,", quote tokens priced by ",EP.price,`) and uses that reading: under ${bar}, the token has dropped off.${cv.length&&cf===1?` For a token still on its launchpad's curve (SHED reads the ${list(cv)} curves), the reading is the curve's quote reserve, the SOL or other quote token buyers paid in, in US dollars and counted once; the unsold tokens on the curve are never counted.`:''} A token under the trading bar has dropped off whatever its pools hold, so it is not read.${run} The formula is in docs/METHOD.md.`]);
  const now=v=>back?` (${v?fmt(v):'none'} now)`:'';
  // up: the snapshot's rules make a curve SHED could not price "liquidity unknown" (atomiquest, 4 Dec); counted apart from the other unknowns
  const up=typeof ru.liquidity_unpriced_curve==='string',uc=up&&back&&N(oc.unknown_unpriced_curve)&&oc.unknown_unpriced_curve<=oc.unknown?oc.unknown_unpriced_curve:null;

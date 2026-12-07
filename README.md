@@ -93,7 +93,7 @@ Every figure on the page is computed in code from the CoinGecko API (the Pro API
 | What it feeds | Endpoint |
 |---|---|
 | Sampling launches on each launchpad, hour by hour | `/onchain/pools/megafilter`; `/onchain/networks/solana/dexes` confirms each launchpad's id |
-| Where each token trades now: main pool, liquidity, 24-hour volume, logo | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` |
+| Where each token trades now: main pool (its own pool with the most liquidity: a pool where CoinGecko names it as the quote of another token is that token's market and counts for nothing, docs/METHOD.md "Its own market"), liquidity, 24-hour volume, logo | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` |
 | When trading stopped, from 4-hour candles | `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4`, `/onchain/networks/solana/tokens/{address}/pools`, `/onchain/networks/solana/pools/{address}/ohlcv/hour` |
 | Prices for the pools SHED reads on Solana | `/onchain/simple/networks/solana/token_price/{addresses}` |
 | Prices at a launch's 24-hour mark | `/coins/{id}/market_chart/range` (SOL, USDC, USDT); hourly token candles for other quote tokens |

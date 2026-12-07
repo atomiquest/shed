@@ -38,6 +38,12 @@
 //              a pool list: about 35 to 130 calls. Cap 600 (--rpc-cap; never above 1,500).
 //   Time: about 3 to 8 minutes. Deadline 30 minutes (--max-minutes; never above 45); the workflow stops the job at 50.
 //
+// The own-market rule (design edit 67, 7 Dec; lib/own-market.js) is NOT used for the verdicts: they keep the census's rule,
+// so the recheck stays comparable with the cut of 4 Dec. counts.own_market and the last log line say whether that rule
+// would change any of the 280, and which way: from the pools' sides in the replies the recheck already reads (tokens/multi
+// top pools, and the pool lists it reads), with the tokens whose liquidity came from, or failed on, another token's
+// market read again on Solana from their own pools (prices from the run's cache: no CoinGecko call).
+//
 // What is counted apart, per group, and kept out of N and M (M = tokens judged by rule B: still trading or dropped off):
 //   liquidity unknown  rule B can't value the liquidity of a token trading at the volume bar (a pool on a program SHED
 //                      doesn't decode, a curve whose quote token has no CoinGecko price, CoinGecko's figure at the bar
@@ -66,6 +72,7 @@ import { dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { readLiquidity, judgeLiquidity, parseTokenPrices, ONCHAIN_RULE, TOKEN_PRICE_MAX } from '../lib/onchain-liquidity.js';
+import { poolRow, ownMarket, ownVolume, OWN_MARKET_RULE } from '../lib/own-market.js';
 import { SINCE, isKey, curveOf, pumpSwapPoolOf } from './census-probe.mjs'; // pure helpers; that script's main() runs only when started itself
 
 const HOUR = 3600e3, DAY = 24 * HOUR, MIN = 60e3;
@@ -294,13 +301,15 @@ export async function recheck(opts) {
   const multi = async (group, extra) => {
     const r = await cg(`/onchain/networks/solana/tokens/multi/${group.map(t => t.mint).join(',')}`, { include: 'top_pools', ...extra });
     if (r.status !== 200) { for (const t of group) t.multi = `HTTP ${r.status}`; return; }
-    const inc = new Map((r.body?.included || []).filter(x => x.type === 'pool').map(x => [x.id, x.attributes]));
+    const incObj = new Map((r.body?.included || []).filter(x => x.type === 'pool').map(x => [x.id, x]));
+    const inc = new Map([...incObj].map(([k, x]) => [k, x.attributes]));
     const got = new Map((r.body?.data || []).map(x => [x.attributes?.address || addr(x.id), x]));
     for (const t of group) {
       const tok = got.get(t.mint);
       if (!tok) { t.multi = 'not returned'; continue; }
       t.multi = 'returned'; t.multiVia = extra.include_inactive_source ? 'inactive' : 'plain';
       let best = null; t.topPools = [];
+      t.topRows = (tok.relationships?.top_pools?.data || []).map(ref => incObj.get(ref.id)).filter(Boolean).map(x => poolRow(x, t.mint)); // own-market report only
       for (const ref of tok.relationships?.top_pools?.data || []) {
         const p = inc.get(ref.id); if (!p) continue;
         if (!best || +p.reserve_in_usd > +best.reserve_in_usd) best = p;
@@ -385,8 +394,9 @@ export async function recheck(opts) {
   // ---- lists2: the token's own pool list where the read could have missed a pool (the census's rule) ----
   const listPools = async t => {
     const r = await cg(`/onchain/networks/solana/tokens/${encodeURIComponent(t.mint)}/pools`);
-    if (r.status === 404) { t.listed = []; return; }
+    if (r.status === 404) { t.listed = []; t.listedRows = []; return; }
     if (r.status !== 200 || !Array.isArray(r.body?.data)) throw new TokenFail(`pool list: HTTP ${r.status}`);
+    t.listedRows = r.body.data.map(p => poolRow(p, t.mint)); // own-market report only
     t.listed = [...new Set(r.body.data.map(p => p?.attributes?.address).filter(a => typeof a === 'string' && /^[A-Za-z0-9]{8,64}$/.test(a)))].map(address => ({ address }));
   };
   const left2 = t => t.read && (!t.read.ok || (t.read.usd < R && (t.curveDone || t.mainPool !== t.curve || t.rows.some(p => p.list !== 'pump-fun') || t.read.pools_closed > 0 || isKey(t.movedTo))));
@@ -494,6 +504,48 @@ export async function recheck(opts) {
     t.result = 'dropped off'; t.why = 'not at both bars';
   }
 
+  // ---- design edit 67: would the own-market rule change any verdict? (report only; the verdicts above stand) ----
+  const ownCheck = { about: `Report only: the verdicts and every figure above keep the census's rule (comparable with the cut). Under SHED's own-market rule (lib/own-market.js, design edit 67: ${OWN_MARKET_RULE.page}) a token with a pool that is another token's market is judged again from its own pools: v24 less those pools' volume_usd.h24 (where v24 came from candles that read such a pool, this is approximate), and, at the volume bar, its liquidity read again on Solana without them where its reading came from, or failed with, one of them. Pools known: tokens/multi top pools and, where read, the token's pool list.`,
+    compared: 0, not_compared: 0, with_foreign_pool: 0, foreign_pools: 0, reread: 0, reread_failed: 0, changed: 0, changed_with: 0, changed_without: 0, changes: {} };
+  const ownTs = [];
+  for (const t of list) {
+    if (!['still trading', 'dropped off', 'liquidity unknown'].includes(t.result)) { ownCheck.not_compared++; continue; }
+    ownCheck.compared++;
+    const rows = [...(t.topRows || []), ...(t.listedRows || [])];
+    const own = ownMarket(rows, { mint: t.mint, launchPool: t.curve, launchpads: ['pump-fun', 'letsbonk-fun', 'stonkfun', 'raydium-launchlab', 'meteora-dbc', 'boop-fun'] });
+    if (!own.foreign.size) continue;
+    ownCheck.with_foreign_pool++; ownCheck.foreign_pools += own.foreign.size;
+    const v24 = ownVolume(t.v24, rows, own.foreign);
+    const best = rows.filter(x => x.address && !own.foreign.has(x.address)).reduce((a, b) => (!a || b.reserve > a.reserve ? b : a), null);
+    ownTs.push({ t, own, v24, reported: best && Number.isFinite(best.reserve) ? best.reserve : 0, mainPool: best?.address || t.curve,
+      reread: Number.isFinite(v24) && v24 >= V && !!t.read && (!t.read.ok || own.foreign.has(t.read.pool)) });
+  }
+  const again = ownTs.filter(x => x.reread);
+  if (again.length) {
+    ownCheck.reread = again.length;
+    try { // counted against the RPC cap, but never stops the run or marks it incomplete
+      const ownFetch = (u, o) => (rpcCalls >= rpcCap || Date.now() > DEADLINE ? Promise.reject(new Error('cap')) : (rpcCalls++, doFetch(u, o)));
+      const res = await readLiquidity({ fetch: ownFetch, rpcUrl, tokens: again.map(x => ({ mint: x.t.mint, pools: poolsKnown(x.t).filter(p => !x.own.foreign.has(p)) })),
+        prices: async mints => Object.fromEntries(mints.filter(m => priceCache[m] > 0).map(m => [m, priceCache[m]])), barUsd: R,
+        timeoutMs: ONCHAIN.call_ms, deadline: Math.min(DEADLINE + 2 * MIN, Date.now() + ONCHAIN.batch_seconds * 1000), pauseMs: stub ? 0 : keyed ? ONCHAIN.pause_ms : ONCHAIN.pause_public_ms, maxPools: ONCHAIN.max_pools });
+      for (const x of again) x.read = res.results.get(x.t.mint) || { ok: false, reason: 'not read' };
+    } catch { for (const x of again) x.read = { ok: false, reason: 'read stopped' }; }
+  }
+  for (const x of ownTs) {
+    const { t } = x;
+    let r;
+    if (!(Number.isFinite(x.v24) && x.v24 >= V)) r = 'dropped off';
+    else {
+      const read = x.reread ? x.read : t.read;
+      if (x.reread && !x.read?.ok) ownCheck.reread_failed++;
+      const j = read ? judgeLiquidity({ reported: x.reported, read, last: t.regLiq, mainPool: x.mainPool, unknownBelow: U, bar: R }) : { lq: t.lq, liq: t.liq };
+      r = j.lq !== 'unknown' && j.liq >= R ? 'still trading' : j.lq === 'unknown' ? 'liquidity unknown' : 'dropped off';
+    }
+    if (r === t.result) continue;
+    ownCheck.changed++; ownCheck[t.group === 'with' ? 'changed_with' : 'changed_without']++;
+    bump(ownCheck.changes, `${t.result} -> ${r}`);
+  }
+
   // ---- counts and statistics ----
   const per = g => {
     const ts = list.filter(t => t.group === g), by = r => ts.filter(t => t.result === r);
@@ -561,7 +613,7 @@ export async function recheck(opts) {
         'No warning signs and no launch count: signs are fixed at the cut.',
       ],
     },
-    counts: { with_warning_signs: W, without_warning_signs: O,
+    counts: { with_warning_signs: W, without_warning_signs: O, own_market: ownCheck,
       steps: { curves: counts.curves, tokens: counts.tokens, liquidity: { ...liqRun, price_calls: priceCalls, price_calls_failed: priceFailed }, lists2: counts.lists2, candles: candleRun } },
     stats: { level: LEVEL, z: Z, main, unknown_as_trading: asTrading, unknown_as_not_trading: asNot, signs_tell: signsTell, both_empty: main.both_empty,
       about: 'main: N and M as defined in method.m_counts. signs_tell is the flag the page reads; it never decides it itself.' },
@@ -569,6 +621,8 @@ export async function recheck(opts) {
     tokens: list.map(t => ({ m: t.mint, g: t.group, r: t.result, ...(t.why ? { why: t.why } : {}), v24: round(t.v24), ...(t.v24From ? { v24_from: t.v24From } : {}), l: round(t.liq), ...(t.lq ? { lq: t.lq } : {}) })),
   };
   say(`Recheck: with warning signs ${W.still_trading} of ${W.m} still trading (${W.liquidity_unknown} liquidity unknown, ${W.could_not_judge} could not judge); without ${O.still_trading} of ${O.m} (${O.liquidity_unknown}, ${O.could_not_judge}); Fisher p ${main.fisher_p}; signs_tell ${signsTell}. ${complete ? 'COMPLETE' : `NOT COMPLETE (${why.join('; ')})`}. ${calls} CoinGecko calls, ${rpcCalls} RPC calls, ${mins()} min.`);
+  const chg = Object.entries(ownCheck.changes).map(([k, n]) => `${n} ${k}`).join(', ');
+  say(`Own-market rule (design edit 67), not used for these counts: of the ${ownCheck.compared} tokens judged, ${ownCheck.with_foreign_pool} have a pool that is another token's market (${ownCheck.foreign_pools} pools)${ownCheck.reread ? `, ${ownCheck.reread} read again on Solana from their own pools (${ownCheck.reread_failed} of those reads failed)` : ''}; it would change ${ownCheck.changed === 0 ? 'none of the verdicts' : `${ownCheck.changed} ${ownCheck.changed === 1 ? 'verdict' : 'verdicts'} (${chg}; ${ownCheck.changed_with} with warning signs, ${ownCheck.changed_without} without)`}.`);
   return out;
 }
 
