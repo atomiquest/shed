@@ -76,7 +76,7 @@ try {
   const errors = [];
   page.on('console', m => {if (m.type() === 'error') errors.push(m.text())});
   page.on('pageerror', e => errors.push(String(e)));
-  await page.route(base + 'index.html', async route => {
+  await page.route(u => u.pathname === '/index.html', async route => {
     const res = await route.fetch();
     let html = await res.text();
     for (const [a, b] of PATCHES) {
@@ -85,7 +85,8 @@ try {
     }
     await route.fulfill({response: res, body: html});
   });
-  await page.goto(base + 'index.html', {waitUntil: 'networkidle'});
+  // the link preview keeps the classic giant day gecko (design edit 58: the scene draws a different gecko on every visit)
+  await page.goto(base + 'index.html?gecko=classic', {waitUntil: 'networkidle'});
   await page.waitForFunction(() => typeof window.__og === 'function', null, {timeout: 20000});
   await page.evaluate(() => document.fonts.ready);
 

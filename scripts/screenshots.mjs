@@ -38,7 +38,8 @@ async function open(width, height) {
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => {if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text())});
   await page.route('**/api/**', r => r.fulfill({status: 404, body: '{}'}));
-  await page.goto(base);
+  // the classic giant day gecko (design edit 58: without ?gecko=classic the scene draws a different gecko on every visit)
+  await page.goto(base + '?gecko=classic');
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => /dropped off/.test(document.querySelector('#stat')?.textContent || ''), null, {timeout: 20000});
   await page.waitForTimeout(800);
@@ -72,7 +73,7 @@ const saveCanvas = async (page, file) => {
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(String(e)));
   await page.route('**/api/**', r => r.fulfill({status: 404, body: '{}'}));
-  await page.goto(`${base}?t=${tok.m}`);
+  await page.goto(`${base}?gecko=classic&t=${tok.m}`);
   await saveCanvas(page, 'token-card.png');
   await ctx.close();}
 

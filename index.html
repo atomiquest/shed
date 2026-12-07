@@ -274,7 +274,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .vals,.lph .vals{display:flex;gap:12px}
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
-.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh);box-shadow:inset 0 0 0 2px var(--skin)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--gold) 0 1.7px,var(--red-hi) 2.3px 3.3px,var(--red) 3.9px)}.sw.p{background:var(--pale);margin-left:10px}
+.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.vg{flex-basis:100%;margin:0 0 2px;color:var(--mute);font-size:14px}.vg[hidden]{display:none}.vg .linkbtn{min-height:44px;margin-left:2px}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh);box-shadow:inset 0 0 0 2px var(--skin)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--gold) 0 1.7px,var(--red-hi) 2.3px 3.3px,var(--red) 3.9px)}.sw.p{background:var(--pale);margin-left:10px}
 .statsv{margin:-14px 0 0;color:var(--mute);font-size:17px;font-variant-numeric:tabular-nums}.gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
@@ -458,7 +458,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading, one motif a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
+  <figcaption class="src"><p class="vg" id="vg"><span id="vgn" aria-live="polite"></span> <button class="linkbtn" id="vgb" type="button" aria-describedby="vgd">Another gecko</button><span class="sr" id="vgd">A new skin for the same gecko; every scale and count stays.</span></p><p class="legend"><i class="sw r"></i>Red: still trading, one motif a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
  </figure>
 </main>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
@@ -1511,12 +1511,32 @@ function morphOf(key,sample=false){
   look:{limb:B[1],pad:PM.pads[pad],lid:has('goldHead')?PM.gold[0]:B[0],orbit:has('goldHead')?PM.gold[1]:B[1],ring:accent==='blueRings'?PM.ring:null,dark,
    line:green?P.tileLine:ln(B[2],dark?.55:.5),edge:green?P.outline:ln(B[3],.35),limbEdge:green?P.limbEdge:ln(B[3],.25),hi:dark?PM.edgeOnDark:null,band:dark?PM.bandOnDark:green?P.band:ln(B[3],.5),warn:dark?PM.warnOnDark:P.warn}}}
 // the current wallet gecko's name, labelled as sample for the sample wallet; null for all of Solana
-function morphName(){if(!MORPH)return null;const tags=[MORPH.rare.length?'rare':'',MORPH.sample?'sample':''].filter(Boolean);return MORPH.plain+(tags.length?` (${tags.join(', ')})`:'')}
-// fresh skin (design edit 57): a launch not at the bar yet on scale z. The standard gecko's own three (P.fresh); a wallet's
+function morphName(){if(MODE!=='wallet'||!MORPH)return null;const tags=[MORPH.rare.length?'rare':'',MORPH.sample?'sample':''].filter(Boolean);return MORPH.plain+(tags.length?` (${tags.join(', ')})`:'')}
+/* design edit 58 (atomiquest, 6 Dec): a different gecko on every visit. The main scene wears a common morph, morphOf of a random
+   key (never a rare part, the aurora or the starry gecko: those stay a wallet's to grow), or in about one visit in four the
+   giant day gecko, SHED's classic (VISIT_MORPH null); ?gecko=classic always shows the classic (README pictures, the GIF, the
+   video, the link preview). Only the skin changes: its tail curls as the classic's and it climbs the visit's tree, so every
+   scale, label and count stays where it is. It stays through the visit, period and launchpad changes included; "Another
+   gecko" (vgSet) puts a new one on the frame on screen; a wallet's view wears the wallet's own; the gecko card and token
+   cards draw the one on screen (tokenShot).
+   Red, pale and the motifs read on every common base as on the classic (red 2.40:1 or more in greyscale, the classic 2.35:1).
+   Fresh skin is the scene's hundreds of launches not at the bar yet, and a base's own lighter shade (a wallet's fresh skin) is
+   only CIEDE2000 3.5 to 7.4 from its skin, so it doesn't read there: the visit's gecko wears the classic's fresh greens (P.fresh,
+   freshCol), 16.1 from the olive, and only bases where they stay 15 or more from all three skin shades are drawn (VG_BASES;
+   moss 13.6, sage 10.6, fern 5.1 and jade 3.6 are not) */
+const VG_CLASSIC=1/4,VG_FORCE=new URLSearchParams(location.search).get('gecko')==='classic',
+ VG_BASES=['olive','lime','lavender','electric','bluegrey','golden','tan','charcoal','black'];
+// not: the gecko on screen, never drawn again (null: the classic; undefined on arrival)
+function visitGecko(not){if(not!==null&&Math.random()<VG_CLASSIC)return null;
+ for(;;){const m=morphOf('visit|'+Math.random().toString(36).slice(2));if(m.rare.length||!VG_BASES.includes(m.base)||not&&m.plain===not.plain)continue;
+ m.curl=1;m.tree=VISIT_TREE;return m}}
+let VISIT_MORPH=VG_FORCE?null:visitGecko();MORPH=VISIT_MORPH;
+// fresh skin (design edit 57): a launch not at the bar yet on scale z. The standard gecko's own three (P.fresh), also on the
+// visit's gecko (design edit 58); a wallet's
 // morph, its base's lighter shade (checked with every morph colour: CIEDE2000 15 from #8DC63F); a launchpad's gecko, its own
 // shade there a quarter of the way to white
 const FRESH=new Map();
-function freshCol(z){const m=MORPH;if(!m)return P.fresh[TSH[z]%3];if(m.ix.light!==undefined)return m.cols[m.ix.light];
+function freshCol(z){const m=MORPH;if(!m||m===VISIT_MORPH)return P.fresh[TSH[z]%3];if(m.ix.light!==undefined)return m.cols[m.ix.light];
  const c=SKC[TSH[z]];let f=FRESH.get(c);if(!f)FRESH.set(c,f=mixHex(c,'#FFFFFF',.25));return f}
 const STD_LOOK={limb:P.limb,pad:P.pad,lid:P.scales[0],orbit:P.scales[1],ring:null,dark:false,line:P.tileLine,edge:P.outline,limbEdge:P.limbEdge,band:P.band,warn:P.warn},look=()=>MORPH?MORPH.look:STD_LOOK;
 function paintMorph(){
@@ -3047,7 +3067,7 @@ function texts(){
  HOLD=playing&&!RM&&p<P_END-.5;const s=statText(),u=unkTxt();if(u!==lastU){$('#lgun').textContent=u;lastU=u}
  if(WS&&MODE!=='wallet'){const w=warnTxt();if(w!==lastW){$('#lgwn').textContent=w;lastW=w}}
  {const gs=MODE==='wallet'?'w':T>=DAYS&&!HOLD?'on':'off';if(gs!==lastG){const el=$('#gshare');el.hidden=gs==='w';el.toggleAttribute('data-off',gs==='off');$('#gcard').disabled=gs!=='on';lastG=gs}}
- if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s+(svTxt()?' '+svTxt():''));lastS=s}
+ if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MODE==='wallet'&&MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s+(svTxt()?' '+svTxt():''));lastS=s}
  {const v=svTxt();if(v!==lastSV){const e=$('#statsv');e.textContent=v;e.hidden=!v;lastSV=v;cv.setAttribute('aria-label',cv.getAttribute('aria-label').replace(/ [^.]*judged lasted a [^.]*\.$/,'')+(v?' '+v:''))}}
  // the readout (design edit 27): the date alone while playing (the hour in the last day), the window's end time at the end
  const d=T>=DAYS-1e-9?endTxt():dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
@@ -3098,8 +3118,8 @@ function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam},
 let tickFor=null,tickN=new Map();
 function tickCount(tk){const src=MODE==='wallet'?toks:ALL;if(tickFor!==src){tickFor=src;tickN=new Map();for(const x of src){const k=x.tick.toUpperCase();tickN.set(k,(tickN.get(k)||0)+1)}}return tickN.get(String(tk).toUpperCase())||1}
 /* ---------- design edit 49 (atomiquest, 6 Dec; direction 3 of docs/research/art/2026-12-06-card-directions.jpg): the gecko reacts ----------
-   The token card's picture is SHED's own gecko (tokenShot: never a wallet's morph) on a branch before its tree, in a card pose with
-   the token's own scale. Still trading: proud (flexing or hands on hips beside its scale on the branch, or pointing up at it held
+   The token card's picture is the visit's gecko (tokenShot: never a wallet's morph; design edit 58: the one on screen) on a
+   branch before its tree, in a card pose with the token's own scale. Still trading: proud (flexing or hands on hips beside its scale on the branch, or pointing up at it held
    high), the scale red and glowing. Dropped off: it can't look (covering one eye) or it sleeps, while three of the scene's ants
    (edit 30's drawing, antPaint, TOKA.s times the size) carry its pale, cracked scale away along the branch. Not at the bar yet: crouched,
    reaching a finger toward its small scale of fresh skin (design edit 57). Liquidity unknown: thinking, a finger to its chin, its red-ringed scale held
@@ -3127,20 +3147,23 @@ const tokPose=t=>{const st=t.D<=(t.series?DAYS:T)?'dead':t.ny?'ny':t.unk?'unk':'
 // a still-trading token's card scale shows its motif (design edit 57): its face a small piece of the gecko's back, the motif as
 // grown by the time the card shows, in the scene's colours, inside the trading rim; its logo, if it has one, a small scale on
 // the corner. Drawn in tokScale's units (the face 121 to a point)
-function motifFace(c,t){const m=MOTIF.cells[motifOf(t)],a=Math.max(0,((t.series?DAYS:T)-t.L)*24),nf=Math.max(MK>1?MK:1,1+m.length*Math.sqrt(clamp01(a/MOTIF.whole))),R=24,S3=Math.sqrt(3),r=mul(hsh('shed-card-face|'+t.mint)*4294967296|0),on=new Map();
+// the skin of the visit's gecko (design edit 58), for the token card's piece of the back: its three shades, the line between
+// scales, and whether it is dark (a dark skin wears the bright red as the fill, as on the scene)
+const vSkin=()=>{const v=VISIT_MORPH;return v?{cols:v.cols,line:v.look.line,dark:v.look.dark}:{cols:P.scales,line:P.tileLine,dark:false}};
+function motifFace(c,t){const V=vSkin(),m=MOTIF.cells[motifOf(t)],a=Math.max(0,((t.series?DAYS:T)-t.L)*24),nf=Math.max(MK>1?MK:1,1+m.length*Math.sqrt(clamp01(a/MOTIF.whole))),R=24,S3=Math.sqrt(3),r=mul(hsh('shed-card-face|'+t.mint)*4294967296|0),on=new Map();
  m.forEach(([dr,dc,k],q)=>{const g=clamp01((nf-q-1)*2.5);if(g>.02)on.set(dr+','+dc,[k,g])});
- c.save();hexPath(c,121);c.fillStyle=P.tileLine;c.fill();c.clip();
+ c.save();hexPath(c,121);c.fillStyle=V.line;c.fill();c.clip();
  for(let dr=-4;dr<=4;dr++)for(let dc=-8;dc<=8;dc++){if((dr+dc)&1)continue;const x=dc*S3*R/2,y=dr*1.5*R,o=on.get(dr+','+dc),cen=!dr&&!dc,rr=R*.86,sh=r()*3|0;
-  if(!o&&!cen){c.beginPath();hex(c,x,y,0,1,rr);c.fillStyle=P.scales[sh];c.fill();continue}
-  const k=cen?(on.size?1:0):o[0],rg=cen?rr:rr*o[1];c.beginPath();hex(c,x,y,0,1,rg);c.fillStyle=k===2?P.motif.orange:P.redHi;c.fill();
-  if(k===0){c.beginPath();hex(c,x+rg*.14,y+rg*.14,0,1,rg*.86);c.fillStyle=P.red;c.fill()}
+  if(!o&&!cen){c.beginPath();hex(c,x,y,0,1,rr);c.fillStyle=V.cols[sh];c.fill();continue}
+  const k=cen?(on.size?1:0):o[0],rg=cen?rr:rr*o[1];c.beginPath();hex(c,x,y,0,1,rg);c.fillStyle=k===2?P.motif.orange:V.dark?P.red:P.redHi;c.fill();
+  if(k===0){c.beginPath();hex(c,x+rg*.14,y+rg*.14,0,1,rg*.86);c.fillStyle=V.dark?P.redHi:P.red;c.fill()}
   if(cen&&on.size){c.beginPath();hex(c,x,y,0,1,rr*.5);c.fillStyle=P.motif.gold;c.fill()}}
  c.restore()}
 function tokScale(c,x,y,r,s,logo,warn,t=null){const dd=s==='dead',ny=s==='ny',pl=dd||ny,uk=s==='unk',z=r/138;
  if(s==='alive'){const g=c.createRadialGradient(x,y,r*.4,x,y,r*2.2);g.addColorStop(0,tint(P.redHi,.6));g.addColorStop(.5,tint(P.redHi,.3));g.addColorStop(1,tint(P.redHi,0));c.fillStyle=g;c.fillRect(x-r*2.2,y-r*2.2,r*4.4,r*4.4)}
  c.save();c.translate(x,y);c.scale(z,z);
  if(warn){hexPath(c,155+3.5/z);c.lineJoin='miter';c.lineWidth=7/z;c.strokeStyle=STD_LOOK.warn;c.stroke()}
- hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=ny?P.scales[1]:pl?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=ny?P.fresh[0]:pl?P.pale:uk?P.scales[1]:P.red;c.fill();
+ hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=ny?vSkin().cols[1]:pl?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=ny?P.fresh[0]:pl?P.pale:uk?vSkin().cols[1]:P.red;c.fill();
  if(s==='alive'&&t){motifFace(c,t);if(logo){c.save();c.translate(-92,-70);hexPath(c,50);c.save();c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=104/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);c.restore();hexPath(c,50);c.lineWidth=10;c.strokeStyle=P.redHi;c.stroke();c.restore()}c.restore();return}
  if(logo){c.save();hexPath(c,136);c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=280/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
   hexPath(c,138);c.lineWidth=pl?30:34;c.strokeStyle=pl?P.pale:P.red;c.stroke();hexPath(c,119);c.lineWidth=3;c.strokeStyle=pl?P.paleShade:P.redHi;c.stroke()}
@@ -3427,16 +3450,17 @@ function geckoShot(pz=null){
   o.width=c-a+1;o.height=e-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height)}
  finally{POSE=null;NOLAB=false;cv.width=keep.w;cv.height=keep.h;dpr=keep.dpr;k=keep.k;ox=keep.ox;oy=keep.oy;headA=keep.headA;blinkT=keep.blinkT;pose();draw()}
  return o}
-/* design edit 49: a token card's gecko is SHED's own (no wallet morph) in a card pose, and the same on every card whatever data is
-   shown, so a token's card never changes: the standard spine and tail curl (build), its skin tiled as for a gecko with no tokens
+/* design edit 49: a token card's gecko is the visit's (no wallet morph; design edit 58: the skin on screen, the classic with
+   ?gecko=classic) in a card pose, and the same on every card whatever data is shown, so a token's card changes only with that skin:
+   the standard spine and tail curl (build), its skin tiled as for a gecko with no tokens
    over the week's bands, no token on its back, its whole tail, still (no breath, head straight, eyes open). The scene's spine,
-   tiling and playback are put back as they were (the playback runs on), and each pose is drawn once a visit (TSHOT). Returns a
+   tiling and playback are put back as they were (the playback runs on), and each pose is drawn once a skin (TSHOT). Returns a
    picture like geckoShot's, with at: each wrist or ankle and held-out digit (FIG.at) and the head, in the picture's pixels */
 const TSHOT=new Map(),TOKG_BANDS=BASE.filter(b=>b[0]<=168);
 function tokenShot(pz){if(TSHOT.has(pz))return TSHOT.get(pz);
  const S={Lb,ib,M,BX,BY,RW,Ltot,ipv,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,iHip,iSh,iB,BNX,BNY,KAP,HK,gMaxY,G0:{ctrl:G.ctrl,ground:G.ground,h:G.h},MORPH,SKC,toks,ND,BANDS,HB,HL,HS,HTOP,MK,dBody,dTail,tileN,TI,TSS,TKD,TSH,TCUT,TCUT0,occ,tokTile,TLT,TRD,TDS,TU,TR0,TDS0,CUTS,TT,TE,SEGL,PL,WP,B0,NEND,ROWS,TROW,NBR,PNB,PO,MKF,PZ,PN,SKV,
   T,p,pX,time,hover,headA,blinkT,w:cv.width,h:cv.height,dpr,k,ox,oy},F0={...FIG},o=document.createElement('canvas');
- try{MORPH=null;build();toks=[];ND=0;BANDS=TOKG_BANDS;HB=BANDS.map(b=>b[0]);HL=HB.map(a=>Math.log1p(a));HS=1/(HB.length-.25);HTOP=Math.log1p(HB[HB.length-1]);tiles();toks=S.toks;
+ try{MORPH=VISIT_MORPH;build();toks=[];ND=0;BANDS=TOKG_BANDS;HB=BANDS.map(b=>b[0]);HL=HB.map(a=>Math.log1p(a));HS=1/(HB.length-.25);HTOP=Math.log1p(HB[HB.length-1]);tiles();toks=S.toks;
   T=0;p=-1;pX=Infinity;time=0;hover=-1;POSE=pz;headA=0;blinkT=-9;FIG.at={};tailNow();pose();
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<M;i++){const h=(RW[i]||0)/2+250;x0=Math.min(x0,X[i]-h);x1=Math.max(x1,X[i]+h);y0=Math.min(y0,Y[i]-h);y1=Math.max(y1,Y[i]+h)}
   cv.width=Math.ceil((x1-x0)*SHOT);cv.height=Math.ceil((y1-y0)*SHOT);dpr=1;k=SHOT;ox=-x0*SHOT;oy=-y0*SHOT;NOLAB=true;draw();
@@ -4401,9 +4425,19 @@ $('#connect').addEventListener('click',async()=>{
  catch(e){wst.textContent="The wallet didn't connect. Try again, or paste the address instead."}});
 $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value)});
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
-function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=null;WCUT=null;$('#wcut').hidden=true;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
+function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=VISIT_MORPH;WCUT=null;$('#wcut').hidden=true;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
 // the wallet check's heading (design edit 16): in a wallet's view the same place checks another
-function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet':'Check your own wallet';$('#wwhat').hidden=w}
+function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet':'Check your own wallet';$('#wwhat').hidden=w;vgLine()}
+// design edit 58: the visit's gecko named under the scene (not in a wallet's view, which names the wallet's), and "Another gecko":
+// a new skin on the frame on screen, no replay. The scales keep their places, so every count stays: their base shades are laid
+// again as tiles() lays them (mul(91)), then the morph's paint, and the scales baked for the old skin go (SKV)
+function vgLine(){const nm=VISIT_MORPH?VISIT_MORPH.plain:'Giant day gecko',lo=nm.charAt(0).toLowerCase()+nm.slice(1);$('#vg').hidden=MODE==='wallet';
+ $('#vgn').textContent=`Today's gecko: ${/^[aeiou]/i.test(lo)?'an':'a'} ${lo}.`;
+ // the legend's swatches sit on this gecko's skin (a wallet's view keeps them as they were)
+ const lg=$('#vg+.legend').style;if(MODE!=='wallet'&&VISIT_MORPH)lg.setProperty('--skin',VISIT_MORPH.cols[1]);else lg.removeProperty('--skin')}
+function vgSet(m){VISIT_MORPH=m;TSHOT.clear();if(MODE!=='wallet'){MORPH=m;if(TSH.length===tileN&&tileN){const R2=mul(91);for(let q=0;q<tileN;q++)TSH[q]=R2()*3|0;paintMorph();SKV++;LEGC.length=0;pileKey=''}}vgLine()}
+vgLine();$('#vgb').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('another-gecko');vgSet(visitGecko(VISIT_MORPH));
+ const u=new URL(location.href);if(u.searchParams.has('gecko')){u.searchParams.delete('gecko');history.replaceState(null,'',u.pathname+u.search+u.hash)}});
 $('#back').addEventListener('click',()=>{if(!SOL)return;const had=document.activeElement===$('#back');backToSolana();wst.textContent='Showing the launches SHED follows again.';
  // #back sits in #wact, which backToSolana hides: keep the keyboard in the wallet check, on its first control (QA, 6 Dec night)
  if(had)$('#connect').focus({preventScroll:true})});
