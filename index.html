@@ -82,9 +82,8 @@ const SPECIES={
   // sits; headTo 'hips': the whole body, the tail keeping the skin; split: the head's shades from the snout to this share of
   // the whole length, tail included, the skin from there to the tip, and each leg as where it joins); limbs: the legs' and feet's own shades, front: on the
   // front legs only; edge: the outline; mix: how many bands a scale's band may stray (a short turn of mixed scales between two
-  // stops that sit close); paleRing, nyTint: on a white back, a scale about to stop is a pale one ringed in this colour, and a
-  // launch not at the bar yet this faint tint (Pump.fun only, 6 Dec, late). Lines are made in code
-  lpSkin:{'pump-fun':{src:'#52D390',scales:['#21AF6F','#03A565','#059A5E'],head:['#FFFFFF','#EAEEEF','#D6DDDF'],split:.5,edge:'#0C3C30',paleRing:'#0C3C30',nyTint:'#C2F0D8'},
+  // stops that sit close). Lines are made in code
+  lpSkin:{'pump-fun':{src:'#52D390',scales:['#21AF6F','#03A565','#059A5E'],head:['#FFFFFF','#EAEEEF','#D6DDDF'],split:.5,edge:'#0C3C30'},
    'letsbonk-fun':{src:'#FC8E03',scales:['#D48B08','#C78200','#B77808']},
    stonkfun:{src:'#69AAC1',scales:['#63A3BA','#5898AF','#4E8EA5'],limbs:['#B6D1D9','#A4C5CF','#97B5BE']},
    'raydium-launchlab':{src:'#C002FF',grad:[[0,['#C876FE','#C364FE','#BD4FFE']],[.25,['#968CFF','#8C7EFE','#8372F8']],[.5,['#6897FE','#588CFF','#4C80F7']],[.7,['#20A3E9','#0398DE','#038ECF']],[.86,['#1EA9BF','#0C9EB3','#0B93A7']],[1,['#1DACA3','#06A198','#08968D']]]},
@@ -2529,8 +2528,6 @@ function endLayer(c){
   laySet(L,L.ids.length,j=>{const t=L.ids[j],[x,y]=tailAt(c.fx,c.fy,c.fnx,c.fny,t,1,c.iK),r=TR0[t]*.86+.6;return[x-r,y-r,x+r,y+r]})}
  return c.lay}
 function skinTiles(end){
- // (a launchpad gecko's white back, Pump.fun's: PR rings a scale about to stop, NT tints one not at the bar yet; lpMorph)
- const {paleRing:PR,nyTint:NT}=look(),ring=PR&&NT?new Path2D():null,nyt=PR&&NT?new Path2D():null;
  const WMW=1.4/k,green=SKC.map(()=>new Path2D()),red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),wmk=new Path2D(),pale=P.tailBands.map(()=>new Path2D()),dim=new Path2D(),dimPale=new Path2D(),dead=new Path2D(),mixed=[];
  // (design edit 57: a motif's orange scales and its gold heart; a launch not at the bar yet as fresh skin, by colour)
  const orange=new Path2D(),gold=new Path2D(),fresh=new Map(),frP=z=>{const c=freshCol(z);let a=fresh.get(c);if(!a)fresh.set(c,a=new Path2D());return a};
@@ -2586,10 +2583,9 @@ function skinTiles(end){
   // heart, so two that touch still show two tokens; while it closes its scales stay red as they shrink. Liquidity unknown: every
   // scale a ring round a hole of skin. Not at the bar yet (t.ny, judge fix 3; design edit 57): fresh skin, a moulted look in the
   // gecko's own greens (freshCol), from launch on, a fresh heart in a thin ring of its skin, so a block of them reads as new
-  // skin scale by scale: never red, never pale (on Pump.fun's white back, its faint tint all over)
+  // skin scale by scale: never red, never pale
   const pc=mo?PQ[i*MOTIF.z+q]:-1,cen=q<0&&RGM[i]&&pn>0;
-  if(PR&&NT&&(toks[i].ny||f>0&&!mo)){if(toks[i].ny)hex(nyt,x,y,tx,ty,mr);else{hex(ring,x,y,tx,ty,mr);if(f>=1)hex(pale[0],x,y,tx,ty,mr*.55);else mixed.push([x,y,tx,ty,mr*.55,f])}}
-  else if(toks[i].ny)hex(frP(q<0?t:PZ[i*MOTIF.z+q]),x,y,tx,ty,mr*.7);else if(f>=1&&!mo)hex(pale[0],x,y,tx,ty,mr);else if(f>0&&!mo)mixed.push([x,y,tx,ty,mr,f]);
+  if(toks[i].ny)hex(frP(q<0?t:PZ[i*MOTIF.z+q]),x,y,tx,ty,mr*.7);else if(f>=1&&!mo)hex(pale[0],x,y,tx,ty,mr);else if(f>0&&!mo)mixed.push([x,y,tx,ty,mr,f]);
   else{const R0=mr,a=pc===3?gold:pc===2?orange:pc===1||cen?redHi:red;if(ulq){hex(a,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else if(pc>0||cen){hex(a,x,y,tx,ty,R0);if(cen)hex(gold,x,y,tx,ty,R0*.5)}else{hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
   // warning signs: a dark edge all round the scale, outside the red (so it reads the same on a full scale and a ringed one);
   // about a pixel and a half on screen whatever the scale's size, so it still shows where a scale is only a few pixels across. It is
@@ -2600,7 +2596,6 @@ function skinTiles(end){
   ctx.setTransform(1,0,0,1,0,0);layBlit(LAY[3]);layBlit(LAY[4]);layBlit(LAY[5],0,Math.floor(BK.head*ipv));layBlit(LAY[1],ib+BK.sway,iK);layBlit(LAY[2],iK+BK.shiver,M-1);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy)}
  // the skin of an end that is breaking off turns to dead skin as the crack runs, so it falls as it will lie
  if(crack>=0){ctx.globalAlpha=smooth(crack);ctx.fillStyle=P.deadSkin;ctx.fill(dead);ctx.globalAlpha=1}
- if(PR&&NT){ctx.fillStyle=NT;ctx.fill(nyt);ctx.fillStyle=PR;ctx.fill(ring)}
  for(const [c,a] of fresh){ctx.fillStyle=c;ctx.fill(a)}P.tailBands.forEach((c,j)=>{ctx.fillStyle=c;ctx.fill(pale[j])});
  // a dark skin (design edit 20) wears the bright red as the fill with the deep red as its rim, and a light warning edge
  {const lk=look(),dk=lk.dark;ctx.fillStyle=dk?P.red:P.redHi;ctx.fill(redHi);ctx.fillStyle=dk?P.redHi:P.red;ctx.fill(red);ctx.fillStyle=P.motif.orange;ctx.fill(orange);ctx.fillStyle=P.motif.gold;ctx.fill(gold);ctx.fillStyle=SKC[1];ctx.fill(hole);ctx.strokeStyle=lk.warn}ctx.lineWidth=WMW;ctx.lineJoin='round';ctx.stroke(wmk);
@@ -4052,7 +4047,7 @@ function lpMorph(id){const S=P.lpSkin[id],ln=(h,m)=>mixHex(h,'#000000',m),g=S.gr
   bands=g?Array.from({length:LPB},(_,b)=>at((b+.5)/LPB)):[],c=g?bands[LPB-1]:S.scales,cols=[...c,...bands.flat(),...(S.head||[])],
   hd=S.head||(g?bands[0]:c),mid=g?bands[LPB>>1]:c,dk=ln(mid[2],.45),edge=S.edge||ln(dk,.35),seed=hsh('lp|'+id)*4294967296|0,H0=3+bands.length*3;
  const m={sample:false,tree:VISIT_TREE,base:id,main:'plain',texture:'plain',accent:null,rare:[],dens:0,curl:1,pad:0,seed,cols,ix:{},geo:{},plain:'',name:'',
-  look:{limb:c[1],pad:P.pad,lid:hd[0],orbit:hd[1],ring:null,dark:false,line:ln(mid[2],.5),edge,limbEdge:S.edge||ln(dk,.25),hi:null,band:ln(dk,.5),warn:P.warn,limbs:null,paleRing:S.paleRing,nyTint:S.nyTint}};
+  look:{limb:c[1],pad:P.pad,lid:hd[0],orbit:hd[1],ring:null,dark:false,line:ln(mid[2],.5),edge,limbEdge:S.edge||ln(dk,.25),hi:null,band:ln(dk,.5),warn:P.warn,limbs:null}};
  // legs and feet: their own shades (all four, or the front pair), else the body's where they join it
  m.paint=()=>{const r=mul(seed^0x5bd1e995),f=.37*Lb,h=HIND.leg*Lb,sp=S.split!=null?S.split*Ltot:-1,on=s=>sp>=0?(s<sp?S.head:c):g?at(s/Ltot):c;
   m.look.limbs=[S.limbs&&!S.front?S.limbs:S.headTo==='hips'?S.head:on(h),S.limbs||(S.front?S.head:on(f))];
