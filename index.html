@@ -1553,10 +1553,12 @@ function morphOf(key,sample=false){
    line:green?P.tileLine:ln(B[2],dark?.55:.5),edge:green?P.outline:ln(B[3],.35),limbEdge:green?P.limbEdge:ln(B[3],.25),hi:dark?PM.edgeOnDark:null,band:dark?PM.bandOnDark:green?P.band:ln(B[3],.5),warn:dark?PM.warnOnDark:P.warn}}}
 // the current wallet gecko's name, labelled as sample for the sample wallet; null for all of Solana
 function morphName(){if(MODE!=='wallet'||!MORPH)return null;const tags=[MORPH.rare.length?'rare':'',MORPH.sample?'sample':''].filter(Boolean);return MORPH.plain+(tags.length?` (${tags.join(', ')})`:'')}
-/* design edit 58 (atomiquest, 6 Dec): a different gecko on every visit. The main scene wears a common morph, morphOf of a random
-   key (never a rare part, the aurora or the starry gecko: those stay a wallet's to grow), or in about one visit in four the
-   giant day gecko, SHED's classic (VISIT_MORPH null); ?gecko=classic always shows the classic (README pictures, the GIF, the
-   video, the link preview). Only the skin changes: its tail curls as the classic's and it climbs the visit's tree, so every
+/* design edit 58 (atomiquest, 6 Dec): a different gecko on every visit. A first visit shows the giant day gecko, SHED's classic
+   (VISIT_MORPH null), the gecko of the video and the README pictures (atomiquest, 7 Dec; remembered in a localStorage flag,
+   and where storage is refused every visit counts as a first); from the second visit the main scene wears a common morph,
+   morphOf of a random key (never a rare part, the aurora or the starry gecko: those stay a wallet's to grow). "Another gecko"
+   works from the first visit, and from a morph it brings back the classic about one time in four. ?gecko=classic always shows
+   the classic (README pictures, the GIF, the video, the link preview). Only the skin changes: its tail curls as the classic's and it climbs the visit's tree, so every
    scale, label and count stays where it is. It stays through the visit, period and launchpad changes included; "Another
    gecko" (vgSet) puts a new one on the frame on screen; a wallet's view wears the wallet's own; the gecko card and token
    cards draw the one on screen (tokenShot).
@@ -1567,11 +1569,13 @@ function morphName(){if(MODE!=='wallet'||!MORPH)return null;const tags=[MORPH.ra
    olive 16.7 the closest drawn; moss 11.8, fern 9.8, sage 8.3 and jade 8.1 are not) */
 const VG_CLASSIC=1/4,VG_FORCE=new URLSearchParams(location.search).get('gecko')==='classic',
  VG_BASES=['olive','lime','lavender','electric','bluegrey','golden','tan','charcoal','black'];
-// not: the gecko on screen, never drawn again (null: the classic; undefined on arrival)
+// not: the gecko on screen, never drawn again (null: the classic, so a morph)
 function visitGecko(not){if(not!==null&&Math.random()<VG_CLASSIC)return null;
  for(;;){const m=morphOf('visit|'+Math.random().toString(36).slice(2));if(m.rare.length||!VG_BASES.includes(m.base)||not&&m.plain===not.plain)continue;
  m.curl=1;m.tree=VISIT_TREE;return m}}
-let VISIT_MORPH=VG_FORCE?null:visitGecko();MORPH=VISIT_MORPH;
+let VG_FIRST=true;try{VG_FIRST=localStorage.getItem('shed-visited')!=='1';localStorage.setItem('shed-visited','1')}catch(x){}
+// a first visit: the classic; from the second, a morph (visitGecko(null): never the classic, nothing to avoid)
+let VISIT_MORPH=VG_FORCE||VG_FIRST?null:visitGecko(null);MORPH=VISIT_MORPH;
 // fresh skin (design edit 57): a launch not at the bar yet on scale z. The standard gecko's own three (P.fresh), also on the
 // visit's gecko (design edit 58); a wallet's
 // morph, its base's lighter shade (checked with every morph colour: CIEDE2000 15 from #8DC63F); a launchpad's gecko, its own

@@ -24,7 +24,7 @@ One commit an item, in this order, ticked here; then a light QA matrix and still
 
 1. [x] **Motifs read at 1×.** Each motif keeps its shape at any size on the back's lattice and is drawn at the fewest rings that make it at least 32 px across at 1× (4 rings on the scene at 1,440 and 390, 2 on the sample wallet, 5 on the launchpad row); whole at a day of trading, smaller before; never on a label or another motif (trimmed, never moved). Placing costs about 0.1 ms a frame more at 4× CPU; phone frame times within the noise. Stills: `docs/research/motifs-1x-7dec/`.
 2. [x] **Fresh skin closer to the gecko's own green.** `P.fresh` lighter and less teal (`#80BB8F`, `#7CB78B`, `#78B387`): 15.9 to 16.3 from CoinGecko's green, 17.4 to 18.8 from the skin each sits on, 16.2 to 17.5 from the pale; the same nine visit bases pass. Wallet geckos unchanged (pin test passes).
-3. [ ] **The classic gecko on a first visit, a visit gecko from the second.**
+3. [x] **The classic gecko on a first visit, a visit gecko from the second.** A `localStorage` flag; where storage is refused, every visit counts as a first. From the second visit, a morph on arrival; "Another gecko" from a morph brings back the classic about one time in four.
 4. [ ] **"What SHED found" leads with the 24-hour finding.**
 5. [ ] **The launchpad rows say their window; one wording for how launches are picked.**
 6. [ ] **The dropped tail ends inside the end frame at 1,440 × 810.**
