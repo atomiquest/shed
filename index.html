@@ -60,6 +60,12 @@ const SPECIES={
   // red: a token still trading (deep fill, the bright red only as a small highlight); pale: a token that stopped trading
   // warn: the dark edge around a token still trading that shows warning signs (a contour outside the scale, never a new red)
   red:'#8E2306',redHi:'#C13105',warn:'#160D06',pale:'#CDD68F',paleShade:'#ABC05E',shed:'#CDD68F',pile:['#CDD68F','#C4CF82','#B8C771','#ABC05E'],
+  // the gecko as a kaleidoscope (design edit 57, atomiquest, 6 Dec; docs/specs/hourglass.md, "Motifs"). fresh: a launch not at the
+  // bar yet, a moulted look in a brighter, cooler green than the olive (each shade CIEDE2000 15.5 to 17.1 from #8DC63F, 19.5 or
+  // more from the pale, 3.5:1 from the red in greyscale); motif: a still-trading token's motif, its orange scales and its gold
+  // heart, with the two reds above; tailBands: the dead in the tail, banded by the day they dropped off (the pale, a lighter and
+  // a darker one; each at least 1.54:1 from the skin in greyscale, as the pale's shade needs 1.35:1)
+  fresh:['#5DB780','#58B37C','#53AE77'],motif:{orange:'#E0661A',gold:'#F2B82E'},tailBands:['#CDD68F','#E4E8B6','#B4C46B'],
   // a dropped tail end is dead all over (qa, 4 Dec): its skin (every scale of it that holds no token: the ones its outline cuts,
   // and in a wallet's the scales between the patches) and the line between its scales and its outline. A dull khaki, 3:1
   // darker than either pale and never the living green, so it is neither a token nor live skin
@@ -119,7 +125,7 @@ const tint=(h,a)=>`rgba(${rgb(h).join(',')},${a})`;
 const hexA=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,'0');
 const lerp=(a,b,m)=>{const x=rgb(a),y=rgb(b);return`rgb(${x.map((v,i)=>v+(y[i]-v)*m|0).join(',')})`};
 const mixHex=(a,b,m)=>{const x=rgb(a),y=rgb(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*m).toString(16).padStart(2,'0')).join('')};
-{const v={bg:P.ground,bark:P.bark,deep:P.deep,skin:P.skin,skin2:P.skinLight,shed:P.shed,ink:P.ink,mute:P.mute,line:P.line,'line-hi':P.lineHi,hint:P.hint,'on-skin':P.onSkin,red:P.red,'red-hi':P.redHi,warn:P.warn,pale:P.pale,tip:hexA(P.tip,.95),'tip-solid':P.tip,scrim:hexA(P.dusk,.85),pressed:hexA(P.skin,.08)};
+{const v={bg:P.ground,bark:P.bark,deep:P.deep,skin:P.skin,skin2:P.skinLight,shed:P.shed,ink:P.ink,mute:P.mute,line:P.line,'line-hi':P.lineHi,hint:P.hint,'on-skin':P.onSkin,red:P.red,'red-hi':P.redHi,warn:P.warn,pale:P.pale,fresh:P.fresh[0],gold:P.motif.gold,orange:P.motif.orange,tip:hexA(P.tip,.95),'tip-solid':P.tip,scrim:hexA(P.dusk,.85),pressed:hexA(P.skin,.08)};
  for(const k in v)document.documentElement.style.setProperty('--'+k,v[k])}
 </script>
 <style>
@@ -268,7 +274,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lp .vals,.lph .vals{display:flex;gap:12px}
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
-.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--skin);box-shadow:inset 0 0 0 3px var(--pale)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:var(--red);box-shadow:inset 2px 2px 0 var(--red-hi)}.sw.p{background:var(--pale);margin-left:10px}
+.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh);box-shadow:inset 0 0 0 2px var(--skin)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--gold) 0 1.7px,var(--red-hi) 2.3px 3.3px,var(--red) 3.9px)}.sw.p{background:var(--pale);margin-left:10px}
 .statsv{margin:-14px 0 0;color:var(--mute);font-size:17px;font-variant-numeric:tabular-nums}.gshare{margin:-12px 0 0}.gshare[data-off]{visibility:hidden}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
@@ -366,7 +372,6 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 @media(max-width:640px){.gshare{order:4;margin:16px 0 0}.gshare[data-off]{display:none}}
 /* phone pass item 4 (6 Dec): the period buttons as tall as the other controls (44 px), 8 px apart in their track */
 @media(max-width:640px){.per{gap:8px}.per button{min-height:44px}}
-@media(max-width:640px){.sw.n{box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--pale)}} /* phone pass item 2: the swatch as the phone's ring, skin round it */
 /* under 360 the legend's red and pale entries (320 px on one line) no longer fit: the pale one takes its own line */
 @media(max-width:479px),(min-width:861px) and (max-width:999px){.legend .lgp{display:block}.legend .sw.p{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button,.tabs button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
@@ -453,7 +458,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Pale ring: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
+  <figcaption class="src"><p class="legend"><i class="sw r"></i>Red: still trading, one motif a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
  </figure>
 </main>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
@@ -587,13 +592,13 @@ const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),v
 // still trading only because its trading hasn't reached the bar, and that no refresh ever counted as still trading. The script
 // marks exactly these "Never really traded" (rules.drop_off: one hour after launch if the 24 hours of candles never held
 // volume_24h_usd); under a day old they haven't had 24 hours to get there, so the page doesn't call them dropped off: they stay
-// on the back as a pale ring (S: loose from launch; skinTiles), with no drop-off (D Infinity) and ny set, counted apart from both still trading and
+// on the back as fresh skin (design edit 57; was a pale ring) (S: loose from launch; skinTiles), with no drop-off (D Infinity) and ny set, counted apart from both still trading and
 // dropped off, and in no survival figure (those count launches at least a day old). A day old, the snapshot's own verdict
 // stands (dropped off one hour after launch). A launch that failed on liquidity, or that a refresh counted as still trading,
 // has another cause and is a real drop-off whatever its age. Same test as survN's day: L <= the window - 1 is a day old
 const NYC='Never really traded',notYet=(x,days)=>x.c===NYC&&x.D!=null&&!(+x.L<=days-1);
 // the same for a wallet's token (api/wallet.js, L and D in ms): "Never really traded" and launched under a day before the reply's
-// generated_at (at): on the back, pale ring, no drop-off, counted apart in the wallet's sentence, lists, card and post
+// generated_at (at): on the back, fresh skin, no drop-off, counted apart in the wallet's sentence, lists, card and post
 const wNotYet=(x,at)=>x.c===NYC&&x.D!=null&&at-(+x.L)<DAYMS;
 // a wallet token that fails on liquidity alone (atomiquest's pick (b), 6 Dec): api/wallet.js dates it at the lookup (rules.drop_off,
 // "now if only liquidity fails"), since its 24-hour trading still holds the bar, so its candles can't date it, and the lookup keeps no
@@ -632,6 +637,10 @@ ranks();
 function liq(t,a){if(a<0||a>=t.age)return 0;const life=Number.isFinite(t.age)?t.age:24;let v=t.peak*(1-Math.exp(-a/(t.pd*.35+.03)));if(a>t.pd)v*=Math.exp(-(a-t.pd)/Math.max(.25,life*.45));if(Number.isFinite(t.age))v*=Math.min(1,(t.age-a)/(t.age*.12+.02));return v}
 // the whole window at load (WD0, T00, ALL): survival, the rows and How we count keep it; the scene can show a period of it
 const WD0=DAYS,T00=T0,ALL=toks.slice(),N0=ALL.length;
+// the tail is banded by the day each token dropped off (design edit 57): its pale tone, one of P.tailBands by its UTC day, kept
+// on the token (bd) so a period's or a launchpad's copies keep it; a wallet's tokens get theirs the first time they fall
+const tailBand=i=>{const t=toks[i];return t.bd??(t.bd=Number.isFinite(t.D)?(Math.floor((T0+t.D*DAYMS)/DAYMS)%3+3)%3:0)};
+for(const t of ALL)t.bd=Number.isFinite(t.D)?(Math.floor((T0+t.D*DAYMS)/DAYMS)%3+3)%3:0;
 // lasted a days: still trading a days after launch and not under the liquidity bar at any mark up to a (the script's
 // rule_check counts the same way: lasted_day needs m1 not 0, lasted_week m1 and m7, the month all three)
 const markOk=(t,a)=>!(a>=1&&t.m1===0)&&!(a>=7&&t.m7===0)&&!(a>=30&&t.m30===0);
@@ -756,39 +765,56 @@ let TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE=[],KAP,HK,NBR=[];
 /* a token's mark on the back (design edit 15b): MK scales, 7, 3 or 1 (tiles() picks it); PNB, the scales a mark round each
    scale may take; PO, whose mark holds a scale this frame; PZ and PN, the scales of each token's mark besides its own;
    MKF, how near a scale is to a mark already placed this frame */
-let MK=1,PNB=[],PO=new Int32Array(0),PZ=new Int32Array(0),PN=new Uint8Array(0),MKF=new Uint8Array(0);
-/* Survivor markings (design edit 22, atomiquest's pick (A), 5 Dec): when few tokens are trading at the time shown, each
-   token still trading opens into a rosette, its own scale and the six round it, so the last survivors read as bold marks
-   the eye can count ("Red: still trading, one mark a token"). They open when MARKS.open or fewer are trading and close
-   again only at MARKS.close or more; a view that never has MARKS.close trading at once (a small wallet) opens at its first
-   launch. Worked out once from the data (marksPlan, in schedule()) as spans of playback position (MOPEN), so a played run,
-   a scrub and reduced motion agree. A token's own scale is placed exactly as before: a rosette only takes free scales round
-   it, oldest token first, touching no other token's scale and no other mark, so two survivors close together get trimmed
-   marks (placeTokens). Only a red token wears one: as it starts to go pale its rosette closes (its
-   edit 15b mark stays). In a played run a rosette grows round its ring in MARKS.grow s and closes in MARKS.shut s; after a
-   scrub and with reduced motion it is drawn open. Where edit 15b already gives every token 7 scales (MK 7) nothing
-   changes. RGM: whether a token wears one this frame; RGU, seconds since it opened (Infinity: drawn open); RGV, seconds
-   since it began to close (-1: it isn't). MKS: every mark scale drawn this frame, so a point anywhere on a mark picks it.
-   A launch not at the bar yet (t.ny) is not trading and never red, so it is left out of the count (judge fix 3) */
-const MARKS={open:12,close:17,grow:.5,shut:.3,cut:.8};
+let MK=1,PNB=[],PO=new Int32Array(0),PZ=new Int32Array(0),PN=new Uint8Array(0),MKF=new Uint8Array(0),PQ=new Uint8Array(0),PG=new Float32Array(0);
+/* Motifs (design edit 57, atomiquest, 6 Dec: the gecko as a kaleidoscope; docs/specs/hourglass.md, "Motifs"). Every token
+   still trading is a motif of its own, not a single red scale ("Red: still trading, one motif a token"): one of MOTIF's eight,
+   picked from its mint (motifOf: a stable hash, so it never changes and its card shows the same one). Its own scale is the
+   centre, placed exactly as before; the motif grows round it with the time the token has traded (motifN: one scale at launch,
+   a few on its first day, whole by MOTIF.whole hours), in the reds, an orange and a gold centre, so red still means trading.
+   It only takes free scales of the back that touch no other token's scale and no other motif, oldest token first, so a
+   crowded young bar keeps its single scales and two motifs never run together (placeTokens); a token on the left of the
+   spine wears its motif mirrored, so tokens that climb side by side read as a pattern across the back. It is a function of
+   the time shown, so a played run, a scrub and reduced motion agree, and a played run shows it grow scale by scale. As the
+   token starts to go pale its motif closes in MARKS.shut s (an edit 15b mark of a wallet's stays). Warning signs: the dark
+   edge round every scale of it; liquidity unknown: every scale of it ringed. Edit 22's rosette is the flower. RGM: whether a
+   token wears its motif this frame (RGU stays -1: nothing to wait for at the end beat); PQ, the colour of each scale of it
+   and PG, how far that scale has grown; MKS: every mark scale drawn this frame, so a point anywhere on a mark picks it.
+   A launch not at the bar yet (t.ny) is not trading and never red (judge fix 3) */
+const MARKS={shut:.25};
 // the still-trading bracket (design edit 24), in CSS px: from its line to the words (10 px clear of its stroke), its ticks; and how long
-// it takes to draw, a rosette's grow
+// it takes to draw
 const BRK={gap:11.5,tick:6,draw:.46};
-let MOPEN=[],RGM=new Uint8Array(0),RGU=new Float32Array(0),RGV=new Float32Array(0),MKS=[];
-function marksPlan(){MOPEN=[];RGM=new Uint8Array(N);RGU=new Float32Array(N);RGV=new Float32Array(N);if(MK>=7)return;
- const ev=[];for(const t of toks){if(t.ny)continue;ev.push([t.L,1]);if(Number.isFinite(t.D))ev.push([t.D,-1])}ev.sort((a,b)=>a[0]-b[0]);
- let n=0,pk=0;for(const e of ev){n+=e[1];pk=Math.max(pk,n)}let armed=pk<MARKS.close,on=null;n=0;
- for(let j=0;j<ev.length;j++){n+=ev[j][1];if(j+1<ev.length&&ev[j+1][0]===ev[j][0])continue;if(n>=MARKS.close)armed=true;
-  const w=on?n<MARKS.close:armed&&n>0&&n<=MARKS.open;if(w&&!on){on=[pOf(ev[j][0]),Infinity];MOPEN.push(on)}else if(!w&&on){on[1]=pOf(ev[j][0]);on=null}}
- // a marking that would close again soon after it has grown (under MARKS.cut s of playback) is left out, so it never twitches
- MOPEN=MOPEN.filter(o=>o[1]-o[0]>=MARKS.cut)}
-// whether token i wears a rosette at p, and how far it has grown (RGU, RGV) while a played run passes its opening or closing
-function rosette(i){const an=!RM&&pX!==Infinity;
- for(const o of MOPEN){const a=Math.max(o[0],pB[i]),e=Math.min(o[1],pLo[i]);if(a>=e||p<a)continue;
-  if(p<e||an&&e>=pX&&p<e+MARKS.shut){RGU[i]=an&&a>=pX?p-a:Infinity;RGV[i]=p<e?-1:p-e;return true}}
- return false}
-// the size of scale q of token i's rosette, 0 to 1: the six open one after another round the ring, and close together
-const rgF=(i,q)=>(RGU[i]===Infinity?1:easeOutBack(clamp01((RGU[i]-q*.04)/.26),1.1))*(RGV[i]<0?1:1-smooth(clamp01(RGV[i]/MARKS.shut)));
+// cells: the scales after the token's own, in the order they grow: [rows toward the hips, half-scales across (to the right of
+// a token right of the spine), colour: 0 deep red (with the bright red's small highlight), 1 bright red, 2 orange]. The centre
+// wears a gold heart once the motif has grown past it
+const MOTIF={whole:168,z:18,names:['flower','eyespot','star','diamond','ring','chevron','crescent','cluster'],cells:(()=>{
+ const I=[[-1,1],[1,-1],[0,2],[0,-2],[1,1],[-1,-1]],C=[[-2,2],[2,-2],[0,4],[0,-4],[2,2],[-2,-2]],E=[[-2,0],[2,0],[-1,3],[1,-3],[1,3],[-1,-3]],c=(L,k)=>L.map(([a,b])=>[a,b,k]);
+ return[c(I,0),                                               // flower: edit 22's rosette, six deep red petals
+  [...c(I,2),...c(C,0),...c(E,0)],                            // eyespot: an orange ring inside a deep red one
+  [...c(I,1),...c(C,0)],                                      // six-armed star: a bright red heart, deep red arms
+  [...c(I,0),[-2,0,1],[2,0,1],[0,4,1],[0,-4,1]],              // diamond: four bright red points round a deep red heart
+  [...c(C,0),...c(E,2)],                                      // ring: deep red and orange round a ring of skin
+  [[1,-1,0],[1,1,0],[0,-2,2],[0,2,2],[2,-2,0],[2,2,0],[1,-3,2],[1,3,2]], // chevron: pointing up the back, deep red inside, orange outside
+  [[-1,-1,2],[1,-1,2],[0,-2,2],[0,-4,0],[-2,0,0],[2,0,0],[-1,-3,0],[1,-3,0],[-2,-2,0],[2,-2,0],[-2,2,0],[2,2,0]], // crescent: opening away from the spine
+  [[1,1,0],[0,2,0],[-1,1,1],[1,3,2],[2,2,0],[2,0,2],[0,4,0]]]})()}; // cluster: a bunch to one side and down
+const motifOf=t=>t.mf??(t.mf=hsh((t.mint||t.tick+'|'+t.L)+'|shed-motif')*MOTIF.cells.length|0);
+// how many scales of its motif token i has grown by the time shown, as a fraction (1: its own scale only); a wallet's tokens
+// with marks of 3 or 7 (edit 15b) have at least that many from launch
+const motifN=i=>{const t=toks[i],L=MOTIF.cells[motifOf(t)].length,a=Math.max(0,(Math.min(T,t.D)-t.L)*24);return Math.max(MK>1?MK:1,1+L*Math.sqrt(clamp01(a/MOTIF.whole)))};
+let RGM=new Uint8Array(0),RGU=new Float32Array(0),MKS=[],NYL={of:null,i:[]};
+// (SEAT: the tokens placeTokens has seated this frame before the launches not at the bar yet, oldest first)
+const SEAT=[];
+function marksPlan(){RGM=new Uint8Array(N);RGU=new Float32Array(N).fill(-1)}
+// token i (on scale c) takes its motif's scales, as far as it has grown: ok(z) says whether scale z may be taken. g: how far it
+// has closed (1: open)
+// (MCC: each scale's motif scales, by scale and motif, found once per lattice)
+const MCC=new Map();
+function motifAt(c,f){const k=c*MOTIF.cells.length+f;let a=MCC.get(k);if(a)return a;const m=MOTIF.cells[f],r=ROWS[TROW[c]],sd=TLT[c]<0?-1:1,
+ d0=Math.round(2*TU[c]/dBody),J0=ROWS[0].J;a=new Int32Array(m.length).fill(-1);
+ for(let q=0;q<m.length;q++){const [dr,dc]=m[q],rr=ROWS[r.J+dr-J0];if(rr&&rr.J===r.J+dr)a[q]=rr.at.get(d0+dc*sd)??-1}MCC.set(k,a);return a}
+function motifPlace(i,c,ok,g=1){const nf=motifN(i);if(nf<2)return;const f=motifOf(toks[i]),m=MOTIF.cells[f],a=motifAt(c,f);
+ for(let q=0;q<m.length&&q+1<nf;q++){const z=a[q];if(z<0||!ok(z))continue;
+  const o=i*MOTIF.z+PN[i]++;PO[z]=i;PZ[o]=z;PQ[o]=m[q][2];PG[o]=g*clamp01((nf-q-1)*2.5)}}
 /* the wallet gecko's morph (null for all of Solana) and the scale colours TSH indexes: the three skin greens, or a morph's colours */
 let MORPH=null,SKC=P.scales;const NYP=matchMedia('(max-width:640px)');
 /* the tail: CAP dead per tail end; cycles of filling and dropping; the tail now */
@@ -1314,12 +1340,15 @@ function tiles(){
  TROW=new Int16Array(tileN).fill(-1);tokTile.fill(-1);ROWS.forEach((r,ri)=>{for(const t of r.t)TROW[t]=ri});
  for(const r of ROWS){r.b=bandOf(r.h);r.t.sort((a,b)=>TLT[a]-TLT[b]);
   const col=Math.max(dBody,(hwAt(r.s)-dBody/2)/2);r.pref=[];for(let q=0;q<13;q++){const want=(q%2?1:-1)*(col+BACK.off[(q>>1)%3]*dBody);let best=0;for(let z=1;z<r.t.length;z++)if(Math.abs(TLT[r.t[z]]-want)<Math.abs(TLT[r.t[best]]-want))best=z;r.pref.push(best)}}
+ // the back's lattice for the motifs (design edit 57): each row's place counted from the hips' row (J, one more a row toward the
+ // hips) and its scales by half-scales across (at)
+ for(const r of ROWS){r.J=-Math.round((s0-r.s)/rp-.5);r.at=new Map();for(const t of r.t)r.at.set(Math.round(2*TU[t]/dBody),t)}MCC.clear()
  // the scales that touch each scale of the back
  NBR=[];ROWS.forEach((r,ri)=>{for(const t of r.t){NBR[t]=[];for(const rr of [ri-1,ri,ri+1])if(ROWS[rr])for(const z of ROWS[rr].t)if(z!==t&&Math.hypot(TLT[z]-TLT[t],ROWS[rr].s-r.s)<dBody*1.1)NBR[t].push(z)}})
  // the scales a mark round each scale may take: of its neighbours, those in its own band (7) or its own row (3), so a mark
  // never crosses a band line and reaches at most a row up or down: height still means age
  PNB=[];for(const r of ROWS)for(const t of r.t)PNB[t]=MK<2?[]:NBR[t].filter(z=>MK===7?ROWS[TROW[z]].b===r.b:TROW[z]===TROW[t]);
- PO=new Int32Array(tileN).fill(-1);MKF=new Uint8Array(tileN);PZ=new Int32Array(N*6);PN=new Uint8Array(N)}
+ PO=new Int32Array(tileN).fill(-1);MKF=new Uint8Array(tileN);PZ=new Int32Array(N*MOTIF.z);PN=new Uint8Array(N);PQ=new Uint8Array(N*MOTIF.z);PG=new Float32Array(N*MOTIF.z)}
 // the ends of a period (design edit 17): end k breaks at plane endAt(k), one segment higher than end k - 1, until the base's
 // own plane, which every later end keeps to. endOf(j): what the end at plane j holds (cap dead tokens) and its slots (tl, K
 // scales to a slot: one for all of Solana, a spot of a wallet's patch), laid out once. A cycle (CY) is one end filling
@@ -1483,6 +1512,12 @@ function morphOf(key,sample=false){
    line:green?P.tileLine:ln(B[2],dark?.55:.5),edge:green?P.outline:ln(B[3],.35),limbEdge:green?P.limbEdge:ln(B[3],.25),hi:dark?PM.edgeOnDark:null,band:dark?PM.bandOnDark:green?P.band:ln(B[3],.5),warn:dark?PM.warnOnDark:P.warn}}}
 // the current wallet gecko's name, labelled as sample for the sample wallet; null for all of Solana
 function morphName(){if(!MORPH)return null;const tags=[MORPH.rare.length?'rare':'',MORPH.sample?'sample':''].filter(Boolean);return MORPH.plain+(tags.length?` (${tags.join(', ')})`:'')}
+// fresh skin (design edit 57): a launch not at the bar yet on scale z. The standard gecko's own three (P.fresh); a wallet's
+// morph, its base's lighter shade (checked with every morph colour: CIEDE2000 15 from #8DC63F); a launchpad's gecko, its own
+// shade there a quarter of the way to white
+const FRESH=new Map();
+function freshCol(z){const m=MORPH;if(!m)return P.fresh[TSH[z]%3];if(m.ix.light!==undefined)return m.cols[m.ix.light];
+ const c=SKC[TSH[z]];let f=FRESH.get(c);if(!f)FRESH.set(c,f=mixHex(c,'#FFFFFF',.25));return f}
 const STD_LOOK={limb:P.limb,pad:P.pad,lid:P.scales[0],orbit:P.scales[1],ring:null,dark:false,line:P.tileLine,edge:P.outline,limbEdge:P.limbEdge,band:P.band,warn:P.warn},look=()=>MORPH?MORPH.look:STD_LOOK;
 function paintMorph(){
  const m=MORPH;SKC=m?m.cols:P.scales;if(!m)return;if(m.paint)return m.paint();
@@ -2260,12 +2295,15 @@ function placeTokens(){
  // (with marks of 3 or 7, design edit 15b, a scale costs instead BACK.push of a scale for every scale its mark would share
  // with a mark already placed, twice over, and once for every one beside such a mark, so marks keep a scale of skin
  // between them; and the marks take their scales once every token has its own, so a mark never moves a token)
- const pm=MK>1,dB=HB.findIndex(a=>a>=24);occ.fill(-1);if(pm){PO.fill(-1);MKF.fill(0);PN.fill(0)}
+ const pm=MK>1,dB=HB.findIndex(a=>a>=24);occ.fill(-1);PO.fill(-1);PN.fill(0);if(pm)MKF.fill(0);SEAT.length=0;
+ // (a scale is busy where another token or a motif holds it. The motifs take their scales once every token still trading or stopping
+ // has its own, before the launches not at the bar yet, which take what is left: so a young survivor among them still opens)
+ let mo=false;
  const cost=pm?(z,wl)=>{let n=MKF[z];for(const a of PNB[z])n+=MKF[a];return Math.abs(TLT[z]-wl)+BACK.push*dBody*n}:(z,wl)=>{let n=0;for(const a of NBR[z])if(occ[a]>=0)n++;return Math.abs(TLT[z]-wl)+(n===0?0:n<=2?-BACK.pull*dBody*n:BACK.push*dBody*n)};
  const near=c=>{const f=[c,...PNB[c]];for(const z of f){MKF[z]=Math.min(250,MKF[z]+2);for(const a of NBR[z])if(!f.includes(a))MKF[a]=Math.min(250,MKF[a]+1)}};
- for(const i of PORD){const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
+ for(const i of PORD){if(!mo&&toks[i].ny){mo=true;motifs()}const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
   // a token keeps last frame's scale while it is still in the right row and free, so patterns only move as they climb
-  let r=rowFor(h),tile=prev>=0&&TROW[prev]===r&&occ[prev]<0?prev:-1;const b=ROWS[r].b;
+  let r=rowFor(h),tile=prev>=0&&TROW[prev]===r&&(occ[prev]<0&&PO[prev]<0)?prev:-1;const b=ROWS[r].b;
   // climbing (design edit 7; rows count down toward the head): a token goes up a row at a time, to whichever of the two scales
   // above it is free and nearer its lane (a little wider if it has fallen behind). If neither is free it waits where it is,
   // at most a row below its height, rather than cross the back; only when that fails does it take the free scale nearest
@@ -2273,28 +2311,30 @@ function placeTokens(){
   // it can (design edit 11: dots and bars leave fewer free scales above a climbing token)
   if(tile<0&&prev>=0){const lp=TLT[prev],pr=TROW[prev];
    for(let rr=pr-1;rr>=r&&tile<0;rr--){if(ROWS[rr].b!==b)continue;const L=ROWS[rr].t,wl=TLT[L[ROWS[rr].pref[Q[i]]]],reach=dBody*(.2+.55*(pr-rr));let bc=1e9;
-    for(const z of L){if(occ[z]>=0||Math.abs(TLT[z]-lp)>reach)continue;const c=cost(z,wl);if(c<bc){bc=c;tile=z}}}
-   if(tile<0&&occ[prev]<0&&ROWS[pr].b===b&&Math.abs(r-pr)<=1)tile=prev}
+    for(const z of L){if((occ[z]>=0||PO[z]>=0)||Math.abs(TLT[z]-lp)>reach)continue;const c=cost(z,wl);if(c<bc){bc=c;tile=z}}}
+   if(tile<0&&(occ[prev]<0&&PO[prev]<0)&&ROWS[pr].b===b&&Math.abs(r-pr)<=1)tile=prev}
   for(let dr=0;dr<ROWS.length&&tile<0;dr++)for(const rr of dr?[r+dr,r-dr]:[r]){if(rr<0||rr>=ROWS.length||ROWS[rr].b!==b)continue;const L=ROWS[rr].t,wl=TLT[L[ROWS[rr].pref[Q[i]]]];let bc=1e9;
-   for(const z of L){if(occ[z]>=0)continue;const c=cost(z,wl)+(prev>=0?2*Math.abs(TLT[z]-TLT[prev]):0);if(c<bc){bc=c;tile=z}}
+   for(const z of L){if((occ[z]>=0||PO[z]>=0))continue;const c=cost(z,wl)+(prev>=0?2*Math.abs(TLT[z]-TLT[prev]):0);if(c<bc){bc=c;tile=z}}
    if(tile>=0)break}
   // (a launch not at the bar yet whose band is full: its scale from last frame if that is still free, else the nearest free
   // scale, both under the day line, which tiles() keeps room for)
-  if(tile<0){const ny=t.ny&&dB>=0,ok=rr=>!ny||ROWS[rr].b<dB;if(ny&&prev>=0&&TROW[prev]>=0&&occ[prev]<0&&ok(TROW[prev]))tile=prev;
-   else{let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd||!ok(rr))continue;for(const z of ROWS[rr].t)if(occ[z]<0){tile=z;bd=d;break}}}}
+  if(tile<0){const ny=t.ny&&dB>=0,ok=rr=>!ny||ROWS[rr].b<dB;if(ny&&prev>=0&&TROW[prev]>=0&&(occ[prev]<0&&PO[prev]<0)&&ok(TROW[prev]))tile=prev;
+   else{let bd=1e9;for(let rr=0;rr<ROWS.length;rr++){const d=Math.abs(ROWS[rr].s-ROWS[r].s);if(d>=bd||!ok(rr))continue;for(const z of ROWS[rr].t)if((occ[z]<0&&PO[z]<0)){tile=z;bd=d;break}}}}
   if(tile<0)continue;
-  occ[tile]=i;tokTile[i]=tile;LAST[i]=tile;if(pm)near(tile)}
- // survivor markings (design edit 22): each red token's rosette takes the free scales round its own, oldest token first,
- // round the ring; a scale it takes touches no other token's scale and no other mark
- MKS.length=0;
- if(MOPEN.length){RGM.fill(0);if(!pm){PO.fill(-1);PN.fill(0)}
-  const ok=(z,i)=>{if(occ[z]>=0||PO[z]>=0)return false;for(const a of NBR[z])if(occ[a]>=0&&occ[a]!==i||PO[a]>=0&&PO[a]!==i)return false;return true};
-  // (unlike edit 15b's marks a rosette may reach a row across a band line: whole, it is centred on its token's scale, the
-  // token's age, where a mark cut flat at the line would sit off it)
-  for(const i of ORD){const c=tokTile[i];if(c<0||!rosette(i))continue;RGM[i]=1;const an=z=>Math.atan2(TSS[z]-TSS[c],TLT[z]-TLT[c]);
-   for(const z of NBR[c].slice().sort((x,y)=>an(x)-an(y)))if(ok(z,i)){PO[z]=i;PZ[i*6+PN[i]++]=z}}}
+  occ[tile]=i;tokTile[i]=tile;LAST[i]=tile;if(!mo)SEAT.push(i);if(pm)near(tile)}
+ if(!mo)motifs();
+ // motifs (design edit 57): each token still trading takes the free scales of its motif round its own, oldest token first; a
+ // scale it takes touches no other token's scale and no other motif. Like edit 22's rosettes a motif may reach a row across a
+ // band line: whole, it is centred on its token's scale, the token's age. Under the day line a motif leaves as many free
+ // scales as there are launches not at the bar yet still to seat (room), so every one of them keeps a scale of its own
+ function motifs(){MKS.length=0;RGM.fill(0);let room=null;
+  // (room is counted the first time a motif asks for a scale under the day line)
+  const left=()=>{let n=0;for(const r of ROWS)if(r.b<dB)for(const z of r.t)if(occ[z]<0)n++;if(NYL.of!==PORD)NYL={of:PORD,i:PORD.filter(i=>toks[i].ny)};for(const i of NYL.i)if(p>=pB[i]&&p<Math.min(pD[i],det(i)))n--;return n};
+  let i=-1;const ok=z=>{if(occ[z]>=0||PO[z]>=0)return false;for(const a of NBR[z])if(occ[a]>=0&&occ[a]!==i||PO[a]>=0&&PO[a]!==i)return false;if(dB>=0&&ROWS[TROW[z]].b<dB){if(room===null)room=left();if(room<=0)return false;room--}return true};
+  const ex=RM||pX===Infinity;for(i of SEAT){const c=tokTile[i];if(c<0||toks[i].ny||!(p<pLo[i]+(ex?0:MARKS.shut)))continue;RGM[i]=1;
+   motifPlace(i,c,ok,ex?1:1-smooth(clamp01((p-pLo[i])/MARKS.shut)))}}
  // each mark takes the free scales round its token's, oldest token first
- if(pm)for(const i of ORD){const c=tokTile[i];if(c<0||RGM[i]&&PN[i])continue;for(const z of PNB[c])if(occ[z]<0&&PO[z]<0){PO[z]=i;PZ[i*6+PN[i]++]=z}}}
+ if(pm)for(const i of ORD){const c=tokTile[i];if(c<0||RGM[i]&&PN[i])continue;for(const z of PNB[c])if(occ[z]<0&&PO[z]<0){PO[z]=i;PZ[i*MOTIF.z+PN[i]++]=z}}}
 /* On a card pose every mark can be counted (design edit 33): as many separate red marks as tokens still trading. The scene lets
    tokens sit side by side (dots and bars, design edit 11, where touching is the pattern); a card is read at a glance, so there
    each token on the back moves to the free whole scale nearest its own (twice as dear along the back as across it, and in its
@@ -2323,7 +2363,9 @@ function poseSpread(){const keep=tokTile.slice(),on=ORD.filter(i=>tokTile[i]>=0)
  const ring=(pm||on.some(i=>RGM[i]))&&lay(POSE_GAP.ring,true),at=ring||lay(POSE_GAP.one,false);
  for(const i of on)occ[keep[i]]=-1;for(const i of on){const z=at.get(i);if(z===undefined){tokTile[i]=-1;continue}occ[z]=i;tokTile[i]=z}
  PO.fill(-1);PN.fill(0);
- if(ring)for(const i of on){const c=tokTile[i],an=z=>Math.atan2(TSS[z]-TSS[c],TLT[z]-TLT[c]);for(const z of (RGM[i]?NBR[c]:PNB[c]).slice().sort((x,y)=>an(x)-an(y)))if(occ[z]<0&&PO[z]<0&&TCUT[z]<0){PO[z]=i;PZ[i*6+PN[i]++]=z}}
+ // (a motif, design edit 57, takes the scales of it that show whole and touch no other mark: it may be trimmed, never cut)
+ if(ring)for(const i of on){const c=tokTile[i];if(RGM[i]){motifPlace(i,c,z=>{if(occ[z]>=0||PO[z]>=0||TCUT[z]>=0||!free(z))return false;for(const a of NBR[z])if(occ[a]>=0&&occ[a]!==i||PO[a]>=0&&PO[a]!==i)return false;return true});continue}
+  const an=z=>Math.atan2(TSS[z]-TSS[c],TLT[z]-TLT[c]);for(const z of PNB[c].slice().sort((x,y)=>an(x)-an(y)))if(occ[z]<0&&PO[z]<0&&TCUT[z]<0){PO[z]=i;PZ[i*MOTIF.z+PN[i]++]=z}}
  else for(const i of on)RGM[i]=0;
  return keep}
 /* ---------- baked scales (item 0c, 4 Dec: three times the launches) ----------
@@ -2394,10 +2436,10 @@ function bakeSetup(){
   if(g){TG[t]=g;TJ[t]=ids[g].length;ids[g].push(t)}}
  rested(()=>{for(let g=1;g<(only?3:6);g++){const L=LAY[g];L.ids=ids[g];laySet(L,ids[g].length,j=>{const t=L.ids[j],[x,y]=tat(t),r=TRD[t]*.86+.6;return[x-r,y-r,x+r,y+r]},g===3||g===4||dpr>=BK.fine?1:2)}})}
 const bakeAdd=L=>(pa,j)=>{const t=L.ids[j],ct=TCUT[t];if(ct>=0&&TKD[t]!==2){cutLive(pa,t,ct);return}const [x,y,tx,ty]=tat(t),r=TRD[t]*.86;if(ct>=0)cutHex(pa,x,y,tx,ty,r,ct);else hex(pa,x,y,tx,ty,r)};
-// states of a scale on the gecko: 1 + shade for skin, 100 and 101 for the two pales, 110 + shade for a scale the filter dims
-const bakeInk=s=>s<100?[[s,SKC[s-1]]]:s<110?[[s+100,s>100?P.pile[1]:P.pale]]:[[s-109,SKC[s-110]],[300,tint(P.pale,.35)]];
-// states of a scale of an end on the ground: 1 dead skin, 2 and 3 the two pales, 4 a dead token the filter dims
-const endInk=s=>s===1?[[0,P.deadSkin]]:s<4?[[198+s,s>2?P.pile[1]:P.pale]]:[[0,P.deadSkin],[300,tint(P.pale,.3)]];
+// states of a scale on the gecko: 1 + shade for skin, 100 to 102 for the tail's three pale bands, 110 + shade for a scale the filter dims
+const bakeInk=s=>s<100?[[s,SKC[s-1]]]:s<110?[[s+100,P.tailBands[s-100]]]:[[s-109,SKC[s-110]],[300,tint(P.pale,.35)]];
+// states of a scale of an end on the ground: 1 dead skin, 2 to 4 the tail's three pale bands, 5 a dead token the filter dims
+const endInk=s=>s===1?[[0,P.deadSkin]]:s<5?[[198+s,P.tailBands[s-2]]]:[[0,P.deadSkin],[300,tint(P.pale,.3)]];
 function endLayer(c){
  if(!c.lay||c.lay.key!==bakeKey){const L=c.lay=mkLay();L.key=bakeKey;L.ids=c.q.concat(c.cc);
   laySet(L,L.ids.length,j=>{const t=L.ids[j],[x,y]=tailAt(c.fx,c.fy,c.fnx,c.fny,t,1,c.iK),r=TR0[t]*.86+.6;return[x-r,y-r,x+r,y+r]})}
@@ -2405,7 +2447,9 @@ function endLayer(c){
 function skinTiles(end){
  // (a launchpad gecko's white back, Pump.fun's: PR rings a scale about to stop, NT tints one not at the bar yet; lpMorph)
  const {paleRing:PR,nyTint:NT}=look(),ring=PR&&NT?new Path2D():null,nyt=PR&&NT?new Path2D():null;
- const nyq=NYP.matches&&!NOLAB,WMW=1.4/k,green=SKC.map(()=>new Path2D()),red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),wmk=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D(),dimPale=new Path2D(),dead=new Path2D(),mixed=[];
+ const WMW=1.4/k,green=SKC.map(()=>new Path2D()),red=new Path2D(),redHi=new Path2D(),hole=new Path2D(),wmk=new Path2D(),pale=P.tailBands.map(()=>new Path2D()),dim=new Path2D(),dimPale=new Path2D(),dead=new Path2D(),mixed=[];
+ // (design edit 57: a motif's orange scales and its gold heart; a launch not at the bar yet as fresh skin, by colour)
+ const orange=new Path2D(),gold=new Path2D(),fresh=new Map(),frP=z=>{const c=freshCol(z);let a=fresh.get(c);if(!a)fresh.set(c,a=new Path2D());return a};
  // the dead in the end filling now, by the scale they take (filled)
  const ce=CY[curCyc]||CY[CY.length-1],K=ce.K,filled=new Int32Array(tileN).fill(-1);
  for(const i of cycList[curCyc]||[])if(p>=arrT(i))for(let j=0;j<K;j++)filled[ce.tl[slotOf[i]*K+j]]=i;
@@ -2422,7 +2466,7 @@ function skinTiles(end){
    const i=ct<0?filled[t]:-1;
    if(i<0){put(t,1+sh);if(dk){const [x,y,tx,ty]=tat(t);if(ct>=0)cutHex(dead,x,y,tx,ty,r,ct);else hex(dead,x,y,tx,ty,r)}continue}
    const off=filter&&toks[i].lp.id!==filter;
-   if((RM||pX===Infinity||p-arrT(i)>=.1)&&!(off&&dk)){put(t,off?110+sh:100+(toks[i].j*2|0));const [x,y]=tat(t);SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;continue}
+   if((RM||pX===Infinity||p-arrT(i)>=.1)&&!(off&&dk)){put(t,off?110+sh:100+tailBand(i));const [x,y]=tat(t);SX[i]=x;SY[i]=y;CS[i]=r*2;VIS[i]=1;continue}
    put(t,0)}
   else if(lg)put(t,0);
   const [x,y,tx,ty]=tat(t);
@@ -2437,7 +2481,7 @@ function skinTiles(end){
   if(i<0){hex(green[sh],x,y,tx,ty,r);if(dk)hex(dead,x,y,tx,ty,r);continue}
   const off=filter&&toks[i].lp.id!==filter;
   if(off){hex(green[sh],x,y,tx,ty,r);if(dk)hex(dead,x,y,tx,ty,r)}
-  if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[toks[i].j*2|0],x,y,tx,ty,rr);if(i>=0&&ce.tl[slotOf[i]*K]===t){if(K>1)[SX[i],SY[i]]=patchCentre(ce,slotOf[i],tat);else{SX[i]=x;SY[i]=y}CS[i]=r*2*Math.sqrt(K);VIS[i]=1}continue}
+  if(TKD[t]===2){const ag=RM||pX===Infinity?1:(p-arrT(i))/.1,rr=ag<1?r*(1.15-.15*easeOutBack(clamp01(ag),1.1)):r;hex(off?dimPale:pale[tailBand(i)],x,y,tx,ty,rr);if(i>=0&&ce.tl[slotOf[i]*K]===t){if(K>1)[SX[i],SY[i]]=patchCentre(ce,slotOf[i],tat);else{SX[i]=x;SY[i]=y}CS[i]=r*2*Math.sqrt(K);VIS[i]=1}continue}
   if(!off)hex(green[sh],x,y,tx,ty,r);
   let gx=x,gy=y,gtx=tx,gty=ty,gs=1,gl=false;const nf=n+TDS[t]/STEP;
   EMT[i]=p;if(!RM&&pX!==Infinity&&playing){if(!(Math.abs(EM[i]-nf)*STEP<26)){EM[i]=nf;EL[i]=TLT[t]}else{const e=1-Math.exp(-FDT/.06);EM[i]+=(nf-EM[i])*e;EL[i]+=(TLT[t]-EL[i])*e}
@@ -2449,30 +2493,33 @@ function skinTiles(end){
   // (a mark of several scales is picked anywhere on it: its reach is a scale beyond its middle one, whatever the stage's size,
   // and a point on any of its scales, MKS, picks it before any other token's scale: design edit 22)
   SX[i]=gx;SY[i]=gy;CS[i]=pn?2*(dBody*gs+mr0):mr0*2;VIS[i]=1;
-  for(let q=-1;q<pn;q++){let x=gx,y=gy,tx=gtx,ty=gty;if(q>=0){const z=PZ[i*6+q];[x,y,tx,ty]=gl?atF(EM[i]+(TSS[z]-TSS[t])/STEP,EL[i]+TLT[z]-TLT[t]):tat(z)}
-  // (a survivor's rosette, design edit 22, opens and closes scale by scale: rgF)
-  const mr=q>=0&&RGM[i]?mr0*rgF(i,q):mr0;if(mr<.02)continue;if(q>=0)MKS.push(i,x,y,dBody/2);
-  if(off){hex(toks[i].ny?dimPale:dim,x,y,tx,ty,mr);continue}
-  // living: deep red with a small bright highlight; loosening: turning pale in place. A rosette's own scale (design edit 22)
-  // is all bright red, a pip at its centre, so two that touch still show two tokens. Not at the bar yet (t.ny, judge fix 3):
-  // a pale ring round a hole of skin, as the red ring of liquidity unknown, from launch on and never red: not judged yet. On a
-  // phone (nyq; phone pass item 2) the ring is narrower, with skin round it and a wider hole, so a block of them reads as skin
-  // with pale rings, not as pale scales; never on a card's picture (NOLAB)
-  if(PR&&NT&&(toks[i].ny||f>0)){if(toks[i].ny)hex(nyt,x,y,tx,ty,mr);else{hex(ring,x,y,tx,ty,mr);if(f>=1)hex(pale[0],x,y,tx,ty,mr*.55);else mixed.push([x,y,tx,ty,mr*.55,f])}}
-  else if(toks[i].ny){hex(pale[0],x,y,tx,ty,nyq?mr*.9:mr);hex(hole,x,y,tx,ty,mr*(nyq?.6:.5))}else if(f>=1)hex(pale[0],x,y,tx,ty,mr);else if(f>0)mixed.push([x,y,tx,ty,mr,f]);else if(ulq){const R0=mr;hex(red,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else{const R0=mr;hex(redHi,x,y,tx,ty,R0);if(q>=0||!RGM[i]||!pn)hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}
+  for(let q=-1;q<pn;q++){let x=gx,y=gy,tx=gtx,ty=gty;if(q>=0){const z=PZ[i*MOTIF.z+q];[x,y,tx,ty]=gl?atF(EM[i]+(TSS[z]-TSS[t])/STEP,EL[i]+TLT[z]-TLT[t]):tat(z)}
+  // (a motif's scales, design edit 57, grow and close one by one: PG)
+  const mo=q>=0&&RGM[i],mr=mo?mr0*PG[i*MOTIF.z+q]:mr0;if(mr<.02)continue;if(q>=0)MKS.push(i,x,y,dBody/2);
+  if(off){if(!toks[i].ny)hex(dim,x,y,tx,ty,mr);continue}
+  // living: deep red with a small bright highlight; loosening: turning pale in place. A motif's scales (design edit 57) in its
+  // colours (PQ: deep red, bright red or orange), and its own scale, once the motif has grown round it, bright red with a gold
+  // heart, so two that touch still show two tokens; while it closes its scales stay red as they shrink. Liquidity unknown: every
+  // scale a ring round a hole of skin. Not at the bar yet (t.ny, judge fix 3; design edit 57): fresh skin, a moulted look in the
+  // gecko's own greens (freshCol), from launch on, a fresh heart in a thin ring of its skin, so a block of them reads as new
+  // skin scale by scale: never red, never pale (on Pump.fun's white back, its faint tint all over)
+  const pc=mo?PQ[i*MOTIF.z+q]:-1,cen=q<0&&RGM[i]&&pn>0;
+  if(PR&&NT&&(toks[i].ny||f>0&&!mo)){if(toks[i].ny)hex(nyt,x,y,tx,ty,mr);else{hex(ring,x,y,tx,ty,mr);if(f>=1)hex(pale[0],x,y,tx,ty,mr*.55);else mixed.push([x,y,tx,ty,mr*.55,f])}}
+  else if(toks[i].ny)hex(frP(q<0?t:PZ[i*MOTIF.z+q]),x,y,tx,ty,mr*.7);else if(f>=1&&!mo)hex(pale[0],x,y,tx,ty,mr);else if(f>0&&!mo)mixed.push([x,y,tx,ty,mr,f]);
+  else{const R0=mr,a=pc===2?orange:pc===1||cen?redHi:red;if(ulq){hex(a,x,y,tx,ty,R0);hex(hole,x,y,tx,ty,R0*.5)}else if(pc>0||cen){hex(a,x,y,tx,ty,R0);if(cen)hex(gold,x,y,tx,ty,R0*.5)}else{hex(redHi,x,y,tx,ty,R0);hex(red,x+tx*R0*.14,y+ty*R0*.14,tx,ty,R0*.86)}}
   // warning signs: a dark edge all round the scale, outside the red (so it reads the same on a full scale and a ringed one);
   // about a pixel and a half on screen whatever the scale's size, so it still shows where a scale is only a few pixels across. It is
   // stroked after the reds, so a marked scale keeps its whole outline where trading scales sit side by side (qa, 3 Dec)
-  if(f<=0&&toks[i].warn&&!toks[i].ny){hex(wmk,x,y,tx,ty,mr+WMW*Math.min(1,gs)/2);wmk.closePath()}}}
+  if((f<=0||mo)&&toks[i].warn&&!toks[i].ny){hex(wmk,x,y,tx,ty,mr+WMW*Math.min(1,gs)/2);wmk.closePath()}}}
  green.forEach((g,j)=>{ctx.fillStyle=SKC[j];ctx.fill(g)});
  if(bk){rested(()=>{for(let g=1;g<6;g++)layFlush(LAY[g],bakeAdd(LAY[g]),bakeInk)});
   ctx.setTransform(1,0,0,1,0,0);layBlit(LAY[3]);layBlit(LAY[4]);layBlit(LAY[5],0,Math.floor(BK.head*ipv));layBlit(LAY[1],ib+BK.sway,iK);layBlit(LAY[2],iK+BK.shiver,M-1);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy)}
  // the skin of an end that is breaking off turns to dead skin as the crack runs, so it falls as it will lie
  if(crack>=0){ctx.globalAlpha=smooth(crack);ctx.fillStyle=P.deadSkin;ctx.fill(dead);ctx.globalAlpha=1}
  if(PR&&NT){ctx.fillStyle=NT;ctx.fill(nyt);ctx.fillStyle=PR;ctx.fill(ring)}
- ctx.fillStyle=P.pale;ctx.fill(pale[0]);ctx.fillStyle=P.pile[1];ctx.fill(pale[1]);
+ for(const [c,a] of fresh){ctx.fillStyle=c;ctx.fill(a)}P.tailBands.forEach((c,j)=>{ctx.fillStyle=c;ctx.fill(pale[j])});
  // a dark skin (design edit 20) wears the bright red as the fill with the deep red as its rim, and a light warning edge
- {const lk=look(),dk=lk.dark;ctx.fillStyle=dk?P.red:P.redHi;ctx.fill(redHi);ctx.fillStyle=dk?P.redHi:P.red;ctx.fill(red);ctx.fillStyle=SKC[1];ctx.fill(hole);ctx.strokeStyle=lk.warn}ctx.lineWidth=WMW;ctx.lineJoin='round';ctx.stroke(wmk);
+ {const lk=look(),dk=lk.dark;ctx.fillStyle=dk?P.red:P.redHi;ctx.fill(redHi);ctx.fillStyle=dk?P.redHi:P.red;ctx.fill(red);ctx.fillStyle=P.motif.orange;ctx.fill(orange);ctx.fillStyle=P.motif.gold;ctx.fill(gold);ctx.fillStyle=SKC[1];ctx.fill(hole);ctx.strokeStyle=lk.warn}ctx.lineWidth=WMW;ctx.lineJoin='round';ctx.stroke(wmk);
  for(const [x,y,tx,ty,r,f] of mixed){ctx.fillStyle=f<.5?lerp(look().dark?P.redHi:P.red,P.pile[1],f*2):lerp(P.pile[1],P.pale,f*2-1);ctx.beginPath();hex(ctx,x,y,tx,ty,r);ctx.fill()}
  ctx.fillStyle=tint(P.red,.3);ctx.fill(dim);ctx.fillStyle=tint(P.pale,.35);ctx.fill(dimPale)}
 // the head keeps its own markings: nostrils, ear openings, a red stripe from each nostril to the eye, and the eyes
@@ -2527,7 +2574,7 @@ function droppedTail(c2,c,still,cut){
  c2.beginPath();c2.lineTo(...ed(q0,1));for(let q=1;q<=e;q++){const h=RW[iK+q]/2;c2.lineTo(cx[q]+nx[q]*h,cy[q]+ny[q]*h)}if(e===n-1)tipTo(c2,cx,cy,RW[iK+e],e);for(let q=e;q>=1;q--){const h=RW[iK+q]/2;c2.lineTo(cx[q]-nx[q]*h,cy[q]-ny[q]*h)}c2.lineTo(...ed(q0,-1));c2.closePath();
  c2.save();c2.translate(3,5);c2.fillStyle=tint(P.shadow,.45);c2.fill();c2.restore();c2.fillStyle=P.deadLine;c2.fill();
  const own=new Map();for(const i of cycList[CY.indexOf(c)])for(let j=0;j<c.K;j++)own.set(c.tl[slotOf[i]*c.K+j],i);
- const dead=new Path2D(),pale=[new Path2D(),new Path2D()],dim=new Path2D();
+ const dead=new Path2D(),pale=P.tailBands.map(()=>new Path2D()),dim=new Path2D();
  // as the curl relaxes (rl: 0 curled, 1 straight) each scale goes from its place and size on the curled tail to the straight
  // lattice's own; a scale at the end the ants are cutting shrinks so it never passes the cut
  const rl=still?1:easeOut(clamp01((p-c.drop)/.7)),shr=(t,m)=>cut===undefined?1:Math.max(0,Math.min(1,.3+(cut-m)/4,(cut-m)*STEP/TR0[t])),rad=(t,m)=>(TRD[t]+(TR0[t]-TRD[t])*rl)*.86*shr(t,m);
@@ -2535,14 +2582,14 @@ function droppedTail(c2,c,still,cut){
  // only those shrinking at the cut are shapes
  const lay=cut!==undefined&&BAKE&&ZM.z===1&&c2===ctx&&c.K===1?endLayer(c):null;let lj=0;
  for(const t of c.q){const m=TI[t]-iK,i=own.has(t)?own.get(t):-1;
-  if(lay){const s=m>e||shr(t,m)<1?0:i<0?1:filter&&toks[i].lp.id!==filter?4:2+(toks[i].j*2|0);layPut(lay,lj++,s);if(s)continue}
+  if(lay){const s=m>e||shr(t,m)<1?0:i<0?1:filter&&toks[i].lp.id!==filter?5:2+tailBand(i);layPut(lay,lj++,s);if(s)continue}
   if(m>e)continue;const [x,y]=tailAt(cx,cy,nx,ny,t,rl,iK),r=rad(t,m);if(i>=0&&!still&&c.K===1){SX[i]=x;SY[i]=y;VIS[i]=3}
-  if(i<0)hex(dead,x,y,ny[m],-nx[m],r);else if(filter&&toks[i].lp.id!==filter){hex(dead,x,y,ny[m],-nx[m],r);hex(dim,x,y,ny[m],-nx[m],r)}else hex(pale[toks[i].j*2|0],x,y,ny[m],-nx[m],r)}
+  if(i<0)hex(dead,x,y,ny[m],-nx[m],r);else if(filter&&toks[i].lp.id!==filter){hex(dead,x,y,ny[m],-nx[m],r);hex(dim,x,y,ny[m],-nx[m],r)}else hex(pale[tailBand(i)],x,y,ny[m],-nx[m],r)}
  // the scales its outline cuts hold no token: dead skin, like every scale of a dropped end that isn't a token's
  for(const t of c.cc){const m=TI[t]-iK;if(lay){const s=m>e||shr(t,m)<1?0:1;layPut(lay,lj++,s);if(s)continue}if(m>e)continue;const [x,y]=tailAt(cx,cy,nx,ny,t,rl,iK);cutHex(dead,x,y,ny[m],-nx[m],rad(t,m),rl<.5?TCUT[t]:TCUT0[t])}
  if(lay){layFlush(lay,(pa,j)=>{const t=lay.ids[j],m=TI[t]-iK,[x,y]=tailAt(cx,cy,nx,ny,t,1,iK),r=TR0[t]*.86;if(TCUT0[t]>=0)cutHex(pa,x,y,ny[m],-nx[m],r,TCUT0[t]);else hex(pa,x,y,ny[m],-nx[m],r)},endInk);
   if(lay.on){c2.save();c2.setTransform(1,0,0,1,0,0);c2.drawImage(lay.cv,lay.x0,lay.y0);c2.restore()}}
- c2.fillStyle=P.deadSkin;c2.fill(dead);c2.fillStyle=P.pale;c2.fill(pale[0]);c2.fillStyle=P.pile[1];c2.fill(pale[1]);c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
+ c2.fillStyle=P.deadSkin;c2.fill(dead);P.tailBands.forEach((c,j)=>{c2.fillStyle=c;c2.fill(pale[j])});c2.fillStyle=tint(P.pale,.3);c2.fill(dim);
  // the outline last, over the cut edges (the path made above is still the current one)
  c2.strokeStyle=P.deadLine;c2.lineWidth=1.6;c2.stroke();
  if(!still&&c.K>1)for(const i of cycList[CY.indexOf(c)]){const [x,y]=patchCentre(c,slotOf[i],t=>tailAt(cx,cy,nx,ny,t,rl,iK));SX[i]=x;SY[i]=y;VIS[i]=3}}
@@ -3055,7 +3102,7 @@ function tickCount(tk){const src=MODE==='wallet'?toks:ALL;if(tickFor!==src){tick
    the token's own scale. Still trading: proud (flexing or hands on hips beside its scale on the branch, or pointing up at it held
    high), the scale red and glowing. Dropped off: it can't look (covering one eye) or it sleeps, while three of the scene's ants
    (edit 30's drawing, antPaint, TOKA.s times the size) carry its pale, cracked scale away along the branch. Not at the bar yet: crouched,
-   reaching a finger toward its small pale ringed scale. Liquidity unknown: thinking, a finger to its chin, its red-ringed scale held
+   reaching a finger toward its small scale of fresh skin (design edit 57). Liquidity unknown: thinking, a finger to its chin, its red-ringed scale held
    in the hand across its chest. Warning signs: the scale's dark edge, as on the scene. The pose is picked from the token's mint, so
    a token's card is always the same; the gecko, the tree and the branch carry no data, the scale carries the token's state */
 // two poses built from the card poses for the states no pose fitted: the crouch (edit 35) reaching out a finger, without its
@@ -3077,11 +3124,24 @@ const TOKP={alive:[1,2,3],dead:[6,4],ny:['curious'],unk:['think']},
 const tokPose=t=>{const st=t.D<=(t.series?DAYS:T)?'dead':t.ny?'ny':t.unk?'unk':'alive',L=TOKP[st];return {st,key:L[hsh('shed-token-pose|'+(t.mint||t.tick+'|'+t.L))*L.length|0]}};
 // the token's scale at (x, y), r across to a point: the card's big scale as it was before (its logo, rim, crack), at this size; warning signs, a
 // dark edge round the outside, as on the scene; a scale still trading glows
-function tokScale(c,x,y,r,s,logo,warn){const dd=s==='dead',ny=s==='ny',pl=dd||ny,uk=s==='unk',z=r/138;
+// a still-trading token's card scale shows its motif (design edit 57): its face a small piece of the gecko's back, the motif as
+// grown by the time the card shows, in the scene's colours, inside the trading rim; its logo, if it has one, a small scale on
+// the corner. Drawn in tokScale's units (the face 121 to a point)
+function motifFace(c,t){const m=MOTIF.cells[motifOf(t)],a=Math.max(0,((t.series?DAYS:T)-t.L)*24),nf=Math.max(MK>1?MK:1,1+m.length*Math.sqrt(clamp01(a/MOTIF.whole))),R=24,S3=Math.sqrt(3),r=mul(hsh('shed-card-face|'+t.mint)*4294967296|0),on=new Map();
+ m.forEach(([dr,dc,k],q)=>{const g=clamp01((nf-q-1)*2.5);if(g>.02)on.set(dr+','+dc,[k,g])});
+ c.save();hexPath(c,121);c.fillStyle=P.tileLine;c.fill();c.clip();
+ for(let dr=-4;dr<=4;dr++)for(let dc=-8;dc<=8;dc++){if((dr+dc)&1)continue;const x=dc*S3*R/2,y=dr*1.5*R,o=on.get(dr+','+dc),cen=!dr&&!dc,rr=R*.86,sh=r()*3|0;
+  if(!o&&!cen){c.beginPath();hex(c,x,y,0,1,rr);c.fillStyle=P.scales[sh];c.fill();continue}
+  const k=cen?(on.size?1:0):o[0],rg=cen?rr:rr*o[1];c.beginPath();hex(c,x,y,0,1,rg);c.fillStyle=k===2?P.motif.orange:P.redHi;c.fill();
+  if(k===0){c.beginPath();hex(c,x+rg*.14,y+rg*.14,0,1,rg*.86);c.fillStyle=P.red;c.fill()}
+  if(cen&&on.size){c.beginPath();hex(c,x,y,0,1,rr*.5);c.fillStyle=P.motif.gold;c.fill()}}
+ c.restore()}
+function tokScale(c,x,y,r,s,logo,warn,t=null){const dd=s==='dead',ny=s==='ny',pl=dd||ny,uk=s==='unk',z=r/138;
  if(s==='alive'){const g=c.createRadialGradient(x,y,r*.4,x,y,r*2.2);g.addColorStop(0,tint(P.redHi,.6));g.addColorStop(.5,tint(P.redHi,.3));g.addColorStop(1,tint(P.redHi,0));c.fillStyle=g;c.fillRect(x-r*2.2,y-r*2.2,r*4.4,r*4.4)}
  c.save();c.translate(x,y);c.scale(z,z);
  if(warn){hexPath(c,155+3.5/z);c.lineJoin='miter';c.lineWidth=7/z;c.strokeStyle=STD_LOOK.warn;c.stroke()}
- hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=ny?P.pale:pl?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=ny?P.scales[1]:pl?P.pale:uk?P.scales[1]:P.red;c.fill();
+ hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=ny?P.scales[1]:pl?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=ny?P.fresh[0]:pl?P.pale:uk?P.scales[1]:P.red;c.fill();
+ if(s==='alive'&&t){motifFace(c,t);if(logo){c.save();c.translate(-92,-70);hexPath(c,50);c.save();c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=104/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);c.restore();hexPath(c,50);c.lineWidth=10;c.strokeStyle=P.redHi;c.stroke();c.restore()}c.restore();return}
  if(logo){c.save();hexPath(c,136);c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=280/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
   hexPath(c,138);c.lineWidth=pl?30:34;c.strokeStyle=pl?P.pale:P.red;c.stroke();hexPath(c,119);c.lineWidth=3;c.strokeStyle=pl?P.paleShade:P.redHi;c.stroke()}
  else if(!uk&&!ny){c.save();c.translate(-26,-22);hexPath(c,74);c.fillStyle=pl?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
@@ -3121,7 +3181,7 @@ function tokAnts(c,x,by){const s=TOKA.s,g=TOKA.gap,x0=x/s+6.1,y0=(by+1)/s,keep={
  finally{c.restore();({ctx,time}=keep)}
  return [(x0+g-2.6)*s,(y0-8.2)*s]}
 function tokPic(c,t,logo){c.save();try{tokDraw(c,t,logo)}finally{c.restore()}}
-function tokDraw(c,t,logo){const {st,key}=tokPose(t),L=TOKL[key],pz=TOKV[key]||POSES[key],shot=tokenShot(pz),warn=st!=='dead'&&st!=='ny'&&!!t.warn,sc=(x,y,r)=>tokScale(c,x,y,r,st,logo,warn);
+function tokDraw(c,t,logo){const {st,key}=tokPose(t),L=TOKL[key],pz=TOKV[key]||POSES[key],shot=tokenShot(pz),warn=st!=='dead'&&st!=='ny'&&!!t.warn,sc=(x,y,r)=>tokScale(c,x,y,r,st,logo,warn,t);
  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.fillStyle=P.ground;c.fillRect(0,0,1200,630);
  tokTree(c);{const g=c.createRadialGradient(250,300,10,250,300,430);g.addColorStop(0,tint(P.glow,.17));g.addColorStop(1,tint(P.glow,0));c.fillStyle=g;c.fillRect(0,0,1200,630)}
  leaf(c,1240,-30,380,110,2.3,P.leaves[0]);
@@ -3138,7 +3198,7 @@ function tokDraw(c,t,logo){const {st,key}=tokPose(t),L=TOKL[key],pz=TOKV[key]||P
  if(L.sc){const [x,y]=P2(at[L.sc]);sc(x+L.dx*s,y+L.dy*s,L.r)}
  c.setTransform(1,0,0,1,0,0)}
 function drawCard(t,logo){cwStart();
- const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L,ny=!dd&&!!t.ny,pl=dd||ny;// ny: not at the bar yet, on the back: the scene's pale ring (skin inside, pale round it, no crack)
+ const c=c2,TT=t.series?DAYS:T,dd=t.D<=TT,a=dd?t.age:TT-t.L,ny=!dd&&!!t.ny,pl=dd||ny;// ny: not at the bar yet, on the back: fresh skin (design edit 57), its card scale fresh green in a skin rim, no crack
  // the picture: the gecko reacts to the token's own scale (design edit 49)
  tokPic(c,t,logo);c.textAlign='left';
  logoMark(c,502,97,33.75);
@@ -3846,7 +3906,7 @@ function lpPeriod(){const k=MODE==='wallet'?(SOL&&SOL.per||PDEF):PERD?PERD.k:'al
 // draw launchpad l's gecko for period q: {id, name, c: its counts, end: canvas, fr: [canvas]}
 // (the scene's state is kept aside as it is, every array and figure the drawing reads or writes, and put back as it was, so the
 // scene is exactly as before: no rebuild, nothing redrawn but the legs' small pictures)
-function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,MOPEN,RGM,RGU,RGV,MKS,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar,G0:{ctrl:G.ctrl,ground:G.ground,h:G.h},ar:stage.style.getPropertyValue('--ar')},out=[];
+function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar,G0:{ctrl:G.ctrl,ground:G.ground,h:G.h},ar:stage.style.getPropertyValue('--ar')},out=[];
  try{MODE='solana';PERD=q.pd;filter=null;hover=-1;ptr=null;time=0;headA=0;blinkT=-9;lidB=.32;antOver=0;NOLAB=true;DAYS=q.days;
   {const list=q.list.filter(t=>t.lp===l);
    toks=list;N=toks.length;MORPH=lpMorph(l.id);alloc();ranks();build();schedule();
@@ -3865,7 +3925,7 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,
     const s=(c-a)/2,v=shot(0,1,[a,b,c,d],s*2),[px0,py0,px1]=drawnBox(v)||[0,0,v.width-1],u=(c-a)/v.width;LPG.box=[Math.min(a+(px0-3)*u,-4),b+(py0-3)*u,Math.max(a+(px1+4)*u,GEO.w+4),G.h+LPG.foot]}
    const e=countAt(toks,null,DAYS,false);
    out.push({id:l.id,name:l.name,c:e,end:shot(P_END,2),fr:RM?[]:Array.from({length:LPG.F},(_,j)=>shot(P_END*(j+.5)/(LPG.F+.5),1))})}}
- finally{({toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,MOPEN,RGM,RGU,RGV,MKS,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar}=S);Object.assign(G,S.G0);stage.style.setProperty('--ar',S.ar)}
+ finally{({toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar}=S);Object.assign(G,S.G0);stage.style.setProperty('--ar',S.ar)}
  return out[0]}
 // what a gecko's counts say, in SHED's sentence's words with its launchpad lit, and when: "1,002 followed in the last week:
 // 126 not at the bar yet, none still trading" ("trading now" where some trade with liquidity unknown; "shown" on a thinned
