@@ -103,7 +103,7 @@ Shot by shot:
 - Clicks: none.
 - Say:
   > Up to [N, read from the line under the timeline] launches an hour on each launchpad, picked at random times. Each is a scale: it climbs the back while its token trades, turns pale shortly before it stops, then falls into the tail.
-- If the line under the timeline reads "picked by launch time, never by how they did" on recording day, say that in place of "picked at random times".
+- If the line under the timeline gives a count ("never picked by how they did; [k] of [n] at a random time in their hour…") on recording day, say "picked at random times, most of them" in place of "picked at random times", or nothing about how they were picked.
 - Don't name any age band; the "At launch" marker by the hind legs is on screen and needs no words.
 
 **Shot 2.3, 0:30–0:41 (tail ends, and the ants)**
