@@ -311,7 +311,10 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .lp .vals,.lph .vals{display:flex;gap:12px}
 .lp .v,.lph .v{display:grid;justify-items:end;width:96px;line-height:1.1;white-space:nowrap}
 .lp .v b{font:600 20px Anybody,sans-serif;font-variant-numeric:tabular-nums}
-.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.src .closer{flex-basis:100%;margin-top:4px;white-space:normal}.vg{flex-basis:100%;margin:0 0 2px;color:var(--mute);font-size:14px}.vg[hidden]{display:none}.vgb{position:relative;margin:0;padding:0;border:0;background:none;color:var(--skin2);font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.vgb[hidden]{display:none}.vgb::after{content:"";position:absolute;inset:-14px 0}.legend .own,.legend .unk{display:block;white-space:normal}.legend .own{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--orange) 0 2.4px,var(--red) 3px)}.sw.p{background:var(--pale);margin-left:10px}
+.src{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:2px 0 0}.src .attr{font-size:13px}.legend{margin:0;font-size:13px;color:var(--mute);white-space:nowrap}.legend{line-height:1.2}.vg{flex-basis:100%;margin:0 0 2px;color:var(--mute);font-size:14px}.vg[hidden]{display:none}.vgb{position:relative;margin:0;padding:0;border:0;background:none;color:var(--skin2);font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.vgb[hidden]{display:none}.vgb::after{content:"";position:absolute;inset:-14px 0}.legend .unk{display:block;white-space:normal}.legend .lgh{color:var(--hint)}.legend .unk[hidden]{display:none}.sw.u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}.sw.n{background:var(--fresh)}.sw.w{background:var(--red);box-shadow:inset 0 0 0 1px var(--skin),inset 0 0 0 3px var(--warn)}.sw{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:3px;vertical-align:-1px}.sw.r{background:radial-gradient(circle,var(--orange) 0 2.4px,var(--red) 3px)}.sw.p{background:var(--pale);margin-left:10px}
+/* design edit 83: the legend starts "SHED's labels:" (the labels are never read as GeckoTerminal's, whose credit stands alone
+   under it); where that and the red entry don't fit one line (under 350 px), it takes its own */
+@media(max-width:349px){.legend .lgh{display:block}}
 .statsv{margin:-14px 0 0;color:var(--mute);font-size:17px;font-variant-numeric:tabular-nums}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
@@ -412,8 +415,9 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 @media(max-width:380px){.tabs button{font-size:13px;padding:4px 7px}}
 /* phone pass item 4 (6 Dec): the period buttons as tall as the other controls (44 px), 8 px apart in their track */
 @media(max-width:640px){.per{gap:8px}.per button{min-height:44px}}
-/* under 510 the legend's red and pale entries (472 px on one line since design edit 61's longer red entry, 429 before) no longer fit beside the page's margins: the pale one takes its own line */
-@media(max-width:509px),(min-width:861px) and (max-width:999px){.legend .lgp{display:block}.legend .sw.p{margin-left:0}}
+/* under 510 the legend's red and pale entries (472 px on one line since design edit 61's longer red entry, 429 before) no longer fit beside the page's margins: the pale one takes its own line
+   (design edit 83: with "SHED's labels:" before them, 567 px: under 550, and from 861 to 1,159) */
+@media(max-width:549px),(min-width:861px) and (max-width:1159px){.legend .lgp{display:block}.legend .sw.p{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button,.tabs button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 </style>
 <script>
@@ -497,7 +501,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span><button class="vgb" id="vgb" type="button" hidden>Back to every launch</button></p><p class="legend"><i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: too young to tell, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
+  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span><button class="vgb" id="vgb" type="button" hidden>Back to every launch</button></p><p class="legend"><span class="lgh">SHED's labels:</span> <i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: too young to tell, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
 </main>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
@@ -3411,6 +3415,8 @@ let lastSV='',lastS='',lastD='',lastV='',lastU='',lastG='',lastW='',lastF='',HOL
 const warnTxt=()=>{let a=0,w=0,nc=0;if(T>=DAYS)for(const t of toks)if((!filter||t.lp.id===filter)&&!Number.isFinite(t.D)&&!t.ny){a++;if(t.warn)w++;else if(!Array.isArray(t.ws))nc++}
  return !a||!w?'Dark edge: shows warning signs':`Dark edge: ${fmt(w)} of ${fmt(a)} trading ${w===1?'shows':'show'} warning signs${nc?` (${fmt(nc)} not checked)`:''}`};
 const unkTxt=()=>{let u=0;for(const t of toks)if((!filter||t.lp.id===filter)&&t.L<=T&&t.unk&&!Number.isFinite(t.D)&&!t.ny)u++;return u?`Red ring: ${fmt(u)} trading, liquidity unknown`:'Red ring: trading, liquidity unknown'};
+// the visit's gecko by name, for the scene's accessible name (design edit 83: no longer a line under the scene)
+const vgAria=()=>{const nm=VISIT_MORPH?VISIT_MORPH.plain:'',lo=nm.charAt(0).toLowerCase()+nm.slice(1);return VISIT_MORPH?`This visit's gecko, ${/^[aeiou]/i.test(lo)?'an':'a'} ${lo},`:"This visit's gecko, the giant day gecko, SHED's own,"};
 const rate=v=>v<1?`${Math.round(v*24)} hours a second`:`${+v.toFixed(1)} ${v===1?'day':'days'} a second`;
 function statMin(){const t0=T,h0=HOLD;T=DAYS;HOLD=false;const e=statText();T=t0;HOLD=h0;const keep=statEl.textContent;statEl.style.minHeight='';statEl.textContent=e;const h=statEl.offsetHeight;statEl.textContent=keep;statEl.style.minHeight=h+'px'}
 function texts(){
@@ -3419,7 +3425,7 @@ function texts(){
  if(WS&&MODE!=='wallet'){const w=warnTxt();if(w!==lastW){$('#lgwn').textContent=w;lastW=w}}
  // "Share this gecko" (design edit 82): fades in as the clock stops and stays, a Replay, a period, a launchpad or a wallet included
  if(lastG!=='on'&&T>=DAYS&&N){$('#gshare').removeAttribute('data-off');lastG='on';SR=null}
- if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MODE==='wallet'&&MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`A gecko clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s+(svTxt()?' '+svTxt():''));lastS=s}
+ if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MODE==='wallet'&&MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`${LPV&&MORPH&&MORPH.lp?'A gecko':vgAria()} clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s+(svTxt()?' '+svTxt():''));lastS=s}
  {const v=svTxt();if(v!==lastSV){const e=$('#statsv');e.textContent=v;e.hidden=!v;lastSV=v;cv.setAttribute('aria-label',cv.getAttribute('aria-label').replace(/ [^.]*judged lasted a [^.]*\.$/,'')+(v?' '+v:''))}}
  // the readout (design edit 27): the date alone while playing (the hour in the last day), the window's end time at the end
  const d=T>=DAYS-1e-9?endTxt():dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
@@ -5157,7 +5163,7 @@ function wFacts(j,list,sample){
 const wst=$('#wstatus'),wact=$('#wact'),demo=$('#demo'),addrEl=$('#addr');
 const short=a=>a.slice(0,4)+'…'+a.slice(-4);
 const OFFLINE='Wallet lookups run on the live site, which checks each token with CoinGecko on its server. Try the sample wallet to see how it looks.';
-function capSrc(){const sm=isSample();$('#srcattr').hidden=sm;$('#lgown').hidden=sm;$('#lgown').textContent=lqAll()?"These labels are SHED's, from CoinGecko and Solana data":"These labels are SHED's, from CoinGecko data";const m=$('#madeup');m.hidden=!sm;
+function capSrc(){const sm=isSample();$('#srcattr').hidden=sm;const m=$('#madeup');m.hidden=!sm;
  m.textContent=MODE==='wallet'?'Made-up sample wallet, not CoinGecko data':'Sample data for the design preview, not CoinGecko data'}
 // keep ({T, playing}): the moment on screen and whether it plays, kept (design edit 70: a launchpad's gecko picked or put back);
 // otherwise the playback starts over. On SHED's launches the scene holds LPV's launches alone, in its gecko (SOLT keeps them all)
@@ -5168,7 +5174,7 @@ function useData(list,days,t0,keep=null){
  alloc();ranks();build();schedule();filter=MODE!=='wallet'&&LPV||null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of document.querySelectorAll('#lps .lp,#lpgs .lpgb'))x.setAttribute('aria-pressed',String(!!filter&&x.dataset.id===filter));lpAria();
  slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny);$('#lgn').hidden=!toks.some(t=>t.ny);
- setLede();capSrc();$('#closer').hidden=MODE==='wallet';lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
+ setLede();capSrc();lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
  srcNote();if(keep){T=Math.min(DAYS,keep.T);p=T>=DAYS?P_END:pOf(T);pX=keep.playing&&!RM?p:Infinity}else{T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity}slider.value=T;if(typeof lpGeckos==='function')setTimeout(lpGeckos,0);if(ZM.z>1||ZM.g||ZM.w){ZM.z=1;ZM.x=ZM.y=0;ZM.g=ZM.w=null;zDrag=null;zUI(true)}resize();playing=keep?keep.playing&&p<P_END:!RM;lastS='';lastD='';lastV='';pileKey='';label();statMin();vgLine()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
@@ -5269,11 +5275,11 @@ demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
 function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=VISIT_MORPH;WCUT=null;$('#wcut').hidden=true;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
 // the wallet check's heading (design edit 16): in a wallet's view the same place checks another
 function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet or token':'Check a wallet or token';$('#wwhat').hidden=w;vgLine()}
-// design edit 58: the visit's gecko named under the scene (not in a wallet's view, which names the wallet's); edit 66: no button,
-// the line says a reload brings another
-// design edit 70: on a launchpad's own gecko the line names it, "Pump.fun's gecko.", with "Back to every launch" (vgb)
-function vgLine(){const nm=VISIT_MORPH?VISIT_MORPH.plain:'',lo=nm.charAt(0).toLowerCase()+nm.slice(1),lv=MODE!=='wallet'&&LPV&&MORPH&&MORPH.lp;$('#vg').hidden=MODE==='wallet';
- $("#vgn").textContent=lv?`${MORPH.plain}. `:VISIT_MORPH?`This visit's gecko: ${/^[aeiou]/i.test(lo)?'an':'a'} ${lo}. Reload for another.`:"This visit's gecko: the giant day gecko, SHED's own. Reload for another.";$('#vgb').hidden=!lv;
+// design edit 70: on a launchpad's own gecko the line under the scene names it, "Pump.fun's gecko.", with "Back to every launch"
+// (vgb). Design edit 83 (atomiquest, 7 Dec): the visit gecko's line (edits 58 and 66) is gone; its name is in the scene's
+// accessible name (vgAria), and a wallet's gecko is named where it was (the wallet check's line)
+function vgLine(){const lv=MODE!=='wallet'&&LPV&&MORPH&&MORPH.lp;$('#vg').hidden=!lv;
+ $("#vgn").textContent=lv?`${MORPH.plain}. `:'';$('#vgb').hidden=!lv;
  // the legend's swatches sit on this gecko's skin (a wallet's view keeps them as they were; a launchpad's gecko, its skin at the hips)
  const lg=$('#vg+.legend').style,sk=lv?MORPH.hip:MODE!=='wallet'&&VISIT_MORPH?VISIT_MORPH.cols:null;
  if(sk){lg.setProperty('--skin',sk[1]);lg.setProperty('--fresh',lv?freshOf(sk[1],{cols:sk}):freshOf(sk[1],VISIT_MORPH))}else{lg.removeProperty('--skin');lg.removeProperty('--fresh')}}
