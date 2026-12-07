@@ -24,9 +24,33 @@ const WSOL = 'So11111111111111111111111111111111111111112';
 const PUMP = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P', DBC = 'dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN';
 const HOUR = 3600e3, DAY = 24 * HOUR, CANDLE = 4 * HOUR, NOW = Date.now();
 
-// the followed case: a mint SHED follows, from the snapshot this deployment ships
+// the followed cases: mints SHED follows, from the snapshot this deployment ships, picked by the snapshot's own verdict
+// (decisions 13 and 14 after edit 74): each gets made-up live data here, and the check must keep the snapshot's history
 const snap = readSnapshotFile(new URL('../data/snapshot.json', import.meta.url).pathname, p => readFileSync(p, 'utf8'), { cards: 'skip' });
-const FOLLOWED_I = Math.floor(snap.tokens.length / 2), FOLLOWED = snap.tokens[FOLLOWED_I].m;
+const SNAP_AT = Date.parse(snap.generated_at), WS = Date.parse(snap.window_start), msOf = d => Math.round(WS + d * DAY);
+const NEVER = 'Never really traded';
+const stateIn = x => (x.D === null ? (x.lq === 'unknown' ? 'liquidity_unknown' : 'still_trading') : x.c === NEVER && SNAP_AT - msOf(x.L) < DAY ? 'too_young' : 'dropped_off');
+const taken = new Set();
+const pick = (pred, by = null) => {
+  const ok = snap.tokens.map((x, i) => [x, i]).filter(([x, i]) => !taken.has(i) && pred(x));
+  if (by) ok.sort((a, b) => by(a[0]) - by(b[0]));
+  const i = ok.length ? ok[0][1] : -1;
+  if (i >= 0) taken.add(i);
+  return i;
+};
+const dropped = x => stateIn(x) === 'dropped_off' && x.c !== NEVER && typeof x.c === 'string';
+const underBar = x => dropped(x) && x.lq === 'chain' && x.r < 5000;
+// dropped off at its 24-hour mark, as $XTEN was (else any drop-off with a reason other than never trading)
+let FOLLOWED_I = pick(x => dropped(x) && / at 24 hours$/.test(x.c) && x.lq !== 'chain');
+if (FOLLOWED_I < 0) FOLLOWED_I = pick(x => dropped(x) && x.lq !== 'chain');
+const FOLLOWED = snap.tokens[FOLLOWED_I].m;
+const F = {
+  alive: pick(x => stateIn(x) === 'still_trading' && msOf(x.L) < SNAP_AT - 2 * DAY, x => x.L),   // the oldest still trading
+  fresh: pick(x => stateIn(x) === 'still_trading', x => -x.L),                                   // the youngest still trading
+  back: pick(x => dropped(x) && x.lq !== 'chain'),
+  rem: pick(underBar),
+  rem2: pick(underBar),
+};
 
 // ---- CoinGecko's shapes ----
 const iso = ms => new Date(ms).toISOString();
@@ -70,9 +94,9 @@ const MINT = {
   RAW.set(curve, raw(PUMP, d, 50e9 + 1500000));
   MINT.tradingCurve = curve;
 }
-// 2. Dropped off (a mint SHED follows): traded $12,000 on its first day, nothing for two days
+// 2. Dropped off (a mint SHED follows, dropped off in the snapshot too): traded $12,000 on its first day, nothing since
 {
-  const m = MINT.dropped, p0 = fake('dropped curve'), born = NOW - 3 * DAY;
+  const m = MINT.dropped, p0 = fake('dropped curve'), born = msOf(snap.tokens[FOLLOWED_I].L);
   const p = pool(p0, 'pump-fun', m, WSOL, 300, 0, born);
   token(m, { name: 'Dropped test', symbol: 'DROP', h24: '0', top: [p], list: [p], chart: candles(born, s => (s < born + DAY ? 2000 : 0)) });
 }
@@ -125,6 +149,81 @@ token(MINT.noPool, { name: 'No pool', symbol: 'NOPOOL', h24: '0', top: [], list:
 // 9. A wallet: a system account with no token accounts and no trades
 const WALLET = fake('a wallet');
 WALLETS.add(WALLET);
+
+// 10. Launches the snapshot holds, with live data that agrees or not (decisions 13 and 14). Their mints are the snapshot's;
+//     everything else is made up. A pool owned by a program SHED doesn't decode can't be read on Solana.
+const ELSEWHERE = fake('a program SHED does not decode');
+const undecoded = (address, size = 600) => RAW.set(address, raw(ELSEWHERE, Buffer.alloc(size)));
+const pumpCurve = (m, sol) => {
+  const curve = pda([Buffer.from('bonding-curve'), unb58(m)], PUMP);
+  const d = Buffer.alloc(49); Buffer.from('17b7f83760d8ac60', 'hex').copy(d, 0); u64(d, 32, sol * 1e9); d[48] = 0;
+  RAW.set(curve, raw(PUMP, d, sol * 1e9 + 1500000));
+  return curve;
+};
+const INFO = { holders: { count: 400, last_updated: iso(NOW - HOUR) }, mint_authority: 'no', freeze_authority: 'no' };
+const TX = { buys: 400, sells: 300, buyers: 150, sellers: 120, unique_traders: 200 };
+// a. still trading in the snapshot, nothing traded since its first day: dropped off by this check
+if (F.alive >= 0) {
+  const x = snap.tokens[F.alive], m = x.m, born = msOf(x.L), p0 = fake('alive then quiet');
+  const p = pool(p0, 'pump-fun', m, WSOL, 300, 0, born);
+  token(m, { name: 'Alive then quiet', symbol: 'AQ', h24: '0', top: [p], list: [p], chart: candles(born, s => (s < born + DAY ? 2000 : 0)) });
+}
+// b. still trading in the snapshot, under the liquidity bar now though $98,900 traded (the fresh Bonk.fun launch QA saw)
+if (F.fresh >= 0) {
+  const x = snap.tokens[F.fresh], m = x.m, born = msOf(x.L), p0 = fake('fresh launch curve');
+  const p = pool(p0, 'letsbonk-fun', m, WSOL, 3200, 98900, born, TX);
+  token(m, { name: 'Fresh test', symbol: 'FRESH', h24: '98900', top: [p], list: [p], chart: candles(born - CANDLE, () => 70000), info: INFO });
+  undecoded(p0); // not read on Solana: CoinGecko's $3,200, under the bar, stands (it can only fail a token)
+}
+// c. dropped off in the snapshot, passing rule B now: 50 SOL on its curve, $12,000 traded
+if (F.back >= 0) {
+  const x = snap.tokens[F.back], m = x.m, born = msOf(x.L), curve = pumpCurve(m, 50);
+  const p = pool(curve, 'pump-fun', m, WSOL, 25000, 12000, born, TX);
+  token(m, { name: 'Back test', symbol: 'BACK', h24: '12000', top: [p], list: [p], chart: candles(born, () => 2000), price: { [WSOL]: '200' }, info: INFO });
+}
+// d. read on Solana under the bar in the snapshot, at the volume bar now and its pool can't be read: the reading stands
+//    while CoinGecko reports under the bar (d), not when it reports the bar or more for its main pool (e)
+for (const [k, cgUsd] of [['rem', 3000], ['rem2', 20000]]) {
+  if (F[k] < 0) continue;
+  const x = snap.tokens[F[k]], m = x.m, born = msOf(x.L), p0 = fake(`remembered ${k}`);
+  const p = pool(p0, 'pump-fun', m, WSOL, cgUsd, 12000, born, TX);
+  token(m, { name: `Remembered ${k}`, symbol: k.toUpperCase(), h24: '12000', top: [p], list: [p], chart: candles(born, () => 2000), info: INFO });
+  undecoded(p0);
+}
+
+// 11. Liquidity unknown because its pools are on exchanges SHED can't read (decision 16): no launchpad, two pools on a
+//     program not decoded ('all'); twenty-one such pools, one more than a check reads ('main'); and a Pump.fun launch whose
+//     curve reads $2,000 beside a pool SHED can't read ('some')
+{
+  const m = fake('two unread pools'), born = NOW - 60 * DAY, a = fake('unread pool a'), b = fake('unread pool b');
+  const pa = pool(a, 'orca', m, WSOL, 4e6, 1.5e6, born, TX), pb = pool(b, 'meteora', m, WSOL, 1e6, 0.5e6, born + DAY, TX);
+  token(m, { name: 'Unread test', symbol: 'UNREAD', h24: '2000000', top: [pa, pb], list: [pa, pb], chart: candles(NOW - 10 * DAY, () => 300000), info: INFO });
+  undecoded(a); undecoded(b);
+  MINT.unreadAll = m;
+}
+{
+  const m = fake('many unread pools'), born = NOW - 60 * DAY;
+  const ps = Array.from({ length: 21 }, (_, i) => { const a = fake(`many unread ${i}`); undecoded(a); return pool(a, 'orca', m, WSOL, 1e6 - i * 1000, 1e5, born + i * HOUR, TX); });
+  token(m, { name: 'Many test', symbol: 'MANY', h24: '2000000', top: ps.slice(0, 3), list: ps.slice(0, 20), chart: candles(NOW - 10 * DAY, () => 300000), info: INFO });
+  // the list's first page holds 20: the 21st pool is known from tokens/multi's top pools only if listed there, so list it there
+  CG.get(m).top = [...ps.slice(0, 3), ps[20]];
+  MINT.unreadMain = m;
+}
+{
+  const m = fake('a curve and an unread pool'), born = NOW - 3 * DAY, curve = pumpCurve(m, 10), b = fake('unread pool c');
+  const pa = pool(curve, 'pump-fun', m, WSOL, 4000, 8000, born, TX), pb = pool(b, 'pumpswap', m, WSOL, 30000, 4000, born + DAY, TX);
+  token(m, { name: 'Some test', symbol: 'SOME', h24: '12000', top: [pa, pb], list: [pa, pb], chart: candles(born, () => 2000), price: { [WSOL]: '200' }, info: INFO });
+  undecoded(b);
+  MINT.unreadSome = m;
+}
+// 12. Dropped off with two days of volume (decision 17): a Pump.fun launch at 16:00 UTC five days ago that traded $3,000
+//     a candle for its first 8 hours and $1,500 for the next 8, across two UTC days, and nothing since
+{
+  const m = fake('two days of volume'), born = Math.floor(NOW / DAY) * DAY - 5 * DAY + 16 * HOUR, p0 = fake('two-day curve');
+  const p = pool(p0, 'pump-fun', m, WSOL, 200, 0, born);
+  token(m, { name: 'Two days test', symbol: 'TWODAY', h24: '0', top: [p], list: [p], chart: candles(born, s => (s < born + 8 * HOUR ? 3000 : s < born + 16 * HOUR ? 1500 : 0)) });
+  MINT.twoDays = m;
+}
 
 // ---- the stand-ins ----
 let cgCalls = 0, keySeen = true;
@@ -211,13 +310,19 @@ async function ask(address) {
   check('trading: 5 CoinGecko calls (token, pools, quote price, candles, info), counted', b.calls === 5 && r.cg === 5, `${b.calls} ${r.cg}`);
   check('trading: not degraded, cached at the edge for 15 minutes', b.degraded === false && /s-maxage=900/.test(r.headers['Cache-Control'] || ''));
 }
-// 2. dropped off, followed
+// 2. dropped off, followed: dropped off in the snapshot too, so its drop-off is the snapshot's (decision 13)
 {
-  const r = await ask(MINT.dropped), b = r.body;
+  const r = await ask(MINT.dropped), b = r.body, x = snap.tokens[FOLLOWED_I];
   check('dropped: state', r.code === 200 && b.state === 'dropped_off', `${r.code} ${b.state}`);
-  check('dropped: the rule\'s drop-off', b.token.D !== null && b.token.c === 'Stalled on the bonding curve' && b.token.v24 === 0, `${b.token.c}`);
+  check('dropped: the snapshot\'s drop-off date, loosening and reason, not the check\'s', b.token.D === msOf(x.D) && b.token.S === msOf(x.S ?? x.D) && b.token.c === x.c && b.drop_off_from === 'snapshot', `${b.token.c} ${b.drop_off_from}`);
+  check('dropped: its launch and marks as the snapshot has them', b.token.L === msOf(x.L) && b.launched.from === 'snapshot' && ['m1', 'm7', 'm30'].every(k => b.token[k] === (x[k] === undefined ? undefined : x[k])));
+  check('dropped: today\'s figures live', b.token.v24 === 0 && b.token.r === 300 && b.token.lq === 'pool');
+  // the stand-in's candles: $2,000 each from the one holding its launch to a day after it; the chart keeps those before D
+  let want = 0;
+  for (let s = Math.floor(msOf(x.L) / CANDLE) * CANDLE; s < msOf(x.L) + DAY; s += CANDLE) if (s < msOf(x.D)) want += 2000;
+  check('dropped: its chart ends at the snapshot\'s drop-off', b.token.v.reduce((a, v) => a + v, 0) === want && b.token.pk === Math.max(...b.token.v), `${JSON.stringify(b.token.v)} ${want}`);
   check('dropped: no warning signs (trading tokens only)', b.signs === null && !('ws' in b.token));
-  check('dropped: followed, with its row in the snapshot', b.followed?.in_snapshot === true && b.followed.i === FOLLOWED_I && b.followed.f === snap.tokens[FOLLOWED_I].f && b.followed.snapshot_at === snap.generated_at);
+  check('dropped: followed, with its row and verdict in the snapshot', b.followed?.in_snapshot === true && b.followed.i === FOLLOWED_I && b.followed.f === x.f && b.followed.snapshot_at === snap.generated_at && b.followed.state === 'dropped_off');
   check('dropped: 3 CoinGecko calls (token, pools, candles)', b.calls === 3 && r.cg === 3, `${b.calls}`);
 }
 // 3. too young
@@ -258,6 +363,54 @@ async function ask(address) {
   const r = await ask(MINT.rpcDown), b = r.body;
   check('rpc down: a token by CoinGecko', r.code === 200 && b.kind === 'token' && b.kind_from === 'coingecko' && b.token_program === null && b.state === 'dropped_off', `${r.code} ${b.kind_from}`);
   check('rpc down: tokens/multi asked once', b.calls === 3, `${b.calls}`);
+}
+// 10. launches the snapshot holds, live and snapshot agreeing or not (decisions 13 and 14)
+if (F.alive >= 0) {
+  const r = await ask(snap.tokens[F.alive].m), b = r.body;
+  check('alive then quiet: dropped off by this check, the snapshot had it trading', b.state === 'dropped_off' && b.followed?.state === 'still_trading' && b.drop_off_from === 'check', `${b.state} ${b.followed?.state}`);
+  check('alive then quiet: never dated before the snapshot that counted it as trading', b.token.D === SNAP_AT && b.token.S <= b.token.D, `${b.token.D - SNAP_AT}`);
+  check('alive then quiet: 3 calls', b.calls === 3, `${b.calls}`);
+} else console.log('skipped: the snapshot has no launch still trading two days after launch');
+if (F.fresh >= 0) {
+  const r = await ask(snap.tokens[F.fresh].m), b = r.body;
+  check('fresh: under the liquidity bar now, dated at the check; the snapshot had it trading', b.state === 'dropped_off' && b.followed?.state === 'still_trading' && b.token.D === Date.parse(b.generated_at) && b.token.c === 'Main pool under $5,000 of liquidity' && b.token.v24 === 98900, `${b.state} ${b.token.c}`);
+  check('fresh: 3 or 4 calls', b.calls >= 3 && b.calls <= 4, `${b.calls}`);
+} else console.log('skipped: the snapshot has no launch still trading');
+if (F.back >= 0) {
+  const r = await ask(snap.tokens[F.back].m), b = r.body;
+  check('back: passes rule B now, so still trading; the snapshot had it dropped off', b.state === 'still_trading' && b.token.D === null && b.token.c === null && b.followed?.state === 'dropped_off' && b.drop_off_from === null, `${b.state} ${b.followed?.state}`);
+  check('back: its launch from the snapshot, its figures live', b.token.L === msOf(snap.tokens[F.back].L) && b.token.r === 10000 && b.token.lq === 'chain' && b.calls === 5, `${b.calls}`);
+}
+if (F.rem >= 0) {
+  const r = await ask(snap.tokens[F.rem].m), b = r.body, x = snap.tokens[F.rem];
+  check('remembered: a failed read keeps the snapshot\'s reading under the bar (CoinGecko under the bar too)', b.state === 'dropped_off' && b.token.lq === 'chain' && b.token.r === x.r && b.liquidity.remembered_at === snap.generated_at && b.token.lqm === snap.generated_at, `${b.state} ${b.token.lq} ${b.token.r}`);
+  check('remembered: the snapshot\'s drop-off and reason', b.token.D === msOf(x.D) && b.token.c === x.c && b.drop_off_from === 'snapshot' && !b.liquidity.unreadable, `${b.token.c}`);
+  check('remembered: 3 calls', b.calls === 3, `${b.calls}`);
+}
+if (F.rem2 >= 0) {
+  const r = await ask(snap.tokens[F.rem2].m), b = r.body;
+  check('remembered, CoinGecko at the bar: not kept, liquidity unknown; the snapshot had it dropped off', b.state === 'liquidity_unknown' && b.token.lq === 'unknown' && b.followed?.state === 'dropped_off' && b.token.D === null, `${b.state}`);
+  check('remembered, CoinGecko at the bar: its one pool is on an exchange SHED can\'t read', b.liquidity.unreadable === 'all' && b.calls === 4, `${b.liquidity.unreadable} ${b.calls}`);
+}
+// 11. why liquidity is unknown (decision 16)
+{
+  const r = await ask(MINT.unreadAll), b = r.body;
+  check('unread, all: liquidity unknown, its pools on exchanges SHED can\'t read', b.state === 'liquidity_unknown' && b.liquidity.unreadable === 'all' && /program not decoded/.test(b.liquidity.why || ''), JSON.stringify(b.liquidity));
+  check('unread, all: no launchpad, first pool', b.launchpad === null && b.launched.from === 'first_pool' && b.followed?.in_snapshot === false && !b.followed.state);
+  check('unread, all: 6 calls (token, pools, candles, two pools\' candles, info)', b.calls === 6, `${b.calls}`);
+  const r2 = await ask(MINT.unreadMain), b2 = r2.body;
+  check('unread, main: twenty-one pools, none of the twenty read could be', b2.state === 'liquidity_unknown' && b2.liquidity.unreadable === 'main', JSON.stringify(b2.liquidity));
+  check('unread, main: at most 9 calls', b2.calls <= 9, `${b2.calls}`);
+  const r3 = await ask(MINT.unreadSome), b3 = r3.body;
+  check('unread, some: its curve read under the bar, its other pool unread', b3.state === 'liquidity_unknown' && b3.liquidity.unreadable === 'some', JSON.stringify(b3.liquidity));
+  check('unread, some: 7 calls', b3.calls === 7, `${b3.calls}`);
+  const r4 = await ask(MINT.unknownLiq);
+  check('unknown for another reason (a check on its curve failed): no exchange reason', r4.body.state === 'liquidity_unknown' && !r4.body.liquidity.unreadable, JSON.stringify(r4.body.liquidity));
+}
+// 12. two days of volume (decision 17): the reply carries both days for the card's chart
+{
+  const r = await ask(MINT.twoDays), b = r.body;
+  check('two days: dropped off, with two days of volume', b.state === 'dropped_off' && b.token.v.length === 2 && b.token.v[0] === 6000 && b.token.v[1] === 3000 && b.followed?.in_snapshot === false && b.drop_off_from === 'check', JSON.stringify(b.token.v));
 }
 // 9. a wallet
 {

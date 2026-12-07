@@ -572,12 +572,15 @@ const poolList = (t, ctx, until) => (t.poolsP ??= cg(ctx, 'token pools', `/oncha
 const chainBlank = () => ({ at_volume_bar: 0, asked: 0, read: 0, read_on_curve: 0, failed: 0, not_asked: 0, coingecko_under_bar: 0, unknown: 0, unknown_unpriced_curve: 0, rpc_calls: 0 });
 const atVolumeBar = t => !(Number.isFinite(t.vol24) && t.vol24 < RULES.volume_24h_usd);
 // One token judged from its read (or the lack of one); t.liqCg keeps CoinGecko's figure whatever the rule uses.
+// t.last: a reading SHED remembers, only in a token check of a launch the snapshot holds read under the bar (checkToken,
+// decision 13; the script's rule, judgeLiquidity 3a); a wallet's tokens have none. t.chainRead keeps the read itself, for
+// why liquidity is unknown (unreadableOf).
 function chainJudge(t, read, run) {
   const R = RULES.alive_reserve_usd;
   if (!Number.isFinite(t.liqCg)) t.liqCg = t.liq;
-  const j = judgeLiquidity({ reported: t.liqCg, read, mainPool: t.main, unknownBelow: RULES.liquidity_unknown_below_usd, bar: R });
-  t.lq = j.lq; t.liq = j.liq; if (j.lqw) t.lqw = j.lqw; t.chainJudged = true;
-  if (!read.ok) { if (j.lq === 'pool') run.coingecko_under_bar++; else { run.unknown++; if (read.unpriced_curve === true) run.unknown_unpriced_curve++; } }
+  const j = judgeLiquidity({ reported: t.liqCg, read, last: t.last, mainPool: t.main, unknownBelow: RULES.liquidity_unknown_below_usd, bar: R });
+  t.lq = j.lq; t.liq = j.liq; if (j.lqw) t.lqw = j.lqw; if (j.lqm) t.lqm = j.lqm; t.chainJudged = true; t.chainRead = read;
+  if (!read.ok) { if (j.lq === 'pool') run.coingecko_under_bar++; else if (j.lq === 'chain') run.remembered = (run.remembered || 0) + 1; else { run.unknown++; if (read.unpriced_curve === true) run.unknown_unpriced_curve++; } }
   else if (read.state === 'curve') run.read_on_curve++;
   // stopped on liquidity: a reading, or a CoinGecko figure that stands, under the bar; whatever it traded
   t.stoppedNow = (j.lq !== 'unknown' && j.liq < R) || (Number.isFinite(t.vol24) && t.vol24 < RULES.volume_24h_usd);
@@ -730,7 +733,7 @@ async function judge(t, ctx, now) {
 
   let res = '4h', death = alive ? null : Math.min(now, Math.max(created + HOUR, m.q !== null ? m.q + CANDLE : created + HOUR));
   let days = null; // [[day start ms, { v, h, c }]] when the 4-hour candles don't reach back far enough
-  if (!alive && truncated && m.q === null) {
+  if (!alive && !t.keep && truncated && m.q === null) {
     const dj = await ohlcv('token', t.mint, 1000, false);
     if (dj === null) return null;
     const d = dj?.data?.attributes?.ohlcv_list;
@@ -741,11 +744,17 @@ async function judge(t, ctx, now) {
       res = '1d';
     }
   }
+  // A token check of a launch the snapshot holds (checkToken, decision 13, 7 Dec): a drop-off the snapshot already has keeps
+  // its date, its loosening and its reason, since a drop-off keeps the date it was first seen; a launch the snapshot counted
+  // as trading that has stopped since is never dated before that sample, as the script dates it (tradeDeath: never before
+  // the last run that counted it as still trading). The chart, the peak and the figures are this check's.
+  if (!alive && t.keep) death = t.keep.D;
+  else if (!alive && Number.isFinite(t.lastAlive)) death = Math.max(death, Math.min(now, t.lastAlive));
   const life = series.filter(([ts]) => death === null || ts < death);
   const peak4 = Math.max(0, ...life.map(([, x]) => x.v));
   const bar = Math.max(LOOSE.min_candle_usd, LOOSE.share_of_peak * peak4);
   const lastStrong = life.filter(([, x]) => x.v >= bar).pop();
-  const loose = alive ? null : !lastStrong ? created : Math.min(death, Math.max(created, lastStrong[0] + CANDLE));
+  const loose = alive ? null : t.keep ? Math.min(death, t.keep.S) : !lastStrong ? created : Math.min(death, Math.max(created, lastStrong[0] + CANDLE));
   const maxHigh = Math.max(0, ...life.map(([, x]) => x.h));
   const lastClose = life.length ? life[life.length - 1][1].c : 0;
   // Daily volumes for the card ("peak daily volume") and its sparkline: the 4-hour candles summed by UTC day.
@@ -759,12 +768,13 @@ async function judge(t, ctx, now) {
   return {
     s: t.symbol || '', n: t.name || t.symbol || '', m: t.mint, lp: t.lp, p: t.main, ...(t.mainName ? { pn: t.mainName } : {}),
     L: created, D: death, S: loose,
-    c: alive ? null : v24 >= V ? `${t.lq === 'pool' ? 'Main pool' : 'Pools'} under $${RULES.alive_reserve_usd.toLocaleString('en-US')} of liquidity` // "Pools": lq chain, SHED's reading on Solana
+    c: alive ? null : t.keep ? t.keep.c : v24 >= V ? `${t.lq === 'pool' ? 'Main pool' : 'Pools'} under $${RULES.alive_reserve_usd.toLocaleString('en-US')} of liquidity` // "Pools": lq chain, SHED's reading on Solana
       : (res === '4h' ? m.q === null : !days.some(([, x]) => x.v >= V)) ? 'Never really traded' : !leftCurve ? 'Stalled on the bonding curve'
       : maxHigh > 0 && lastClose / maxHigh < 0.05 ? 'Price fell over 95%' : 'Trading dried up',
     // r: the liquidity rule B used (lq pool: CoinGecko's; lq chain: read on Solana by SHED); with lq unknown,
     // CoinGecko's figure under the threshold, which the rule does not use. lqw: why the read on Solana failed.
     pk: Math.round(Math.max(0, ...daily)), r: Math.round(Number.isFinite(t.liq) ? t.liq : 0), lq: t.lq, ...(t.lqw ? { lqw: t.lqw } : {}),
+    ...(Number.isFinite(t.lqm) ? { lqm: new Date(t.lqm).toISOString() } : {}), // when a remembered reading was made (t.last)
     v: daily.slice(-48).map(Math.round),
     v24: Math.round(v24),
     res,
@@ -808,8 +818,23 @@ async function judge(t, ctx, now) {
 //   too_young          never had 24 hours at the bar (c 'Never really traded') and under a day old at the check
 //   dropped_off        anything else
 // followed: whether the token is one of the launches SHED follows, in data/snapshot.json of this deployment (the same
-// file the page loads), with its row there (i) and f (1 followed from birth, 2 backfilled). The registry
-// (data/registry.json) isn't deployed; a launch in it but not in the snapshot (outside the hourly sample) isn't shown.
+// file the page loads), with its row there (i), f (1 followed from birth, 2 backfilled) and state, the snapshot's own
+// verdict at its generated_at (snapshot_at), named as above. The registry (data/registry.json) isn't deployed; a launch
+// in it but not in the snapshot (outside the hourly sample) isn't shown.
+//
+// A launch the snapshot holds (decisions 13 and 14 after edit 74, 7 Dec): only today's state, its figures (volume,
+// liquidity, the chart) and its warning signs are live; its history is the snapshot's, so the check and the scene agree:
+//   - its launch time (L) and its tests at the 24-hour, 7-day and 30-day marks (m1, m7, m30);
+//   - dropped off in the snapshot and still not trading by this check: the snapshot's drop-off date, loosening and reason
+//     (D, S, c), since a drop-off keeps the date it was first seen (drop_off_from 'snapshot');
+//   - trading in the snapshot (still trading or liquidity unknown) and stopped now: dated by this check, never before the
+//     snapshot (the script's rule: never before the last run that counted it as still trading);
+//   - read on Solana under the bar in the snapshot and its read fails now: that reading stands, as the script keeps a
+//     reading it remembers (judgeLiquidity 3a; without the pool it was made on, only while CoinGecko reports under the bar);
+//   - dropped off in the snapshot but passing rule B now: still trading. The script judges rule B afresh on every run and
+//     counts such a launch as still trading again (finalize; "still trading again" in --rejudge), so the gecko catches up
+//     at the next refresh; the first-seen date belongs to a drop-off that still stands. The page says when the live state
+//     differs from the snapshot's (followed.state).
 
 const NEVER_TRADED = 'Never really traded';
 const GT_POOL = 'https://www.geckoterminal.com/solana/pools/';
@@ -868,7 +893,7 @@ async function addressKind(address, ctx) {
 // The deployment's own snapshot (vercel.json includes data/snapshot.json with this function): mint -> its row, read
 // once per server instance. null when it can't be read (followed is then null: unknown).
 let follow;
-function followedOf(mint) {
+function snapshotRow(mint) {
   if (follow === undefined) {
     follow = null;
     const paths = [];
@@ -878,14 +903,56 @@ function followedOf(mint) {
       try {
         const s = unpackSnapshot(JSON.parse(readFileSync(p, 'utf8')));
         if (!Array.isArray(s.tokens)) continue;
-        follow = { at: s.generated_at ?? null, rows: new Map(s.tokens.map((x, i) => [x.m, { i, f: x.f }])) };
+        follow = { at: s.generated_at ?? null, atMs: Date.parse(s.generated_at), ws: Date.parse(s.window_start), rows: new Map(s.tokens.map((x, i) => [x.m, { i, x }])) };
         break;
       } catch { /* next path */ }
     }
   }
   if (!follow) return null;
-  const x = follow.rows.get(mint);
-  return x ? { in_snapshot: true, i: x.i, f: x.f, snapshot_at: follow.at } : { in_snapshot: false, snapshot_at: follow.at };
+  return { snap: follow, row: follow.rows.get(mint) || null };
+}
+// The snapshot's verdict on one of its tokens at its generated_at, as the page reads it at the end of the scene
+// (index.html: notYet, and D null with lq unknown); null where its times can't be read.
+function snapshotState(x, snap) {
+  if (!Number.isFinite(snap.atMs) || !Number.isFinite(snap.ws) || !Number.isFinite(x.L)) return null;
+  if (x.D === null) return x.lq === 'unknown' ? 'liquidity_unknown' : 'still_trading';
+  return x.c === NEVER_TRADED && snap.atMs - (snap.ws + x.L * DAY) < DAY ? 'too_young' : 'dropped_off';
+}
+function followedOf(mint) {
+  const f = snapshotRow(mint);
+  if (!f) return null;
+  if (!f.row) return { in_snapshot: false, snapshot_at: f.snap.at };
+  const { i, x } = f.row, state = snapshotState(x, f.snap);
+  return { in_snapshot: true, i, f: x.f, snapshot_at: f.snap.at, ...(state ? { state } : {}) };
+}
+// What a check takes from the snapshot for a launch it holds (see above), set on the token before it is judged: hist
+// (L, the marks), keep (a drop-off that stands: D, S, c), lastAlive (the sample that counted it as trading) and last (a
+// reading under the bar). Times in ms, from the snapshot's days after window_start (to 0.0001 day).
+function fromSnapshot(t, mint) {
+  const f = snapshotRow(mint);
+  if (!f?.row) return;
+  const { x } = f.row, { snap } = f, state = snapshotState(x, snap);
+  if (!state) return;
+  const ms = d => Math.round(snap.ws + d * DAY);
+  t.hist = { L: ms(x.L), ...Object.fromEntries(['m1', 'm7', 'm30'].filter(k => x[k] === 1 || x[k] === 0 || x[k] === -1).map(k => [k, x[k]])) };
+  if (state === 'dropped_off' && Number.isFinite(x.D) && typeof x.c === 'string') t.keep = { D: ms(x.D), S: ms(Number.isFinite(x.S) ? x.S : x.D), c: x.c };
+  else if (x.D === null) t.lastAlive = snap.atMs;
+  if (x.lq === 'chain' && Number.isFinite(x.r) && x.r >= 0 && x.r < RULES.alive_reserve_usd) {
+    const at = typeof x.lqm === 'string' ? Date.parse(x.lqm) : snap.atMs;
+    if (Number.isFinite(at)) t.last = { usd: x.r, at };
+  }
+}
+// Why liquidity is unknown, where the reason is the exchanges (decision 16 after edit 74): every pool that failed is on a
+// program SHED doesn't decode (lib/onchain-liquidity.js: "program not decoded"), apart from pools past the read's limit.
+// 'all': none of its pools could be read; 'main': none of those read first (its main pool and its listed pools, CoinGecko's
+// order) could, and more were left unread; 'some': others were read, under the bar. null for any other reason (a failed
+// call, a curve whose quote token has no price, a check on an account that failed, a read not made).
+function unreadableOf(read) {
+  if (!read || read.ok || read.unpriced_curve === true) return null;
+  const parts = String(read.reason || '').split('; ');
+  const nd = p => /^program not decoded \(/.test(p), more = p => /^more than \d+ pools known, the rest not read$/.test(p);
+  if (!parts.some(nd) || !parts.every(p => nd(p) || more(p))) return null;
+  return read.pools_read > 0 ? 'some' : parts.some(more) ? 'main' : 'all';
 }
 
 // The state's name from a judged token (as the page reads it; see above).
@@ -962,6 +1029,7 @@ async function checkToken(mint, ctx, what) {
     // its pool list, already read (poolList() reuses it); a failed read is asked again by judge()
     poolsP: list === null ? undefined : Promise.resolve(list),
   };
+  fromSnapshot(t, mint); // a launch the snapshot holds: its history from there (decision 13)
   ctx.timing.lookup_ms = Date.now() - ctx.t0;
 
   // liquidity read on Solana when its own 24-hour volume may be at the bar, then its candles (as a wallet's tokens)
@@ -973,6 +1041,8 @@ async function checkToken(mint, ctx, what) {
   const r = await judge(t, ctx, now);
   if (!r) return fail(502, { ...TOKEN_ERRORS.unreadable(mint), ...(Object.keys(ctx.failed).length ? { failed: ctx.failed } : {}) });
   if (r.lq === 'chain' && Number.isFinite(t.liqCg)) r.rg = Math.round(t.liqCg); // CoinGecko's figure beside SHED's reading, as the snapshot's rg
+  if (t.hist) { const { L, ...marks } = t.hist; r.L = L; Object.assign(r, marks); } // its launch and its marks, as the snapshot has them
+  const unreadable = r.lq === 'unknown' ? unreadableOf(t.chainRead) : null;
   ctx.timing.judged_ms = Date.now() - ctx.t0;
 
   // warning signs, for a token trading now (still trading or liquidity unknown), as the scene's: its mint account on
@@ -1011,13 +1081,16 @@ async function checkToken(mint, ctx, what) {
     state: stateOf(r, now),         // still_trading, liquidity_unknown, too_young or dropped_off (SHED's labels)
     token: r,                       // the card: a snapshot token's fields, with L, D and S in ms (as a wallet's tokens)
     launchpad: lpOut,               // null: not a launchpad launch SHED covers (still judged)
-    launched: { at: r.L, from: t.judgedLaunchPool ? 'launch_pool' : 'first_pool' },
+    // from 'snapshot' for a launch the snapshot holds; 'first_pool' (not a launchpad launch SHED covers) is only the earliest
+    // pool on CoinGecko's first page, so the page shows no date or age for it (decision 15)
+    launched: { at: r.L, from: t.hist ? 'snapshot' : t.judgedLaunchPool ? 'launch_pool' : 'first_pool' },
+    drop_off_from: r.D === null ? null : t.keep ? 'snapshot' : 'check', // decision 13: a drop-off the snapshot has keeps its date and reason
     main_pool: r.p ? {
       address: r.p, dex: dexOf(mainObj) || null,
       ...(typeof mainObj?.attributes?.name === 'string' ? { name: mainObj.attributes.name.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 80) } : {}),
       url: GT_POOL + r.p + UTM,
     } : null,
-    liquidity: { usd: r.r, source: r.lq === 'chain' ? 'solana' : r.lq === 'pool' ? 'coingecko' : 'unknown', ...(r.lqw ? { why: r.lqw } : {}), ...(Number.isFinite(r.rg) ? { coingecko_usd: r.rg } : {}) },
+    liquidity: { usd: r.r, source: r.lq === 'chain' ? 'solana' : r.lq === 'pool' ? 'coingecko' : 'unknown', ...(r.lqw ? { why: r.lqw } : {}), ...(unreadable ? { unreadable } : {}), ...(r.lqm ? { remembered_at: r.lqm } : {}), ...(Number.isFinite(r.rg) ? { coingecko_usd: r.rg } : {}) },
     signs: r.D === null ? { checked: Array.isArray(r.ws), met: r.ws || [], unmeasured: r.wu || [], ...signsRead } : null,
     followed: followedOf(mint),
     onchain,

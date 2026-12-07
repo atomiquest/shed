@@ -3548,39 +3548,46 @@ function drawCard(t,logo){cwStart();
   l2=miss?`CoinGecko's ${res} candles miss most of its trading`:W8?`Daily volume${n>=48?', last 48 days it traded':''}${pv>0?`, peak ${money(pv)}`:''}`:n<48?`4-hour volume${pv>0?`, peak ${money(pv)}`:''}`:`Trading volume${pv>0?`, 4-hour peak ${money(pv)}`:''}`}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Liquidity, peak ${money(pk)} on day ${Math.floor(pa)+1}`}
  // design edit 54 (6 Dec): with fewer than three candles the chart would be one wide flat block, so the card draws none and
- // gives the peak in words in the text's stack (or the candles' gap, where they miss most of its trading)
- const noCh=!!t.series&&t.series.length<3,lpk=!noCh?'':miss?l2:pv>0?`Peak ${res} volume ${money(pv)}`:'';
+ // gives the peak in words in the text's stack (or the candles' gap, where they miss most of its trading). Daily volume (a
+ // checked token's or a wallet's) draws from two days: two days are a slope, and the card's right half was left empty
+ // (decision 17 after edit 74)
+ const noCh=!!t.series&&t.series.length<(W8?2:3),lpk=!noCh?'':miss?l2:pv>0?`Peak ${res} volume ${money(pv)}`:'';
  const pkd=pk;pk=pk||1;const nq=pts.length-1;
  // one line per fact: the launch, the status, then trading and liquidity now. Whose liquidity figure it is, in a short mark: the
  // footer says "reads on Solana", so SHED's own read says "on Solana" only where the footer doesn't (data-analyst, 6 Dec)
  const rd=`SHED's read${lqAll()?'':' on Solana'}`,src=t.lq==='chain'?` (${rd})`:t.lq==='pool'?' (CoinGecko)':'',
   l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,
-  l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}`:t.ck!=null?ckTxt(t.cause,t.ck,dms):/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${lc1(t.cause.replace(/ at .*$/,''))}`:`Dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${lc1(t.cause).replace(/^pools under (\$[\d,]+ at )/,'pools still under $1')}`)
-   :ny?`Too young to tell: ${nyAge(a)} old`:t.unk?`Trading after ${ageStr(a)}, liquidity unknown`:`Still trading after ${ageStr(a)}`,
+  na=noAge(t),// a checked token from no launchpad SHED covers: no age (decision 15); when it dropped off is a date
+  l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}`:t.ck!=null?ckTxt(t.cause,t.ck,dms):na?`Dropped off on ${dstr(t.D)}: ${lc1(t.cause)}`:/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${lc1(t.cause.replace(/ at .*$/,''))}`:`Dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${lc1(t.cause).replace(/^pools under (\$[\d,]+ at )/,'pools still under $1')}`)
+   :ny?(na?'Too young to tell: its pools are under a day old':`Too young to tell: ${nyAge(a)} old`):t.unk?(na?'Trading, liquidity unknown':`Trading after ${ageStr(a)}, liquidity unknown`):na?'Still trading':`Still trading after ${ageStr(a)}`,
   l5=!t.series?(dd?'':`Liquidity now: ${money(liq(t,a))}`)
    :!dd?(t.v24!=null?`${money(t.v24)} traded in 24 hours${t.unk?'':`, ${money(t.reserve)} liquidity now${src}`}`:t.unk?'':`Liquidity now: ${money(t.reserve)}${src}`)
-   :t.lq==='chain'&&!NEVER(t)?`${money(t.reserve)} liquidity ${t.lqm?`(${rd}, ${dayOf(t.lqm)})`:`now (${rd})`}`:'';
+   :t.lq==='chain'&&!NEVER(t)?`${money(t.reserve)} liquidity ${t.lqm?`(${rd}, ${dayOf(t.lqm)})`:`now (${rd})`}`:'',
+  // why its liquidity is unknown, where it's the exchanges (decision 16): one quiet line under the figures; with it the warning
+  // signs take one row (the caption and the card's text carry them all)
+  lw=!dd&&t.unk&&t.chk&&t.chk.lqx?(s=>s.charAt(0).toUpperCase()+s.slice(1))(CKX[t.chk.lqx]):'';
  // warning signs in the picture, only when a sign is met: at most two rows. Whole signs to a row where they fit; a sign longer
  // than a row breaks between words. Signs that still don't fit are counted at the end ("and 2 more"), never dropped unsaid. A
  // row up to 3% over its width still counts as fitting: fillText's width limit narrows it that little. The authority line is
  // tried at shorter lengths (signLines' room: its first parts, then "and N more settings") until the signs fit; the caption and
  // the card's text carry every part. The fee facts live in How we count, and an unmeasured holder count in the card's text
  const ho=!dd&&MODE!=='wallet'&&!Number.isFinite(t.D)?holdOff(t):'',sg=!dd&&t.warn&&MODE!=='wallet',WF='px Figtree, sans-serif',WSZ=22,WHD='Warning signs: ';
- let sl=[],wr=[],wlAll=null;
+ let sl=[],wr=[],wlAll=null;const wmax=lw?1:2;
  for(const room of sg?[999,110,90,70,50,30,0,-1]:[999]){sl=sg?signLines(t,true,room):[];wlAll=wlAll||sl;wr=[];let rows=0;
  if(sl.length){c.font=`600 ${WSZ}${WF}`;const hw=c.measureText(WHD).width;c.font=`500 ${WSZ}${WF}`;const fits=(x,q)=>c.measureText(x).width<=(640-(q?0:hw))*1.03,
    lay=(items,sep)=>{const r=[''];for(const x of items){const q=r.length-1,cand=r[q]?r[q]+sep+x:x;if(fits(cand,q))r[q]=cand;else if(sep!==' '&&!fits(x,q+1))return null;else r.push(x)}return r};
   for(let n=sl.length;n>0;n--){const cut=sl.length-n,items=cut?[...sl.slice(0,n),`and ${fmt(cut)} more`]:sl.slice(0,n);
-   wr=lay(items,' · ');if(!wr||wr.length>2||!wr[0])wr=lay(items.join(' · ').split(' '),' ').map(x=>x.replace(/^· | ·$/g,''));if(wr.length<=2)break}
-  rows=wr.length;wr=wr.slice(0,2)}
- if(rows<=2)break}
+   wr=lay(items,' · ');if(!wr||wr.length>wmax||!wr[0])wr=lay(items.join(' · ').split(' '),' ').map(x=>x.replace(/^· | ·$/g,''));if(wr.length<=wmax)break}
+  rows=wr.length;wr=wr.slice(0,wmax)}
+ if(rows<=wmax)break}
  // laid out from the name down; the chart takes the room left above its base line (up to 120 px), never less than 56
- const yl1=298,yl3=yl1+44,yl5=yl3+40,ys=(l5?yl5:yl3)+36,last=wr.length?ys+28*(wr.length-1):l5?yl5:yl3;
+ const yl1=298,yl3=yl1+44,yl5=yl3+40,ylw=(l5?yl5:yl3)+34,ys=(lw?ylw:l5?yl5:yl3)+36,last=wr.length?ys+28*(wr.length-1):lw?ylw:l5?yl5:yl3;
  // each line at the largest whole size that fits, a line up to 3% over its width counting as fitting (fillText narrows it)
  const fit1=(s,size,wt)=>{let z=size;do{c.font=`${wt} ${z}px Figtree, sans-serif`}while(c.measureText(s).width>640*1.03&&--z>14)};
  {const l=t.lp.none?chkL1(t):l1;c.fillStyle=P.ink;fit1(l,30,500);c.fillText(l,500,yl1,640)}
  c.fillStyle=pl?P.shed:P.skinLight;fit1(l3,30,600);c.fillText(l3,500,yl3,640);
  if(l5){c.fillStyle=P.ink;fit1(l5,26,500);c.fillText(l5,500,yl5,640)}
+ if(lw){c.fillStyle=P.mute;fit1(lw,22,500);c.fillText(lw,500,ylw,640)}
  // the label in ink, the facts quieter beside it
  if(wr.length){c.font=`600 ${WSZ}${WF}`;c.fillStyle=P.ink;const hw=c.measureText(WHD).width;c.fillText(WHD,500,ys);c.font=`500 ${WSZ}${WF}`;c.fillStyle=P.mute;
   wr.forEach((r,q)=>c.fillText(r,q?500:500+hw,ys+q*28,q?640:640-hw))}
@@ -3602,7 +3609,8 @@ function drawCard(t,logo){cwStart();
   unp=t.unk&&/(^|; )[^;]+: no quote price/.test(t.lqw||''),
   lqS=unp?"SHED got no price from CoinGecko for the token its bonding curve is quoted in, so it can't put a dollar figure on the curve":lqN?'SHED did not get to read its liquidity on Solana':'SHED could not read its liquidity on Solana',
   // why liquidity is unknown or CoinGecko's, in the card's text only (the post stays short); "did not get to read" where no read was tried (lqw "not read: ...")
-  lqx=dd||isSample()?'':t.unk?(!lqAll()?(Number.isFinite(lqU)?` CoinGecko reports under $${fmt(lqU)} for its main pool${t.lqw?`, and ${lqS.replace(' its liquidity',' it')}`:''}.`:''):t.lqw?(Number.isFinite(lqU)&&t.reserve>=lqU?` ${lqS}; CoinGecko reports ${money(t.reserve)} for its main pool, a figure SHED does not use until it has checked it.`:` ${lqS}${Number.isFinite(lqU)?`, and CoinGecko reports under $${fmt(lqU)} for its main pool`:''}.`):''):lqAll()&&t.lq==='pool'&&t.lqw?` Its liquidity figure is CoinGecko's; SHED ${lqN?'did not get to check':'could not check'} it on Solana.`:'',
+  lqn=!!(t.chk&&t.chk.lqx),
+  lqx=dd||isSample()?'':t.unk&&lqn&&lqAll()?(Number.isFinite(lqU)&&t.reserve>=lqU?` CoinGecko reports ${money(t.reserve)} for its main pool, a figure SHED does not use until it has checked it.`:Number.isFinite(lqU)?` CoinGecko reports under $${fmt(lqU)} for its main pool.`:''):t.unk?(!lqAll()?(Number.isFinite(lqU)?` CoinGecko reports under $${fmt(lqU)} for its main pool${t.lqw?`, and ${lqS.replace(' its liquidity',' it')}`:''}.`:''):t.lqw?(Number.isFinite(lqU)&&t.reserve>=lqU?` ${lqS}; CoinGecko reports ${money(t.reserve)} for its main pool, a figure SHED does not use until it has checked it.`:` ${lqS}${Number.isFinite(lqU)?`, and CoinGecko reports under $${fmt(lqU)} for its main pool`:''}.`):''):lqAll()&&t.lq==='pool'&&t.lqw?` Its liquidity figure is CoinGecko's; SHED ${lqN?'did not get to check':'could not check'} it on Solana.`:'',
   // a token trading now that failed a mark: off the picture (beside "Still trading" it read as a contradiction), kept here (data-analyst, 6 Dec)
   fn=!dd&&!ny&&!isSample()?failN(t):null,nd=fn===1?'24-hour':`${fn}-day`;
  cardTxt=(t.chk?chkSay(t,dd,a,false):tokenLine(t,dd,a,false))
@@ -3745,26 +3753,42 @@ async function openCard(i){cur=i;CARD='token';CHK=null;CKM=null;dlg.setAttribute
    the scene at the end of its playback, in a period and on a gecko that hold it, as a ?t= link opens it */
 let CHK=null,CKM=null,CKI=-1,CKK=null,CKT=-9;
 const NOLP={id:'',name:'',none:true},tNow=t=>t.now??DAYS,chkOut=t=>!!t.chk&&!t.chk.inAll;
+// A launch SHED follows takes its drop-off date and reason from the snapshot (decision 13 after edit 74: the server sends them,
+// drop_off_from 'snapshot'); where the live state differs from the snapshot's (followed.state, at followed.snapshot_at) the note
+// under the card says so (was; decision 14). lqx: why its liquidity is unknown, where it's the exchanges (liquidity.unreadable;
+// decision 16)
+const CKS={still_trading:'it was still trading',liquidity_unknown:'it was trading with liquidity unknown',too_young:'it was too young to tell',dropped_off:'it had dropped off'},
+ CKX={all:"its pools are on exchanges SHED can't read",main:"its main pools are on exchanges SHED can't read",some:"some of its pools are on exchanges SHED can't read"};
 function chkTok(j){const x=j.token,at=Date.parse(j.generated_at)||Date.now(),ny=j.state==='too_young',L=(+x.L-T0)/DAYMS,
   D=x.D==null||ny?Infinity:(+x.D-T0)/DAYMS,t=mk(x,L,D,ny?L:Number.isFinite(D)?D:null);
  if(ny)t.ny=true;if(!t.lp)t.lp=NOLP;
- // a drop-off for liquidity alone is dated at the check (as a wallet's token, wChecked)
- if(!ny&&wChecked(x,at,j.rules&&typeof j.rules==='object'?j.rules:null))t.ck=at;
- t.now=(at-T0)/DAYMS;t.chk={at,state:j.state,inAll:LIVE&&ALL.some(y=>y.mint===x.m)};return t}
+ // a drop-off for liquidity alone is dated at the check (as a wallet's token, wChecked); never one the snapshot dated
+ if(!ny&&j.drop_off_from!=='snapshot'&&wChecked(x,at,j.rules&&typeof j.rules==='object'?j.rules:null))t.ck=at;
+ const fw=j.followed,fa=fw&&Date.parse(fw.snapshot_at),un=j.liquidity&&j.liquidity.unreadable;
+ t.now=(at-T0)/DAYMS;t.chk={at,state:j.state,inAll:LIVE&&ALL.some(y=>y.mint===x.m),
+  was:LIVE&&fw&&fw.in_snapshot&&CKS[fw.state]&&fw.state!==j.state&&Number.isFinite(fa)?{state:fw.state,at:fa}:null,
+  lqx:t.unk&&CKX[un]?un:null};return t}
 // the copycat note for a checked token SHED doesn't follow: how many it does follow share its ticker (it is none of them)
 function chkCopy(t,cpy,pic){tickCount(t.tick);const k=tickN.get(String(t.tick).toUpperCase())||0;if(!k)return '';const w=k===1?cpy.replace(/^launches/,'launch'):cpy;
  return pic?` · ${fmt(k)} ${w} ${k===1?'shares':'share'} this ticker`:` ${fmt(k)} ${w} ${k===1?'shares':'share'} its ticker, ${t.tick}; the address tells them apart.`}
-// the first line of the card for a token not from a launchpad SHED covers: its launch date is its first pool's on CoinGecko, with the full year (it can be years old)
-const chkL1=t=>`Not a launchpad launch SHED covers · first pool ${postDate(t.L)}`;
+// the first line of the card for a token not from a launchpad SHED covers. No date and no age anywhere for such a token (decision 15
+// after edit 74): its first pool on CoinGecko is only the earliest on the first page of its pools (wrapped SOL's read 1 May)
+const chkL1=()=>'Not a launchpad launch SHED covers',noAge=t=>!!(t.chk&&t.lp.none);
 // the footer: when it was checked, in place of the snapshot's time (the picture travels alone, so a time, not "just now")
 const chkFoot=t=>`SHED's labels, from CoinGecko data${lqAll()?' and reads on Solana':''}, checked live ${utcStr(t.chk.at)}`;
 // its one fact, for the screen-reader text and the post (post: the post's names); SHED's live check, never the scene's verdict
 function chkSay(t,dd,a,post){const tk=post?postTick(t):cash(t.tick),
-  on=t.lp.none?`${tk}, not a launchpad launch SHED covers, got its first pool on ${postDate(t.L)}`:`${tk} launched on ${post?postPad(t.lp):t.lp.name} on ${postDate(t.L)}`;
+  why=t.chk.lqx?`: ${CKX[t.chk.lqx]} on Solana`:'',unk=`With its liquidity unknown, SHED doesn't count it as still trading${why}.`;
  let s;
- if(t.ny&&!dd){const b=barTxt();s=`${on}; ${nyAge(a)} later it is too young to tell by SHED's rule${b?` (${b})`:''}. SHED can judge it once it is a day old.`}
- else if(dd)s=t.ck!=null?`${on} and ${ckTxt(t.cause,t.ck,ms=>PDATE.format(new Date(ms)),2)}.`:NEVER(t)?`${on} and ${neverTxt()}.`:`${on} and dropped off ${t.age<1/24?'within its first hour':offAfter(t)}.`;
- else s=t.unk?`${on} and is trading ${ageStr(a)} later. With its liquidity unknown, SHED doesn't count it as still trading.`:`${on} and still trades ${ageStr(a)} later.`;
+ // a token from no launchpad SHED covers: what it does now, and when it dropped off, never how old it is (decision 15)
+ if(t.lp.none){const on=`${tk}, not a launchpad launch SHED covers,`;
+  if(t.ny&&!dd){const b=barTxt();s=`${on} is too young to tell by SHED's rule${b?` (${b})`:''}: CoinGecko lists no pool of it older than a day.`}
+  else if(dd)s=t.ck!=null?`${on} ${ckTxt(t.cause,t.ck,ms=>PDATE.format(new Date(ms)),2)}.`:NEVER(t)?`${on} ${neverTxt()}.`:`${on} dropped off on ${postDate(t.D)}.`;
+  else s=t.unk?`${on} is trading. ${unk}`:`${on} still trades.`}
+ else{const on=`${tk} launched on ${post?postPad(t.lp):t.lp.name} on ${postDate(t.L)}`;
+  if(t.ny&&!dd){const b=barTxt();s=`${on}; ${nyAge(a)} later it is too young to tell by SHED's rule${b?` (${b})`:''}. SHED can judge it once it is a day old.`}
+  else if(dd)s=t.ck!=null?`${on} and ${ckTxt(t.cause,t.ck,ms=>PDATE.format(new Date(ms)),2)}.`:NEVER(t)?`${on} and ${neverTxt()}.`:`${on} and dropped off ${t.age<1/24?'within its first hour':offAfter(t)}.`;
+  else s=t.unk?`${on} and is trading ${ageStr(a)} later. ${unk}`:`${on} and still trades ${ageStr(a)} later.`}
  return `SHED's live check: ${s}`}
 // the line of context under the card, from the snapshot: what happened to the launches SHED followed on the same launchpad
 // in the period the scene shows (lpPeriod and countAt, as the closing sentence and edit 70 count them); for a token from no
@@ -3791,9 +3815,15 @@ function sceneHold(m){const tk=ALL.find(t=>t.mint===m);if(!tk)return false;
 // whether its scale is lit, and the context line
 // (with reduced motion no ants come: an old end fades out where it lies)
 const CHKW={lit:'its scale is lit on the gecko',under:'its scale lies under a newer tail end in the pile',gone:RM?'its scale fell in an old tail end, gone from the scene':'its scale fell in a tail end the ants have since carried off'};
+// where the live state differs from SHED's last sample, the note says so, with the sample's time (the snapshot's generated_at; its
+// date too when that isn't the check's day): "At SHED's last sample, 15:51 UTC, it was still trading; the gecko catches up at the
+// next refresh." (decision 14)
+const HM=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}),
+ chkWas=t=>{const w=t.chk.was;if(!w)return '';const day=new Date(w.at).toISOString().slice(0,10)===new Date(t.chk.at).toISOString().slice(0,10);
+  return `At SHED's last sample, ${day?HM.format(new Date(w.at))+' UTC':utcStr(w.at)}, ${CKS[w.state]}; the gecko catches up at the next refresh. `};
 function chkNote(t,lit){const el=$('#chk'),ago=Math.max(0,Math.round((Date.now()-t.chk.at)/60e3)),b=document.createElement('b'),cx=chkCtx(t);
  b.textContent=`Checked live ${ago<2?'just now':`${ago} minutes ago`}.`;
- el.replaceChildren(b,` ${lit?`SHED follows this launch: ${CHKW[lit]}. `:t.chk.inAll?'SHED follows this launch. ':''}${cx}`);el.hidden=false}
+ el.replaceChildren(b,` ${lit?`SHED follows this launch: ${CHKW[lit]}. `:t.chk.inAll?'SHED follows this launch. ':''}${chkWas(t)}${cx}`);el.hidden=false}
 async function openCheck(j){const m=String(j.token.m||j.address);
  if(MODE==='wallet')backToSolana();
  const lit=LIVE&&!!(j.followed&&j.followed.in_snapshot)?sceneHold(m):null;CKM=lit==='lit'?m:null;CKK=null;
