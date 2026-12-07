@@ -146,7 +146,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
    The two rows of links are the same four, one shown at a time, so the tab order follows what is seen. Anchors land under the
    bar (scroll-padding), and the page scrolls smoothly only without reduced motion */
 :root{--barh:57px;scroll-padding-top:calc(var(--barh) + 12px)}
-section[tabindex="-1"]:focus,details[tabindex="-1"]:focus{outline:none}
+section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:focus{outline:none}
 @media(prefers-reduced-motion:no-preference){:root{scroll-behavior:smooth}}
 .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar-in{display:flex;align-items:center;gap:0 12px;max-width:1400px;height:calc(var(--barh) - 1px);margin:0 auto;padding:0 max(5vw,16px)}
@@ -156,8 +156,11 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus{outline:none}
 .bar .btn{display:inline-flex;align-items:center;flex:none;padding:0 18px;font-size:14px;text-decoration:none;white-space:nowrap}.bar .bar-gh{margin-left:auto}
 .bnav.ph{display:none}
 @media(max-width:1000px){.bar-in .bnav{display:none}.bnav.ph{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 max(5vw,16px) 0 calc(max(5vw,16px) - 10px);border-bottom:1px solid var(--line)}.bnav.ph::-webkit-scrollbar{display:none}.bnav.ph a:focus-visible{outline-offset:-3px}}
-/* the narrowest phones: the three section links fit without a hidden scroll (QA, 6 Dec night: "How we count" was cut at 320) */
-@media(max-width:379px){.bnav.ph{padding-left:10px;padding-right:6px}.bnav.ph a{padding:0 6px;font-size:14px}}
+/* phones: the four section links (design edit 86 added "Built with") fit without a hidden scroll from 352 px wide up (QA, 6 Dec
+   night: "How we count" was cut at 320); narrower, the row scrolls, at 320 with "Built with" cut through its middle. The first
+   link's words stay on the page's margin */
+@media(max-width:480px){.bnav.ph{gap:0;padding:0 6px 0 calc(max(5vw,16px) - 6px)}.bnav.ph a{padding:0 6px;font-size:14px}}
+@media(max-width:389px){.bnav.ph{padding-left:calc(max(5vw,16px) - 5px)}.bnav.ph a{padding:0 5px;font-size:13px}}
 @media(max-width:640px){.bar .gh-l{display:none}.bar .btn{padding:0 14px}.bar-in{gap:0 8px}}
 /* design edit 79: the wallet button names both things it checks; under 360 px the full name crowds the bar past the screen's edge
    (at 320 it ended 12 px off it), so there it reads "Wallet or token", its accessible name still the full one */
@@ -437,12 +440,12 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 <header class="bar" id="bar">
  <div class="bar-in">
   <a class="bar-home" href="#top" aria-label="SHED, back to the top"><svg viewBox="-62.5 -62.5 124.9 124.9" aria-hidden="true" focusable="false"><polygon points="58.46,0.00 29.23,50.62 -29.23,50.63 -58.46,0.00 -29.23,-50.62 29.23,-50.62" fill="#7AA820"/><circle r="29.36" fill="#C2AE30"/><polygon points="0.00,-25.25 7.05,0.00 0.00,25.25 -7.05,0.00" fill="#2A2110"/></svg></a>
-  <nav class="bnav" aria-label="Sections"><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a></nav>
+  <nav class="bnav" aria-label="Sections"><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a><a href="#built">Built with</a></nav>
   <a class="btn ghost bar-gh" href="https://github.com/atomiquest/shed" aria-label="Code on GitHub"><span class="gh-l">Code on&nbsp;</span>GitHub</a>
   <a class="btn bar-w" id="barw" href="#wcheck" aria-label="Check a wallet or token"><span class="bw-f">Check a wallet or token</span><span class="bw-s">Wallet or token</span></a>
  </div>
 </header>
-<nav class="bnav ph" aria-label="Sections"><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a></nav>
+<nav class="bnav ph" aria-label="Sections"><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a><a href="#built">Built with</a></nav>
 <main class="hero" id="gecko">
  <div class="side">
   <header class="intro">
@@ -552,7 +555,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  </div>
 </section>
 <!-- "Built with" (design edit 21): the endpoints and Solana reads the README's "How CoinGecko API is used" and "How Solana is used" list -->
-<footer class="band foot" aria-labelledby="bwh">
+<footer class="band foot" id="built" aria-labelledby="bwh">
  <h2 id="bwh">Built with</h2>
  <div class="bw">
   <div><h3>CoinGecko API</h3><p>Launches from <code>/onchain/pools/megafilter</code>; where each token trades from <code>tokens/multi</code>; trading history from 4-hour OHLCV; warning signs from token info; wallets from wallet PnL and trades.</p><a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">Data powered by CoinGecko API</a></div>
@@ -5552,11 +5555,22 @@ requestAnimationFrame(frame);
  else if(q&&MINT_RE.test(q)){addrEl.value=q;lookup(q,false,true)}}
 // the top bar marks the section in view (design edit 28): the last one whose top has passed a line a third of the way down
 // the screen below the bar; none while the gecko's first screen holds that line. Clicking a marked link still scrolls to it.
-{const navs=[...document.querySelectorAll('.bnav a[href^="#"]')],bar=$('#bar');let raf=0;
- const spy=()=>{raf=0;const line=bar.getBoundingClientRect().bottom+innerHeight/3;let cur=null;
-  for(const id of ['findings','survival','how']){const el=document.getElementById(id);if(!el||el.hidden)continue;const r=el.getBoundingClientRect();if(r.top<=line&&r.bottom>0)cur=id}
+// "Built with" (design edit 86), the page's foot, is also marked once its end is on screen: on a tall window its top never
+// reaches the line, as the page ends first
+// A section picked in the bar keeps the mark while its top sits between the bar and the line, until the visitor's next wheel,
+// touch or key: at the page's end on a tall window, How we count lands there with the foot's end on screen too (qa, 8 Dec)
+{const navs=[...document.querySelectorAll('.bnav a[href^="#"]')],bar=$('#bar');let raf=0,picked=null;
+ const spy=()=>{raf=0;const bb=bar.getBoundingClientRect().bottom,line=bb+innerHeight/3;let cur=null;
+  for(const id of ['findings','survival','how','built']){const el=document.getElementById(id);if(!el||el.hidden)continue;const r=el.getBoundingClientRect();if((r.top<=line||id==='built'&&r.bottom<=innerHeight+1)&&r.bottom>0)cur=id}
+  const pe=picked&&document.getElementById(picked);if(pe&&!pe.hidden){const r=pe.getBoundingClientRect();if(r.top>=bb-4&&r.top<=line)cur=picked}
   for(const a of navs){const on=a.getAttribute('href')==='#'+cur;if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}};
+ for(const a of navs)a.addEventListener('click',()=>{picked=a.getAttribute('href').slice(1)});
+ for(const ev of ['wheel','touchstart','keydown'])addEventListener(ev,()=>{picked=null},{passive:true});
  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(spy)},{passive:true});addEventListener('resize',()=>{if(!raf)raf=requestAnimationFrame(spy)});spy()}
+// the phones' row of section links scrolls sideways: a link Tab reaches half out of view is brought wholly into it, focus ring
+// and all (Chromium leaves a partly visible one where it is; design edit 86, "Built with" at 320)
+{const row=$('.bnav.ph');row.addEventListener('focusin',e=>{const r=e.target.getBoundingClientRect(),q=row.getBoundingClientRect();
+ if(r.right>q.right)row.scrollLeft+=r.right-q.right;else if(r.left<q.left)row.scrollLeft-=q.left-r.left})}
 // start playing once the scene is mostly on screen
 // the playback starts once 40% of the stage, or of the screen where the stage is taller, is in view (edit 15a made the stage
 // taller than a small phone's screen, and half of it no longer showed on load: qa, 5 Dec)
