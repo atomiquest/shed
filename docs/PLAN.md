@@ -1393,6 +1393,8 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+- **atomiquest, 7 Dec (evening): design edits 75, 76 and 77, and OG SHED's picks on the decisions after edits 72 to 74 (13 to 17 built; the rest kept).**
+
 **Design edits 72, 73 and 74 (7 Dec): done and live**, one commit each, ticked under "Design edits": `be71a57` edit 72, `67f5c3b` edit 73, `2d04fad` edit 74, and `3f0f70b`, two small text fixes from the live QA (a day count reads "1,033 days", a first pool's date has its full year).
 - **Edit 72, a landing, six frames** (Chromium 1,440, 60 fps): `docs/research/launchpad-landing-7dec/landing-strip-1440.jpg`.
 - **Edit 72, QA frame by frame** (qa-tester, then the designer's fix; WebKit at iPhone 13 and Chromium at 1,440, at 60 fps on a fake clock, the row leaving and arriving at the top and the bottom):
