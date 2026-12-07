@@ -756,7 +756,7 @@ function tailCtrl(lb){const [vx,vy]=BODYCTRL[6],L1=TAILP.straight*lb,r0=TAILP.r0
 
 /* per token: where it is drawn now and how big (SX,SY,CS; VIS 1 = clickable), its place across the back (Q), its pile position,
    and its schedule in playback seconds */
-let HID=new Uint8Array(0),LAST=new Int32Array(0),EM=new Float32Array(0),EL=new Float32Array(0),EMT=new Float32Array(0),FDT=0,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[],PORD=[];
+let PNYK=null,PNY0=0,HID=new Uint8Array(0),LAST=new Int32Array(0),EM=new Float32Array(0),EL=new Float32Array(0),EMT=new Float32Array(0),FDT=0,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD=[],PORD=[];
 function alloc(){LAST=new Int32Array(N).fill(-1);EM=new Float32Array(N).fill(NaN);EL=new Float32Array(N);EMT=new Float32Array(N).fill(-9);SX=new Float32Array(N);SY=new Float32Array(N);CS=new Float32Array(N);VIS=new Uint8Array(N);Q=new Int32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);cycOf=new Int32Array(N);slotOf=new Int32Array(N);[pB,pD,pLo,pDet,pArr]=Array.from({length:5},()=>new Float64Array(N))}
 alloc();
 const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib=0,ipv=0,iHip=0,iSh=0,iB=0,RW,BNX,BNY;
@@ -2328,7 +2328,8 @@ function placeTokens(){
  let mo=false;
  const cost=pm?(z,wl)=>{let n=MKF[z];for(const a of PNB[z])n+=MKF[a];return Math.abs(TLT[z]-wl)+BACK.push*dBody*n}:(z,wl)=>{let n=0;for(const a of NBR[z])if(occ[a]>=0)n++;return Math.abs(TLT[z]-wl)+(n===0?0:n<=2?-BACK.pull*dBody*n:BACK.push*dBody*n)};
  const near=c=>{const f=[c,...PNB[c]];for(const z of f){MKF[z]=Math.min(250,MKF[z]+2);for(const a of NBR[z])if(!f.includes(a))MKF[a]=Math.min(250,MKF[a]+1)}};
- for(const i of PORD){if(!mo&&toks[i].ny){mo=true;motifs()}const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
+ if(PNYK!==PORD){PNYK=PORD;PNY0=PORD.findIndex(i=>toks[i].ny);if(PNY0<0)PNY0=PORD.length}
+ for(let q=0,nq=PORD.length;q<nq;q++){const i=PORD[q];if(q===PNY0&&!mo){mo=true;motifs()}const prev=tokTile[i];tokTile[i]=-1;if(p<pB[i]||p>=Math.min(pD[i],det(i)))continue;const t=toks[i],h=ht((Math.min(T,t.D)-t.L)*24)*(pB[i]<=pX?1:easeOut(clamp01((p-pB[i])/.3)));
   // a token keeps last frame's scale while it is still in the right row and free, so patterns only move as they climb
   let r=rowFor(h),tile=prev>=0&&TROW[prev]===r&&(occ[prev]<0&&PO[prev]<0)?prev:-1;const b=ROWS[r].b;
   // climbing (design edit 7; rows count down toward the head): a token goes up a row at a time, to whichever of the two scales
