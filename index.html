@@ -79,11 +79,12 @@ const SPECIES={
   // the pale in greyscale, CIEDE2000 30 from the red and 17.9 from the pale, and every shade 15 from CoinGecko's #8DC63F.
   // scales: one skin, snout to tail tip; grad: a gradient along the body instead, [where (0 the snout, 1 the tail's tip), its
   // three shades], mixed between the stops; head: the head's own shades, to the neck (white or light only where no token
-  // sits; headTo 'hips': the whole body, the tail keeping the skin); limbs: the legs' and feet's own shades, front: on the
+  // sits; headTo 'hips': the whole body, the tail keeping the skin; split: the head's shades from the snout to this share of
+  // the whole length, tail included, the skin from there to the tip, and each leg as where it joins); limbs: the legs' and feet's own shades, front: on the
   // front legs only; edge: the outline; mix: how many bands a scale's band may stray (a short turn of mixed scales between two
   // stops that sit close); paleRing, nyTint: on a white back, a scale about to stop is a pale one ringed in this colour, and a
   // launch not at the bar yet this faint tint (Pump.fun only, 6 Dec, late). Lines are made in code
-  lpSkin:{'pump-fun':{src:'#52D390',scales:['#21AF6F','#03A565','#059A5E'],head:['#FFFFFF','#EAEEEF','#D6DDDF'],headTo:'hips',front:1,edge:'#0C3C30',paleRing:'#0C3C30',nyTint:'#C2F0D8'},
+  lpSkin:{'pump-fun':{src:'#52D390',scales:['#21AF6F','#03A565','#059A5E'],head:['#FFFFFF','#EAEEEF','#D6DDDF'],split:.5,edge:'#0C3C30',paleRing:'#0C3C30',nyTint:'#C2F0D8'},
    'letsbonk-fun':{src:'#FC8E03',scales:['#D48B08','#C78200','#B77808']},
    stonkfun:{src:'#69AAC1',scales:['#63A3BA','#5898AF','#4E8EA5'],limbs:['#B6D1D9','#A4C5CF','#97B5BE']},
    'raydium-launchlab':{src:'#C002FF',grad:[[0,['#C876FE','#C364FE','#BD4FFE']],[.25,['#968CFF','#8C7EFE','#8372F8']],[.5,['#6897FE','#588CFF','#4C80F7']],[.7,['#20A3E9','#0398DE','#038ECF']],[.86,['#1EA9BF','#0C9EB3','#0B93A7']],[1,['#1DACA3','#06A198','#08968D']]]},
@@ -259,7 +260,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .lpgs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 12px;margin:4px -10px 0}
 .lpgb{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 10px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;line-height:1.3;text-align:center;cursor:pointer}
 .lpgb:hover{background:var(--pressed)}.lpgb:focus-visible{outline-offset:-3px}
-.lpgp{position:relative;display:block;width:100%;max-width:160px;margin-bottom:8px}.lpgb canvas{display:block;width:100%;height:auto}.lpgb b{font-weight:600}.lpgb small span{display:block;white-space:nowrap}
+.lpgp{position:relative;display:block;width:100%;max-width:160px;margin-bottom:8px}.lpgb canvas{display:block;width:100%;height:auto}
+/* design edit 59: the frame clips a gecko running off or back (so nothing reaches past the row), its ends lying at its foot; a
+   gecko running or away takes no clicks */
+.lpgp{overflow:hidden}.lpgm{position:absolute;inset:0}.lpgb .lpgm canvas{position:absolute;left:0;top:0;width:100%;height:100%}.lpgb .lpgk{position:absolute;left:0;top:0;width:100%;height:100%}.lpgb .lpgp [hidden]{display:none}.lpgb[data-run]{pointer-events:none}.lpgb b{font-weight:600}.lpgb small span{display:block;white-space:nowrap}
 /* on the narrowest phones a caption line wider than its gecko wraps rather than running into the next (QA matrix, 7 Dec) */
 @media(max-width:359px){.lpgb small span{white-space:normal;text-wrap:balance}}.lpgb small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 /* phones: one row that scrolls sideways (the five stay side by side to compare, a gecko's height of page instead of three; the
@@ -1926,7 +1930,7 @@ function legs(){
  if(POSE){figLimbs();return}
  const lk=look(),px=k*dpr;let slot=0;
  for(const [tf,front] of [[.37,1],[HIND.leg,0]])for(const sg of [1,-1]){
-  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=RM?0:.025*Math.sin(time*1.3+tf*9+sg);
+  const i=Math.round(tf*Lb/STEP),ux=NX[i]*sg,uy=NY[i]*sg,tx=NY[i],ty=-NX[i],w=WA[i]/2,wob=(RM?0:.025*Math.sin(time*1.3+tf*9+sg))+LSTRIDE*(front?sg:-sg);
   const dir=(a,bx,by)=>{const c=Math.cos(a),s=Math.sin(a);return[ux*c+bx*s,uy*c+by*s]};
   const sx=X[i]+ux*w*.55,sy=Y[i]+uy*w*.55;
   // the limb's joints and foot with a sway of wb: diagonal stride, same-side front and hind legs posed opposite; widths taper
@@ -2312,6 +2316,8 @@ function cutLive(c,t,o){const r=TRD[t]*.86,s=TI[t]*STEP+TDS[t],u=TLT[t],e=o+1+CU
 // the gecko's drop shadow, drawn under it (none under a pose that stands clear of the tree: cardGround draws its own)
 function shadowUnder(end){if(POSE&&POSE.sh===null)return;const sh=POSE&&POSE.sh||[4,9];ctx.save();ctx.translate(sh[0],sh[1]);ctx.fillStyle=tint(P.shadow,.38);skin(end);ctx.fill();if(HD0)figHead('sil');ctx.restore()}
 let NOLAB=false,CARD='token',WADDR='';
+// the launchpad geckos (design edit 59): LPPLAIN draws a head with no red stripe; LSTRIDE swings the legs into a running stride
+let LPPLAIN=0,LSTRIDE=0;
 function draw(){
  HD0=POSE?Math.round(.25*Lb/STEP):0;
  if(BAKE&&!NOLAB&&ZM.z===1)bakeSetup();
@@ -2603,8 +2609,8 @@ function skinTiles(end){
 function head(){
  if(HD0){figHead();return}
  const ino=Math.max(1,Math.round(.022*Lb/STEP)),iea=Math.round(.205*Lb/STEP),eaa=Math.atan2(-NX[iea],NY[iea]),ie=Math.round(.105*Lb/STEP),ea=Math.atan2(-NX[ie],NY[ie]);
- ctx.strokeStyle=tint(P.redHi,.85);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();
- for(const sg of [1,-1]){const a=WA[ino]*.3*sg,b=(WA[ie]/2-24)*sg,i1=ino+2,i2=ie-6;ctx.moveTo(X[i1]+NX[i1]*a,Y[i1]+NY[i1]*a);ctx.lineTo(X[i2]+NX[i2]*b,Y[i2]+NY[i2]*b)}ctx.stroke();
+ if(!LPPLAIN){ctx.strokeStyle=tint(P.redHi,.85);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();
+ for(const sg of [1,-1]){const a=WA[ino]*.3*sg,b=(WA[ie]/2-24)*sg,i1=ino+2,i2=ie-6;ctx.moveTo(X[i1]+NX[i1]*a,Y[i1]+NY[i1]*a);ctx.lineTo(X[i2]+NX[i2]*b,Y[i2]+NY[i2]*b)}ctx.stroke()}
  ctx.fillStyle=P.nostril;ctx.beginPath();
  for(const sg of [1,-1]){let h=WA[ino]*.3*sg,x=X[ino]+NX[ino]*h,y=Y[ino]+NY[ino]*h;ctx.moveTo(x+1.9,y);ctx.arc(x,y,1.9,0,TAU);h=(WA[iea]/2-6)*sg;x=X[iea]+NX[iea]*h;y=Y[iea]+NY[iea]*h;ctx.moveTo(x+3.2*Math.cos(eaa),y+3.2*Math.sin(eaa));ctx.ellipse(x,y,3.2,2.2,eaa,0,TAU)}ctx.fill();
  let lid=0;
@@ -3962,19 +3968,22 @@ function lpPick(id){lpWant=id;
  const fit=()=>{light();if(!NARROW.matches)return;const lo=stage.getBoundingClientRect().bottom-innerHeight,hi=statEl.getBoundingClientRect().top-8-Math.max(0,$('#bar').getBoundingClientRect().bottom),dy=lo<=hi?Math.min(hi,Math.max(lo,0)):hi;
   if(Math.abs(dy)>.5)scrollBy({top:dy,behavior:RM?'auto':'smooth'})};
  stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'end':stageAt()});if(RM)fit();else afterScroll(fit)}
-/* ---------- one small gecko per launchpad (design edit 51; the spec's "Launchpad geckos") ----------
-   Above the rows, a gecko for each launchpad with launches in the period the scene shows, drawn by the scene's own code (alloc,
-   build, schedule, draw: the same spine, skin, marks, tail ends and fallen ends) from that launchpad's launches alone, in its
-   own skin (P.lpSkin, made into a plain morph). Under it its name and its counts as SHED's sentence gives them with that
-   launchpad lit (countAt). Each gecko is drawn once a period, when the section comes near the screen: the end state, sharp, and
-   LPG.F earlier moments of its playback at half the pixels. Drawing sets the scene's state aside and puts it back as it was. Motion: the end state; the five play together (a cross-fade
-   through the cached moments, LPG.S s) the first time the section comes into view and on Replay; with reduced motion the end
-   state only. Nothing runs while they are idle. In a wallet's view the row keeps SHED's launches of the period last shown, as
-   the rows below keep SHED's launches */
-const LPG={el:$('#lpg'),row:$('#lpgs'),F:6,S:3.2,W:160,foot:30,box:null,key:'',wait:0,pics:null,near:false,seen:false,raf:0};
-// a launchpad's skin as a morph (P.lpSkin). Its colours (cols): the tail's end first (0 to 2: the regrown tail and the hole
-// of a scale not at the bar yet take these), then a gradient's LPB bands from snout to tail tip, then the head's own shades.
-// paint() gives each scale its band by where it lies along the spine, its edge a little ragged so the steps don't show
+/* ---------- one small gecko per launchpad (design edits 51 and 59; the spec's "Launchpad geckos") ----------
+   Above the rows, a gecko for each launchpad with launches in the period the scene shows, built by the scene's own code (alloc,
+   build, schedule: the same spine, skin, tail ends and fallen ends) from that launchpad's launches alone, in its own skin
+   (P.lpSkin, made into a plain morph). Since edit 59 (atomiquest, 7 Dec) no token sits on its body: it is its launchpad's skin
+   only, and its playback is its tail dropping one end at a time, as each end's worth of its launches stops trading, the ends
+   piling at its foot (the newest few, as on the scene). Under it its name and its counts as SHED's sentence gives them with that
+   launchpad lit (countAt). Each gecko is drawn once a period, when the section comes near the screen: at rest and sharp, two
+   running strides, the bare stump left by each end, and each end as it lies. Drawing sets the scene's state aside and puts it
+   back as it was. Motion: the end state; the ends drop in turn the first time the row is in view and on Replay. When the row
+   is scrolled past (it leaves at the top) each gecko runs off in its own direction, its ends staying where they lie, and runs
+   back when the row is in view again; the first time, they run in. A gecko away or running is not clickable or reached by
+   Tab. With reduced motion: the end state only, no running. In a wallet's view the row keeps SHED's launches of the period
+   last shown, as the rows below keep SHED's launches */
+const LPG={el:$('#lpg'),row:$('#lpgs'),S:4,gap:.45,W:160,foot:30,box:null,key:'',wait:0,pics:null,near:false,seen:false,inView:false,away:!RM,played:false,tm:[],run:600,leg:70,drop:160,tick:80};
+// (the row itself is never a Tab stop: on phones it scrolls, and Chrome makes a scroller focusable while none of its geckos is, qa 7 Dec)
+LPG.row.tabIndex=-1;
 const LPB=24;
 function lpMorph(id){const S=P.lpSkin[id],ln=(h,m)=>mixHex(h,'#000000',m),g=S.grad,
   at=u=>{let j=0;while(j<g.length-2&&u>g[j+1][0])j++;const [u0,a]=g[j],[u1,b]=g[j+1],m=clamp01((u-u0)/(u1-u0));return a.map((x,q)=>mixHex(x,b[q],m))},
@@ -3983,37 +3992,45 @@ function lpMorph(id){const S=P.lpSkin[id],ln=(h,m)=>mixHex(h,'#000000',m),g=S.gr
  const m={sample:false,tree:VISIT_TREE,base:id,main:'plain',texture:'plain',accent:null,rare:[],dens:0,curl:1,pad:0,seed,cols,ix:{},geo:{},plain:'',name:'',
   look:{limb:c[1],pad:P.pad,lid:hd[0],orbit:hd[1],ring:null,dark:false,line:ln(mid[2],.5),edge,limbEdge:S.edge||ln(dk,.25),hi:null,band:ln(dk,.5),warn:P.warn,limbs:null,paleRing:S.paleRing,nyTint:S.nyTint}};
  // legs and feet: their own shades (all four, or the front pair), else the body's where they join it
- m.paint=()=>{const r=mul(seed^0x5bd1e995),f=.37*Lb,h=HIND.leg*Lb,on=s=>g?at(s/Ltot):c;
+ m.paint=()=>{const r=mul(seed^0x5bd1e995),f=.37*Lb,h=HIND.leg*Lb,sp=S.split!=null?S.split*Ltot:-1,on=s=>sp>=0?(s<sp?S.head:c):g?at(s/Ltot):c;
   m.look.limbs=[S.limbs&&!S.front?S.limbs:S.headTo==='hips'?S.head:on(h),S.limbs||(S.front?S.head:on(f))];
   for(let t=0;t<tileN;t++){const s=TSS[t],z=r();
-   if(S.head&&(S.headTo==='hips'?TKD[t]!==2:s<ipv*STEP))TSH[t]+=H0;else if(g)TSH[t]+=3+3*Math.max(0,Math.min(LPB-1,Math.floor(s/Ltot*LPB+(z-.5)*(S.mix||.8))))}};
+   if(S.head&&(sp>=0?s<sp:S.headTo==='hips'?TKD[t]!==2:s<ipv*STEP))TSH[t]+=H0;else if(g)TSH[t]+=3+3*Math.max(0,Math.min(LPB-1,Math.floor(s/Ltot*LPB+(z-.5)*(S.mix||.8))))}};
  return m}
 // the period the row shows: the scene's, or in a wallet's view the one last shown; its launches, length and start
 function lpPeriod(){const k=MODE==='wallet'?(SOL&&SOL.per||PDEF):PERD?PERD.k:'all',pd=PERIODS.find(x=>x.k===k)||null;
  return{k,pd,list:MODE==='wallet'?(pd?perList(k):ALL):toks,days:pd?pd.d:WD0}}
-// draw launchpad l's gecko for period q: {id, name, c: its counts, end: canvas, fr: [canvas]}
+// draw launchpad l's gecko for period q: {id, name, c: its counts, end: canvas (at rest, twice the pixels), run: [two strides],
+// st: [the bare stump each end leaves], ends: [{cv, x, y, w}: each end as it lies, its place and width a share of the frame],
+// t: [when each end drops], P: the playback's end, keep: how many ends the ground keeps, o: the body's middle, for turning}
 // (the scene's state is kept aside as it is, every array and figure the drawing reads or writes, and put back as it was, so the
 // scene is exactly as before: no rebuild, nothing redrawn but the legs' small pictures)
 function lpDraw(q,l){const S={toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar,G0:{ctrl:G.ctrl,ground:G.ground,h:G.h},ar:stage.style.getPropertyValue('--ar')},out=[];
- try{MODE='solana';PERD=q.pd;filter=null;hover=-1;ptr=null;time=0;headA=0;blinkT=-9;lidB=.32;antOver=0;NOLAB=true;DAYS=q.days;
+ try{MODE='solana';PERD=q.pd;filter=null;hover=-1;ptr=null;time=0;headA=0;blinkT=-9;lidB=.32;antOver=0;NOLAB=true;LPPLAIN=1;DAYS=q.days;
   {const list=q.list.filter(t=>t.lp===l);
    toks=list;N=toks.length;MORPH=lpMorph(l.id);alloc();ranks();build();schedule();
+   const e=countAt(toks,null,DAYS,false);
+   // a plain body (design edit 59): no token takes a scale on the back (PORD) or in the tail or an end (cycList), so every
+   // scale is skin, and every scale of an end lying on the ground dead skin
+   PORD=[];cycList=CY.map(()=>[]);
    // one frame for every gecko, the same scale for all so they compare: the scene's width (the fallen ends lie across it) and
-   // from the snout to the foot of the tree. shot(at, d): the gecko at playback position at (exact, as after a scrub), d pixels
-   // a unit of the frame, with the ends lying at its foot under it, as the scene's pile (the newest CARRY.keep; those the ants
-   // carried off are gone, as on the scene)
-   const shot=(at,d,bx=LPG.box,w=LPG.W)=>{const [x0,y0,x1,y1]=bx,sc=w/(x1-x0),cw=Math.round(w*d),chh=Math.round((Math.max(y1,G.h)-y0)*sc*d);pX=Infinity;p=at;T=Math.min(DAYS,dOf(at));tailNow();pose();
-    const c=document.createElement('canvas'),pl=document.createElement('canvas');c.width=pl.width=cw;c.height=pl.height=chh;
-    ctx=c.getContext('2d');dpr=d;k=sc;MOTK=sc;ox=-x0*sc;oy=-y0*sc;draw();
-    const q2=pl.getContext('2d');q2.setTransform(d*k,0,0,d*k,d*ox,d*oy);for(const c2 of DROPS)if(p>=settleT(c2)&&carried(c2)===0)droppedTail(q2,c2,true);
-    ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over';ctx.drawImage(pl,0,0);ctx.globalCompositeOperation='source-over';return c};
+   // from the snout to the foot of the tree. shot(at, d, o): the gecko at playback position at (exact, as after a scrub; the
+   // tail whole, or with o.stump the bare stump the last end left), d pixels a unit of the frame, its legs in o.st's stride
+   const shot=(at,d,o={},bx=LPG.box,w=LPG.W)=>{const [x0,y0,x1,y1]=bx,sc=w/(x1-x0),cw=Math.round(w*d),chh=Math.round((Math.max(y1,G.h)-y0)*sc*d);pX=Infinity;p=at;T=Math.min(DAYS,dOf(at));tailNow();if(o.stump&&curCyc>0)tailEnd=gK;LSTRIDE=o.st||0;pose();
+    const c=document.createElement('canvas');c.width=cw;c.height=chh;
+    ctx=c.getContext('2d');dpr=d;k=sc;MOTK=sc;ox=-x0*sc;oy=-y0*sc;draw();ctx.setTransform(1,0,0,1,0,0);LSTRIDE=0;return c};
    // (the box: the gecko as the first one draws it in a generous frame, legs and toes included, trimmed at the top; across, the
    // scene's width or the gecko's, whichever is wider; down, the scene's foot of the tree, a little lower where a heap needs it)
    if(!LPG.box){let a=1e9,b=1e9,c=-1e9,d=-1e9;pX=Infinity;p=0;tailNow();pose();for(let i=0;i<M;i++){const h=RW[i]/2+150;a=Math.min(a,X[i]-h);c=Math.max(c,X[i]+h);b=Math.min(b,Y[i]-h);d=Math.max(d,Y[i]+h)}
-    const s=(c-a)/2,v=shot(0,1,[a,b,c,d],s*2),[px0,py0,px1]=drawnBox(v)||[0,0,v.width-1],u=(c-a)/v.width;LPG.box=[Math.min(a+(px0-3)*u,-4),b+(py0-3)*u,Math.max(a+(px1+4)*u,GEO.w+4),G.h+LPG.foot]}
-   const e=countAt(toks,null,DAYS,false);
-   out.push({id:l.id,name:l.name,c:e,end:shot(P_END,2),fr:RM?[]:Array.from({length:LPG.F},(_,j)=>shot(P_END*(j+.5)/(LPG.F+.5),1))})}}
- finally{MOTK=0;({toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar}=S);Object.assign(G,S.G0);stage.style.setProperty('--ar',S.ar)}
+    const s=(c-a)/2,v=shot(0,1,{},[a,b,c,d],s*2),[px0,py0,px1]=drawnBox(v)||[0,0,v.width-1],u=(c-a)/v.width;LPG.box=[Math.min(a+(px0-3)*u,-4),b+(py0-3)*u,Math.max(a+(px1+4)*u,GEO.w+4),G.h+LPG.foot]}
+   const [x0,y0,x1,y1]=LPG.box,fw=x1-x0,fh=Math.max(y1,G.h)-y0,sc=LPG.W/fw,dr=DROPS.filter(c=>dropT(c)<=P_END);
+   // each end as it lies at the foot (dead skin all over, as the scene's), drawn once at twice the pixels
+   const ends=dr.map(c=>{const [a,b,cc,d]=c.bb,pd=8,s=2*sc,v=document.createElement('canvas');v.width=Math.ceil((cc-a+2*pd)*s);v.height=Math.ceil((d-b+2*pd)*s);
+    const g=v.getContext('2d');g.setTransform(s,0,0,s,(pd-a)*s,(pd-b)*s);droppedTail(g,c,true);return{cv:v,x:(a-pd-x0)/fw,y:(b-pd-y0)/fh,w:v.width/s/fw}});
+   const end=shot(P_END,2),mid=Math.round(.62*Lb/STEP);
+   out.push({id:l.id,name:l.name,c:e,end,ends,t:dr.map(dropT),P:P_END,keep:KEEP,o:[(BX[mid]-x0)/fw,(BY[mid]-y0)/fh],
+    run:RM?[]:[shot(P_END,1,{st:.42}),shot(P_END,1,{st:-.42})],st:RM?[]:dr.map(c=>shot(dropT(c),1,{stump:1}))})}}
+ finally{MOTK=0;LPPLAIN=0;LSTRIDE=0;({toks,N,rank,DAYS,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar}=S);Object.assign(G,S.G0);stage.style.setProperty('--ar',S.ar)}
  return out[0]}
 // what a gecko's counts say, in SHED's sentence's words with its launchpad lit, and when: "1,002 followed in the last week:
 // 126 not at the bar yet, none still trading" ("trading now" where some trade with liquidity unknown; "shown" on a thinned
@@ -4030,28 +4047,89 @@ function lpGeckos(){const q=lpPeriod(),key=q.k+'|'+N0;if(!LPG.near||key===LPG.ke
  const next=()=>{if(LPG.job!==key)return;if(lpPeriod().k+'|'+N0!==key){LPG.job=null;return lpGeckos()}
   if(ls.length){out.push(lpDraw(q,ls.shift()));lpIdle(next);return}LPG.job=null;LPG.key=key;lpShow(q,out)};lpIdle(next)}
 const lpIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):setTimeout(f,60);
-function lpShow(q,pics){clearTimeout(LPG.raf);LPG.raf=0;LPG.pics=pics;LPG.el.hidden=!pics.length;
+function lpShow(q,pics){lpStop();LPG.pics=pics;LPG.played=false;LPG.el.hidden=!pics.length;
  $('#lpgh').textContent=`${q.pd?q.pd.lead:`Since ${dayOf(T00)}`}, each launchpad as its own gecko`;$('#lpgr').hidden=RM||!pics.length;
- LPG.row.replaceChildren(...pics.map(g=>{const b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('b'),s=document.createElement('small');
-  b.type='button';b.className='lpgb';b.dataset.id=g.id;b.setAttribute('aria-pressed',String(g.id===(lpWant===undefined?filter:lpWant)));c.width=g.end.width;c.height=g.end.height;c.setAttribute('aria-hidden','true');c.getContext('2d').drawImage(g.end,0,0);g.cv=c;
-  const w=document.createElement('span');w.className='lpgp';w.append(c);
-  const ln=lpSays(g.c,q);n.textContent=g.name;s.append(...ln.flatMap((v,i)=>{const e=document.createElement('span');e.textContent=v;return i?[' ',e]:[e]}));b.append(w,n,s);
-  b.setAttribute('aria-label',`${g.name}, ${ln.join(' ')}. Light its launches on the gecko above`);return b}));
- if(LPG.seen)lpPlay()}
-// the five play together: each steps through its cached moments to its end state, one image at a time on its own canvas
-// (LPG.F + 1 steps of LPG.S s; no layers or blending, so between steps a frame costs nothing)
-function lpPlay(){if(RM||!LPG.pics||!LPG.pics.length)return;clearTimeout(LPG.raf);const F=LPG.F,d=LPG.S/(F+1);
- let j=0;const step=()=>{for(const g of LPG.pics){const c=g.cv.getContext('2d'),im=j<F?g.fr[j]:g.end;c.clearRect(0,0,g.cv.width,g.cv.height);c.drawImage(im,0,0,g.cv.width,g.cv.height)}
-  LPG.raf=++j<=F?setTimeout(step,d*1000):0};step()}
-LPG.row.addEventListener('click',e=>{const b=e.target.closest('.lpgb');if(!b)return;const w0=lpWant===undefined?filter:lpWant;lpPick(w0===b.dataset.id?null:b.dataset.id)});
+ const mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
+ LPG.row.replaceChildren(...pics.map(g=>{const b=mk('button','lpgb'),c=mk('canvas'),n=mk('b'),s=mk('small'),w=mk('span','lpgp'),m=mk('span','lpgm');
+  b.type='button';b.dataset.id=g.id;b.setAttribute('aria-pressed',String(g.id===(lpWant===undefined?filter:lpWant)));c.width=g.end.width;c.height=g.end.height;g.cv=c;
+  // the frame: at rest and while it plays, one picture (c), the gecko over the ends lying at its foot, as on main. While it runs
+  // or is away the ends are a picture of their own (k) that stays, and the gecko (m: c or one of its two strides) is moved and
+  // turned as a whole; k and the strides are laid out only then. (Each end its own element, shown and hidden, with an animation
+  // per drop, cost the phone about 10 ms a frame through the playback, qa 7 Dec: re-layering, paint and layout every change)
+  const k=mk('canvas','lpgk');k.width=c.width;k.height=c.height;k.hidden=true;g.pk=k;g.pn=-1;g.split=false;w.style.aspectRatio=`${g.end.width}/${g.end.height}`;
+  for(const v of g.run){v.className='lpgl';v.style.opacity=0;v.hidden=true}
+  m.style.transformOrigin=`${g.o[0]*100}% ${g.o[1]*100}%`;m.append(...g.run,c);w.append(k,m);w.setAttribute('aria-hidden','true');g.b=b;g.m=m;g.p=w;
+  const ln=lpSays(g.c,q);n.textContent=g.name;s.append(...ln.flatMap((v,i)=>{const e=mk('span');e.textContent=v;return i?[' ',e]:[e]}));b.append(w,n,s);
+  b.setAttribute('aria-label',`${g.name}, ${ln.join(' ')}. Light its launches on the gecko above`);
+  g.state=null;g.busy=false;lpAt(g,Infinity);return b}));
+ for(const g of pics)lpGo(g,true);
+ if(LPG.inView)lpHome()}
+// a gecko as it is at time u (seconds into its playback; Infinity: the end): its body whole or with the stump the last end left
+// (sh: its picture now), and the newest ends the ground keeps lying at its foot (pk: what they show now). With f (playing), an end
+// that dropped less than LPG.drop ms ago is still falling into place as the one the ground no longer keeps fades out
+function lpTimes(g){const S=LPG.S,t=[];for(let j=0;j<g.t.length;j++)t.push(Math.max(g.t[j]/g.P*S,j?t[j-1]+LPG.gap:0));return t}
+function lpAt(g,u,f){const t=g.tt||(g.tt=lpTimes(g)),n=t.filter(x=>x<=u).length,j=n-1,stump=j>=0&&u<t[j]+Math.min(LPG.gap*.9,(t[j+1]??Infinity)-t[j])*.7&&g.st[j],
+  im=stump||g.end;
+ const d=f&&j>=0?Math.min(1,.3+.7*(u-t[j])*1000/LPG.drop):1,key=n+'|'+d;if(g.sh!==im||g.pn!==key){g.sh=im;g.pn=key;g.pd=[n,d];lpPaint(g)}}
+// draw what gecko g shows: the ends and the gecko in one picture, or (split, while it runs or is away) the ends apart
+function lpPaint(g){const c=g.cv,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ if(g.split){const y=g.pk.getContext('2d');y.clearRect(0,0,c.width,c.height);lpPile(g,y,...g.pd)}else lpPile(g,x,...g.pd);
+ x.drawImage(g.sh,0,0,c.width,c.height)}
+// the ends at the foot after n have dropped: the newest g.keep, drawn oldest first. d < 1: the newest still dropping (d of the
+// way down and faded in), the one before the newest g.keep fading out
+function lpPile(g,x,n,d){const W=g.cv.width,H=g.cv.height;
+ for(let i=Math.max(0,n-g.keep-(d<1?1:0));i<n;i++){const e=g.ends[i],w=e.w*W,h=w*e.cv.height/e.cv.width,nw=i===n-1&&d<1,old=i<n-g.keep;
+  x.globalAlpha=nw?d:old?1-d:1;x.drawImage(e.cv,e.x*W,e.y*H-(nw?(1-d*d)*.45*h:0),w,h)}x.globalAlpha=1}
+// the playback: every gecko from its whole tail and bare ground, each end dropping in turn (LPG.S s for the whole period, an end
+// at least LPG.gap s after the one before), the stump showing a moment before the tail grows back. No frame loop: one clock for
+// all five, a timer every LPG.tick ms (a timer per change, about 125, cost the phone more than the drawing, qa 7 Dec)
+function lpStop(){for(const t of LPG.tm)clearTimeout(t);LPG.tm=[]}
+function lpPlay(){if(RM||!LPG.pics||!LPG.pics.length||LPG.away||LPG.pics.some(g=>g.busy||g.state!=='home'))return;lpStop();LPG.played=true;
+ const end=Math.max(0,...LPG.pics.map(g=>{g.tt=null;lpAt(g,-1);const t=lpTimes(g);return t.length?t[t.length-1]+LPG.gap:0})),s0=performance.now();
+ const tick=()=>{const u=(performance.now()-s0)/1000,on=u<end;for(const g of LPG.pics)lpAt(g,on?u:Infinity,on);LPG.tm=on?[setTimeout(tick,LPG.tick)]:[]};LPG.tm=[setTimeout(tick,LPG.tick)]}
+/* Running off and back (design edit 59). Each launchpad has its own heading, one of the eight (up, down, either side and the
+   diagonals), dealt from a seeded shuffle in the palette's order of launchpads, so each runs its own way and the same way every
+   time. A run takes LPG.run ms: off, it turns to its heading as it sets off and speeds away out of its frame, wiggling; back, it
+   comes in along the same line facing home, slows, and turns to face up as it settles. The gecko is moved and turned as one
+   picture (transform only), its legs swapping between two strides every LPG.leg ms; the frame clips it, so nothing reaches past
+   the row. Its ends stay where they lie. While a gecko runs or is away it is not clickable (pointer-events) and Tab passes it
+   (tabindex); its name and aria-pressed are kept */
+const LPDIR=(()=>{const r=mul(hsh('shed-run')*4294967296|0),d=[0,1,2,3,4,5,6,7];for(let i=7;i>0;i--){const j=r()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d})();
+const lpHead=id=>LPDIR[Math.max(0,Object.keys(P.lpSkin).indexOf(id))%8]*Math.PI/4;
+function lpKeys(g,back){const th=lpHead(g.id),r=g.p.getBoundingClientRect(),D=1.15*Math.hypot(r.width,r.height),n=24,ks=[];
+ let f=th*180/Math.PI+90;f=((f%360)+540)%360-180;const turn=back?(f>0?f-180:f+180):f;
+ for(let j=0;j<=n;j++){const u=j/n,a=back?smooth(clamp01((u-.72)/.28)):smooth(Math.min(1,u/.3)),d=D*(back?Math.pow(1-u,1.7):Math.pow(u,1.7)),
+   wg=7*Math.sin(u*Math.PI*8)*(back?1-a:Math.min(1,u/.2)),rot=(back?turn*(1-a):turn*a)+wg;
+  ks.push({offset:u,transform:`translate(${(Math.cos(th)*d).toFixed(1)}px,${(Math.sin(th)*d).toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`})}
+ return ks}
+// take gecko g to where it should be (away or home); now: put it there at once
+function lpGo(g,now){const want=LPG.away?'off':'home';if(g.busy||g.state===want||!g.m)return;const b=g.b,m=g.m,[A,B]=g.run;
+ // (split: the ends a picture apart from the moving gecko, with its strides laid out, while it runs or is away)
+ const split=on=>{if(g.split===on)return;g.split=on;g.pk.hidden=!on;for(const v of [A,B])if(v)v.hidden=!on;lpPaint(g)};
+ const done=()=>{g.busy=false;g.state=want;for(const v of [A,B])if(v){for(const a of v.getAnimations())a.cancel();v.style.opacity=0}g.cv.style.opacity='';split(want!=='home');
+  if(want==='home'){m.style.transform='';m.style.visibility='';b.tabIndex=0;delete b.dataset.run}else{m.style.transform=lpKeys(g,false).pop().transform;m.style.visibility='hidden'}
+  if(g.an){g.an.cancel();g.an=null}lpGo(g);if(LPG.pics&&LPG.pics.every(x=>x.state==='home'&&!x.busy)&&LPG.inView&&!LPG.played)lpPlay()};
+ b.tabIndex=-1;b.dataset.run='1';if(now||RM||!A)return done();
+ g.busy=true;split(true);m.style.visibility='';g.cv.style.opacity=0;
+ A.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0,offset:.5},{opacity:0}],{duration:2*LPG.leg,iterations:Infinity});
+ B.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.5},{opacity:1}],{duration:2*LPG.leg,iterations:Infinity});
+ g.an=m.animate(lpKeys(g,want==='home'),{duration:LPG.run,fill:'forwards'});g.an.onfinish=done}
+function lpHome(){if(!LPG.away||!LPG.pics)return;LPG.away=false;for(const g of LPG.pics)lpGo(g)}
+function lpAway(){if(LPG.away||RM)return;LPG.away=true;lpStop();if(LPG.pics)for(const g of LPG.pics){lpAt(g,Infinity);lpGo(g)}}
+LPG.row.addEventListener('click',e=>{const b=e.target.closest('.lpgb');if(!b||LPG.pics&&LPG.pics.some(g=>g.b===b&&(g.busy||g.state!=='home')))return;const w0=lpWant===undefined?filter:lpWant;lpPick(w0===b.dataset.id?null:b.dataset.id)});
 $('#lpgr').addEventListener('click',lpPlay);
-// a gecko reached by Tab on a phone's sideways row scrolls fully into view (qa, 6 Dec)
-LPG.row.addEventListener('focusin',e=>{const b=e.target.closest('.lpgb');if(b&&LPG.row.scrollWidth>LPG.row.clientWidth)b.scrollIntoView({block:'nearest',inline:'nearest'})});
-// drawn when the section comes within a screen of view (and again for a new period once it has been); played the first time it is in view
+// a gecko reached by Tab on a phone's sideways row scrolls fully into view (qa, 6 Dec); one focused while away (by a screen
+// reader) brings the row into view, and so the geckos home
+LPG.row.addEventListener('focusin',e=>{const b=e.target.closest('.lpgb');if(b&&(LPG.row.scrollWidth>LPG.row.clientWidth||LPG.away))b.scrollIntoView({block:'nearest',inline:'nearest'})});
+// drawn when the section comes within a screen of view (and again for a new period once it has been). The row in view (60% of
+// it, or of the screen where it is taller): the first time, drawn and run in, then played; after a period change, played; away,
+// run home. Scrolled past (under 35% in view, leaving at the top): away
 if('IntersectionObserver' in window){
  new IntersectionObserver(es=>{LPG.near=es[es.length-1].isIntersecting;lpGeckos()},{rootMargin:'100% 0px'}).observe($('#survival'));
- const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&!LPG.seen){LPG.seen=true;io.disconnect();lpGeckos();lpPlay()}},{threshold:.6});io.observe(LPG.row)}
-else{LPG.near=true;lpGeckos()}
+ new IntersectionObserver(es=>{const e=es[es.length-1],r=e.boundingClientRect,v=e.intersectionRect.height/(Math.min(r.height,e.rootBounds?e.rootBounds.height:innerHeight)||1);
+  if(v>=.6){LPG.inView=true;if(!LPG.seen){LPG.seen=true;lpGeckos()}if(LPG.away)lpHome();else if(!LPG.played)lpPlay()}
+  else if(v<.35){LPG.inView=false;if(r.top<0)lpAway()}},{threshold:Array.from({length:21},(_,i)=>i/20)}).observe(LPG.row)}
+else{LPG.near=true;LPG.away=false;LPG.inView=true;lpGeckos()}
 $('#close').addEventListener('click',()=>dlg.close());
 $('#wcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('wallet-card');openWalletCard()});$('#gcard').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('share-gecko');openGeckoCard()});
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
