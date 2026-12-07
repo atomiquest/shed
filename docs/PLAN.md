@@ -1343,6 +1343,17 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+**Design edits 59 and 60 (7 Dec): done**, one commit each, ticked under "Design edits". Light QA (1,440 × 900, 1,440 × 810, 390; motion on and reduced; a first and a second visit; the launchpad row scrolled in and out five times): zero console errors, nothing wider than the screen; pin test passes. The qa-tester checked edit 59 alone first (no blockers; its three small issues fixed).
+- **Stills:** the row settled, `docs/research/launchpad-run-7dec/row-settled-1440.jpg`; the row mid-run, `row-running-off-1440.jpg` and `row-running-back-1440.jpg` (the same folder; also a stump mid-playback and the row at 390); an ant team on a full end, `docs/research/ant-teams-7dec/full-end-on-its-way-1440.jpg` (gathered: `full-end-gathered-1440.jpg`; at 4×: `full-end-on-its-way-4x-1440.jpg`; a short end's four: `short-end-team-4x-1440.jpg`).
+- **Decisions, OG SHED's pick in each:**
+  1. **The red stripe from nostril to eye is off on the launchpad geckos,** so "no red" holds literally. Pick: keep it off.
+  2. **Each launchpad gecko is clipped to its own frame,** so a runner vanishes at an invisible line just past it (seen in the running stills). Clipping to the whole row allows longer runs but overlaps neighbours and needs care on the phone scroller. Pick: keep per-frame clipping.
+  3. **Pump.fun's old pale-ring and fresh-tint settings are now unused.** Pick: remove them in a later cleanup.
+  4. **The main scene keeps drawing every frame while scrolled out of view,** most of a phone's frame time in every trace, on main too. Pick: pause it while the stage is off screen, in a daytime pass (no visible change).
+  5. **The week's foot of the tree is busier:** two ends can be on their way at once, and a steady trail of ants walks in (the week's ends come faster than a team walks). Pick: keep.
+  6. **Far-side ants climb over the end** to reach their places (a short line of ants crossing the pale end for about 0.7 s). Pick: keep.
+  7. **At 1× the ants' antennae hold still** (cached pictures; they twitch from 2×), and **the end's sag is about 1 px** (clear from 2×). Pick: keep both subtle.
+
 **The morning batch, 7 Dec: done.** All nine items under "Morning list, 7 Dec", one commit each. Light QA matrix (Chromium; 1,920 × 1,080, 1,440 × 810, 390 × 844, 320 × 568; motion on and reduced; a first and a second visit; the launchpad row scrolled in and out three times; "Another gecko" pressed): zero console errors, nothing wider than the screen, the classic on every first visit and a morph on every second. Pin test passes.
 - **Stills at page size** (1,440, reduced motion, the classic): the scene, `docs/research/batch-7dec/scene-1x-1440.jpg` (the five survivors' motifs whole or growing at 1×); the launchpad row, `docs/research/batch-7dec/lp-row-1440.jpg`. Before and after for each item: `docs/research/motifs-1x-7dec/` and `docs/research/end-frame-7dec/`.
 - **Decisions, OG SHED's pick in each:**
