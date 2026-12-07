@@ -301,6 +301,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .alive .ahint{padding:0 0 6px;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,var(--skin2) 60%,transparent);text-underline-offset:3px;white-space:nowrap}
 .alive:hover .ahint,.alive[aria-expanded=true] .ahint{color:var(--skin2);text-decoration-thickness:2px;text-decoration-color:currentColor}
 .alive:focus-visible{outline-offset:2px}
+/* a focused or open "See which" sits above the sticky zoom column, which can cross it on phones (accessibility check, 7 Dec) */
+.alive:focus-visible,.alive[aria-expanded=true]{z-index:4}
 .alist{position:absolute;z-index:3;overflow:auto;width:min(320px,calc(100% - 24px));padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip-solid);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
 .alist h3{margin:0 0 2px;font:600 15px/1.3 Figtree,sans-serif}.alist h3+ul{margin-bottom:8px}.alist ul{list-style:none;margin:0;padding:0}.alist li{border-top:1px solid var(--line)}.alist li:first-child{border-top:0}
 .alist li button{display:block;width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--mute);font:inherit;text-align:start;cursor:pointer}.alist li button:hover{color:var(--ink)}.alist li b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
@@ -431,7 +433,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <p class="gshare" id="gshare"><button class="btn ghost" id="gcard" type="button">Share this gecko</button></p>
   <div class="controls">
    <button class="btn" id="play" type="button">Play</button>
-   <p class="when"><output class="day" id="day">1 Nov</output></p>
+   <p class="when"><output class="day" id="day" aria-live="off">1 Nov</output></p>
    <div class="per" id="per" role="group" aria-label="Period shown" hidden></div>
    <div class="scrub"><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
     <p class="pace" id="pace"></p><p class="pace" id="wcut" hidden></p></div>
@@ -452,13 +454,13 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   </section>
  </div>
  <figure class="scene">
-  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko"><button type="button" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out" title="Zoom out" aria-disabled="true">−</button><button type="button" id="z1" aria-label="Back to whole gecko" title="Back to whole gecko" aria-disabled="true">1×</button><span class="sr" id="zlive" aria-live="polite"></span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
+  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko" aria-describedby="zkeys"><button type="button" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out" title="Zoom out" aria-disabled="true">−</button><button type="button" id="z1" aria-label="Back to whole gecko, 1×" title="Back to whole gecko" aria-disabled="true">1×</button><span class="sr" id="zlive" aria-live="polite"></span><span class="sr" id="zkeys">Zoomed in, the arrow keys move the view.</span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
    <!-- design edit 16: the way into the cards without tapping a scale. A button over the "N still trading" words the end of the
         playback draws by the shoulders; it lists the tokens still trading (and those trading with liquidity unknown), each opening its card -->
    <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="vg" id="vg"><span id="vgn" aria-live="polite"></span> <button class="linkbtn" id="vgb" type="button" aria-describedby="vgd">Another gecko</button><span class="sr" id="vgd">A new skin for the same gecko; every scale and count stays.</span></p><p class="legend"><i class="sw r"></i>Red: still trading, one motif a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
+  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span> <button class="linkbtn" id="vgb" type="button" aria-describedby="vgd">Another gecko</button><span class="sr" id="vgd">A new skin for the same gecko; every scale and count stays.</span><span class="sr" id="vglive" aria-live="polite"></span></p><p class="legend"><i class="sw r"></i>Red: still trading, one motif a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: not at SHED's bar yet, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span><span class="own" id="lgown">These labels are SHED's, from CoinGecko data</span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a><p class="legend closer" id="closer">Most tails get shed. A few scales hold on.</p></figcaption>
  </figure>
 </main>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
@@ -3814,7 +3816,7 @@ const zStep=d=>{const z=zAim(),[px,py]=zMid();zTo(d>0?ZL.find(l=>l>z)||4:d<0?[..
 zin.addEventListener('click',()=>{if(zAim()<4)zStep(1)});zout.addEventListener('click',()=>{if(zAim()>1)zStep(-1)});z1b.addEventListener('click',()=>{if(zAim()>1)zStep(0)});
 stage.addEventListener('keydown',e=>{if(e.target!==cv&&!zoomEl.contains(e.target)||e.altKey||e.ctrlKey||e.metaKey)return;const q=e.key;
  if(q==='+'||q==='=')zStep(1);else if(q==='-'||q==='_'||q==='−')zStep(-1);else if(q==='0')zStep(0);
- else if(e.target===cv&&ZM.z>1&&!ZM.g&&/^Arrow/.test(q)){const s=.2/ZM.z;if(q==='ArrowLeft')ZM.x-=W*s;if(q==='ArrowRight')ZM.x+=W*s;if(q==='ArrowUp')ZM.y-=H*s;if(q==='ArrowDown')ZM.y+=H*s;zPend=true}
+ else if(ZM.z>1&&!ZM.g&&/^Arrow/.test(q)){const s=.2/ZM.z;if(q==='ArrowLeft')ZM.x-=W*s;if(q==='ArrowRight')ZM.x+=W*s;if(q==='ArrowUp')ZM.y-=H*s;if(q==='ArrowDown')ZM.y+=H*s;zPend=true}
  else return;e.preventDefault()});
 // a drag pans while zoomed in (past a few pixels, so a click or tap still picks a scale); the click that ends a drag picks nothing
 cv.addEventListener('pointerdown',e=>{zEat=false;zPT=e.pointerType;if(ZM.w){zAt(ZM.w.z,ZM.w.px,ZM.w.py);ZM.w=null;zApply();zUI(true)}if(ZM.z>1&&!ZM.g&&e.isPrimary&&e.button===0)zDrag={id:e.pointerId,cx:e.clientX,cy:e.clientY,x:ZM.x,y:ZM.y,on:false}});
@@ -3889,7 +3891,7 @@ const afterScroll=f=>{let done=false,y=scrollY,n=0;const go=()=>{if(done)return;
 lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;const w0=lpWant===undefined?filter:lpWant;lpPick(w0===b.dataset.id?null:b.dataset.id)});
 // light a launchpad's scales on the scene (null: none) and bring the scene into view where it isn't: a row (which toggles) or a small gecko (design edit 51)
 function lpPick(id){lpWant=id;
- for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed',String(x.dataset.id===id));
+ for(const x of document.querySelectorAll('#lps .lp,#lpgs .lpgb'))x.setAttribute('aria-pressed',String(x.dataset.id===id));
  const light=()=>{if(lpWant!==id)return;lpWant=undefined;filter=id;pileKey='';statMin()};
  const r=stage.getBoundingClientRect(),seen=(Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/Math.min(r.height,innerHeight);
  if(!id||seen>.85)return light();
@@ -3967,7 +3969,7 @@ function lpGeckos(){const q=lpPeriod(),key=q.k+'|'+N0;if(!LPG.near||key===LPG.ke
 function lpShow(q,pics){clearTimeout(LPG.raf);LPG.raf=0;LPG.pics=pics;LPG.el.hidden=!pics.length;
  $('#lpgh').textContent=`${q.pd?q.pd.lead:`Since ${dayOf(T00)}`}, each launchpad as its own gecko`;$('#lpgr').hidden=RM||!pics.length;
  LPG.row.replaceChildren(...pics.map(g=>{const b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('b'),s=document.createElement('small');
-  b.type='button';b.className='lpgb';b.dataset.id=g.id;c.width=g.end.width;c.height=g.end.height;c.setAttribute('aria-hidden','true');c.getContext('2d').drawImage(g.end,0,0);g.cv=c;
+  b.type='button';b.className='lpgb';b.dataset.id=g.id;b.setAttribute('aria-pressed',String(g.id===(lpWant===undefined?filter:lpWant)));c.width=g.end.width;c.height=g.end.height;c.setAttribute('aria-hidden','true');c.getContext('2d').drawImage(g.end,0,0);g.cv=c;
   const w=document.createElement('span');w.className='lpgp';w.append(c);
   const ln=lpSays(g.c,q);n.textContent=g.name;s.append(...ln.flatMap((v,i)=>{const e=document.createElement('span');e.textContent=v;return i?[' ',e]:[e]}));b.append(w,n,s);
   b.setAttribute('aria-label',`${g.name}, ${ln.join(' ')}. Light its launches on the gecko above`);return b}));
@@ -3977,7 +3979,7 @@ function lpShow(q,pics){clearTimeout(LPG.raf);LPG.raf=0;LPG.pics=pics;LPG.el.hid
 function lpPlay(){if(RM||!LPG.pics||!LPG.pics.length)return;clearTimeout(LPG.raf);const F=LPG.F,d=LPG.S/(F+1);
  let j=0;const step=()=>{for(const g of LPG.pics){const c=g.cv.getContext('2d'),im=j<F?g.fr[j]:g.end;c.clearRect(0,0,g.cv.width,g.cv.height);c.drawImage(im,0,0,g.cv.width,g.cv.height)}
   LPG.raf=++j<=F?setTimeout(step,d*1000):0};step()}
-LPG.row.addEventListener('click',e=>{const b=e.target.closest('.lpgb');if(b)lpPick(b.dataset.id)});
+LPG.row.addEventListener('click',e=>{const b=e.target.closest('.lpgb');if(!b)return;const w0=lpWant===undefined?filter:lpWant;lpPick(w0===b.dataset.id?null:b.dataset.id)});
 $('#lpgr').addEventListener('click',lpPlay);
 // a gecko reached by Tab on a phone's sideways row scrolls fully into view (qa, 6 Dec)
 LPG.row.addEventListener('focusin',e=>{const b=e.target.closest('.lpgb');if(b&&LPG.row.scrollWidth>LPG.row.clientWidth)b.scrollIntoView({block:'nearest',inline:'nearest'})});
@@ -4334,7 +4336,7 @@ function capSrc(){const sm=isSample();$('#srcattr').hidden=sm;$('#lgown').hidden
 function useData(list,days,t0){
  toks=list.slice().sort((a,b)=>a.L-b.L);N=toks.length;DAYS=days;T0=t0;
  alloc();ranks();build();schedule();filter=null;hover=-1;cur=-1;tip.hidden=true;
- for(const x of lps.querySelectorAll('.lp'))x.setAttribute('aria-pressed','false');
+ for(const x of document.querySelectorAll('#lps .lp,#lpgs .lpgb'))x.setAttribute('aria-pressed','false');
  slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny);$('#lgn').hidden=!toks.some(t=>t.ny);
  setLede();capSrc();$('#closer').hidden=MODE==='wallet';lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
  srcNote();T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity;slider.value=T;if(typeof lpGeckos==='function')setTimeout(lpGeckos,0);if(ZM.z>1||ZM.g||ZM.w){ZM.z=1;ZM.x=ZM.y=0;ZM.g=ZM.w=null;zDrag=null;zUI(true)}resize();playing=!RM;lastS='';lastD='';lastV='';label();statMin()}
@@ -4436,7 +4438,7 @@ function vgLine(){const nm=VISIT_MORPH?VISIT_MORPH.plain:'Giant day gecko',lo=nm
  // the legend's swatches sit on this gecko's skin (a wallet's view keeps them as they were)
  const lg=$('#vg+.legend').style;if(MODE!=='wallet'&&VISIT_MORPH)lg.setProperty('--skin',VISIT_MORPH.cols[1]);else lg.removeProperty('--skin')}
 function vgSet(m){VISIT_MORPH=m;TSHOT.clear();if(MODE!=='wallet'){MORPH=m;if(TSH.length===tileN&&tileN){const R2=mul(91);for(let q=0;q<tileN;q++)TSH[q]=R2()*3|0;paintMorph();SKV++;LEGC.length=0;pileKey=''}}vgLine()}
-vgLine();$('#vgb').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('another-gecko');vgSet(visitGecko(VISIT_MORPH));
+vgLine();$('#vgb').addEventListener('click',()=>{window.gcEvent&&window.gcEvent('another-gecko');vgSet(visitGecko(VISIT_MORPH));$('#vglive').textContent=$('#vgn').textContent;
  const u=new URL(location.href);if(u.searchParams.has('gecko')){u.searchParams.delete('gecko');history.replaceState(null,'',u.pathname+u.search+u.hash)}});
 $('#back').addEventListener('click',()=>{if(!SOL)return;const had=document.activeElement===$('#back');backToSolana();wst.textContent='Showing the launches SHED follows again.';
  // #back sits in #wact, which backToSolana hides: keep the keyboard in the wallet check, on its first control (QA, 6 Dec night)
