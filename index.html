@@ -159,6 +159,9 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus{outline:none}
 /* the narrowest phones: the three section links fit without a hidden scroll (QA, 6 Dec night: "How we count" was cut at 320) */
 @media(max-width:379px){.bnav.ph{padding-left:10px;padding-right:6px}.bnav.ph a{padding:0 6px;font-size:14px}}
 @media(max-width:640px){.bar .gh-l{display:none}.bar .btn{padding:0 14px}.bar-in{gap:0 8px}}
+/* design edit 79: the wallet button names both things it checks; under 360 px the full name crowds the bar past the screen's edge
+   (at 320 it ended 12 px off it), so there it reads "Wallet or token", its accessible name still the full one */
+.bar .bw-s{display:none}@media(max-width:359px){.bar .bw-f{display:none}.bar .bw-s{display:inline}}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 clamp(24px,4vw,56px);max-width:1400px;margin:0 auto;padding:0 max(5vw,16px)}
 .side{display:flex;flex-direction:column;justify-content:flex-start;gap:18px;padding:clamp(32px,4vh,96px) 0 32px}@media(min-width:861px){#src1{margin-top:-6px}}
@@ -436,7 +439,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <a class="bar-home" href="#top" aria-label="SHED, back to the top"><svg viewBox="-62.5 -62.5 124.9 124.9" aria-hidden="true" focusable="false"><polygon points="58.46,0.00 29.23,50.62 -29.23,50.63 -58.46,0.00 -29.23,-50.62 29.23,-50.62" fill="#7AA820"/><circle r="29.36" fill="#C2AE30"/><polygon points="0.00,-25.25 7.05,0.00 0.00,25.25 -7.05,0.00" fill="#2A2110"/></svg></a>
   <nav class="bnav" aria-label="Sections"><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a></nav>
   <a class="btn ghost bar-gh" href="https://github.com/atomiquest/shed" aria-label="Code on GitHub"><span class="gh-l">Code on&nbsp;</span>GitHub</a>
-  <a class="btn bar-w" id="barw" href="#wcheck">Check your wallet</a>
+  <a class="btn bar-w" id="barw" href="#wcheck" aria-label="Check a wallet or token"><span class="bw-f">Check a wallet or token</span><span class="bw-s">Wallet or token</span></a>
  </div>
 </header>
 <nav class="bnav ph" aria-label="Sections"><a href="#findings" class="navf">What SHED found</a><a href="#survival">Survival</a><a href="#how">How we count</a></nav>
@@ -462,7 +465,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <!-- design edit 16: the wallet check, moved up from its own band (one on the page). In a wallet's view it offers another wallet,
        the wallet card and the way back; the wallet's facts below the hero (#wres) -->
   <section class="wcheck" id="wcheck" aria-labelledby="wch">
-   <div class="whead"><h2 id="wch">Check your own wallet</h2></div>
+   <div class="whead"><h2 id="wch">Check a wallet or token</h2></div>
    <form class="wform" id="wform">
     <button class="btn" id="connect" type="button">Connect wallet</button>
     <label class="sr" for="addr">Solana wallet or token address</label>
@@ -3784,7 +3787,7 @@ async function openCard(i){cur=i;CARD='token';CHK=null;CKM=null;dlg.setAttribute
  showCard(i,lg||null);$('#copied').textContent='';if(!dlg.open)dlg.showModal();
  if(lg===undefined)lp.then(im=>{if(im&&same()&&dlg.open)showCard(i,im)});
  if(det)det.then(()=>{if(same()&&dlg.open)viewLink(t)})}
-/* ---------- check any token (design edit 74, 7 Dec): a token's address in "Check your wallet" opens its card ----------
+/* ---------- check any token (design edit 74, 7 Dec): a token's address in "Check a wallet or token" opens its card ----------
    api/wallet.js tells a token from a wallet on Solana and judges a token live by SHED's rule, as a wallet's tokens are (kind
    'token': its state, the card's fields with L, D and S in ms, its launchpad or null, whether SHED follows it). Its card is a
    scale's card drawn from that reply (CHK while it is open): its times in the scene's days (T0), with its own now, the check's
@@ -5241,7 +5244,7 @@ $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
 function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=VISIT_MORPH;WCUT=null;$('#wcut').hidden=true;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
 // the wallet check's heading (design edit 16): in a wallet's view the same place checks another
-function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet':'Check your own wallet';$('#wwhat').hidden=w;vgLine()}
+function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet or token':'Check a wallet or token';$('#wwhat').hidden=w;vgLine()}
 // design edit 58: the visit's gecko named under the scene (not in a wallet's view, which names the wallet's); edit 66: no button,
 // the line says a reload brings another
 // design edit 70: on a launchpad's own gecko the line names it, "Pump.fun's gecko.", with "Back to every launch" (vgb)
@@ -5530,7 +5533,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t
   e.preventDefault();const u=new URL(location.href);u.hash=id;if(u.href!==location.href)history.pushState(null,'',u);go(el,!RM,e.detail===0)});
  // a page opened at a #section: the browser jumps on load, then SHED holds the section in place while the page builds above it
  {const id=location.hash.slice(1),el=id&&document.getElementById(decodeURIComponent(id));if(el)go(el,false,false)}}
-// the top bar's "Check your wallet" (design edit 21): brings the wallet check into view, if it isn't, and puts the cursor in the
+// the top bar's "Check a wallet or token" (design edit 21; named so by design edit 79): brings the wallet check into view, if it isn't, and puts the cursor in the
 // address field; the same in a wallet's view, where it checks another
 $('#barw').addEventListener('click',e=>{e.preventDefault();const wc=$('#wcheck'),r=wc.getBoundingClientRect(),top=$('#bar').getBoundingClientRect().bottom;
  if(r.top<top||r.bottom>innerHeight)wc.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});addrEl.focus({preventScroll:true})});

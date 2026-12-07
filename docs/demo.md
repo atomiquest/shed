@@ -94,7 +94,7 @@ Shot by shot:
 - The same words sit under the wordmark when the page appears in 1.2, so the card and the page agree.
 
 **Shot 1.2, 0:04–0:15 (what SHED does, then fact b: what trading alone misses)**
-- Screen: cut to the first screen. Top: the bar (the icon, "What SHED found", "Survival", "How we count", "Code on GitHub", "Check your wallet"). Left: the SHED wordmark, the tagline ("The long tail doesn't last long."), the lede ("Each scale is one Solana launch. It climbs the gecko's back while the token trades and falls into the tail when it stops. SHED follows launches from their first days, so the dead stay counted."), the **Play** button, the period picker, the timeline at its left end, the line on how launches are picked and the data's time, and "Check your own wallet". Right: the gecko on the bark, its back bare, tail empty.
+- Screen: cut to the first screen. Top: the bar (the icon, "What SHED found", "Survival", "How we count", "Code on GitHub", "Check a wallet or token"). Left: the SHED wordmark, the tagline ("The long tail doesn't last long."), the lede ("Each scale is one Solana launch. It climbs the gecko's back while the token trades and falls into the tail when it stops. SHED follows launches from their first days, so the dead stay counted."), the **Play** button, the period picker, the timeline at its left end, the line on how launches are picked and the data's time, and "Check a wallet or token". Right: the gecko on the bark, its back bare, tail empty.
 - Clicks: none. Hold still.
 - Say, with the three counts written down before the take ("Before you record", 3):
   > Each scale is one Solana launch. SHED follows launches from their first days, so the dead stay counted. Of [J] picked at random, [D] lasted a day by trading alone. Read on Solana, [H] still held $5,000 in their pools.
@@ -186,7 +186,7 @@ Shot by shot:
 ### Beat 4. You (1:53–2:34)
 
 **Shot 4.1, 1:53–2:00**
-- Screen: 3.5 left the page at the scene, the launchpad's gecko still on it. "Check your own wallet" sits in the left column under the timeline (scroll up a little if the first screen isn't quite in view); beside it, SHED says it only reads the wallet and never asks you to sign.
+- Screen: 3.5 left the page at the scene, the launchpad's gecko still on it. "Check a wallet or token" sits in the left column under the timeline (scroll up a little if the first screen isn't quite in view); beside it, SHED says it only reads the wallet and never asks you to sign.
 - Clicks: **Connect wallet**. The wallet's pop-up asks to connect; click its **Connect** button. There is no signing step.
 - Say:
   > Now you. Connect a Solana wallet, or paste any address. SHED only reads it; it never asks you to sign.

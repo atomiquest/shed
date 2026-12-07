@@ -46,7 +46,7 @@ Why a gecko: a gecko can drop its tail to escape, and grows it back ([the biolog
 
 ## The page
 
-- **Top bar.** Links to the sections, "Code on GitHub" and "Check your wallet".
+- **Top bar.** Links to the sections, "Code on GitHub" and "Check a wallet or token".
 - **The scene.** Each scale climbs the gecko's back while its token trades, turns pale shortly before it stops, then falls into the tail. Every token still trading is one red mark, and every token on a gecko wears the same shape (spots on SHED's gecko; chevrons or bars on some skins). The marks alternate sides down the back, each at its own height, scattered like a day gecko's spots and never mirrored. A mark grows with the time its token has traded: one scale at first, a small mark from 6 hours, a medium one from a day, the full mark from a week. A launch under a day old that hasn't reached the trading bar yet is a plain scale of slightly darker skin, "too young to tell", and never falls before it is a day old. The tail is banded by the day each token dropped off. A tail end full of the dead breaks off into a pile at the foot of the tree, and once an end is older than the few the ground keeps, a line of ants carries it off whole (the count by the pile still counts it). Pick the last day or week, and 2 weeks once the data covers 14 days (about 10 Dec). What each mark means, and which carry no data: [Reading the gecko](docs/METHOD.md#reading-the-gecko-what-carries-data-and-what-doesnt).
 - **Zoom.** "+" and "−" at the scene's corner, up to 4× and back down to 1×; drag to pan, double-click or double-tap to zoom on a spot. With the pointer resting on the scene, the mouse wheel zooms at the pointer; a scroll already moving the page stays the page's. Ctrl or ⌘ with the wheel, and a trackpad pinch, always zoom. A "Scroll to zoom" hint shows once. Phones use the buttons and double-tap.
 - **Today's gecko.** The classic giant day gecko on a first visit, then a different common skin on every visit after, named under the scene ("This visit's gecko: a …. Reload for another."); a visitor keeps the gecko they get, and a reload brings another. The shape of the marks follows the skin, and no count or word changes. `?gecko=classic` always shows the classic. The skin and the shape of the marks are decoration and carry no data.
@@ -101,7 +101,7 @@ Every figure on the page is computed in code from the CoinGecko API (the Pro API
 | The October sample, judged by mint address | `tokens/multi` (with `include_inactive_source=true`), `/onchain/networks/solana/pools/multi/{addresses}`, the candle endpoints |
 | A wallet's tokens (addresses only, never a profit figure) and trades | `/onchain/wallets/{address}/pnl`, `/onchain/networks/solana/wallets/{address}/trades`, the token endpoints above |
 | The SOL in a wallet's stopped token accounts, in dollars | `/simple/price` |
-| Checking one token (a token's address in "Check your wallet"): its own pools, launchpad and launch date, rule B, and its warning signs if it trades now. Usually 3 to 7 calls a check, at most 11 | `tokens/multi/{address}?include=top_pools`, `/onchain/networks/solana/tokens/{address}/pools`, its 4-hour candles (token, and up to 4 pools), `token_price` when it is at the trading bar, `/onchain/networks/solana/tokens/{address}/info` when it trades now |
+| Checking one token (a token's address in "Check a wallet or token"): its own pools, launchpad and launch date, rule B, and its warning signs if it trades now. Usually 3 to 7 calls a check, at most 11 | `tokens/multi/{address}?include=top_pools`, `/onchain/networks/solana/tokens/{address}/pools`, its 4-hour candles (token, and up to 4 pools), `token_price` when it is at the trading bar, `/onchain/networks/solana/tokens/{address}/info` when it trades now |
 
 Each call, with its parameters, counts and limits: [CoinGecko API calls in full](docs/METHOD.md#coingecko-api-calls-in-full).
 
@@ -113,7 +113,7 @@ The hosted site and the data jobs read Solana through Helius's RPC (free plan).
 - **Pool reserves.** For every token at the trading bar, SHED reads its pools (`getMultipleAccounts`), each account checked against its layout. That reading is the liquidity the rule uses.
 - **Pools at a launch's 24-hour mark,** rebuilt from the last transactions before the mark.
 - **Mint accounts** (`getMultipleAccounts`, parsed) for every token trading now, for the authority sign above.
-- **Token or wallet.** An address pasted in "Check your wallet" is read on Solana first (`getAccountInfo`, parsed): a mint account of the SPL Token or Token-2022 program is a token, checked on its own by SHED's rule; anything else is a wallet. [The token check](docs/METHOD.md#the-token-check).
+- **Token or wallet.** An address pasted in "Check a wallet or token" is read on Solana first (`getAccountInfo`, parsed): a mint account of the SPL Token or Token-2022 program is a token, checked on its own by SHED's rule; anything else is a wallet. [The token check](docs/METHOD.md#the-token-check).
 - **Wallet connect.** Any Solana wallet in the browser, or a pasted address. SHED asks only for the public address, never for a signature.
 - **Token accounts.** `getTokenAccountsByOwner` gives a wallet's tokens and the SOL held as rent deposits by tokens that stopped trading. SHED only reports it.
 
