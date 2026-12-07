@@ -39,7 +39,7 @@ One commit an item, ticked here; anything for atomiquest goes under "Open questi
 10. [x] **Docs:** README, METHOD, demo and submission cover zoom, the visit gecko, the launchpad geckos, the motifs and the ants; new demo beats (4× on a motif, ants carrying an end off, the launchpad row; about 2:55 with the end card). Screenshots, the GIF and the clip stay placeholders until the look is final.
 11. [x] **Capture dry run:** `scripts/capture.mjs`, run once against the live site into a git-ignored folder, clean; how to run it is under "Waiting for atomiquest's look is final" (after the design edits). `9259ef0`.
 12. [x] **Judge check, report only:** under Open questions as "Judge check, 6 Dec night (2)". 44 of 60, no disqualifiers; its top fixes are among the decisions in the morning summary.
-13. [ ] **Morning summary** at the top of Open questions.
+13. [x] **Morning summary** at the top of Open questions, with the stills in `docs/research/morning-7dec/`.
 
 ## Night list, 6 Dec (atomiquest, asleep: fixes, accuracy and accessibility only, no change to the look)
 
@@ -1320,6 +1320,30 @@ After submitting: keep the site and the data job running. Winners are announced 
 | Address: shedgecko.vercel.app (2 Dec) | atomiquest's pick over buying a domain: free and clean enough for a hackathon. shed.vercel.app is someone else's. The share link uses the page's own address, so nothing in the code changes |
 
 ## Open questions for you
+
+**Morning summary, 7 Dec (night list (2), 6 to 7 Dec).** All thirteen items done, one commit each, ticked under "Night list (2)" at the top of this file. Every push had light QA (1,440 and 390, motion on and reduced, zero console errors) and the key and address checks; every deploy completed.
+
+- **What got done:**
+  - **Built:** the late launchpad tweaks (`6eb6b49`); edit 55, ants carry a whole tail end (`f5cd4dd`); edit 56, the wheel zooms on the gecko (`099770e`); edit 57, the kaleidoscope motifs (`5176469`); edit 58, a different gecko on every visit, with `?gecko=classic` for stills (`f7897e2`).
+  - **Checked and fixed:** the full QA matrix for 50 to 58 (Chromium, Firefox, WebKit, 1,920 to 320; one fix, `fcfa225`); accessibility of the new controls (`d4cfd81`); accuracy, with two fixes and the six-an-hour cap confirmed (`2dbedc6`, `2a886a5`); performance, nothing slower, one fix that changes no pixel (`a809934`).
+  - **Words and tools:** README, METHOD, demo (about 2:55) and submission cover the new features (`ed26663`); `scripts/capture.mjs` ran once against the live site, clean (`9259ef0`).
+  - **Data refresh:** Vercel's hourly backup started its first run on its own at 03:05 UTC, 6 h 37 min after the 20:28 scheduled run, as designed. The data is fresh.
+- **Stills** (1,440, reduced motion, the clock fixed at 6 Dec 21:00 UTC; "before" is the build before edit 55 with its own data):
+  - `docs/research/morning-7dec/scene-before-after-zoom-1440.jpg`: before; after, classic; after, a visit gecko (blue-grey chevroned); a 4× zoom on the token with the most motif cells.
+  - `docs/research/morning-7dec/launchpad-row-before-after-1440.jpg`: the launchpad row before (top) and after.
+  - The ants in three frames: `docs/research/ants-carry-6dec/frame-1.jpg`, `frame-2.jpg`, `frame-3.jpg`.
+- **Still open:** the video, final screenshots and GIF (after you call the look final, 9 Dec; `scripts/capture.mjs` is ready); judge review #4; the "[check on submission day]" figures in `docs/submission.md`; Safari's pinch untried (no Mac here); the warning-signs recheck (11 Dec, 21:41 UTC, by hand); edit 37 (tail jokes) not started.
+- **Decisions for you, OG SHED's pick in each:**
+  1. **A first visit shows a visit gecko three times in four** (judge fix 1, and the judge's one point against tonight's edits). Pick: show the classic gecko on a first visit and a visit gecko from the second, so judges see what the video shows. Look change, by 9 Dec; it changes edit 58 as you asked for it, so yours.
+  2. **The launchpad rows don't say their window** (the gecko says 1,008 followed in the last week, the row 1,318), **and the line under the timeline says "picked by launch time"** where the README and submission say random times since 3 Dec (judge fix 3). Pick: add the computed "since" to the rows and make the three agree, after a data-analyst look at which wording is right. Text only, today.
+  3. **Lead "What SHED found" with the 24-hour finding** (90 to 10; judge fix 4). Pick: yes, order only, by 9 Dec.
+  4. **The dropped ends are cut off at 1,440 × 810,** the video's size (judge fix 5). Pick: fix before 9 Dec, with the designer.
+  5. **The purple on the LaunchLab gecko and Meteora's tail** against "no purple gradients" (judge fix 6). Pick: keep; they are the launchpads' own colours, as you asked on 6 Dec, on a gecko, not a page background.
+  6. **"Any token" and a wallet closing its empty accounts** (judge fixes 7 and 8: about +1 usefulness, about +1 Solana, 5 and 6 hours). Pick: "any token" after 9 Dec if the screenshots and video are on time; closing accounts not before submission (it asks visitors to sign, needs a security review and changes the "never asks you to sign" line).
+  7. **The interim backup scheduled task** (four checks a day from the coder's session) can go: Vercel's hourly backup started its first run on its own at 03:05 UTC. Pick: disable it today; it hasn't been touched.
+  8. **Edit 51's questions are partly out of date:** Pump.fun's colours now come from its token image on CoinGecko, not a remembered green; Meteora is orange-red with a purple tail, not rose; edit 50's "1×" name now says "1×". Still open from 51: orange skins against the wallet geckos' no-red rule (pick: allow, a launchpad's own colour) and an "isn't affiliated with any launchpad" line (pick: add it, one line under the row).
+  9. **Edit 55, the last day's last carry ends about 8 s after the playback.** Pick: keep.
+  10. The rest have picks in their own blocks below: performance (3), the QA matrix (4), accessibility (2), edits 58, 57 and 56.
 
 **Judge check, 6 Dec night (2)** (judge, report only; not judge review #4). On `a809934`, live and local, 1,440 and 390, motion on and reduced; zero console errors (the only live one was the analytics script blocked by the test machine's proxy).
 - **Scores:** usefulness 6, CoinGecko data at work 9, execution 8, Solana integration 7, design and demo 7, track lens 7. **44 of 60,** the same as the last check.
