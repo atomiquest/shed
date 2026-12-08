@@ -558,8 +558,12 @@ const fnv = s => { let x = 2166136261; for (const ch of String(s)) x = Math.imul
 const rand01 = s => { let x = fnv(s); x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
 
 // Random-time sampling (atomiquest, 3 Dec). Until 3 Dec each launchpad-hour took PER_HOUR launches from the newest
-// page of pools created in that hour, so most came from its last minute (Pump.fun: 256 of 256 picks since 2 Dec
-// 15:28). Rule B judges on 4-hour candles: a launch just before a candle boundary (03, 07, 11, 15, 19, 23 UTC hours)
+// page of pools created in that hour, so they came late in it, but mostly not from its last minute (decision 15,
+// 8 Dec): of the 463 launches picked that way in the 8 Dec 01:58 UTC snapshot, 130 (28%) were launched in the last
+// minute of their hour, 264 (57%) in its last 10 minutes and 387 (84%) in its second half, by the exact creation
+// times in data/registry.json. Only on Pump.fun, the busiest, did most come from the last minute: 82 of its 139 (59%),
+// and all 40 of its picks launched after 2 Dec 14:08 UTC. How we count gives the shares from the snapshot (lateIn in
+// index.html). Rule B judges on 4-hour candles: a launch just before a candle boundary (03, 07, 11, 15, 19, 23 UTC hours)
 // has its first-hour trading counted toward its first day, and day-one survival ran high (2 Dec 23:01 to 3 Dec 05:03
 // snapshot, picks from the end of the hour: 16 of 230 in hours ending on a boundary lasted a day, 4 of 715 in the
 // others). Now each launchpad-hour gets PER_HOUR seeded random times, one in each equal slice of the hour:
