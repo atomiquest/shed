@@ -5339,10 +5339,13 @@ $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
 // "Try a token" (judge pick 4, atomiquest, 8 Dec): the live token check without an address to hand. The token is picked in
 // code from the snapshot, never typed: the oldest launch SHED follows that was still trading at the snapshot (not too young
-// to tell). Its address goes in the box and is checked live, as a pasted one would be; hidden with sample data
-{const tt=LIVE?ALL.reduce((a,t)=>!t.ny&&t.D===Infinity&&typeof t.mint==='string'&&MINT_RE.test(t.mint)&&(!a||t.L<a.L)?t:a,null):null;
- if(tt){$('#demots').hidden=false;$('#demot').title=`Checks $${tt.tick} live: the oldest launch SHED follows that was still trading at the last update`;
-  $('#demot').addEventListener('click',()=>{addrEl.value=tt.mint;lookup(tt.mint,false,false,true)})}}
+// to tell), picked at the click from the period the scene shows (the one a wallet's view goes back to), so the check, which
+// keeps a period that holds the launch, never changes it (atomiquest, 8 Dec); if none in it is trading, the oldest of all.
+// Its address goes in the box and is checked live, as a pasted one would be; hidden with sample data
+{const ok=t=>!t.ny&&t.D===Infinity&&typeof t.mint==='string'&&MINT_RE.test(t.mint),old=L=>L.reduce((a,t)=>ok(t)&&(!a||t.L<a.L)?t:a,null),
+  tryTok=()=>{const pd=lpPeriod().pd;return pd&&old(ALL.filter(t=>t.L>=WD0-pd.d-1e-9))||old(ALL)};
+ if(LIVE&&old(ALL)){$('#demots').hidden=false;$('#demot').title='Checks a token live: the oldest launch SHED follows in the period shown that was still trading at the last update';
+  $('#demot').addEventListener('click',()=>{const tt=tryTok();addrEl.value=tt.mint;lookup(tt.mint,false,false,true)})}}
 function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=VISIT_MORPH;WCUT=null;$('#wcut').hidden=true;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
 // the wallet check's heading (design edit 16): in a wallet's view the same place checks another
 function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet or token':'Check a wallet or token';$('#wwhat').hidden=w;vgLine()}
