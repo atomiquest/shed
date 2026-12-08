@@ -81,10 +81,6 @@ From the live site, the 8 Dec 2026, 22:33 UTC snapshot, the classic gecko (`node
 
 *A tail end breaks off ("Last day", 4 seconds).*
 
-![The "What SHED found" section: four findings as patches of scales, each with its count and a short note](docs/screenshots/findings-1440.png)
-
-*"What SHED found".*
-
 ![A token card for a launch that dropped off, with its 4-hour volume chart and the GeckoTerminal lockup](docs/screenshots/token-card.png)
 
 *A token card, as "Save image" gives it.*
