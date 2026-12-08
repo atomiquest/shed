@@ -16,10 +16,25 @@
    "from": "2026-12-01T09:00:00.000Z",
    "to": "2026-12-01T16:00:00.000Z"
   },
-  "pass": false,
-  "reasons": [
-   "letsbonk-fun: no launch followed from birth checked for coverage; too few for a day-one comparison (December sample 36, followed 0; at least 10 each)",
-   "stonkfun: no launch followed from birth checked for coverage; too few for a day-one comparison (December sample 163, followed 0; at least 10 each)"
+  "pass": true,
+  "reasons": [],
+  "later": [
+   {
+    "round": 2,
+    "generated_at": "2026-12-08T22:29:21.510Z",
+    "window": {
+     "from": "2026-12-04T14:00:00.000Z",
+     "to": "2026-12-06T14:00:00.000Z"
+    },
+    "launchpads": [
+     "letsbonk-fun",
+     "stonkfun"
+    ],
+    "fit_for_page": {
+     "letsbonk-fun": true,
+     "stonkfun": true
+    }
+   }
   ]
  },
  "judging": {
@@ -130,7 +145,27 @@
     "missing": 0,
     "label_mismatch": 0
    },
-   "source_attribution": "Launch list: Pump.fun creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+   "source_attribution": "Launch list: Pump.fun creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API.",
+   "calibration": {
+    "round": 1,
+    "window": {
+     "from": "2026-12-01T09:00:00.000Z",
+     "to": "2026-12-01T16:00:00.000Z"
+    },
+    "day_one": {
+     "december_sample": {
+      "k": 8,
+      "n": 1000,
+      "pct": 0.8
+     },
+     "followed_from_birth": {
+      "k": 1,
+      "n": 12,
+      "pct": 8.33
+     },
+     "fisher_p": 0.1022
+    }
+   }
   },
   "raydium-launchlab": {
    "fit_for_page": true,
@@ -227,7 +262,27 @@
     "missing": 0,
     "label_mismatch": 0
    },
-   "source_attribution": "Launch list: Raydium LaunchLab creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+   "source_attribution": "Launch list: Raydium LaunchLab creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API.",
+   "calibration": {
+    "round": 1,
+    "window": {
+     "from": "2026-12-01T09:00:00.000Z",
+     "to": "2026-12-01T16:00:00.000Z"
+    },
+    "day_one": {
+     "december_sample": {
+      "k": 1,
+      "n": 117,
+      "pct": 0.85
+     },
+     "followed_from_birth": {
+      "k": 0,
+      "n": 13,
+      "pct": 0
+     },
+     "fisher_p": 1
+    }
+   }
   },
   "meteora-dbc": {
    "fit_for_page": true,
@@ -327,10 +382,30 @@
     "missing": 0,
     "label_mismatch": 0
    },
-   "source_attribution": "Launch list: Meteora DBC creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+   "source_attribution": "Launch list: Meteora DBC creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API.",
+   "calibration": {
+    "round": 1,
+    "window": {
+     "from": "2026-12-01T09:00:00.000Z",
+     "to": "2026-12-01T16:00:00.000Z"
+    },
+    "day_one": {
+     "december_sample": {
+      "k": 13,
+      "n": 557,
+      "pct": 2.33
+     },
+     "followed_from_birth": {
+      "k": 0,
+      "n": 12,
+      "pct": 0
+     },
+     "fisher_p": 1
+    }
+   }
   },
   "letsbonk-fun": {
-   "fit_for_page": false,
+   "fit_for_page": true,
    "sampled": 444,
    "found": 439,
    "unfound": 5,
@@ -418,11 +493,36 @@
     "minutes": 10,
     "stopped": "all windows done"
    },
-   "coverage": null,
-   "source_attribution": "Launch list: Bonk.fun creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+   "coverage": {
+    "checked": 89,
+    "in_list": 81,
+    "missing": 0,
+    "label_mismatch": 0
+   },
+   "source_attribution": "Launch list: Bonk.fun creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API.",
+   "calibration": {
+    "round": 2,
+    "window": {
+     "from": "2026-12-04T14:00:00.000Z",
+     "to": "2026-12-06T14:00:00.000Z"
+    },
+    "day_one": {
+     "december_sample": {
+      "k": 1,
+      "n": 109,
+      "pct": 0.92
+     },
+     "followed_from_birth": {
+      "k": 1,
+      "n": 89,
+      "pct": 1.12
+     },
+     "fisher_p": 1
+    }
+   }
   },
   "stonkfun": {
-   "fit_for_page": false,
+   "fit_for_page": true,
    "sampled": 1000,
    "found": 805,
    "unfound": 195,
@@ -510,8 +610,33 @@
     "minutes": 10,
     "stopped": "all windows done"
    },
-   "coverage": null,
-   "source_attribution": "Launch list: StonkFun creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API."
+   "coverage": {
+    "checked": 120,
+    "in_list": 120,
+    "missing": 0,
+    "label_mismatch": 0
+   },
+   "source_attribution": "Launch list: StonkFun creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API.",
+   "calibration": {
+    "round": 2,
+    "window": {
+     "from": "2026-12-04T14:00:00.000Z",
+     "to": "2026-12-06T14:00:00.000Z"
+    },
+    "day_one": {
+     "december_sample": {
+      "k": 26,
+      "n": 957,
+      "pct": 2.72
+     },
+     "followed_from_birth": {
+      "k": 5,
+      "n": 261,
+      "pct": 1.92
+     },
+     "fisher_p": 0.6571
+    }
+   }
   }
  }
 }
