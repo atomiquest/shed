@@ -1701,7 +1701,7 @@ function mergeCyc(k,R,j0){let j=j0,e=null;
  else{const Kt=endOf(j0).K;for(let b=j0;b>=0;b--){const n=PL[b].n;if(n<R)continue;const o={cap:R,...clusterTail(PL[b].q,R,Math.min(WP,Math.floor(n/R)))};if(!e||o.K>e.K){e=o;j=b}if(e.K>=Kt)break}}
  if(!e||e.cap<R){j=0;const P=PL[0],K=Math.max(1,Math.floor(P.n/R)),cap=Math.floor(P.n/K);e=K>1?{cap,...clusterTail(P.q,cap,K)}:{cap:P.n,tl:P.q,K:1}}
  const c=newCyc(k,0,j,e);c.cap=Math.min(R,e.cap);c.mg=true;return c}
-/* Tail patterns (design edit 11, atomiquest, 4 Dec: "the tail's pattern changes from end to end, always random"). Each end
+/* Tail patterns (design edit 11, atomiquest, 4 Dec: the tail's pattern changes from end to end, always at random). Each end
    fills in a pattern of its own, as every regrown end of a real tail grows back a little different: rings (bands across the
    tail, one vertebra segment deep, as on a young leopard gecko's tail), chevrons (the same bands bent into a V pointing at
    the tip, TPAT.v of a unit along per unit out from the middle), spots (round spots of a scale and its six neighbours, grown
