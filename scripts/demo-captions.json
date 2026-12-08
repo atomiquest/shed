@@ -1,0 +1,21 @@
+[
+  {"id": "c1", "start": 0.00, "end": 7.59, "text": "The long tail doesn't last long."},
+  {"id": "c2", "start": 7.59, "end": 15.44, "text": "Every hour, new tokens launch on Solana's launchpads."},
+  {"id": "c3", "start": 15.44, "end": 23.29, "text": "SHED follows up to [PER_HOUR] an hour on each, never picked by how they did."},
+  {"id": "c4", "start": 23.29, "end": 31.16, "text": "Each scale is one launch."},
+  {"id": "c5", "start": 31.16, "end": 39.01, "text": "It climbs the back while its token trades."},
+  {"id": "c6", "start": 39.01, "end": 46.88, "text": "When it stops, it falls into the tail."},
+  {"id": "c7", "start": 46.88, "end": 62.58, "text": "A tail end full of the dead breaks off. Ants carry old ends away, still counted."},
+  {"id": "c8", "start": 62.58, "end": 70.24, "text": "[PERIOD]: SHED followed [FOLLOWED] launches; [STILL] still trading (SHED's label)."},
+  {"id": "c9", "start": 70.24, "end": 75.47, "text": "Each red mark is one token still trading (SHED's label)."},
+  {"id": "c10", "start": 75.47, "end": 85.96, "text": "Share this gecko: the counts on one card, credit included."},
+  {"id": "c11", "start": 85.96, "end": 96.46, "text": "[DAY_KEPT] launches kept trading for a day. At the 24-hour mark, [DAY_HELD] of them still had $5,000 in their pools."},
+  {"id": "c12", "start": 96.46, "end": 104.33, "text": "Five launchpads, ranked by how many of their late-October launches lasted a week, judged by trading alone."},
+  {"id": "c13", "start": 104.33, "end": 114.82, "text": "Tap one, and the big gecko becomes that launchpad's."},
+  {"id": "c14", "start": 114.82, "end": 117.45, "text": "Your turn."},
+  {"id": "c15", "start": 117.45, "end": 133.10, "text": "A wallet's launchpad tokens become scales. Read-only, nothing to sign."},
+  {"id": "c16", "start": 133.10, "end": 151.42, "text": "Paste a token: its card, checked live by the same rule."},
+  {"id": "c17", "start": 151.42, "end": 164.21, "text": "CoinGecko API: launches, trading, prices and wallets\nSolana, read by SHED: pools, mints, wallets and launch lists"},
+  {"id": "c18", "start": 164.21, "end": 169.48, "text": "SHED describes what happened. It gives no advice."},
+  {"id": "endcard", "start": 169.48, "end": 176.00, "text": "shedgecko.app\ngithub.com/atomiquest/shed\nData powered by CoinGecko API · On-chain data powered by GeckoTerminal\nAn independent hackathon entry"}
+]
