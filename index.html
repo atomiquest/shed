@@ -306,7 +306,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
    fixed (320/460, LPG.ar; no ends below the gecko now), the name keeps room for --lpn lines, set at their foot so a spare line falls under the gecko, not between the name and its
    counts (two up to 1,000 px, where
    "Raydium LaunchLab" wraps below about 950) and the counts for --lps (three phrases since the morning list of 8 Dec; five lines where they wrap), the line above them room for two lines where it can wrap, and the placeholder is a gecko's frame with the same room under it */
-.lpg{--lpn:1;--lps:2}@media(max-width:1000px){.lpg{--lpn:2}}@media(max-width:400px){.lpgh{min-height:3.1em}}.lpgb b{min-height:calc(var(--lpn)*1.3em);display:flex;flex-direction:column;justify-content:flex-end}.lpgb small{min-height:calc(var(--lps)*1.3em)}.lpgp{min-height:0}
+.lpg{--lpn:1;--lps:5}@media(max-width:1000px){.lpg{--lpn:2}}@media(max-width:400px){.lpgh{min-height:3.1em}}.lpgb b{min-height:calc(var(--lpn)*1.3em);display:flex;flex-direction:column;justify-content:flex-end}.lpgb small{min-height:calc(var(--lps)*1.3em)}.lpgp{min-height:0}
 .lpgs:empty::before{content:'';display:block;box-sizing:content-box;width:min(160px,calc(100% - 20px));aspect-ratio:320/460;margin:10px auto 0;padding-bottom:calc(8px + var(--lpn)*20.8px + var(--lps)*16.9px + 12px)}
 /* design edit 85: each name reads as a link (the page's link colour and underline, as in "What SHED found"); gecko and name stay one button */
 .lpgb b{color:var(--skin2);text-decoration:underline 1px color-mix(in srgb,var(--skin2) 45%,transparent);text-underline-offset:3px}.lpgb:hover b,.lpgb:focus-visible b{text-decoration-color:currentColor}
@@ -318,16 +318,16 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
    bar, never taking a click so text under a runner stays selectable; shown only while one runs). Design edit 76: the layer lies
    in the page with the row (absolute in the row's block, .lpg), so a scroll moves a runner and its place together; its size and
    place are set as it runs (lpFrame), across the window and never past the page's foot */
-.lpgb[data-run]{pointer-events:none}.lpg{position:relative}.lprun{position:absolute;left:0;top:0;z-index:15;pointer-events:none;overflow-anchor:none;will-change:transform}.lprun[hidden]{display:none}.lpgb b{font-weight:600}.lpgb small span{display:block;white-space:nowrap}
+.lpgb[data-run]{pointer-events:none}.lpg{position:relative}.lprun{position:absolute;left:0;top:0;z-index:15;pointer-events:none;overflow-anchor:none;will-change:transform}.lprun[hidden]{display:none}.lpgb b{font-weight:600}.lpgb small span{display:block;white-space:nowrap}.lpgb small span.oc{margin-top:3px;white-space:normal;text-wrap:balance} /* design edit 112: the October line wraps, two or three lines (--lps counts them) */
 /* on the narrowest phones a caption line wider than its gecko wraps rather than running into the next (QA matrix, 7 Dec) */
-@media(max-width:359px){.lpgb small span{white-space:normal;text-wrap:balance}.lpg{--lps:5}}.lpgb small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media(max-width:359px){.lpgb small span{white-space:normal;text-wrap:balance}.lpg{--lps:8}}.lpgb small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 /* phones: one row that scrolls sideways (the five stay side by side to compare, a gecko's height of page instead of three; the
    third gecko cut at the edge shows there is more), snapping to each gecko */
 @media(max-width:640px){.lpgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(5vw,16px);scrollbar-width:thin;margin:4px calc(-1 * max(5vw,16px)) 0;padding:0 max(5vw,16px) 4px;gap:4px}.lpgs{scroll-snap-type:x proximity}.lpgb{flex:0 0 42%;scroll-snap-align:start;padding:10px 6px 12px}.lpgb:last-child{scroll-snap-align:end}.lpgs:empty::before{flex:0 0 42%;width:auto;height:0;aspect-ratio:auto;margin:0;padding:calc(10px + min(160px,42% - 12px)*460/320) 0 calc(8px + var(--lpn)*20.8px + var(--lps)*16.9px + 12px)}.lpg{--lpn:2}}
 .lps{max-width:1004px;margin:18px -12px 0;border-bottom:1px solid var(--line)}
 .lpgf{display:block;margin:6px 0 2px;color:var(--ink);font:600 clamp(32px,2.9vw,44px)/1.05 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lpgl{display:block;margin:0 0 6px;color:var(--ink);font-size:15px}
-@media(max-width:640px){.lpgf{font-size:28px;white-space:normal}.lpgb small span{white-space:normal;text-wrap:balance}.lpg{--lps:3}}
+@media(max-width:640px){.lpgf{font-size:28px;white-space:normal}.lpgb small span{white-space:normal;text-wrap:balance}.lpg{--lps:7}}
 .lp,.lph{display:grid;grid-template-columns:minmax(0,1fr) 240px auto;grid-template-areas:"t s v";align-items:center;column-gap:24px;width:100%;padding:10px 12px}
 .lp{position:relative;min-height:64px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 .lp:hover{background:var(--pressed)}
@@ -634,7 +634,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <p class="ovl" id="povl" hidden></p>
   <p class="ovl" id="psize" hidden></p>
   <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
-  <p class="msrc" id="psrc"><span>SHED isn't affiliated with any launchpad.</span><a class="attr" id="psrca" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
+  <p class="msrc" id="psrc"><a class="attr" id="psrca" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
  <div class="month" id="month" hidden>
   <p id="mtext"></p>
@@ -4773,11 +4773,28 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,T0,MORPH,SKC,MODE,PERD,filter,hov
    measured share, the range stays on the small line), "still trading after a week" (a day while
    the rows show day one), then small: the count and the 95% range as the rows gave them ("0 of 521 · likely under 0.8%"), and
    how many of the gecko's own launches (every age, since the window began: its own count, data-analyst) trade now. null without a row (the preview), where the lines stay as they were */
+/* design edit 112 (atomiquest, 8 Dec; data-analyst's method): the last small line is the launchpad's survivors in numbers, from the
+   October sample (data/sample-30day-summary.json), in place of how many of its followed launches trade now. Its own launches in
+   the week (the estimated total less the share found on other apps' pools: Meteora DBC's total counts Bags.fm and Moonshot, which
+   its row leaves out) times the middle of the week-7 share's two readings (unfound counted dead, unfound left out: Raydium
+   LaunchLab's and StonkFun's differ), to one significant figure, "about"; Bonk.fun's week was counted whole (a census), so its
+   count is exact; none lasted: how many were picked. Greyed launchpads too, as the October tab shows them. Judged by trading
+   alone, as on the October tab, so the line says so. null where the file lacks the row */
+const octWhen=()=>{const w=SS30&&SS30.window;if(!w)return '';const d=new Date(Date.parse(w.from)),dd=d.getUTCDate();
+ return `${dd>20?'late ':dd>10?'mid-':'early '}${d.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'}).replace(/\.$/,'').slice(0,3)}`};
+const octEst=id=>{const r=SS30&&SS30.launchpads&&SS30.launchpads[id],x=r&&r.lasted&&r.lasted['7'],a=x&&x.unfound_as_dead,b=x&&x.unfound_left_out;
+ if(!r||!a||!b||!a.n||!b.n||!(+r.estimated_period_total>0)||!(r.sampled>0))return null;
+ const own=+r.estimated_period_total*(r.sampled-(r.other_dex||0))/r.sampled,sh=(a.k/a.n+b.k/b.n)/2;
+ return {r,a,b,own,est:own*sh,exact:!!r.census&&r.sampled===+r.estimated_period_total,lo:own*wilson(a.k,a.n)[0],hi:own*wilson(b.k,b.n)[1]}};
+const octLine=id=>{const e=octEst(id),wh=octWhen();if(!e||!wh)return null;
+ if(!e.a.k)return `None of ${fmt(e.b.n)} picked lasted a week (${wh}, by trading alone)`;
+ const q=Math.pow(10,Math.floor(Math.log10(e.est))),v=e.exact?e.a.k:Math.max(1,Math.round(e.est/q)*q);
+ return `${e.exact?fmt(v):`About ${fmt(v)}`} lasted a week, of one week's launches (${wh}, by trading alone)`};
 const lpFig=(id,c)=>{const r=LIVE&&rowsH.find(x=>x.l.id===id);if(!r||!r.kn||!r.kn[1])return null;const [k,n]=r.kn,lo=r.knl&&r.knl[0]<k?r.knl[0]:null,
-  tr=c.al+c.au,
-  small=[`${lo!=null?`${fmt(lo)}–`:''}${fmt(k)} of ${fmt(n)} · ${rng1(k,n,lo??k)}`,`${tr?fmt(tr):'None'} of ${fmt(c.n)} followed ${c.au?'trading now':'still trading now'}`];
+  oc=octLine(id),
+  small=[`${lo!=null?`${fmt(lo)}–`:''}${fmt(k)} of ${fmt(n)} · ${rng1(k,n,lo??k)}`,...(oc?[oc]:[])];
  if(MONTH&&r.km&&r.km[1])small.splice(1,0,`${r.km[0]?pc1(r.m)+'%':`under ${(Math.ceil(wilson(0,r.km[1])[1]*1000-1e-9)/10).toFixed(1)}%`} after a month`);
- return {share:`${pc1(r.w)}%`,label:`still trading after ${H1?'a day':'a week'}`,small}};
+ return {share:`${pc1(r.w)}%`,label:`still trading after ${H1?'a day':'a week'}`,small,oc}};
 const lpSays=(c,q)=>{const tr=c.al+c.au,thin=LIVE&&SAMPLED>N0,ny=LIVE&&c.yn>0,ph=q.pd?` ${q.pd.ph}`:'';
  return [`${fmt(c.n)} ${LIVE?(thin?'shown':'followed'):'launched'}${ph}${ny?':':','}`,...(ny?[`${fmt(c.yn)} too young to tell,`]:[]),`${tr?fmt(tr):'none'} ${c.au?'trading now':'still trading now'}`]};
 // one gecko an idle moment (150 to 520 ms each on a phone held to a quarter of its speed, perf check 7 Dec), never five tasks in a row,
@@ -4800,7 +4817,7 @@ function lpShow(q,pics){LPG.pics=pics;LPG.el.hidden=!pics.length;
   g.split=false;g.rn=null;w.style.aspectRatio=`${g.w}/${g.h}`;
   w.append(c);w.setAttribute('aria-hidden','true');g.b=b;g.p=w;
   const ln=lpSays(g.c,q),fig=lpFig(g.id,g.c);n.textContent=g.name;
-  if(fig){const f=mk('span','lpgf'),l=mk('span','lpgl');f.textContent=fig.share;l.textContent=fig.label;s.append(...fig.small.flatMap((v,i)=>{const e=mk('span');e.textContent=v;return i?[' ',e]:[e]}));b.append(w,n,f,l,s);
+  if(fig){const f=mk('span','lpgf'),l=mk('span','lpgl');f.textContent=fig.share;l.textContent=fig.label;s.append(...fig.small.flatMap((v,i)=>{const e=mk('span');e.textContent=v;if(v===fig.oc)e.className='oc';return i?[' ',e]:[e]}));b.append(w,n,f,l,s);
    b.dataset.say=`${g.name}, ${fig.share} ${fig.label}: ${fig.small.join('. ').replace(/ · /g,', ')}`}
   else{s.append(...ln.flatMap((v,i)=>{const e=mk('span');e.textContent=v;return i?[' ',e]:[e]}));b.append(w,n,s);b.dataset.say=`${g.name}, ${ln.join(' ')}`}
   lpAria(b);
@@ -5673,15 +5690,15 @@ function monthView(){
   $('#mtext').textContent=`An earlier week, checked a month on: launches from ${span}, picked at random, judged on ${dayOf(SS30.generated_at)}${MKR?" by trading alone (liquidity wasn't tested at the 24-hour or 7-day mark, so it doesn't compare with the tab before)":''}.`}
  MV=true}
 $('#psrca').hidden=!LIVE;
+// design edit 112 (atomiquest, 8 Dec; data-analyst's check): one line on size, from the estimates under the geckos. Shown plain
+// when the launchpad with the most launches in the October week also has the most survivors with its whole 95% range above every
+// other's; with "likely" when it has the most but the ranges overlap; not at all otherwise
 {const el=$('#psize'),L=SS30&&SS30.launchpads,w=SS30&&SS30.window;el.hidden=true;
- if(LIVE&&L&&w){const fit=Object.entries(L).filter(([,r])=>r.fit_for_page&&+r.estimated_period_total>0&&r.lasted&&r.lasted['7']&&r.lasted['7'].unfound_left_out&&r.lasted['7'].unfound_as_dead),
-   tot=r=>+r.estimated_period_total,lo=r=>{const x=r.lasted['7'].unfound_as_dead;return wilson(x.k,x.n)[0]*tot(r)},hi=r=>{const x=r.lasted['7'].unfound_left_out;return wilson(x.k,x.n)[1]*tot(r)};
-  if(fit.length>=2){const by=[...fit].sort((a,b)=>tot(b[1])-tot(a[1])),[tid,t]=by[0],[sid,sm]=by[by.length-1],nm=id=>LPM[id]?LPM[id].name:id,
-    q=Math.pow(10,Math.max(0,String(Math.round(tot(t))).length-3)),big=t.census?fmt(tot(t)):`about ${fmt(Math.round(tot(t)/q)*q)}`,
-    d=new Date(Date.parse(w.from)),dd=d.getUTCDate(),part=dd>20?'late':dd>10?'mid-':'early',mon=d.toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'}),
-    most=by.slice(1).every(([,r])=>lo(t)>hi(r));
-   const nm2=id=>id==='raydium-launchlab'?`${nm(id)}'s other apps`:nm(id);
-   if(most){el.textContent=`Shares are per launch, so big and small launchpads compare fairly. In numbers, ${nm(tid)} made the most survivors in ${part}${part==='mid-'?'':' '}${mon}: ${big} launches in a week, against ${sm.census?'':'about '}${fmt(tot(sm))} on ${nm2(sid)} (see the ${mon} tab, judged by trading alone).`;el.hidden=false}}}}
+ if(LIVE&&L&&w){const all=Object.keys(L).map(id=>[id,octEst(id)]).filter(([,e])=>e);
+  if(all.length>=2){const by=[...all].sort((x,y)=>y[1].est-x[1].est),[tid,t]=by[0],nm=id=>LPM[id]?LPM[id].name:id,
+    big=all.every(([id,e])=>id===tid||e.own<t.own),most=by.slice(1).every(([,e])=>t.lo>e.hi),
+    d=new Date(Date.parse(w.from)),dd=d.getUTCDate(),part=dd>20?'late':dd>10?'mid-':'early',mon=d.toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'});
+   if(big&&by[1][1].est<t.est){el.textContent=`Shares are per launch; counts show size. ${nm(tid)} ${most?'':'likely '}made the most survivors in ${part}${part==='mid-'?'':' '}${mon} because it launched the most.`;el.hidden=false}}}}
 if(LIVE)$('#note').hidden=true;
 /* the survivors census (docs/PLAN.md, item 0c, "N counted"): one dated run over every Pump.fun launch since the span's start, read
    from data/census.json only. Shown only when the file loads with both counts complete, otherwise nothing at all. N comes from
