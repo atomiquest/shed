@@ -70,15 +70,19 @@ The whole method, every caveat and every count: [docs/METHOD.md](docs/METHOD.md)
 
 ## Screenshots
 
-**Placeholders: retake after the final look.** From the 5 Dec 2026, 07:42 UTC snapshot (`node scripts/screenshots.mjs`, reduced motion); the page has changed since (no pairs of marks, fresh skin, launchpad geckos or zoom buttons in these). The script now loads the page with `?gecko=classic`, so retakes show the classic gecko. The GIF and the video clip come after the final look too.
+From the live site, the 8 Dec 2026, 22:33 UTC snapshot, the classic gecko (`node scripts/capture.mjs`).
 
-![The end of the playback at 1,440 px wide: the closing sentence and the wallet check on the left; the gecko, its pale tail, dropped tail ends and the GeckoTerminal lockup on the right](docs/screenshots/end-1440.png)
+![The first screen at the end of the playback, 1,440 px wide: the tagline, the counts for last week (launches followed, dropped off, too young to tell, still trading) on the left; the gecko with red marks on its back, its pale tail, dropped tail ends and the GeckoTerminal lockup on the right](docs/screenshots/end-1440.png)
 
 *The end of the playback, 1,440 px wide.*
 
-![The "What SHED found" section on 5 Dec: four findings, two by two](docs/screenshots/findings-1440.png)
+![A tail end full of dead tokens breaking off and falling to the foot of the tree, in the "Last day" playback](docs/screenshots/tail-end.gif)
 
-*"What SHED found" on 5 Dec (placeholder; the section has changed since).*
+*A tail end breaks off ("Last day", 4 seconds).*
+
+![The "What SHED found" section: four findings as patches of scales, each with its count and a short note](docs/screenshots/findings-1440.png)
+
+*"What SHED found".*
 
 ![A token card for a launch that dropped off, with its 4-hour volume chart and the GeckoTerminal lockup](docs/screenshots/token-card.png)
 

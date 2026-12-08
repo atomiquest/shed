@@ -3,6 +3,7 @@
 //   findings-1440.png   "What SHED found" at 1,440 wide
 //   token-card.png      a token card, exactly as "Save image" gives it (1,200 x 630)
 //   sample-wallet.png   the sample wallet's card (made-up tokens; the README says so)
+//   share-1280x640.png  GitHub's social preview: the first screen at the end of the playback, under 1 MB
 //   tail-end.gif        a tail end breaking off in the "Last day" playback, about 800 x 900 and 4 s, for the README
 //   tail-frames/        its frames as PNG (about 50 MB)
 //   x-clip.mp4          the playback for the X post, 1,080 x 1,350, about 12 s at 30 fps
@@ -13,7 +14,7 @@
 //   node scripts/capture.mjs --base http://127.0.0.1:8000/     a local server instead (python3 -m http.server 8000)
 // ?gecko=classic is added to a base that names no gecko. On a local server the functions in api/ don't run: the token card
 // then shows no logo and no CoinGecko checks, as in screenshots.mjs.
-// Options: --out <dir> (default captures/), --only readme,gif,clip (some of them), --gif-secs 4, --clip-secs 12,
+// Options: --out <dir> (default captures/), --only readme,share,gif,clip (some of them), --gif-secs 4, --clip-secs 12,
 // --clip-period 7d (default: the period the page opens with), --ffmpeg <path>.
 // Needs Node and Playwright with Chromium, network access to the site and its Google Fonts, and an ffmpeg that can
 // encode GIF and H.264 for the two moving pictures (it looks for --ffmpeg, then $FFMPEG, then ffmpeg on the PATH, then
@@ -49,7 +50,7 @@ const arg = (name, def) => {const i = process.argv.indexOf('--' + name); return 
 const BASE = new URL(arg('base', 'https://shedgecko.app/?gecko=classic'));
 if (!BASE.searchParams.has('gecko')) BASE.searchParams.set('gecko', 'classic');
 const OUT = path.resolve(arg('out', path.join(ROOT, 'captures')));
-const ONLY = new Set(arg('only', 'readme,gif,clip').split(','));
+const ONLY = new Set(arg('only', 'readme,share,gif,clip').split(','));
 const GIF = {secs: +arg('gif-secs', 4), fps: 20, w: 800, h: 900};
 const CLIP = {secs: +arg('clip-secs', 12), hold: 1.5, fps: 30, w: 1080, h: 1350, period: arg('clip-period', null)};
 const LOCAL = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(BASE.hostname);
@@ -105,7 +106,7 @@ async function still(width, height, q = {}) {
   const {ctx, page} = await context({width, height, scale: 2, motion: false});
   await page.goto(urlWith(q));
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() => /dropped off/.test(document.querySelector('#stat')?.textContent || ''), null, {timeout: 30000});
+  await page.waitForFunction(() => /dropped off\s*[0-9]/i.test(document.querySelector('#stat')?.textContent || ''), null, {timeout: 30000});
   await page.waitForTimeout(800);
   return {ctx, page};
 }
@@ -198,6 +199,23 @@ function encode(enc, args, out, howTo) {
   const r = spawnSync(ff, ['-hide_banner', '-loglevel', 'error', '-y', ...args, out], {cwd: OUT, encoding: 'utf8'});
   if (r.status !== 0) throw new Error(`ffmpeg (${enc}) failed: ${r.stderr.slice(0, 400)}`);
   return true;
+}
+
+// ---------- GitHub's social preview: share-1280x640.png ----------
+// The first screen at the end of the playback (1,440 x 720 at 2x: the tagline, the counts, the gecko and the GeckoTerminal
+// credit), scaled to 1,280 x 640 by ffmpeg, which GitHub asks for; under 1 MB.
+if (ONLY.has('share')) {
+  const {ctx, page} = await still(1440, 720);
+  const big = path.join(OUT, 'share-2x.png'), f = path.join(OUT, 'share-1280x640.png');
+  await page.screenshot({path: big});
+  await ctx.close();
+  const ff = ffmpegFor('png');
+  if (!ff) throw new Error('no ffmpeg to scale the share image');
+  const r = spawnSync(ff, ['-hide_banner', '-loglevel', 'error', '-y', '-i', big, '-vf', 'scale=1280:640:flags=lanczos', '-compression_level', '9', f]);
+  if (r.status !== 0) throw new Error('ffmpeg (share image) failed');
+  rmSync(big);
+  if (statSync(f).size >= 1e6) throw new Error(`share-1280x640.png is ${statSync(f).size} bytes, over 1 MB`);
+  note(f, '1280 x 640');
 }
 
 // the tail GIF: the 4 s of the "Last day" playback where the most tail ends break off
