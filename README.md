@@ -90,36 +90,29 @@ The whole method, every caveat and every count: [docs/METHOD.md](docs/METHOD.md)
 
 ## How CoinGecko API is used
 
-Every figure on the page is computed in code from the CoinGecko API (the Pro API, mostly its onchain endpoints) or SHED's own reads on Solana. Nothing is typed by hand.
+Every figure on the page is computed in code from the CoinGecko API (the Pro API, its on-chain endpoints) or SHED's own reads on Solana. Nothing is typed by hand. What SHED gets, and from where:
 
-| What it feeds | Endpoint |
-|---|---|
-| Sampling launches on each launchpad, hour by hour | `/onchain/pools/megafilter`; `/onchain/networks/solana/dexes` confirms each launchpad's id |
-| Where each token trades now: main pool (its own pool with the most liquidity: a pool where CoinGecko names it as the quote of another token is that token's market and counts for nothing, docs/METHOD.md "Its own market"), liquidity, 24-hour volume, logo | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` |
-| When trading stopped, from 4-hour candles | `/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4`, `/onchain/networks/solana/tokens/{address}/pools`, `/onchain/networks/solana/pools/{address}/ohlcv/hour` |
-| Prices for the pools SHED reads on Solana | `/onchain/simple/networks/solana/token_price/{addresses}` |
-| Prices at a launch's 24-hour mark | `/coins/{id}/market_chart/range` (SOL, USDC, USDT); hourly token candles for other quote tokens |
-| Warning signs: holder count (mint and freeze authority only where SHED's read of the mint account on Solana fails) | `/onchain/networks/solana/tokens/{address}/info` |
-| The October sample, judged by mint address | `tokens/multi` (with `include_inactive_source=true`), `/onchain/networks/solana/pools/multi/{addresses}`, the candle endpoints |
-| A wallet's tokens (addresses only, never a profit figure) and trades | `/onchain/wallets/{address}/pnl`, `/onchain/networks/solana/wallets/{address}/trades`, the token endpoints above |
-| The SOL in a wallet's stopped token accounts, in dollars | `/simple/price` |
-| Checking one token (a token's address in "Check a wallet or token"): its own pools, launchpad and launch date, rule B, and its warning signs if it trades now. Usually 3 to 7 calls a check, at most 11 | `tokens/multi/{address}?include=top_pools`, `/onchain/networks/solana/tokens/{address}/pools`, its 4-hour candles (token, and up to 4 pools), `token_price` when it is at the trading bar, `/onchain/networks/solana/tokens/{address}/info` when it trades now |
+- New launches on five launchpads, from megafilter (`/onchain/pools/megafilter`)
+- Where each token trades, its pools and 24-hour volume, from `/onchain/networks/solana/tokens/multi/{addresses}`, `/onchain/networks/solana/pools/multi/{addresses}` and a token's pools (`/onchain/networks/solana/tokens/{address}/pools`)
+- Each launch's trading history, from 4-hour and daily OHLCV (`/onchain/networks/solana/tokens/{address}/ohlcv/hour?aggregate=4`, `.../ohlcv/day`, and the same for a pool)
+- Prices for the pools SHED reads, now and at the 24-hour mark, from `/onchain/simple/networks/solana/token_price/{addresses}` and `/coins/{id}/market_chart/range` (SOL, USDC, USDT)
+- Warning signs, from token info (`/onchain/networks/solana/tokens/{address}/info`)
+- A wallet's launchpad tokens, from wallet PnL and trades (`/onchain/wallets/{address}/pnl`, the token list only, never a profit figure, and `/onchain/networks/solana/wallets/{address}/trades`)
+- The SOL price, from simple price (`/simple/price`)
+- Each launchpad's id on CoinGecko, from dexes (`/onchain/networks/solana/dexes`)
 
-Each call, with its parameters, counts and limits: [CoinGecko API calls in full](docs/METHOD.md#coingecko-api-calls-in-full).
+Data powered by [CoinGecko API](https://www.coingecko.com/en/api?utm_source=shed&utm_medium=referral). Each call, with its parameters, counts and limits: [CoinGecko API calls in full](docs/METHOD.md#coingecko-api-calls-in-full).
 
 ## How Solana is used
 
-The hosted site and the data jobs read Solana through Helius's RPC (free plan).
+SHED reads Solana through Helius RPC:
 
-- **Launch lists.** The October sample lists one past week's launches from their creation transactions on Solana mainnet (`getSignaturesForAddress`, `getTransaction`, Helius's `getTransactionsForAddress`), so the dead are in it. The Pump.fun finding's launch count is an estimate from the same transactions: every signature is listed, and a sample of 1,000 is read in full.
-- **Pool reserves.** For every token at the trading bar, SHED reads its pools (`getMultipleAccounts`), each account checked against its layout. That reading is the liquidity the rule uses.
-- **Pools at a launch's 24-hour mark,** rebuilt from the last transactions before the mark.
-- **Mint accounts** (`getMultipleAccounts`, parsed) for every token trading now, for the authority sign above.
-- **Token or wallet.** An address pasted in "Check a wallet or token" is read on Solana first (`getAccountInfo`, parsed): a mint account of the SPL Token or Token-2022 program is a token, checked on its own by SHED's rule; anything else is a wallet. [The token check](docs/METHOD.md#the-token-check).
-- **Wallet connect.** Any Solana wallet in the browser, or a pasted address. SHED asks only for the public address, never for a signature. "or try a sample wallet" shows a made-up one; "a token" beside it checks a real token live with no address to hand, picked in code from the snapshot (the oldest launch SHED follows in the period on screen that was still trading at the last update, so the scene keeps its period).
-- **Token accounts.** `getTokenAccountsByOwner` gives a wallet's tokens and the SOL held as rent deposits by tokens that stopped trading. SHED only reports it.
+- Launch counts and lists, from creation transactions (`getSignaturesForAddress`, `getTransaction`, Helius's `getTransactionsForAddress`)
+- Pool reserves now and at each launch's 24-hour mark (`getMultipleAccounts`; at the mark, rebuilt from the last transactions before it)
+- Mint accounts, for warning signs (`getMultipleAccounts`)
+- A wallet's token accounts (`getTokenAccountsByOwner`). Any Solana wallet connects read-only, and SHED never asks you to sign. A pasted address is told apart as a token or a wallet with `getAccountInfo`.
 
-In full: [Solana reads in full](docs/METHOD.md#solana-reads-in-full).
+The code is public, with setup above. Hosted on Vercel; the data refreshes about four times a day through a GitHub workflow. In full: [Solana reads in full](docs/METHOD.md#solana-reads-in-full).
 
 ## Attribution
 

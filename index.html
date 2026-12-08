@@ -291,8 +291,8 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .folds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px);align-items:start;margin-top:16px}
 .folds details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:-1px}
 /* "Built with": what the build stands on, in three short blocks */
-.bw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(24px,4vw,48px)}
-.bw h3{margin:0 0 4px;font:600 15px Figtree,sans-serif;color:var(--ink)}.bw p{margin:0;max-width:46ch}.bw code{font-size:13px;color:var(--ink)}
+.bw{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.8fr);gap:20px clamp(24px,4vw,48px)}.bwl{margin:0 0 4px;padding:0;list-style:none}.bwl li{margin:0 0 7px;max-width:52ch;line-height:1.45}
+.bw h3{margin:0 0 4px;font:600 15px Figtree,sans-serif;color:var(--ink)}.bw p{margin:0;max-width:46ch}.bw code{font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
 .foot h2{margin:0 0 16px;font:600 20px/1.2 Anybody,sans-serif;color:var(--ink)}.fend{margin:20px 0 0}.fend span{display:block}
 /* judge review #3, pick 5: an odd number of findings shown (one hidden for want of data) runs the last one shown across both
    columns, its note under it as in the others (findSync). Design edit 84: four, two by two */
@@ -642,15 +642,29 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  </div>
  <p class="hmore">The full method, with every number and edge case: <a href="https://github.com/atomiquest/shed/blob/main/docs/METHOD.md">docs/METHOD.md on GitHub</a></p>
 </section>
-<!-- "Built with" (design edit 21): the endpoints and Solana reads the README's "How CoinGecko API is used" and "How Solana is used" list -->
+<!-- "Built with" (design edit 21; short lists since design edit 107, atomiquest, 8 Dec): what SHED gets and from where, the same lists as the README's "How CoinGecko API is used" and "How Solana is used"; every endpoint named is one the live code calls -->
 <footer class="band foot" id="built" aria-labelledby="bwh">
  <h2 id="bwh">Built with</h2>
  <div class="bw">
-  <div><h3>CoinGecko API</h3><p>Launches from <code>/onchain/pools/megafilter</code>; where each token trades from <code>tokens/multi</code>; trading history from 4-hour OHLCV; warning signs from token info; wallets from wallet PnL and trades.</p><a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">Data powered by CoinGecko API</a></div>
-  <div><h3>Solana</h3><p>Read through Helius RPC: launch counts and lists from creation transactions, pool reserves now and at each launch's 24-hour mark, mint accounts (warning signs), a wallet's token accounts. Any Solana wallet connects, read-only.</p></div>
-  <div><h3>Code</h3><p>The code is public, with setup in the README.</p><a href="https://github.com/atomiquest/shed">github.com/atomiquest/shed</a></div>
+  <div><h3>CoinGecko API (on-chain data)</h3><ul class="bwl">
+   <li>New launches on five launchpads, from <code>megafilter</code></li>
+   <li>Where each token trades, its pools and 24-hour volume, from <code>tokens/multi</code>, <code>pools/multi</code> and a token's <code>pools</code></li>
+   <li>Each launch's trading history, from 4-hour and daily <code>ohlcv</code></li>
+   <li>Prices for the pools SHED reads, now and at the 24-hour mark, from <code>token_price</code> and <code>market_chart/range</code></li>
+   <li>Warning signs, from token <code>info</code></li>
+   <li>A wallet's launchpad tokens, from wallet <code>pnl</code> and <code>trades</code></li>
+   <li>The SOL price, from <code>simple/price</code></li>
+   <li>Each launchpad's id on CoinGecko, from <code>dexes</code></li>
+  </ul><a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">Data powered by CoinGecko API</a></div>
+  <div><h3>Solana (read through Helius RPC)</h3><ul class="bwl">
+   <li>Launch counts and lists, from creation transactions</li>
+   <li>Pool reserves now and at each launch's 24-hour mark</li>
+   <li>Mint accounts, for warning signs</li>
+   <li>A wallet's token accounts. Any Solana wallet connects read-only, and SHED never asks you to sign.</li>
+  </ul></div>
+  <div><h3>Code</h3><p>The code is public, with setup in the README. Hosted on Vercel; the data refreshes about four times a day through a GitHub workflow.</p><a href="https://github.com/atomiquest/shed">github.com/atomiquest/shed</a></div>
  </div>
- <p class="fend"><span>Built for the Long Tail hackathon on Solana.</span><span>SHED is independent, not made or endorsed by CoinGecko.</span></p>
+ <p class="fend"><span>Built for the Long Tail hackathon (CoinGecko API × Superteam), Analytics track.</span><span>SHED is independent, not made or endorsed by CoinGecko.</span></p>
 </footer>
 <dialog id="dlg" aria-label="Token card">
  <button class="x" id="close" type="button" aria-label="Close card"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
