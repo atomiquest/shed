@@ -373,6 +373,8 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .wbox .wstatus{margin:12px 0 0;min-height:0;font-size:15px}.wbox .wstatus:empty{display:none}
 .wbox .wact:not([hidden]){display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:14px}.wbox .wact .btn{min-height:48px}.wbox .wact .btn.ghost{border-color:#5E7F1A;color:var(--ink)}
 .alist{position:absolute;z-index:6;overflow:auto;width:min(360px,100%);max-height:min(360px,70vh);padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip-solid);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
+.sbr{position:absolute;left:0;top:0;z-index:3;height:44px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.sbr[hidden]{display:none}.sbr:focus-visible{outline:none}.sbr:focus-visible::before{content:"";position:absolute;inset:8px 0;border:2px solid var(--skin2);border-radius:6px}
+.alist.ins{z-index:7}
 .alist h3{margin:0 0 2px;font:600 15px/1.3 Figtree,sans-serif}.alist h3+ul{margin-bottom:8px}.alist ul{list-style:none;margin:0;padding:0}.alist li{border-top:1px solid var(--line)}.alist li:first-child{border-top:0}
 .alist li button{display:block;width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--mute);font:inherit;text-align:start;cursor:pointer}.alist li button:hover{color:var(--ink)}.alist li b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .alist p{margin:0 0 8px;color:var(--mute)}.alist .own{margin:4px 0 0;font-size:13px;color:var(--hint)}
@@ -532,7 +534,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   </section>
  </div>
  <figure class="scene">
-  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="gsh" id="gshare" data-off><button class="btn" id="gcard" type="button">Share this <span>gecko</span></button></div><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko" aria-describedby="zkeys"><button type="button" id="zin" aria-label="Zoom in, now 1×" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out, now 1×" title="Zoom out" aria-disabled="true">−</button><span class="sr" id="zlive" aria-live="polite"></span><span class="sr" id="zkeys">Zoomed in, the arrow keys move the view.</span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
+  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><button class="sbr" id="sbr" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="sbrt"></span></button><div class="gsh" id="gshare" data-off><button class="btn" id="gcard" type="button">Share this <span>gecko</span></button></div><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko" aria-describedby="zkeys"><button type="button" id="zin" aria-label="Zoom in, now 1×" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out, now 1×" title="Zoom out" aria-disabled="true">−</button><span class="sr" id="zlive" aria-live="polite"></span><span class="sr" id="zkeys">Zoomed in, the arrow keys move the view.</span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
   </section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
   <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span><button class="vgb" id="vgb" type="button" hidden>Back to every launch</button></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
@@ -3342,7 +3344,10 @@ function labels(){
    ctx.save();ctx.globalAlpha=ba;ctx.strokeStyle=aHot?P.skinLight:tint(P.ink,.55);ctx.lineWidth=(aHot?2.25:1.75)/k;ctx.lineCap='round';ctx.lineJoin='round';
    if(g<1)ctx.setLineDash([L*g,L+1]);ctx.beginPath();ctx.moveTo(xb-tk,y0);ctx.lineTo(xb,y0);ctx.lineTo(xb,y1);ctx.lineTo(xb-tk,y1);ctx.stroke();ctx.restore()}
   if(a>0&&span&&!zh){ctx.save();ctx.translate(0,RM?0:(1-easeOut(a))*6/k);ctx.globalAlpha=a;ctx.textBaseline='middle';
-   ctx.fillStyle=aHot?P.skinLight:tint(P.mute,.95);halo(wl,xw,top+hw/2);ALV={a,al,au,yn,x0:xw,x1:xw+w,y0:top,y1:top+hw,yb:y1,xb};
+   // design edit 96 (atomiquest, 8 Dec): once the clock stops the words open the still-trading list (#sbr laid over them,
+   // sbrSync), so they take the page's link colour, underlined while the button is hovered or focused (sHot)
+   const lk=a>=1&&!!NC&&NC.end;ctx.fillStyle=aHot||lk?P.skinLight:tint(P.mute,.95);halo(wl,xw,top+hw/2);
+   if(lk&&sHot)ctx.fillRect(xw,top+hw/2+fs*.62,w,Math.max(1,1.25*(sHot>1?1.6:1))/k);ALV={a,al,au,yn,x0:xw,x1:xw+w,y0:top,y1:top+hw,yb:y1,xb};
    ctx.globalAlpha=1;ctx.restore()}else ALV=null}else ALV=null
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
@@ -4367,19 +4372,36 @@ async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;C
    carry a button (#alive) laid over them, there while they are (ALV, set in labels()). It lists the tokens trading at the time
    shown, for the launchpad picked if one is: still trading first, then trading with liquidity unknown, each oldest first (as
    they sit on the back, top down), every one a button that opens its card. With none, it says so. Every word is the data's. */
-let ALV=null,aHL=-1,aKey='',aHot=false,aCard=false;
-const aliveBtn=$('#alive'),alist=$('#alist');
+let ALV=null,aHL=-1,aKey='',aHot=false,sHot=0,aCard=false;
+const aliveBtn=$('#alive'),alist=$('#alist'),sbr=$('#sbr');let aOp=aliveBtn,sbrK='';
+// design edit 96 (atomiquest, 8 Dec): the bracket's words on the scene open the same list (sbr, over the words, set where the
+// scene is drawn: sbrSync); opened from there the list sits in the stage under the words, otherwise under the rows. aOp: the
+// button that opened it, where focus goes back on Escape or when the card it opened closes
 // what the button counts (aKey) and where it sits (aPos) are kept apart: the gecko's breathing moves the back by a pixel, and that
 // only moves the button and an open list; a change in the counts, the launchpad picked or the view closes the list (QA of pick 7)
 function aliveSync(){const c=NC,v=!!c&&c.end&&c.al+c.au>0;
  // the bracket brightens with "See which" while the button is hovered or its list open (design edit 24)
- aHot=v&&(aliveBtn.matches(':hover')||aliveBtn.getAttribute('aria-expanded')==='true');
+ aHot=v&&(aliveBtn.matches(':hover')||sbr.matches(':hover')||aOp.getAttribute('aria-expanded')==='true');
+ sHot=v?(sbr.matches(':focus-visible')?2:sbr.matches(':hover')||aOp===sbr&&!alist.hidden?1:0):0;
  const key=v?[c.al,c.au,filter,MODE,N,PERD&&PERD.k,LPV].join():'';if(key===aKey)return;aKey=key;
- const had=alist.contains(document.activeElement);aliveClose(false);aliveBtn.hidden=!v;if(!v)return;if(had)aliveBtn.focus({preventScroll:true});
- $('#alivet').textContent=`${c.al?fmt(c.al):'none'} still trading${c.au?`, ${fmt(c.au)} more trading with liquidity unknown`:''}: `}
-function aliveClose(back=true){if(aliveBtn.getAttribute('aria-expanded')!=='true')return;
- aliveBtn.setAttribute('aria-expanded','false');alist.hidden=true;alist.replaceChildren();aHL=-1;if(back&&!aliveBtn.hidden)aliveBtn.focus()}
-function aliveOpen(){window.gcEvent&&window.gcEvent('still-trading-list');
+ const had=alist.contains(document.activeElement);aliveClose(false);aliveBtn.hidden=!v;if(!v)return;if(had)aOp.focus({preventScroll:true});
+ $('#alivet').textContent=`${c.al?fmt(c.al):'none'} still trading${c.au?`, ${fmt(c.au)} more trading with liquidity unknown`:''}: `;
+ $('#sbrt').textContent=$('#alivet').textContent+'see which'}
+// the scene's button follows the words as drawn (ALV, in the stage's pixels), shown once they have faded in and the clock stops
+function sbrSync(){const c=NC,v=!!ALV&&ALV.a>=1&&!!c&&c.end&&c.al+c.au>0;
+ const key=v?[Math.round(ox+ALV.x0*k),Math.round(oy+(ALV.y0+ALV.y1)/2*k),Math.round((ALV.x1-ALV.x0)*k)].join():'';if(key===sbrK)return;sbrK=key;
+ if(!v){if(aOp===sbr)aliveClose(false);if(sbr.contains(document.activeElement))cv.focus({preventScroll:true});sbr.hidden=true;return}
+ const [x,y,w]=key.split(',').map(Number);sbr.style.transform=`translate(${x-6}px,${y-22}px)`;sbr.style.width=w+12+'px';sbr.hidden=false;if(aOp===sbr&&!alist.hidden)alistAt()}
+// opened from the scene: under the words, its right edge at theirs, inside the stage (above them if there is no room below)
+function alistAt(){const W0=stage.clientWidth,H0=stage.clientHeight,b=sbr.getBoundingClientRect(),st=stage.getBoundingClientRect(),
+  lw=Math.min(360,W0-16),x=Math.max(8,Math.min(W0-8-lw,b.right-st.left-lw)),below=H0-(b.bottom-st.top)-8,above=b.top-st.top-8,up=below<220&&above>below;
+ alist.style.width=lw+'px';alist.style.maxHeight=Math.max(140,Math.min(360,up?above:below))+'px';alist.style.left=x+'px';
+ if(up){alist.style.top='auto';alist.style.bottom=(st.bottom-b.top+4)+'px'}else{alist.style.bottom='auto';alist.style.top=(b.bottom-st.top+4)+'px'}}
+function aliveClose(back=true){if(aOp.getAttribute('aria-expanded')!=='true')return;
+ aOp.setAttribute('aria-expanded','false');alist.hidden=true;alist.replaceChildren();aHL=-1;if(back&&!aOp.hidden)aOp.focus()}
+function aliveOpen(op=aliveBtn){window.gcEvent&&window.gcEvent('still-trading-list');aOp=op;
+ if(op===sbr){if(alist.parentNode!==stage)stage.append(alist);alist.classList.add('ins')}
+ else{if(alist.parentNode!==$('#stat'))$('#stat').insertBefore(alist,$('#src1'));alist.classList.remove('ins');for(const p of ['width','maxHeight','left','top','bottom'])alist.style[p]=''}
  const live=[],unk=[];for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||t.ny)continue;if(t.D>DAYS)(t.unk?unk:live).push(i)}
  const by=(a,b)=>toks[a].L-toks[b].L,row=i=>{const t=toks[i],li=document.createElement('li'),b=document.createElement('button'),tk=document.createElement('b');
   b.type='button';tk.textContent=cash(t.tick);b.append(tk,` ${t.lp.name} · ${ageStr(T-t.L)} old${t.warn?' · shows warning signs':''}`);
@@ -4389,14 +4411,17 @@ function aliveOpen(){window.gcEvent&&window.gcEvent('still-trading-list');
  const out=[];if(live.length)out.push(...group(`Still trading (${fmt(live.length)})`,live));if(unk.length)out.push(...group(`Trading, liquidity unknown (${fmt(unk.length)})`,unk));
  if(!out.length){const q=document.createElement('p');q.textContent=MODE==='wallet'?"None of this wallet's launchpad tokens is trading now.":filter?`None of these ${LPM[filter]?LPM[filter].name+' ':''}launches is trading now.`:'None of these launches is trading now.';out.push(q)}
  else{const q=document.createElement('p');q.className='own';q.textContent=isSample()?(MODE==='wallet'?'Made-up sample wallet, not CoinGecko data.':'Sample data for the design preview, not CoinGecko data.'):"SHED's labels.";out.push(q)}
- alist.replaceChildren(...out);alist.hidden=false;alist.scrollTop=0;aliveBtn.setAttribute('aria-expanded','true');alist.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
-aliveBtn.addEventListener('click',()=>{if(aliveBtn.getAttribute('aria-expanded')==='true')aliveClose();else aliveOpen()});
+ alist.replaceChildren(...out);alist.hidden=false;alist.scrollTop=0;op.setAttribute('aria-expanded','true');if(op===sbr)alistAt();alist.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
+for(const b of [aliveBtn,sbr])b.addEventListener('click',()=>{const was=aOp===b&&b.getAttribute('aria-expanded')==='true';aliveClose(false);if(was)b.focus();else aliveOpen(b)});
+sbr.addEventListener('keydown',e=>{if(e.key==='Escape'&&sbr.getAttribute('aria-expanded')==='true'){e.preventDefault();aliveClose()}});
+for(const e of ['pointerenter','pointerleave','focus','blur'])sbr.addEventListener(e,()=>{SCN.inp=performance.now();aliveSync()});
+addEventListener('resize',()=>{sbrK=''});
 alist.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();aliveClose()}});
 aliveBtn.addEventListener('keydown',e=>{if(e.key==='Escape'&&aliveBtn.getAttribute('aria-expanded')==='true'){e.preventDefault();aliveClose()}});
-document.addEventListener('pointerdown',e=>{if(dlg.open||aliveBtn.getAttribute('aria-expanded')!=='true'||aliveBtn.contains(e.target)||alist.contains(e.target))return;aliveClose(false)});
+document.addEventListener('pointerdown',e=>{if(dlg.open||aOp.getAttribute('aria-expanded')!=='true'||aOp.contains(e.target)||alist.contains(e.target))return;aliveClose(false)});
 // a card opened from the list closes it as the card closes (atomiquest, 8 Dec: it stayed open over the tail, its last line
 // cut off); focus then goes back to "See which", not to the row the list took away. A card opened any other way leaves it be
-dlg.addEventListener('close',()=>{if(!aCard)return;aCard=false;aliveClose(false);if(!aliveBtn.hidden)opener=aliveBtn});
+dlg.addEventListener('close',()=>{if(!aCard)return;aCard=false;aliveClose(false);if(!aOp.hidden)opener=aOp});
 
 /* ---------- input ---------- */
 // (as on main: the nearest token's scale within reach, at least 8 px. For a while on 4 Dec a tap on a scale that holds no
@@ -5533,7 +5558,7 @@ function sceneBox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,m=0;const e=(x,y)=>{if(x<x
  const s=dpr*k,a=Math.max(0,Math.floor(x0*s+dpr*ox-8)),b=Math.max(0,Math.floor(y0*s+dpr*oy-8)),c=Math.min(cv.width,Math.ceil(x1*s+dpr*ox+8)),d=Math.min(cv.height,Math.ceil(y1*s+dpr*oy+8));
  return c>a&&d>b?[a,b,c,d]:null}
 function sceneDraw(now,busy){
- const sg=[cv.width,cv.height,dpr,k,ox,oy,ZM.z,ZM.x,ZM.y,T,p,pX,N,toks,MORPH,MODE,filter,hover,aHL,CKM,curCyc,LPV,BGV.k,BGV.ox,BGV.oy,pileY,tailEnd,GPU.n,aHot],o=SCN.sig;
+ const sg=[cv.width,cv.height,dpr,k,ox,oy,ZM.z,ZM.x,ZM.y,T,p,pX,N,toks,MORPH,MODE,filter,hover,aHL,CKM,curCyc,LPV,BGV.k,BGV.ox,BGV.oy,pileY,tailEnd,GPU.n,aHot,sHot],o=SCN.sig;
  let same=o.length===sg.length;if(same)for(let i=0;i<sg.length;i++)if(o[i]!==sg[i]){same=false;break}
  const whole=busy||SCN.full||!same||!SCN.box||now-SCN.lastFull>2000;
  if(!whole&&RM)return;
@@ -5549,7 +5574,7 @@ function sceneDraw(now,busy){
   else{const C=CLIPR=SCN.box;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(C[0],C[1],C[2]-C[0],C[3]-C[1]);ctx.clip();
    try{draw()}finally{CLIPR=null;ctx.restore()}}}
  finally{SCN.in=false}
- SCN.sig=sg;SCN.box=sceneBox()}
+ SCN.sig=sg;SCN.box=sceneBox();sbrSync()}
 function frame(now){
  // (held to 60 a second, or 30 while idle; busy: what answers a visitor or the clock, as above)
  const busy=playing||!!ZM.g||zPend||now-SCN.inp<2500||SCN.hot>0||crack>=0||!!WATCH||SINCE>=0&&SINCE<3||!RM&&!!CKM&&time-CKT<1.2||DQ<1;
