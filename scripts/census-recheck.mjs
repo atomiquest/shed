@@ -58,6 +58,13 @@
 //   node scripts/census-recheck.mjs --base http://127.0.0.1:PORT/api/v3 --rpc-base http://127.0.0.1:PORT/rpc --out /tmp/x.json
 //                                                   offline test against a local stub: loopback only, --out required (never
 //                                                   data/census-recheck.json), the key from the environment only
+//   node scripts/census-recheck.mjs --dry-run       (or DRY_RUN=1) the whole path on any day, today's data, the same real
+//                                                   calls, the judging and the output built in memory; writes no file and
+//                                                   prints only what went in and whether each stage ran: the two groups'
+//                                                   sizes and ages, the registry's share of them, each stage completed or
+//                                                   stopped, the calls (rounded up) and minutes, whether the output was
+//                                                   built and would be complete. Never a verdict, a count of verdicts, a
+//                                                   share, a range, a p, a token's state or address (see dryRunReport).
 // Options: --cap 1500  --rpc-cap 600  --max-minutes 30  --out data/census-recheck.json
 //          --overwrite (replace a complete result already in --out; a one-off recheck is not run again to pick a result)
 // RECHECK_NOW (an ISO time) sets the clock for the offline test only: the script refuses it outside a test against a
@@ -170,6 +177,9 @@ export function makeRedact(secrets) {
   };
 }
 
+// Anything shaped like a Solana address (base58, 32 to 44 characters) becomes [address]: a dry run's lines never name a token.
+export const scrubAddresses = s => String(s ?? '').replace(/[1-9A-HJ-NP-Za-km-z]{32,44}/g, '[address]');
+
 // The census's groups and the checks that it is the census this recheck belongs to. Throws Refuse.
 export function groupsOf(census) {
   const rows = census?.still_trading;
@@ -195,9 +205,13 @@ export function groupsOf(census) {
 // ---------------------------------------------------------------------------------------------
 export async function recheck(opts) {
   const { census, censusText = '', registry = {}, fetch: doFetch, cgBase, key, rpcUrl, rpcLabel = 'stub', keyed = false, stub = false,
-    now = Date.now, cap = CAPS.cg, rpcCap = CAPS.rpc, maxMinutes = CAPS.minutes, say = () => {}, redact = s => String(s), pauses = true } = opts;
+    now = Date.now, cap = CAPS.cg, rpcCap = CAPS.rpc, maxMinutes = CAPS.minutes, say: sayOut = () => {}, redact = s => String(s), pauses = true,
+    dryRun = false, secrets = [] } = opts;
   const T0 = now(), REAL0 = Date.now(), DEADLINE = REAL0 + maxMinutes * MIN;
-  if (!(T0 >= EARLIEST)) throw new Refuse(`Too early: the recheck runs from ${iso(EARLIEST)}, a week after the census cut (${EXPECT.cut}). It is ${iso(T0)}.`);
+  // a dry run prints only its own lines (dryRunReport and the stage lines), each also stripped of anything address-shaped
+  const say = dryRun ? () => {} : sayOut, dryOut = s => sayOut(scrubAddresses(redact(s)));
+  // the date guard holds for every real run; a dry run returns no outcome, so it may run on any day
+  if (!dryRun && !(T0 >= EARLIEST)) throw new Refuse(`Too early: the recheck runs from ${iso(EARLIEST)}, a week after the census cut (${EXPECT.cut}). It is ${iso(T0)}.`);
   const members = groupsOf(census);
   const V = RULE.volume_24h_usd, R = RULE.alive_reserve_usd, U = RULE.liquidity_unknown_below_usd;
   const mins = () => ((Date.now() - REAL0) / MIN).toFixed(1);
@@ -209,11 +223,12 @@ export async function recheck(opts) {
   const have = { ...RULE, liquidity_onchain: ONCHAIN_RULE.text, liquidity_precedence: ONCHAIN_RULE.precedence, liquidity_unpriced_curve: ONCHAIN_RULE.unpriced_curve };
   const ruleCheck = { against: 'data/census.json rules', differences: Object.keys(have).filter(k => want[k] !== have[k]).map(k => (typeof have[k] === 'number' ? `${k}: recheck ${have[k]}, census ${want[k]}` : `${k}: the text differs`)) };
   ruleCheck.matches = !ruleCheck.differences.length;
+  if (dryRun) dryOut(`DRY RUN of the recheck at ${iso(T0)} (the real run waits for ${iso(EARLIEST)}): ${members.length} tokens from data/census.json (${EXPECT.with} with warning signs, ${EXPECT.without} without). CoinGecko cap ${cap}, RPC cap ${rpcCap} (${rpcLabel}), ${maxMinutes} min. This log shows inputs and stages only, never a result.`);
   say(`Recheck of the census cut ${EXPECT.cut}: ${members.length} tokens (${EXPECT.with} with warning signs, ${EXPECT.without} without) at ${iso(T0)}. CoinGecko cap ${cap}, RPC cap ${rpcCap} (${rpcLabel}), ${maxMinutes} min. Rule ${ruleCheck.matches ? 'matches the census' : `DOES NOT MATCH the census (${ruleCheck.differences.join('; ')})`}.`);
 
   // ---- CoinGecko: one call (the census's cg: pacing, retries, stops) ----
   let calls = 0, lastCall = 0, retries = 0, refusedInARow = 0, downInARow = 0, cgStopped = null;
-  const byStep = {}, steps = {};
+  const byStep = {}, steps = {}, dryErrors = [];
   let step = null;
   async function cg(path, params = {}) {
     if (cgStopped) throw new Stop(cgStopped);
@@ -249,10 +264,14 @@ export async function recheck(opts) {
     try { await fn(into); }
     catch (e) {
       into.stopped = e instanceof Stop || e instanceof StepStop ? e.message : `error: ${redact(e?.message || e).slice(0, 160)}`;
+      into.kind = e instanceof Stop ? 'stop' : e instanceof StepStop ? 'budget' : 'error';
       if (!(e instanceof Stop || e instanceof StepStop)) say(`Step ${name} failed: ${redact(e?.stack || e).slice(0, 400)}`);
+      if (into.kind === 'error') dryErrors.push(`${name}: ${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 200)}`);
     }
     into.calls = step.used; step = null;
     say(`Step ${name}: ${into.calls} CoinGecko calls${into.stopped ? `, stopped (${into.stopped})` : ''}; ${calls} of ${cap} so far, ${rpcCalls} RPC calls (${mins()} min)`);
+    // dry run: completed or stopped, and why in kind only (a stage's own budget depends on how many tokens are still in)
+    if (dryRun) dryOut(`Stage ${name}: ${!into.kind ? 'completed' : into.kind === 'stop' ? `stopped (${into.stopped})` : into.kind === 'budget' ? 'stopped (its own call budget)' : 'FAILED (error, below)'}.`);
   }
   const left = () => Math.max(0, cap - calls);
 
@@ -620,6 +639,68 @@ export async function recheck(opts) {
     api: { coingecko_calls: calls, coingecko_cap: cap, coingecko_retries: retries, coingecko_stopped: cgStopped, by_step: byStep, steps, rpc_calls: rpcCalls, rpc_cap: rpcCap, rpc_stopped: rpcStopped, rpc: rpcLabel, minutes: +((Date.now() - REAL0) / MIN).toFixed(1) },
     tokens: list.map(t => ({ m: t.mint, g: t.group, r: t.result, ...(t.why ? { why: t.why } : {}), v24: round(t.v24), ...(t.v24From ? { v24_from: t.v24From } : {}), l: round(t.liq), ...(t.lq ? { lq: t.lq } : {}) })),
   };
+  // ---- dry run: what went in and whether each stage ran; never a verdict, a count of verdicts, a share, a range or a p ----
+  // Built from the inputs (the census's rows, the registry), the run's own bookkeeping (stages, calls, caps) and booleans
+  // about the output. Call counts and minutes are rounded up: the candle step's calls grow with the tokens still in after
+  // the liquidity read, so an exact count would hint at the result. Both groups' tokens go through the same calls, so no
+  // figure here is per group except the inputs.
+  function dryRunReport() {
+    const days = g => {
+      const a = list.filter(t => t.group === g).map(t => (T0 - t.created) / DAY).filter(Number.isFinite).sort((x, y) => x - y);
+      const med = a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null;
+      return { size: list.filter(t => t.group === g).length, launch_time_known: a.length, in_registry: list.filter(t => t.group === g && t.inRegistry).length,
+        days_since_launch: a.length ? { min: +a[0].toFixed(1), median: +med.toFixed(1), max: +a[a.length - 1].toFixed(1) } : null };
+    };
+    const up = (n, k) => Math.ceil(n / k) * k;
+    const KEYS = ['generated_at', 'complete', 'incomplete_because', 'purpose', 'attribution', 'census', 'recheck', 'headline', 'rule', 'method', 'counts', 'stats', 'api', 'tokens'];
+    let text = null, parsed = null; try { text = JSON.stringify(out, null, 1); parsed = JSON.parse(text); } catch { /* reported below */ }
+    const output = {
+      built: !!parsed,
+      keys_as_expected: !!parsed && JSON.stringify(Object.keys(parsed)) === JSON.stringify(KEYS),
+      token_rows: parsed ? parsed.tokens.length : 0,
+      every_token_has_a_verdict: !!parsed && parsed.tokens.length === EXPECT.tokens && parsed.tokens.every(t => typeof t.r === 'string') && !unclassified,
+      statistics_computed: !!parsed && ['main', 'unknown_as_trading', 'unknown_as_not_trading'].every(k => typeof parsed.stats?.[k]?.fisher_p === 'number'),
+      no_secret_in_it: !!text && !secrets.filter(x => x && x.length >= 6).some(x => text.includes(x)),
+      written: false,
+    };
+    // why a real run with these results would not be complete, in kinds only (no per-group could-not-judge count)
+    const kinds = [];
+    if (unclassified) kinds.push('some tokens got no verdict (a bug)');
+    if (!ruleCheck.matches) kinds.push(`the rule differs from the census's (${ruleCheck.differences.join('; ')})`);
+    if (W.could_not_judge > TOLERANCE.with || O.could_not_judge > TOLERANCE.without) {
+      const reasons = [...new Set(list.filter(t => t.result === 'could not judge').map(t => t.why))].sort();
+      kinds.push(`more tokens could not be judged than a group allows; reasons seen (no counts): ${reasons.join(' | ')}`);
+    }
+    if (liqRun.most_failed) kinds.push('most reads on Solana failed');
+    if (cgStopped) kinds.push(`CoinGecko: ${cgStopped}`);
+    if (rpcStopped) kinds.push(`Solana RPC: ${rpcStopped}`);
+    const label = { tokens: 'tokens_multi', lists2: 'pool_lists' }; // the report's names; the stage lines keep the step names
+    const stages = Object.fromEntries(['curves', 'tokens', 'liquidity', 'lists2', 'candles'].map(k => [label[k] || k, !steps[k] ? 'not reached' : !steps[k].kind ? 'completed' : steps[k].kind === 'stop' ? `stopped: ${steps[k].stopped}` : steps[k].kind === 'budget' ? 'stopped: its own call budget' : 'failed']));
+    const report = {
+      dry_run: true,
+      started_at: iso(T0), days_after_cut: +((T0 - Date.parse(EXPECT.cut)) / DAY).toFixed(2), real_run_from: iso(EARLIEST),
+      inputs: { census_cut: EXPECT.cut, rule_matches_census: ruleCheck.matches, with_warning_signs: days('with'), without_warning_signs: days('without') },
+      stages: { inputs: 'completed', ...stages, own_market_report: ownCheck.compared + ownCheck.not_compared === list.length ? 'completed' : 'incomplete', judging: unclassified ? 'incomplete' : 'completed',
+        statistics: output.statistics_computed ? 'completed' : 'failed', output: output.built && output.keys_as_expected ? 'built in memory, not written' : 'FAILED' },
+      errors: dryErrors.map(e => scrubAddresses(redact(e))),
+      api: { coingecko_calls_at_most: up(calls, 50), coingecko_cap: cap, coingecko_retries: retries, rpc_calls_at_most: up(rpcCalls, 25), rpc_cap: rpcCap, rpc: rpcLabel,
+        minutes_under: Math.floor((Date.now() - REAL0) / MIN) + 1, minutes_limit: maxMinutes },
+      output,
+      would_be_complete: complete,
+      not_complete_because: kinds,
+    };
+    const g = (label, x) => `${label}: ${x.size} tokens (${x.in_registry} in data/registry.json, ${x.launch_time_known} with a launch time), days since launch min ${x.days_since_launch?.min}, median ${x.days_since_launch?.median}, max ${x.days_since_launch?.max}`;
+    dryOut(`DRY RUN summary: inputs, stages, calls and the output's shape only; nothing is written.`);
+    dryOut(`Inputs: data/census.json cut ${EXPECT.cut}, rule ${ruleCheck.matches ? 'matches the census' : 'DOES NOT MATCH the census'}. ${g('With warning signs', report.inputs.with_warning_signs)}. ${g('Without', report.inputs.without_warning_signs)}.`);
+    dryOut(`Stages: ${Object.entries(report.stages).map(([k, v]) => `${k} ${v}`).join('; ')}.`);
+    for (const e of report.errors) dryOut(`Error in stage ${e}`);
+    dryOut(`Calls: CoinGecko at most ${report.api.coingecko_calls_at_most} (rounded up to the next 50; cap ${cap}; ${retries} retries); Solana RPC at most ${report.api.rpc_calls_at_most} (rounded up to the next 25; cap ${rpcCap}; ${rpcLabel}); under ${report.api.minutes_under} min (limit ${maxMinutes}).`);
+    dryOut(`Output: ${output.built ? 'built' : 'NOT BUILT'}; top-level keys ${output.keys_as_expected ? 'as expected' : 'NOT as expected'}; ${output.token_rows} token rows, ${output.every_token_has_a_verdict ? 'each with a verdict' : 'NOT each with a verdict'}; statistics ${output.statistics_computed ? 'computed' : 'NOT computed'}; ${output.no_secret_in_it ? 'no secret in it' : 'A SECRET IN IT'}; not written.`);
+    dryOut(`A real run with these results would be ${complete ? 'COMPLETE' : `NOT COMPLETE (${kinds.join('; ')})`}. The real run still waits for ${iso(EARLIEST)}.`);
+    return report;
+  }
+  if (dryRun) return dryRunReport(); // the output object stays in this function: a dry run never returns it
+
   say(`Recheck: with warning signs ${W.still_trading} of ${W.m} still trading (${W.liquidity_unknown} liquidity unknown, ${W.could_not_judge} could not judge); without ${O.still_trading} of ${O.m} (${O.liquidity_unknown}, ${O.could_not_judge}); Fisher p ${main.fisher_p}; signs_tell ${signsTell}. ${complete ? 'COMPLETE' : `NOT COMPLETE (${why.join('; ')})`}. ${calls} CoinGecko calls, ${rpcCalls} RPC calls, ${mins()} min.`);
   const chg = Object.entries(ownCheck.changes).map(([k, n]) => `${n} ${k}`).join(', ');
   say(`Own-market rule (design edit 67), not used for these counts: of the ${ownCheck.compared} tokens judged, ${ownCheck.with_foreign_pool} have a pool that is another token's market (${ownCheck.foreign_pools} pools)${ownCheck.reread ? `, ${ownCheck.reread} read again on Solana from their own pools (${ownCheck.reread_failed} of those reads failed)` : ''}; it would change ${ownCheck.changed === 0 ? 'none of the verdicts' : `${ownCheck.changed} ${ownCheck.changed === 1 ? 'verdict' : 'verdicts'} (${chg}; ${ownCheck.changed_with} with warning signs, ${ownCheck.changed_without} without)`}.`);
@@ -648,9 +729,12 @@ async function main() {
   const STUB = args.base && args.base !== 'true' ? args.base : null, RPC_STUB = args['rpc-base'] && args['rpc-base'] !== 'true' ? args['rpc-base'] : null;
   const TEST = !!(STUB || RPC_STUB);
   const OUT = args.out && args.out !== 'true' ? args.out : 'data/census-recheck.json';
+  // a dry run: --dry-run, or DRY_RUN=1 (true, yes). It writes nothing, so it needs no --out and ignores one.
+  const DRY = args['dry-run'] === 'true' || /^(1|true|yes)$/i.test(String(process.env.DRY_RUN || '').trim());
+  if (DRY) redactOut = s => scrubAddresses(String(s ?? '').replace(/https?:\/\/\S+/g, '[url]'));
   if (TEST) {
     if (!STUB || !RPC_STUB || !loopback(STUB) || !loopback(RPC_STUB)) fail('--base and --rpc-base are for the offline test only: both, and both on 127.0.0.1 or localhost.');
-    if (!args.out || args.out === 'true' || /(^|\/)data\/census-recheck\.json$/.test(args.out)) fail('A test run needs --out, and never writes data/census-recheck.json.');
+    if (!DRY && (!args.out || args.out === 'true' || /(^|\/)data\/census-recheck\.json$/.test(args.out))) fail('A test run needs --out, and never writes data/census-recheck.json.');
   }
   for (const f of ['data/census.json', 'data/registry.json']) if (resolve(OUT) === resolve(f)) fail(`--out must not be ${f}: the recheck leaves it as it is.`);
   // the stub clock: the offline test only, never in GitHub Actions
@@ -660,8 +744,8 @@ async function main() {
   if (NOW_SET !== undefined && !Number.isFinite(nowAt)) fail('RECHECK_NOW is not a time.');
   const realStart = Date.now();
   const now = Number.isFinite(nowAt) ? () => nowAt + (Date.now() - realStart) : Date.now;
-  // the date first: before any key is read or any call made
-  if (!(now() >= EARLIEST)) fail(`Too early: the recheck runs from ${iso(EARLIEST)}, a week after the census cut (${EXPECT.cut}). It is ${iso(now())}. Nothing was called or written.`);
+  // the date first: before any key is read or any call made (a dry run returns no result, so it runs on any day)
+  if (!DRY && !(now() >= EARLIEST)) fail(`Too early: the recheck runs from ${iso(EARLIEST)}, a week after the census cut (${EXPECT.cut}). It is ${iso(now())}. Nothing was called or written.`);
 
   const envFile = TEST ? {} : readEnvFile();
   const KEY = process.env.COINGECKO_API_KEY || envFile.COINGECKO_API_KEY || '';
@@ -672,10 +756,10 @@ async function main() {
   const keyInUrl = (() => { try { const u = new URL(RPC_SET); return u.searchParams.get('api-key') || u.searchParams.get('apikey') || ''; } catch { return ''; } })();
   const SECRETS = [KEY, RPC_SET, keyInUrl].filter(s => s && s.length >= 6 && s !== PUBLIC_RPC);
   const redact = makeRedact(SECRETS);
-  redactOut = redact;
+  redactOut = DRY ? s => scrubAddresses(redact(s)) : redact;
   const say = (...a) => console.log(redact(a.join(' ')));
 
-  if (existsSync(OUT) && args.overwrite !== 'true') {
+  if (!DRY && existsSync(OUT) && args.overwrite !== 'true') {
     let prev = null; try { prev = JSON.parse(readFileSync(OUT, 'utf8')); } catch { /* not a result */ }
     if (prev?.complete === true) fail(`${OUT} already holds a complete recheck (${prev.generated_at}). It is a one-off: it is not run again to pick a result. Use --overwrite only with atomiquest's say-so.`);
   }
@@ -686,8 +770,15 @@ async function main() {
   let out;
   try {
     out = await recheck({ census, censusText, registry, fetch: globalThis.fetch, cgBase: STUB || 'https://pro-api.coingecko.com/api/v3', key: KEY, rpcUrl: RPC_URL,
-      rpcLabel: TEST ? 'stub' : KEYED ? 'SOLANA_RPC_URL' : 'public', keyed: KEYED, stub: TEST, now, cap: CAP, rpcCap: RPC_CAP, maxMinutes: MAX_MINUTES, say, redact, pauses: !TEST });
+      rpcLabel: TEST ? 'stub' : KEYED ? 'SOLANA_RPC_URL' : 'public', keyed: KEYED, stub: TEST, now, cap: CAP, rpcCap: RPC_CAP, maxMinutes: MAX_MINUTES, say, redact, pauses: !TEST,
+      dryRun: DRY, secrets: SECRETS });
   } catch (e) { if (e instanceof Refuse) fail(`${e.message} Nothing was written.`); throw e; }
+  if (DRY) {
+    // out is the dry run's report (inputs, stages, rounded calls, booleans): it is printed above and never written
+    if (readFileSync('data/census.json', 'utf8') !== censusText) say('data/census.json changed during the dry run (not by this script).');
+    say(`Dry run finished: nothing written.${out.would_be_complete && out.output.built && out.output.keys_as_expected && out.output.no_secret_in_it ? '' : ' It found a problem (above): exit 1.'}`);
+    process.exit(out.would_be_complete && out.output.built && out.output.keys_as_expected && out.output.no_secret_in_it ? 0 : 1);
+  }
   if (createHash('sha256').update(readFileSync('data/census.json', 'utf8')).digest('hex') !== out.census.sha256) say('data/census.json changed during the run (not by this script): the groups were taken from the file as it was at the start.');
   let text = JSON.stringify(out, null, 1);
   if (SECRETS.some(s => text.includes(s))) { for (const s of SECRETS) text = text.split(s).join('[redacted]'); say('A secret was found in the output and removed before writing: look at the error texts.'); }

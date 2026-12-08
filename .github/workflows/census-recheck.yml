@@ -4,18 +4,33 @@ name: Warning-signs recheck (one hand run)
 # fixed at the cut (31 with warning signs, 249 without). Started by hand only, never by a push or a schedule; the script
 # refuses to run before 11 Dec, 21:41 UTC, and will not overwrite a complete result. About 250 to 650 CoinGecko calls
 # (cap 1,500) and 35 to 130 Solana RPC calls (cap 600), a few minutes. Writes data/census-recheck.json only.
+#
+# dry_run (default false): the same script with --dry-run, on any day: the same real calls, the judging and the output
+# built in memory, but it prints only the inputs (group sizes and ages), each stage completed or stopped, the calls
+# (rounded up) and minutes, and whether the output was built and would be complete. Never a result. It writes no file,
+# its job can't push (read-only token) and it has no commit step. The real run's date guard is unchanged.
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: prints inputs and stages only, never a result; writes and commits nothing. Runs any day.'
+        type: boolean
+        required: false
+        default: false
 permissions:
-  contents: write
+  contents: read
 concurrency:
   # the refresh's group: the two never call CoinGecko or the RPC at the same time, and never push at the same time
   group: refresh-data
   cancel-in-progress: false
 jobs:
   recheck:
+    # the real run; format() reads the input the same whether it came as a boolean (the Actions page) or a string (the API)
+    if: format('{0}', inputs.dry_run) != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 50   # the script stops itself after 30 minutes and writes what it has
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,3 +57,26 @@ jobs:
           # main can move during the run: rebase the result commit onto it before pushing
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
           exit 1
+  dry-run:
+    if: format('{0}', inputs.dry_run) == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read      # can't push: there is nothing to commit, and this makes sure of it
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The same secrets as the real run, as environment variables only; never echoed.
+      - name: Dry run (inputs and stages only, no result, nothing written)
+        run: node scripts/census-recheck.mjs --dry-run
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+      - name: Check that nothing was written
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all)" ]; then echo "The dry run changed the checkout."; exit 1; fi
+          echo "Checkout unchanged."

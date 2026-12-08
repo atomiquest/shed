@@ -8,14 +8,14 @@
 //   node scripts/census-recheck.test.mjs
 // Reads data/census.json and data/registry.json, never writes them (checked); writes only to the system temp folder.
 
-import { readFileSync, mkdtempSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { recheck, wilson, fisherExact, compare, makeRedact, groupsOf, Refuse, EARLIEST, EXPECT, TOLERANCE, Z } from './census-recheck.mjs';
+import { recheck, wilson, fisherExact, compare, makeRedact, groupsOf, Refuse, EARLIEST, EXPECT, TOLERANCE, Z, scrubAddresses } from './census-recheck.mjs';
 import { curveOf, pumpSwapPoolOf, b58encode } from './census-probe.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -299,6 +299,58 @@ for (const cap of [3, 15, 40, 200]) {
   const { out } = await runIn(buildWorld(plan));
   check('both groups empty: p 1, both_empty, signs_tell false', out.stats.main.fisher_p === 1 && out.stats.both_empty === true && out.stats.signs_tell === false && out.stats.main.with_warning_signs.low === null);
 }
+// ---------------------------------------------------------------------------------------------
+// 5b. The dry run: any day, the whole path, and nothing about the result in what it prints or returns
+// ---------------------------------------------------------------------------------------------
+// Words and keys that would carry a result. A dry run's lines and report must hold none of them.
+const OUTCOME_WORDS = /still trading|dropped off|liquidity unknown|fisher|signs_tell|signs tell|wilson|\bshare\b|\bp \d|\d+ of \d+ (still|with|without)/i;
+const OUTCOME_KEYS = new Set(['still_trading', 'dropped_off', 'liquidity_unknown', 'could_not_judge', 'n', 'm', 'share', 'low', 'high', 'fisher_p', 'signs_tell', 'direction', 'differs',
+  'headline', 'stats', 'counts', 'tokens', 'main', 'r', 'why', 'v24', 'l', 'lq', 'dropped_by_reason', 'own_market', 'changes']);
+const keysOf = (o, into = []) => { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { into.push(k); keysOf(v, into); } return into; };
+const ADDRESS = /[1-9A-HJ-NP-Za-km-z]{32,44}/;
+const DRY_AT = Date.parse('2026-12-08T03:00:00Z'); // before the real run's date
+const dryIn = (W, at = DRY_AT, extra = {}) => runIn(W, { at, now: () => at, dryRun: true, secrets: [KEY], ...extra });
+const clean = (name, { out, logs }) => {
+  const text = logs.join('\n'), bad = keysOf(out).filter(k => OUTCOME_KEYS.has(k));
+  check(`dry run, ${name}: no outcome word in its lines`, !OUTCOME_WORDS.test(text), (text.match(OUTCOME_WORDS) || [])[0]);
+  check(`dry run, ${name}: no outcome key in its report`, !bad.length, bad.join(', '));
+  check(`dry run, ${name}: no address and no key in its lines or report`, !ADDRESS.test(text) && !ADDRESS.test(JSON.stringify(out)) && !text.includes(KEY) && !JSON.stringify(out).includes(KEY));
+};
+{
+  const W = buildWorld(PLAN), r = await dryIn(W);
+  check('dry run: runs before 11 Dec 21:41 UTC, with real calls', r.out.dry_run === true && W.calls.cg > 100 && W.calls.rpc > 5, `${W.calls.cg} ${W.calls.rpc}`);
+  check('dry run: every stage completed, output built and not written', Object.values(r.out.stages).every(v => v === 'completed' || v === 'built in memory, not written') && r.out.output.built && r.out.output.keys_as_expected
+    && r.out.output.token_rows === 280 && r.out.output.every_token_has_a_verdict && r.out.output.statistics_computed && r.out.output.no_secret_in_it && r.out.output.written === false, JSON.stringify(r.out.stages));
+  check('dry run: would be complete', r.out.would_be_complete === true && !r.out.not_complete_because.length);
+  check('dry run: inputs 31 and 249, ages set', r.out.inputs.with_warning_signs.size === 31 && r.out.inputs.without_warning_signs.size === 249 && r.out.inputs.with_warning_signs.days_since_launch.min > 0
+    && r.out.inputs.without_warning_signs.days_since_launch.max >= r.out.inputs.without_warning_signs.days_since_launch.median);
+  check('dry run: calls rounded up', r.out.api.coingecko_calls_at_most % 50 === 0 && r.out.api.coingecko_calls_at_most >= W.calls.cg && r.out.api.rpc_calls_at_most % 25 === 0 && r.out.api.rpc_calls_at_most >= W.calls.rpc);
+  check('dry run: the stage lines and summary are printed', r.logs.some(l => /^DRY RUN of the recheck/.test(l)) && r.logs.filter(l => /^Stage /.test(l)).length === 5 && r.logs.some(l => /^A real run with these results would be COMPLETE/.test(l)), r.logs.join(' | '));
+  clean('normal', r);
+  // the same tokens with other fates swapped between the groups: the result differs, the dry run's lines and report do not
+  const swapped = JSON.parse(JSON.stringify(PLAN)); swapped.with.pool_alive += 10; swapped.with.pool_drained -= 10; swapped.without.pool_alive -= 10; swapped.without.pool_drained += 10;
+  const real = (await runIn(buildWorld(swapped))).out, realA = (await runIn(buildWorld(PLAN))).out;
+  check('dry run: the swapped world has another result', realA.counts.with_warning_signs.still_trading === 10 && real.counts.with_warning_signs.still_trading === 20 && real.stats.main.fisher_p !== realA.stats.main.fisher_p);
+  const r2 = await dryIn(buildWorld(swapped));
+  check('dry run: same lines whatever the result', r2.logs.join('\n') === r.logs.join('\n'), r2.logs.filter((l, i) => l !== r.logs[i]).join(' | '));
+  check('dry run: same report whatever the result', JSON.stringify(r2.out) === JSON.stringify(r.out));
+}
+{
+  const W = buildWorld(PLAN, { rpcDown: true }), r = await dryIn(W);
+  check('dry run, RPC down: says it would not be complete, and why', r.out.would_be_complete === false && r.out.not_complete_because.includes('most reads on Solana failed') && r.logs.some(l => /would be NOT COMPLETE/.test(l)));
+  clean('RPC down', r);
+  const W2 = buildWorld(PLAN), r2 = await dryIn(W2, DRY_AT, { cap: 40 });
+  check('dry run, CoinGecko cap 40: a stage stopped, never passed the cap', W2.calls.cg <= 40 && Object.values(r2.out.stages).some(v => /^stopped: CoinGecko call cap of 40/.test(v)) && r2.out.would_be_complete === false, JSON.stringify(r2.out.stages));
+  clean('cap 40', r2);
+  const W3 = buildWorld(PLAN, { cgEcho: true }), r3 = await dryIn(W3);
+  check('dry run, a refused key echoing itself: never in its lines or report', !r3.logs.join('\n').includes(KEY) && !JSON.stringify(r3.out).includes(KEY) && r3.out.would_be_complete === false);
+  clean('refused key', r3);
+}
+check('scrubAddresses: a mint becomes [address]', scrubAddresses(`x ${members[0].row.m} y`) === 'x [address] y');
+const W0 = buildWorld(PLAN); let threw0 = null;
+try { await runIn(W0, { at: DRY_AT }); } catch (e) { threw0 = e; }
+check('the real run on 8 Dec is still refused, no call made', threw0 instanceof Refuse && W0.calls.cg === 0 && W0.calls.rpc === 0);
+
 check('redact: key, keyed RPC URL and host removed', (() => { const r = makeRedact([KEY, 'https://mainnet.helius-rpc.com/?api-key=abcdef123456', 'abcdef123456']); const t = r(`x ${KEY} https://mainnet.helius-rpc.com/?api-key=abcdef123456 mainnet.helius-rpc.com api-key=zzz`); return !t.includes(KEY) && !t.includes('abcdef123456') && !/helius/i.test(t) && !t.includes('zzz'); })());
 
 // ---------------------------------------------------------------------------------------------
@@ -346,6 +398,23 @@ const at = iso => { const t0 = Date.now(), base = Date.parse(iso); W.now = () =>
   check('command: top-level keys', JSON.stringify(Object.keys(o)) === JSON.stringify(['generated_at', 'complete', 'incomplete_because', 'purpose', 'attribution', 'census', 'recheck', 'headline', 'rule','method', 'counts', 'stats', 'api', 'tokens']));
   r = await run(['--base', BASE, '--rpc-base', RPC, '--out', outFile], { COINGECKO_API_KEY: KEY, RECHECK_NOW: at('2026-12-12T01:00:00Z') });
   check('command: a complete result is not overwritten', r.code === 1 && /already holds a complete recheck/.test(r.out));
+}
+{
+  // the dry run as a command: before the date, no file, nothing about the result in its log
+  const tmpBefore = JSON.stringify(readdirSync(TMP).sort());
+  const dryOk = (name, r) => {
+    check(`command dry run, ${name}: exits 0 and says it wrote nothing`, r.code === 0 && /^DRY RUN of the recheck/m.test(r.out) && /Dry run finished: nothing written\./.test(r.out) && /would be COMPLETE/.test(r.out), r.out.slice(-600));
+    check(`command dry run, ${name}: no outcome word, address or key in the log`, !OUTCOME_WORDS.test(r.out) && !ADDRESS.test(r.out) && !r.out.includes(KEY), (r.out.match(OUTCOME_WORDS) || r.out.match(ADDRESS) || [])[0]);
+    check(`command dry run, ${name}: no file written`, JSON.stringify(readdirSync(TMP).sort()) === tmpBefore);
+  };
+  dryOk('--dry-run on 8 Dec', await run(['--dry-run', '--base', BASE, '--rpc-base', RPC], { COINGECKO_API_KEY: KEY, RECHECK_NOW: at('2026-12-08T03:00:00Z') }));
+  dryOk('DRY_RUN=1, --out given', await run(['--base', BASE, '--rpc-base', RPC, '--out', join(TMP, 'dry.json')], { COINGECKO_API_KEY: KEY, DRY_RUN: '1', RECHECK_NOW: at('2026-12-08T03:00:00Z') }));
+  dryOk('--out data/census-recheck.json', await run(['--dry-run', '--base', BASE, '--rpc-base', RPC, '--out', 'data/census-recheck.json'], { COINGECKO_API_KEY: KEY, RECHECK_NOW: at('2026-12-08T03:00:00Z') }));
+  // in GitHub Actions: no stub clock, so today's real clock, before the date
+  at(new Date().toISOString());
+  dryOk('in Actions on the real clock', await run(['--dry-run', '--base', BASE, '--rpc-base', RPC], { COINGECKO_API_KEY: KEY, GITHUB_ACTIONS: 'true' }));
+  const r = await run(['--base', BASE, '--rpc-base', RPC, '--out', join(TMP, 'real.json')], { COINGECKO_API_KEY: KEY, RECHECK_NOW: at('2026-12-08T03:00:00Z') });
+  check('command: without --dry-run, 8 Dec is still refused', r.code === 1 && /Too early/.test(r.out) && !existsSync(join(TMP, 'real.json')));
 }
 server.close();
 rmSync(TMP, { recursive: true, force: true });
