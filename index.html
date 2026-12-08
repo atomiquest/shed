@@ -4821,10 +4821,13 @@ const octEst=id=>{const r=SS30&&SS30.launchpads&&SS30.launchpads[id],x=r&&r.last
    counts here: those are in How we count ("Survival by launchpad"). null where the file lacks the row */
 const octTot=e=>{const r=e.r;if(r.census&&!r.other_dex)return fmt(Math.round(e.own));const w=r.windows,sf=w&&w.done<w.total?2:3,
   q=Math.pow(10,Math.max(0,String(Math.round(e.own)).length-sf));return `about ${fmt(Math.round(e.own/q)*q)}`};
+// the big figure as a number (design edit 119: the geckos and the October table are ranked by it); 0 where none lasted, null without a row
+const octV=id=>{const e=octEst(id);if(!e)return null;if(!e.a.k&&!e.exact)return 0;if(e.exact)return e.a.k;
+ const q=Math.pow(10,Math.floor(Math.log10(e.est||1)));return Math.max(1,Math.round(e.est/q)*q)};
 const lpFig=id=>{const e=octEst(id),wh=octWhen();if(!e||!wh)return null;const unfit=e.r.fit_for_page===false,
   sm=[`${wh}, judged by trading alone`,...(unfit?['in grey below: not yet checked']:[])];
  if(!e.a.k&&!e.exact)return {ab:false,big:'None',label:`of ${fmt(e.b.n)} picked lasted a week`,small:sm,unfit};
- const q=Math.pow(10,Math.floor(Math.log10(e.est||1))),v=e.exact?e.a.k:Math.max(1,Math.round(e.est/q)*q);
+ const v=octV(id);
  return {ab:!e.exact,big:fmt(v),label:`lasted a week, of ${octTot(e)} launched`,small:sm,unfit,
   rg:e.exact?'':`, likely ${fmt(Math.round(e.lo))} to ${fmt(Math.round(e.hi))}`}};
 const lpSays=(c,q)=>{const tr=c.al+c.au,thin=LIVE&&SAMPLED>N0,ny=LIVE&&c.yn>0,ph=q.pd?` ${q.pd.ph}`:'';
@@ -4836,7 +4839,10 @@ const lpSays=(c,q)=>{const tr=c.al+c.au,thin=LIVE&&SAMPLED>N0,ny=LIVE&&c.yn>0,ph
 function lpGeckos(){const q=lpWin(),key=q.k+'|'+N0;if(!LPG.near||key===LPG.key||key===LPG.job)return;
  {const on=e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};if(on(stage)&&!on($('#survival'))){if(!LPG.wait){LPG.wait=1;addEventListener('scroll',()=>{LPG.wait=0;lpGeckos()},{passive:true,once:true})}return}}LPG.job=key;
  // in the rows' order below them (decision 14, 8 Dec); a launchpad without a row after them
- const ro=l=>{const i=ROWLP.indexOf(l);return i<0?ROWLP.length+LP.indexOf(l):i},ls=LP.filter(l=>P.lpSkin[l.id]&&q.list.some(t=>t.lp===l)).sort((a,b)=>ro(a)-ro(b)),out=[];
+ // design edit 119 (atomiquest, 8 Dec): by their big figure, the October week's estimated survivors, highest first; ties (and a
+ // launchpad without the figure, last) keep that order
+ const ro=l=>{const i=ROWLP.indexOf(l);return i<0?ROWLP.length+LP.indexOf(l):i},ov=l=>octV(l.id)??-1,
+  ls=LP.filter(l=>P.lpSkin[l.id]&&q.list.some(t=>t.lp===l)).sort((a,b)=>ov(b)-ov(a)||ro(a)-ro(b)),out=[];
  const next=()=>{if(LPG.job!==key)return;if(lpWin().k+'|'+N0!==key){LPG.job=null;return lpGeckos()}
   if(ls.length){out.push(lpDraw(q,ls.shift()));lpIdle(next);return}LPG.job=null;LPG.key=key;lpShow(q,out)};lpIdle(next)}
 const lpIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):setTimeout(f,60);
@@ -5684,7 +5690,8 @@ function monthView(){
   dn=v=>Math.floor(v*1000+1e-9)/10,up=v=>Math.ceil(v*1000-1e-9)/10,
   rng=(lo,hi)=>dn(lo)===0?`likely <span>under ${up(hi).toFixed(1)}%</span>`:`likely <span>${dn(lo).toFixed(1)}–${up(hi).toFixed(1)}%</span>`,
   about=v=>{const p=Math.pow(10,Math.max(0,String(Math.round(v)).length-3));return Math.round(v/p)*p};
- const ids=Object.keys(L).sort((a,b)=>(L[b].fit_for_page-L[a].fit_for_page));
+ // (design edit 119: in the geckos' order, by the big figure, highest first; ties as before, greyed rows after)
+ const ids=Object.keys(L).sort((a,b)=>((octV(b)??-1)-(octV(a)??-1))||(L[b].fit_for_page-L[a].fit_for_page));
  // (design edit 85: read like the first tab, "After a day" and "likely …" for the 95% range)
  // design edit 105: a cell's count as "46 of 862–999" (CoinGecko's unfound launches left out, or counted as dropped off); a share
  // of 0 alone shows its range's top ("under 0.5%")
