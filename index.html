@@ -277,8 +277,10 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
    "SHED's labels" is said twice on the page, in the legend under the scene and in How we count, so not here) */
 .findings{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin:22px 0 18px}
-.fs{margin:0;max-width:30ch;color:var(--ink);font:500 clamp(21px,2vw,27px)/1.25 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-wrap:pretty}
-.fn{margin:10px 0 0;max-width:56ch;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;text-wrap:pretty}.fn a{color:var(--skin2);}.fn a{text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--skin2) 45%,transparent)}.fn a:hover,.fn a:focus-visible{text-decoration-color:currentColor}
+.fpat{display:block;width:100%;max-width:500px;height:auto;aspect-ratio:10/3}
+.ffig{margin:14px 0 6px;color:var(--ink);font:600 clamp(44px,4.2vw,60px)/1.05 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums}
+.fs{margin:0;max-width:44ch;color:var(--ink);font-size:18px;line-height:1.45;font-variant-numeric:tabular-nums;text-wrap:pretty}
+.fn{margin:10px 0 0;max-width:56ch;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;text-wrap:pretty}.fn a{color:var(--skin2);}.fn a{text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--skin2) 45%,transparent)}.fn a:hover,.fn a:focus-visible{text-decoration-color:currentColor}
 .hlink{display:inline-flex;align-items:center;min-height:44px;color:var(--skin2);font-size:13px}
 /* Survival's two tabs: the period picker's segmented look, left-aligned under the intro */
 .tabs{display:flex;width:fit-content;max-width:100%;margin:18px 0 6px;padding:3px;gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--deep)}
@@ -592,10 +594,10 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 <section class="band findings" id="findings" aria-labelledby="fh" hidden>
  <h2 id="fh">What SHED found</h2>
  <div class="fgrid">
-  <div id="f5" hidden><p class="fs" id="f5s"></p><p class="fn" id="f5n"></p></div>
-  <div id="f1" hidden><p class="fs" id="f1s"></p><p class="fn" id="f1n"></p><div id="f1r" hidden><p class="fn" id="f1rt"></p><a class="attr f1ra" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></div></div>
-  <div id="f3" hidden><p class="fs" id="f3s"></p><p class="fn" id="f3n"></p></div>
-  <div id="f4" hidden><p class="fs" id="f4s"></p><p class="fn" id="f4n"></p></div>
+  <div id="f5" hidden><canvas class="fpat" id="f5p" width="500" height="150" role="img"></canvas><p class="ffig" id="f5f"></p><p class="fs" id="f5s"></p><p class="fn" id="f5n"></p></div>
+  <div id="f3" hidden><canvas class="fpat" id="f3p" width="500" height="150" role="img"></canvas><p class="ffig" id="f3f"></p><p class="fs" id="f3s"></p><p class="fn" id="f3n"></p></div>
+  <div id="f4" hidden><canvas class="fpat" id="f4p" width="500" height="150" role="img"></canvas><p class="ffig" id="f4f"></p><p class="fs" id="f4s"></p><p class="fn" id="f4n"></p></div>
+  <div id="f1" hidden><canvas class="fpat" id="f1p" width="500" height="150" role="img"></canvas><p class="ffig" id="f1f"></p><p class="fs" id="f1s"></p><p class="fn" id="f1n"></p><div id="f1r" hidden><p class="fn" id="f1rt"></p><a class="attr f1ra" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></div></div>
  </div>
  <p class="msrc"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
 </section>
@@ -5796,8 +5798,10 @@ function censusLine(c){
  // "about": two significant figures, in millions from a million up
  const about=n=>{if(n>=1e6)return `${Math.round(n/1e5)/10}${S}million`;const q=10**Math.max(0,Math.floor(Math.log10(n))-1);return fmt(Math.round(n/q)*q)};
  const usd=v=>`$${fmt(v)}`,pct=(String(L.interval||'').match(/(\d+(?:\.\d+)?)%/)||[])[1],ns=L.sample&&ok(L.sample.size)?L.sample.size:null;
-  findSet(1,`Since ${day(from)}, about ${about(h.n)} tokens launched on Pump.fun. On ${day(at)}, ${h.m?`at least ${fmt(h.m)} of them still traded`:'none of them was found still trading'}.`,
-  ["Not a survival rate: launches counted on Solana, survivors in CoinGecko's lists."]);
+  // design edit 104: the head count as a patch of about N/m scales (one per launch, the one survivor among them red)
+  {const rq=h.m?h.n_high/h.m:null,one=rq==null?null:rq<100?Math.round(rq):+rq.toPrecision(2);
+   findSet(1,`tokens launched on Pump.fun from ${day(from)} to ${day(cut)}. ${day(at)===day(cut)?'That day':`On ${day(at)}`}, ${h.m?`at least ${fmt(h.m)} of them still traded: at least 1 in ${fmt(one)}`:'none of them was found still trading'}.`,
+    ["A head count across every age, not a survival rate: launches counted on Solana, survivors from CoinGecko's lists."],about(h.n),one?{n:one,red:1,rest:'dark'}:null)}
  const rule=ok(ru.alive_reserve_usd)&&ok(ru.volume_24h_usd)?`: at least ${usd(ru.alive_reserve_usd)} in liquidity and ${usd(ru.volume_24h_usd)} traded in the 24 hours before`:'';
  const un=ok(h.trading_liquidity_unknown)?h.trading_liquidity_unknown:null,wn=ok(h.m_with_warning_signs)?h.m_with_warning_signs:null;
  codeText($('#howct'),[`One run: every Pump.fun launch from ${dayOf(from)} to ${when(cut)} (the run's start), judged by the time the run ended, ${when(at)}. The launch count comes from Pump.fun's creation transactions on Solana: every successful transaction in that span that includes the account of its mint authority is listed with Solana RPC `,'getSignaturesForAddress',`, and ${ns?`a random sample of ${fmt(ns)}`:'a random sample'} of them is read in full with `,'getTransaction',` to see how many created a token. So the count is about ${fmt(h.n)}, with a ${pct?`${pct}% `:''}interval of ${fmt(h.n_low)} to ${fmt(h.n_high)}; the finding above rounds it. The tokens still trading were found in CoinGecko's lists of Pump.fun and PumpSwap pools created in the span (`,EP.mega,`, every page, read twice), then judged by the rule the gecko uses${rule?` (${rule.slice(2)})`:''}: `,EP.multi,`, checked against 4-hour candles, with liquidity read on Solana by SHED. ${fmt(h.m)} is a lower bound. Missed: a token whose trading is mostly on other exchanges (too little on any one Pump.fun or PumpSwap pool for the lists), one whose surviving pool is named only in its own list of pools, not in the lists read, a pool that neither of the two reads of the lists returned, and a token CoinGecko lists no Pump.fun curve for.${un!==null?` ${un?fmt(un):'No'} more traded with liquidity unknown and ${un===1?'is':'are'} not counted.`:''}${wn!==null&&h.m?` ${wn?fmt(wn):'None'} of the ${fmt(h.m)} show${wn===1?'s':''} warning signs, as read on ${dayOf(at)}.`:''}${h.m?` Of the ${fmt(h.m)}, ${h.k?fmt(h.k):'none'} ${h.k===1?'was':'were'} more than a week old.`:''} "More than a week old" means launched more than a week before the run and trading at it, not trading every day in between. There is no rate: the launch count comes from Solana and the survivors from CoinGecko's lists, of every age.`]);
@@ -5805,7 +5809,31 @@ function censusLine(c){
 /* "What SHED found" (design edit 21): four findings, every figure computed here from the data the rows, How we count and the
    October tab use, with their guards (data-analyst's corrections, 5 Dec). Each hides on its own; the section and its links
    in the top bar hide when all four do. They are about the launches SHED follows, so a wallet's view keeps them */
-function findSet(i,s,n=[]){const box=$('#f'+i);box.hidden=!s;if(!s)return;$(`#f${i}s`).textContent=s;$(`#f${i}n`).replaceChildren(...n)}
+function findSet(i,s,n=[],fig='',pat=null){const box=$('#f'+i);box.hidden=!s;if(!s)return;$(`#f${i}s`).textContent=s;$(`#f${i}n`).replaceChildren(...n);
+ $(`#f${i}f`).textContent=fig;$(`#f${i}f`).hidden=!fig;findPatch($(`#f${i}p`),pat,i)}
+/* design edit 104 (atomiquest, 8 Dec): each finding is a patch of hexagonal scales, one per launch, those still trading in the
+   gecko's red. Every patch is the same box (500 x 150), the scales sized to the count and centred (flat-topped hexagons, as the
+   logo's, in rows; a short last row centred by whole pairs of columns so the tiling holds); the red ones scattered by a fixed
+   seed; a lone red scale ringed so it can be found. The rest pale (the dead), outlined (counted only by the looser rule) or dark.
+   Drawn once per set of figures on a CPU-backed canvas (willReadFrequently), never animated; its description is the counts */
+const FPAT={};
+function findPatch(cv,p,id){if(!cv)return;const out=p&&p.out||0;if(!p||!(p.n>0)||p.n>8000||!(p.red>=0&&p.red+out<=p.n)){cv.hidden=true;cv.setAttribute('aria-label','');return}
+ // (data-analyst, 8 Dec: say what a scale is, where it is one launch; the census patch is a ratio, not one scale per launch)
+ cv.hidden=false;cv.setAttribute('aria-label',`${fmt(p.n)} ${p.n===1?'scale':'scales'}${p.per?', one per launch':''}, ${p.red?fmt(p.red):'none'} red${out?`, ${fmt(out)} outlined (not checked)`:''}`);
+ const key=[p.n,p.red,p.rest,out].join('|');if(FPAT[id]===key)return;FPAT[id]=key;
+ const W=500,H=150,pad=6,z=Math.min(2,Math.max(1,Math.round(devicePixelRatio||1))),c=cv.getContext('2d',{willReadFrequently:true}),S3=Math.sqrt(3);
+ cv.width=W*z;cv.height=H*z;c.setTransform(z,0,0,z,0,0);c.clearRect(0,0,W,H);
+ let best=null;for(let cl=1;cl<=p.n;cl++){const rw=Math.ceil(p.n/cl),R=Math.min((W-2*pad)/(1.5*cl+.5),(H-2*pad)/(S3*(rw+(cl>1?.5:0))));if(!best||R>best.R)best={cl,rw,R}}
+ const {cl,rw,R}=best,bw=R*(1.5*cl+.5),bh=S3*R*(rw+(cl>1?.5:0)),ox=(W-bw)/2+R,oy=(H-bh)/2+S3*R/2,last=p.n-cl*(rw-1);let sh=Math.floor((cl-last)/2);sh-=sh%2;
+ const at=[];for(let q=0;q<p.n;q++){const r=Math.floor(q/cl),k=q%cl+(r===rw-1?sh:0);at.push([ox+1.5*R*k,oy+S3*R*r+(k%2?S3*R/2:0)])}
+ const rnd=mul(hsh('shed-finding|'+id)*4294967296|0),red=new Set();
+ if(p.red===1&&p.n>2){const mid=at.map((a,q)=>q).filter(q=>Math.abs(at[q][0]-W/2)<W*.2&&Math.abs(at[q][1]-H/2)<H*.25),pool=mid.length?mid:at.map((a,q)=>q);red.add(pool[rnd()*pool.length|0])}
+ else{const ix=at.map((a,q)=>q);for(let q=0;q<p.red;q++){const j=q+(rnd()*(ix.length-q)|0);[ix[q],ix[j]]=[ix[j],ix[q]];red.add(ix[q])}}
+ const ol=new Set();{const ix=at.map((a,q)=>q).filter(q=>!red.has(q));for(let q=0;q<out;q++){const j=q+(rnd()*(ix.length-q)|0);[ix[q],ix[j]]=[ix[j],ix[q]];ol.add(ix[q])}}
+ const r0=R*(R>4?.84:.8),hex=(x,y,r)=>{c.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3;c[q?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath()};
+ at.forEach(([x,y],q)=>{hex(x,y,r0);if(red.has(q)){c.fillStyle=P.red;c.fill();if(R>3){c.strokeStyle=P.redHi;c.lineWidth=Math.min(1.5,R/6);c.stroke()}}
+  else if(p.rest==='outline'||ol.has(q)){hex(x,y,r0-.5);c.strokeStyle=P.lineHi;c.lineWidth=1;c.stroke()}else{c.fillStyle=p.rest==='pale'?P.pale:P.line;c.fill()}});
+ if(p.red===1){const [x,y]=at[[...red][0]];c.beginPath();c.arc(x,y,Math.max(9,R*2.6),0,TAU);c.strokeStyle=P.ink;c.lineWidth=1.25;c.stroke()}}
 function findSync(){const on=[...document.querySelectorAll('.fgrid>div')].filter(d=>!d.hidden),any=on.length>0;$('#findings').hidden=!any;
  // an odd one out, in document order, runs across both columns rather than leave half a row empty
  for(const d of document.querySelectorAll('.fgrid>div'))d.classList.toggle('fwide',on.length%2===1&&on.length>1&&d===on[on.length-1]);for(const a of document.querySelectorAll('.navf'))a.hidden=!any}
@@ -5833,28 +5861,43 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
     h4=` Of the launches the rows judge a day after launch, the share that ${neverTxt()} is ${lo===hi?lo:`${lo}% to ${hi}`}% on ${wd(G.length)} launchpads (${Math.min(...gn)===Math.max(...gn)?fmt(gn[0]):`${fmt(Math.min(...gn))} to ${fmt(Math.max(...gn))}`} judged on each)${o?` and ${pc1(o.k/o.n)}% on ${o.r.l.name} (${fmt(o.n)} judged)`:''}.`}}
   how4f(h4)}
  // 3. the same launches under a looser rule: How we count's figures (looserFigs)
- {const F=looserFigs();let s=null,n=[];
+ {const F=looserFigs();let s=null,n=[],fig='',pat=null;
   if(F){const {x,r,b,n:m,L,M,k,same}=F,days=x.window.period!=='all'&&Number.isFinite(x.window.days)?x.window.days:null,
-    // design edit 84: fewer words. "Launches SHED followed" stays: "last week's 4,089 launches" alone would read as all of Solana's
+    // design edit 84: fewer words. "Launches SHED followed" stays (data-analyst again, edit 104): "last week's 4,164 launches" alone
+    // would read as all of Solana's
     lead=days===7?`Of the last week's ${fmt(m)} launches SHED followed`:`Of the ${fmt(m)} launches SHED followed that were made ${days!=null?`in the last ${fmt(days)} days`:`since ${dayOf(Date.parse(x.window.from))}`}`;
    s=`${lead}, a looser rule would call ${fmt(L)} still trading. SHED's rule counts ${fmt(M)}.`;
-   n=[`Looser: $${fmt(r.liquidity_usd)} of liquidity and $${fmt(r.volume_24h_usd)} traded; SHED's: ${same?`$${fmt(b.liquidity_usd)} of each`:`$${fmt(b.liquidity_usd)} of liquidity and $${fmt(b.volume_24h_usd)} traded`}, liquidity read on Solana.`]}
-  findSet(3,s,n)}
+   n=[`Looser: $${fmt(r.liquidity_usd)} of liquidity and $${fmt(r.volume_24h_usd)} traded; SHED's: ${same?`$${fmt(b.liquidity_usd)} of each`:`$${fmt(b.liquidity_usd)} of liquidity and $${fmt(b.volume_24h_usd)} traded`}, liquidity read on Solana.`];
+   // design edit 104: the looser rule's count as scales, SHED's among them in red (only where every one SHED counts the looser rule
+   // counts too: rule_b_not_looser 0)
+   if(x.rule_b_not_looser===0&&M<=L){fig=`${fmt(M)}, not ${fmt(L)}`;
+    s=`of the ${fmt(m)} launches SHED followed ${days===7?'last week':days!=null?`in the last ${fmt(days)} days`:`since ${dayOf(Date.parse(x.window.from))}`} ${M===1?'is':'are'} still trading by SHED's rule. A looser rule would count ${fmt(L)}.`;
+    n=[`Looser: $${fmt(r.liquidity_usd)} in the pool by CoinGecko's figure and $${fmt(r.volume_24h_usd)} traded in a day. SHED: ${same?`$${fmt(b.liquidity_usd)} of each`:`$${fmt(b.liquidity_usd)} in the pool and $${fmt(b.volume_24h_usd)} traded`}, the pool read on Solana.`];
+    pat={n:L,red:M,rest:'outline',per:true}}}
+  findSet(3,s,n,fig,pat)}
  // 5. liquidity at the 24-hour mark (judge review #3, pick 5): of the launches that lasted a day by trading alone, how many still
  // held the bar in their pools at the mark; How we count's fold (markLine) tells the same counts the same way
- {const m=dayMark();let s=null,n=[];
+ {const m=dayMark();let s=null,n=[],fig='',pat=null;
   if(markShown(m)){const {b}=m,a=document.createElement('a');a.href='#howk';a.textContent='pools read on Solana by SHED'
    // design edit 84: fewer words; the card keeps markSay. The note gives the launches judged, the set the first count is from
    s=`${fmt(m.N)} ${m.N===1?'launch':'launches'} kept trading for a day. ${b.passed?fmt(b.passed):'None'} still held ${m.bar} in their pools at the 24-hour mark.`;
-   n=[`Of ${fmt(b.judged)} launches judged, picked at random times; `,a,'.']}
-  findSet(5,s,n)}
+   n=[`Of ${fmt(b.judged)} launches judged, picked at random times; `,a,'.'];
+   // design edit 104: one scale per launch that kept trading a day, red for those that still held the bar
+   if(b.passed<=m.N){fig=`${fmt(b.passed)} of ${fmt(m.N)}`;
+    s=`launches that kept trading for a day still had ${m.bar} in their pools. Trading alone isn't proof of life.`;
+    const nc=(b.unknown||0)+(b.pending||0);
+    n=[`Volume can be faked; an empty pool can't hide on Solana. From ${fmt(b.judged)} launches picked at random; `,a,`.${b.unknown?` ${fmt(b.unknown)} of the ${fmt(m.N)} couldn't be checked.`:''}${b.pending?` ${fmt(b.pending)} ${b.pending===1?'waits':'wait'} to be read.`:''}`];
+    pat={n:m.N,red:b.passed,rest:'pale',out:Math.min(nc,m.N-b.passed),per:true}}}
+  findSet(5,s,n,fig,pat)}
  // 4. October's week, Pump.fun: launches CoinGecko couldn't find count as dropped off, and both ways of counting must agree on who lasted
- {const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],K=['1','7','30'],A=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_as_dead,g=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_left_out;let s=null,n=[];
+ {const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],K=['1','7','30'],A=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_as_dead,g=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_left_out;let s=null,n=[],fig='',pat=null;
   if(r&&r.fit_for_page===true&&SS30.window&&K.every(a=>A(a)&&g(a)&&A(a).n>0&&g(a).n>0&&A(a).k===g(a).k)){
    const d1=dayOf(Date.parse(SS30.window.from)),d2=dayOf(Date.parse(SS30.window.to)-1),span=d1.split(' ')[1]===d2.split(' ')[1]?`${d1.split(' ')[0]} to ${d2}`:`${d1} to ${d2}`,k=a=>A(a).k;
-   s=`Of ${fmt(A('30').n)} Pump.fun launches from ${span}, picked at random, ${fmt(k('30'))} ${vb(k('30'))} still trading 30 days later.`;
-   n=[tabLink(`A day later ${fmt(k('1'))} ${vb(k('1'))} still trading, a week later ${fmt(k('7'))}${MKR?', judged by trading alone':''}.`,true)]}
-  findSet(4,s,n)}
+   // design edit 104: the figure on its own ("1 in 1,000"), one scale per launch, the survivors red
+   const N30=A('30').n,K30=k('30');fig=K30===1?`1 in ${fmt(N30)}`:K30===0?`None of ${fmt(N30)}`:`${fmt(K30)} of ${fmt(N30)}`;
+   s=`Pump.fun launches from ${span}, picked at random, ${K30===1?'was':'were'} still trading 30 days later.`;
+   n=[tabLink(`${fmt(k('1'))} after a day, ${fmt(k('7'))} after a week${MKR?', judged by trading alone':''}.`,true)];pat={n:N30,red:K30,rest:'dark',per:true}}
+  findSet(4,s,n,fig,pat)}
  findSync()}
 try{findings()}catch(e){for(const i of [3,4,5])findSet(i,null);how4f('');findSync()}
 $('#nvlab').textContent=neverTxt();
