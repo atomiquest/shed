@@ -4650,17 +4650,25 @@ lps.addEventListener('click',e=>{const b=e.target.closest('.lp');if(!b)return;co
 // pick a launchpad (null: none) and bring the scene into view where it isn't: a row or a small gecko (design edit 51), either of
 // which toggles. On SHED's launches the scene turns into that launchpad's own gecko (design edit 70, lpSet); in a wallet's view
 // it lights the wallet's tokens from that launchpad, as before
-function lpPick(id){lpWant=id;
+/* design edit 117 (atomiquest, 8 Dec): one tap to watch. On SHED's launches a launchpad picked from the row brings the first
+   screen into view (smoothly; at once with reduced motion), and once it is there shows that launchpad's gecko and plays it from
+   the beginning in the scene's period, the numbers counting along and "Share this gecko" fading in at the end, as on page load;
+   with reduced motion its end state, Replay playing it on request. kb: picked from the keyboard, so focus goes to the scene */
+function lpPick(id,kb){lpWant=id;
  for(const x of document.querySelectorAll('#lps .lp,#lpgs .lpgb'))x.setAttribute('aria-pressed',String(x.dataset.id===id));
- const light=()=>{if(lpWant!==id)return;lpWant=undefined;if(MODE!=='wallet')return lpSet(id);filter=id;pileKey='';statMin()};
+ const light=()=>{if(lpWant!==id)return;lpWant=undefined;if(MODE!=='wallet'){lpSet(id,!!id);if(kb)$('#cv').focus({preventScroll:true});return}filter=id;pileKey='';statMin()};
  const r=stage.getBoundingClientRect(),seen=(Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/Math.min(r.height,innerHeight);
  if(!id||seen>.85)return light();
- // (design edit 91: on narrow screens the numbers block sits under the strip, so the scene alone is brought up, its top first)
- stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'start':stageAt()});if(RM)light();else afterScroll(light)}
+ // (design edit 91: on narrow screens the numbers block sits under the strip, so the scene alone is brought up, its top first;
+ // edit 117: on a laptop the first screen, from the page's top)
+ const bh={behavior:RM?'auto':'smooth'};if(MODE!=='wallet'&&!NARROW.matches)scrollTo({top:0,...bh});else stage.scrollIntoView({...bh,block:NARROW.matches?'start':stageAt()});
+ if(RM)light();else afterScroll(light)}
 // the scene as launchpad id's own gecko (design edit 70; null: the visit's gecko and every launch): built afresh from that
 // launchpad's launches in the period on screen, in its skin (lpMorph), at the moment on screen (the playback runs on, or stays
 // where it was); the address keeps it (?lp=)
-function lpSet(id){id=id||null;if(MODE==='wallet'||id===LPV)return;LPV=id;useData(SOLT,DAYS,T0,{T,playing});lpUrl()}
+function lpSet(id,fresh){id=id||null;if(MODE==='wallet'||id===LPV)return;LPV=id;
+ // (edit 117: from the start, "Share this gecko" hidden until the playback ends; with reduced motion the end, the button there)
+ if(fresh){started=true;if(!RM){$('#gshare').setAttribute('data-off','');lastG='';SR=null}useData(SOLT,DAYS,T0)}else useData(SOLT,DAYS,T0,{T,playing});lpUrl()}
 // a small gecko's name: its counts and what a click does (design edit 70: on SHED's launches it shows its own gecko above; in a
 // wallet's view it lights the wallet's tokens from that launchpad)
 // (design edit 72: the small geckos don't shed; a tap shows the launchpad shedding as the big gecko, edit 70, and the line under
@@ -5109,7 +5117,7 @@ function lpHome(){if(!LPG.away||!LPG.pics)return;LPG.away=false;for(const g of L
 // home, the geckos still waiting looked at again (the row scrolled sideways or up and down, the window resized)
 function lpSide(){if(!LPG.away&&LPG.pics&&LPG.pics.some(g=>g.wait))for(const g of LPG.pics)if(g.wait)lpGo(g)}
 function lpAway(){if(LPG.away||RM)return;LPG.away=true;if(LPG.pics)for(const g of LPG.pics)lpGo(g)}
-LPG.row.addEventListener('click',e=>{const b=e.target.closest('.lpgb');if(!b||LPG.pics&&LPG.pics.some(g=>g.b===b&&(g.busy||g.state!=='home')))return;const w0=lpWant===undefined?filter:lpWant;lpPick(w0===b.dataset.id?null:b.dataset.id)});
+LPG.row.addEventListener('click',e=>{const b=e.target.closest('.lpgb');if(!b||LPG.pics&&LPG.pics.some(g=>g.b===b&&(g.busy||g.state!=='home')))return;const w0=lpWant===undefined?filter:lpWant;lpPick(w0===b.dataset.id?null:b.dataset.id,e.detail===0)});
 // a gecko reached by Tab on a phone's sideways row scrolls fully into view (qa, 6 Dec); one focused while away (by a screen
 // reader) brings the row into view, and so the geckos home
 LPG.row.addEventListener('focusin',e=>{const b=e.target.closest('.lpgb');if(b&&(LPG.row.scrollWidth>LPG.row.clientWidth||LPG.away))b.scrollIntoView({block:'nearest',inline:'nearest'})});
