@@ -1064,7 +1064,7 @@ let pileY=0,CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileK
    on the gecko now, gS and gK: the plane its regrown part grew from (tailNow). Each cycle in CY carries its end (b, cap, K, tl:
    the slot's scales, K to a slot), its twitch (twk) and its ants (an, as: how many carry it off and how long they take, by its
    size; carryPlan). pileL: the heap's left edge. */
-const TAIL={lie:2.6,lap:.4,rows:3,base:5,ends:7,tip:3,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2,long:.68,pace:1.8,fast:.6,quick:.2,end:.25,rain:.1,settle:1,still:.25,fall:.4,air:1.25,crack:.3,regrow:.3,queue:.25};
+const TAIL={lie:1.5,lap:.4,rows:3,base:5,ends:7,tip:3,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2,long:.68,pace:1.8,fast:.6,quick:.2,end:.25,rain:.1,settle:1,still:.25,fall:.4,air:1.25,crack:.3,regrow:.3,queue:.25};
 // KEEP: ends left lying (CARRY.keep, 2 where they are LONG); BAKE: scales are drawn into layers ("baked scales"); SKV: counts the skins laid out
 let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,gK=Infinity,gS=Infinity,SEGL=[],PL=[],TSS=new Float32Array(0),ND=0,WP=1,B0=0,NEND=1,pileL=0,ELB=null,ELL=null,CKB=null,CLIPR=null;
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0,wasP=false,lastPlay=0;
@@ -1112,7 +1112,7 @@ function schedule(){
   // then runs no faster than lets a full end and the next break off TAIL.pace seconds apart (going by the dead per day
   // after the second day and the period's ends on average), and the crack, the bare stump, the regrowth and the twitch take TAIL.fast of their time (FAST, TWT)
   FAST=false;if(MODE!=='wallet'&&DAYS>2&&late){const v=Math.floor(ND/NEND/(late/(DAYS-2))/TAIL.pace*24)/24;if(v<V2){V2=Math.max(V1*2,v);p2=p1+Math.log(V2/V1)/(V2-V1);P_DAYS=pOf(DAYS);FAST=true}}
-  LONG=MODE!=='wallet'&&(M-PL[endAt(NEND-1)].i-1)*STEP>G.w*TAIL.long;KEEP=LONG?2:CARRY.keep;TWT=TAIL.twitch*(FAST?TAIL.fast:1);BAKE=MODE!=='wallet'&&dTail<SKIN.tailMin-1e-6}
+  LONG=MODE!=='wallet'&&Math.min((M-PL[endAt(NEND-1)].i-1)*STEP,TAIL.lie*HIPW)>G.w*TAIL.long;KEEP=LONG?2:CARRY.keep;TWT=TAIL.twitch*(FAST?TAIL.fast:1);BAKE=MODE!=='wallet'&&dTail<SKIN.tailMin-1e-6}
  P_END=P_DAYS;marksPlan();
  // the end game (qa, 4 Dec): what stops trading in the last TAIL.rushS seconds of the timeline moves faster, down to
  // TAIL.rush of every time below at its very end (the pale beat, the flake's fall, the crack, the bare stump, the regrowth),
