@@ -23,15 +23,25 @@
 //          --max-minutes 280 --out data/sample-30day.json --snapshot data/snapshot.json --registry data/registry.json
 //          --reuse-listing <file> (judge the sample in an earlier output again, no RPC listing)
 //
+//   node scripts/sample-30day.mjs --calibration-only --launchpads stonkfun,letsbonk-fun --cal-window from/to
+//                                                          Step 0 and Step 2 only, for the launchpads named, over another
+//                                                          window (at least a day old); no November listing or judging.
+//          The round is merged into --base (default data/sample-30day.json, which must be complete) and written to --out
+//          (default the same file): the November listing, every token and judgement in it, results.november and the
+//          other launchpads' verdicts stay as they are (mergeCalibration in scripts/sample-calibration.mjs). Nothing is
+//          written if the run fails. With --dry it lists on the public RPC, judges nothing, and needs an --out other than
+//          the base, so a test never overwrites the sample.
+//
 // Secrets: COINGECKO_API_KEY (environment or .env) and SOLANA_RPC_URL (environment only; its URL holds a key). Neither is
 // ever printed, logged, written or put in an error message: every line logged and the output file pass through
 // redact(), and the output is checked for them before it is written. The output holds only public chain data and
 // our results.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { readSnapshotFile } from '../lib/snapshot-format.js';
+import { summarise as summariseWith, calibrationVerdict, mergeCalibration, selfOkOf, readMainFunctions } from './sample-calibration.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
@@ -52,12 +62,25 @@ const OUT = args.out ?? 'data/sample-30day.json';
 const SNAPSHOT = args.snapshot ?? 'data/snapshot.json';
 const REGISTRY = args.registry ?? 'data/registry.json';
 const REUSE = args['reuse-listing'] ?? null;
+const CAL_ONLY = args['calibration-only'] === 'true';
+const BASE_FILE = args.base ?? 'data/sample-30day.json';
 const PUBLIC_URL = 'https://api.mainnet-beta.solana.com';
 const PUBLIC_GAP_MS = 1100;   // the public RPC allows 10 calls per 10 s per method; 1 per 1.1 s per method never hit a 429
 const KEYED_GAP_MS = 120;     // the keyed free plan allows 10 requests a second
 const DEADLINE = T0 + MAX_MINUTES * MIN;
 const LISTING_DEADLINE = T0 + 0.6 * MAX_MINUTES * MIN; // the rest is for CoinGecko and writing
 if (!(WIN_TO > WIN_FROM)) { console.error('Bad --window: use from/to in ISO time'); process.exit(1); }
+if (CAL_ONLY) {
+  const [cf, ct] = String(args['cal-window'] ?? '').split('/').map(Date.parse);
+  const bad = !args.launchpads ? 'needs --launchpads (the launchpads to check again)'
+    : !(ct > cf) ? 'needs --cal-window from/to in ISO time'
+    : ct > T0 - 24 * 3600e3 ? 'needs a --cal-window that ends at least a day before now (day-one survival)'
+    : REUSE ? 'cannot be combined with --reuse-listing'
+    : args['no-calibration'] === 'true' ? 'cannot be combined with --no-calibration'
+    : DRY && resolve(OUT) === resolve(BASE_FILE) ? 'with --dry needs an --out other than the base file'
+    : null;
+  if (bad) { console.error(`--calibration-only ${bad}`); process.exit(1); }
+}
 
 // ---------------------------------------------------------------------------------------------
 // Secrets and redaction
@@ -115,13 +138,22 @@ const LAUNCHLAB_PLATFORMS = {
   '6BwHHDg3u1854jC8PDLXvR4spTcLNaoBxLJNGC4nTESt': 'stonkfun',
   '4E876qZTE9FJMrBzgVtBrSrzz2TLivB5Y5QXPjB4gZL7': 'stonkfun',
 };
-const LAUNCHPADS = [
+const ALL_LAUNCHPADS = [
   { id: 'pump-fun', name: 'Pump.fun', program: 'pump' },
   { id: 'letsbonk-fun', name: 'Bonk.fun', program: 'launchlab' },
   { id: 'stonkfun', name: 'StonkFun', program: 'launchlab' },
   { id: 'raydium-launchlab', name: 'Raydium LaunchLab', program: 'launchlab' },
   { id: 'meteora-dbc', name: 'Meteora DBC', program: 'dbc' },
-].filter(lp => !args.launchpads || args.launchpads.split(',').includes(lp.id));
+];
+// our five labels, whatever --launchpads names: a found token's launch pool under another of them is a label mismatch,
+// never other_dex (summarise)
+const ALL_IDS = ALL_LAUNCHPADS.map(lp => lp.id);
+if (args.launchpads && args.launchpads !== 'true') {
+  const odd = args.launchpads.split(',').filter(id => !ALL_IDS.includes(id));
+  if (odd.length) { console.error(`Unknown --launchpads: ${odd.join(', ')} (use ${ALL_IDS.join(', ')})`); process.exit(1); }
+}
+const LAUNCHPADS = ALL_LAUNCHPADS.filter(lp => !args.launchpads || args.launchpads.split(',').includes(lp.id));
+const summarise = (tokens, lpIds, now, daysList) => summariseWith(tokens, lpIds, now, daysList, ALL_IDS);
 const labelOf = c => (c.program === 'pump' ? 'pump-fun' : c.program === 'dbc' ? 'meteora-dbc' : LAUNCHLAB_PLATFORMS[c.config] || 'raydium-launchlab');
 const attribution = name => `Launch list: ${name} creation transactions on Solana mainnet (Solana RPC). Trading and liquidity: CoinGecko API.`;
 
@@ -174,27 +206,8 @@ function shuffle(arr, purpose) {
   return a;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Statistics: Wilson 95% interval, two-sided Fisher exact test
-// ---------------------------------------------------------------------------------------------
-function wilson(k, n) {
-  if (!n) return null;
-  const z = 1.959964, p = k / n, z2 = z * z, den = 1 + z2 / n;
-  const centre = (p + z2 / (2 * n)) / den, half = (z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))) / den;
-  return [+Math.max(0, centre - half).toFixed(4), +Math.min(1, centre + half).toFixed(4)];
-}
-const share = (k, n) => ({ k, n, pct: n ? +(100 * k / n).toFixed(2) : null, ci95: wilson(k, n) });
-const lf = (() => { const t = [0]; return n => { while (t.length <= n) t.push(t[t.length - 1] + Math.log(t.length)); return t[n]; }; })();
-// Two-sided Fisher exact p for [[a, b], [c, d]]: the sum of the probabilities of all tables with the same margins that
-// are no more likely than the one observed.
-function fisher(a, b, c, d) {
-  const r1 = a + b, r2 = c + d, c1 = a + c, n = r1 + r2;
-  if (!r1 || !r2) return null;
-  const lp = x => lf(r1) + lf(r2) + lf(c1) + lf(n - c1) - lf(n) - lf(x) - lf(r1 - x) - lf(c1 - x) - lf(r2 - c1 + x);
-  const obs = lp(a); let p = 0;
-  for (let x = Math.max(0, c1 - r2); x <= Math.min(r1, c1); x++) { const q = lp(x); if (q <= obs + 1e-7) p += Math.exp(q); }
-  return +Math.min(1, p).toPrecision(4);
-}
+// Statistics (Wilson 95% interval, two-sided Fisher exact test), summarise() and the calibration verdict live in
+// scripts/sample-calibration.mjs.
 
 // ---------------------------------------------------------------------------------------------
 // JSON-RPC client. Errors carry only the method, the HTTP status, the JSON-RPC code and a redacted message.
@@ -593,19 +606,11 @@ function lastQualified(series, now) {
   return null;
 }
 
-// The main script's own functions, read from its source, for the self-check. Null if they can't be read.
+// The main script's own functions, read from its source, for the self-check (readMainFunctions in
+// scripts/sample-calibration.mjs says what is read since 4 Dec). { error } if they can't be read.
 function mainScriptFunctions() {
-  try {
-    const src = readFileSync(new URL('./fetch-snapshot.mjs', import.meta.url), 'utf8');
-    const rules = Function(`return (${/const RULES = (\{[\s\S]*?\n\});/.exec(src)[1]})`)();
-    const fn = /\nfunction lastQualified\(series, now\) \{[\s\S]*?\n\}\n/.exec(src)[0];
-    const death = /const deathOf = (t => [^\n]+);/.exec(src)[1];
-    const liq = /const liqOk = (t => [^\n]+);/.exec(src)[1];
-    const alive = /const alive = (liqOk\(t\) && [^\n]+);/.exec(src)[1];
-    const make = now => Function('RULES', 'CANDLE', 'WINDOW', 'HOUR', 'now', `${fn}; const deathOf = ${death}; const liqOk = ${liq}; const V = RULES.volume_24h_usd; return { lastQualified, deathOf, liqOk, aliveOf: t => (${alive}) };`)(rules, CANDLE, WINDOW, HOUR, now);
-    const same = ['alive_reserve_usd', 'volume_24h_usd', 'liquidity_unknown_below_usd'].every(k => rules[k] === RULES[k]);
-    return { make, rules_match: same };
-  } catch (e) { return { error: `could not read the functions from scripts/fetch-snapshot.mjs: ${redact(e.message).slice(0, 120)}` }; }
+  try { return readMainFunctions(readFileSync(new URL('./fetch-snapshot.mjs', import.meta.url), 'utf8'), { RULES, CANDLE, WINDOW, HOUR }); }
+  catch (e) { return { error: `could not read the functions from scripts/fetch-snapshot.mjs: ${redact(e.message).slice(0, 120)}` }; }
 }
 
 // Judges tokens [{ m, lp, t (creation ms), pool (launch pool) }] the way fetch-snapshot.mjs judges its fair set.
@@ -694,7 +699,7 @@ async function judge(tokens, now) {
   const deathOf = t => Math.min(now, Math.max(t.created + HOUR, t.qualified !== null ? t.qualified + CANDLE : t.created + HOUR));
   const liqOk = t => t.lq === 'unknown' || t.liq >= RULES.alive_reserve_usd;
   const main = mainScriptFunctions(), M = main.make ? main.make(now) : null;
-  const self = { checked: 0, disagree: 0, rules_match: main.rules_match ?? null, error: main.error ?? null };
+  const self = { checked: 0, disagree: 0, rules_match: main.rules_match ?? null, error: main.error ?? null, ...(main.compared ? { compared: main.compared } : {}) };
   for (const [m, ts] of byMint) {
     const I = info.get(m);
     for (const t of ts) {
@@ -720,29 +725,7 @@ async function judge(tokens, now) {
 // ---------------------------------------------------------------------------------------------
 // Results
 // ---------------------------------------------------------------------------------------------
-// Lasted n days, as the page counts it (fetch-snapshot.mjs ruleCheck): D null, or D - L over n days.
-const lasted = (t, days) => t.D === null || t.D - t.t > days * DAY;
-function summarise(tokens, lpIds, now, daysList) {
-  const one = ts => {
-    const ours = ts.filter(t => !(t.found && t.cg_dex && !LAUNCHPADS.some(lp => lp.id === t.cg_dex)));
-    const other = ts.length - ours.length;
-    const found = ours.filter(t => t.found), judged = found.filter(t => t.judged), unfound = ours.filter(t => !t.found);
-    const r = { sampled: ts.length, other_dex: other, found: found.length, found_inactive_only: found.filter(t => t.found === 'inactive').length, unfound: unfound.length, judged: judged.length, not_judged: found.length - judged.length, found_share: share(found.length, ours.length), lasted: {} };
-    const labelled = found.filter(t => t.cg_dex);
-    r.label_check = { with_cg_dex: labelled.length, same_as_ours: labelled.filter(t => t.cg_dex === t.lp).length, other_dex: other };
-    for (const d of daysList) {
-      const old = judged.filter(t => t.t <= now - d * DAY), un = unfound.filter(t => t.t <= now - d * DAY);
-      const k = old.filter(t => lasted(t, d)).length;
-      r.lasted[d] = { unfound_left_out: share(k, old.length), unfound_as_dead: share(k, old.length + un.length) };
-    }
-    return r;
-  };
-  const out = {};
-  for (const id of lpIds) out[id] = one(tokens.filter(t => t.lp === id));
-  out.all = one(tokens.filter(t => lpIds.includes(t.lp)));
-  out.all.note = 'All launchpads pooled, each sampled up to the same n: not weighted by how many launches each made.';
-  return out;
-}
+// Lasted n days and summarise(): scripts/sample-calibration.mjs (summarise is bound to our five labels above).
 
 function writeOut(doc) {
   const text = redact(JSON.stringify(doc)); // compact, like data/snapshot.json: a full run holds about 10,000 tokens
@@ -753,9 +736,7 @@ function writeOut(doc) {
 
 // ---------------------------------------------------------------------------------------------
 let CALIBRATE_LPS = [];
-// The calibration passes a launchpad only with at least this many followed launches found in the onchain list and
-// judged for day one (and as many in the December sample); below that a Fisher test can't see any difference.
-const CAL_MIN = { coverage: 5, day_one: 10 };
+// CAL_MIN and the verdict's rule: scripts/sample-calibration.mjs.
 async function main() {
   const now = T0;
   const doc = {
@@ -777,6 +758,15 @@ async function main() {
   };
   say(`30-day sample: window ${iso(WIN_FROM)} to ${iso(WIN_TO)}, up to ${N} per launchpad (${LAUNCHPADS.map(l => l.id).join(', ')}), seed "${SEED}"${DRY ? ', dry run (no CoinGecko calls)' : ''}.`);
 
+  // A calibration-only run merges into the base file: read it first, so nothing is spent if it can't be used.
+  const base = CAL_ONLY ? JSON.parse(readFileSync(BASE_FILE, 'utf8')) : null;
+  if (CAL_ONLY) {
+    if (base.status !== 'complete' || !base.results?.november || !base.calibration) throw new Error(`--calibration-only: ${BASE_FILE} is not a complete sample (status "${base.status}")`);
+    const none = LAUNCHPADS.filter(lp => !base.results.november[lp.id]).map(lp => lp.id);
+    if (none.length) throw new Error(`--calibration-only: ${BASE_FILE} has no November results for ${none.join(', ')}`);
+    say(`Calibration only (${LAUNCHPADS.map(lp => lp.id).join(', ')}): merged into ${BASE_FILE} (window ${base.window.from} to ${base.window.to}, judged ${base.generated_at}), written to ${OUT}. The November listing and its judgements are kept as they are.`);
+  }
+
   // Step 0
   const prev = REUSE ? JSON.parse(readFileSync(REUSE, 'utf8')) : null;
   say(prev ? `Step 0: taken from ${REUSE} (no RPC calls when reusing a listing)` : 'Step 0: keyed RPC history test (SOLANA_RPC_URL)');
@@ -797,6 +787,8 @@ async function main() {
   doc.rpc_test = test;
   say(`  Decision: Pump.fun listed on the ${test.decision.pump_fun_listing}; Meteora DBC ${test.decision.meteora_dbc}; Raydium LaunchLab (Bonk.fun, StonkFun, other) ${test.decision.raydium_launchlab}. The figures cover: ${test.figures_cover}.`);
   if (keyedRpc) say(`  keyed RPC credits so far: ${keyedRpc.st.credits}`);
+  const notCovered = LAUNCHPADS.filter(lp => !covered.includes(lp)).map(lp => lp.id);
+  if (CAL_ONLY && notCovered.length && !DRY) throw new Error(`--calibration-only: Step 0 leaves ${notCovered.join(', ')} unlisted; nothing written`);
 
   // Keyed RPC credit allowance: what is left of the budget, shared out by phase.
   const pool = { left: () => (keyedRpc ? KEYED_BUDGET - keyedRpc.st.credits - 5000 : 0) }; // 5,000 kept for Pump.fun reads and slack
@@ -834,14 +826,19 @@ async function main() {
     if (calWindow) {
       say(`Step 2a: calibration listing, ${calWindow.from} to ${calWindow.to}`);
       try {
-        dec = await listPeriod({ from: Date.parse(calWindow.from), to: Date.parse(calWindow.to), n: N_CAL, tag: 'dec', plan, allowance: allowanceOf(0.3) });
+        // calibration only: no November listing follows, so the listing may use most of the budget (the rest is for
+        // the coverage check, which stops at 40,000 credits a program)
+        dec = await listPeriod({ from: Date.parse(calWindow.from), to: Date.parse(calWindow.to), n: N_CAL, tag: 'dec', plan, allowance: allowanceOf(CAL_ONLY ? 0.7 : 0.3) });
         say('  coverage check: every launch followed from birth in these hours should be in the onchain list');
         coverage = await coverageCheck(f1, dec, plan);
         for (const [lp, c] of Object.entries(coverage.launchpads)) say(`  coverage ${lp}: ${c.in_list} of ${c.checked} in the list, ${c.missing} missing, ${c.inconclusive} inconclusive, ${c.label_mismatch} with another label${c.examples.length ? `; e.g. ${JSON.stringify(c.examples[0])}` : ''}`);
       } catch (e) { say(`  calibration listing failed: ${redact(e.message)}`); dec = dec || null; }
     }
-    say(`Step 1: listing ${iso(WIN_FROM)} to ${iso(WIN_TO)}`);
-    nov = await listPeriod({ from: WIN_FROM, to: WIN_TO, n: N, tag: 'nov', plan, allowance: allowanceOf(1) });
+    if (CAL_ONLY) { nov = { launchpads: {}, sample: [] }; say(`Step 1 skipped (--calibration-only): the November listing in ${BASE_FILE} is reused as it is`); }
+    else {
+      say(`Step 1: listing ${iso(WIN_FROM)} to ${iso(WIN_TO)}`);
+      nov = await listPeriod({ from: WIN_FROM, to: WIN_TO, n: N, tag: 'nov', plan, allowance: allowanceOf(1) });
+    }
   }
   const strip = L => L && Object.fromEntries(Object.entries(L).filter(([k]) => k !== 'sample' && k !== 'pumpListing'));
   doc.listing = { november: strip(nov), december: strip(dec) };
@@ -856,10 +853,13 @@ async function main() {
   doc.tokens_about = 'set: nov (the sample), dec (calibration sample), f1 (followed from birth, calibration). t: creation time; L and D: Unix milliseconds (D null = still trading now; absent = not judged); found: plain, inactive (only with include_inactive_source) or false (unfound); lq: pool or unknown; cg_dex: the dex id CoinGecko gives the launch pool.';
   const tokenOut = () => tokens.map(t => ({ set: t.set, m: t.m, lp: t.lp, ...(t.sig ? { sig: t.sig } : {}), t: iso(t.t), ...(t.pool ? { pool: t.pool } : {}), found: t.found ?? null, L: t.t, D: t.D === undefined ? undefined : t.D, lq: t.lq ?? null, ...(t.cg_dex ? { cg_dex: t.cg_dex } : {}) }));
   doc.tokens = tokenOut();
-  writeOut(doc);
-  say(`Listing written to ${OUT} (${mins()} min). Public RPC ${publicRpc.st.calls} calls${keyedRpc ? `; keyed RPC ${keyedRpc.st.calls} calls, about ${keyedRpc.st.credits} credits` : ''}.`);
+  // a calibration-only run writes once, merged, at the end: a failure leaves the sample as it was
+  if (!CAL_ONLY) {
+    writeOut(doc);
+    say(`Listing written to ${OUT} (${mins()} min). Public RPC ${publicRpc.st.calls} calls${keyedRpc ? `; keyed RPC ${keyedRpc.st.calls} calls, about ${keyedRpc.st.credits} credits` : ''}.`);
+  } else say(`Listed (${mins()} min). Public RPC ${publicRpc.st.calls} calls${keyedRpc ? `; keyed RPC ${keyedRpc.st.calls} calls, about ${keyedRpc.st.credits} credits` : ''}.`);
 
-  if (DRY) {
+  if (DRY && !CAL_ONLY) {
     doc.status = 'dry run: listed, not judged';
     writeOut(doc);
     say('Dry run: CoinGecko judging skipped.');
@@ -867,61 +867,44 @@ async function main() {
   }
 
   // Step 2b and 3: judging. One pass over every token (f: 1 and December first), so the run's volume_usd.h24 check and
-  // v24 source are shared; calibration is reported before November.
-  say(`Step 2b/3: judging ${tokens.length} tokens with CoinGecko by address (${tokens.filter(t => t.set === 'f1').length} followed from birth, ${tokens.filter(t => t.set === 'dec').length} December, ${tokens.filter(t => t.set === 'nov').length} November)`);
-  const run = await judge(tokens, now);
-  doc.judging = { ...run, coingecko_calls: cgCalls, now: iso(now) };
-  const lpIds = covered.map(lp => lp.id);
+  // v24 source are shared; calibration is reported before November. A calibration-only dry run judges nothing.
+  say(DRY ? 'Dry run: CoinGecko judging skipped.' : `Step 2b/3: judging ${tokens.length} tokens with CoinGecko by address (${tokens.filter(t => t.set === 'f1').length} followed from birth, ${tokens.filter(t => t.set === 'dec').length} December, ${tokens.filter(t => t.set === 'nov').length} November)`);
+  const run = DRY ? null : await judge(tokens, now);
+  if (run) doc.judging = { ...run, coingecko_calls: cgCalls, now: iso(now) };
+  // calibration only: the launchpads named (Step 0 covered them all, or the run stopped above; a dry run may not)
+  const lpIds = CAL_ONLY ? LAUNCHPADS.map(lp => lp.id) : covered.map(lp => lp.id);
 
-  // Calibration verdict
-  const cal = { window: calWindow, rule: `Pass per launchpad: the D self-check finds no disagreement; no launch followed from birth is missing from the onchain list, at least ${CAL_MIN.coverage} are conclusively in it and none has another label; day-one survival of the December sample (found, unfound left out) against the launches followed from birth, both judged now with the same code, Fisher exact p >= 0.05 with at least ${CAL_MIN.day_one} in each; CoinGecko gives our label to at least 90% of the December launch pools it lists. Overall: every launchpad passes and the pooled day-one test has p >= 0.05.`, coverage, pass: false, fit_for_page: {}, reasons: [] };
-  if (calWindow && dec) {
-    const decT = tokens.filter(t => t.set === 'dec'), f1T = tokens.filter(t => t.set === 'f1');
-    cal.december_sample = summarise(decT, lpIds, now, [1]);
-    cal.followed_from_birth = summarise(f1T, lpIds, now, [1]);
-    // The page's own figure for the same launches (snapshot D), for reference: agreement with today's judgement.
-    const agree = f1T.filter(t => t.judged && t.t <= now - DAY && (t.snapD === null || t.snapD - t.t > DAY) === lasted(t, 1)).length;
-    cal.followed_from_birth.day_one_agrees_with_snapshot = { agree, of: f1T.filter(t => t.judged && t.t <= now - DAY).length };
-    cal.day_one = {}; cal.found_share = {};
-    for (const id of [...lpIds, 'all']) {
-      const a = cal.december_sample[id]?.lasted[1]?.unfound_left_out, b = cal.followed_from_birth[id]?.lasted[1]?.unfound_left_out;
-      if (!a || !b) continue;
-      cal.day_one[id] = { december_sample: { k: a.k, n: a.n, pct: a.pct }, followed_from_birth: { k: b.k, n: b.n, pct: b.pct }, fisher_p: fisher(a.k, a.n - a.k, b.k, b.n - b.k) };
-    }
-    const novS = summarise(tokens.filter(t => t.set === 'nov'), lpIds, now, [1]);
-    for (const id of [...lpIds, 'all']) {
-      const d = cal.december_sample[id], n = novS[id], f = cal.followed_from_birth[id];
-      if (!d) continue;
-      cal.found_share[id] = { december_sample: d.found_share, followed_from_birth: f?.found_share ?? null, november_sample: n?.found_share ?? null, fisher_p_november_vs_december: n && d.found_share.n && n.found_share.n ? fisher(n.found, n.found_share.n - n.found, d.found, d.found_share.n - d.found) : null };
-    }
-    cal.found_share_note = 'Launches followed from birth were found by CoinGecko by construction (megafilter listed them), so their found share is about 100% and is not a test. December against November tells whether CoinGecko still finds old launches by address; if November is lower, read the 30-day figures between the two bounds.';
-    const selfOk = run.self_check.checked > 0 && run.self_check.disagree === 0 && run.self_check.rules_match === true;
-    if (!selfOk) cal.reasons.push(`D self-check: ${run.self_check.error || `${run.self_check.disagree} of ${run.self_check.checked} disagree, RULES ${run.self_check.rules_match ? 'match' : 'differ'}`}`);
-    for (const id of lpIds) {
-      const why = [];
-      const c = coverage?.launchpads?.[id];
-      if (!c || !c.checked) why.push('no launch followed from birth checked for coverage');
-      else { if (c.missing) why.push(`${c.missing} of ${c.checked} followed launches missing from the onchain list`); if (c.label_mismatch) why.push(`${c.label_mismatch} with another launchpad label`); if (c.in_list === 0) why.push('none conclusively in the list'); }
-      const d1 = cal.day_one[id];
-      if (c && c.in_list < CAL_MIN.coverage) why.push(`only ${c.in_list} followed launches conclusively in the list (at least ${CAL_MIN.coverage} needed)`);
-      if (!d1 || d1.december_sample.n < CAL_MIN.day_one || d1.followed_from_birth.n < CAL_MIN.day_one) why.push(`too few for a day-one comparison (December sample ${d1?.december_sample.n ?? 0}, followed ${d1?.followed_from_birth.n ?? 0}; at least ${CAL_MIN.day_one} each)`);
-      else if (d1.fisher_p < 0.05) why.push(`day-one survival differs (December sample ${d1.december_sample.k}/${d1.december_sample.n}, followed ${d1.followed_from_birth.k}/${d1.followed_from_birth.n}, Fisher p ${d1.fisher_p})`);
-      const lc = cal.december_sample[id]?.label_check;
-      if (lc && lc.with_cg_dex >= 10 && lc.same_as_ours < 0.9 * lc.with_cg_dex) why.push(`labels: CoinGecko gives our label to ${lc.same_as_ours} of ${lc.with_cg_dex} December launch pools`);
-      cal.fit_for_page[id] = selfOk && why.length === 0;
-      if (why.length) cal.reasons.push(`${id}: ${why.join('; ')}`);
-    }
-    if (cal.day_one.all && cal.day_one.all.fisher_p !== null && cal.day_one.all.fisher_p < 0.05) cal.reasons.push(`all launchpads pooled: day-one survival differs (Fisher p ${cal.day_one.all.fisher_p})`);
-    cal.pass = selfOk && lpIds.every(id => cal.fit_for_page[id]) && !(cal.day_one.all?.fisher_p < 0.05);
-  } else cal.reasons.push(CALIBRATE ? 'no calibration: no December hours followed from birth could be listed or judged' : 'calibration switched off (--no-calibration)');
+  // Calibration verdict (scripts/sample-calibration.mjs). A calibration-only run compares found shares with the
+  // November tokens as the base file holds them.
+  const novT = CAL_ONLY ? base.tokens.filter(t => t.set === 'nov').map(t => ({ ...t, t: t.L, judged: t.D !== undefined })) : tokens.filter(t => t.set === 'nov');
+  const cal = calibrationVerdict({ window: calWindow, coverage, listed: !!dec, decT: tokens.filter(t => t.set === 'dec'), f1T: tokens.filter(t => t.set === 'f1'), novT, lpIds, allIds: ALL_IDS, now, selfCheck: run?.self_check ?? null, calibrate: CALIBRATE });
   doc.calibration = cal;
   say('Calibration (December, before November):');
   for (const [id, d] of Object.entries(cal.day_one || {})) say(`  day one ${id}: December sample ${d.december_sample.k}/${d.december_sample.n} (${d.december_sample.pct ?? '-'}%), followed from birth ${d.followed_from_birth.k}/${d.followed_from_birth.n} (${d.followed_from_birth.pct ?? '-'}%), Fisher p ${d.fisher_p ?? '-'}`);
   for (const [id, f] of Object.entries(cal.found_share || {})) say(`  found by address ${id}: December ${f.december_sample.k}/${f.december_sample.n}, November ${f.november_sample?.k ?? '-'}/${f.november_sample?.n ?? '-'} (Fisher p ${f.fisher_p_november_vs_december ?? '-'}), followed from birth ${f.followed_from_birth?.k ?? '-'}/${f.followed_from_birth?.n ?? '-'}`);
   say(`  ${cal.pass ? 'PASS: fit for the page' : 'FAIL: the November figures are written but NOT fit for the page'}${cal.reasons.length ? ` (${cal.reasons.join(' | ')})` : ''}`);
 
-  // November results
-  const novT = tokens.filter(t => t.set === 'nov');
+  if (CAL_ONLY) {
+    if (!calWindow || !dec) {
+      const why = `no calibration round to merge (${!calWindow ? 'no launches followed from birth in the window, or the snapshot could not be read' : 'the calibration listing failed'}); ${BASE_FILE} is unchanged and nothing is written`;
+      if (DRY) { say(`Dry run: ${why}.`); return; }
+      throw new Error(why);
+    }
+    const round = {
+      generated_at: iso(now), launchpads: lpIds, dry: DRY, seed: SEED, n_calibration: N_CAL, window_minutes: WINDOW_MIN,
+      prng_purposes: 'as round 1: "<program>:dec" orders the windows, "<launchpad>:dec" draws the December sample, "coverage:<launchpad>" picks the coverage subset',
+      rpc_test: test, listing: strip(dec), ...cal,
+      judging: run ? { ...run, coingecko_calls: cgCalls, now: iso(now) } : null,
+      budget: { keyed_rpc: keyedRpc ? { credits_estimated: keyedRpc.st.credits, cap: KEYED_BUDGET, calls: keyedRpc.st.calls, by_method: keyedRpc.st.byMethod, failures: keyedRpc.st.failures, rate_limited: keyedRpc.st.rate_limited } : null, public_rpc: { calls: publicRpc.st.calls, by_method: publicRpc.st.byMethod, failures: publicRpc.st.failures, rate_limited: publicRpc.st.rate_limited }, coingecko_calls: cgCalls },
+      minutes: +((Date.now() - T0) / MIN).toFixed(1),
+    };
+    const merged = mergeCalibration(base, round, tokenOut());
+    writeOut(merged);
+    say(`Merged into ${OUT}: ${lpIds.map(id => `${id} ${merged.results.fit_for_page[id] ? 'fit for the page' : 'NOT fit for the page'}`).join(', ')}; overall pass ${merged.calibration.pass}. ${tokens.length} tokens added (${tokens.filter(t => t.set === 'dec').length} December, ${tokens.filter(t => t.set === 'f1').length} followed from birth), ${cgCalls} CoinGecko calls, public RPC ${publicRpc.st.calls} calls${keyedRpc ? `, keyed RPC about ${keyedRpc.st.credits} credits` : ''}, ${round.minutes} min.${selfOkOf(run?.self_check) ? '' : ' The D self-check did not pass.'}`);
+    return;
+  }
+
+  // November results (novT: the November tokens, above)
   doc.results = { november: summarise(novT, lpIds, now, [1, 7, 30]), fit_for_page: cal.fit_for_page, figures_cover: test.figures_cover };
   for (const id of lpIds) Object.assign(doc.results.november[id], { listed: nov.launchpads[id]?.listed ?? null, estimated_period_total: nov.launchpads[id]?.estimated_period_total ?? null });
   const w = Object.fromEntries(lpIds.map(id => [id, nov.launchpads[id]?.estimated_period_total || 0])), wsum = Object.values(w).reduce((a, b) => a + b, 0);

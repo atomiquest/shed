@@ -3,8 +3,33 @@ name: 30-day sample
 # 1 Nov from Solana mainnet, calibrates the method on December, and judges the sample with CoinGecko by address.
 # Writes data/sample-30day.json and, once complete, data/sample-30day-summary.json for the page. Runs by hand only
 # (atomiquest, 5 Dec): a push that touched the script restarted the finished 280-minute job on 4 Dec.
+# Mode "full" (the default) is the original job, unchanged. Mode "calibration-only" (8 Dec) checks the launchpads named
+# again over another calibration window and merges that round into the existing sample: the October listing and its
+# judgements are kept as they are (scripts/sample-30day.mjs --calibration-only).
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'full (the original job) or calibration-only'
+        type: choice
+        options: [full, calibration-only]
+        default: full
+      launchpads:
+        description: 'calibration-only: launchpad ids, comma-separated (e.g. stonkfun,letsbonk-fun)'
+        type: string
+        default: ''
+      cal_window:
+        description: 'calibration-only: from/to in ISO time, ending at least a day ago (e.g. 2026-12-04T14:00:00Z/2026-12-06T14:00:00Z)'
+        type: string
+        default: ''
+      keyed_budget:
+        description: 'calibration-only: most keyed RPC (Helius) credits the run may use'
+        type: string
+        default: '200000'
+      max_minutes:
+        description: 'calibration-only: time limit in minutes'
+        type: string
+        default: '280'
 permissions:
   contents: write
 concurrency:
@@ -20,16 +45,36 @@ jobs:
         with:
           node-version: 22
       # Both secrets reach the script as environment variables only. SOLANA_RPC_URL holds a key in its URL: the script
-      # never prints it, and nothing here echoes either secret.
+      # never prints it, and nothing here echoes either secret. The inputs reach the shell as environment variables too
+      # (never written into the script text) and are checked against strict patterns before use.
       - name: Draw, calibrate and judge the 30-day sample
-        run: node scripts/sample-30day.mjs --max-minutes 280
+        run: |
+          set -euo pipefail
+          if [ "$MODE" = "calibration-only" ]; then
+            [[ "$LAUNCHPADS" =~ ^[a-z-]+(,[a-z-]+)*$ ]] || { echo "launchpads: ids separated by commas"; exit 1; }
+            [[ "$CAL_WINDOW" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z/[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$ ]] || { echo "cal_window: from/to in ISO time (UTC, Z)"; exit 1; }
+            [[ "$KEYED_BUDGET" =~ ^[0-9]+$ && "$MAX_MINUTES" =~ ^[0-9]+$ ]] || { echo "keyed_budget and max_minutes: whole numbers"; exit 1; }
+            [ "$MAX_MINUTES" -le 285 ] || { echo "max_minutes: at most 285 (the job stops at 300)"; exit 1; }
+            node scripts/sample-30day.mjs --calibration-only --launchpads "$LAUNCHPADS" --cal-window "$CAL_WINDOW" --keyed-budget "$KEYED_BUDGET" --max-minutes "$MAX_MINUTES"
+          else
+            node scripts/sample-30day.mjs --max-minutes 280
+          fi
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          MODE: ${{ inputs.mode || 'full' }}
+          LAUNCHPADS: ${{ inputs.launchpads }}
+          CAL_WINDOW: ${{ inputs.cal_window }}
+          KEYED_BUDGET: ${{ inputs.keyed_budget || '200000' }}
+          MAX_MINUTES: ${{ inputs.max_minutes || '280' }}
       # Runs even if the script failed after writing its listing (status "listed" in the file), so the log and the
-      # partial file can be read. Commits the data file only.
+      # partial file can be read. Commits the data file only. A calibration-only run writes nothing unless it finished.
       - name: Commit the sample
         if: always()
+        env:
+          MODE: ${{ inputs.mode || 'full' }}
+          LAUNCHPADS: ${{ inputs.launchpads }}
+          CAL_WINDOW: ${{ inputs.cal_window }}
         run: |
           [ -f data/sample-30day.json ] || exit 0
           git config user.name "shed-bot"
@@ -37,7 +82,11 @@ jobs:
           node scripts/summarize-sample.mjs || echo "No summary: the sample is not complete"
           git add data/sample-30day.json data/sample-30day-summary.json 2>/dev/null || git add data/sample-30day.json
           git diff --cached --quiet && exit 0
-          git commit -m "30-day sample: listing, judging and the page summary"
+          if [ "$MODE" = "calibration-only" ] && [[ "$LAUNCHPADS" =~ ^[a-z,-]+$ && "$CAL_WINDOW" =~ ^[0-9TZ:./-]+$ ]]; then
+            git commit -m "30-day sample: calibration round for $LAUNCHPADS ($CAL_WINDOW) and the page summary"
+          else
+            git commit -m "30-day sample: listing, judging and the page summary"
+          fi
           # main can move during the run (the twice-daily refresh): rebase the data commit onto it before pushing
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
           exit 1
