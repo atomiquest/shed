@@ -3507,25 +3507,29 @@ const TOKP={alive:[1,2,3],dead:[6,4],ny:['curious'],unk:['think']},
  TOKB={y:494,h:46,x1:478},TOKA={s:3.1,gap:21,x:16};
 // the state as drawCard reads it (dropped off, not at the bar yet, liquidity unknown, else still trading) and the mint's pose for it
 const tokPose=t=>{const st=t.D<=(t.series?tNow(t):T)?'dead':t.ny?'ny':t.unk?'unk':'alive',L=TOKP[st];return {st,key:L[hsh('shed-token-pose|'+(t.mint||t.tick+'|'+t.L))*L.length|0]}};
-// the token's scale at (x, y), r across to a point: the card's big scale as it was before (its logo, rim, crack), at this size; warning signs, a
+// the token's scale at (x, y), r across to a point: the card's big scale as it was before (rim, crack), at this size; warning signs, a
 // dark edge round the outside, as on the scene; a scale still trading glows
-// a still-trading token's card scale shows its mark (design edit 61; edit 57's motif until then): its face a small piece of the
+// design edit 87 (atomiquest, 8 Dec): the scale's face is the token's logo, in every state, drawn to cover the face inside the rim
+// (the face's width, or its height where the logo is wider than the face) and clipped to the scale, centred, so a square or
+// round logo loses only what lies past the face. The rim then goes back over its edge as it is without a logo, so the frame tells
+// the state either way; a dropped-off scale's logo is washed pale and cracked. An animated logo shows its first frame (drawImage
+// of an <img> takes one picture; the card is drawn once). No logo, or one not loaded yet or failed: the plain face below.
+// A still-trading token's plain face shows its mark (design edit 61; edit 57's motif until then): a small piece of the
 // gecko's back, one mark of its pair as grown by the time the card shows, in the visit gecko's family and the scene's colours,
-// inside the trading rim; its logo, if it has one, a small scale on the corner. Drawn in tokScale's units (the face 121 to a point)
+// inside the trading rim. Drawn in tokScale's units (the face 121 to a point)
 // the skin of the visit's gecko (design edit 58), for the token card's piece of the back: its three shades, the line between
 // scales, and whether it is dark (a dark skin wears the bright red as the fill, as on the scene)
 const vSkin=()=>{const v=VISIT_MORPH;return v?{cols:v.cols,line:v.look.line,dark:v.look.dark}:{cols:P.scales,line:P.tileLine,dark:false}};
 // the visit gecko's fresh skin on a card: a lighter tone of its middle shade (the classic's own fresh green)
 const vFresh=()=>VISIT_MORPH?freshOf(VISIT_MORPH.cols[0],VISIT_MORPH):P.fresh[0];
-function markFace(c,t,logo=false){const V=vSkin(),f=patFam(VISIT_MORPH),[s,g]=patStep(Math.max(0,((t.series?DAYS:T)-t.L)*24)),sh=PAT.at(f,s),
+function markFace(c,t){const V=vSkin(),f=patFam(VISIT_MORPH),[s,g]=patStep(Math.max(0,((t.series?DAYS:T)-t.L)*24)),sh=PAT.at(f,s),
   S3=Math.sqrt(3),r=mul(hsh('shed-card-face|'+t.mint)*4294967296|0),on=new Map();
  // (the scales sized so the family's full mark fits the face, which is 121 to a point, a little clear of its rim, so a younger mark
- // is the same shape, smaller; beside a logo, which sits on the face's top left corner, smaller and moved down and right, so the
- // logo never covers it)
- const R0=Math.floor(Math.min(97/(2*S3+.75),105/3.86)),R=logo?Math.round(R0*.76):R0,X0=logo?R*.92:0;
+ // is the same shape, smaller)
+ const R=Math.floor(Math.min(97/(2*S3+.75),105/3.86));
  sh.forEach(([dr,dc,k],q)=>{const gr=sh.nu[q]?g:1;if(gr>.02||!dr&&!dc)on.set(dr+','+dc,[k,!dr&&!dc?1:gr])});
  c.save();hexPath(c,121);c.fillStyle=V.line;c.fill();c.clip();
- for(let dr=-8;dr<=8;dr++)for(let dc=-16;dc<=16;dc++){if((dr+dc)&1)continue;const x=X0+dc*S3*R/2,y=X0+dr*1.5*R,o=on.get(dr+','+dc),rr=R*.86;if(Math.abs(x)>125||Math.abs(y)>140)continue;const sk=r()*3|0;
+ for(let dr=-8;dr<=8;dr++)for(let dc=-16;dc<=16;dc++){if((dr+dc)&1)continue;const x=dc*S3*R/2,y=dr*1.5*R,o=on.get(dr+','+dc),rr=R*.86;if(Math.abs(x)>125||Math.abs(y)>140)continue;const sk=r()*3|0;
   if(!o){c.beginPath();hex(c,x,y,0,1,rr);c.fillStyle=V.cols[sk];c.fill();continue}
   // (skin under a scale still growing in, then the scale: red with its small bright highlight, or orange, a gold heart in the full mark's centre)
   const [k,gr]=o,rg=rr*gr;if(gr<1){c.beginPath();hex(c,x,y,0,1,rr);c.fillStyle=V.cols[sk];c.fill()}
@@ -3537,10 +3541,11 @@ function tokScale(c,x,y,r,s,logo,warn,t=null){const dd=s==='dead',ny=s==='ny',pl
  if(s==='alive'){const g=c.createRadialGradient(x,y,r*.4,x,y,r*2.2);g.addColorStop(0,tint(P.redHi,.6));g.addColorStop(.5,tint(P.redHi,.3));g.addColorStop(1,tint(P.redHi,0));c.fillStyle=g;c.fillRect(x-r*2.2,y-r*2.2,r*4.4,r*4.4)}
  c.save();c.translate(x,y);c.scale(z,z);
  if(warn){hexPath(c,155+3.5/z);c.lineJoin='miter';c.lineWidth=7/z;c.strokeStyle=STD_LOOK.warn;c.stroke()}
- hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=ny?vSkin().cols[1]:pl?P.paleShade:uk?P.red:P.redHi;c.stroke();c.fillStyle=ny?vFresh():pl?P.pale:uk?vSkin().cols[1]:P.red;c.fill();
- if(s==='alive'&&t){markFace(c,t,!!logo);if(logo){c.save();c.translate(-92,-70);hexPath(c,50);c.save();c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=104/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);c.restore();hexPath(c,50);c.lineWidth=10;c.strokeStyle=P.redHi;c.stroke();c.restore()}c.restore();return}
- if(logo){c.save();hexPath(c,136);c.clip();const w=logo.naturalWidth,h=logo.naturalHeight,sc=280/Math.min(w,h);c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();
-  hexPath(c,138);c.lineWidth=pl?30:34;c.strokeStyle=pl?P.pale:P.red;c.stroke();hexPath(c,119);c.lineWidth=3;c.strokeStyle=pl?P.paleShade:P.redHi;c.stroke()}
+ const rim=ny?vSkin().cols[1]:pl?P.paleShade:uk?P.red:P.redHi;
+ hexPath(c,138);c.lineJoin='miter';c.lineWidth=34;c.strokeStyle=rim;c.stroke();c.fillStyle=ny?vFresh():pl?P.pale:uk?vSkin().cols[1]:P.red;c.fill();
+ if(logo){const w=logo.naturalWidth,h=logo.naturalHeight,sc=Math.max(242/w,121*Math.sqrt(3)/h);c.save();hexPath(c,138);c.clip();c.imageSmoothingQuality='high';c.drawImage(logo,-w*sc/2,-h*sc/2,w*sc,h*sc);
+  if(dd){c.fillStyle=tint(P.pale,.55);c.fillRect(-200,-200,400,400)}c.restore();hexPath(c,138);c.stroke()}
+ else if(s==='alive'&&t){markFace(c,t);c.restore();return}
  else if(!uk&&!ny){c.save();c.translate(-26,-22);hexPath(c,74);c.fillStyle=pl?tint(P.sheen,.32):tint(P.highlight,.45);c.fill();c.restore()}
  if(dd){c.strokeStyle=P.crack;c.lineWidth=Math.max(5,2/z);c.lineCap='round';c.beginPath();c.moveTo(-20,-125);c.lineTo(6,-52);c.lineTo(-16,3);c.lineTo(22,60);c.lineTo(6,127);c.moveTo(6,-52);c.lineTo(62,-25);c.moveTo(-16,3);c.lineTo(-70,25);c.stroke()}
  else if(!logo&&!uk&&!ny){c.fillStyle=P.spot;c.beginPath();for(const [x,y,r] of [[48,34,17],[-56,54,12],[64,-62,10],[-66,-34,8]]){c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
