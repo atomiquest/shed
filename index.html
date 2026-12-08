@@ -1016,12 +1016,16 @@ let pileY=0,CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileK
    size; carryPlan). pileL: the heap's left edge. */
 const TAIL={lie:2.6,lap:.4,rows:3,base:5,ends:7,tip:3,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2,long:.68,pace:1.8,fast:.6,quick:.2,end:.25,rain:.1,settle:1,still:.25,fall:.4,air:1.25,crack:.3,regrow:.3,queue:.25};
 // KEEP: ends left lying (CARRY.keep, 2 where they are LONG); BAKE: scales are drawn into layers ("baked scales"); SKV: counts the skins laid out
-let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,gK=Infinity,gS=Infinity,SEGL=[],PL=[],TSS=new Float32Array(0),ND=0,WP=1,B0=0,NEND=1,pileL=0,ELB=null;
+let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,gK=Infinity,gS=Infinity,SEGL=[],PL=[],TSS=new Float32Array(0),ND=0,WP=1,B0=0,NEND=1,pileL=0,ELB=null,ELL=null,CKB=null,CLIPR=null;
 let W=0,H=0,dpr=1,k=1,ox=0,oy=0,DQ=1,slowN=0,wasP=false,lastPlay=0;
 // zoom (design edit 50): KB, OXB, OYB fit the whole scene to the stage (1x); ZM the view, its level z (1, 2 or 4) and its top left
 // corner (x, y) in the stage's own CSS pixels at 1x, g a glide under way; SE the stage's edges in the view's pixels. k, ox and oy
 // are the view's, so everything drawn in scene units is drawn afresh at the zoom, never stretched
 let KB=1,OXB=0,OYB=0,ZF=0;const ZM={z:1,x:0,y:0,g:null},SE={l:0,r:0,t:0,b:0};
+// SCN and fcapOk: drawing only what changes, held to 60 frames a second (see sceneDraw)
+const SCN={in:false,full:true,box:null,sig:[],inp:-1e9,next:0,lastFull:-1e9,hot:0},FCAP=1000/60,FIDLE=1000/30;
+// the next frame at most I ms after the last one drawn, on average (a frame early by a quarter of 1/60 s still counts)
+const fcapOk=(o,now,I)=>{if(now<o.next-4)return false;o.next=Math.max(o.next+I,now+I/2);return true};
 let T=0,p=0,pX=-Infinity,playing=false,time=0,last=performance.now(),headA=0,ptr=null,hover=-1,filter=null,blinkT=-9,blinkD=.18,nextBlink=2,lidB=.32,started=false,cur=-1,cardTxt='';
 
 /* ---------- hourglass time: playback seconds p and window days, height on the back ---------- */
@@ -1889,7 +1893,7 @@ function gpuWatch(c){c.addEventListener('contextlost',gpuLost);c.addEventListene
 const gpuDrop=f=>GPU.drops.push(f),onCpu=x=>!!(x.getContextAttributes&&x.getContextAttributes().willReadFrequently);
 function gpuLost(e){GPU.down=true;GPU.n++;GPU.hit.add(e.target)}
 function gpuBack(){clearTimeout(GPU.t);GPU.t=setTimeout(gpuRedraw,60)}
-function gpuRedraw(){GPU.t=0;GPU.down=false;for(const f of GPU.drops)try{f()}catch(e){}GPU.hit=new WeakSet()}
+function gpuRedraw(){GPU.t=0;GPU.down=false;SCN.full=true;for(const f of GPU.drops)try{f()}catch(e){}GPU.hit=new WeakSet()}
 
 /* ---------- canvases ---------- */
 const stage=$('#stage'),cv=gpuWatch($('#cv'));let ctx=cv.getContext('2d');const bg=mkCv(),bgc=bg.getContext('2d'),pile=mkCv(),pc=pile.getContext('2d');
@@ -1922,10 +1926,10 @@ function paintBg(c=bgc){const T=treeNow(),r=mul(3),zm=c===bgc&&!CARD_BG&&ZM.z>1,
 let BGV={k:0,ox:0,oy:0,m:0};const vg=mkCv();
 function vgCanvas(){if(vg.width!==cv.width||vg.height!==cv.height||vg.dataset.w!==String(W)){vg.width=cv.width;vg.height=cv.height;vg.dataset.w=W;const c=vg.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);edgeFade(c,W,H,Math.round(W*EDGE.scene))}return vg}
 const bgNear=()=>BGV.k===k&&Math.abs(ox-BGV.ox)<BGV.m&&Math.abs(oy-BGV.oy)<BGV.m;
-function bgBlit(){const B=BGV;if(B.k===k&&B.ox===ox&&B.oy===oy&&!B.m)ctx.drawImage(bg,0,0);
+function bgBlit(){const B=BGV,C=CLIPR;if(B.k===k&&B.ox===ox&&B.oy===oy&&!B.m){if(C)ctx.drawImage(bg,C[0],C[1],C[2]-C[0],C[3]-C[1],C[0],C[1],C[2]-C[0],C[3]-C[1]);else ctx.drawImage(bg,0,0)}
  else if(bgNear())ctx.drawImage(bg,Math.round(dpr*(ox-B.ox-B.m)),Math.round(dpr*(oy-B.oy-B.m)));
  else{const S=k/B.k;ctx.fillStyle=P.ground;ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(S,0,0,S,dpr*(ox-(B.ox+B.m)*S),dpr*(oy-(B.oy+B.m)*S));ctx.drawImage(bg,0,0);ctx.setTransform(1,0,0,1,0,0)}
- if(ZM.z>1)ctx.drawImage(vgCanvas(),0,0)}
+ if(ZM.z>1){const v=vgCanvas();if(C&&v.width===cv.width&&v.height===cv.height)ctx.drawImage(v,C[0],C[1],C[2]-C[0],C[3]-C[1],C[0],C[1],C[2]-C[0],C[3]-C[1]);else ctx.drawImage(v,0,0)}}
 /* design edit 48 (atomiquest, 6 Dec): the scene blends into the page. The tree, its leaves and the ground fade into the page colour
    at every edge, so the stage reads as no box: no edge, no rounded corners, the bark keeping its own tone inside. Painted once per
    resize with the tree (no frame cost); the gecko, labels, pile and ants are drawn over it each frame at full contrast. The fade is
@@ -2003,7 +2007,7 @@ function zView(){const z=ZM.z;ZM.x=Math.max(0,Math.min(W-W/z,ZM.x));ZM.y=Math.ma
  if(z>1){ox=Math.round(ox*dpr)/dpr;oy=Math.round(oy*dpr)/dpr}
  SE.l=-ZM.x*z;SE.r=(W-ZM.x)*z;SE.t=-ZM.y*z;SE.b=(H-ZM.y)*z;ZF=Math.round(W*.05);pileKey=''}
 function resize(){
- W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.max(1,Math.min(2,devicePixelRatio||1)*DQ);
+ SCN.full=true;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.max(1,Math.min(2,devicePixelRatio||1)*DQ);
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
  KB=Math.min(W/G.w,H/G.h);OXB=(W-G.w*KB)/2;OYB=(H-G.h*KB)/2;zView();
  if(DROPS.length)carryPlan();paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();cutRead();
@@ -2556,9 +2560,10 @@ let NOLAB=false,CARD='token',WADDR='';
 // draws the body alone (no legs, no shadow), and LPLEG, when a list, collects each leg's joints and toes as legs() draws them
 let LPPLAIN=0,LPFLAT=0,LPLEG=null;
 function draw(){
+ if(!SCN.in)SCN.full=true;CKB=null;
  HD0=POSE?Math.round(.25*Lb/STEP):0;
  if(BAKE&&!NOLAB&&ZM.z===1)bakeSetup();
- ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{bgBlit();paintPile();if(pileY<pile.height)ctx.drawImage(pile,0,pileY,pile.width,pile.height-pileY,0,pileY,pile.width,pile.height-pileY);cutFade(ctx,Math.round(W*EDGE.scene))}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+ ctx.setTransform(1,0,0,1,0,0);if(NOLAB)ctx.clearRect(0,0,cv.width,cv.height);else{bgBlit();paintPile();if(pileY<pile.height){const C=CLIPR,x0=C?C[0]:0,y0=Math.max(pileY,C?C[1]:0),x1=C?C[2]:pile.width,y1=C?Math.min(C[3],pile.height):pile.height;if(y1>y0&&x1>x0)ctx.drawImage(pile,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0)}cutFade(ctx,Math.round(W*EDGE.scene))}ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
  for(let i=0;i<N;i++)VIS[i]=0;
  ants(1);
  // the words by the break plane lie on the bark, under everything that moves: a falling end passes in front of them (qa, 4 Dec)
@@ -2602,6 +2607,7 @@ function draw(){
    // the ticker, on the side away from the spine, in ink edged with the ground
    const tk=cash(toks[h].tick),fs=13/k,lf=x<BX[ipv];ctx.font=`600 ${fs}px Figtree, sans-serif`;ctx.textBaseline='middle';ctx.textAlign=lf?'right':'left';ctx.lineJoin='round';
    const tx=x+(lf?-1:1)*(r+5/k);ctx.lineWidth=4/k;ctx.strokeStyle=P.ground;ctx.strokeText(tk,tx,y);ctx.fillStyle=P.ink;ctx.fillText(tk,tx,y);
+   {const tw=ctx.measureText(tk).width,m=Math.max(r*(1+5*(1-e)),fs)+8/k;CKB=[Math.min(x-m,lf?tx-tw-8/k:x-m),y-m,Math.max(x+m,lf?x+m:tx+tw+8/k),y+m]}
    if(u<1){ctx.globalAlpha=e<.15?e/.15:1-(e-.15)/.85*.6;ring(r*(1+5*(1-e)),2.4,P.ink)}ctx.restore()}}
  if(ZM.z>1&&!NOLAB){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);edgeFade(ctx,W,H,ZF);ctx.restore();cutFade(ctx,ZF)}
  if(!NOLAB)labels();
@@ -3232,7 +3238,7 @@ function endLabel(){
  // beside it, clear of the curl and of the ends lying below. The words never leave the stage: at its edge they and the
  // lead's end move in (a wallet's tail that curls to the left, on a phone). At the curl's lowest point the lead goes to the side the rest of the tail lies on (qa, 4 Dec: the
  // other side came within 2 px of an end lying there on a 360 px phone)
- const i=Math.min(M-1,Math.round(fK));ELB=null;let mx=0,my=0;for(let j=ib;j<M;j++){mx+=BX[j];my+=BY[j]}mx/=M-ib;my/=M-ib;
+ const i=Math.min(M-1,Math.round(fK));ELB=null;ELL=null;let mx=0,my=0;for(let j=ib;j<M;j++){mx+=BX[j];my+=BY[j]}mx/=M-ib;my/=M-ib;
  let sg=(BX[i]-mx)*BNX[i]+(BY[i]-my)*BNY[i]>=0?1:-1,ux=BNX[i]*sg,uy=BNY[i]*sg,h=RW[i]/2+3,ax=X[i]+NX[i]*sg*h,ay=Y[i]+NY[i]*sg*h,un=uy>.5,
   s=ux<-.15?-1:ux>.15?1:BX[i]<mx?1:-1,dx=un?s*.9:ux,dy=un?.45:uy,ll=(un?34:22)/k,by=BY[i]+uy*h+dy*ll,rt=dx>=0,
   ROOM=roomNow(),dt=`dead ${ROOM===1?'token':'tokens'}`,l1='This end holds',tw=Math.max(ctx.measureText(l1).width,ctx.measureText(`${fmt(CAP)} of ${fmt(CAP)} ${dt}`).width);
@@ -3248,7 +3254,7 @@ function endLabel(){
  let bx=BX[i]+ux*h+dx*ll;if(rt)bx=Math.min(bx,(zr-ox-4)/k-tw-5/k);else bx=Math.max(bx,(zl+4-ox)/k+tw+5/k);
  // a plane just below the hind legs (design edit 23) would put the words under the foot on that side: they step down below it, the lead slanting to the plane
  {const L=HLEG[rt?1:0];if(L){const x0=rt?bx:bx-tw-5/k,x1=rt?bx+tw+5/k:bx,t0=by-hh,t1=by+hh;if(x1>L[0]&&x0<L[2]&&t1>L[1]-4/k&&t0<L[3]+8/k)by=Math.max(by,L[3]+8/k+hh)}}
- ctx.strokeStyle=tint(P.mute,.55);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
+ ctx.strokeStyle=tint(P.mute,.55);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ELL=[ax,ay,bx,by];
  ctx.textAlign=rt?'left':'right';ctx.fillStyle=tint(P.mute,.95);const tx=bx+(rt?5:-5)/k,ty=by+(uy<-.5?.7*fs-2*hh:.65*fs-hh);
  ln.forEach((l,j)=>halo(l,tx,ty+fs*1.3*j));ELB=[rt?tx:tx-tw,ty-fs*.6,rt?tx+tw:tx,ty+2*hh-.7*fs];
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
@@ -4848,7 +4854,7 @@ function lpLegs(C,x,feet,X0,Y0,bs){const n=bs.length,at=s=>{let j=0;while(j<n-2&
 // with it or better (phone profile, qa's recorder, 7 Dec); 14 MB at the PC's 1,552 x 847 (17 at its 1.65). The frames keep
 // LPL.max = 2 (lpPaint): a gecko at rest is as sharp as ever, and the 0.08 s cross-fade hands it between the two grids, as
 // it does on a phone, whose 3 the frames never matched
-const LPL={c:null,x:null,raf:0,d:1,w:0,h:0,t:null,l:null,m:32,mb:128,dirty:[],max:2,cap:1.5};
+const LPL={c:null,x:null,raf:0,next:0,d:1,w:0,h:0,t:null,l:null,m:32,mb:128,dirty:[],max:2,cap:1.5};
 function lpLaySize(){let c=LPL.c;if(!c){c=LPL.c=mkCv();c.className='lprun';c.hidden=true;c.setAttribute('aria-hidden','true');LPG.el.append(c);LPL.x=c.getContext('2d')}
  const de=document.documentElement,W=de.clientWidth,H=de.clientHeight,d=Math.min(LPL.cap,window.devicePixelRatio||1),pg=Math.floor(document.body.getBoundingClientRect().bottom+scrollY),
   need=Math.max(1,Math.min(Math.round(H+LPL.m+LPL.mb),pg));
@@ -4856,7 +4862,7 @@ function lpLaySize(){let c=LPL.c;if(!c){c=LPL.c=mkCv();c.className='lprun';c.hid
   // (its pixels are made now, empty, rather than by the first run's frame)
   LPL.x.clearRect(0,0,1,1)}}
 function lpLay(){if(LPL.raf)return;lpLaySize();LPL.raf=requestAnimationFrame(lpFrame)}
-function lpFrame(now){LPL.raf=0;lpLaySize();const c=LPL.c,x=LPL.x,de=document.documentElement,W=de.clientWidth,H=de.clientHeight,d=LPL.d;
+function lpFrame(now){LPL.raf=0;if(!fcapOk(LPL,now,FCAP)){LPL.raf=requestAnimationFrame(lpFrame);return}lpLaySize();const c=LPL.c,x=LPL.x,de=document.documentElement,W=de.clientWidth,H=de.clientHeight,d=LPL.d;
  x.setTransform(1,0,0,1,0,0);for(const r of LPL.dirty)x.clearRect(...r);LPL.dirty=[];
  // (where the layer lies: e, the row's block in the window; wt, the window's top in the block's space; the page's top and foot
  // there too)
@@ -5456,7 +5462,55 @@ if(!RM){const svg=$('#logo'),pup=$('#pup'),far=7.46,farY=4.68;let at=null,rest=n
  setTimeout(blink,6000+Math.random()*6000)}
 
 /* ---------- loop ---------- */
+/* The graphics load (a fix from atomiquest's PC, 8 Dec: with the playback over and nothing moving, the scene was drawn whole on
+   every frame, about 114 a second on a 120 Hz screen, 1,400 drawImage calls and 158 megapixels a second; at the launchpad row
+   about 12,000 drawImage calls a second during runs). Every animation is held to 60 frames a second, whatever the screen
+   (FCAP: the next frame is drawn once 1/60 s has passed, the timing kept on average, so a 120 or 144 Hz screen draws every
+   other frame or so; everything moves by the time passed, so nothing changes speed). The scene is drawn whole at up to 60 a
+   second while something answers a visitor or the clock: the playback, a zoom, a pointer on the stage, a key, the timeline,
+   a scroll while zoomed in, the checked token's ring closing, a crack, a glance, for 2.5 s after the last input, and for
+   60 frames after anything the stage shows changes (sceneDraw). Otherwise
+   (idle) it is drawn at up to 30 a second, and only the part that moves there: the gecko breathing, swaying and blinking,
+   and the end label that follows its tail (measured, 8 Dec: nothing else on the stage changes while idle); the box round
+   them, from the last frame drawn (sceneBox), is drawn again inside a clip exactly as a whole frame draws it, the rest of
+   the canvas kept as it was, so each frame looks exactly as one drawn whole. With reduced motion nothing moves while idle, so nothing
+   is drawn at all. A frame is drawn whole when anything the stage shows may have changed (the canvas, the view, the period,
+   data, a wallet, a launchpad, a hover, a card or a launchpad's gecko drawn on the stage canvas in between: SCN.full), and
+   every 2 s all the same. Off screen (STON) and in a hidden tab nothing is drawn; the launchpad row draws only while a gecko
+   runs (lpFrame), also held to 60 a second */
+{const poke=()=>{SCN.inp=performance.now();SCN.next=0};
+ for(const e of ['pointermove','pointerdown','pointerup','pointerleave','wheel','touchstart'])stage.addEventListener(e,poke,{passive:true});
+ for(const e of ['keydown','input','resize'])addEventListener(e,poke,{passive:true});
+ addEventListener('scroll',()=>{if(ZM.z>1)poke()},{passive:true})}
+// the box (device pixels) round what moves on the stage while idle: the body's outline and a body's width round it (the legs,
+// toes, head and shadow), the end label and its lead, the checked token's ring and ticker, 8 px more
+function sceneBox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,m=0;const e=(x,y)=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y};
+ for(let i=0;i<M;i++){e(LXa[i],LYa[i]);e(RXa[i],RYa[i]);if(RW[i]>m)m=RW[i]}x0-=m;y0-=m;x1+=m;y1+=m;
+ for(const b of [ELB&&[ELB[0]-6/k,ELB[1]-6/k,ELB[2]+6/k,ELB[3]+6/k],ELL,CKB])if(b){e(b[0],b[1]);e(b[2],b[3])}
+ const s=dpr*k,a=Math.max(0,Math.floor(x0*s+dpr*ox-8)),b=Math.max(0,Math.floor(y0*s+dpr*oy-8)),c=Math.min(cv.width,Math.ceil(x1*s+dpr*ox+8)),d=Math.min(cv.height,Math.ceil(y1*s+dpr*oy+8));
+ return c>a&&d>b?[a,b,c,d]:null}
+function sceneDraw(now,busy){
+ const sg=[cv.width,cv.height,dpr,k,ox,oy,ZM.z,ZM.x,ZM.y,T,p,pX,N,toks,MORPH,MODE,filter,hover,aHL,CKM,curCyc,LPV,BGV.k,BGV.ox,BGV.oy,pileY,tailEnd,GPU.n],o=SCN.sig;
+ let same=o.length===sg.length;if(same)for(let i=0;i<sg.length;i++)if(o[i]!==sg[i]){same=false;break}
+ const whole=busy||SCN.full||!same||!SCN.box||now-SCN.lastFull>2000;
+ if(!whole&&RM)return;
+ // (after a change, 60 more whole frames, a second at 60 a second: where the stage fades into the page its canvas is see-through,
+ // so lines drawn there settle over a few dozen frames, as they always have; with reduced motion, after a GPU reset included,
+ // they settle the same)
+ if(SCN.full||!same)SCN.hot=60;else if(SCN.hot>0)SCN.hot--;
+ SCN.in=true;
+ try{if(whole){SCN.full=false;SCN.lastFull=now;draw()}
+  // (a launchpad's gecko: whole, at 30 a second; under a clip one of its lines took its smoothing a level or few
+  // differently on up to nine pixels, measured 8 Dec, and the look stays exactly as it was)
+  else if(MORPH&&MORPH.lp)draw();
+  else{const C=CLIPR=SCN.box;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(C[0],C[1],C[2]-C[0],C[3]-C[1]);ctx.clip();
+   try{draw()}finally{CLIPR=null;ctx.restore()}}}
+ finally{SCN.in=false}
+ SCN.sig=sg;SCN.box=sceneBox()}
 function frame(now){
+ // (held to 60 a second, or 30 while idle; busy: what answers a visitor or the clock, as above)
+ const busy=playing||!!ZM.g||zPend||now-SCN.inp<2500||SCN.hot>0||crack>=0||!!WATCH||SINCE>=0&&SINCE<3||!RM&&!!CKM&&time-CKT<1.2||DQ<1;
+ if(!fcapOk(SCN,now,busy?FCAP:FIDLE)){requestAnimationFrame(frame);return}
  const ms=now-last,dt=Math.min(.05,ms/1000);last=now;FDT=dt;
  // on a slow device, playback draws at a lower resolution (down to one canvas pixel per CSS pixel) after about 20 frames
  // slower than 36 ms (so a phone held at 30 fps keeps full sharpness), and goes back to full sharpness when it stops, so the still gecko and the card pictures stay sharp
@@ -5478,7 +5532,7 @@ function frame(now){
   // the sentence and the timeline go on as ever, and the first frame back draws the moment the clock has reached, since every
   // scale, end and ant is placed from the playback's time, not from frames drawn (atomiquest, 7 Dec: most of a phone's frame time
   // went to a scene no one could see)
-  if(STON){pose();draw()}texts()}
+  if(STON&&!document.hidden){pose();sceneDraw(now,busy)}texts()}
  requestAnimationFrame(frame)}
 let STON=true;if('IntersectionObserver' in window)new IntersectionObserver(es=>{STON=es[es.length-1].isIntersecting},{rootMargin:'50% 0px'}).observe(stage);
 {const per=$('#per');
@@ -5725,7 +5779,7 @@ fetch('data/census.json').then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{t
  // until the hand run replaces it, data/census-recheck.json is a placeholder (complete false), so the request never 404s
  const due=Date.parse(c&&c.span&&c.span.launched_before)+7*DAYMS;if(!$('#f1').hidden&&Date.now()>=due)fetch('data/census-recheck.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(r=>{try{recheckLine(c,r)}catch(e){$('#f1r').hidden=true;$('#howcr').hidden=true}})});
 build();schedule();capSrc();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();if(LPV)vgLine();
-document.fonts&&document.fonts.ready.then(()=>{setLede();statMin()});
+document.fonts&&document.fonts.ready.then(()=>{SCN.full=true;setLede();statMin()});
 const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage);
 requestAnimationFrame(frame);
 {const q=new URLSearchParams(location.search).get('t'),i=q&&MINT_RE.test(q)?toks.findIndex(t=>t.mint===q):-1;
