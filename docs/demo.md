@@ -37,13 +37,13 @@ The beats follow the page:
 ### Beat 1. Hook (0:00–0:17)
 
 **Shot 1.1, 0:00–0:09.** Sync: open on a downbeat; hold the frame through the track's intro.
-- On screen: the first screen, paused. The top bar ("What SHED found · Survival · How we count · Built with", "Code on GitHub", "Check a wallet or token"); the SHED wordmark; the tagline "The long tail doesn't last long."; the lede; **Play**; the period picker; the timeline at its left end; the line under it ("Too many hatch to watch them all: SHED picks up to [PER_HOUR] an hour on each launchpad, never by how they did. CoinGecko data as of [AS_OF]; the last day moves on with each refresh."); the gecko on the bark, its back bare; the credit under the scene.
+- On screen: the first screen, paused. The top bar ("What SHED found · Survival · How we count · Built with", "Code on GitHub", "Check a wallet or token"); the SHED wordmark; the headline "The long tail doesn't last long."; the lede; the numbers block ("Up to [time]", the period picker, the launches followed, the bar and its rows; under them "A sample: up to [PER_HOUR] launches an hour from each launchpad, never picked by how they did."); the strip under both with **Play** and the timeline at its left end (design edit 91); the gecko on the bark, its back bare; the credit under the scene.
 - Click: none.
 - Say:
   > The long tail doesn't last long. Every hour, new tokens hatch on Solana's launchpads, too many to watch them all.
 
 **Shot 1.2, 0:09–0:17.** Sync: the click on **Play** lands on a beat.
-- On screen: the first day plays slowly. New scales appear at the hips and climb the back; the date under **Play** moves; the pace line reads "Each second plays … Drag to go to any moment."
+- On screen: the first day plays slowly. New scales appear at the hips and climb the back; the bubble over the handle and "Up to …" in the numbers block move, and the rows count along; "Drag to rewind" sits by the handle
 - Click: **Play** (at 0:09).
 - Say:
   > SHED picks up to [PER_HOUR] an hour on each launchpad, never by how they did, and follows every one.
@@ -94,8 +94,8 @@ The beats follow the page:
 ### Beat 4. You (1:21–2:01)
 
 **Shot 4.1, 1:21–1:33.** Sync: a change of section in the track.
-- On screen: "Check a wallet or token" in the left column, under the timeline: **Connect wallet**, the address field, **Check**, "SHED only reads it and never asks you to sign.", **Try a sample wallet**. The pointer rests on **Connect wallet** for a moment, then clicks **Try a sample wallet**. The status line reads "Showing a sample wallet with [made-up count] made-up launchpad tokens. Sample gecko: [name]." The gecko becomes the sample wallet's, in its own pattern, and its playback runs.
-- Click: **Try a sample wallet**.
+- On screen: the wallet block under the strip, "Is your token still on the gecko?": the address field, **Check**, **Connect wallet**, "or try a sample wallet · a token", "Read-only. SHED never asks you to sign." The pointer rests on **Connect wallet** for a moment, then clicks **a sample wallet**. The status line reads "Showing a sample wallet with [made-up count] made-up launchpad tokens. Sample gecko: [name]." The gecko becomes the sample wallet's, in its own pattern, and its playback runs.
+- Click: **a sample wallet**.
 - Say:
   > Now a wallet. Connect one, or paste an address: SHED only reads it and never asks you to sign. This is SHED's sample wallet, made up, and labelled so.
 - The sample's counts are made up: never read them aloud. Its cards carry "Sample data, not real figures" and no GeckoTerminal credit; don't open them.
@@ -226,7 +226,7 @@ Names on screen that are not figures (the sample gecko's name, the token's name 
 
 These are my picks while you were away; change any of them.
 
-1. **The sample wallet, not yours.** Beat 4 uses **Try a sample wallet**, as the brief asked, and shows **Connect wallet** without clicking it, so no address appears anywhere. The cost: the wallet's own Solana read (token accounts, the SOL in them) isn't on camera; the token check in 4.3 carries the live Solana read instead. If you'd rather connect your own wallet, 4.1 and 4.2 change, and the status line then shows a short address.
+1. **The sample wallet, not yours.** Beat 4 uses **a sample wallet**, as the brief asked, and shows **Connect wallet** without clicking it, so no address appears anywhere. The cost: the wallet's own Solana read (token accounts, the SOL in them) isn't on camera; the token check in 4.3 carries the live Solana read instead. If you'd rather connect your own wallet, 4.1 and 4.2 change, and the status line then shows a short address.
 2. **The finding is liquidity at the 24-hour mark.** It leads "What SHED found", it is SHED's own reading on Solana, and it is the one people would share. The fallback, if it hides that day, is the looser-rule finding.
 3. **Pump.fun for the launchpad tap.** It is the one most viewers know. The script reads only its own count and the page's line under the rows, and ranks nothing.
 4. **No opening card.** The video opens on the live page, whose first line is already the tagline, so every frame but the 3-second end card is the working site.

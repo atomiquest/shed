@@ -167,7 +167,30 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .bar .bw-s{display:none}@media(max-width:359px){.bar .bw-f{display:none}.bar .bw-s{display:inline}}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 clamp(24px,4vw,56px);max-width:1400px;margin:0 auto;padding:0 max(5vw,16px)}
-.side{display:flex;flex-direction:column;justify-content:flex-start;gap:18px;padding:clamp(32px,4vh,96px) 0 32px}@media(min-width:861px){#src1{margin-top:-6px}}
+.side{display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:clamp(20px,3vh,48px) 0 24px}
+/* design edit 91 (atomiquest, 8 Dec; designer's values): the first screen in one order, headline, what it means, the numbers,
+   then the action. Desktop: the left column and the scene, the playback strip under both, the wallet block under that */
+.hero{grid-template-rows:auto auto}.strip{grid-column:1/-1}
+.nums{position:relative;max-width:480px;margin-top:28px;contain:layout style}
+.nhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}.nup{margin:0;color:var(--mute);font:500 15px Figtree,sans-serif;font-variant-numeric:tabular-nums}.nup .day{font:inherit;white-space:nowrap}
+.nhead .per{margin:0}
+.nbig{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.nbig b{color:var(--ink);font:800 clamp(56px,5.4vw,80px)/1 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums}.nbig span{color:var(--mute);font:500 17px Figtree,sans-serif}
+.nbar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin:16px 0 8px}.nbar i{flex:0 0 0;min-width:4px}.nbar i[hidden]{display:none}
+.nbar .d,.nbar .l{background:var(--pale)}.nbar .y{background:var(--fresh)}.nbar .r{background:var(--red)}.nbar .u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}
+.nrows{list-style:none;margin:0;padding:0}.nrows li{display:grid;grid-template-columns:12px 1fr auto;column-gap:12px;align-items:center;min-height:44px;border-top:1px solid var(--line)}.nrows li:last-of-type,.nrows li:has(~li[hidden]):not(:has(~li:not([hidden]))){border-bottom:1px solid var(--line)}
+.nrows li[hidden]{display:none}.nrows li .sw{width:12px;height:12px;margin:0;vertical-align:0}.nrows span{color:var(--ink);font:500 17px Figtree,sans-serif}.nrows b{color:var(--ink);font:700 24px Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-align:right}
+.nrows li.sub{padding-left:24px;grid-template-columns:12px 1fr auto}.nrows li.sub span{color:var(--mute)}
+.alive{position:relative;margin-left:10px;padding:0;border:0;background:none;color:var(--skin2);font:500 15px Figtree,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.alive::after{content:"";position:absolute;inset:-12px -4px}.alive[hidden]{display:none}
+.alive:hover,.alive[aria-expanded=true]{text-decoration-thickness:2px}
+.nlab{margin:8px 0 0;font-size:13px;color:var(--hint)}
+.nums .srcnote{margin:4px 0 0;font-size:14px;line-height:1.45;max-width:56ch}.nums .srcnote a{text-decoration-thickness:1px;text-underline-offset:3px}
+.strip{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:start;padding:40px 0 8px}
+.strip #play{min-width:108px;margin-top:-12px}
+.strip .scrub{position:relative;grid-column:auto}
+.bub{position:absolute;bottom:calc(100% - 2px);left:0;will-change:transform;display:flex;align-items:center;gap:10px;pointer-events:none;white-space:nowrap}
+.bub #bubt{background:var(--tip-solid);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font:600 13px/1.3 Figtree,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dhint{position:absolute;right:calc(100% + 10px)}.bub.rt .dhint{right:auto;left:calc(100% + 10px)}.dhint{font:500 13px Figtree,sans-serif;color:var(--mute);transition:opacity .3s}.strip.dragged .dhint{opacity:0}
+@media(prefers-reduced-motion:reduce){.dhint{transition:none}}@media(min-width:861px){#src1{margin-top:-6px}}
 .scene{margin:0;padding-top:12px}
 /* the wordmark (design edits 5 and 9): the logo's own outlines and colours (docs/research/logo, olive #7AA820), never the palette's.
    Since 4 Dec the D has the hole the font's own D has (one path, even-odd, so whatever is behind shows through) and the eye sits in the hole, no outline.
@@ -187,9 +210,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
    so it stands over the muted lede and well under the closing sentence. One line where the column allows, otherwise one
    sentence a line (each is a span that keeps to itself); on phones it costs the page one line of the lede (23 px) and no more.
    No display is set on the paragraph, so the hidden attribute removes it whole for a wallet */
-.prob{margin:0 0 8px;color:var(--ink);font:500 21px/1.25 Anybody,sans-serif;font-stretch:90%}.prob span{display:inline-block}
-@keyframes arrive{from{opacity:0;transform:translateY(6px)}}.stat.arrive{animation:arrive .4s ease-out}
-.stat{margin:0;font-family:Anybody,sans-serif;font-weight:500;font-stretch:90%;font-size:clamp(22px,2.5vw,34px);line-height:1.18;text-wrap:balance;max-width:36ch;font-variant-numeric:tabular-nums}
+.prob{margin:6px 0 14px;color:var(--ink);font:700 clamp(40px,3.7vw,54px)/1.02 Anybody,sans-serif;font-stretch:85%;letter-spacing:-.01em;text-wrap:balance;max-width:16ch}.prob span{display:inline-block}
 /* design edit 48: the stage is no box; its tree fades into the page colour at every edge on the canvas (edgeFade) */
 .stage{position:relative;height:clamp(600px,calc(100vh - 62px),1080px);height:clamp(600px,calc(100svh - 62px),1080px);overflow:hidden;overflow:clip;background:var(--bg)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y}
@@ -226,7 +247,6 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .zhint{position:absolute;right:calc(100% + 10px);top:3px;font:500 14px/34px Figtree,sans-serif;color:var(--mute);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s;text-shadow:0 0 2px var(--bark),0 0 3px var(--bark),0 0 6px var(--bark)}
 .zhint.on{opacity:1}@media(max-width:860px),(pointer:coarse){.zhint{line-height:44px}}@media(prefers-reduced-motion:reduce){.zhint{transition:none}}
 .tip{position:absolute;z-index:2;pointer-events:none;width:max-content;max-width:min(320px,80vw);background:var(--tip);border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.35;transform:translate(-50%,calc(-100% - 16px))}
-.controls{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center}
 .btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--skin);background:var(--skin);color:var(--on-skin);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--skin2);border-color:var(--line)}
 .btn:hover{filter:brightness(1.08)}
@@ -322,7 +342,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 /* design edit 83: the legend starts "SHED's labels:" (the labels are never read as GeckoTerminal's, whose credit stands alone
    under it); where that and the red entry don't fit one line (under 350 px), it takes its own */
 @media(max-width:349px){.legend .lgh{display:block}}
-.statsv{margin:-14px 0 0;color:var(--mute);font-size:17px;font-variant-numeric:tabular-nums}
+.statsv{margin:6px 0 0;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .srcnote a{color:var(--skin2);white-space:nowrap;position:relative}.srcnote a::after{content:"";position:absolute;inset:-14px 0} /* a 44 px tap height that leaves the line's height and the focus ring alone (design edit 8: the line now wraps on a desktop) */
@@ -337,22 +357,23 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .f1ra{font-size:13px;color:var(--mute)}.attr img{width:auto;height:24px;flex:none}
 .attr:hover span,.attr:focus-visible span{text-decoration:underline}
 .wform{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px;max-width:900px}
-/* design edit 16: the wallet check in the left column, under the timeline and "How we count"; the problem line's type for its heading */
-.whead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.whead h2{margin:0;color:var(--ink);font:500 21px/1.25 Anybody,sans-serif;font-stretch:90%}.whead p{margin:0;font-size:15px;color:var(--mute);text-wrap:pretty}
-.wcheck .wform{margin-top:10px}.wcheck .wform input{flex:1 1 180px;min-width:0}.wcheck .wstatus{margin:8px 0 0;min-height:0;font-size:15px}.wcheck .wstatus:empty{margin:0}
-.wcheck .wact{display:block;margin-top:6px;font-size:15px;line-height:1.6;color:var(--mute);text-wrap:pretty}.wcheck #wact:not([hidden]){display:flex;margin:0 0 8px}.wcheck #wsign{margin-right:.3em}.wcheck .tries{white-space:nowrap}#demo,#demot{position:relative;min-height:0;font-size:15px}#demo::after,#demot::after{content:"";position:absolute;inset:-11px 0}
-/* the still-trading count by the shoulders, as a button (design edit 16): the canvas draws the words, the button lies over them;
-   "See which" under them says it opens, and the list drops below it, over the bark */
-.alive{position:absolute;z-index:1;display:flex;align-items:flex-end;justify-content:flex-start;min-width:44px;min-height:44px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--mute);font:600 13px/1 Figtree,sans-serif;cursor:pointer}
-/* design edit 24: no box on hover or open (a grey box read as a widget pasted on the drawing and covered the bracket); "See which"
-   brightens to the skin's light green and its underline thickens, with the bracket on the canvas. The button covers the words
-   only, so the focus ring hugs them */
-.alive .ahint{padding:0 0 6px;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,var(--skin2) 60%,transparent);text-underline-offset:3px;white-space:nowrap}
-.alive:hover .ahint,.alive[aria-expanded=true] .ahint{color:var(--skin2);text-decoration-thickness:2px;text-decoration-color:currentColor}
-.alive:focus-visible{outline-offset:2px}
-/* a focused or open "See which" sits above the sticky zoom column, which can cross it on phones (accessibility check, 7 Dec) */
-.alive:focus-visible,.alive[aria-expanded=true]{z-index:4}
-.alist{position:absolute;z-index:3;overflow:auto;width:min(320px,calc(100% - 24px));padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip-solid);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
+/* design edit 91 (atomiquest, 8 Dec; designer's values): the wallet check, its own block under the playback strip. A dark leaf
+   green box with a darker green edge; every shade in it at least CIEDE2000 15 from CoinGecko's #8DC63F (box #1A230B 59.5, edge
+   #5E7F1A 21.9, Check #4F6B15 30.0 with ink on it 5.2:1, links in ink); the input on the page's deep brown */
+.wblock{max-width:1400px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px) clamp(40px,5vw,72px)}
+.wbox{max-width:920px;background:#1A230B;border:1.5px solid #5E7F1A;border-radius:20px;padding:clamp(24px,3.5vw,44px)}
+.wbox h2{margin:0 0 8px;color:var(--ink);font:700 clamp(28px,3vw,40px)/1.08 Anybody,sans-serif;font-stretch:90%;text-wrap:balance}
+.wbox .wwhat{margin:0;max-width:60ch;color:var(--mute);font-size:17px;text-wrap:pretty}.wbox .wwhat[hidden]{display:none}
+.wbox .wform{margin-top:22px;max-width:none;gap:16px 12px;color:var(--mute);font-size:15px}.wbox .brk{flex:0 0 100%;height:0;margin-top:-4px}
+.wbox .wform input{flex:1 1 200px;min-width:0;min-height:56px;padding:0 22px;font-size:18px;border:1.5px solid #5E7F1A;background:var(--deep)}
+.wbox .wform input:focus-visible{border-color:var(--skin2)}
+.wbox .wgo{min-height:56px;padding:0 28px;font-size:16px;background:#4F6B15;border-color:#4F6B15;color:var(--ink)}
+.wbox #connect{min-height:48px;border-color:#5E7F1A;color:var(--ink)}
+.wbox .tries{white-space:nowrap;margin-left:6px}.wbox .linkbtn{position:relative;min-height:0;color:var(--ink);font-size:15px;text-decoration-thickness:1px;text-underline-offset:3px}.wbox .linkbtn::after{content:"";position:absolute;inset:-12px 0}
+.wbox .wsign{margin:14px 0 0;font-size:14px;color:var(--hint)}
+.wbox .wstatus{margin:12px 0 0;min-height:0;font-size:15px}.wbox .wstatus:empty{display:none}
+.wbox .wact:not([hidden]){display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:14px}.wbox .wact .btn{min-height:48px;background:#4F6B15;border-color:#4F6B15;color:var(--ink)}.wbox .wact .btn.ghost{border-color:#5E7F1A;color:var(--ink)}
+.alist{position:absolute;z-index:6;overflow:auto;width:min(360px,100%);max-height:min(360px,70vh);padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip-solid);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
 .alist h3{margin:0 0 2px;font:600 15px/1.3 Figtree,sans-serif}.alist h3+ul{margin-bottom:8px}.alist ul{list-style:none;margin:0;padding:0}.alist li{border-top:1px solid var(--line)}.alist li:first-child{border-top:0}
 .alist li button{display:block;width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--mute);font:inherit;text-align:start;cursor:pointer}.alist li button:hover{color:var(--ink)}.alist li b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .alist p{margin:0 0 8px;color:var(--mute)}.alist .own{margin:4px 0 0;font-size:13px;color:var(--hint)}
@@ -405,7 +426,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  .ctext .attr{flex-wrap:wrap;row-gap:4px;margin-top:2px;font-size:14px;color:var(--mute)}.ctext .attr span{white-space:nowrap}.cwrap .cglink{display:none}}
 .btn .ck{width:16px;height:16px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.stat{order:2;margin:12px 0}.statsv{order:2;margin:-6px 0 12px}.scene{order:3;margin:0 calc(-1*max(5vw,16px));padding-top:0}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px}.controls{order:4;padding:12px 0}#src1{order:5;padding-bottom:8px}.wcheck{order:6;padding:4px 0 28px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.scene{order:2;margin:0 calc(-1*max(5vw,16px));padding-top:14px}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px}.strip{order:3}.nums{order:4;margin:8px 0 28px}}
 /* design edit 15a, a bigger gecko (atomiquest's pick on round 9): the stage is as tall as the scene at the column's full width
    (--ar, the scene's height over its width, set in schedule()), but on desktop no taller than the screen less the margin
    (design edit 23, atomiquest, 5 Dec: was 1.25 screens), so at 1,440 x 810 and 1,440 x 900 the head, the tail tip, the
@@ -415,19 +436,23 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
    video's end frame at 1,440 x 810: was 80 px and no margin, which ran the stage 1 px past the screen). On phones the
    scene fills the width up to 1.25 screens and scrolls. Without container units the stage keeps the height above */
 @supports (height:1cqw) and (height:1svh){.scene{container-type:inline-size}
- .stage{height:clamp(600px,min(calc(100cqw*var(--ar,2.01)),calc(100svh - 100px)),1350px);margin-bottom:19px}
+ .stage{height:clamp(560px,min(calc(100cqw*var(--ar,2.01)),calc(100svh - 250px)),1350px);margin-bottom:0}
  @media(max-width:860px){.stage{height:max(540px,min(calc(100cqw*var(--ar,2.01)),calc(1.25*(100svh - 140px))));margin-bottom:0}}}
-@media(max-width:1100px){.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1;margin:0}}
 /* design edit 53 (6 Dec): the longer lede keeps the first screen's height on phones: tighter top, wordmark gap and lede lines */
 @media(max-width:640px){.intro{padding-top:8px}.word{margin-bottom:5px}.lede{line-height:1.4}}
-@media(max-width:640px){.stat{font-size:20px;font-stretch:86%;max-width:none;margin:6px 0 8px}.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.controls{grid-template-columns:auto 1fr}.per{grid-column:1/-1}.wcheck .wform input{flex-basis:260px}.word{font-size:58px}.lede{font-size:15px}.prob{margin-bottom:2px;font-size:17px}.tabs{width:100%}.tabs button{flex:1 1 0;padding:4px 10px;font-size:14px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:100px}}
+@media(max-width:640px){.per{width:100%}.per button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:15px}.word{font-size:58px}.lede{font-size:15px}.tabs{width:100%}.tabs button{flex:1 1 0;padding:4px 10px;font-size:14px}.lp,.lph{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s v";row-gap:6px;column-gap:16px}.lph{grid-template-areas:"s v"}.lph .n{display:none}.lp svg,.lph .ax{width:100%;max-width:200px}.lp .vals,.lph .vals{gap:8px}.lp .v,.lph .v{width:100px}}
 @media(max-width:380px){.tabs button{font-size:13px;padding:4px 7px}}
 /* phone pass item 4 (6 Dec): the period buttons as tall as the other controls (44 px), 8 px apart in their track */
 @media(max-width:640px){.per{gap:8px}.per button{min-height:44px}}
 /* under 510 the legend's red and pale entries (472 px on one line since design edit 61's longer red entry, 429 before) no longer fit beside the page's margins: the pale one takes its own line
    (design edit 83: with "SHED's labels:" before them, 567 px: under 550, and from 861 to 1,159) */
 @media(max-width:549px),(min-width:861px) and (max-width:1159px){.legend .lgp{display:block}.legend .sw.p{margin-left:0}}
-@media(prefers-reduced-motion:reduce){.stat.arrive{animation:none}.per button,.tabs button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.per button,.tabs button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
+/* design edit 91 on phones (designer): the headline two lines, the strip's button narrower, the wallet box tighter with the input
+   full width and Check and Connect wallet side by side */
+@media(max-width:860px){.strip{padding:36px 0 12px;column-gap:14px}.strip #play{min-width:96px}}
+@media(max-width:640px){.prob{margin:2px 0 8px;font-size:clamp(30px,8.4vw,36px)}.nbig b{font-size:56px}.nhead .per{width:100%}
+ .wbox{border-radius:16px;padding:22px 18px}.wbox h2{font-size:26px}.wbox .wwhat{font-size:16px}.wbox .wform input{flex:1 1 100%;min-height:52px;font-size:16px;padding:0 16px}.wbox .brk{display:none}.wbox .wgo,.wbox #connect{flex:1 1 0;min-height:48px;padding:0 12px}.wbox .tries{flex:1 1 100%;margin:0;white-space:normal}}
 </style>
 <script>
 /* Vercel Web Analytics and Speed Insights (edit 38.5): page views, named clicks and page speed, cookieless, on Vercel's own hosts alone
@@ -474,45 +499,63 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 <main class="hero" id="gecko">
  <div class="side">
   <header class="intro">
-   <h1 class="word" aria-label="Shed"><svg id="logo" viewBox="0 60.8 651.9 117.2" aria-hidden="true" focusable="false"><path fill="#7AA820" d="M88.2 170.45Q120.6 170.45 140.55 162.35Q160.5 154.25 160.5 134.75Q160.5 120.95 147.675 115.025Q134.85 109.1 100.5 106.85Q82.2 105.8 67.8 104.675Q53.4 103.55 53.4 100.85000000000001Q53.4 98.3 63.075 96.5Q72.75 94.7 86.1 94.7Q97.64999999999999 94.7 107.85 97.25Q118.05 99.8 118.05 104.3H160.5Q160.5 85.55 139.725 76.625Q118.95 67.7 86.7 67.7Q54.449999999999996 67.7 33.9 75.875Q13.35 84.05 13.35 102.65Q13.35 117.2 26.85 123.57499999999999Q40.35 129.95 71.85 131.75Q91.5 132.95 105.525 133.85Q119.55 134.75 119.55 138.05Q119.55 140.75 109.875 142.1Q100.2 143.45 87.675 143.45Q75.14999999999999 143.45 65.32499999999999 140.825Q55.5 138.2 55.5 133.7H13.2Q13.2 152.9 33.525 161.675Q53.85 170.45 88.2 170.45Z M181.5 170.0H223.95V134.825H283.05V170.0H325.5V68.75H283.05V107.67500000000001H223.95V68.75H181.5Z M349.2 170.0H473.54999999999995V142.85H391.65V131.825H465.9V106.625H391.65V95.9H473.54999999999995V68.75H349.2Z"/><path fill="#7AA820" fill-rule="evenodd" d="M495.90 170.00 L610.67 170.00 L639.90 119.38 L610.67 68.75 L495.90 68.75 Z M579.64 95.75 L593.28 119.38 L579.64 143.00 L538.40 143.00 L538.40 95.75 Z"/><circle cx="563.64" cy="119.38" r="19.62" fill="#C2AE30"/><circle cx="563.64" cy="119.38" r="18.45" fill="none" stroke="#9C8A22" stroke-width="2.35"/><clipPath id="logo-iris"><circle cx="563.64" cy="119.38" r="19.62"/></clipPath><clipPath id="logo-eye"><circle cx="563.64" cy="119.38" r="20.43"/></clipPath><g clip-path="url(#logo-iris)"><g id="pup"><polygon fill="#2A2110" points="563.64,102.50 567.77,119.38 563.64,136.25 559.52,119.38"/><polygon fill="#F4EDC4" points="572.28,107.80 575.22,110.74 572.28,113.68 569.34,110.74"/></g></g><g clip-path="url(#logo-eye)"><path id="lid" fill="#7AA820" transform="translate(0 -27)" d="M543.31 121.34 A 20.43 20.43 0 1 1 583.97 121.34 Q 563.64 129.58 543.31 121.34 Z"/></g><g id="shut" opacity="0"><circle cx="563.64" cy="119.38" r="20.12" fill="#7AA820"/><path fill="none" stroke="#2A2110" stroke-width="1.96" stroke-linecap="round" opacity=".6" d="M547.94 121.34 Q 563.64 127.62 579.34 121.34"/></g></svg></h1>
-   <!-- design edit 53: the tagline under the wordmark (until then edit 8's problem line). Set in setLede() (PROB); styled by .prob -->
-   <p class="prob" id="prob"><span>The long tail doesn't last long.</span></p>
+   <!-- design edit 91 (atomiquest, 8 Dec): one order on the first screen, headline, what it means, the numbers, then the action.
+        The wordmark is the site's name; the headline is the page's h1. Set in setLede() (PROB); styled by .prob -->
+   <p class="word" role="img" aria-label="Shed"><svg id="logo" viewBox="0 60.8 651.9 117.2" aria-hidden="true" focusable="false"><path fill="#7AA820" d="M88.2 170.45Q120.6 170.45 140.55 162.35Q160.5 154.25 160.5 134.75Q160.5 120.95 147.675 115.025Q134.85 109.1 100.5 106.85Q82.2 105.8 67.8 104.675Q53.4 103.55 53.4 100.85000000000001Q53.4 98.3 63.075 96.5Q72.75 94.7 86.1 94.7Q97.64999999999999 94.7 107.85 97.25Q118.05 99.8 118.05 104.3H160.5Q160.5 85.55 139.725 76.625Q118.95 67.7 86.7 67.7Q54.449999999999996 67.7 33.9 75.875Q13.35 84.05 13.35 102.65Q13.35 117.2 26.85 123.57499999999999Q40.35 129.95 71.85 131.75Q91.5 132.95 105.525 133.85Q119.55 134.75 119.55 138.05Q119.55 140.75 109.875 142.1Q100.2 143.45 87.675 143.45Q75.14999999999999 143.45 65.32499999999999 140.825Q55.5 138.2 55.5 133.7H13.2Q13.2 152.9 33.525 161.675Q53.85 170.45 88.2 170.45Z M181.5 170.0H223.95V134.825H283.05V170.0H325.5V68.75H283.05V107.67500000000001H223.95V68.75H181.5Z M349.2 170.0H473.54999999999995V142.85H391.65V131.825H465.9V106.625H391.65V95.9H473.54999999999995V68.75H349.2Z"/><path fill="#7AA820" fill-rule="evenodd" d="M495.90 170.00 L610.67 170.00 L639.90 119.38 L610.67 68.75 L495.90 68.75 Z M579.64 95.75 L593.28 119.38 L579.64 143.00 L538.40 143.00 L538.40 95.75 Z"/><circle cx="563.64" cy="119.38" r="19.62" fill="#C2AE30"/><circle cx="563.64" cy="119.38" r="18.45" fill="none" stroke="#9C8A22" stroke-width="2.35"/><clipPath id="logo-iris"><circle cx="563.64" cy="119.38" r="19.62"/></clipPath><clipPath id="logo-eye"><circle cx="563.64" cy="119.38" r="20.43"/></clipPath><g clip-path="url(#logo-iris)"><g id="pup"><polygon fill="#2A2110" points="563.64,102.50 567.77,119.38 563.64,136.25 559.52,119.38"/><polygon fill="#F4EDC4" points="572.28,107.80 575.22,110.74 572.28,113.68 569.34,110.74"/></g></g><g clip-path="url(#logo-eye)"><path id="lid" fill="#7AA820" transform="translate(0 -27)" d="M543.31 121.34 A 20.43 20.43 0 1 1 583.97 121.34 Q 563.64 129.58 543.31 121.34 Z"/></g><g id="shut" opacity="0"><circle cx="563.64" cy="119.38" r="20.12" fill="#7AA820"/><path fill="none" stroke="#2A2110" stroke-width="1.96" stroke-linecap="round" opacity=".6" d="M547.94 121.34 Q 563.64 127.62 579.34 121.34"/></g></svg></p>
+   <h1 class="prob" id="prob"><span>The long tail doesn't last long.</span></h1>
    <p class="lede" id="lede">Each scale is one Solana launch. It climbs the gecko's back while the token trades and falls into the tail when it stops. Launch lists drop dead tokens after about a week; SHED follows each launch from its first days, so the dead stay counted.</p>
   </header>
-  <p class="stat" id="stat">The gecko is waking up.</p>
-  <p class="statsv" id="statsv" hidden></p>
-  <div class="controls">
-   <button class="btn" id="play" type="button">Play</button>
-   <p class="when"><output class="day" id="day" aria-live="off">1 Nov</output></p>
-   <div class="per" id="per" role="group" aria-label="Period shown" hidden></div>
-   <div class="scrub"><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><div class="ends" id="ends" aria-hidden="true"></div>
-    <p class="pace" id="pace"></p><p class="pace" id="wcut" hidden></p></div>
-  </div>
-  <p class="srcnote" id="src1"></p>
-  <!-- design edit 16: the wallet check, moved up from its own band (one on the page). In a wallet's view it offers another wallet,
-       the wallet card and the way back; the wallet's facts below the hero (#wres) -->
-  <section class="wcheck" id="wcheck" aria-labelledby="wch">
-   <div class="whead"><h2 id="wch">Check a wallet or token</h2></div>
-   <form class="wform" id="wform">
-    <button class="btn" id="connect" type="button">Connect wallet</button>
-    <label class="sr" for="addr">Solana wallet or token address</label>
-    <input id="addr" name="addr" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a Solana wallet or token address">
-    <button class="btn ghost" type="submit">Check</button>
-   </form>
-   <p class="wstatus" id="wstatus" aria-live="polite"></p>
-   <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to SHED's launches</button></span><span class="wwhat" id="wwhat">A token's address opens its card; a wallet's launchpad tokens become the gecko's scales.</span> <span id="wsign">SHED only reads it and never asks you to sign.</span><span class="tries"><button class="linkbtn" id="demo" type="button">Try a sample wallet</button><span id="demots" hidden> · <button class="linkbtn" id="demot" type="button">Try a token</button></span></span></div>
+  <!-- design edit 91: the numbers block, in place of the sentence. Every count from countAt (nums()); the rows' dots and the bar
+       are the gecko's own colours, so the rows are the legend -->
+  <section class="nums" id="stat" aria-label="The numbers">
+   <div class="nhead"><p class="nup"><output class="day" id="day" aria-live="off"></output></p><div class="per" id="per" role="group" aria-label="Period shown" hidden></div></div>
+   <p class="nbig"><b id="nn">0</b> <span id="nnl"></span></p>
+   <div class="nbar" id="nbar" aria-hidden="true"><i class="d"></i><i class="l"></i><i class="y"></i><i class="r"></i><i class="u"></i></div>
+   <ul class="nrows" id="nrows">
+    <li id="nr-d"><i class="sw p"></i><span>Dropped off</span><b></b></li>
+    <li id="nr-l" hidden><i class="sw p"></i><span>About to stop</span><b></b></li>
+    <li id="nr-y" hidden><i class="sw n"></i><span>Too young to tell</span><b></b></li>
+    <li id="nr-r"><i class="sw r"></i><span>Still trading<button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span aria-hidden="true">See which</span></button></span><b></b></li>
+    <li id="nr-u" hidden><i class="sw u"></i><span>Trading, liquidity unknown</span><b></b></li>
+    <li id="nr-w" class="sub" hidden><i class="sw w"></i><span>Shows warning signs</span><b></b></li>
+   </ul>
+   <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div>
+   <p class="nlab" id="nlab">SHED's labels.</p>
+   <p class="statsv" id="statsv" hidden></p>
+   <p class="srcnote" id="src1"></p>
   </section>
  </div>
  <figure class="scene">
   <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><div class="gsh" id="gshare" data-off><button class="btn" id="gcard" type="button">Share this <span>gecko</span></button></div><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko" aria-describedby="zkeys"><button type="button" id="zin" aria-label="Zoom in, now 1×" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out, now 1×" title="Zoom out" aria-disabled="true">−</button><span class="sr" id="zlive" aria-live="polite"></span><span class="sr" id="zkeys">Zoomed in, the arrow keys move the view.</span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
-   <!-- design edit 16: the way into the cards without tapping a scale. A button over the "N still trading" words the end of the
-        playback draws by the shoulders; it lists the tokens still trading (and those trading with liquidity unknown), each opening its card -->
-   <button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span class="ahint" id="ahint" aria-hidden="true">See which</span></button>
-   <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div></section>
+  </section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span><button class="vgb" id="vgb" type="button" hidden>Back to every launch</button></p><p class="legend"><span class="lgh">SHED's labels:</span> <i class="sw r"></i>Red: still trading, one mark a token <span class="lgp"><i class="sw p"></i>Pale: about to stop, or stopped</span><span class="unk" id="lgu" hidden><i class="sw u"></i><span id="lgun">Red ring: trading, liquidity unknown</span></span><span class="unk" id="lgn" hidden><i class="sw n"></i>Fresh skin: too young to tell, under&nbsp;a&nbsp;day&nbsp;old</span><span class="unk" id="lgw" hidden><i class="sw w"></i><span id="lgwn">Dark edge: shows warning signs</span></span></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
+  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span><button class="vgb" id="vgb" type="button" hidden>Back to every launch</button></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
+ <!-- design edit 91: the playback strip, under both columns: Replay, the timeline, the handle's time in a bubble, and a hint
+      on the handle until the first drag -->
+ <div class="strip" id="strip">
+  <button class="btn" id="play" type="button">Play</button>
+  <div class="scrub"><label class="sr" for="t">Launch date in the playback</label><input id="t" type="range" min="0" max="30" step="0.01" value="0"><span class="bub" id="bub" aria-hidden="true"><span class="dhint" id="dhint">Drag to rewind</span><span id="bubt"></span></span><div class="ends" id="ends" aria-hidden="true"></div>
+   <p class="pace" id="wcut" hidden></p></div>
+ </div>
 </main>
+<!-- design edit 91: the wallet check, its own block under the strip; the top bar's "Check a wallet or token" lands here. In a
+     wallet's view it offers another wallet, the wallet card and the way back; the wallet's facts below (#wres) -->
+<section class="wblock" id="wcheck" aria-labelledby="wch">
+ <div class="wbox">
+  <h2 id="wch">Is your token still on the gecko?</h2>
+  <p class="wwhat" id="wwhat">A token's address opens its card; a wallet's launchpad tokens become the gecko's scales.</p>
+  <form class="wform" id="wform">
+   <label class="sr" for="addr">Solana wallet or token address</label>
+   <input id="addr" name="addr" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a Solana wallet or token address">
+   <button class="btn wgo" type="submit">Check</button><span class="brk"></span>
+   <button class="btn ghost" id="connect" type="button">Connect wallet</button><span class="tries">or try <button class="linkbtn" id="demo" type="button">a sample wallet</button><span id="demots" hidden> · <button class="linkbtn" id="demot" type="button">a token</button></span></span>
+  </form>
+  <p class="wsign" id="wsign">Read-only. SHED never asks you to sign.</p>
+  <p class="wstatus" id="wstatus" aria-live="polite"></p>
+  <div class="wact" id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to SHED's launches</button></div>
+ </div>
+</section>
 <section class="band wallet" id="wres" aria-labelledby="wrh" hidden>
  <h2 id="wrh">The wallet's launchpad tokens</h2>
  <div class="wfacts" id="wfacts" hidden>
@@ -2612,7 +2655,6 @@ function draw(){
    if(u<1){ctx.globalAlpha=e<.15?e/.15:1-(e-.15)/.85*.6;ring(r*(1+5*(1-e)),2.4,P.ink)}ctx.restore()}}
  if(ZM.z>1&&!NOLAB){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);edgeFade(ctx,W,H,ZF);ctx.restore();cutFade(ctx,ZF)}
  if(!NOLAB)labels();
- if(!NOLAB)aliveSync();
 }
 /* Every token on the back takes a scale in the row at its height: its own place across (Q) if free, else the nearest free
    scale in that row, else in the nearest row of the same band. Oldest first, so the patterns stay put from frame to frame.
@@ -3272,58 +3314,34 @@ function labels(){
   ctx.strokeStyle=tint(P.mute,.3);ctx.lineWidth=1/k;ctx.beginPath();ctx.moveTo(xa+6/k,y);ctx.lineTo(xl-3,y);ctx.stroke();
   ctx.textAlign='right';ctx.fillStyle=tint(P.mute,.95);halo(txt,xa,y)}
  ctx.textAlign='left';
- // the end beat: still trading next to the shoulders, dropped off next to the pile
+ // the end beat: the still-trading bracket by the shoulders (design edit 91: its counts are in the numbers block)
  // The still-trading bracket (design edit 24): it spans the survivors' whole marks as drawn (own scale and ring: CS, MKS), its round-ended
  // ticks point at the gecko, and it brightens while "See which" is hovered or open (aHot). In a played run it draws down its
  // span as the rosettes open (edit 22), the start of the end beat; the words follow when the run ends. With reduced motion,
- // or after a scrub, it is simply there. The words sit a fixed BRK.gap right of it, centred on its span, inside the stage, and
- // the button (#alive) covers the words only, so neither ever reaches the bracket
+ // or after a scrub, it is simply there. The words sit a fixed BRK.gap right of it, centred on its span, inside the stage
  const a=clamp01((p-(P_END-.5))/.4);if(a>0||T>=DAYS){let n=0,al=0,au=0,yn=0,y0=1e9,y1=-1e9,rg=-1;
   for(let i=0;i<N;i++){if(filter&&toks[i].lp.id!==filter)continue;n++;if(toks[i].ny)yn++;else if(toks[i].D>DAYS){if(toks[i].unk)au++;else al++;if(VIS[i]){const r=PN[i]?Math.max(0,CS[i]/2-dBody):CS[i]/2;y0=Math.min(y0,SY[i]-r);y1=Math.max(y1,SY[i]+r);if(RGM[i])rg=Math.max(rg,RGU[i])}}}
   // (the scales round a token's own, its mark, as drawn this frame: MKS)
   for(let j=0;j<MKS.length;j+=4){const i=MKS[j];if(!VIS[i]||!(toks[i].D>DAYS)||toks[i].ny||filter&&toks[i].lp.id!==filter)continue;const r=Math.max(0,CS[i]/2-dBody);y0=Math.min(y0,MKS[j+2]-r);y1=Math.max(y1,MKS[j+2]+r)}
-  const big=(W<640?24:30)/k,small=(W<640?12:14)/k,hint=al+au>0,gap=BRK.gap/k;
-  ctx.textBaseline='alphabetic';ctx.font=`600 ${big}px Anybody, sans-serif`;const wN=ctx.measureText(fmt(al)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;
-  let w=Math.max(wN,ctx.measureText('still trading').width);if(au)w=Math.max(w,ctx.measureText(`+ ${fmt(au)} trading,`).width,ctx.measureText('liquidity unknown').width);
-  if(hint){ctx.font=`600 ${13/k}px Figtree, sans-serif`;w=Math.max(w,ctx.measureText('See which').width)}
-  const hb=big*.85+small*(au?4.8:1.8),hw=hb+(hint?20/k:0);
+  // (design edit 91, atomiquest, 8 Dec: the counts moved to the numbers block, "See which" with them; the bracket keeps its
+  // words, "Still trading", at the age labels' size and colour, centred on its span; the count by the pile is gone too)
+  const hint=al+au>0,gap=BRK.gap/k,wl='Still trading',w=ctx.measureText(wl).width,hw=fs*1.4;
   let xb=G.w/2+96;xb=Math.min(xb,(SE.r-6-ox)/k-w-gap);const xw=xb+gap;
   const span=hint&&y1>=y0,ba=span&&rg>=0?1:a;
   const g=span&&!RM&&pX!==Infinity&&rg>=0&&rg!==Infinity?easeOut(clamp01(rg/BRK.draw)):1;
-  let top=span?(y0+y1)/2-hw/2:G.h*.25+big*.35-big*.85;top=Math.max((SE.t+6-oy)/k,Math.min(top,(SE.b-6-oy)/k-Math.max(hw,44/k)));
+  let top=span?(y0+y1)/2-hw/2:0;top=Math.max((SE.t+6-oy)/k,Math.min(top,(SE.b-6-oy)/k-hw));
   // (zoomed in, design edit 50: the words and their bracket show only where the words fit the view, clear of its zoom buttons)
   const zh=ZM.z>1&&!zFits(ox+xw*k,oy+top*k,ox+(xw+w)*k,oy+(top+hw)*k);
   if(span&&ba>0&&g>.01&&!zh){const tk=BRK.tick/k,L=2*tk+(y1-y0);
    ctx.save();ctx.globalAlpha=ba;ctx.strokeStyle=aHot?P.skinLight:tint(P.ink,.55);ctx.lineWidth=(aHot?2.25:1.75)/k;ctx.lineCap='round';ctx.lineJoin='round';
    if(g<1)ctx.setLineDash([L*g,L+1]);ctx.beginPath();ctx.moveTo(xb-tk,y0);ctx.lineTo(xb,y0);ctx.lineTo(xb,y1);ctx.lineTo(xb-tk,y1);ctx.stroke();ctx.restore()}
-  if(a>0){ctx.save();ctx.translate(0,RM?0:(1-easeOut(a))*6/k);ctx.globalAlpha=a;
-  if(zh)ALV=null;else{
-  const yt=top+big*.85-big*.35;ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.ink;halo(fmt(al),xw,yt+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;
-  ALV={a,al,au,yn,x0:xw,x1:xw+w,y0:top,y1:top+hb,yb:span?y1:top,xb};
-  ctx.fillStyle=P.mute;halo('still trading',xw,yt+big*.35+small*1.3);if(au){ctx.fillStyle=P.ink;halo(`+ ${fmt(au)} trading,`,xw,yt+big*.35+small*3);ctx.fillStyle=P.mute;halo('liquidity unknown',xw,yt+big*.35+small*4.3)}}
-  const xr=G.w/2+104;
-  // the dead are counted where they are: by the pile when a tail lies at the foot of the tree, and beside the tail that still holds them all when
-  // none has been dropped (design edit 7: a view with fewer dead than a tail holds, the last day, used to count them by empty ground). The bracket
-  // runs down the straight of the tail and stops short of the curl
-  // (a small heap away from the scene's left edge gets its count right beside it, a little above the ground: the ants walk along the foot of the scene)
-  // (on a narrow phone the words by the break plane can stand just above a count at the scene's left: the count then
-  // steps down to stand clear of them; qa, 4 Dec, 360 px: 2 px apart, read as one block)
-  // (design edit 37: a small label over the count names what lies there, "Shed so far" or "Shed in the last week" after the period's
-  // own words; SHED's wording around the count, never a figure or the "dropped off" label itself)
-  if(pileTop<G.ground){const side=pileL>G.w*.3,px=side?pileL-16/k:16,shd=MODE==='wallet'||!PERD?'Shed so far':`Shed ${PERD.ph}`,hl=small*1.35;let ya=side?G.ground-32/k:pileTop-30/k,yb=side?G.ground-14/k:pileTop-12/k;if(side)ctx.textAlign='right';
-   else if(ELB){ctx.font=`600 ${big}px Anybody, sans-serif`;let wc=ctx.measureText(fmt(n-al-au-yn)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;wc=Math.max(wc,ctx.measureText('dropped off').width,ctx.measureText(shd).width);if(ELB[0]<px+wc+8/k&&ELB[2]>px-8/k&&ELB[3]+10/k>ya-big*.75-hl&&ELB[1]<yb){const d=ELB[3]+10/k+big*.75+hl-ya;ya+=d;yb+=d}}
-   // (zoomed in: only where the count fits the view)
-   let zp=true;if(ZM.z>1){ctx.font=`600 ${big}px Anybody, sans-serif`;let wq=ctx.measureText(fmt(n-al-au-yn)).width;ctx.font=`500 ${small}px Figtree, sans-serif`;wq=Math.max(wq,ctx.measureText('dropped off').width,ctx.measureText(shd).width);const qa=side?px-wq:px;zp=zFits(ox+qa*k,oy+(ya-big*.75-small*1.2)*k,ox+(qa+wq)*k,oy+(yb+small*.4)*k)}
-   if(zp){ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo(shd,px,ya-big*.75-small*.45);
-   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au-yn),px,ya);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',px,yb)}ctx.textAlign='left'}
-  else{let yc=1e9;for(let j=ib;j<M;j++)if(Math.max(LXa[j],RXa[j])>xr-40)yc=Math.min(yc,LYa[j],RYa[j]);const ya=Y[ib]+8/k,yb=Math.max(ya+big+small*1.6,Math.min(yc,Y[M-1])-16/k);
-   ctx.strokeStyle=tint(P.pale,.5);ctx.lineWidth=1.5/k;ctx.beginPath();ctx.moveTo(xr-14,ya);ctx.lineTo(xr-8,ya);ctx.lineTo(xr-8,yb);ctx.lineTo(xr-14,yb);ctx.stroke();
-   ctx.font=`600 ${big}px Anybody, sans-serif`;ctx.fillStyle=P.pale;halo(fmt(n-al-au-yn),xr,ya+big*.35);ctx.font=`500 ${small}px Figtree, sans-serif`;ctx.fillStyle=P.mute;halo('dropped off',xr,ya+big*.35+small*1.3)}
-  ctx.globalAlpha=1;ctx.restore()}else ALV=null}else ALV=null
+  if(a>0&&span&&!zh){ctx.save();ctx.translate(0,RM?0:(1-easeOut(a))*6/k);ctx.globalAlpha=a;ctx.textBaseline='middle';
+   ctx.fillStyle=aHot?P.skinLight:tint(P.mute,.95);halo(wl,xw,top+hw/2);ALV={a,al,au,yn,x0:xw,x1:xw+w,y0:top,y1:top+hw,yb:y1,xb};
+   ctx.globalAlpha=1;ctx.restore()}else ALV=null}else ALV=null
  ctx.textBaseline='alphabetic';ctx.textAlign='left'}
 
 /* ---------- words ---------- */
-const statEl=$('#stat');statEl.addEventListener('animationend',()=>statEl.classList.remove('arrive'));const dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#tip'),lps=$('#lps');
+const dayEl=$('#day'),play=$('#play'),slider=$('#t'),tip=$('#tip'),lps=$('#lps');
 const fair=t=>!LIVE||!!FS||t.f||t.L>=DAYS-14,FAIR=toks.filter(fair),MONTH=LIVE&&FAIR.filter(t=>F1(t)&&t.L<=DAYS-30).length>=50&&!(MONTH_FROM>Date.parse(snap.generated_at)),AMAX=MONTH?30:7,STEPS=MONTH?[...Array(31).keys()]:Array.from({length:29},(_,i)=>i/4),S7={},S30={};
 /* Week-one figures wait until every launchpad has WEEK_MIN launches at least a week old (freeze item 10; data-analyst, 3 Dec),
    and all rows switch together so they stay comparable. Why 100: week-one survival is near zero (October: 2 of 1,000 on
@@ -3523,22 +3541,48 @@ const unkTxt=()=>{let u=0;for(const t of toks)if((!filter||t.lp.id===filter)&&t.
 // the visit's gecko by name, for the scene's accessible name (design edit 83: no longer a line under the scene)
 const vgAria=()=>{const nm=VISIT_MORPH?VISIT_MORPH.plain:'',lo=nm.charAt(0).toLowerCase()+nm.slice(1);return VISIT_MORPH?`This visit's gecko, ${/^[aeiou]/i.test(lo)?'an':'a'} ${lo},`:"This visit's gecko, the giant day gecko, SHED's own,"};
 const rate=v=>v<1?`${Math.round(v*24)} hours a second`:`${+v.toFixed(1)} ${v===1?'day':'days'} a second`;
-function statMin(){const t0=T,h0=HOLD;T=DAYS;HOLD=false;const e=statText();T=t0;HOLD=h0;const keep=statEl.textContent;statEl.style.minHeight='';statEl.textContent=e;const h=statEl.offsetHeight;statEl.textContent=keep;statEl.style.minHeight=h+'px'}
+// design edit 91 (atomiquest, 8 Dec): the numbers block, in place of the sentence, with the sentence's own counts (countAt) at the
+// moment on screen: the launches so far, then a row each, dropped off (pale), about to stop (pale; only while the playback runs,
+// the scales that have turned pale but not yet dropped off, as the running sentence said), too young to tell (fresh skin), still
+// trading (red), trading with liquidity unknown (the red ring) and, of those trading, the ones that show warning signs (the dark
+// edge; only once the clock stops, since the signs are read at the snapshot, as the legend counted them). A row shows only when
+// it counts something, but for dropped off and still trading. The bar is split by the same counts (a count of a few still shows
+// as a sliver); the dots and the bar take the gecko's own colours (vgLine), so the rows are the legend. No percentages
+// While the playback runs the rows are rewritten at most 12 times a second (they would change every frame, and each change lays
+// out the block; frame times on the phone profile, 8 Dec), and always as the clock stops or a visitor moves it
+let NC=null,lastN='',NT=0;
+function nums(){const nw=performance.now();if(playing&&!RM&&T<DAYS&&nw-NT<83&&NC)return;NT=nw;const c=countAt(toks,filter,T,true),end=T>=DAYS&&!HOLD,lo=end?0:c.lo,dd=c.n-c.al-c.au-c.yn,
+  w=end&&WS&&MODE!=='wallet'?c.wa:0,nm=filter&&LPM[filter]?LPM[filter].name:'',lch=c.n===1?'launch':'launches',
+  lbl=MODE==='wallet'?`launchpad ${c.n===1?'token':'tokens'} in ${WSAMPLE?'the sample wallet':WOWN?'your wallet':'this wallet'}`
+   :!LIVE?`${c.n===1?'token':'tokens'} launched, sample data`:LIVE&&SAMPLED>N0?`${lch} shown`:`${nm?nm+' ':''}${lch} followed`,
+  key=[c.n,dd,lo,c.yn,c.al-lo,c.au,w,lbl].join();
+ NC={...c,end,lo,dd,w};if(key!==lastN){lastN=key;$('#nn').textContent=fmt(c.n);$('#nnl').textContent=lbl;
+  const row=(id,v,show)=>{const e=$('#nr-'+id);e.hidden=!show;e.querySelector('b').textContent=fmt(v)};
+  row('d',dd,true);row('l',lo,lo>0);row('y',c.yn,c.yn>0);row('r',c.al-lo,true);row('u',c.au,c.au>0);row('w',w,w>0);
+  const bar=$('#nbar').children,v=[dd,lo,c.yn,c.al-lo,c.au];for(let i=0;i<5;i++){bar[i].style.flexGrow=v[i];bar[i].hidden=!v[i]}}
+ aliveSync()}
+// a wallet's longest-lived token still trading, under its rows once the clock stops (the closing sentence's second half)
+function heldTxt(){if(MODE!=='wallet'||!(T>=DAYS)||HOLD)return '';let b=null;for(const t of toks)if(!(filter&&t.lp.id!==filter)&&t.L<=T&&!t.ny&&t.D>T&&(!b||t.L<b.L))b=t;
+ return b?`${cash(b.tick)} has held on for ${ageStr(T-b.L)}.`:''}
+function statMin(){} // (design edit 91: the sentence it kept from jumping is gone; the numbers block holds its rows)
 function texts(){
  // while playing, the sentence keeps its running form until the labels arrive, then the closing sentence fades in with them
- HOLD=playing&&!RM&&p<P_END-.5;const s=statText(),u=unkTxt();if(u!==lastU){$('#lgun').textContent=u;lastU=u}
- if(WS&&MODE!=='wallet'){const w=warnTxt();if(w!==lastW){$('#lgwn').textContent=w;lastW=w}}
+ HOLD=playing&&!RM&&p<P_END-.5;const s=statText();nums();
  // "Share this gecko" (design edit 82): fades in as the clock stops and stays, a Replay, a period, a launchpad or a wallet included
  if(lastG!=='on'&&T>=DAYS&&N){$('#gshare').removeAttribute('data-off');lastG='on';SR=null}
- if(s!==lastS){if(playing&&!RM&&!HOLD&&T>=DAYS&&lastS){statEl.classList.remove('arrive');void statEl.offsetWidth;statEl.classList.add('arrive')}statEl.textContent=s;cv.setAttribute('aria-label',(MODE==='wallet'&&MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`${LPV&&MORPH&&MORPH.lp?'A gecko':vgAria()} clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s+(svTxt()?' '+svTxt():''));lastS=s}
- {const v=svTxt();if(v!==lastSV){const e=$('#statsv');e.textContent=v;e.hidden=!v;lastSV=v;cv.setAttribute('aria-label',cv.getAttribute('aria-label').replace(/ [^.]*judged lasted a [^.]*\.$/,'')+(v?' '+v:''))}}
+ if(s!==lastS){cv.setAttribute('aria-label',(MODE==='wallet'&&MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`${LPV&&MORPH&&MORPH.lp?'A gecko':vgAria()} clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s+(svTxt()?' '+svTxt():''));lastS=s}
+ {const v=svTxt();if(v!==lastSV){lastSV=v;cv.setAttribute('aria-label',cv.getAttribute('aria-label').replace(/ [^.]*judged lasted a [^.]*\.$/,'')+(v?' '+v:''))}
+  const e=$('#statsv'),x=v||heldTxt();if(e.textContent!==x){e.textContent=x;e.hidden=!x}}
  // the readout (design edit 27): the date alone while playing (the hour in the last day), the window's end time at the end
- const d=T>=DAYS-1e-9?endTxt():dstr(T);if(d!==lastD){dayEl.textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d}
- // how fast the playback runs, in a line under the slider: slow through the first day, then faster
- const vv=p<p1||DAYS<=1+1e-9?V1:p<p2?null:V2,v=(vv===null?`Speeding up to ${rate(V2)}.`:`Each second plays ${rate(vv).replace(/ a second$/,'')}.`)+' Drag to go to any moment.';
- if(v!==lastV){$('#pace').textContent=v;lastV=v}
- // the played part of the track (WebKit; Firefox fills it with its range progress)
- const f=Math.max(0,Math.min(1,T/DAYS)).toFixed(4);if(f!==lastF){slider.style.setProperty('--f',f);lastF=f}}
+ // (design edit 91: the numbers block's first line, "Up to …", and the bubble on the handle; "Each second plays …" is gone)
+ const d=T>=DAYS-1e-9?endTxt():dstr(T);if(d!==lastD){dayEl.textContent='Up to '+d;$('#bubt').textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d;lastF='';BUBW=0}
+ // the played part of the track (WebKit; Firefox fills it with its range progress); the bubble rides on the handle
+ const f=Math.max(0,Math.min(1,T/DAYS)).toFixed(4);if(f!==lastF){slider.style.setProperty('--f',f);lastF=f;bubAt(+f)}}
+// the bubble over the handle, centred on it and kept inside the track's width; its hint on whichever side has room (design edit 91)
+// (widths are read only when the text or the window changes, never each frame of the playback)
+let BUBW=0,SLW=0;function bubAt(f){const b=$('#bub');if(!BUBW){SLW=slider.clientWidth;BUBW=$('#bubt').offsetWidth}const w=SLW,bw=BUBW;if(!w)return;const x=9+(w-18)*f;
+ b.style.transform=`translateX(${Math.round(Math.max(0,Math.min(w-bw,x-bw/2)))}px)`;b.classList.toggle('rt',x<w/2)}
+addEventListener('resize',()=>{lastF='';BUBW=0})
 const label=()=>{play.textContent=playing?'Pause':p>=P_END?'Replay':'Play'};
 
 /* ---------- shed card ---------- */
@@ -4315,22 +4359,16 @@ async function openWalletCard(){if(MODE!=='wallet'||!toks.length)return;cur=-1;C
    carry a button (#alive) laid over them, there while they are (ALV, set in labels()). It lists the tokens trading at the time
    shown, for the launchpad picked if one is: still trading first, then trading with liquidity unknown, each oldest first (as
    they sit on the back, top down), every one a button that opens its card. With none, it says so. Every word is the data's. */
-let ALV=null,aHL=-1,aKey='',aPos='',aHot=false,aCard=false;
+let ALV=null,aHL=-1,aKey='',aHot=false,aCard=false;
 const aliveBtn=$('#alive'),alist=$('#alist');
 // what the button counts (aKey) and where it sits (aPos) are kept apart: the gecko's breathing moves the back by a pixel, and that
 // only moves the button and an open list; a change in the counts, the launchpad picked or the view closes the list (QA of pick 7)
-function aliveSync(){const v=ALV&&ALV.a>=.5&&G&&(ZM.z===1||ox+ALV.x0*k>=0&&ox+ALV.x1*k<=W&&oy+ALV.y0*k>=0&&oy+ALV.y1*k+20<=H)?ALV:null;
+function aliveSync(){const c=NC,v=!!c&&c.end&&c.al+c.au>0;
  // the bracket brightens with "See which" while the button is hovered or its list open (design edit 24)
- aHot=!!v&&!aliveBtn.hidden&&(aliveBtn.matches(':hover')||aliveBtn.getAttribute('aria-expanded')==='true');
- const key=v?[v.al,v.au,filter,MODE,N].join():'',pos=v?[Math.round(ox+v.x0*k),Math.round(oy+v.y0*k),Math.round((v.x1-v.x0)*k),Math.round((v.y1-v.y0)*k),Math.round(oy+v.yb*k)].join():'';
- if(key===aKey&&pos===aPos)return;const moved=key===aKey;aKey=key;aPos=pos;
- if(!moved){const had=alist.contains(document.activeElement);aliveClose(false);aliveBtn.hidden=!v;if(!v)return;if(had)aliveBtn.focus({preventScroll:true})}
- const hint=v.al+v.au>0,h=Math.round((v.y1-v.y0)*k)+(hint?20:0),top=Math.round(oy+v.y0*k);
- Object.assign(aliveBtn.style,{left:Math.round(ox+v.x0*k)+'px',top:top+'px',width:Math.round((v.x1-v.x0)*k)+'px',height:Math.max(44,h)+'px'});
- $('#ahint').hidden=!hint;
- $('#alivet').textContent=`${v.al?fmt(v.al):'none'} still trading${v.au?`, ${fmt(v.au)} more trading with liquidity unknown`:''}${hint?': see which':''}`;
- // the list drops below the words and below the bracket's foot, so it never covers the bracket (design edit 24)
- const lt=Math.max(top+Math.max(44,h),Math.round(oy+v.yb*k))+6;alist.style.top=lt+'px';alist.style.right='12px';alist.style.maxHeight=`calc(100% - ${lt+12}px)`}
+ aHot=v&&(aliveBtn.matches(':hover')||aliveBtn.getAttribute('aria-expanded')==='true');
+ const key=v?[c.al,c.au,filter,MODE,N,PERD&&PERD.k,LPV].join():'';if(key===aKey)return;aKey=key;
+ const had=alist.contains(document.activeElement);aliveClose(false);aliveBtn.hidden=!v;if(!v)return;if(had)aliveBtn.focus({preventScroll:true});
+ $('#alivet').textContent=`${c.al?fmt(c.al):'none'} still trading${c.au?`, ${fmt(c.au)} more trading with liquidity unknown`:''}: `}
 function aliveClose(back=true){if(aliveBtn.getAttribute('aria-expanded')!=='true')return;
  aliveBtn.setAttribute('aria-expanded','false');alist.hidden=true;alist.replaceChildren();aHL=-1;if(back&&!aliveBtn.hidden)aliveBtn.focus()}
 function aliveOpen(){window.gcEvent&&window.gcEvent('still-trading-list');
@@ -4470,7 +4508,8 @@ stage.addEventListener('pointermove',e=>{if(zHintDone||e.pointerType!=='mouse')r
 stage.addEventListener('pointerleave',()=>{zHP=null;if(zhint.classList.contains('on'))zHintOff()});
 play.addEventListener('click',()=>{if(playing)playing=false;else{if(p>=P_END){p=0;T=0;slider.value=0;pX=-Infinity}else if(pX===Infinity)pX=p;if(RM)pX=Infinity;playing=true}started=true;label()});
 // a scrub seats the tokens afresh (design edit 7), so a moment looks the same however the visitor got to it
-slider.addEventListener('input',()=>{playing=false;started=true;pX=Infinity;tokTile.fill(-1);T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
+// (design edit 91: the hint on the handle, "Drag to rewind", goes at the first drag and stays gone for the visit)
+slider.addEventListener('input',()=>{$('#strip').classList.add('dragged');playing=false;started=true;pX=Infinity;tokTile.fill(-1);T=+slider.value;if(T>=DAYS-.011)T=DAYS;p=T>=DAYS?P_END:pOf(T);label()});
 let lpWant;const NARROW=matchMedia('(max-width:860px)');
 // where to bring the scene into view: its middle, or where it is taller than the screen (a phone's, up to 1.25 screens; on
 // desktop it fits the screen since design edit 23) its top, the whole gecko from the snout to the curl
@@ -4486,11 +4525,8 @@ function lpPick(id){lpWant=id;
  const light=()=>{if(lpWant!==id)return;lpWant=undefined;if(MODE!=='wallet')return lpSet(id);filter=id;pileKey='';statMin()};
  const r=stage.getBoundingClientRect(),seen=(Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/Math.min(r.height,innerHeight);
  if(!id||seen>.85)return light();
- // on narrow screens the sentence above the scene shows too (it can run a line longer once lit); where the screen is too
- // short for both, the sentence wins over the foot of the scene
- const fit=()=>{light();if(!NARROW.matches)return;const lo=stage.getBoundingClientRect().bottom-innerHeight,hi=statEl.getBoundingClientRect().top-8-Math.max(0,$('#bar').getBoundingClientRect().bottom),dy=lo<=hi?Math.min(hi,Math.max(lo,0)):hi;
-  if(Math.abs(dy)>.5)scrollBy({top:dy,behavior:RM?'auto':'smooth'})};
- stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'end':stageAt()});if(RM)fit();else afterScroll(fit)}
+ // (design edit 91: on narrow screens the numbers block sits under the strip, so the scene alone is brought up, its top first)
+ stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'start':stageAt()});if(RM)light();else afterScroll(light)}
 // the scene as launchpad id's own gecko (design edit 70; null: the visit's gecko and every launch): built afresh from that
 // launchpad's launches in the period on screen, in its skin (lpMorph), at the moment on screen (the playback runs on, or stays
 // where it was); the address keeps it (?lp=)
@@ -4945,9 +4981,7 @@ dlg.addEventListener('close',()=>{const o=opener;opener=null;if(o&&o!==document.
 dlg.addEventListener('close',()=>{if(!CHK)return;CHK=null;$('#chk').hidden=true;$('#chk').replaceChildren();
  {const u=new URL(location.href);u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)}
  if(!CKM||!toks.some(t=>t.mint===CKM))return;CKT=time;
- const sr=$('#stat').getBoundingClientRect(),gr=stage.getBoundingClientRect();
- if(sr.bottom<=gr.top+1){stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()});$('#cv').focus({preventScroll:true})}
- else stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()})});
+ stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()});if(NARROW.matches)$('#cv').focus({preventScroll:true})});
 // the card's buttons (design edits 13, 14 and 32): Share on X copies the picture and opens the post in one click; Copy image
 // copies it as a step people see, then they paste it into X themselves. Save image takes Copy image's place only where a
 // browser can't copy a picture. Phones get one Share, the system share sheet with the picture. Every message goes to the
@@ -5304,8 +5338,8 @@ function useData(list,days,t0,keep=null){
  N=toks.length;DAYS=days;T0=t0;
  alloc();ranks();build();schedule();filter=MODE!=='wallet'&&LPV||null;hover=-1;cur=-1;tip.hidden=true;
  for(const x of document.querySelectorAll('#lps .lp,#lpgs .lpgb'))x.setAttribute('aria-pressed',String(!!filter&&x.dataset.id===filter));lpAria();
- slider.max=DAYS;timeline();$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny);$('#lgn').hidden=!toks.some(t=>t.ny);
- setLede();capSrc();lpWant=undefined;$('#lgw').hidden=!WS||MODE==='wallet';$('#per').hidden=MODE==='wallet'||!PERIODS.length;
+ slider.max=DAYS;timeline();
+ setLede();capSrc();lpWant=undefined;$('#per').hidden=MODE==='wallet'||!PERIODS.length;
  srcNote();if(keep){T=Math.min(DAYS,keep.T);p=T>=DAYS?P_END:pOf(T);pX=keep.playing&&!RM?p:Infinity}else{T=RM?DAYS:0;p=RM?P_END:0;pX=RM?Infinity:-Infinity}slider.value=T;if(typeof lpGeckos==='function')setTimeout(lpGeckos,0);if(ZM.z>1||ZM.g||ZM.w){ZM.z=1;ZM.x=ZM.y=0;ZM.g=ZM.w=null;zDrag=null;zUI(true)}resize();playing=keep?keep.playing&&p<P_END:!RM;lastS='';lastD='';lastV='';pileKey='';label();statMin();vgLine()}
 function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r()*14|0);
  for(let i=0;i<n;i++){const lp=LP[r()<.6?0:r()*LP.length|0],L=now-Math.pow(r(),1.6)*220*DAYMS,dd=r()<.78,a=ADJ[r()*ADJ.length|0],b=NOUN[r()*NOUN.length|0];
@@ -5370,9 +5404,9 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  // where the sentence sits right above the scene (one column: phones and tablets), the result is the sentence and the gecko: bring
  // the sentence to the top and move focus to the scene (its label names the wallet's gecko), since the address field and the
  // button pressed are left far below (atomiquest, 6 Dec); side by side (desktop), as before
- const sr=$('#stat').getBoundingClientRect(),gr=stage.getBoundingClientRect();
- if(sr.bottom<=gr.top+1){$('#stat').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});$('#cv').focus({preventScroll:true})}
- else stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()})}
+ // (design edit 91: the wallet check sits under the scene at every width, so the scene is brought up; on one column, where the
+ // address field is left far below, focus goes to it)
+ stage.scrollIntoView({behavior:RM?'auto':'smooth',block:NARROW.matches?'start':stageAt()});if(NARROW.matches)$('#cv').focus({preventScroll:true})}
 let LOOK=0;
 // link: a ?t= link's token not in the snapshot, checked live (design edit 74)
 async function lookup(raw,own=false,link=false,tryit=false){
@@ -5414,14 +5448,14 @@ demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
   $('#demot').addEventListener('click',()=>{const tt=tryTok();addrEl.value=tt.mint;lookup(tt.mint,false,false,true)})}}
 function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=VISIT_MORPH;WCUT=null;$('#wcut').hidden=true;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
 // the wallet check's heading (design edit 16): in a wallet's view the same place checks another
-function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet or token':'Check a wallet or token';$('#wwhat').hidden=w;vgLine()}
+function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet or token':'Is your token still on the gecko?';$('#wwhat').hidden=w;vgLine()}
 // design edit 70: on a launchpad's own gecko the line under the scene names it, "Pump.fun's gecko.", with "Back to every launch"
 // (vgb). Design edit 83 (atomiquest, 7 Dec): the visit gecko's line (edits 58 and 66) is gone; its name is in the scene's
 // accessible name (vgAria), and a wallet's gecko is named where it was (the wallet check's line)
 function vgLine(){const lv=MODE!=='wallet'&&LPV&&MORPH&&MORPH.lp;$('#vg').hidden=!lv;
  $("#vgn").textContent=lv?`${MORPH.plain}. `:'';$('#vgb').hidden=!lv;
  // the legend's swatches sit on this gecko's skin (a wallet's view keeps them as they were; a launchpad's gecko, its skin at the hips)
- const lg=$('#vg+.legend').style,sk=lv?MORPH.hip:MODE!=='wallet'&&VISIT_MORPH?VISIT_MORPH.cols:null;
+ const lg=$('#stat').style,sk=lv?MORPH.hip:MODE!=='wallet'&&VISIT_MORPH?VISIT_MORPH.cols:null;
  if(sk){lg.setProperty('--skin',sk[1]);lg.setProperty('--fresh',lv?freshOf(sk[1],{cols:sk}):freshOf(sk[1],VISIT_MORPH))}else{lg.removeProperty('--skin');lg.removeProperty('--fresh')}}
 $('#vgb').addEventListener('click',()=>{lpPick(null);$('#cv').focus({preventScroll:true})});
 vgLine();
@@ -5491,7 +5525,7 @@ function sceneBox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,m=0;const e=(x,y)=>{if(x<x
  const s=dpr*k,a=Math.max(0,Math.floor(x0*s+dpr*ox-8)),b=Math.max(0,Math.floor(y0*s+dpr*oy-8)),c=Math.min(cv.width,Math.ceil(x1*s+dpr*ox+8)),d=Math.min(cv.height,Math.ceil(y1*s+dpr*oy+8));
  return c>a&&d>b?[a,b,c,d]:null}
 function sceneDraw(now,busy){
- const sg=[cv.width,cv.height,dpr,k,ox,oy,ZM.z,ZM.x,ZM.y,T,p,pX,N,toks,MORPH,MODE,filter,hover,aHL,CKM,curCyc,LPV,BGV.k,BGV.ox,BGV.oy,pileY,tailEnd,GPU.n],o=SCN.sig;
+ const sg=[cv.width,cv.height,dpr,k,ox,oy,ZM.z,ZM.x,ZM.y,T,p,pX,N,toks,MORPH,MODE,filter,hover,aHL,CKM,curCyc,LPV,BGV.k,BGV.ox,BGV.oy,pileY,tailEnd,GPU.n,aHot],o=SCN.sig;
  let same=o.length===sg.length;if(same)for(let i=0;i<sg.length;i++)if(o[i]!==sg[i]){same=false;break}
  const whole=busy||SCN.full||!same||!SCN.box||now-SCN.lastFull>2000;
  if(!whole&&RM)return;
@@ -5573,19 +5607,14 @@ howShort();howNote();howMark();howWarn();try{howLooser()}catch(e){$('#howl').hid
 // the source line next to the controls: where the data shown comes from, and a link to "How we count"
 const WTXT0=()=>WSAMPLE?'This sample wallet is made up for the preview; a real wallet is read from CoinGecko and Solana RPC.':"This wallet's launchpad tokens, from CoinGecko data and Solana RPC.";
 function srcNote(){const src=$('#src1'),a=document.createElement('a'),w=MODE==='wallet',
-  // design edit 78 (atomiquest, 7 Dec): one "follow" on the first screen, the lede's; this line says only why a sample and that
-  // nothing about how a launch did picks it. It names no way of picking, so it holds for every launch in every view: "up to" the
-  // rate covers the hours before it (2 an hour), and how many were picked at a random time in their hour, and how the rest were
-  // picked, is in How we count, "Which launches" (howNote). The even-sample tail only once the snapshot passes the scene's cap
-  smp=LIVE&&!w&&FS&&FS.per_launchpad_per_hour>0?`Too many hatch to watch them all: SHED picks up to ${fmt(FS.per_launchpad_per_hour)} an hour on each launchpad, never by how they did.${SAMPLED>N0?` The gecko shows an even ${fmt(N0)} of the ${fmt(SAMPLED)} picked.`:''} `:'',
-  // design edit 8: the period picker's note, a reason to look again. It names no refresh frequency (atomiquest, 4 Dec). Only with
-  // live data, outside the wallet view, when "Last day" is offered; it follows the data's time after a semicolon
-  per=LIVE&&!w&&PERIODS.some(x=>x.k==='1d'),
-  txt=w?WTXT0():LIVE?`${smp}CoinGecko data as of ${asOf}${per?'':'.'}`:'This preview uses sample data, not real launches.';
+  // design edit 78 (atomiquest, 7 Dec): one "follow" on the first screen, the lede's; this line says only that the launches are
+  // a sample and that nothing about how a launch did picks it. Design edit 91 (atomiquest, 8 Dec): short, under the rows ("A
+  // sample: …"); the data's time is the block's first line, "Up to …". "Up to" the rate covers the hours before it (2 an hour);
+  // how they were picked is in How we count, "Which launches" (howNote). The even-sample tail only once the snapshot passes the scene's cap
+  smp=LIVE&&!w&&FS&&FS.per_launchpad_per_hour>0?`A sample: up to ${fmt(FS.per_launchpad_per_hour)} launches an hour from each launchpad, never picked by how they did.${SAMPLED>N0?` The gecko shows an even ${fmt(N0)} of the ${fmt(SAMPLED)} picked.`:''} `:'',
+  txt=w?WTXT0()+' ':LIVE?smp:'This preview uses sample data, not real launches. ';
  a.href=w?'#hw-wallet':'#hw-launches';a.textContent='How we count';
- const pn=document.createElement('span');pn.className='pernote';pn.id='pernote';
- pn.textContent=per?'; the last day moves on with each refresh. ':'';
- src.replaceChildren(document.createTextNode(per?txt:txt+' '),pn,a)}
+ src.replaceChildren(document.createTextNode(txt),a)}
 srcNote();
 // "A month later": 1-, 7- and 30-day survival from the onchain sample of one past week (scripts/sample-30day.mjs). Every
 // figure is read from the summary file; the launchpads the calibration hasn't checked yet come last, with a note
@@ -5632,7 +5661,6 @@ function monthView(){
  $('#msrc').textContent='Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API.';
  MV=true}
 $('#psrca').hidden=!LIVE;
-$('#lgu').hidden=!toks.some(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny);$('#lgn').hidden=!toks.some(t=>t.ny);$('#lgw').hidden=!WS;
 if(LIVE&&lqAll())$('#wlfrom').textContent="CoinGecko data and, for liquidity, SHED's own reading of pools on Solana";
 // (design edit 85: the note that stood under the rows is in How we count, "Survival by launchpad", its own paragraph after the
 // method: what a count like 2–3 and "likely" mean and which apps each row holds; when week-one and 30-day figures start, the
@@ -5780,7 +5808,7 @@ fetch('data/census.json').then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{t
  // until the hand run replaces it, data/census-recheck.json is a placeholder (complete false), so the request never 404s
  const due=Date.parse(c&&c.span&&c.span.launched_before)+7*DAYMS;if(!$('#f1').hidden&&Date.now()>=due)fetch('data/census-recheck.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(r=>{try{recheckLine(c,r)}catch(e){$('#f1r').hidden=true;$('#howcr').hidden=true}})});
 build();schedule();capSrc();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();if(LPV)vgLine();
-document.fonts&&document.fonts.ready.then(()=>{SCN.full=true;setLede();statMin()});
+document.fonts&&document.fonts.ready.then(()=>{SCN.full=true;BUBW=0;lastF='';setLede();statMin()});
 const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage);
 requestAnimationFrame(frame);
 {const q=new URLSearchParams(location.search).get('t'),i=q&&MINT_RE.test(q)?toks.findIndex(t=>t.mint===q):-1;
