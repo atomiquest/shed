@@ -1419,6 +1419,44 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+**Morning summary, 8 Dec (OG SHED, the night list).**
+
+*Live, commit by commit (each Vercel deployment completed):*
+- `d68896f` edit 79 · `2556e63` edit 86 · `af3cfbe` edit 78 · `5750afd` edit 82 · `03ed12b` edit 83 · `c335bb8` edit 80 · `f984512` edit 81 · `a52f8d9` edit 84 · `a307b62` edit 85, then `72c52ca` their plan entries, stills and decisions (the block below this one).
+- `1daf790` edit 87 (a token's logo in its card's scale) and `c2c12bc` its plan entry.
+- `f1bdf8b` `.env.example` holds names only (security sweep).
+- `bf4f71b` the warning-signs recheck's dry run (data-analyst).
+- `7f6d3aa` demo script and X thread, draft 1 (storyteller).
+- `3182f81` README and submission fixes from the submission check.
+
+*What failed or waits:*
+- **Fixed before the push:** the batch QA's one failure (at 1,440 and wider a click on How we count marked "Built with").
+- **Security sweep:** every blob in the history (2,690) and the working tree scanned for key-like strings, printing names only. Nothing real: the only matches were a made-up fixture in the recheck's redaction test and a words-only placeholder in `.env.example` (now empty, like the other three names). `.env` is ignored and was never committed. The workflows pass secrets as environment variables only and never echo them.
+- **Recheck dry run, end to end on today's data** (GitHub Actions, 8 Dec, 00:44 UTC; inputs only, by design): 280 tokens from the census, 31 with warning signs (3.2 to 12.1 days since launch, median 4.3) and 249 without (3.1 to 36.3 days, median 8.3); every stage completed, the output built in memory with a verdict on each row, nothing written, the checkout unchanged, and a real run with those results would be complete. At most 200 CoinGecko calls and 25 RPC calls, under a minute. The real run still refuses before 11 Dec, 21:41 UTC. No outcome was printed or looked at.
+- **Submission check (qa-tester):** live link, public repo, README setup (a fresh clone runs `npm test` and serves the page with zero errors), `.env.example`, both "How … is used" sections, and attribution on every data section, card and link all pass. Fixed tonight: a place for the video's link in the README, `npm test` runs four checks, stale lines in README and submission. Waits: **the demo video**, and **the four README screenshots** are stale (marked placeholders; retake with `node scripts/screenshots.mjs` once the look is final, with the tail-end GIF).
+- **Small, would change the look (not done):** the sample wallet card's footer, "Sample data, not real figures. Labels are SHED's", has no closing period.
+- **Drafts to read:** `docs/demo.md` (2:50, 16 named slots, a sync note per shot for your track, no lyrics) and `docs/x-post.md` (four posts plus one optional, 251 to 277 characters at the widest slots; @coingecko_api and @superteam in the last post). The data-analyst should check each slot's field on the day.
+
+*Judge review #4 (live site, 1,440 and 390): usefulness 6, CoinGecko data 8, execution 8, Solana 8, design and demo 7, track lens 7. No disqualifiers: keys clean, sample data labelled, attribution in place. The ten changes that would most move the score, ranked, with OG SHED's pick (L = changes the look, so it lands by 9 Dec if wanted):*
+  1. **The demo video** (required, missing). Pick: record from `docs/demo.md` with `?gecko=classic`. M.
+  2. **README screenshots** still say "Placeholders". Pick: retake the four and add the tail-end GIF right after the look is final. S.
+  3. **L: say the problem on the first screen.** A judge sees a lovely gecko but not why it beats a launch list. Pick: one line under the lede, "Launch listings forget the dead after about a week. SHED doesn't." (close to the line that shipped on 6 Dec). S.
+  4. **L: "Try a token"** beside "Try a sample wallet", so a judge can see the live token check without an address. Pick: yes, the token chosen in code from the snapshot (e.g. the oldest still trading), never a typed address. S to M.
+  5. **L: October's contrast as a finding.** The October tab shows Raydium LaunchLab well above Pump.fun a day later with ranges that don't overlap, while the page's line says no launchpad clearly beats another (true of the Since tab). Pick: a data-analyst review first, then decide; never without the "trading alone" caveat. M.
+  6. **L: small inconsistencies.** The tab "Since 26 Nov" against "launches since 27 Nov" in the intro (batch decision 12: kept, the intro says why); "under 6 days old" in "Which launches" against "under 7 days" in the README and CLAUDE.md (pick: data-analyst to make them say the same true thing); the small geckos and the rows in different orders (batch decision 14: pick the rows' order); Pump.fun's gecko "none still trading" beside a 0.3% row (they count different things; pick: a few words on the row saying which). S.
+  7. **L: an "In short" atop How we count** (14 folds, about 20,000 characters). Pick: yes, three plain lines: the rule, the fair sample, what SHED doesn't claim. S.
+  8. **L: phone playback controls.** At 390 Pause and the date are below the scene while it plays. Pick: leave it (the playback is short and Replay sits right under it); say if it bothers you. M.
+  9. **L: scene polish.** The dropped tail ends lie as long flat pale strips at the foot of the tree (still: `docs/research/night-8dec/first-screen-390-tail-ends.jpg`); pick: shorter, tapered ends. "See which" stays open after a card closes; pick: close it with the card. The Raydium and Meteora small geckos' gradients read as the purple CLAUDE.md avoids; pick: keep, they are the launchpads' own colours you picked (edit 51 follow-ups). S to M.
+  10. **Shorter repo docs:** `docs/submission.md` opens with long change notes and the README's "The page" is a wall. Pick: move the change notes into PLAN, start submission.md with the text to paste, cut "The page" to six bullets linking to METHOD. S to M, after 9 Dec.
+
+*Questions only atomiquest can answer:*
+  1. **Which of the judge's look changes (3 to 9) to build before the look is final on 9 Dec,** and the gecko order (batch decision 14).
+  2. **The demo:** your track (mp3) to cut to, and the token address to paste on camera (picked by you; never written in the repo).
+  3. **The X thread:** the posting day (about 12 Dec), and the link on post 1 or post 4 (pick: post 4).
+  4. **The recheck's real run** on 11 Dec after 21:41 UTC: dispatch it yourself from the Actions page (leave "Dry run" off), or ask the coder to.
+  5. **Your own checks:** edit 82's share button and edit 87's logos on your phone.
+
+
 **Design edit 87 (8 Dec): done and live**, `1daf790`, ticked under "Design edits": a token's scale on its card shows its logo. Stills: `docs/research/edit87-8dec/logo-1440.png` (a token with its logo) and `no-logo-1440.png` (the skin patch where there is none). Decisions, OG SHED's pick in each:
   1. **One frame per state, logo or not** (before, a logo on a dropped-off scale had a lighter pale rim, and on a too-young one a pale rim that read as dropped off). Pick: keep; the frame alone tells the state.
   2. **Cover rather than fit:** a square logo loses its corners and about 7% top and bottom; fitting would leave empty slivers at the hexagon's points. Pick: cover, as asked.
