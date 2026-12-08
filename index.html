@@ -291,7 +291,8 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .folds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px);align-items:start;margin-top:16px}
 .folds details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:-1px}
 /* "Built with": what the build stands on, in three short blocks */
-.bw{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.8fr);gap:20px clamp(24px,4vw,48px)}.bwl{margin:0 0 4px;padding:0;list-style:none}.bwl li{margin:0 0 7px;max-width:52ch;line-height:1.45}
+.bw{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1.1fr) minmax(0,.65fr);gap:20px 24px} /* design edit 113: the CoinGecko column wide enough for its four lines on one line each at 1,707 */
+.bw>div:first-child .bwl li{max-width:none}.bwl{margin:0 0 4px;padding:0;list-style:none}.bwl li{margin:0 0 7px;max-width:52ch;line-height:1.45}
 .bw h3{margin:0 0 4px;font:600 15px Figtree,sans-serif;color:var(--ink)}.bw p{margin:0;max-width:46ch}.bw code{font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
 .foot h2{margin:0 0 16px;font:600 20px/1.2 Anybody,sans-serif;color:var(--ink)}.fend{margin:20px 0 0}.fend span{display:block}
 /* judge review #3, pick 5: an odd number of findings shown (one hidden for want of data) runs the last one shown across both
@@ -663,14 +664,10 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <h2 id="bwh">Built with</h2>
  <div class="bw">
   <div><h3>CoinGecko API (on-chain data)</h3><ul class="bwl">
-   <li>New launches on five launchpads, from <code>megafilter</code></li>
-   <li>Where each token trades, its pools and 24-hour volume, from <code>tokens/multi</code>, <code>pools/multi</code> and a token's <code>pools</code></li>
-   <li>Each launch's trading history, from 4-hour and daily <code>ohlcv</code></li>
-   <li>Prices for the pools SHED reads, now and at the 24-hour mark, from <code>token_price</code> and <code>market_chart/range</code></li>
-   <li>Warning signs, from token <code>info</code></li>
-   <li>A wallet's launchpad tokens, from wallet <code>pnl</code> and <code>trades</code></li>
-   <li>The SOL price, from <code>simple/price</code></li>
-   <li>Each launchpad's id on CoinGecko, from <code>dexes</code></li>
+   <li>New launches on five launchpads: <code>megafilter</code>, <code>dexes</code></li>
+   <li>Where each token trades, its pools, volume and prices: <code>tokens/multi</code>, <code>pools/multi</code>, <code>token_price</code></li>
+   <li>Each launch's trading history and 24-hour mark: <code>ohlcv</code>, <code>market_chart/range</code></li>
+   <li>Warning signs, wallets and the SOL price: <code>info</code>, wallet <code>pnl</code> and <code>trades</code>, <code>simple/price</code></li>
   </ul><a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">Data powered by CoinGecko API</a></div>
   <div><h3>Solana (read through Helius RPC)</h3><ul class="bwl">
    <li>Launch counts and lists, from creation transactions</li>
