@@ -268,6 +268,19 @@ Item 0b's "For atomiquest" 1 to 5 were answered on 4 Dec, with OG SHED's picks: 
 
 The hackathon added a Seeker Mobile Apps track (native Android only, wrapped web apps rejected). SHED stays in Analytics: one project, one track, and a phone version would count as the same project. Analytics now shows 98 submissions (17 on 2 Dec). The free Analyst key ends 31 Dec: after that the refresh fails unless a plan is kept. **For the coder, when there is a free slot:** check that a failed run (401 or 429 from CoinGecko) leaves the last good snapshot in place and commits nothing, and that the page then still shows its "as of" time. Details: `docs/research/hackathon-check-2-dec.md`, "Update, 4 Dec".
 
+## Submission and the X thread: the plan from 8 Dec (OG SHED; atomiquest decides)
+
+**The Superteam Earn form, read 8 Dec (OG SHED opened it, filled nothing).** Required: link to the submission (the live site), public GitHub repository, demo video up to 3 minutes (YouTube, Loom or X, viewable by anyone with the link), project name and one-line pitch, "What role does Coingecko API play in your project?", "How does your project use Solana?", team members' X handles, and the confirmation box. Optional: tweet link ("helps sponsors discover, and maybe repost"), "Any feedback on building with Coingecko API?", "Anything else?". Text fields are rich text with no limit shown. The listing showed 270 Analytics submissions on 8 Dec; "Build in public: share your progress on X and tag @coingecko_api and @superteam" is on the listing's how-to.
+
+**Days (UTC+1):**
+- 8 Dec night: the StonkFun and Bonk.fun check lands; the look is final after it (atomiquest, 8 Dec).
+- 9 Dec: captures from the live site with `?gecko=classic` (README stills, the tail GIF, the X clip, a 1,280 x 640 share image for GitHub); storyteller brings the README, `docs/submission.md` (rewritten field by field to the form), `docs/x-post.md` (draft 2) and `docs/demo.md` (draft 2) up to the final page; data-analyst checks every figure slot; judge review #5 on the final look.
+- 10 Dec: fixes from review #5 only. atomiquest uploads the share image (GitHub, Settings, Social preview).
+- 11 Dec after 21:41 UTC: the warning-sign recheck runs by hand.
+- X thread: after a data refresh, slots filled from the live page in one snapshot (day to be decided by atomiquest; see "Open questions").
+- 13 Dec: atomiquest records the demo to their own track; uploads it.
+- 14 Dec: last checks (fresh clone runs, no key anywhere, links open signed out, figures re-read), tag v1.0 on the submitted commit, atomiquest submits. 15 Dec spare.
+
 ## Note, 8 Dec: GitHub page tidied (atomiquest, OG SHED)
 
 - About: the description is the site's tagline plus one line on the gecko, the data sources and the hackathon; website https://shedgecko.app; ten topics (solana, coingecko-api, geckoterminal, pump-fun, memecoins, token-launchpad, data-visualization, onchain-analytics, superteam, hackathon). Releases and Packages hidden from the sidebar (both empty).
