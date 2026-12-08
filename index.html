@@ -206,10 +206,14 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
    share button. It fades in once as the clock stops and stays (there from the start with reduced motion). Its box takes no room
    (height 0), so nothing under it moves; at 1x it stays at the scene's top, so it never rides over the age labels as the page
    scrolls; zoomed in it sticks under the bar as the zoom buttons do, and the words drawn on the view step aside from it (zFits).
-   Filled in the scene's own dark (the tooltip's), ink words and a bark-light rim: it reads on every tree and leaves Replay the
-   one green button */
+   Lighter on the scene (design edit 89, atomiquest, 8 Dec): the scene's dark at half opacity, so the bark and leaves show
+   through, a 1.5 px rim in the page's link green and the ink words; hover and focus fill it to three quarters, the focus ring as
+   everywhere, and so does zooming in, where it rides over the gecko (half over its palest scales would fall to about 3.7:1; three
+   quarters keeps about 7.4:1 even over white). No backdrop blur (GPU load). Its words keep at least 4.5:1 against the lightest spot
+   behind them */
 .gsh{position:relative;z-index:3;height:0}.stage.zoomed .gsh{position:sticky;top:calc(var(--barh) + 10px)}
-.gsh .btn{position:absolute;top:0;left:12px;white-space:nowrap;background:var(--tip);border-color:var(--line-hi);color:var(--ink);transition:opacity .6s ease-out}
+.gsh .btn{position:absolute;top:0;left:12px;white-space:nowrap;background:color-mix(in srgb,var(--tip-solid) 50%,transparent);border-color:var(--skin2);color:var(--ink);transition:opacity .6s ease-out,background-color .15s}
+.gsh .btn:hover,.gsh .btn:focus-visible,.stage.zoomed .gsh .btn{background:color-mix(in srgb,var(--tip-solid) 75%,transparent);filter:none}
 .gsh[data-off] .btn{opacity:0;visibility:hidden;transition:none}
 @media(max-width:860px),(pointer:coarse){.gsh .btn{top:3px}}
 /* on a phone up to 400 px wide, and beside the column from 861 to 999 px, its words take two lines, so it stays clear of the
