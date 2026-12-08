@@ -178,7 +178,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .nbar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin:16px 0 8px}.nbar i{flex:0 0 0;min-width:4px}.nbar i[hidden]{display:none}
 .nbar .d,.nbar .l{background:var(--pale)}.nbar .y{background:var(--fresh)}.nbar .r{background:var(--red)}.nbar .u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}
 .nrows{list-style:none;margin:0;padding:0}.nrows li{display:grid;grid-template-columns:12px 1fr auto;column-gap:12px;align-items:center;min-height:44px;border-top:1px solid var(--line)}.nrows li:last-of-type,.nrows li:has(~li[hidden]):not(:has(~li:not([hidden]))){border-bottom:1px solid var(--line)}
-.nrows li[hidden]{display:none}.nrows li .sw{width:12px;height:12px;margin:0;vertical-align:0}.nrows span{color:var(--ink);font:500 17px Figtree,sans-serif}.nrows b{color:var(--ink);font:700 24px Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-align:right}
+.nrows li[hidden]{display:none}.nrows li .sw{width:12px;height:12px;margin:0;vertical-align:0;outline:1px solid color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:0}.nrows span{color:var(--ink);font:500 17px Figtree,sans-serif}.nrows b{color:var(--ink);font:700 24px Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-align:right}
 .alive{position:relative;margin-left:10px;padding:0;border:0;background:none;color:var(--skin2);font:500 15px Figtree,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.alive::after{content:"";position:absolute;inset:-12px -4px}.alive[hidden]{display:none}
 .alive:hover,.alive[aria-expanded=true]{text-decoration-thickness:2px}
 .nnote{margin-left:10px;color:var(--mute);font-size:15px}.nnote[hidden]{display:none}.nrows li>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -442,7 +442,7 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  .ctext .attr{flex-wrap:wrap;row-gap:4px;margin-top:2px;font-size:14px;color:var(--mute)}.ctext .attr span{white-space:nowrap}.cwrap .cglink{display:none}}
 .btn .ck{width:16px;height:16px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.scene{order:2;margin:0 calc(-1*max(5vw,16px));padding-top:14px}.src{padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px}.strip{order:3}.nums{order:4;margin:8px 0 28px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:contents}.intro{order:1;padding-top:16px}.scene{order:2;margin:0 calc(-1*max(5vw,16px));padding-top:14px}.src{justify-content:flex-end;padding:2px max(5vw,16px) 0}.stage{height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:540px}.strip{order:3}.nums{order:4;margin:8px 0 28px}}
 /* design edit 15a, a bigger gecko (atomiquest's pick on round 9): the stage is as tall as the scene at the column's full width
    (--ar, the scene's height over its width, set in schedule()), but on desktop no taller than the screen less the margin
    (design edit 23, atomiquest, 5 Dec: was 1.25 screens), so at 1,440 x 810 and 1,440 x 900 the head, the tail tip, the
@@ -470,16 +470,29 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 @media(max-width:640px){.prob{margin:2px 0 8px;font-size:clamp(30px,8.4vw,36px)}.nbig b{font-size:56px}.nhead .per{width:100%}
  .wbox{border-radius:16px;padding:22px 18px}.wbox h2{font-size:26px}.wbox .wwhat{font-size:16px}.wbox .wform input{flex:1 1 100%;min-height:52px;font-size:16px;padding:0 16px}.wbox .brk{display:none}.wbox .wgo,.wbox #connect{flex:1 1 0;min-height:48px;padding:0 12px}.wbox .tries{flex:1 1 100%;margin:0;white-space:normal}}
 /* design edits 92 and 93 (atomiquest, 8 Dec, laptop first): on a laptop the scene takes its height from the left column, and the
-   gecko scales to fill it (resize() fits it to the stage); on short windows (up to 900 px high) the logo, the headline, the
-   numbers and the spacing shrink with the height, so the playback strip shows without scrolling at 1,536 × 784 and 1,366 × 768 */
+   gecko scales to fill it (resize() fits it to the stage); since design edit 109 the left column's sizes follow the window's
+   height at every size, in the block before the script */
 @media(min-width:861px){.scene{display:flex;flex-direction:column}.scene .stage{flex:1 1 auto;height:auto;min-height:440px}}
-@media(min-width:861px) and (max-height:900px){.side{padding:max(10px,2.4vh - 8px) 0 max(8px,2vh - 6px)}
- .word{font-size:clamp(60px,min(8vw,10vh),112px);margin-bottom:max(6px,1.4vh - 2px)}
- .prob{font-size:clamp(36px,min(3.7vw,5.7vh),54px);margin:2px 0 max(8px,1.6vh)}
- .lede{font-size:min(17px,max(15.5px,2.05vh));line-height:1.45}
- .nums{margin-top:max(12px,3.1vh - 10px)}.nbig{margin-top:max(8px,1.9vh - 4px)}.nbig b{font-size:clamp(48px,min(5.4vw,7.6vh),80px)}
- .nbar{margin:max(10px,1.8vh - 2px) 0 6px}.nrows li{min-height:max(34px,4.6vh)}.nums .srcnote{margin-top:8px}
- .strip{padding-top:max(30px,4vh - 2px)}.scene{padding-top:max(6px,1.3vh)}}
+/* design edit 109 (atomiquest, 8 Dec, first screen fit): on a laptop the first screen is one window tall (the window less the
+   top bar), the playback strip pinned to its foot and always in view; the scene spans from the bar to the strip with no row of
+   its own under it, and resize() scales the gecko to fill it. The caption lies on top of the stage, small, in its bottom-right
+   corner over the ground, on a soft dark backing; resize() keeps the gecko and the fallen ends clear of it. The left column's
+   sizes follow the window's height so it fits above the strip from 680 px tall up; shorter, the page scrolls with the strip
+   still right under the numbers */
+@media(min-width:861px){.hero{min-height:calc(100vh - var(--barh));min-height:calc(100dvh - var(--barh));grid-template-rows:1fr auto}
+ .scene{position:relative;padding-top:max(6px,1.3vh)}.scene .stage{min-height:0}
+ .scene .src{position:absolute;right:8px;bottom:6px;z-index:3;flex-direction:column;flex-wrap:nowrap;align-items:flex-end;gap:4px;max-width:calc(100% - 16px);padding:0;pointer-events:none}
+ .scene .src>*{pointer-events:auto}.scene .src .vg{flex-basis:auto;margin:0}
+ .scene .src>:not([hidden]){padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--bg) 72%,transparent);text-align:right}
+ .scene .src .vg,.scene .src .legend{font-size:13px}
+ .scene .src .attr{min-height:30px;gap:6px;font-size:12px;color:var(--mute)}.scene .src .attr img{height:18px}
+ .side{padding:clamp(8px,2.4vh - 8px,48px) 0 clamp(8px,2vh - 6px,24px)}
+ .word{font-size:clamp(50px,min(8vw,10vh,20vh - 76px),112px);margin-bottom:clamp(6px,1.4vh - 2px,12px)}
+ .prob{font-size:clamp(30px,min(3.7vw,5.6vh,10vh - 33.4px),54px);margin:2px 0 clamp(8px,1.6vh,16px)}
+ .lede{font-size:clamp(15px,2.05vh,17px);line-height:1.42}
+ .nums{margin-top:clamp(10px,3.1vh - 10px,28px)}.nbig{margin-top:clamp(6px,1.9vh - 4px,18px)}.nbig b{font-size:clamp(40px,min(5.4vw,7.4vh,14vh - 50px),80px)}
+ .nbar{margin:clamp(8px,1.8vh - 2px,16px) 0 6px}.nrows li{min-height:clamp(28px,min(4.6vh,9vh - 33.4px),44px)}.nums .srcnote{margin-top:8px}
+ .strip{padding:clamp(24px,4vh - 2px,40px) 0 8px}}
 </style>
 <script>
 /* Vercel Web Analytics and Speed Insights (edit 38.5): page views, named clicks and page speed, cookieless, on Vercel's own hosts alone
@@ -1090,6 +1103,7 @@ let pileY=0,CAP=350,CY=[],cycList=[],pileTop=0,curCyc=0,tailEnd=0,crack=-1,pileK
    on the gecko now, gS and gK: the plane its regrown part grew from (tailNow). Each cycle in CY carries its end (b, cap, K, tl:
    the slot's scales, K to a slot), its twitch (twk) and its ants (an, as: how many carry it off and how long they take, by its
    size; carryPlan). pileL: the heap's left edge. */
+const GROUND_GAP=8,CURL_ZONE=1.6,CURL_PAD=6;
 const TAIL={lie:1.5,lap:.4,rows:3,base:5,ends:7,tip:3,twitch:1,plain:2,notch:2,scatter:150,tries:8,gap:4,heap:1.75,wide:.4,bow:140,curl:{turn:[1.1,2],w:[.05,.11],tight:.15,less:[1,.65,.35,.1]},stand:.25,rush:.5,rushS:2,long:.68,pace:1.8,fast:.6,quick:.2,end:.25,rain:.1,settle:1,still:.25,fall:.4,air:1.25,crack:.3,regrow:.3,queue:.25};
 // KEEP: ends left lying (CARRY.keep, 2 where they are LONG); BAKE: scales are drawn into layers ("baked scales"); SKV: counts the skins laid out
 let KEEP=3,LONG=false,FAST=false,TWT=1,BAKE=false,SKV=0,iK=0,fK=0,SK=0,gK=Infinity,gS=Infinity,SEGL=[],PL=[],TSS=new Float32Array(0),ND=0,WP=1,B0=0,NEND=1,pileL=0,ELB=null,ELL=null,CKB=null,CLIPR=null;
@@ -1228,7 +1242,7 @@ function schedule(){
  const drops=CY.filter(c=>c.drop!==undefined);
  // (how many ants take an end and how long they need, by its size: the throws below go by which ends still lie there)
  for(const c of drops){c.an=Math.max(CARRY.min,Math.min(CARRY.ants,Math.round(c.cap*c.K/CARRY.per)));c.as=Math.max(CARRY.secsMin,Math.min(CARRY.secs,c.an*CARRY.gap))}
- let ground=Math.round(gMaxY+16+HIPW*1.2);
+ let ground=Math.round(gMaxY+GROUND_GAP);
  for(let pass=0;pass<4;pass++){G.ground=ground;let dy=simulateDrops(drops);
   if(dy){ground+=Math.ceil(dy);continue}
   for(const c of drops)for(let q=0;q<M-c.iK;q+=2)for(const sg of [1,-1]){const h=RW[c.iK+q]/2*c.gs*sg,x=c.fx[q]+c.fnx[q]*h,y=c.fy[q]+c.fny[q]*h;for(let i=ib;i<M;i+=2)if(Math.abs(x-BX[i])<RW[i]/2+6)dy=Math.max(dy,BY[i]+RW[i]/2+10-y)}
@@ -1276,12 +1290,17 @@ function simulateDrops(drops){
  // clear, below). Measured for the whole tail as well as for the end that breaks off, so the scene keeps one size in every
  // period, wherever the tail breaks. Asked first: the ends are thrown only once the ground is low enough
  const hang=b=>{const n=M-b;let sw=0,ss=0,hx=0,hy=0;for(let q=0;q<n;q++){const w=RW[b+q];sw+=w;ss+=q*STEP*w;hx+=BX[b+q]*w;hy+=BY[b+q]*w}hx/=sw;hy/=sw;return hy+((n-1)*STEP-ss/sw)*Math.sin(Math.atan2(hy-BY[b],hx-BX[b]))+RW[M-1]/2};
- let low=hang(iB);for(const c of drops)low=Math.max(low,hang(c.iK));low=Math.max(0,low+34-G.ground);if(low)return low;
+ void hang;
  // the ends lie at gs of their size (atomiquest, 8 Dec: the week's ends, nearly the whole tail, lay as long flat slabs
  // and ran nearly the screen's width): where a period's longest end is longer than TAIL.lie hips' widths, every end of it lies
  // that much smaller, so the longest is TAIL.lie hips long and the ends keep their sizes against each other. Every scale
  // shrinks with it, so each whole scale is still one token. A falling end shrinks to it by the time it lands (fallPose)
  {let Lw=0;for(const c of drops)Lw=Math.max(Lw,(M-c.iK-1)*STEP);const gs=Lw>TAIL.lie*HIPW?TAIL.lie*HIPW/Lw:1;for(const c of drops)c.gs=gs}
+ // (design edit 109, atomiquest, 8 Dec: the ends lie at the bottom beside the tail's curl, not below it, so the scene is no taller
+ // than the gecko and the gecko fills the first screen): the curl's band, what the tail takes within CURL_ZONE hips' widths
+ // of its lowest point, which every end keeps out of (CURL_PAD units clear)
+ let bx0=Infinity,bx1=-Infinity;for(let i=ib;i<M;i++)if(BY[i]+RW[i]/2>gMaxY-CURL_ZONE*HIPW){bx0=Math.min(bx0,BX[i]-RW[i]/2);bx1=Math.max(bx1,BX[i]+RW[i]/2)}
+ bx0-=CURL_PAD;bx1+=CURL_PAD;
  // the four ground lines: three quarters of the thickest end's thickness apart, less where the heap would rise over TAIL.heap
  // times the hips' width (each end of a period breaks at its own plane, design edit 17: one set of lines for all of them)
  let W0=0;for(const c of drops)W0=Math.max(W0,RW[c.iK]*c.gs);const sp=Math.max(0,Math.min(.75*W0,(HIPW*TAIL.heap-W0)/3.3));
@@ -1345,7 +1364,10 @@ function simulateDrops(drops){
   // its spin, aimed (a little fast rather than slow) so that it comes down flat on that line (after tf seconds) with its thick end on the
   // side wanted; and its push, to where its centre of weight should come to rest (it slides on for about 0.15 s after it lands)
   const tf=Math.sqrt(2*Math.max(25,gT-wq(Math.round(sc/ST))/2-ry)/2200),w0=(aim-th0)/tf*(.95+.2*r());
-  const go=wide?(side<0?mE+(right?exR:exL)-rx:side>0?G.w-mE-(right?exL:exR)-rx:0):side*near;
+  const eL=right?exR:exL,eR=right?exL:exR,roomL=bx0-4-eL-eR,roomR=G.w-4-bx1-eL-eR;
+  let bs2=side||(roomL>=roomR?-1:1);if((bs2<0?roomL:roomR)<0)bs2=-bs2;
+  const go=(bs2<0?roomL:roomR)>=0?(bs2<0?(4+eL+bx0-eR)/2:(bx1+eL+G.w-4-eR)/2)-rx
+   :wide?(side<0?mE+(right?exR:exL)-rx:side>0?G.w-mE-(right?exL:exR)-rx:0):side*near;
   const run=(vx0,wl=4,wr=G.w-4)=>{let x=rx,y=ry,th=th0,vx=vx0,vy=vy0,w=w0,still=0,t1=-1,clear=0,up=0,upMax=0;const path=[];
    for(let st=0;st<240*4.5;st++){const dt=1/240;vy+=2200*dt;x+=vx*dt;y+=vy*dt;th+=w*dt;const ca=Math.cos(th),sa=Math.sin(th);let pen=0,touch=false,deep=false;
     for(const [bx,by2,br] of ball){const ox2=bx*ca-by2*sa,oy2=bx*sa+by2*ca,px=x+ox2,py=y+oy2;
@@ -1377,6 +1399,8 @@ function simulateDrops(drops){
   const {x,y,th,path,t1,clear,upMax}=R,o={lx,ly,ths,path:Float32Array.from(path),T:path.length/3/60,tL:t1<0?path.length/3/60:t1/240,up:upMax/240};
   // a throw that never swings clear of its line, touches down almost at once, is still moving when it is stopped or comes
   // to rest the other way up (it would stand on its curled tip) is no good
+  // over: where it lies, it covers the curl's band
+  {const ca=Math.cos(th),sa=Math.sin(th);o.over=false;for(let q=0;q<n&&!o.over;q++){const X=x+lx[q]*ca-ly[q]*sa,h=wq(q)/2;if(X+h>bx0&&X-h<bx1)o.over=true}}
   {const z=path.length-3;o.bad=clear!==1||o.tL<.15||Math.hypot(x-path[z],y-path[z+1])+len/2*Math.abs(th-path[z+2])>4||Math.cos(th-aim)<.5}
   // where it lies
   const ca=Math.cos(th),sa=Math.sin(th);o.fx=new Float32Array(n);o.fy=new Float32Array(n);for(let q=0;q<n;q++){o.fx[q]=x+lx[q]*ca-ly[q]*sa;o.fy[q]=y+lx[q]*sa+ly[q]*ca}
@@ -1391,7 +1415,7 @@ function simulateDrops(drops){
   // fewest; one that stands on end for over TAIL.stand seconds after it touches down, before it topples, only if no other will do (qa, 4 Dec). Each is thrown with its whole curl first and, while that covers a scale, with less of it (TAIL.curl.less): a tip
   // curls as far as it has room. A long end keeps to its side and its way round unless another throw covers clearly fewer (by over 3 in 100
   // of an end's scales), and a throw that covers 1 in 100 or fewer will do: the next ends count on finding it there
-  const tol=wide?c.q.length/100:0;let best=null,bc=Infinity;for(let j=0;j<TAIL.tries&&bc>tol;j++)for(const f of TAIL.curl.less){const o=lay(ci,j,f),k=cover(o,ci)+(o.bad?1e6:0)+(o.up>TAIL.stand?1e5:0)+(j>1?3*tol:0);if(k<bc){bc=k;best=o}if(!(k>0))break}
+  const tol=wide?c.q.length/100:0;let best=null,bc=Infinity;for(let j=0;j<TAIL.tries&&bc>tol;j++)for(const f of TAIL.curl.less){const o=lay(ci,j,f),k=cover(o,ci)+(o.bad?1e6:0)+(o.up>TAIL.stand?1e5:0)+(o.over?3e5:0)+(j>1?3*tol:0);if(k<bc){bc=k;best=o}if(!(k>0))break}
   Object.assign(c,best,{cxl,cyl,thc,sc});c.spots=spots(c)}});
  return 0
 }
@@ -1948,7 +1972,7 @@ function build(){
  {const th=angles(BX,BY),kr=new Float32Array(M);for(let i=0;i<M;i++){const a=Math.max(0,i-1),b=Math.min(M-1,i+1);kr[i]=(th[b]-th[a])/((b-a)*STEP)}
   const box=a=>{const o=new Float32Array(M);for(let i=0;i<M;i++){let s=0,c=0;for(let j=Math.max(0,i-4);j<=Math.min(M-1,i+4);j++){s+=a[j];c++}o[i]=s/c}return o};KAP=box(box(kr));HK=new Float32Array(M)}
  // frame the scene around the gecko: the pile lies below the curl
- gMaxY=0;for(let i=0;i<M;i++)gMaxY=Math.max(gMaxY,BY[i]+RW[i]/2);G.ground=Math.round(gMaxY+16+HIPW+6);G.h=G.ground+14;
+ gMaxY=0;for(let i=0;i<M;i++)gMaxY=Math.max(gMaxY,BY[i]+RW[i]/2);G.ground=Math.round(gMaxY+GROUND_GAP);G.h=G.ground+14;
 }
 
 /* ---------- a GPU reset (a fix from atomiquest's PC, 7 Dec) ----------
@@ -2082,10 +2106,16 @@ function zView(){const z=ZM.z;ZM.x=Math.max(0,Math.min(W-W/z,ZM.x));ZM.y=Math.ma
  // (zoomed in, the view moves in whole device pixels, so a pan keeps every leg's picture (legSprite) on its pixel grid and reuses it)
  if(z>1){ox=Math.round(ox*dpr)/dpr;oy=Math.round(oy*dpr)/dpr}
  SE.l=-ZM.x*z;SE.r=(W-ZM.x)*z;SE.t=-ZM.y*z;SE.b=(H-ZM.y)*z;ZF=Math.round(W*.05);pileKey=''}
+let AB=0;const abNow=()=>{const c=document.querySelector('.scene .src');return c&&getComputedStyle(c).position==='absolute'?c.offsetHeight+10:0};
 function resize(){
  SCN.full=true;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.max(1,Math.min(2,devicePixelRatio||1)*DQ);
  for(const c of [cv,bg,pile]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
- KB=Math.min(W/G.w,H/G.h);OXB=(W-G.w*KB)/2;OYB=(H-G.h*KB)/2;zView();
+ // design edit 109 (atomiquest, 8 Dec): on a laptop the caption ("On-chain data powered by" and the lockup) lies on top of the
+ // stage's bottom-right corner, so the gecko keeps clear of a band that tall at the stage's foot (AB, measured: the caption's lines, with a launchpad gecko's name line
+ // when it shows, which vgLine() fits the scene to again)
+ // where the column is too narrow for the gecko to reach both ends (2,560 wide), it stands on the ground, the slack above it
+ AB=abNow();
+ KB=Math.min(W/G.w,(H-AB)/G.h);OXB=(W-G.w*KB)/2;OYB=(H-AB-G.h*KB)/(AB?1:2);zView();
  if(DROPS.length)carryPlan();paintBg();tailNow();pose();if(typeof marks==='function'&&slider)marks();cutRead();
 }
 // after a GPU reset (gpuRedraw): the scene's pictures on the GPU are made again exactly as they were: each leg's picture from
@@ -5419,7 +5449,7 @@ function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another 
 // (vgb). Design edit 83 (atomiquest, 7 Dec): the visit gecko's line (edits 58 and 66) is gone; its name is in the scene's
 // accessible name (vgAria), and a wallet's gecko is named where it was (the wallet check's line)
 function vgLine(){const lv=MODE!=='wallet'&&LPV&&MORPH&&MORPH.lp;$('#vg').hidden=!lv;
- $("#vgn").textContent=lv?`${MORPH.plain}. `:'';$('#vgb').hidden=!lv;
+ $("#vgn").textContent=lv?`${MORPH.plain}. `:'';$('#vgb').hidden=!lv;if(W&&abNow()!==AB)resize();
  // the legend's swatches sit on this gecko's skin (a wallet's view keeps them as they were; a launchpad's gecko, its skin at the hips)
  const lg=$('#stat').style,sk=lv?MORPH.hip:MODE!=='wallet'&&VISIT_MORPH?VISIT_MORPH.cols:null;
  if(sk){lg.setProperty('--skin',sk[1]);lg.setProperty('--fresh',lv?freshOf(sk[1],{cols:sk}):freshOf(sk[1],VISIT_MORPH))}else{lg.removeProperty('--skin');lg.removeProperty('--fresh')}}
