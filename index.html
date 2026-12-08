@@ -355,7 +355,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .how details>p{margin:0 0 18px 23px;max-width:72ch;color:var(--mute);font-size:15px}
 /* morning list, 8 Dec (judge review #4, pick 7): three plain lines above the folds, for a reader who opens none of them */
 .hin{max-width:72ch;margin:4px 0 0;font-size:16px;line-height:1.45;color:var(--ink)}.hin p{margin:0 0 6px}.hin .hinh{margin:0 0 2px;font-weight:600}
-.how details>p a{color:var(--skin2);overflow-wrap:anywhere}.how code{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.how details>p a,.hmore a{color:var(--skin2);overflow-wrap:anywhere}.hmore{margin:20px 0 0;max-width:72ch;font-size:15px;color:var(--mute)}.how code{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
 .attr{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px;text-decoration:none}
 .f1ra{font-size:13px;color:var(--mute)}.attr img{width:auto;height:24px;flex:none}
 .attr:hover span,.attr:focus-visible span{text-decoration:underline}
@@ -628,26 +628,19 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <p class="msrc"><a class="hlink" href="#hw-survival">How we count</a><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
 </section>
-<!-- How we count (design edit 21): every rule and caveat once, a fold each, closed on load; a "How we count" link elsewhere opens its fold -->
+<!-- How we count (design edit 21; short since design edit 106, atomiquest, 8 Dec): In short, then six folds of about 80 words, closed on load; a "How we count" link elsewhere opens its fold. The full method is docs/METHOD.md -->
 <section class="band how" id="how" aria-labelledby="howh">
  <h2 id="howh">How we count</h2>
  <div class="hin" id="hin" hidden><p class="hinh">In short</p><p id="hin1"></p><p id="hin2"></p><p id="hin3"></p></div>
  <div class="folds">
   <details id="hw-gecko"><summary>Why a gecko</summary><p>A gecko can drop its tail to escape. The tail snaps at built-in weak points, keeps wriggling to fool the hunter, and grows back shorter. Launchpad tokens go the same way: most drop off within a day, some keep twitching with small trades after they fall, and new ones grow every hour.</p></details>
+  <details id="hw-trading"><summary>Still trading</summary><p id="how2">This preview uses sample data, not real launches.</p></details>
   <details id="hw-launches"><summary>Which launches</summary><p id="how1">This preview uses sample data, not real launches.</p></details>
-  <details id="hw-trading"><summary>Still trading</summary><p id="how2"></p></details>
-  <details id="how2b" hidden><summary>When a read fails</summary><p id="how2f"></p></details>
-  <details id="howl" hidden><summary>Under a looser rule</summary><p id="howlt"></p></details>
-  <details id="hw-dropped"><summary>Dropped off and loosening</summary><p id="how3"></p></details>
-  <details id="howk" hidden><summary>Liquidity at the 24-hour mark</summary><p id="howkt"></p></details>
-  <details id="hw-survival"><summary>Survival by launchpad</summary><p id="how4"></p><p id="how4n" hidden></p></details>
-  <details id="howm" hidden><summary id="howmh">A month later</summary><p id="howmt"></p></details>
-  <details id="hw-wallet"><summary>Your wallet</summary><p>A lookup finds the tokens a wallet has traded with CoinGecko's <code>/onchain/wallets/{address}/pnl</code> (the token list only, never a profit figure) or <code>/onchain/networks/solana/wallets/{address}/trades</code>, and the tokens it holds from Solana RPC (<code>getTokenAccountsByOwner</code>). Each token is then checked with <code>/onchain/networks/solana/tokens/multi</code> and its 4-hour <code>/onchain/networks/solana/tokens/{address}/ohlcv</code> candles, under the same rule as the gecko above.<span id="howwm" hidden> The test of liquidity at the 24-hour mark is for the launches SHED follows only, so the wallet comparison leaves it out on both sides.</span> The SOL in a wallet's stopped token accounts is read from Solana RPC, and its dollar value uses CoinGecko's <code>/simple/price</code>. A token's address in the same box is told apart on Solana (<code>getAccountInfo</code>: a mint account is a token) and judged live by the same rule, from <code>tokens/multi</code>, the pools CoinGecko lists for it (<code>/onchain/networks/solana/tokens/{address}/pools</code>), its candles and, if it trades now, its token info for the warning signs. Its card names its launchpad, or says it is not a launchpad launch SHED covers, and one line under it counts what became of the launches SHED followed on the same launchpad in the period shown (for a token from no such launchpad, of every launch SHED followed).</p></details>
-  <details id="howw" hidden><summary>Warning signs</summary><p id="howwt"></p></details>
-  <details id="howc" hidden><summary>All of Pump.fun</summary><p id="howct"></p><p id="howcr" hidden></p></details>
-  <details id="hw-data"><summary>The data</summary><p>The page reads four files, and you can open them just as it does: <a href="data/snapshot.json">data/snapshot.json</a>, the launches SHED follows and their survival as of the last data run; <a href="data/census.json">data/census.json</a>, the Pump.fun census, one dated run; <a href="data/sample-30day-summary.json">data/sample-30day-summary.json</a>, the October week, one dated sample; and <a href="data/coverage.json">data/coverage.json</a>, one day's count of new pools on each launchpad, which sets the order of the rows. They are written from CoinGecko's API, and the first three also from SHED's own reads on Solana, by the scripts in the public repo, <a href="https://github.com/atomiquest/shed">github.com/atomiquest/shed</a>, whose history keeps every earlier version of each file. <a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">On-chain data powered by GeckoTerminal</a>.</p></details>
-  <details id="hw-labels"><summary>Whose labels</summary><p>"Still trading", "dropped off", "<span id="nvlab">never really traded</span>", "too young to tell" (under a day old, not yet judged), "liquidity unknown", "trading now" (those two together), warning signs, loosening ("about to stop") and the wallet comparison are SHED's own labels, worked out from <span id="wlfrom">CoinGecko data</span>. They are not CoinGecko fields. A liquidity figure marked "SHED's read on Solana" on a card, or "read on Solana by SHED" in a wallet's list, is SHED's own reading of a pool's accounts on Solana, not a CoinGecko figure; one marked "CoinGecko" is CoinGecko's figure for the token's main pool.</p></details>
+  <details id="hw-survival"><summary>Survival by launchpad</summary><p id="how4">This preview uses sample data, not real launches.</p></details>
+  <details id="hw-signs"><summary>Warning signs</summary><p id="how5">This preview uses sample data, not real launches.</p></details>
+  <details id="hw-wallet"><summary>Your wallet and the data</summary><p>A wallet lookup is read-only: SHED never asks you to sign. It finds the tokens a wallet traded (CoinGecko's <code>/onchain/wallets/{address}/pnl</code>, the token list only) or holds (Solana RPC), and judges each by the same rule as the gecko. The page's data comes from CoinGecko's API and SHED's reads on Solana. <a href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral">On-chain data powered by GeckoTerminal</a>. "Still trading", "dropped off", warning signs and the rest are SHED's labels, not CoinGecko's. SHED describes what happened and gives no advice.</p></details>
  </div>
+ <p class="hmore">The full method, with every number and edge case: <a href="https://github.com/atomiquest/shed/blob/main/docs/METHOD.md">docs/METHOD.md on GitHub</a></p>
 </section>
 <!-- "Built with" (design edit 21): the endpoints and Solana reads the README's "How CoinGecko API is used" and "How Solana is used" list -->
 <footer class="band foot" id="built" aria-labelledby="bwh">
@@ -3399,21 +3392,6 @@ const RC=LIVE&&snap.rule_check,rcK=(a,b)=>id=>{const k=RC&&RC[a],n=RC&&RC[b];ret
 const MKR=LIVE&&snap.rules&&snap.rules.liquidity_at_mark&&RC&&RC.day_mark&&RC.day_mark.all?RC:null;
 function markCounts(w){if(!MKR)return null;const b=w===7?MKR.week_mark&&MKR.week_mark.all:RTON?MKR.day_mark.rt&&MKR.day_mark.rt.all:MKR.day_mark.all;
  return b&&['trading','tested','passed','failed','unknown','pending','exact','upper','lasted','judged'].every(k=>Number.isFinite(b[k]))?b:null}
-// one or two sentences: the test, and how it stands on this snapshot
-function markLine(w){const b=markCounts(w);if(!b)return '';const bar=`$${fmt(snap.rules.alive_reserve_usd)}`,m=w===7?'7-day':'24-hour',span=w===7?'a week':'a day',who=w===7?'':RTON?' day-one':'';
- const head=` A launch counts as lasting ${span} only if its pools also held ${bar} at its ${m} mark, which SHED reads on Solana itself.`;
- // the 24-hour mark finding counts by trading alone (dayMark's N), so it also holds the launches read under the bar earlier in their
- // first day (early), never tested at the mark: the fold names both, so "kept trading for a day" is one figure on the page
- const dm=w===1?dayMark():null,early=dm&&dm.early>0?dm.early:0,lead=early?`${head} Of the ${fmt(dm.N)}${who} ${dm.N===1?'launch':'launches'} that kept trading for ${span} by trading alone, `:'';
- if(early&&!b.trading)return `${lead}${dm.N===1?'it was':`all ${fmt(dm.N)} were`} read under ${bar} earlier in their first day.`;
- if(!b.trading)return `${head} No${who} launch has traded for ${span} yet.`;
- const parts=[`${b.passed?fmt(b.passed):'none'} passed`,`${b.failed?fmt(b.failed):'none'} failed`,...(b.unknown?[`${fmt(b.unknown)} could not be checked`]:[])],
-  one=b.passed?'it passed':b.failed?'it failed':'it could not be checked',pl=parts.length>2?`${parts[0]}, ${parts[1]} and ${parts[2]}`:parts.join(' and '),
-  tl=b.tested?`${b.tested===b.trading&&b.tested>1?'all ':''}${fmt(b.tested)} ${b.tested===1?`has been tested: ${one}`:`have been tested: ${pl}`}`:'none has been tested yet';
- const wait=b.pending?`; ${fmt(b.pending)} ${b.pending===1?'waits':'wait'} for a later refresh`:'';
- const still=b.unknown||b.pending?` ${b.unknown&&b.pending?'Those not checked and those waiting count':b.unknown?(b.unknown===1?'The one not checked counts':'Those not checked count'):(b.pending===1?'The one waiting counts':'Those waiting count')} as lasting, as before the test.`:'';
- if(early)return `${lead}${fmt(early)} ${early===1?'was':'were'} read under ${bar} earlier in their first day; ${b.tested===b.trading?`the other ${fmt(b.trading)} ${b.trading===1?`was tested: ${one}`:`were tested: ${pl}`}`:`of the other ${fmt(b.trading)}, ${tl}`}${wait}.${still}`;
- return `${head} Of the ${fmt(b.trading)}${who} ${b.trading===1?'launch':'launches'} that traded for ${span}, ${tl}${wait}.${still}`}
 const wilson=(k,n)=>{const z=1.959964,p=k/n,z2=z*z,den=1+z2/n,c=(p+z2/(2*n))/den,h=z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/den;return[Math.max(0,c-h),Math.min(1,c+h)]},
  pc1=v=>{const x=v*100;return x===0?'0':x<.05?'under 0.1':x.toFixed(1)},rng1=(k,n,k0=k)=>{const lo=wilson(k0,n)[0],hi=wilson(k,n)[1],dn=Math.floor(lo*1000+1e-9)/10,up=Math.ceil(hi*1000-1e-9)/10;return dn===0?`likely under ${up.toFixed(1)}%`:`likely ${dn.toFixed(1)}–${up.toFixed(1)}%`};
 const rowsH=LP.filter(l=>toks.some(t=>t.lp===l)).map(l=>{const list=FAIR.filter(t=>t.lp===l),sub=a=>a<7?list.filter(D1):a>=30?list.filter(F1):list,c=STEPS.filter(a=>survN(sub(a),a)[1]>0).map(a=>[a,surv(sub(a),a)]),kn=rcN(l.id)||survN(H1?list.filter(D1):list,HZ),km=MONTH?rcM(l.id)||survN(list.filter(F1),30):null;S7[l.id]=kn[1]?kn[0]/kn[1]:0;S30[l.id]=km?(km[1]?km[0]/km[1]:0):null;return{l,n:toks.filter(t=>t.lp===l).length,j:kn[1],c,w:S7[l.id],m:S30[l.id],kn,km}});
@@ -5164,167 +5142,35 @@ function howShort(){if(!LIVE||!snap.rules)return;
  $('#hin3').textContent=`It doesn't claim to see every launch, or that a token still trading will keep trading. "Still trading", "dropped off" and the rest are SHED's labels, not CoinGecko's.`;
  $('#hin').hidden=false}
 function ruleShort(){const ru=snap.rules||{};return ru.volume_24h_usd!=null?`${ru.liquidity_onchain_scope==='volume_24h_usd'&&ru.liquidity_onchain?'one of its pools':'its main pool'} holds at least $${fmt(ru.alive_reserve_usd)}${Array.isArray(ru.liquidity_onchain_curves)&&ru.liquidity_onchain_curves.length&&ru.liquidity_onchain_curve_factor===1?" (on a launchpad's curve, only what buyers paid in counts)":''} and at least $${fmt(ru.volume_24h_usd)} traded in the last 24 hours`:`its main pool holds at least $${fmt(ru.alive_reserve_usd??1000)} and it traded at least $${fmt(ru.active_volume_usd??1000)} in a 4-hour window in the last 24 hours`}
-/* "How we count", day one within 4 hours of the 24-hour line (atomiquest, 4 Dec: state the margin, counted in code, no rule
-   change; data-analyst). Drop-offs are dated on 4-hour candles, so a launch that dropped off between 24 and 28 hours after
-   launch lasted a day by less than the clock's own margin. Counted over the launches the day-one rows count, as rule_check
-   counts lasted_day_rt: every launch in the snapshot at least a day old (L <= window - 1), only rt 1 where the snapshot marks
-   random-time picks. k: lasted a day (D null, or D - L over 1 day, and not failed at its 24-hour mark, m1 0). near: of those, dropped off with D - L under 28 hours.
-   young: of those, still trading and under 28 hours old; it lasted a day but can't have passed 28 hours yet, so it is named
-   apart and never counted in near. Nothing is printed unless every launchpad's k equals its row's count, so the sentence
-   always adds up with the rows a visitor sees. The launchpad is named only when one holds more of them than any other */
-function dayMargin(){if(!LIVE||!H1)return '';const M4=1+4/24,by=new Map();let k=0,near=0,young=0;
- for(const x of snap.tokens){if(!LPM[x.lp]||!(x.L>=0&&x.L<=WD0-1)||!(FS||x.f||x.L>=WD0-14)||(RTON&&x.rt!==1))continue;
-  const life=x.D==null?Infinity:+x.D-+x.L;if(!(life>1)||x.m1===0)continue;
-  const b=by.get(x.lp)||[0,0];by.set(x.lp,b);b[0]++;k++;
-  if(life<M4){b[1]++;near++}else if(life===Infinity&&WD0-x.L<M4)young++}
- if(rowsH.some(r=>!r.kn||r.kn[0]!==(by.get(r.l.id)||[0])[0])||rowsH.reduce((s,r)=>s+r.kn[0],0)!==k)return '';
- const S=` A launch lasted a day if it was still trading 24 hours after launch${MKR?` and its pools held $${fmt(snap.rules.alive_reserve_usd)} at that mark`:''}, and drop-off times are good to about 4 hours.`,
-  SPAN='dropped off between 24 and 28 hours after launch, within that margin',YOUNG='still trading and under 28 hours old, so not yet clear of that margin';
- if(!k)return `${S} No launch in the rows has lasted a day, so none is within that margin.`;
- if(k===1)return `${S} The one launch the rows count as lasting a day ${near?SPAN:young?`is ${YOUNG}`:'got past 28 hours, clear of that margin'}.`;
- const top=[...by].filter(([,b])=>b[1]).sort((a,b)=>b[1][1]-a[1][1]),lead=top.length&&(top.length<2||top[0][1][1]>top[1][1][1])?top[0]:null,
-  where=!lead?'':near===1?`, on ${LPM[lead[0]].name}`:lead[1][1]===near?`, every one on ${LPM[lead[0]].name}`:`, ${fmt(lead[1][1])} of them on ${LPM[lead[0]].name}`;
- return `${S} Of the ${fmt(k)} launches the rows count as lasting a day, ${!near?'none':near===k?`all ${fmt(k)}`:fmt(near)} ${SPAN}${where}.${young?` Of ${near?'the rest':'them'}, ${fmt(young)} ${young===1?'is':'are'} ${YOUNG}.`:''}`}
-// "How we count", launches under a day old that haven't reached the bar (judge fix 3): not judged until a day old, counted apart
-function howNy(){const n=ALL.filter(t=>t.ny).length,v=snap.rules&&snap.rules.volume_24h_usd;if(v==null)return '';
- return ` A launch under a day old whose trading hasn't reached $${fmt(v)} yet, and that no refresh counted as still trading, has had less than 24 hours to get there, so it is too early to judge by the rule: SHED counts it as "too young to tell", apart from dropped off and still trading, and in no survival figure until it is a day old (${n?`${fmt(n)} now`:'none now'}).`}
-// "How we count": the method behind every figure, with the endpoint names (the wallet part is plain HTML)
-// the running sentence's two counts, named once (pick 3, 5 Dec): no figure, the same words in every branch
-const MIDRUN=' While the gecko plays back, the sentence that counts along calls red scales "still trading" and pale ones still on its back "about to stop", though by the rule those still trade until they drop off.';
-function howNote(){
- if(!LIVE){
-  codeText($('#how1'),['This preview uses sample data, not real launches. Live, SHED reads the newest pools on each launchpad from ',EP.mega,', sorted by pool creation time, and follows each launch from then on.']);
-  codeText($('#how2'),['Live, a token counts as still trading if its main pool holds enough liquidity and enough of the token traded in the last 24 hours, both read from ',EP.multi,'; the thresholds come with the live data.']);
-  codeText($('#how3'),['Live, a token dropped off at the end of the last 4-hour candle that closed a day of enough trading, read from ',EP.ohlcv,'. Shortly before that its scale turns pale (loosening).'+MIDRUN])}
- else{const ru=snap.rules||{},lo=snap.loosening||{},nf=ALL.filter(t=>t.fk===1).length,nb=ALL.length-nf,uk=ALL.filter(t=>t.unk&&!Number.isFinite(t.D)&&!t.ny).length;
-  // item 0c.2 (storyteller, 4 Dec): say it's a sample, and why; every figure from the snapshot and the October summary
-  const e=pfEst(),ow=SS30&&SS30.window,d1=ow&&dayOf(ow.from),d2=ow&&dayOf(Date.parse(ow.to)-1),sp=ow&&(d1.split(' ')[1]===d2.split(' ')[1]?`${d1.split(' ')[0]} to ${d2}`:`${d1} to ${d2}`),nx=ALL.filter(t=>!t.rt).length,
-   // how late in their hour the launches picked as the newest of their hour were made (edit 78: from the line under the timeline).
-   // A launch time is kept to 0.0001 day (4.32 s), so one that reads under 4.32 s into an hour is counted at the end of the hour before:
-   // a newest-of-hour pick (data-analyst, 7 Dec: none of them launched in an hour's first 5 seconds by the registry's exact times, and
-   // so read the shares match the exact ones to the whole percent, 84% and 57% of 463 on the 7 Dec, 17:18 UTC snapshot). The last
-   // minute too (decision 15, 8 Dec): 131 read so against 130 by the exact times, 28% either way, on the 8 Dec, 01:58 UTC snapshot
-   lateIn=m=>ALL.filter(t=>{if(t.rt)return false;const q=((T00+Math.round(t.L*1e4)*8640)%36e5+36e5)%36e5;return q<4320||q>=m*6e4}).length,top=[...VOL].sort((a,b)=>b[1]-a[1])[0];
-  codeText($('#how1'),FS?[`SHED follows a sample of launches, not every launch. On each launchpad, for every hour (UTC), it picks up to ${fmt(FS.per_launchpad_per_hour)} ${RTON?'launches at random times':"of the hour's newest launches"} from `,EP.mega,` and re-checks each on every data refresh.${FS.hours_before_rate>0&&FS.per_launchpad_per_hour_from?` Hours before ${wkHour(Date.parse(FS.per_launchpad_per_hour_from))} hold up to ${fmt(FS.per_launchpad_per_hour_before)}.`:''}${e&&ow?` Why a sample: Pump.fun alone made ${e} launches from ${sp}, too many to follow one by one.`:''} Every launchpad has the same hourly cap${top&&top[0]==='pump-fun'?", a far smaller share of Pump.fun's launches than of the others'":''}. So a count across launchpads describes the launches SHED followed, not all launches on Solana; each launchpad's own row is fair for that launchpad. Every launch here was still listed by CoinGecko when SHED first saw it: ${fmt(nf)} followed from birth since ${dayOf(snap.followed_since)}${nb?` and ${fmt(nb)} picked up when under ${fmt(FS.backfill_days)} days old, launched ${dayOf(snap.backfill_from)} to ${dayOf(snap.backfill_to)}`:''}${SAMPLED>N0?`, of which the page shows an even ${fmt(N0)}`:''}.${RTON&&nx&&FS.random_time_from?` ${ALL.length-nx?`${fmt(ALL.length-nx)} of them ${ALL.length-nx===1?'was':'were'} picked at a random time in their hour; the other ${fmt(nx)}`:'All of them'} ${nx===1?'was':'were'} picked as the newest of their hour, before random-time picking began on ${dayOf(Date.parse(FS.random_time_from))}${nx>1?`: ${pct(lateIn(30),nx)} of those launched in the second half of their hour, ${pct(lateIn(50),nx)} in its last 10 minutes and ${pct(lateIn(59),nx)} in its last minute`:''}.`:''} Older launches are left out: CoinGecko's listings start dropping dead pools after about a week, so an older sample would flatter survival. Live CoinGecko API data as of ${asOf}.`]
-   :['SHED reads launches on each launchpad from ',EP.mega,`, sorted by pool creation time. Survival uses only launches from the last 14 days plus every launch SHED has followed from birth since ${dayOf(snap.followed_since||snap.generated_at)}: older launches are left out because dead pools drop out of the listings, which would flatter the numbers.${SAMPLED>N0?` The scene and the figures use an even ${fmt(N0)} of the ${fmt(SAMPLED)} launches sampled, spread across launch dates.`:''} Live CoinGecko API data as of ${asOf}.`]);
-  // the liquidity part of the rule, as codeText parts: a snapshot made before the read on Solana (no rules.liquidity_onchain)
-  // counts a figure under the threshold as unknown; one made with it says what SHED read (howChain)
-  // one made with rules.liquidity_onchain_scope 'volume_24h_usd' (4 Dec, answer 2) read every token at the trading bar: howChainAll
-  const allBar=ru.liquidity_onchain_scope==='volume_24h_usd'&&!!ru.liquidity_onchain&&ru.volume_24h_usd!=null;
-  const lqp=ru.liquidity_unknown_below_usd==null?['']:!ru.liquidity_onchain?[` Where CoinGecko reports under $${fmt(ru.liquidity_unknown_below_usd)} for that pool, the data shown counts the token's liquidity as unknown and judges it by trading alone; ${uk?`${fmt(uk)} such ${uk===1?'token is':'tokens are'} trading now, counted apart from "still trading"`:'none is trading now'}.`]
-   :[` Where CoinGecko reports $${fmt(ru.liquidity_unknown_below_usd)} or more for that pool, its figure is used as it is and not checked on Solana. Where it reports less for a token that meets the trading bar, SHED reads the token's pools on Solana itself (RPC `,EP.accts,...howChain(ru,uk)];
-  if(allBar)howChainAll(ru);else{$('#how2b').hidden=true;
-  codeText($('#how2'),ru.volume_24h_usd!=null?[`A token counts as still trading if its main pool (its pool with the most liquidity on CoinGecko) holds at least $${fmt(ru.alive_reserve_usd)} and at least $${fmt(ru.volume_24h_usd)} of the token traded, across all its pools on Solana (as GeckoTerminal counts it; CoinGecko's coin page adds the token's other markets), in the last 24 hours${ru.h24_max_over_candles?` (CoinGecko's 24-hour figure, or the sum of its 4-hour candles where that figure is more than ${ru.h24_max_over_candles} times what the candles show)`:''}. Liquidity and 24-hour trading come from `,EP.multi,`.${lqp[0]}`,...lqp.slice(1)]
-   :[`A token counts as still trading if ${ruleShort()}. Liquidity comes from `,EP.multi,'.']);}
-  codeText($('#how3'),[ru.volume_24h_usd!=null?`Otherwise a token dropped off at the end of the last 4-hour candle that closed 24 hours with $${fmt(ru.volume_24h_usd)} of trading (one hour after launch if none did, once the launch is a day old).${howDate(ru)}${howNy()} The candles come from `:'Otherwise a token dropped off at the end of its last 4-hour candle with that much trading. The candles come from ',EP.ohlcv,
-   `, so times are good to about 4 hours.${ru.history_from?" Where a launch has more than one pool, each pool's own candles are added, the same pools on every refresh, and a drop-off is never dated before the last refresh that counted the token as still trading"+(ru.drop_off_chain?", unless SHED's reading on Solana dates it earlier":'')+'.':''}${lo.share_of_peak!=null&&lo.min_candle_usd!=null?` Its scale turns pale (loosening) from the end of its last 4-hour candle with at least $${fmt(lo.min_candle_usd)} traded and at least ${fmt(Math.round(lo.share_of_peak*100))}% of its busiest candle, and falls into the tail when it drops off.`:' Shortly before it drops off its scale turns pale (loosening), then falls into the tail.'}${MIDRUN}`])}
- $('#how4').textContent=`Each row is a launchpad as CoinGecko lists it, ${FS?`with up to ${fmt(FS.per_launchpad_per_hour)} launches an hour sampled from each`:'each sampled the same way'} and followed the same way.${H1&&RTON?` Day-one figures count only launches sampled at a random time in their hour${FS.random_time_from?` (from ${dayOf(Date.parse(FS.random_time_from))}; earlier hours were sampled again the same way where they were under ${fmt(FS.backfill_days)} days old)`:''}${MV?`, as "${MLAB}" samples a whole week at random`:''}. Before that, SHED took the newest launches of each hour, which made day one look better than it was; those launches still count in every other figure.${rtFirst()!=null?` The first launch picked at a random time is from ${dayOf(T00+rtFirst()*DAYMS)}, so the day-one row starts there.`:''}`:''}${dayMargin()}${BYVOL&&COV.day_measured?` Rows run from the launchpad with the most new pools on CoinGecko in one day (${dayOf(COV.day_measured.from)} to ${dayOf(COV.day_measured.to)}) to the fewest, never by survival.`:''}${LIVE?` The line under the rows says one launchpad clearly beats another only where the two differ at the 5% level (compared in pairs by Fisher's exact test, Holm-corrected across ${ROWPAIRS.length&&ROWPAIRS.every(n=>n===ROWPAIRS[0])?`the ${fmt(ROWPAIRS[0])} pairs${ROWPAIRS.length>1?' in each column':''}`:"each column's pairs"})${rowsH.some(r=>r.knl&&r.knl[0]<r.kn[0]||r.kml&&r.kml[0]<r.km[0])?', both with the launches not checked at the mark (or not read yet) counted as lasting and with them counted as failed':''}.`:''}${LIVE?" There is no survival rate for all launchpads together: Pump.fun makes most launches, but SHED follows no more of its launches an hour than of the others', so one rate would mostly count the smaller launchpads. The counts beside the gecko add the launchpads up, so they describe the launches SHED followed and nothing wider.":''}${!LIVE?'':H1?` Week-one figures wait until every launchpad has ${fmt(WEEK_MIN)} launches at least a week old${WK.at===null?'':WK.est?`, about ${dayOf(WK.at)} at the current sampling rate`:`: the launches sampled so far get there by ${wkHour(WK.at)}${WK.last?` (${WK.last.name} last)`:''}, and the rows switch at the next data refresh`}. With none lasting a week, ${fmt(WEEK_MIN)} launches give a 95% range of up to ${upTo(WEEK_MIN)}%, about as narrow as the day-one ranges; ${fmt(WEEK_MIN/2)} would give up to ${upTo(WEEK_MIN/2)}%.`:` Week-one figures started once every launchpad had ${fmt(WEEK_MIN)} launches at least a week old, and count every launch${RTON?', also those picked at the end of their hour: the 4-hour candle edge only shifts which 24 hours count as the first day':''}.`}${!MONTH&&MONTH_FROM?` 30-day figures for these launches start on ${dayOf(MONTH_FROM)}, when the first ones followed from birth are 30 days old${MV?`; until then, "${MLAB}" shows an earlier week`:''}.`:''}${H1&&!RTON&&MV?` The day-one figures come from the newest launches of each hour and run high: when an hour ends on a 4-hour candle boundary, a launch's first-hour trading counts toward its first day. "${MLAB}" picks launches at random across a whole week.`:''}`}
-// "How we count", liquidity at the 24-hour mark (data-analyst, 4 Dec, answer 1): the test, its counts and how exact the
-// readings are, every figure from the snapshot (rule_check.day_mark, week_mark); hidden for a snapshot made before it
-function howMark(){const el=$('#howk');if(!MKR){el.hidden=true;return}const b=markCounts(1),w=markCounts(7),N=Number.isFinite;if(!b){el.hidden=true;return}
- const read=b.passed+b.failed,ex=read&&N(b.exact)&&N(b.upper)&&b.exact+b.upper===read?` Of the ${fmt(read)} ${read===1?'reading':'readings'} with a verdict, ${b.exact===read?(read===1?'it is exact':'all are exact'):`${b.exact?fmt(b.exact):'none'} ${b.exact===1?'is':'are'} exact and ${fmt(b.upper)} ${b.upper===1?'is an upper bound':'are upper bounds'} (a pool's vault also holds fees not yet collected), so a launch passed on an upper bound may have held a little less`}.`:'';
- $('#howwm').hidden=false;codeText($('#howkt'),[`${markLine(1).trim()} The reading is the same figure as the live one, rebuilt as it stood at the mark: for each of the launch's pools, the balance left by the last Solana transaction at or before the mark (RPC `,'getSignaturesForAddress',' and ','getTransaction',`), the quote token priced for that hour by CoinGecko (SOL, USDC and USDT from `,'/coins/{id}/market_chart/range',`, any other from `,'/onchain/networks/solana/tokens/{address}/ohlcv/hour',` or its top pools' candles), and the largest pool counts.${ex} A launch could not be checked when its pools can't all be read after three refreshes (a pool type SHED doesn't decode, no price at the mark); one whose read failed on Solana RPC, or whose price could not be asked, waits and is read again.${(b.unknown||b.pending)&&Number.isFinite(b.lasted_if_unknown_failed)?` Counting those${b.pending?' and the ones waiting':''} as failed instead, ${fmt(b.lasted_if_unknown_failed)} of the ${fmt(b.judged)}${RTON?' day-one':''} ${b.judged===1?'launch':'launches'} judged lasted a day, not ${fmt(b.lasted)}; each launchpad row gives both counts where they differ.`:''}${w&&w.trading?markLine(7):''} Launches that failed are not removed: they did not last to that mark, even if they trade again later, and their drop-off is dated from Solana as above. The test, the reading and the labels are SHED's, not CoinGecko's.`]);
- el.hidden=false}
+// "How we count" (design edit 106, atomiquest, 8 Dec): short on the page, five folds of about 80 words (storyteller), every
+// figure from the snapshot, the October summary and the census; the full method, with what these folds said until 8 Dec, is
+// docs/METHOD.md. Sample data keeps the folds' one-line note
+function howNote(){if(!LIVE)return;const ru=snap.rules||{},N=Number.isFinite,list=a=>a.length>1?`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:a.join('');
+ // Still trading: the rule, read on Solana, what happens when a read fails
+ if(ru.volume_24h_usd!=null&&ru.alive_reserve_usd!=null)codeText($('#how2'),[`A token counts as still trading if one of its pools holds at least $${fmt(ru.alive_reserve_usd)} and at least $${fmt(ru.volume_24h_usd)} of it traded in the last 24 hours (`,EP.multi,`).${ru.liquidity_onchain?` CoinGecko's liquidity figure can stay high after a pool is emptied, so SHED reads the pools on Solana (`:''}`,...(ru.liquidity_onchain?[EP.accts,`); on a launchpad's curve, only what buyers paid in counts. When a read fails, SHED's last reading or CoinGecko's figure can fail a token but never pass it; otherwise it is "trading, liquidity unknown", counted apart.`]:[''])]);
+ // Which launches: the sample, followed from their first days, why old launches are left out
+ const e=pfEst(),ow=SS30&&SS30.window,d1=ow&&dayOf(ow.from),d2=ow&&dayOf(Date.parse(ow.to)-1),sp=ow&&(d1.split(' ')[1]===d2.split(' ')[1]?`${d1.split(' ')[0]} to ${d2}`:`${d1} to ${d2}`),
+  nf=ALL.filter(t=>t.fk===1).length,nb=ALL.length-nf;
+ if(FS)codeText($('#how1'),[`SHED follows a sample, not every launch: on each launchpad, up to ${fmt(FS.per_launchpad_per_hour)} launches an hour from `,EP.mega,`, picked without looking at how they did.${e&&ow?` Pump.fun alone made ${e} launches from ${sp}, too many to follow one by one.`:''} ${fmt(nf)} ${nf===1?'was':'were'} followed from birth since ${dayOf(snap.followed_since)}${nb&&N(FS.backfill_days)?`, and ${fmt(nb)} picked up when under ${fmt(FS.backfill_days)} days old`:''}. Older launches are left out: CoinGecko's listings start dropping dead pools after about a week, which would flatter survival.`]);
+ // Survival by launchpad: shares and ranges, week one, the October week
+ {const ws=!H1?` Week-one figures began once every launchpad had ${fmt(WEEK_MIN)} launches at least a week old.`:` Week-one figures start once every launchpad has ${fmt(WEEK_MIN)} launches at least a week old.`,
+   mo=!MONTH&&MONTH_FROM?` 30-day figures start no earlier than ${dayOf(MONTH_FROM)}${MV&&sp?`; until then, "${MLAB}" shows launches from ${sp}, judged by trading alone: not comparable with the launches SHED follows`:''}.`:'';
+  $('#how4').textContent=`Launchpads are named as CoinGecko lists them, sampled alike${BYVOL&&COV.day_measured?' and ordered by new pools on CoinGecko in one day, never by survival':''}. "Likely" gives the 95% range where the true share very likely falls.${ws}${mo}`}
+ // Warning signs: what they are; the recheck sentence (#hwrc) comes with the census (censusLine), its result with recheckLine
+ if(WS){const th=WS.thresholds||{},sg=[N(th.vol_liq_over)&&`trading over ${fmt(th.vol_liq_over)} times its main pool's liquidity in a day`,N(th.trades_per_trader_over)&&'many trades for each trader',
+   N(th.holders_under)&&`fewer than ${fmt(th.holders_under)} holders`,`or a mint or freeze authority still set${WS.authority_read?', or transfers someone can tax, block or take':''}`].filter(Boolean),wd=n=>['','one','two','three','four','five'][n]||fmt(n);
+  const p=$('#how5'),sp2=document.createElement('span');sp2.id='hwrc';sp2.hidden=true;
+  p.textContent=`For every token trading now, SHED checks ${fmt(sg.length)} warning signs, from CoinGecko's token info and Solana: ${sg.join(', ')}. Each is SHED's reading, not a verdict.`;p.append(sp2)}}
 // "How we count", the same launches under a looser rule (design edit 12, atomiquest, 4 Dec): every figure from snap.looser,
 // counted by the script (lib/looser-rule.js; recount: scripts/check-looser.mjs) over the launches the "Last week" sentence
 // counts. Hidden for a snapshot without it, or with any figure missing or not adding up
-// looserFigs: the figures, or null where any is missing or they don't add up; the How we count fold and the finding (edit 21) share it
+// looserFigs: the figures, or null where any is missing or they don't add up; the finding (edit 21) uses it (How we count's fold went in edit 106; METHOD.md keeps it)
 function looserFigs(){const x=LIVE&&snap.looser,N=Number.isFinite;
  if(!x||x.error||!x.rule||!x.rule_b||!x.window||!x.looser_not_rule_b)return null;
  const r=x.rule,b=x.rule_b,g=x.looser_not_rule_b,n=x.n,L=x.still_trading_looser,M=x.still_trading_rule_b,k=x.not_measured;
  if(![n,L,M,k,x.launches,r.liquidity_usd,r.volume_24h_usd,b.liquidity_usd,b.volume_24h_usd,g.volume,g.coingecko_liquidity,g.solana_reading].every(N)||n+k!==x.launches||L>n||M>n)return null;
  const at=new Date(x.at),when=N(+at)?at.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC':null;if(!when)return null;
  return {x,r,b,g,n,L,M,k,when,same:b.liquidity_usd===b.volume_24h_usd}}
-function howLooser(){const el=$('#howl'),N=Number.isFinite;el.hidden=true;const F=looserFigs();if(!F)return;
- const {x,r,b,g,n,L,M,k,when}=F,by=x.not_measured_by_reason||{};
- const span=x.window.period!=='all'&&N(x.window.days)?`in the ${fmt(x.window.days)} days to ${when} (the "Last week" count)`:`since ${dayOf(Date.parse(x.window.from))}, up to ${when}`;
- const same=b.liquidity_usd===b.volume_24h_usd,only=g.volume+g.coingecko_liquidity+g.solana_reading,
-  parts=[g.volume?`${fmt(g.volume)} traded under $${fmt(b.volume_24h_usd)} in the day`:'',g.coingecko_liquidity?`${fmt(g.coingecko_liquidity)} had under $${fmt(b.liquidity_usd)} of liquidity by CoinGecko's own figure`:'',g.solana_reading?`${fmt(g.solana_reading)} had $${fmt(b.liquidity_usd)} or more by CoinGecko's figure but less when SHED read the pools on Solana`:''].filter(Boolean),
-  list=a=>a.length>1?`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:a.join(''),
-  why=[by.rule_b_liquidity_unknown?`${fmt(by.rule_b_liquidity_unknown)} trading with liquidity unknown`:'',by.no_coingecko_liquidity?`${fmt(by.no_coingecko_liquidity)} with no liquidity figure from CoinGecko`:'',by.no_volume?`${fmt(by.no_volume)} with no 24-hour figure`:''].filter(Boolean);
- $('#howlt').textContent=`Of the ${fmt(n)} launches SHED followed that were made ${span}, ${fmt(L)} would count as still trading with a looser rule, $${fmt(r.liquidity_usd)} of liquidity and $${fmt(r.volume_24h_usd)} traded in a day as CoinGecko reports them. SHED asks for ${same?`$${fmt(b.liquidity_usd)} of each`:`$${fmt(b.liquidity_usd)} of liquidity and $${fmt(b.volume_24h_usd)} traded`} and reads the liquidity on Solana: ${fmt(M)}.`
-  +(only&&only<=L?` Of the ${fmt(only)} only the looser rule counts, ${list(parts)}.`:'')
-  +(k?` ${fmt(k)} more could not be judged both ways${why.length?` (${list(why)})`:''} and are in neither count.`:'');
- el.hidden=false}
-// "How we count", liquidity read on Solana (data-analyst, 4 Dec): the rest of the rule paragraph for a snapshot made under
-// rules.liquidity_onchain, as codeText parts (text, code, text). Every figure is the snapshot's: the factors and programs from rules, the counts from run.onchain.
-function howChain(ru,uk){const oc=(snap.run&&snap.run.onchain)||null,N=Number.isFinite,pf=ru.liquidity_onchain_pool_factor,cf=ru.liquidity_onchain_curve_factor,pr=Array.isArray(ru.liquidity_onchain_programs)?ru.liquidity_onchain_programs.filter(x=>typeof x==='string'):[],
-  bar=`$${fmt(ru.alive_reserve_usd)}`,list=a=>a.length>1?`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:a.join('');
- const def=N(pf)&&N(cf)?`: ${fmt(pf)} times the dollar value of the quote side (the SOL or stablecoin side) of the largest pool it can read once the launch has left its curve, or ${cf===1?"the curve's quote reserve, counted once,":`${fmt(cf)} times the curve's quote reserve`} while it is still on a Meteora DBC curve`:'';
- const run=oc&&N(oc.asked)&&N(oc.read)&&N(oc.failed)&&N(oc.under_bar)&&N(oc.at_bar)?(oc.asked?` On this refresh ${fmt(oc.asked)} ${oc.asked===1?'token':'tokens'} needed that read: ${oc.read?`${fmt(oc.under_bar)} held under ${bar}${oc.at_bar?` and ${fmt(oc.at_bar)} held ${bar} or more`:''}`:'none could be read'}${oc.failed?`; ${fmt(oc.failed)} ${oc.failed===1?'read':'reads'} failed${N(oc.remembered)&&oc.remembered?(oc.failed===1?', on a token last read under the bar':`, ${fmt(oc.remembered)} of them on ${oc.remembered===1?'a token':'tokens'} last read under the bar`):''}`:', and no read failed'}.`:' On this refresh no token needed that read.'):'';
- return [`)${def}, with the quote token's price from `,EP.price,`. That figure is SHED's own reading, not CoinGecko's, and a reading under ${bar} is a measurement: the token has dropped off. A token under the trading bar is not read, since it has dropped off whatever its pools hold.${run} A read fails when a pool is not one SHED can decode${pr.length?` (it decodes ${list(pr)} pools)`:''}, a check on the account fails or a price is missing. Then a token SHED last read under ${bar} stays dropped off, and one it has never read under the bar counts as "trading, liquidity unknown", judged by trading alone and counted apart from "still trading": ${uk?`${fmt(uk)} such ${uk===1?'token':'tokens'} now`:'none now'}.`]}
-// "How we count" for a snapshot that read every token at the trading bar (data-analyst, 4 Dec, atomiquest's answer 2): the rule
-// in one paragraph (#how2) and, in a second (#how2f), what stands when a read fails: the lines of rules.liquidity_precedence in
-// its order, each with its count, shown only when the counts add up to the tokens that could not be read. What a curve reading
-// counts (answer 4: the Pump.fun and LaunchLab curves read too) is said when rules.liquidity_onchain_curves names the curves. The formula and the
-// programs SHED decodes are in docs/METHOD.md. Every figure is the snapshot's: rules and run.onchain.
-// design edit 67: a snapshot made with the own-market rule (rules.own_market) says so in one line; an older one judged every pool
-const OWN_LINE="A token is judged by its own pools: a pool where CoinGecko prices another token in it is that token's market and counts for neither its trading nor its liquidity, while a pool pairing it with the token it launched priced in stays its own, even where GeckoTerminal names that pair the other way round.";
-function howChainAll(ru){const OWNM=typeof ru.own_market==='string',oc=(snap.run&&snap.run.onchain)||null,N=Number.isFinite,bar=`$${fmt(ru.alive_reserve_usd)}`,U=ru.liquidity_unknown_below_usd,
-  list=a=>a.length>1?`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:a.join(''),
-  cv=Array.isArray(ru.liquidity_onchain_curves)?ru.liquidity_onchain_curves.filter(x=>typeof x==='string'):[],cf=ru.liquidity_onchain_curve_factor,
-  pend=Array.isArray(ru.liquidity_onchain_reader_pending)?ru.liquidity_onchain_reader_pending.filter(x=>typeof x==='string'):[],nr=pend.length&&N(oc&&oc.no_reader)?oc.no_reader:0; // pend: a snapshot made before the curves were read (until the next data run)
- const ok=!!oc&&[oc.at_volume_bar,oc.read,oc.failed,oc.under_bar,oc.at_bar].every(N),bad=ok?oc.failed+(N(oc.not_asked_over_limit)?oc.not_asked_over_limit:0):0;
- const back=ok&&[oc.remembered,oc.coingecko_under_bar,oc.unknown].every(N)&&oc.remembered+oc.coingecko_under_bar+nr+oc.unknown===bad;
- const hi=ok&&N(oc.coingecko_at_bar_read_under)?oc.coingecko_at_bar_read_under:0;
- const got=!ok?[]:[oc.under_bar?`${fmt(oc.under_bar)} held under ${bar}${hi?` (${oc.under_bar===1?'':`${fmt(hi)} of them `}where CoinGecko reports ${bar} or more)`:''}`:'',oc.at_bar?`${fmt(oc.at_bar)} held ${bar} or more`:'',oc.failed?(oc.read?`${fmt(oc.failed)} could not be read`:'none could be read'):'no read failed',N(oc.not_asked_over_limit)&&oc.not_asked_over_limit?`${fmt(oc.not_asked_over_limit)} ${oc.not_asked_over_limit===1?'was':'were'} not read (over the refresh's limit)`:''].filter(Boolean);
- const run=!ok?'':!oc.at_volume_bar?' On this refresh no token met the trading bar.':` On this refresh ${fmt(oc.at_volume_bar)} ${oc.at_volume_bar===1?'token':'tokens'} met the trading bar: ${list(got)}.`;
- codeText($('#how2'),[`A token counts as still trading if one of its pools holds at least ${bar} and it meets the trading bar: at least $${fmt(ru.volume_24h_usd)} of the token traded, across ${OWNM?'its own':'all its'} pools on Solana (as GeckoTerminal counts it; CoinGecko's coin page adds the token's other markets), in the last 24 hours${ru.h24_max_over_candles?` (CoinGecko's 24-hour figure, or the sum of its 4-hour candles where that figure is more than ${ru.h24_max_over_candles} times what the candles show)`:''}, from `,EP.multi,`.${OWNM?` ${OWN_LINE}`:''} CoinGecko's liquidity figure in the same reply can stay high after a pool is emptied, and on a curve it counts unsold tokens, so for every token at the trading bar SHED reads the pools on Solana itself (RPC `,EP.accts,", quote tokens priced by ",EP.price,`) and uses that reading: under ${bar}, the token has dropped off.${cv.length&&cf===1?` For a token still on its launchpad's curve (SHED reads the ${list(cv)} curves), the reading is the curve's quote reserve, the SOL or other quote token buyers paid in, in US dollars and counted once; the unsold tokens on the curve are never counted.`:''} A token under the trading bar has dropped off whatever its pools hold, so it is not read.${run} The formula is in docs/METHOD.md.`]);
- const now=v=>back?` (${v?fmt(v):'none'} now)`:'';
- // up: the snapshot's rules make a curve SHED could not price "liquidity unknown" (atomiquest, 4 Dec); counted apart from the other unknowns
- const up=typeof ru.liquidity_unpriced_curve==='string',uc=up&&back&&N(oc.unknown_unpriced_curve)&&oc.unknown_unpriced_curve<=oc.unknown?oc.unknown_unpriced_curve:null;
- const steps=[`SHED last read it under ${bar}, and CoinGecko reports no pool of ${bar} or more that the reading left out: dropped off${now(back&&oc.remembered)}.`,
-  up?`One of its pools is a launchpad curve whose quote token CoinGecko has no price for: "trading, liquidity unknown", whatever CoinGecko reports, since the curve could hold ${bar} or more${uc===null?'':now(uc)}.`:'',
-  `CoinGecko reports ${N(U)?`$${fmt(U)} to under ${bar}`:`under ${bar}`} for its main pool: dropped off on CoinGecko's figure, which can fail a token but never pass it${now(back&&oc.coingecko_under_bar)}.`,
-  pend.length?`Its main pool is still on a ${pend.join(' or a ')}, which SHED could not read when this snapshot was made, and CoinGecko reports ${bar} or more: still trading on CoinGecko's figure, unchecked${now(back&&nr)}.`:'',
-  `Anything else: "trading, liquidity unknown", judged by trading alone and counted apart from "still trading"${up&&uc===null?'':now(back&&oc.unknown-(uc||0))}.`].filter(Boolean);
- $('#how2f').replaceChildren(document.createTextNode("A read fails when SHED can't decode a pool, a check on an account fails, a price is missing or the RPC doesn't answer. Such a token, or one a refresh had no room to read, is judged by the first of these that fits:"),...steps.flatMap((s,i)=>[document.createElement('br'),document.createTextNode(`${i+1}. ${s}`)]));
- $('#how2b').hidden=false}
-// the dating sentence (data-analyst, 4 Dec): liquidity is known only now, so it never dates a drop-off. Counted over all the
-// launches SHED follows: tokens that dropped off while at the trading bar (they fail only on liquidity), and how many of
-// them are dated at the snapshot time
-function howDate(ru){
- if(ru.drop_off_chain&&MKR&&MKR.drop_off&&Number.isFinite(MKR.drop_off.chain_dated)){const c=MKR.drop_off.chain_dated;
-  return ` Where SHED's reading on Solana found a token's pools under $${fmt(ru.alive_reserve_usd)} earlier than that, the drop-off is dated from the reading instead: at the first data refresh that read it under the bar or, for a launch that failed its 24-hour or 7-day mark, at the last transaction before the mark that left its pools under the bar${c?` (${fmt(c)} ${c===1?'drop-off is':'drop-offs are'} dated this way now)`:''}.`}
- const lo=ALL.filter(t=>Number.isFinite(t.D)&&t.v24!=null&&t.v24>=ru.volume_24h_usd),at=lo.filter(t=>t.D>=WD0-1e-3).length,n=lo.length;
- return ` Liquidity is known only as of each data refresh, so it decides who is still trading now, never when a drop-off happened. A token that fails only on liquidity is dated at the snapshot time while its 4-hour candles still hold a day's $${fmt(ru.volume_24h_usd)}, and from its candles like the rest once they don't${n?` (${fmt(n)} ${n===1?'token fails':'tokens fail'} only on liquidity now, ${at===n?(n===1?'dated':'all dated'):`${fmt(at)} of them dated`} at the snapshot time)`:''}. So the day-one and week-one figures judge by trading, and do not test liquidity at the 24-hour or 7-day mark.`}
-// "How we count", warning signs: the rule with its thresholds and counts, all read from the snapshot (data-analyst's wording, 3 Dec)
-// counted like the closing sentence and the legend (one way of counting, design edit 6): over every token trading now among
-// all the launches SHED follows, whatever period is picked, from each token's own ws in the snapshot
-function howWarn(){if(!WS)return;const th=WS.thresholds,now=ALL.filter(t=>!Number.isFinite(t.D)&&!t.ny),uk=now.filter(t=>t.unk).length,st=now.length,sk=st-uk,
-  wsn=now.filter(t=>t.warn).length,wu=now.filter(t=>t.warn&&t.unk).length,wk=wsn-wu,nc=now.filter(t=>!Array.isArray(t.ws)).length;
- const N=Number.isFinite,ph={vol_liq:()=>N(th.vol_liq_over)&&`it traded more than ${fmt(th.vol_liq_over)} times its main pool's liquidity in 24 hours`,
-  few_traders:()=>N(th.trades_min)&&N(th.trades_per_trader_over)&&`its busiest pool (the one with the most volume in 24 hours) saw at least ${fmt(th.trades_min)} trades in 24 hours, and more than ${fmt(th.trades_per_trader_over)} for every buyer or seller CoinGecko counts there`,
-  few_holders:()=>N(th.holders_under)&&`CoinGecko counts fewer than ${fmt(th.holders_under)} holders`,
-  // read on Solana with the Token-2022 settings from 6 Dec (WS.authority_read); a snapshot from before keeps its own wording
-  authority:()=>WS.authority_read?`a mint or freeze authority is still set, or its settings on Solana let someone tax, block or take transfers (a transfer fee someone${WS.authority_read.launchpad_fee?' other than the launchpad':''} can still raise or switch on, a transfer hook, a permanent delegate, new accounts frozen by default, or a way to pause transfers)`:'a mint or freeze authority is still set'},parts=WS.signs.map(g2=>SIGN_IDS.includes(g2.id)&&ph[g2.id]&&ph[g2.id]()).filter(Boolean);
- if(!st||!parts.length)return;
-  // where the holder count is left unmeasured (data-analyst, 3 Dec; answer (d) in design edit 6): thresholds and count from the snapshot
-  const hc=WS.holders_contradicted&&Number.isFinite(WS.holders_contradicted.all)?WS.holders_contradicted.all:null,
-   HOLDTEST=N(th.holders_under)&&N(th.holders_net_buyers_over)?` A count under ${fmt(th.holders_under)} isn't used where CoinGecko's own figures contradict it: when the buyers it counts in the token's busiest pool over 24 hours outnumber that pool's sellers by more than ${th.holders_net_buyers_over===2?'twice':fmt(th.holders_net_buyers_over)+' times'} the holder count, at least that many wallets bought there without selling there, so either they passed their tokens on, sold them in another pool, or the count missed them${hc!==null?` (${hc?`${fmt(hc)} ${hc===1?'token':'tokens'}`:'none'} now)`:''}.`:'';
- const split=wsn&&uk&&sk?`: ${wk?fmt(wk):'none'} of the ${fmt(sk)} still trading and ${wu?fmt(wu):'none'} of the ${fmt(uk)} with liquidity unknown`:'';
- // where the authority sign's facts came from (data-analyst, 6 Dec): the snapshot's counts over the checked tokens, never typed
- const ar=WS.authority_read,arOk=!!ar&&['on_solana','coingecko','neither'].every(k=>Number.isInteger(ar[k])&&ar[k]>=0)&&ar.on_solana+ar.coingecko+ar.neither>0,
-  arN=arOk?ar.on_solana+ar.coingecko+ar.neither:0,lf=arOk&&ar.launchpad_fee&&Number.isInteger(ar.launchpad_fee.all)?ar.launchpad_fee:null,
-  lfK=lf&&Array.isArray(ar.launchpads_known)?ar.launchpads_known.filter(k=>typeof k==='string'):[],lfBy=lf?Object.keys(lf).filter(k=>k!=='all'&&k!=='on_curve'&&Number.isInteger(lf[k])&&lf[k]>0):[],
-  // the launchpad's own fee setting (atomiquest, 6 Dec morning): which launchpads, and how many tokens now, from the snapshot. A fact
-  // about the launchpad, so it is given here, per launchpad, and not on each token's card (design edit 47): counted over the tokens
-  // trading now (over those read on Solana where some reads failed), keyed by w.feelp, the launchpad whose account holds the
-  // setting (data-analyst, 6 Dec); the rates, curve counts and filing from the tokens' own w.fee, w.feecv and launchpad
-  base=arOk&&(ar.coingecko||ar.neither)?`of the ${fmt(ar.on_solana)} read on Solana`:`of the ${fmt(st)} tokens trading now`,cry=n=>n===1?'carries':'carry',
-  rateOf=ts=>{const f=ts.map(t=>t.w.fee).filter(Number.isFinite);if(!f.length)return'a transfer fee';const lo=Math.min(...f),hi=Math.max(...f);return hi===0?'a fee setting, at no fee now,':lo===hi?`a ${pctBp(lo)} fee on every transfer`:`a fee of ${pctBp(lo)} to ${pctBp(hi)} on every transfer`},
-  LFT=!lf?'':` Nor is a transfer fee whose setting the launchpad itself holds: that is a fact about the launchpad, not about one token, so SHED gives it here and not on the token's card. On Raydium LaunchLab and the launchpads that run on it, the program holds the setting while the token is on its curve, then hands it to an account the launchpad names; SHED counts it as the launchpad's only where it has traced that account to the launchpad on Solana${lfK.length?` (${lfK.map(lpNm).join(' and ')})`:''}.`
-   +(!lf.all?' No token trading now has one.':lfBy.length?lfBy.map(k=>{const ts=now.filter(t=>t.w&&t.w.feelp===k),cv=ts.filter(t=>t.w.feecv).length,el=ts.filter(t=>t.lp&&t.lp.id!==k);
-     return ` ${lpNm(k)}: ${fmt(lf[k])} ${base} ${cry(lf[k])} ${rateOf(ts)} that ${lpNm(k)} can change${cv?`, ${cv===1?'one':fmt(cv)} of them once it leaves its curve`:''}${el.length?` (${fmt(el.length)} filed by CoinGecko under ${[...new Set(el.map(t=>t.lp.name))].join(' and ')})`:''}.`}).join(''):` ${fmt(lf.all)} ${base} ${cry(lf.all)} such a fee.`),
-  // a transfer fee no one can change, per launchpad the token is filed under (never "set by" it: the data doesn't say who set it)
-  ffBy=(()=>{const m=new Map();for(const t of now)if(t.w&&t.w.ao==='chain'&&t.w.feefix===1&&t.lp)(m.get(t.lp.name)||m.set(t.lp.name,[]).get(t.lp.name)).push(t);return[...m]})(),
-  FFT=!arOk||!Number.isInteger(ar.fixed_fee)?'':` A transfer fee no one can change isn't a sign: SHED gives it here, not on the token's card.${!ar.fixed_fee?' No token trading now has one.':ffBy.reduce((n,[,ts])=>n+ts.length,0)===ar.fixed_fee?ffBy.map(([nm,ts])=>` ${fmt(ts.length)} ${base}, filed by CoinGecko under ${nm}, ${cry(ts.length)} ${rateOf(ts)} that no one can change.`).join(''):` ${fmt(ar.fixed_fee)} ${base} ${cry(ar.fixed_fee)} one.`}`,
-  XN={fee:`a transfer fee someone${lf?' other than the launchpad':''} can change`,hook:'a transfer hook',delegate:'a permanent delegate',frozen:'new accounts frozen by default',pause:'a way to pause transfers'},
-  arX=arOk&&ar.extensions?Object.keys(XN).filter(k=>Number.isInteger(ar.extensions[k])&&ar.extensions[k]>0).map(k=>`${fmt(ar.extensions[k])} ${ar.extensions[k]===1?'has':'have'} ${XN[k]}`):[],
-  AUTH=!arOk?null:[` Whether an authority or one of those settings is there is read from each token's mint account on Solana (`,'getMultipleAccounts',`)${ar.coingecko||ar.neither?`: for ${fmt(ar.on_solana)} of the ${fmt(arN)} tokens checked. ${ar.coingecko?`For ${fmt(ar.coingecko)} that read failed and CoinGecko's token info gave the mint and freeze authority instead, without the other settings${ar.neither?'; for':'.'}`:'For'}${ar.neither?` ${fmt(ar.neither)} neither said, so the sign isn't measured for ${ar.neither===1?'it':'them'}.`:''}`:arN===1?', for the one token checked.':`, for all ${fmt(arN)} tokens checked.`}${arX.length&&ar.on_solana?` Of those read there, ${arX.length<3?arX.join(' and '):arX.slice(0,-1).join(', ')+' and '+arX[arX.length-1]}.`:''}${FFT}${LFT}`];
- const tail=` These are SHED's reading of CoinGecko data${snap.rules&&snap.rules.liquidity_onchain?(snap.rules.liquidity_onchain_scope==='volume_24h_usd'?" (and, for the first sign, of a pool's liquidity SHED read on Solana)":" (and, for the first sign, of a pool's liquidity SHED read on Solana where CoinGecko reports almost none)"):''}${AUTH&&ar.on_solana?' and of Solana accounts':''}, not CoinGecko's verdict, and none proves anything on its own: a launch's first hours can look like this, programs that make markets place thousands of trades from a few wallets${AUTH&&!lf?', new tokens have few holders, and some launchpads hold the fee authority of the tokens they launch':', and new tokens have few holders'}. A warning sign is a fact, not a verdict. Tokens with warning signs stay in every count.`;
- codeText($('#howwt'),['Trading doesn\'t mean healthy. For every token trading now (still trading or liquidity unknown), SHED reads CoinGecko\'s token info (','/onchain/networks/solana/tokens/{address}/info',`) on each data refresh and notes ${fmt(parts.length)} warning signs: ${parts.join('; ')}. A token shows warning signs when it meets at least one, and wears a dark edge round its scale. Of the ${fmt(st)} trading now among all the launches SHED follows, ${wsn?`${fmt(wsn)} ${wsn===1?'does':'do'}`:'none does'}${split}${nc?` (${fmt(nc)} could not be checked)`:''}. The first sign can't be measured where liquidity is unknown${uk?` (${fmt(uk)} ${uk===1?'token':'tokens'})`:''}, and CoinGecko's holder count is in beta and includes the launchpad's own curve or pool account.${HOLDTEST} A sign that can't be measured counts neither as met nor as clear.`+(AUTH?AUTH[0]:tail),...(AUTH?[AUTH[1],AUTH[2]+tail]:[])]);
- $('#howw').hidden=false}
 // design edit 53 (atomiquest, 6 Dec): the line above the lede is the tagline, the same at every width (edit 8's problem line
 // had a shorter phone version; PROB_PH is kept so the switch below stays as it was); hidden for a wallet, whose gecko is that
 // wallet's tokens. No figures in it. The fact the problem line carried (listings drop dead pools after about a week) is in
@@ -5699,16 +5545,13 @@ setLede();
 // ("A month later" until edit 21, now named for its month: MLAB). MV: whether that sample can show
 let MV=false,MLAB='A month later',MPAIRS=null;
 function tabTo(m){m=!!m&&MV;$('#tabf').setAttribute('aria-pressed',String(!m));$('#tabm').setAttribute('aria-pressed',String(m));$('#tpf').hidden=m;$('#month').hidden=!m}
-let MNOTE='',MTEXT0='';// the October tab's long note and intro, for How we count (design edit 105)
-try{monthView()}catch(e){MV=false;$('#howm').hidden=true}
+try{monthView()}catch(e){MV=false}
 tabTo(false);$('#stabs').hidden=!MV;$('#stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabTo(b.id==='tabm')});
 // (design edit 85: the section shows one window, the rows', from the fair set's start: the first tab is named for it, and the
 // intro says it once; "a week" once week-one figures start, "a week and a month" once 30-day ones do)
 // (morning list, 8 Dec: the intro names no date, the tab does; day one's first random-time launch is said in How we count)
 $('#tabf').textContent=`Since ${dayOf(T00)}`;lpCap();
-// day one counts only launches picked at a random time in their hour; the first of them launched after T00 (data-analyst, 7 Dec)
-function rtFirst(){const m=H1&&RTON?ALL.reduce((m,t)=>t.rt&&t.L<m?t.L:m,Infinity):Infinity;return Number.isFinite(m)?m:null}
-howShort();howNote();howMark();howWarn();try{howLooser()}catch(e){$('#howl').hidden=true}
+howShort();howNote();
 // the source line next to the controls: where the data shown comes from, and a link to "How we count"
 const WTXT0=()=>WSAMPLE?'This sample wallet is made up for the preview; a real wallet is read from CoinGecko and Solana RPC.':"This wallet's launchpad tokens, from CoinGecko data and Solana RPC.";
 function srcNote(){const src=$('#src1'),w=MODE==='wallet',
@@ -5725,8 +5568,8 @@ srcNote();
 // "A month later": 1-, 7- and 30-day survival from the onchain sample of one past week (scripts/sample-30day.mjs). Every
 // figure is read from the summary file; the launchpads the calibration hasn't checked yet come last, with a note
 function monthView(){
- const L=SS30&&SS30.launchpads;if(!L||!Object.keys(L).length||!SS30.window){$('#howm').hidden=true;return}
- MLAB=`${new Date(Date.parse(SS30.window.from)).toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'})}, a month later`;$('#tabm').textContent=MLAB;$('#howmh').textContent=MLAB;
+ const L=SS30&&SS30.launchpads;if(!L||!Object.keys(L).length||!SS30.window)return;
+ MLAB=`${new Date(Date.parse(SS30.window.from)).toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'})}, a month later`;$('#tabm').textContent=MLAB;
  const DEXN={'bags-fm':'Bags.fm','moonshot':'Moonshot'},pc=v=>{const x=v*100;return x===0?'0':x<.05?'under 0.1':x.toFixed(1)},
   dn=v=>Math.floor(v*1000+1e-9)/10,up=v=>Math.ceil(v*1000-1e-9)/10,
   rng=(lo,hi)=>dn(lo)===0?`likely <span>under ${up(hi).toFixed(1)}%</span>`:`likely <span>${dn(lo).toFixed(1)}–${up(hi).toFixed(1)}%</span>`,
@@ -5763,30 +5606,13 @@ function monthView(){
       return {when:cols[i].when.replace(/ later$/,''),who:miss.length?`all but ${lst(miss)}`:'every other launchpad'}}).filter(Boolean);
     el.textContent=`${nm2(ws[0])} lasted longest: ${parts.map((p,i)=>`after ${p.when} ${i?'of':'clearly ahead of'} ${p.who}`).join(', ')}.${none.length?` After ${lst(none)}, no launchpad clearly beat another.`:''}`}
    else el.textContent=ovlSay(cols,order,'Judged by trading alone')}MPAIRS=el.hidden?null:cols.map(c=>c.pairs)}
- // the footnote (design edit 21): what each row's grey lines said, by launchpad, every count and name from the summary
- {const nmOf=id=>LPM[id]?LPM[id].name:id,lst=a=>a.length>1?`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:a.join(''),
-   rg=r=>['1','7','30'].some(a=>pc(r.lasted[a].unfound_as_dead.k/r.lasted[a].unfound_as_dead.n)!==pc(r.lasted[a].unfound_left_out.k/r.lasted[a].unfound_left_out.n)),
-   uf=ids.filter(id=>L[id].unfound),rr=uf.filter(id=>rg(L[id])),fn=[];
-  if(uf.length)fn.push(`CoinGecko couldn't find ${lst(uf.map((id,i)=>`${fmt(L[id].unfound)} of ${nmOf(id)}'s${i?'':' launches'}`))}.${rr.length?` Where a share or a total is a range, it shows both ways of counting the launches CoinGecko couldn't find: counted as dropped off they raise the total and lower the share.${rr.length<uf.length?' For the other launchpads the share is the same either way.':''}`:" Where a total is a range, it shows both ways of counting the launches CoinGecko couldn't find; the shares are the same either way."}`);
-  for(const id of ids){const r=L[id];if(r.not_judged)fn.push(`${fmt(r.not_judged)} ${nmOf(id)} ${r.not_judged===1?'launch was':'launches were'} found but not judged: CoinGecko's candles didn't load.`)}
-  for(const id of ids){const r=L[id];if(r.other_dex){const o=Object.entries(r.other_dex_ids||{}).sort((a,b)=>b[1]-a[1]).map(([d,c])=>`${DEXN[d]||d} (${fmt(c)})`);fn.push(`${nmOf(id)}'s row leaves out ${fmt(r.other_dex)} that CoinGecko lists under ${o.length?o.join(' or '):'another launchpad'}.`)}}
-  const uq=ids.filter(id=>!L[id].fit_for_page).map(nmOf);if(uq.length)fn.push(`${lst(uq)} ${uq.length>1?'are':'is'} not yet checked against launches SHED followed from birth, so read ${uq.length>1?'them':'it'} with care.`);
-  MNOTE=fn.join(' ');
+ // the grey rows, named under the table (design edit 105; the footnote went to docs/METHOD.md in design edit 106)
+ {const nmOf=id=>LPM[id]?LPM[id].name:id,lst=a=>a.length>1?`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:a.join('');
   {const g=ids.filter(id=>!L[id].fit_for_page).map(nmOf);$('#mfit').hidden=!g.length;$('#mfit').textContent=g.length?`${lst(g)}, in grey, ${g.length>1?'are':'is'} not yet checked against launches SHED followed from birth.`:''}}
- const cv=ids.map(id=>L[id].coverage).filter(Boolean),ck=cv.reduce((a,c)=>a+c.checked,0),il=cv.reduce((a,c)=>a+c.in_list,0),mm=cv.reduce((a,c)=>a+(c.label_mismatch||0),0),cw=SS30.calibration&&SS30.calibration.window,
-  hm=v=>new Date(v).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'}),
-  cal=ck&&cw?` The method was checked against the ${fmt(ck)} launches SHED followed from birth on ${dayOf(cw.from)}, ${hm(cw.from)}–${hm(cw.to)} UTC: ${il===ck?`all ${fmt(ck)} were`:`${fmt(il)} of ${fmt(ck)} were`} in the onchain list${mm?`, ${fmt(mm)} under another launchpad`:', under the same launchpad'}.`:'';
- const tot=ids.reduce((a,id)=>a+(+L[id].estimated_period_total||0),0),top=ids.map(id=>({name:LPM[id]?LPM[id].name:id,n:+L[id].estimated_period_total||0})).sort((a,b)=>b.n-a.n)[0];
- const w=SS30.window,ru=SS30.rules||{},unfit=ids.filter(id=>!L[id].fit_for_page).map(id=>LPM[id]?LPM[id].name:id);
- // design edit 105: a short intro; the long one is How we count's ("Survival by launchpad"), word for word
+ const w=SS30.window;
+ // design edit 105: a short intro; the long one, the footnote and the method moved to docs/METHOD.md in design edit 106
  {const d1=dayOf(w.from),d2=dayOf(Date.parse(w.to)-1),span=d1.split(' ')[1]===d2.split(' ')[1]?`${d1.split(' ')[0]} to ${d2}`:`${d1} to ${d2}`;
   $('#mtext').textContent=`An earlier week, checked a month on: launches from ${span}, picked at random, judged on ${dayOf(SS30.generated_at)}${MKR?" by trading alone (liquidity wasn't tested at the 24-hour or 7-day mark, so it doesn't compare with the tab before)":''}.`}
- MTEXT0=`${!MONTH&&MONTH_FROM?`30-day figures for the launches SHED follows start on ${dayOf(MONTH_FROM)}, so here is an earlier week: launches`:'Launches'} from ${dayOf(w.from)} to ${dayOf(Date.parse(w.to)-1)}, picked at random from every launch on ${ids.length>1&&ids.length<10?['','','two','three','four','five','six','seven','eight','nine'][ids.length]:fmt(ids.length)} Solana launchpads, listed from Solana itself, and judged with CoinGecko data on ${dayOf(SS30.generated_at)}, so each had at least 30 days.${MKR?" They are judged by trading alone, not tested for liquidity at their 24-hour or 7-day marks, so their figures don't compare with those of the launches SHED follows, whose liquidity is read on Solana.":''}`;
- codeText($('#howmt'),["The launches were listed from Solana's own creation transactions (Solana RPC ",'getSignaturesForAddress',' and ','getTransaction',' for Pump.fun, and Helius\'s ','getTransactionsForAddress',` in random 10-minute windows for the others), so dead ones are in the list too, and picked at random, never by how they did. Launchpads are sampled separately, up to ${fmt(Math.max(...ids.map(id=>L[id].sampled)))} each, so there is no total${top&&top.n>tot/2?`: ${top.name} made most of that week's launches`:''}. Each was then found with `,EP.multi,' and judged on 4-hour candles from ',EP.ohlcv,` (or its pool's candles) on ${dayOf(SS30.generated_at)}. A launch lasted a day, a week or 30 days if its last 24 hours with at least $${fmt(ru.volume_24h_usd??5000)} traded ended that long or more after launch, or it is still trading (SHED's rule B, so times are good to about 4 hours). ${octUnfound()}${MKR?'This earlier week was judged by trading alone: it was not tested at the 24-hour mark.':'For days past only trading can be checked, not liquidity.'}${cal}${unfit.length?` ${unfit.join(' and ')} had no launches followed from birth in those hours, so ${unfit.length>1?'they are':'it is'} shown with a note until that check is run.`:''} "Likely" under each share gives its 95% range, where the true share very likely falls; where a share is a range, from the low end of the lower figure's range to the high end of the higher's.${MPAIRS?` The line under the table compares the launchpads in pairs, as the first tab does: one clearly beats another only where the two differ at the 5% level by Fisher's exact test, Holm-corrected across ${MPAIRS.every(n=>n===MPAIRS[0])?`the ${fmt(MPAIRS[0])} pairs in each column`:"each column's pairs"}, both with the launches CoinGecko couldn't find left out and with them counted as dropped off. It describes this one week, judged by trading alone, not how the launchpads compare today.`:''}`]);
- $('#howm').hidden=false;
- // the tab's long note and its launch-list line now stand in How we count, "Survival by launchpad" (design edit 105)
- {let p=$('#how4o');if(!p){p=document.createElement('p');p.id='how4o';$('#hw-survival').append(p)}
-  p.textContent=`${MLAB}: ${MTEXT0}${MNOTE?' '+MNOTE:''} Launch list: creation transactions on Solana mainnet (via Helius RPC). Trading and liquidity: CoinGecko API.`}
  MV=true}
 $('#psrca').hidden=!LIVE;
 {const el=$('#psize'),L=SS30&&SS30.launchpads,w=SS30&&SS30.window;el.hidden=true;
@@ -5798,16 +5624,7 @@ $('#psrca').hidden=!LIVE;
     most=by.slice(1).every(([,r])=>lo(t)>hi(r));
    const nm2=id=>id==='raydium-launchlab'?`${nm(id)}'s other apps`:nm(id);
    if(most){el.textContent=`Shares are per launch, so big and small launchpads compare fairly. In numbers, ${nm(tid)} made the most survivors in ${part}${part==='mid-'?'':' '}${mon}: ${big} launches in a week, against ${sm.census?'':'about '}${fmt(tot(sm))} on ${nm2(sid)} (see the ${mon} tab, judged by trading alone).`;el.hidden=false}}}}
-if(LIVE&&lqAll())$('#wlfrom').textContent="CoinGecko data and, for liquidity, SHED's own reading of pools on Solana";
-// (design edit 85: the note that stood under the rows is in How we count, "Survival by launchpad", its own paragraph after the
-// method: what a count like 2–3 and "likely" mean and which apps each row holds; when week-one and 30-day figures start, the
-// note's other two sentences, the method above already says, with the hour and the launchpad last)
-if(LIVE){const nm=id=>rowsH.some(r=>r.l.id===id)?LPM[id].name:null,ll=nm('raydium-launchlab'),sub=['letsbonk-fun','stonkfun'].map(nm).filter(Boolean),one=sub.length===1,
-  ex=rowsH.find(r=>r.knl&&r.knl[0]<r.kn[0]),
-  rg=ex?` Where a row gives a count as a range, like ${fmt(ex.knl[0])}–${fmt(ex.kn[0])} of ${fmt(ex.kn[1])} for ${ex.l.name}, the higher count treats launches whose pool couldn't be read at the ${H1?'24-hour':'one-week'} mark as lasting, the lower as dropped off; the share is the higher.`:'',
-  ci=rowsH.some(r=>r.kn&&r.kn[1])?` "Likely" gives the 95% range, where the true share very likely falls${ex?`; where a row gives a count as a range, it runs from the low end of the lower count's range to the high end of the higher's`:''}.`:'',
-  lp=(sub.length?` ${sub.join(' and ')} ${one?'launches':'launch'} on ${LPM['raydium-launchlab'].name} but ${one?'has its own row':'have their own rows'}, as CoinGecko lists ${one?'it':'them'}${ll?`; the ${ll} row is its other apps`:''}.`:'')+(nm('meteora-dbc')?` ${nm('meteora-dbc')}'s row leaves out Bags.`:'');
- const t=(rg+ci+lp).trim();$('#how4n').textContent=t;$('#how4n').hidden=!t;$('#note').hidden=true}
+if(LIVE)$('#note').hidden=true;
 /* the survivors census (docs/PLAN.md, item 0c, "N counted"): one dated run over every Pump.fun launch since the span's start, read
    from data/census.json only. Shown only when the file loads with both counts complete, otherwise nothing at all. N comes from
    Solana and M from CoinGecko's lists with every age mixed, so never a rate or a percentage; "still traded" is SHED's label */
@@ -5817,7 +5634,7 @@ if(LIVE){const nm=id=>rowsH.some(r=>r.l.id===id)?LPM[id].name:null,ll=nm('raydiu
    ranges apart); the page never decides it. Words: storyteller; place: designer (6 Dec). The ranges, the test and the
    reads left out go in the "All of Pump.fun" fold. Nothing is shown otherwise. */
 function recheckLine(c,r){
- const el=$('#f1r'),fold=$('#howcr');el.hidden=true;fold.hidden=true;
+ const el=$('#f1r'),fold=$('#hwrc');el.hidden=true;
  const h=r&&r.headline,ch=c&&c.headline;if(!h||r.complete!==true||h.complete!==true||!ch)return;
  const W=h.with_warning_signs,O=h.without_warning_signs,ok=v=>Number.isInteger(v)&&v>=0,
   grp=x=>x&&[x.at_cut,x.n,x.m,x.liquidity_unknown,x.could_not_judge].every(ok)&&x.n<=x.m&&x.m+x.liquidity_unknown+x.could_not_judge<=x.at_cut&&x.m>0&&Number.isFinite(x.low)&&Number.isFinite(x.high)&&x.low<=x.n/x.m+1e-9&&x.n/x.m<=x.high+1e-9;
@@ -5834,9 +5651,9 @@ function recheckLine(c,r){
   left=u&&j?` ${fmt(u)} traded with liquidity unknown${split('liquidity_unknown')} and ${fmt(j)} couldn't be judged${split('could_not_judge')}; neither count includes them.`
   :u?` ${fmt(u)} traded with liquidity unknown${split('liquidity_unknown')} and ${be(u)} in neither count.`:j?` ${fmt(j)} couldn't be judged${split('could_not_judge')} and ${be(j)} in neither count.`:'',
   apart=r.stats&&r.stats.main&&r.stats.main.ranges_apart;
- fold.textContent=`A recheck on ${d1} judged the same launches by the same rule, in the two groups fixed on ${d0}. `+(none?'Neither group had a launch still trading, so the test has nothing to compare.'
+ if(fold)fold.textContent=` A recheck on ${d1} judged the ${fmt(W.at_cut+O.at_cut)} Pump.fun launches still trading on ${d0} by the same rule, in two groups: with warning signs on ${d0} and without. `+(none?'Neither group had a launch still trading, so the test has nothing to compare.'
   :`Still trading, ${Math.round(lv*100)}% ranges: ${rng(W)} with signs, ${rng(O)} without; Fisher's exact test, p ${pv}${!tell&&p<.05&&apart===false?', but the ranges overlap':''}. `+(tell?`Signs as read on ${d0}. What happened to these launches, not a forecast for others.`:'No clear difference at these sizes.'))+left;
- el.hidden=false;fold.hidden=false}
+ el.hidden=false;if(fold)fold.hidden=false}
 function censusLine(c){
  const h=c&&c.headline,sp=c&&c.span,ru=c&&c.rules||{},L=c&&c.launches||{};
  if(!h||h.m_is_complete!==true||h.n_is_complete!==true||!sp)return;
@@ -5850,10 +5667,9 @@ function censusLine(c){
   {const rq=h.m?h.n_high/h.m:null,one=rq==null?null:rq<100?Math.round(rq):+rq.toPrecision(2);
    findSet(1,`tokens launched on Pump.fun from ${day(from)} to ${day(cut)}. ${day(at)===day(cut)?'That day':`On ${day(at)}`}, ${h.m?`at least ${fmt(h.m)} of them still traded: at least 1 in ${fmt(one)}`:'none of them was found still trading'}.`,
     ["A head count across every age, not a survival rate: launches counted on Solana, survivors from CoinGecko's lists."],about(h.n),one?{n:one,red:1,rest:'dark'}:null)}
- const rule=ok(ru.alive_reserve_usd)&&ok(ru.volume_24h_usd)?`: at least ${usd(ru.alive_reserve_usd)} in liquidity and ${usd(ru.volume_24h_usd)} traded in the 24 hours before`:'';
- const un=ok(h.trading_liquidity_unknown)?h.trading_liquidity_unknown:null,wn=ok(h.m_with_warning_signs)?h.m_with_warning_signs:null;
- codeText($('#howct'),[`One run: every Pump.fun launch from ${dayOf(from)} to ${when(cut)} (the run's start), judged by the time the run ended, ${when(at)}. The launch count comes from Pump.fun's creation transactions on Solana: every successful transaction in that span that includes the account of its mint authority is listed with Solana RPC `,'getSignaturesForAddress',`, and ${ns?`a random sample of ${fmt(ns)}`:'a random sample'} of them is read in full with `,'getTransaction',` to see how many created a token. So the count is about ${fmt(h.n)}, with a ${pct?`${pct}% `:''}interval of ${fmt(h.n_low)} to ${fmt(h.n_high)}; the finding above rounds it. The tokens still trading were found in CoinGecko's lists of Pump.fun and PumpSwap pools created in the span (`,EP.mega,`, every page, read twice), then judged by the rule the gecko uses${rule?` (${rule.slice(2)})`:''}: `,EP.multi,`, checked against 4-hour candles, with liquidity read on Solana by SHED. ${fmt(h.m)} is a lower bound. Missed: a token whose trading is mostly on other exchanges (too little on any one Pump.fun or PumpSwap pool for the lists), one whose surviving pool is named only in its own list of pools, not in the lists read, a pool that neither of the two reads of the lists returned, and a token CoinGecko lists no Pump.fun curve for.${un!==null?` ${un?fmt(un):'No'} more traded with liquidity unknown and ${un===1?'is':'are'} not counted.`:''}${wn!==null&&h.m?` ${wn?fmt(wn):'None'} of the ${fmt(h.m)} show${wn===1?'s':''} warning signs, as read on ${dayOf(at)}.`:''}${h.m?` Of the ${fmt(h.m)}, ${h.k?fmt(h.k):'none'} ${h.k===1?'was':'were'} more than a week old.`:''} "More than a week old" means launched more than a week before the run and trading at it, not trading every day in between. There is no rate: the launch count comes from Solana and the survivors from CoinGecko's lists, of every age.`]);
- $('#howc').hidden=false;findSync()}
+ // How we count, "Warning signs" (design edit 106): the recheck, until its result (recheckLine) replaces the sentence
+ {const sp=$('#hwrc');if(sp&&h.m){sp.textContent=` A recheck due from ${dayOf(cut+7*DAYMS)} judges the ${fmt(h.m)} Pump.fun launches still trading on ${dayOf(cut)} again: did the signs tell who lasted?`;sp.hidden=false}}
+ findSync()}
 /* "What SHED found" (design edit 21): four findings, every figure computed here from the data the rows, How we count and the
    October tab use, with their guards (data-analyst's corrections, 5 Dec). Each hides on its own; the section and its links
    in the top bar hide when all four do. They are about the launches SHED follows, so a wallet's view keeps them */
@@ -5890,24 +5706,7 @@ const tabLink=(txt,m)=>{if(m&&!MV)return document.createTextNode(txt);const a=do
 // counted as dropped off (its guard: the same launches lasted with them counted as dropped off or left out)
 function octUnfound(){const r=SS30&&SS30.launchpads&&SS30.launchpads['pump-fun'],K=['1','7','30'],A=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_as_dead,g=a=>r.lasted&&r.lasted[a]&&r.lasted[a].unfound_left_out;
  return r&&r.fit_for_page===true&&r.unfound>0&&SS30.window&&K.every(a=>A(a)&&g(a)&&A(a).n>0&&g(a).n>0&&A(a).k===g(a).k)&&g('30').n!==A('30').n?`CoinGecko couldn't find ${fmt(r.unfound)} of the Pump.fun launches; "What SHED found" counts them as dropped off, and the same launches lasted either way. `:''}
-// How we count, "Survival by launchpad": the share that never had a day at the volume bar (finding 2's note until design edit 84),
-// set by findings(), which runs after howNote()
-function how4f(t){let sp=$('#how4f');if(!sp){sp=document.createElement('span');sp.id='how4f';$('#how4').append(sp)}sp.textContent=t}
-const NV_CUT=.5;
 function findings(){const wd=n=>['','one','two','three','four','five','six','seven','eight','nine'][n]||fmt(n),vb=v=>v===1?'was':'were';
- // the launchpads' day-one shares were finding 2 until design edit 84 (the Survival rows show them). What its note said, kept in
- // How we count, "Survival by launchpad" (data-analyst, 6 Dec): on each row with at least WEEK_MIN launches judged, of the same
- // launches judged (picked at a random time, at least a day old), the share that never had a day at the volume bar. Shown only
- // where each row's set is its judged count, with the rows at NV_CUT or more as one range (two at least) and at most one row
- // under it named apart
- {const R2=rowsH.filter(r=>r.kn&&r.kn[1]>=WEEK_MIN);let h4='';
-  if(LIVE&&R2.length>=2&&H1&&RTON&&snap.rules&&snap.rules.volume_24h_usd!=null){
-   const nv=R2.map(r=>{const set=FAIR.filter(t=>t.lp===r.l&&D1(t)&&t.L<=WD0-1),rc=rcN(r.l.id);
-     return {r,n:set.length,k:set.filter(NEVER).length,ok:!!rc&&rc[1]===set.length&&set.length>0}}),
-    G=nv.filter(x=>x.k/x.n>=NV_CUT),O=nv.filter(x=>x.k/x.n<NV_CUT);
-   if(nv.every(x=>x.ok)&&G.length>=2&&O.length<=1){const v=G.map(x=>x.k/x.n),lo=pc1(Math.min(...v)),hi=pc1(Math.max(...v)),gn=G.map(x=>x.n),o=O[0];
-    h4=` Of the launches the rows judge a day after launch, the share that ${neverTxt()} is ${lo===hi?lo:`${lo}% to ${hi}`}% on ${wd(G.length)} launchpads (${Math.min(...gn)===Math.max(...gn)?fmt(gn[0]):`${fmt(Math.min(...gn))} to ${fmt(Math.max(...gn))}`} judged on each)${o?` and ${pc1(o.k/o.n)}% on ${o.r.l.name} (${fmt(o.n)} judged)`:''}.`}}
-  how4f(h4)}
  // 3. the same launches under a looser rule: How we count's figures (looserFigs)
  {const F=looserFigs();let s=null,n=[],fig='',pat=null;
   if(F){const {x,r,b,n:m,L,M,k,same}=F,days=x.window.period!=='all'&&Number.isFinite(x.window.days)?x.window.days:null,
@@ -5924,9 +5723,9 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
     pat={n:L,red:M,rest:'outline',per:true}}}
   findSet(3,s,n,fig,pat)}
  // 5. liquidity at the 24-hour mark (judge review #3, pick 5): of the launches that lasted a day by trading alone, how many still
- // held the bar in their pools at the mark; How we count's fold (markLine) tells the same counts the same way
+ // held the bar in their pools at the mark; docs/METHOD.md ("Liquidity at the 24-hour mark, counted") tells the same counts
  {const m=dayMark();let s=null,n=[],fig='',pat=null;
-  if(markShown(m)){const {b}=m,a=document.createElement('a');a.href='#howk';a.textContent='pools read on Solana by SHED'
+  if(markShown(m)){const {b}=m,a=document.createElement('a');a.href='#hw-trading';a.textContent='pools read on Solana by SHED'
    // design edit 84: fewer words; the card keeps markSay. The note gives the launches judged, the set the first count is from
    s=`${fmt(m.N)} ${m.N===1?'launch':'launches'} kept trading for a day. ${b.passed?fmt(b.passed):'None'} still held ${m.bar} in their pools at the 24-hour mark.`;
    n=[`Of ${fmt(b.judged)} launches judged, picked at random times; `,a,'.'];
@@ -5947,8 +5746,7 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
    n=[tabLink(`${fmt(k('1'))} after a day, ${fmt(k('7'))} after a week${MKR?', judged by trading alone':''}.`,true)];pat={n:N30,red:K30,rest:'dark',per:true}}
   findSet(4,s,n,fig,pat)}
  findSync()}
-try{findings()}catch(e){for(const i of [3,4,5])findSet(i,null);how4f('');findSync()}
-$('#nvlab').textContent=neverTxt();
+try{findings()}catch(e){for(const i of [3,4,5])findSet(i,null);findSync()}
 // a link to one of How we count's folds opens it, and the browser then scrolls to it (the top bar's link leaves the folds as they are)
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t=a&&document.getElementById(a.getAttribute('href').slice(1));if(t&&t.localName==='details'&&!t.hidden)t.open=true});
 // links to a section land at its top (PLAN, decision 10 after edits 65 to 71): the page above can still grow after the jump
@@ -5981,10 +5779,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t
 // address field; the same in a wallet's view, where it checks another
 $('#barw').addEventListener('click',e=>{e.preventDefault();const wc=$('#wcheck'),r=wc.getBoundingClientRect(),top=$('#bar').getBoundingClientRect().bottom;
  if(r.top<top||r.bottom>innerHeight)wc.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});addrEl.focus({preventScroll:true})});
-fetch('data/census.json').then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{try{censusLine(c)}catch(e){findSet(1,null);$('#howc').hidden=true;findSync();return}
+fetch('data/census.json').then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{try{censusLine(c)}catch(e){findSet(1,null);findSync();return}
  // the recheck's file can't hold a result before a week after the cut (the script refuses), so it isn't asked for before then;
  // until the hand run replaces it, data/census-recheck.json is a placeholder (complete false), so the request never 404s
- const due=Date.parse(c&&c.span&&c.span.launched_before)+7*DAYMS;if(!$('#f1').hidden&&Date.now()>=due)fetch('data/census-recheck.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(r=>{try{recheckLine(c,r)}catch(e){$('#f1r').hidden=true;$('#howcr').hidden=true}})});
+ const due=Date.parse(c&&c.span&&c.span.launched_before)+7*DAYMS;if(!$('#f1').hidden&&Date.now()>=due)fetch('data/census-recheck.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(r=>{try{recheckLine(c,r)}catch(e){$('#f1r').hidden=true}})});
 build();schedule();capSrc();p=RM?P_END:0;T=RM?DAYS:0;pX=RM?Infinity:-Infinity;slider.value=T;resize();label();if(LPV)vgLine();
 document.fonts&&document.fonts.ready.then(()=>{SCN.full=true;BUBW=0;lastF='';setLede();statMin()});
 const ro=new ResizeObserver(()=>{resize();setLede();statMin()});ro.observe(stage);
