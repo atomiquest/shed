@@ -254,7 +254,8 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .wallet>p{margin:0;max-width:62ch;color:var(--mute)}
 .wallet h2,.panel h2,.findings h2,.how h2{margin:0 0 8px;font:600 clamp(24px,2.4vw,32px)/1.1 Anybody,sans-serif}
 /* design edit 21: "What SHED found", four computed sentences in the live sentence's voice, two by two on a desktop, each with
-   one note; no cards, no shadows. Design edit 84 (7 Dec): under all four, "SHED's labels." and the credit, once */
+   one note; no cards, no shadows. Design edit 84 (7 Dec): under all four, the credit, once (design edit 90, atomiquest, 8 Dec:
+   "SHED's labels" is said twice on the page, in the legend under the scene and in How we count, so not here) */
 .findings{max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin:22px 0 18px}
 .fs{margin:0;max-width:30ch;color:var(--ink);font:500 clamp(21px,2vw,27px)/1.25 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-wrap:pretty}
@@ -518,7 +519,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <p class="wvs" id="wvs"></p>
   <div class="wlists"><div><h3 id="wlh"></h3><ul class="wl" id="wlive"></ul></div><div><h3 id="wdh"></h3><ul class="wl" id="wdead"></ul><p class="wacc" id="wacc"></p></div></div>
   <p class="wcap" id="wcap"></p>
-  <p class="msrc" id="wsrc"><span id="wsrct">"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data; the SOL figure is read from Solana RPC.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
+  <p class="msrc" id="wsrc"><span id="wsrct">SHED's labels. The SOL figure is read on Solana.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
 </section>
 <!-- design edit 21: "What SHED found", four findings the page computes (findings() and censusLine()); it replaces the census band
@@ -534,7 +535,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <div id="f3" hidden><p class="fs" id="f3s"></p><p class="fn" id="f3n"></p></div>
   <div id="f4" hidden><p class="fs" id="f4s"></p><p class="fn" id="f4n"></p></div>
  </div>
- <p class="msrc"><span>SHED's labels.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
+ <p class="msrc"><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
 </section>
 <section class="band panel" id="survival" aria-labelledby="sh">
  <h2 id="sh">Survival by launchpad</h2>
@@ -549,7 +550,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   <div class="lps" id="lps"></div>
   <p class="ovl" id="povl" hidden></p>
   <p class="note" id="note">Sample data for the design preview, not real launchpad figures. Live numbers arrive with the CoinGecko API key.</p>
-  <p class="msrc" id="psrc"><span>SHED's labels. SHED isn't affiliated with any launchpad.</span><a class="attr" id="psrca" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
+  <p class="msrc" id="psrc"><span>SHED isn't affiliated with any launchpad.</span><a class="attr" id="psrca" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
  <div class="month" id="month" hidden>
   <p id="mtext"></p>
@@ -3441,13 +3442,13 @@ const isSample=()=>MODE==='wallet'?WSAMPLE:!LIVE;
 // lqAll: every token at the trading bar was read on Solana by SHED (rules.liquidity_onchain_scope, 4 Dec), so a label can rest on SHED's reading
 const lqRules=()=>(MODE==='wallet'&&!WSAMPLE&&WRULES)||(snap&&snap.rules)||{};
 const lqAll=()=>!isSample()&&lqRules().liquidity_onchain_scope==='volume_24h_usd';
-const lblFrom=()=>lqAll()?"from CoinGecko data and SHED's reads on Solana, as of":'from CoinGecko data as of';
 const utcStr=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
 // a wallet's cards say when its reply was read (generated_at), not when the card is drawn: a cached reply can be up to about
 // 75 minutes old (atomiquest, 6 Dec)
 const wAsOf=()=>utcStr(WAT||Date.now());
 // the token card's footer (design edit 47; design edit 81, atomiquest, 7 Dec: only what a shared card needs, whose labels and
-// when, a wallet's token with its reply's time; the GeckoTerminal credit beside it names the data): the wallet and gecko cards keep lblFrom()
+// when, a wallet's token with its reply's time; the GeckoTerminal credit beside it names the data); the wallet and gecko cards say
+// the same (design edit 90, atomiquest, 8 Dec; until then "Labels are SHED's, from CoinGecko data … as of …")
 const cardFoot=()=>isSample()?"Sample data, not real figures. SHED's labels.":`SHED's labels as of ${MODE==='wallet'?wAsOf():asOf}`;
 // phones (≤640 px): shorter stat lines and lede, same figures and conditions; checked on every call, so a resize switches them
 const PHQ=matchMedia('(max-width:640px)');
@@ -4226,7 +4227,7 @@ function drawWalletCard(shot){cwStart();
  c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,(nt?458:442)-dy);
  // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
  c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,(nt?492:476)-dy);
- {const l=sample?'Sample data, not real figures. Labels are SHED\'s.':`Labels are SHED's, ${lblFrom()} ${wAsOf()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
+ {const l=sample?"Sample data, not real figures. SHED's labels.":`SHED's labels as of ${wAsOf()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);cwShow();
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
@@ -4288,7 +4289,7 @@ function drawGeckoCard(shot,pc={}){cwStart();
  if(oct){c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(40,y+24.5);c.lineTo(40+W0,y+24.5);c.stroke();
   c.fillStyle=P.mute;c.font='500 20px Figtree, sans-serif';y+=30;for(const l of wrapLines(c,hd,W0))c.fillText(l,40,y+=26);
   y+=64;[[oct.k1,'a day later'],[oct.k7,'a week later'],[oct.k30,'30 days later']].forEach(([v,l],q)=>{const cx=40+q*178;c.fillStyle=P.skinLight;fitFont(c,fmt(v),165,60,800,'Anybody');c.fillText(fmt(v),cx,y);c.fillStyle=P.mute;fitFont(c,l,165,20,500,'Figtree');c.fillText(l,cx,y+26)})}
- {const l=sample?'Sample data, not real figures. Labels are SHED\'s.':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
+ {const l=sample?"Sample data, not real figures. SHED's labels.":`SHED's labels as of ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
  // no GeckoTerminal credit when the figures are made up (no snapshot loaded), as on the sample wallet's cards (pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,585,!sample);cwShow();
  cardTxt=`${ttl}${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` Since ${dayOf(snap.window_start)}, ${markSay(dm).replace(/^Of/,'of')}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
@@ -5266,7 +5267,7 @@ function wFacts(j,list,sample){
  const followed=new Set(SNAP_ALL.map(t=>t.lp)),from=Math.max(T0s(),j&&j.capped&&+j.capped.complete_since||0),mine=list.filter(x=>x.res!=='1d'&&+x.L>=from&&followed.has(x.lp));
  const lpCount={};for(const x of mine)lpCount[x.lp]=(lpCount[x.lp]||0)+1;
  const top=Object.entries(lpCount).sort((p,q)=>q[1]-p[1])[0],one=top&&top[1]>=.8*mine.length&&LPM[top[0]]?top[0]:null;
- $('#wsrc').hidden=!!sample&&mine.length<5;$('#wsrct').textContent=sample?"This sample wallet's tokens are made up. \"Still trading\" and \"stopped trading\" are SHED's labels; SHED's side of the comparison is from CoinGecko data.":`"Still trading" and "stopped trading" are SHED's labels, from CoinGecko data${lqAll()?" and SHED's reads of pools on Solana":''}; the SOL figure is read from Solana RPC.`;
+ $('#wsrc').hidden=!!sample&&mine.length<5;$('#wsrct').textContent=sample?"This sample wallet's tokens are made up. \"Still trading\" and \"stopped trading\" are SHED's labels; SHED's side of the comparison is from CoinGecko data.":"SHED's labels. The SOL figure is read on Solana.";
  if(sample&&mine.length<5)$('#wvs').textContent='These tokens and figures are made up. For a real wallet, SHED compares its launchpad tokens with the launches SHED follows on the same launchpads, under the same rule.';
  else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with the launches it follows once at least 5 of them launched since ${dayOf(from)} on launchpads SHED follows; ${who==='your'?'you have':'this wallet has'} ${list.length===1&&mine.length===1?'one':fmt(mine.length)}.`;
  else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&(x.c===NYC||Math.abs(x.D-x.L-H)<9e4)),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>snapDay(x,at),lasted=snapLasted;

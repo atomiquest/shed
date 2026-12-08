@@ -70,7 +70,7 @@ The beats follow the page:
 - Read only the clauses on screen: ", [YOUNG_WEEK] too young to tell" only when it is there, ", [n] with warning signs" when it is there, and "trading now" in place of "still trading" if the page says so.
 
 **Shot 2.4, 0:43–0:55.** Sync: open the card on a beat; hold it for a full bar.
-- On screen: the gecko card: "Solana's long tail", the sample line, the closing sentence, the 24-hour line when it fits, the earlier week's three counts, "Labels are SHED's, …" with the data's time, and "On-chain data powered by" with the GeckoTerminal lockup. Then the button reads "Image copied" and the line under the card says "Image copied. Open X and paste it into your post (Ctrl+V or ⌘V)."
+- On screen: the gecko card: "Solana's long tail", the sample line, the closing sentence, the 24-hour line when it fits, the earlier week's three counts, "SHED's labels as of …" with the data's time, and "On-chain data powered by" with the GeckoTerminal lockup. Then the button reads "Image copied" and the line under the card says "Image copied. Open X and paste it into your post (Ctrl+V or ⌘V)."
 - Clicks: **Share this gecko**; **Copy image**; hold two seconds; **×** in the card's corner.
 - Say:
   > The week fits on one card, credit and all, ready to share.
@@ -116,7 +116,7 @@ The beats follow the page:
 ### Beat 5. A finding (2:01–2:15)
 
 **Shot 5.1, 2:01–2:15.** Sync: the jump on a beat; the counts in a quiet bar.
-- On screen: the top bar's **What SHED found** jumps to the section. Frame the heading, the four findings and the line under them, "SHED's labels." with "Source: GeckoTerminal". The 24-hour finding leads: "[DAY_KEPT] launches kept trading for a day. [DAY_HELD] still held [BAR] in their pools at the 24-hour mark." with its note "Of [DAY_JUDGED] launches judged, picked at random times; pools read on Solana by SHED."
+- On screen: the top bar's **What SHED found** jumps to the section. Frame the heading, the four findings and the credit under them, "Source: GeckoTerminal". The 24-hour finding leads: "[DAY_KEPT] launches kept trading for a day. [DAY_HELD] still held [BAR] in their pools at the 24-hour mark." with its note "Of [DAY_JUDGED] launches judged, picked at random times; pools read on Solana by SHED."
 - Click: **What SHED found** (top bar).
 - Say:
   > What SHED found. Of [DAY_JUDGED] launches picked at random times, [DAY_KEPT] kept trading for a day. Read on Solana, [DAY_HELD] still held [BAR] in their pools at the 24-hour mark.
