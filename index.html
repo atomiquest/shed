@@ -377,9 +377,11 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .wbox .wsign{margin:14px 0 0;font-size:14px;color:var(--hint)}
 .wbox .wstatus{margin:12px 0 0;min-height:0;font-size:15px}.wbox .wstatus:empty{display:none}
 .wbox .wact:not([hidden]){display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:14px}.wbox .wact .btn{min-height:48px}.wbox .wact .btn.ghost{border-color:#5E7F1A;color:var(--ink)}
-.alist{position:absolute;z-index:6;overflow:auto;width:min(360px,100%);max-height:min(360px,70vh);padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip-solid);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
+/* design edit 110 (atomiquest, 8 Dec): the list lies on the first screen itself (main#gecko), above the strip, the scene and the
+   zoom buttons, at its opener (alistAt): its height fits its rows up to ten, past that they scroll in .asc and the footer stays */
+.hero{position:relative}.alist{position:absolute;z-index:12;display:flex;flex-direction:column;overflow:hidden;width:min(360px,100%);padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip-solid);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
 .sbr{position:absolute;left:0;top:0;z-index:3;height:44px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.sbr[hidden]{display:none}.sbr:focus-visible{outline:none}.sbr:focus-visible::before{content:"";position:absolute;inset:8px 0;border:2px solid var(--skin2);border-radius:6px}
-.alist.ins{z-index:7}
+.alist[hidden]{display:none}.alist .asc{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 .alist h3{margin:0 0 2px;font:600 15px/1.3 Figtree,sans-serif}.alist h3+ul{margin-bottom:8px}.alist ul{list-style:none;margin:0;padding:0}.alist li{border-top:1px solid var(--line)}.alist li:first-child{border-top:0}
 .alist li button{display:block;width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--mute);font:inherit;text-align:start;cursor:pointer}.alist li button:hover{color:var(--ink)}.alist li b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .alist p{margin:0 0 8px;color:var(--mute)}.alist .own{margin:4px 0 0;font-size:13px;color:var(--hint)}
@@ -4458,16 +4460,25 @@ function sbrSync(){const c=NC,v=!!ALV&&ALV.a>=1&&!!c&&c.end&&c.al+c.au>0;
  const key=v?[Math.round(ox+ALV.x0*k),Math.round(oy+(ALV.y0+ALV.y1)/2*k),Math.round((ALV.x1-ALV.x0)*k)].join():'';if(key===sbrK)return;sbrK=key;
  if(!v){if(aOp===sbr)aliveClose(false);if(sbr.contains(document.activeElement))cv.focus({preventScroll:true});sbr.hidden=true;return}
  const [x,y,w]=key.split(',').map(Number);sbr.style.transform=`translate(${x-6}px,${y-22}px)`;sbr.style.width=w+12+'px';sbr.hidden=false;if(aOp===sbr&&!alist.hidden)alistAt()}
-// opened from the scene: under the words, its right edge at theirs, inside the stage (above them if there is no room below)
-function alistAt(){const W0=stage.clientWidth,H0=stage.clientHeight,b=sbr.getBoundingClientRect(),st=stage.getBoundingClientRect(),
-  lw=Math.min(360,W0-16),x=Math.max(8,Math.min(W0-8-lw,b.right-st.left-lw)),below=H0-(b.bottom-st.top)-8,above=b.top-st.top-8,up=below<220&&above>below;
- alist.style.width=lw+'px';alist.style.maxHeight=Math.max(140,Math.min(360,up?above:below))+'px';alist.style.left=x+'px';
- if(up){alist.style.top='auto';alist.style.bottom=(st.bottom-b.top+4)+'px'}else{alist.style.bottom='auto';alist.style.top=(b.bottom-st.top+4)+'px'}}
+// design edit 110 (atomiquest, 8 Dec): wherever it was opened, the list lies on the first screen (main#gecko) above everything on
+// it, its height fitting its rows up to ten (past ten they scroll, the footer stays in view). It opens below its opener when it
+// fits there in the window, otherwise above it, never past the window's foot or under the top bar. From "See which" its left
+// edge is the numbers' own; from the scene's words its right edge is theirs, inside the stage
+function alistAt(){if(alist.hidden)return;const hero=$('#gecko'),h=hero.getBoundingClientRect(),b=aOp.getBoundingClientRect(),
+  sc=alist.querySelector('.asc'),vw=document.documentElement.clientWidth,top0=($('#bar')?$('#bar').getBoundingClientRect().bottom:0)+8,bot0=innerHeight-8;
+ let lw,x;if(aOp===sbr){const st=stage.getBoundingClientRect();lw=Math.min(360,st.width-16);x=Math.max(st.left+8,Math.min(st.right-8-lw,b.right-lw))}
+ else{const n=$('#stat').getBoundingClientRect();lw=Math.min(360,n.width,vw-16);x=Math.max(8,Math.min(vw-8-lw,n.left))}
+ alist.style.width=lw+'px';alist.style.left=(x-h.left)+'px';alist.style.maxHeight='none';if(sc)sc.style.maxHeight='none';
+ // the rows' area: all of them up to ten; the eleventh row's top caps it
+ if(sc){const r=sc.querySelectorAll('li');if(r.length>10)sc.style.maxHeight=(r[10].getBoundingClientRect().top-sc.getBoundingClientRect().top)+'px'}
+ const want=alist.offsetHeight,below=bot0-(b.bottom+4),above=(b.top-4)-top0,down=below>=want||below>=above,room=Math.max(120,down?below:above),
+  hh=Math.min(want,room);
+ if(sc&&want>room)sc.style.maxHeight=Math.max(48,sc.offsetHeight-(want-room))+'px';
+ const y=down?b.bottom+4:b.top-4-Math.min(alist.offsetHeight,hh);alist.style.top=(y-h.top)+'px';alist.style.bottom='auto'}
 function aliveClose(back=true){if(aOp.getAttribute('aria-expanded')!=='true')return;
  aOp.setAttribute('aria-expanded','false');alist.hidden=true;alist.replaceChildren();aHL=-1;if(back&&!aOp.hidden)aOp.focus()}
 function aliveOpen(op=aliveBtn){window.gcEvent&&window.gcEvent('still-trading-list');aOp=op;
- if(op===sbr){if(alist.parentNode!==stage)stage.append(alist);alist.classList.add('ins')}
- else{if(alist.parentNode!==$('#stat'))$('#stat').insertBefore(alist,$('#src1'));alist.classList.remove('ins');for(const p of ['width','maxHeight','left','top','bottom'])alist.style[p]=''}
+ if(alist.parentNode!==$('#gecko'))$('#gecko').append(alist);
  const live=[],unk=[];for(let i=0;i<N;i++){const t=toks[i];if(filter&&t.lp.id!==filter||t.ny)continue;if(t.D>DAYS)(t.unk?unk:live).push(i)}
  const by=(a,b)=>toks[a].L-toks[b].L,row=i=>{const t=toks[i],li=document.createElement('li'),b=document.createElement('button'),tk=document.createElement('b');
   b.type='button';tk.textContent=cash(t.tick);b.append(tk,` ${t.lp.name} · ${ageStr(T-t.L)} old${t.warn?' · shows warning signs':''}`);
@@ -4476,12 +4487,13 @@ function aliveOpen(op=aliveBtn){window.gcEvent&&window.gcEvent('still-trading-li
  const group=(title,ids)=>{const h=document.createElement('h3'),ul=document.createElement('ul');h.textContent=title;ul.append(...ids.sort(by).map(row));return[h,ul]};
  const out=[];if(live.length)out.push(...group(`Still trading (${fmt(live.length)})`,live));if(unk.length)out.push(...group(`Trading, liquidity unknown (${fmt(unk.length)})`,unk));
  if(!out.length){const q=document.createElement('p');q.textContent=MODE==='wallet'?"None of this wallet's launchpad tokens is trading now.":filter?`None of these ${LPM[filter]?LPM[filter].name+' ':''}launches is trading now.`:'None of these launches is trading now.';out.push(q)}
- else{const q=document.createElement('p');q.className='own';q.textContent=isSample()?(MODE==='wallet'?'Made-up sample wallet, not CoinGecko data.':'Sample data for the design preview, not CoinGecko data.'):"SHED's labels.";out.push(q)}
- alist.replaceChildren(...out);alist.hidden=false;alist.scrollTop=0;op.setAttribute('aria-expanded','true');if(op===sbr)alistAt();alist.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
+ let foot=null;if(out.length&&out[0].tagName!=='P'){foot=document.createElement('p');foot.className='own';foot.textContent=isSample()?(MODE==='wallet'?'Made-up sample wallet, not CoinGecko data.':'Sample data for the design preview, not CoinGecko data.'):"SHED's labels."}
+ const sc=document.createElement('div');sc.className='asc';sc.append(...out);
+ alist.replaceChildren(...(foot?[sc,foot]:[sc]));alist.hidden=false;op.setAttribute('aria-expanded','true');alistAt();sc.scrollTop=0}
 for(const b of [aliveBtn,sbr])b.addEventListener('click',()=>{const was=aOp===b&&b.getAttribute('aria-expanded')==='true';aliveClose(false);if(was)b.focus();else aliveOpen(b)});
 sbr.addEventListener('keydown',e=>{if(e.key==='Escape'&&sbr.getAttribute('aria-expanded')==='true'){e.preventDefault();aliveClose()}});
 for(const e of ['pointerenter','pointerleave','focus','blur'])sbr.addEventListener(e,()=>{SCN.inp=performance.now();aliveSync()});
-addEventListener('resize',()=>{sbrK=''});
+addEventListener('resize',()=>{sbrK='';alistAt()});
 alist.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();aliveClose()}});
 aliveBtn.addEventListener('keydown',e=>{if(e.key==='Escape'&&aliveBtn.getAttribute('aria-expanded')==='true'){e.preventDefault();aliveClose()}});
 document.addEventListener('pointerdown',e=>{if(dlg.open||aOp.getAttribute('aria-expanded')!=='true'||aOp.contains(e.target)||alist.contains(e.target))return;aliveClose(false)});
