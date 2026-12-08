@@ -467,7 +467,10 @@ async function lookup(address, ctx) {
     if (c.accounts) { t.ac = c.accounts; t.lam = c.lamports; }
   }
   // Stopped launchpad tokens with accounts: judged ones by their candles, the rest when tokens/multi alone settles it.
-  const stopped = found.filter(t => (byMint.has(t.mint) ? byMint.get(t.mint).D !== null : t.stoppedNow) && t.c.accounts > 0);
+  // (design edit 102, data-analyst, 8 Dec: a judged token under a day old that never reached the bar has a D, but the page shows
+  // it as too young to tell, not stopped, so its accounts and SOL stay out of the stopped figures)
+  const young = x => x.c === NEVER_TRADED && now - x.L < DAY;
+  const stopped = found.filter(t => (byMint.has(t.mint) ? byMint.get(t.mint).D !== null && !young(byMint.get(t.mint)) : t.stoppedNow) && t.c.accounts > 0);
   const unsure = found.filter(t => !byMint.has(t.mint) && !t.stoppedNow && t.c.accounts > 0).length;
 
   const rpcMints = [...cand.values()].filter(c => c.rpc);

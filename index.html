@@ -389,7 +389,8 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .wt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.wt[hidden]{display:none}
 .wt th{padding:0 0 6px;color:var(--hint);font:500 13px/1.3 Figtree,sans-serif;text-align:right;vertical-align:bottom;white-space:nowrap}.wt th:first-child{text-align:left;white-space:normal}
 .wt td{height:44px;padding:0;border-top:1px solid var(--line);text-align:right;vertical-align:middle;white-space:nowrap;color:var(--ink)}.wt tr:last-child td{border-bottom:1px solid var(--line)}
-.wt td:first-child{text-align:left;white-space:normal}.wt td+td{padding-left:16px}
+.wt td:first-child{text-align:left;white-space:normal}.wt td+td,.wt th+th{padding-left:16px}
+@media(max-width:520px){.wt th{white-space:normal}}
 .wt .sw{width:12px;height:12px;margin:0 12px 0 0;vertical-align:-1px}.wt .sw.ring{background:none;box-shadow:inset 0 0 0 2px var(--mute)}
 .wt .linkbtn{min-height:0;font-weight:600;color:var(--ink);overflow-wrap:anywhere;text-align:start;position:relative}.wt .linkbtn::after{content:"";position:absolute;inset:-12px -4px}
 .wt .wlp,.wt .wtag,.wt .na{color:var(--mute);font-size:13px}.wt .wlp{margin-left:8px}.wt .wtag{margin-left:8px;color:var(--hint);white-space:nowrap}.wt .na{color:var(--hint)}
@@ -5327,8 +5328,8 @@ function wFacts(j,list,sample){
   num=v=>v!=null&&Number.isFinite(+v)?document.createTextNode(money(+v)):el('span','na','\u2013');
  const liveRow=x=>{const tr=el('tr'),k=x.ny?'n':x.lq==='unknown'?'ring':'r',dot=el('i','sw '+k);dot.setAttribute('aria-hidden','true');
   tr.append(td(dot,el('span','sr',x.ny?'Too young to tell: ':k==='ring'?'Trading, liquidity unknown: ':'Still trading: '),btn(x),pad(x),...gone(x)),
-   td(x.lq==='unknown'?el('span','na','unknown'):num(x.r)),td(num(x.v24)));return tr};
- const cause=x=>String(x.c||'').replace(/ of liquidity$/,'').replace(/^./,c=>c.toLowerCase()),why={};for(const x of dead)why[cause(x)]=(why[cause(x)]||0)+1;
+   td(x.lq==='chain'?num(x.r):el('span','na',x.lq==='unknown'&&!x.ny?'unknown':'not read')),td(num(x.v24)));return tr};
+ const cause=x=>x.c===NYC?neverTxt():String(x.c||'').replace(/^./,c=>c.toLowerCase()),why={};for(const x of dead)why[cause(x)]=(why[cause(x)]||0)+1;
  const top0=Object.entries(why).sort((p,q)=>q[1]-p[1])[0],main=top0?top0[0]:'';
  const deadRow=x=>{const tr=el('tr'),c=cause(x);tr.append(td(btn(x),pad(x),...(c&&c!==main?[el('span','wtag',c)]:[]),...gone(x)),td(document.createTextNode(dayOf(x.ck!=null?x.ck:x.D))));return tr};
  const MAX=12,fill=(tb,more,a,row,where)=>{tb.replaceChildren(...a.slice(0,MAX).map(row));tb.parentNode.hidden=!a.length;more.textContent=a.length>MAX?`and ${fmt(a.length-MAX)} more ${where}`:''};
@@ -5339,38 +5340,41 @@ function wFacts(j,list,sample){
  fill($('#wdead'),$('#wdmore'),dead,deadRow,"in the gecko's tail");
  // the stopped tokens' token accounts and the SOL in them (rent deposits), read from Solana RPC; closing an account, once empty, returns it
  const a=j&&j.accounts;
- if(sample)$('#wacc').textContent='A real wallet also shows how many token accounts its stopped tokens occupy and the SOL held in them.';
- else if(a&&a.read&&a.stopped_count){const sol=a.stopped_lamports/1e9,px=j.sol_usd!=null&&+j.sol_usd>0?sol*j.sol_usd:null,usd=px==null?'':` (about ${px<10?'$'+px.toFixed(2):money(px)} at CoinGecko's SOL price)`,one1=a.stopped_count===1;
-  // item 6 (storyteller, 6 Dec): a one-token wallet's one stopped account in plain singular words
-  $('#wacc').textContent=(list.length===1&&one1?`${WOWN?'Your':'Its'} stopped launchpad token occupies one token account${a.stopped_empty?', which is empty,':','} holding ${sol.toLocaleString('en-US',{maximumFractionDigits:sol<1?4:2})} SOL${usd} as a rent deposit, which closing it${a.stopped_empty?'':', once empty,'} would return.`
-   :`${WOWN?'Your':'Its'} stopped launchpad tokens occupy ${fmt(a.stopped_count)} token ${one1?'account':'accounts'}${a.stopped_empty?(one1?', which is empty,':`, ${fmt(a.stopped_empty)} of them empty,`):''} holding ${sol.toLocaleString('en-US',{maximumFractionDigits:sol<1?4:2})} SOL${usd} as rent deposits, which closing ${one1?'it':'them'}${one1&&a.stopped_empty?'':', once empty,'} would return.`)
-   +`${a.stopped_unlisted?` That includes ${fmt(a.stopped_unlisted)} stopped ${a.stopped_unlisted===1?'token':'tokens'} not listed above.`:''}${a.read==='partial'&&a.capped!=='size'?' Not every token account could be read, so this may be short.':''}`}
+ // design edit 102 (atomiquest, 8 Dec; data-analyst's wording): rent in one line. The SOL is every stopped token's accounts, so
+ // the empty ones are a clause of their own; "if closed" holds for an account still holding tokens too (emptied first)
+ if(sample)$('#wacc').textContent='A real wallet also shows the token accounts of its stopped tokens and the SOL in them as rent.';
+ else if(a&&a.read&&a.stopped_count){const C=a.stopped_count,E=a.stopped_empty||0,TT=a.stopped_tokens||0,U=a.stopped_unlisted||0,part=a.read!==true,sol=a.stopped_lamports/1e9,
+   px=j.sol_usd!=null&&+j.sol_usd>0?sol*j.sol_usd:null,usd=px==null?'':` (about ${px<10?'$'+px.toFixed(2):money(px)} at CoinGecko's SOL price)`,
+   solTxt=sol.toLocaleString('en-US',{maximumFractionDigits:sol<1?4:2});
+  $('#wacc').textContent=`${C===1?'One':fmt(C)}${E===C?' empty':''} token ${C===1?'account':'accounts'} of ${who} stopped launchpad ${TT===1?'token':'tokens'}${part?' that SHED could read':''} ${C===1?'holds':'hold'} ${solTxt} SOL${usd} in rent, returned if closed${E===C?'':E?`; ${fmt(E)} of the ${fmt(C)} ${E===1?'is':'are'} empty`:C===1?'; it still holds some of the token':'; none is empty'}${U?` (including ${fmt(U)} stopped ${U===1?'token':'tokens'} not in the list)`:''}.`}
  // you against everyone: tokens judged on 4-hour candles, launched since the fair set's window start (and since the lookup's list is complete)
  const followed=new Set(SNAP_ALL.map(t=>t.lp)),from=Math.max(T0s(),j&&j.capped&&+j.capped.complete_since||0),mine=list.filter(x=>x.res!=='1d'&&+x.L>=from&&followed.has(x.lp));
  const lpCount={};for(const x of mine)lpCount[x.lp]=(lpCount[x.lp]||0)+1;
- const top=Object.entries(lpCount).sort((p,q)=>q[1]-p[1])[0],one=top&&top[1]>=.8*mine.length&&LPM[top[0]]?top[0]:null;
+ // one launchpad named only where it holds every one of them (data-analyst, 8 Dec: at 80% the rest can move the weighted share a lot)
+ const top=Object.entries(lpCount).sort((p,q)=>q[1]-p[1])[0],one=top&&top[1]===mine.length&&LPM[top[0]]?top[0]:null;
  $('#wsrc').hidden=!!sample&&mine.length<5;$('#wsrct').textContent=sample?"This sample wallet's tokens are made up. \"Still trading\" and \"stopped trading\" are SHED's labels; SHED's side of the comparison is from CoinGecko data.":"SHED's labels. The SOL figure is read on Solana.";
  if(sample&&mine.length<5)$('#wvs').textContent='These tokens and figures are made up. For a real wallet, SHED compares its launchpad tokens with the launches SHED follows on the same launchpads, under the same rule.';
  else if(mine.length<5)$('#wvs').textContent=`SHED compares a wallet's launchpad tokens with the launches it follows once at least 5 of them launched since ${dayOf(from)} on launchpads SHED follows; ${who==='your'?'you have':'this wallet has'} ${list.length===1&&mine.length===1?'one':fmt(mine.length)}.`;
- else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&(x.c===NYC||Math.abs(x.D-x.L-H)<9e4)),snapNow=Date.parse(snap.generated_at)||now,day=(x,at=now)=>snapDay(x,at),lasted=snapLasted;
-  const mH=mine.filter(held).length,mJ=mine.filter(x=>day(x)),mL=mJ.filter(lasted).length,eH=ev.filter(held).length,eJ=ev.filter(x=>day(x,snapNow)&&(!RTON||x.rt)),eL=eJ.filter(lasted).length;
-  // tokens from several launchpads: each launchpad's share among the launches SHED follows, weighted by this wallet's tokens there (SHED samples every launchpad at the same number an hour, so a plain total would not match the wallet's mix)
+ else{const ev=SNAP_ALL.filter(t=>!one||t.lp===one),held=x=>!(x.D!=null&&(x.c===NYC||Math.abs(x.D-x.L-H)<9e4));
+  const mH=mine.filter(held).length,eH=ev.filter(held).length;
+  // tokens from several launchpads: each launchpad's share among the launches SHED follows, weighted by this wallet's tokens there
   const by={};for(const x of ev)(by[x.lp]??=[]).push(x);
   const mix=(ws,sel,ok)=>{const r={};let w=0,s=0;for(const x of ws){if(!(x.lp in r)){const e=(by[x.lp]||[]).filter(sel);r[x.lp]=e.length?e.filter(ok).length/e.length:null}if(r[x.lp]!=null){w++;s+=r[x.lp]}}return w?s/w:null};
-  const hM=one?0:mix(mine,()=>true,held),dM=one?0:mix(mJ,x=>day(x,snapNow)&&(!RTON||x.rt),lasted),nE=one?0:ev.filter(x=>lpCount[x.lp]).length,nJ=one?0:eJ.filter(x=>lpCount[x.lp]).length,their=who==='your'?'your':sample?"this sample wallet's":"this wallet's";
-  $('#wvs').textContent=(sample?"This sample wallet's tokens are made up; SHED's side is real, from CoinGecko data. ":'')+((one?!ev.length:hM==null)?`SHED follows none of the launchpads ${their} tokens come from, so there is nothing to compare them with.`
-   :`Of ${who} ${fmt(mine.length)} launchpad tokens launched since ${dayOf(from)}, ${fmt(mH)} had a day with at least $${fmt(snap.rules.volume_24h_usd)} traded; ${one?`of the ${fmt(ev.length)} ${LPM[one].name} launches SHED follows, ${fmt(eH)} did (${pct(eH,ev.length)})`:`of the ${fmt(nE)} launches SHED follows on the same launchpads, ${pct(hM,1)} did, weighted to ${their} mix of launchpads`}.`
-   +(mJ.length&&(one||dM!=null)?` Still trading a day after launch, by trading alone: ${fmt(mL)} of ${fmt(mJ.length)}, against ${one?`${fmt(eL)} of ${fmt(eJ.length)} (${pct(eL,eJ.length)})`:`${pct(dM,1)} of the ${fmt(nJ)} a day old, weighted the same way`}.`:'')
-   +(sample?'':` SHED's comparison, from CoinGecko data.`))}
- // what the lookup couldn't cover
- const c=j&&j.capped,bits=[];
- if(c){if(c.tokens_left)bits.push(`${fmt(c.tokens_left)} older launchpad ${c.tokens_left===1?'token was':'tokens were'} not judged`);if(c.unreadable||c.out_of_time)bits.push(`${fmt((c.unreadable||0)+(c.out_of_time||0))} could not be read in time`);if(c.mints_left||c.mints_unread)bits.push(`${fmt((c.mints_left||0)+(c.mints_unread||0))} of its tokens were not checked`)}
- if(a&&a.capped==='size')bits.unshift('this wallet has more token accounts than SHED reads at once, so only part of them was read');
- // the reads on Solana that failed (the RPC down, or slow): said here, never shown as a pass
- if(a&&a.read!==true&&a.capped!=='size')bits.push(`${a.read?'not all of its':'its'} token accounts could not be read on Solana, so a token it holds but hasn't traded may be missing and rent deposits may not be counted`);
- {const o=j&&j.onchain;if(o&&o.failed>0)bits.push(`SHED's read of pool liquidity on Solana failed for ${fmt(o.failed)} ${o.failed===1?'token':'tokens'}, and none of them counts as still trading without it`)}
- if(j&&j.degraded&&(j.failed||c&&(c.unreadable||c.out_of_time||c.mints_unread)))bits.push('some CoinGecko reads were slow; try again in a few minutes for a fuller list');
- if(bits.length)$('#wcap').textContent='Not complete: '+bits.join('; ')+'.';
+  const hM=one?0:mix(mine,()=>true,held),their=who==='your'?'your':sample?"this sample wallet's":"this wallet's",bar=`$${fmt(snap.rules.volume_24h_usd)}`,
+   only=list.every(x=>+x.L<from||(x.res!=='1d'&&followed.has(x.lp))),
+   // "1 in N" only at or under 2/9, "about" unless exact; a whole percent above; under 20 launches the count (data-analyst, 8 Dec)
+   rate=(p,k=null,n=null)=>{if(!(p>0))return'none';if(p>=1)return'all';if(n!=null&&n<20)return`${fmt(k)} of ${fmt(n)}`;
+    if(p>2/9)return p>.99?'over 99%':Math.round(100*p)+'%';const N=1/p,r=N<100?Math.round(N):+N.toPrecision(2);return`${n!=null&&k*r===n?'':'about '}1 in ${fmt(r)}`};
+  // design edit 102: the top line, plain, two sentences (data-analyst's wording)
+  $('#wvs').textContent=(one?!ev.length:hM==null)?`SHED follows none of the launchpads ${their} tokens come from, so there is nothing to compare them with.`
+   :`${mH===mine.length?`All ${fmt(mH)} of`:`${mH?fmt(mH):'None'} of`} ${who} ${fmt(mine.length)} launchpad tokens launched since ${dayOf(from)}${only?'':' on launchpads SHED follows'} had a day with ${bar} traded. `
+   +(one?`Of the ${LPM[one].name} launches SHED follows, ${rate(eH/ev.length,eH,ev.length)} did.`:`Weighted to ${their} mix of launchpads, ${rate(hM)} of the launches SHED follows on them did.`)}
+ // what the lookup left out, in one line (data-analyst, 8 Dec: tokens_left already holds the unread ones; reads on Solana not
+ // asked for count with the failed)
+ const c=j&&j.capped,o=j&&j.onchain,pl=n=>n===1?'token':'tokens',ur=c?(c.unreadable||0)+(c.out_of_time||0):0,old=c?(c.tokens_left||0)-ur:0,mn=c?(c.mints_left||0)+(c.mints_unread||0):0,lf=o?(o.failed||0)+(o.not_asked||0):0;
+ const bits=[a&&a.capped==='size'&&'part of its token accounts (too many to read at once)',old>0&&`${fmt(old)} older launchpad ${pl(old)}`,ur&&`${fmt(ur)} ${pl(ur)} SHED couldn't read`,
+  mn&&`${fmt(mn)} more ${pl(mn)} not checked for a launchpad`,lf&&`liquidity on Solana for ${fmt(lf)}`,a&&a.capped!=='size'&&a.read!==true&&`${a.read?'some of ':''}its token accounts`].filter(Boolean);
+ if(bits.length)$('#wcap').textContent=`Left out: ${bits.join(', ')}.`+(j&&j.degraded&&(j.failed||c&&(c.unreadable||c.out_of_time||c.mints_unread))?' CoinGecko was slow; a later lookup may cover more.':'');
  box.hidden=false}
 
 const wst=$('#wstatus'),wact=$('#wact'),demo=$('#demo'),addrEl=$('#addr');
@@ -5400,6 +5404,8 @@ function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r(
   for(const x of out){if(x.L<t0||x.L>now-DAYMS||!fl.includes(x.lp))continue;const k=r();x.D=k<.85?x.L+36e5:k<.95?x.L+(1+r()*3)*DAYMS:null;if(x.D!=null&&x.D>now-.1*DAYMS)x.D=now-.1*DAYMS;x.c=x.D==null?null:CAUSE[r()*CAUSE.length|0];x.r=x.D==null?Math.round(5e3+r()*3e4):0}}
  // a made-up token never stops before it launches or after now
  for(const x of out)if(x.D!=null&&(x.D<=x.L||x.D>=now)){x.D=null;x.c=null;x.r=Math.round(5e3+r()*3.6e4)}
+ // the list's two columns (design edit 102), made up like the rest: a still-trading sample token has both figures
+ for(const x of out)if(x.D==null){x.lq='chain';x.v24=Math.round(5e3+r()*6e4)}
  return out}
 /* the line under a wallet's timeline (design edit 52): what the lookup judged, when it left older tokens out (cs, the reply's
    capped.complete_since; null: nothing left out, no line). Counted from the tokens shown: those launched at or after the cut-off
