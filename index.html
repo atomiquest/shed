@@ -816,10 +816,12 @@ const G=GEO;let gMaxY=0,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M=0,Lb=0,Ltot=0,ib
    Since design edit 7 a tile also has: its distance along the spine from that index (TDS), so rows sit exactly where the
    lattice puts them; its place and size on the gecko lying straight (TU across, TR0 radius, TDS0 along), which a dropped
    tail relaxes into; and, where the outline cuts it, the corners of what is left (TCUT: where they start in CUTS, or -1
-   for a whole scale; TCUT0 for the tail lying straight). TE lists the tail's cut scales; KAP is how much the rest pose
+   for a whole scale; TCUT0 for the tail lying straight; TRG, a cell of the graded rows above the tail (design edit 88)
+   that the outline doesn't cut, placed as a whole by its centre like a whole scale, not corner by corner, so the hips'
+   layer can hold it). TE lists the tail's cut scales; KAP is how much the rest pose
    bends at each point of the spine, HK how much more the neck bends right now as the head turns. */
 let TROW,TI,TLT,TRD,TKD,TSH,tileN=0,dTail=8,dBody=7,ROWS=[],TT=[],occ,tokTile;
-let TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE=[],KAP,HK,NBR=[];
+let TDS,TU,TR0,TDS0,TCUT,TCUT0,TRG=new Uint8Array(0),CUTS,TE=[],KAP,HK,NBR=[];
 /* a token's mark on the back (design edit 15b): MK scales, 7, 3 or 1 (tiles() picks it); PNB, the scales a mark round each
    scale may take; PO, whose mark holds a scale this frame; PZ and PN, the scales of each token's mark besides its own;
    MKF, how near a scale is to a mark already placed this frame */
@@ -1366,7 +1368,8 @@ function tailAt(cx,cy,nx,ny,t,e,iK,g=1){const m=TI[t]-iK,l=(TLT[t]+(TU[t]-TLT[t]
 /* Lay the skin out once per data set (design edit 7, atomiquest, 3 Dec: bigger on the back, smaller on the tail, and clean).
    Every scale is a regular hexagon, the logo's scale, with its points along the spine so that rows run straight across the
    body. Two lattices, both rigid on the gecko lying straight (along the spine × across): one over the head and body, a finer
-   one over the tail (SKIN.tail of the back's, but never under SKIN.tailMin), meeting in a straight seam where the tail breaks off. Rows are staggered by
+   one over the tail (SKIN.tail of the back's, but never under SKIN.tailMin), with a few rows stepping down between them above
+   the tail's first row, so no seam shows (design edit 88). Rows are staggered by
    half a scale and nothing is squeezed to fit a width: the outline cuts the lattice. A scale whose hexagon lies whole inside
    the outline is a whole tile; one the outline crosses is cut cleanly along it and is skin, never a token's; a sliver under
    SKIN.sliver of a scale is left out.
@@ -1386,9 +1389,10 @@ function tailAt(cx,cy,nx,ny,t,e,iK,g=1){const m=TI[t]-iK,l=(TLT[t]+(TU[t]-TLT[t]
    smallest they shrink to when a period's dead need more scales than the end has at tailMin (item 0c, 4 Dec; 4.5 units is
    3 CSS px on a 390 px phone; tiles() says how they shrink); spare, room kept over a band's
    busiest moment; mark, room for the dark warning edge (its width on a stage half the scene's size); sliver, the smallest
-   share of a scale worth drawing at an edge; seam, half the gap between the body's skin and the tail's; patch, how much
-   of a band's scales the marks may fill at its busiest moment for a token's mark to grow (design edit 15b, below). */
-const S3=Math.sqrt(3),SKIN={max:9,tail:.6,tailMin:6,tailFloor:4.5,spare:1.08,mark:2.8,sliver:.2,seam:.5,patch:.3};
+   share of a scale worth drawing at an edge; seam, half the gap above the tail's first row; patch, how much
+   of a band's scales the marks may fill at its busiest moment for a token's mark to grow (design edit 15b, below); grade,
+   gap, relax, wave, pull and lloyd, the rows that step down to the tail's size above it (design edit 88, below). */
+const S3=Math.sqrt(3),SKIN={max:9,tail:.6,tailMin:6,tailFloor:4.5,spare:1.08,mark:2.8,sliver:.2,seam:.5,patch:.3,grade:[4],gap:.14*S3,relax:40,wave:.35,pull:1.2,lloyd:4};
 function tiles(){
  // the most tokens ever alive at once in each band
  // (counted token by token over the instants it is alive at, the same 1,601 instants: with every token tested at every
@@ -1439,32 +1443,83 @@ function tiles(){
   if(c0.length&&most(c0)<ND){if(most(endsAt(fl/S3))<=ND)dTail=fl;else{let lo=fl,hi=dTail;for(let it=0;it<16;it++){const m=(lo+hi)/2;if(most(endsAt(m/S3))>=ND)lo=m;else hi=m}dTail=lo}}}
  const RT=dTail/S3;
  // the seam steps down to the top of the tail's first whole row (its lattice anchored HIND.cut above), so no row of cut scales lines it
- let sCE=sCut;{let j=0;while(rowS(j,RT)-RT*.86<sCut+SKIN.seam-1e-6)j++;sCE=rowS(j,RT)-RT*.86-SKIN.seam}
+ // (jt: that row; the tail's scales start there and nowhere else)
+ let sCE=sCut,jt=0;{while(rowS(jt,RT)-RT*.86<sCut+SKIN.seam-1e-6)jt++;sCE=rowS(jt,RT)-RT*.86-SKIN.seam}
  // one scale of a lattice at (s, u), cell radius R, between lo and hi along the spine: whole, cut along the outline, or left out
  const all=[],cuts=[];
  const clip=(P,a,b,c)=>{const o=[],n=P.length;for(let q=0;q<n;q+=2){const x1=P[q],y1=P[q+1],x2=P[(q+2)%n],y2=P[(q+3)%n],d1=a*x1+b*y1-c,d2=a*x2+b*y2-c;if(d1<=0)o.push(x1,y1);if(d1<0&&d2>0||d1>0&&d2<0){const f=d1/(d1-d2);o.push(x1+(x2-x1)*f,y1+(y2-y1)*f)}}return o};
- const put=(s,u,R,kind,lo,hi,back)=>{const r=R*.86,i=Math.max(kind===2?iB:0,Math.min(kind===2?M-1:iB+4,Math.round(s/STEP)));
-  if(s-r>=lo&&s+r<=hi&&fits(s,u,r,.5)){all.push([i,u,R,back&&tok(s,u,R)?1:kind,s,-1]);return}
+ const put=(s,u,R,kind,lo,hi,back,P0)=>{const r=R*.86,i=Math.max(kind===2?iB:0,Math.min(kind===2?M-1:iB+4,Math.round(s/STEP)));
+  if(!P0&&s-r>=lo&&s+r<=hi&&fits(s,u,r,.5)){all.push([i,u,R,back&&tok(s,u,R)?1:kind,s,-1]);return}
   // cut: by the ends, then by the outline on each side, one stretch between two of its points at a time
-  let P=[];for(let q=0;q<6;q++)P.push(s+r*HX[q],u+r*HY[q]);
+  let P=P0,rg=0;if(!P){P=[];for(let q=0;q<6;q++)P.push(s+r*HX[q],u+r*HY[q])}else{rg=1;for(let q=0;q<P.length;q+=2)if(Math.abs(P[q+1])>hwAt(P[q])-.5)rg=0}
   P=clip(clip(P,-1,0,-lo),1,0,hi);
-  for(const sg of [1,-1])for(let z=Math.max(0,Math.floor((s-r)/STEP));z<=Math.min(M-2,Math.floor((s+r)/STEP))&&P.length;z++){const m=(RW[z+1]-RW[z])/2/STEP;P=clip(P,-m,sg,RW[z]/2-m*z*STEP)}
+  let p0=s-r,p1=s+r;for(let q=0;q<P.length;q+=2){p0=Math.min(p0,P[q]);p1=Math.max(p1,P[q])}
+  for(const sg of [1,-1])for(let z=Math.max(0,Math.floor(p0/STEP));z<=Math.min(M-2,Math.floor(p1/STEP))&&P.length;z++){const m=(RW[z+1]-RW[z])/2/STEP;P=clip(P,-m,sg,RW[z]/2-m*z*STEP)}
   let ar=0;for(let q=0,n=P.length;q<n;q+=2)ar+=P[q]*P[(q+3)%n]-P[(q+2)%n]*P[q+1];
-  if(P.length<6||Math.abs(ar)/2<SKIN.sliver*1.5*S3*r*r)return;
-  all.push([i,u,R,kind,s,cuts.length,P]);cuts.push(P.length/2);for(let q=0;q<P.length;q+=2)cuts.push((P[q]-s)/r,(P[q+1]-u)/r)};
- // head and body: rows counted from the hips, upward to the snout and downward to the seam
- for(let j=Math.floor((s0+RB)/rp);j>=-Math.ceil((sCE-s0+RB)/rp);j--){const s=s0-(j+.5)*rp,back=j>=0&&s>=s1-1e-6,cm=Math.ceil(60/dBody);
-  for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dBody,RB,0,0,sCE-SKIN.seam,back)}
+  if(P.length<6||Math.abs(ar)/2<(P0?SKIN.sliver/3:SKIN.sliver)*1.5*S3*r*r)return;
+  all.push([i,u,R,kind,s,cuts.length,P,rg]);cuts.push(P.length/2);for(let q=0;q<P.length;q+=2)cuts.push((P[q]-s)/r,(P[q+1]-u)/r)};
+ // No seam where the tail's finer scales begin (design edit 88, atomiquest, 8 Dec; until then the body's lattice was cut along a
+ // straight line half SKIN.seam above the tail's first row: a row of cut scales and a dark gap between). The body's rows now
+ // stop at row J, below the hips, and SKIN.grade rows (4) step down from the back's size to the tail's between it and the
+ // tail's first row (jt), each a constant share smaller, so no row jumps; each sits half a scale across from the row above,
+ // as in a lattice. The two lattices don't meet a whole number of rows apart, nor half a scale across: J is picked so the
+ // leftover is least, and it is shared out over every row from the hips down (P pitches, about a twentieth of a scale
+ // each, along the spine and across), so the back from the hips up and the tail stay exactly where they were.
+ // Rows of different sizes can't nest all the way across (away from the spine a scale drifts off its notch), so the graded
+ // scales settle into the notches (below) and are drawn as cells that meet edge to edge. Where the sizes are about the same
+ // (the whole of Solana, today) that is the lattice's own hexagons; on a wallet's or a launchpad's gecko, whose back scales
+ // are half as big again as the tail's, the cells are a little uneven, as a gecko's are where its scales change size.
+ // Every graded scale is skin below the hips, never a token's: the back, the tail, its break planes and every count are as
+ // before
+ const cB=j=>s0-(j+.5)*rp,cT=rowS(jt,RT),aT=(jt&1)/2*dTail,wrap=(x,d)=>x-d*Math.round(x/d),C30=S3/2;
+ let G=null;for(const n of SKIN.grade){const gR=[RB];for(let k=1;k<=n;k++)gR.push(RB*(RT/RB)**(k/(n+1)));gR.push(RT);
+  let nat=0;for(let k=1;k<=n+1;k++)nat+=.75*(gR[k-1]+gR[k]);
+  for(let J=-2;cB(J)<cT-nat*.7;J--){const res=cT-cB(J)-nat,a0=[(J&1)/2*dBody];for(let k=1;k<=n;k++)a0.push(wrap(a0[k-1]+gR[k-1]*S3/2,gR[k]*S3));
+   const e=wrap(aT-(a0[n]+gR[n]*S3/2),dTail),c=Math.abs(res)/RB+.5*Math.abs(e)/dTail;if(!G||c<G.c-1e-9)G={c,n,J,res,e,gR,a0}}}
+ const J=G.J,gN=G.n,gR=G.gR,P=gN+1-J,shS=j=>j<0?G.res*-j/P:0,shU=j=>j<0?G.e*-j/P:0,gc=[cB(J)+shS(J)],ga=G.a0.map((a,k)=>a+G.e*(k-J)/P);
+ for(let k=1;k<=gN+1;k++)gc.push(gc[k-1]+.75*(gR[k-1]+gR[k])+G.res/P);
+ // the graded rows' scales (with J's and jt's, which stay as they are) settle: each pushed off a neighbour nearer than a
+ // lattice's spacing and drawn toward one a little too far (up to SKIN.pull of it), along the spine by at most SKIN.wave of
+ // a scale, so the misfit spreads thin
+ const gs=[];for(let k=0;k<=gN+1;k++){const d=gR[k]*S3,cm=Math.ceil(60/d),a0=k===gN+1?aT:ga[k];for(let q=-cm;q<=cm;q++)gs.push({k,s:k===gN+1?cT:gc[k],u:a0+q*d,R:gR[k]})}
+ const fx=x=>x.k===0||x.k===gN+1;
+ // (each scale's neighbours, found once: none moves as far as a scale)
+ for(const x of gs)x.nb=fx(x)?[]:gs.filter(y=>y!==x&&Math.abs(y.k-x.k)<=1&&Math.abs(y.s-x.s)<3*(x.R+y.R)&&Math.abs(y.u-x.u)<3*(x.R+y.R));
+ for(let it=0;it<SKIN.relax;it++)for(const x of gs){if(fx(x))continue;let ds=0,du=0;
+  for(const y of x.nb){const cs=x.s-y.s,cu=x.u-y.u,D=S3*(x.R+y.R)/2;if(Math.abs(cu)>SKIN.pull*D||Math.abs(cs)>SKIN.pull*D)continue;
+   const d2=cs*cs+cu*cu;if(d2>=SKIN.pull*SKIN.pull*D*D||d2<1e-12)continue;const dd=Math.sqrt(d2);const f=(D-dd)/dd*(fx(y)?1:.5);ds+=cs*f;du+=cu*f}
+  x.s=Math.max(gc[x.k]-SKIN.wave*x.R,Math.min(gc[x.k]+SKIN.wave*x.R,x.s+ds*.3));x.u+=du*.3}
+ // head and body: rows counted from the hips, upward to the snout and downward to row J
+ for(let j=Math.floor((s0+RB)/rp);j>=J;j--){const s=cB(j)+shS(j),back=j>=0&&s>=s1-1e-6,cm=Math.ceil(60/dBody);
+  for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dBody+shU(j),RB,0,0,Ltot,back)}
+ // then each graded scale is its cell of the power diagram of the scales round it (each weighted by its size squared, so
+ // a bigger one's cell is bigger), drawn inside it by the lattice's own gap (SKIN.gap of a scale): where scales sit as in a
+ // lattice, the cells are its hexagons; where they don't, they still meet edge to edge, with no hole between. Against J's
+ // and jt's scales a cell also keeps that gap from the hexagon's facing edge. Every one is a cut scale, skin
+ // (before that, SKIN.lloyd rounds move each scale toward the middle of its cell, which evens the cells out)
+ const EN=[30,90,150,210,270,330].map(d=>[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)]);
+ const cell=(x,ins)=>{let P=[];for(let q=0;q<6;q++)P.push(x.s+2.2*x.R*HX[q],x.u+2.2*x.R*HY[q]);
+  for(const y of x.nb){const ds=y.s-x.s,du=y.u-x.u,m=2.6*(x.R+y.R);if(ds>m||ds<-m||du>m||du<-m)continue;
+   const g=ins?SKIN.gap*(x.R+y.R)/2:0,a=2*ds,b=2*du,c=y.s*y.s+y.u*y.u-x.s*x.s-x.u*x.u-y.R*y.R+x.R*x.R;
+   P=clip(P,a,b,fx(y)?c:c-Math.sqrt(a*a+b*b)*g/2);
+   if(fx(y)&&ins){let n=EN[0],v=-Infinity;for(const e of EN){const w=-(e[0]*ds+e[1]*du);if(w>v){v=w;n=e}}P=clip(P,-n[0],-n[1],-(n[0]*y.s+n[1]*y.u+y.R*.86*C30+g))}
+   if(P.length<6)break}
+  return P};
+ for(let it=0;it<SKIN.lloyd;it++){const mv=[];for(const x of gs){if(fx(x))continue;const P=cell(x,false);let A=0,cx=0,cy=0;
+   for(let q=0,n=P.length;q<n;q+=2){const x1=P[q],y1=P[q+1],x2=P[(q+2)%n],y2=P[(q+3)%n],f=x1*y2-x2*y1;A+=f;cx+=(x1+x2)*f;cy+=(y1+y2)*f}
+   if(Math.abs(A)>1e-6)mv.push([x,cx/(3*A),cy/(3*A)])}
+  for(const [x,cs,cu] of mv){x.s=Math.max(gc[x.k]-SKIN.wave*x.R,Math.min(gc[x.k]+SKIN.wave*x.R,cs));x.u=cu}}
+ for(const x of gs){if(fx(x))continue;const P=cell(x,true);if(P.length>=6)put(x.s,x.u,x.R,0,0,Ltot,false,P)}
  const L=all.length;
  // the tail: rows from the seam to the tip
  for(let j=0;;j++){const s=rowS(j,RT),cm=Math.ceil(50/dTail);if(s-RT>Ltot)break;
   for(let q=-cm;q<=cm;q++)put(s,(q+(j&1)/2)*dTail,RT,2,sCE+SKIN.seam,Ltot,false)}
  const tl=all.splice(L);tl.sort((a,b)=>b[4]-a[4]||a[1]-b[1]);for(const a of tl)all.push(a);
  const R2=mul(91);tileN=all.length;
- TI=new Int32Array(tileN);TSS=new Float32Array(tileN);TKD=new Uint8Array(tileN);TSH=new Uint8Array(tileN);TCUT=new Int32Array(tileN);TCUT0=new Int32Array(tileN);occ=new Int32Array(tileN);tokTile=new Int32Array(N);
+ TI=new Int32Array(tileN);TSS=new Float32Array(tileN);TKD=new Uint8Array(tileN);TSH=new Uint8Array(tileN);TCUT=new Int32Array(tileN);TCUT0=new Int32Array(tileN);TRG=new Uint8Array(tileN);occ=new Int32Array(tileN);tokTile=new Int32Array(N);
  [TLT,TRD,TDS,TU,TR0,TDS0]=Array.from({length:6},()=>new Float32Array(tileN));
  const wx=new Float32Array(tileN),wy=new Float32Array(tileN);
- all.forEach(([i,u,R,kind,s,ct],q)=>{TI[q]=i;TSS[q]=s;TU[q]=u;TR0[q]=R;TDS0[q]=s-i*STEP;TKD[q]=kind;TCUT[q]=TCUT0[q]=ct;TSH[q]=R2()*3|0;
+ all.forEach(([i,u,R,kind,s,ct,,rg],q)=>{TRG[q]=rg?1:0;TI[q]=i;TSS[q]=s;TU[q]=u;TR0[q]=R;TDS0[q]=s-i*STEP;TKD[q]=kind;TCUT[q]=TCUT0[q]=ct;TSH[q]=R2()*3|0;
   const [lat,g]=kind===2?bend(s,u):[u,1];TLT[q]=lat;TRD[q]=R*g;TDS[q]=TDS0[q]*g;wx[q]=BX[i]+BNX[i]*lat+BNY[i]*TDS[q];wy[q]=BY[i]+BNY[i]*lat-BNX[i]*TDS[q]});
  // on the curled tail no whole scale may reach its neighbour, however the spine bends between two rows: at most 0.95 of the way
  for(let q=L;q<tileN;q++){if(TCUT[q]>=0)continue;let d=1e9;for(let z=L;z<tileN;z++)if(z!==q)d=Math.min(d,(wx[z]-wx[q])**2+(wy[z]-wy[q])**2);TRD[q]=Math.min(TRD[q],.95*Math.sqrt(d)/(S3*.86))}
@@ -2704,11 +2759,11 @@ function bakeSetup(){
  for(let t=0;t<tileN;t++){const n=TI[t],ct=TCUT[t];let g=0,a=n,b=n;
   if(only&&TKD[t]!==2)continue;
   if(TKD[t]===2){if(n>ib+BK.sway)g=TSS[t]>SK?2:1}
-  else if(TKD[t]===0){if(ct>=0){const r=TRD[t]*.86,s=n*STEP+TDS[t];a=M;b=0;for(let q=ct+1,e=ct+1+CUTS[ct]*2;q<e;q+=2){const f=Math.max(0,Math.min(M-1.001,(s+CUTS[q]*r)/STEP))|0;a=Math.min(a,f);b=Math.max(b,f+1)}}
+  else if(TKD[t]===0){if(ct>=0&&!TRG[t]){const r=TRD[t]*.86,s=n*STEP+TDS[t];a=M;b=0;for(let q=ct+1,e=ct+1+CUTS[ct]*2;q<e;q+=2){const f=Math.max(0,Math.min(M-1.001,(s+CUTS[q]*r)/STEP))|0;a=Math.min(a,f);b=Math.max(b,f+1)}}
    g=a>ipv&&b<=i0?3:a>=i1&&b<ib?4:b<ih-1?5:0}
   if(g){TG[t]=g;TJ[t]=ids[g].length;ids[g].push(t)}}
  rested(()=>{for(let g=1;g<(only?3:6);g++){const L=LAY[g];L.ids=ids[g];laySet(L,ids[g].length,j=>{const t=L.ids[j],[x,y]=tat(t),r=TRD[t]*.86+.6;return[x-r,y-r,x+r,y+r]},g===3||g===4||dpr>=BK.fine?1:2)}})}
-const bakeAdd=L=>(pa,j)=>{const t=L.ids[j],ct=TCUT[t];if(ct>=0&&TKD[t]!==2){cutLive(pa,t,ct);return}const [x,y,tx,ty]=tat(t),r=TRD[t]*.86;if(ct>=0)cutHex(pa,x,y,tx,ty,r,ct);else hex(pa,x,y,tx,ty,r)};
+const bakeAdd=L=>(pa,j)=>{const t=L.ids[j],ct=TCUT[t];if(ct>=0&&TKD[t]!==2&&!TRG[t]){cutLive(pa,t,ct);return}const [x,y,tx,ty]=tat(t),r=TRD[t]*.86;if(ct>=0)cutHex(pa,x,y,tx,ty,r,ct);else hex(pa,x,y,tx,ty,r)};
 // states of a scale on the gecko: 1 + shade for skin, 100 to 102 for the tail's three pale bands, 110 + shade for a scale the filter dims
 const bakeInk=s=>s<100?[[s,SKC[s-1]]]:s<110?[[s+100,P.tailBands[s-100]]]:[[s-109,SKC[s-110]],[300,tint(P.pale,.35)]];
 // states of a scale of an end on the ground: 1 dead skin, 2 to 4 the tail's three pale bands, 5 a dead token the filter dims
@@ -2753,7 +2808,7 @@ function skinTiles(end){
   // on a tail growing back, only the scales that lie whole inside its tapering tip (its width where the scale ends)
   if(tr&&end<M-1){const nn=Math.min(end,n+Math.ceil(r/STEP));if(end-nn<Math.min(24,end-gK)&&(ct>=0||Math.abs(TLT[t])*(RW[n]?WA[n]/RW[n]:1)+r>WO[nn]/2))continue}
   // a scale the outline cuts is skin, never a token's
-  if(ct>=0){if(TKD[t]===2){cutHex(green[sh],x,y,tx,ty,r,ct);if(dk)cutHex(dead,x,y,tx,ty,r,ct)}else if(CUT&&CUT.set.has(t)){cutLive(cutP(t,0),t,ct);cutLive(cutP(t,1),t,ct)}else cutLive(green[sh],t,ct);continue}
+  if(ct>=0){if(TKD[t]===2){cutHex(green[sh],x,y,tx,ty,r,ct);if(dk)cutHex(dead,x,y,tx,ty,r,ct)}else if(TRG[t]){if(CUT&&CUT.set.has(t)){cutHex(cutP(t,0),x,y,tx,ty,r,ct);cutHex(cutP(t,1),x,y,tx,ty,r,ct)}else cutHex(green[sh],x,y,tx,ty,r,ct)}else if(CUT&&CUT.set.has(t)){cutLive(cutP(t,0),t,ct);cutLive(cutP(t,1),t,ct)}else cutLive(green[sh],t,ct);continue}
   const i=TKD[t]===2?filled[t]:occ[t],RR0=r;
   if(i<0&&CUT&&CUT.set.has(t)){hex(cutP(t,0),x,y,tx,ty,r);hex(cutP(t,1),x,y,tx,ty,r);continue}
   if(i<0){hex(green[sh],x,y,tx,ty,r);if(dk)hex(dead,x,y,tx,ty,r);continue}
