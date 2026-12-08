@@ -4726,14 +4726,15 @@ function lpDraw(q,l){const S={toks,N,rank,DAYS,T0,MORPH,SKC,MODE,PERD,filter,hov
 // 126 too young to tell, none still trading" ("trading now" where some trade with liquidity unknown; "shown" on a thinned
 // scene; the window itself is in the caption above them, morning list 8 Dec; "launched" on sample data, which has no bar). One line per phrase
 /* design edit 105 (atomiquest, 8 Dec): under each launchpad's gecko its row's figures, the table under them gone. The share in
-   display type (a count of 0 shows the range's top, "under 0.8%", never a bare 0%), "still trading after a week" (a day while
+   display type (the share seen, "0%" for none: atomiquest, 8 Dec, last fixes; a range's top in big type read as larger than a
+   measured share, the range stays on the small line), "still trading after a week" (a day while
    the rows show day one), then small: the count and the 95% range as the rows gave them ("0 of 521 · likely under 0.8%"), and
    how many of the gecko's own launches (every age, since the window began: its own count, data-analyst) trade now. null without a row (the preview), where the lines stay as they were */
 const lpFig=(id,c)=>{const r=LIVE&&rowsH.find(x=>x.l.id===id);if(!r||!r.kn||!r.kn[1])return null;const [k,n]=r.kn,lo=r.knl&&r.knl[0]<k?r.knl[0]:null,
-  top=Math.ceil(wilson(k,n)[1]*1000-1e-9)/10,tr=c.al+c.au,
+  tr=c.al+c.au,
   small=[`${lo!=null?`${fmt(lo)}–`:''}${fmt(k)} of ${fmt(n)} · ${rng1(k,n,lo??k)}`,`${tr?fmt(tr):'None'} of ${fmt(c.n)} followed ${c.au?'trading now':'still trading now'}`];
  if(MONTH&&r.km&&r.km[1])small.splice(1,0,`${r.km[0]?pc1(r.m)+'%':`under ${(Math.ceil(wilson(0,r.km[1])[1]*1000-1e-9)/10).toFixed(1)}%`} after a month`);
- return {share:k?`${pc1(r.w)}%`:`under ${top.toFixed(1)}%`,label:`still trading after ${H1?'a day':'a week'}`,small}};
+ return {share:`${pc1(r.w)}%`,label:`still trading after ${H1?'a day':'a week'}`,small}};
 const lpSays=(c,q)=>{const tr=c.al+c.au,thin=LIVE&&SAMPLED>N0,ny=LIVE&&c.yn>0,ph=q.pd?` ${q.pd.ph}`:'';
  return [`${fmt(c.n)} ${LIVE?(thin?'shown':'followed'):'launched'}${ph}${ny?':':','}`,...(ny?[`${fmt(c.yn)} too young to tell,`]:[]),`${tr?fmt(tr):'none'} ${c.au?'trading now':'still trading now'}`]};
 // one gecko an idle moment (150 to 520 ms each on a phone held to a quarter of its speed, perf check 7 Dec), never five tasks in a row,
@@ -5711,7 +5712,8 @@ function findPatch(cv,p,id){if(!cv)return;const out=p&&p.out||0;if(!p||!(p.n>0)|
  const r0=R*(R>4?.84:.8),hex=(x,y,r)=>{c.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3;c[q?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath()};
  at.forEach(([x,y],q)=>{hex(x,y,r0);if(red.has(q)){c.fillStyle=P.red;c.fill();if(R>3){c.strokeStyle=P.redHi;c.lineWidth=Math.min(1.5,R/6);c.stroke()}}
   else if(p.rest==='outline'||ol.has(q)){hex(x,y,r0-.5);c.strokeStyle=P.lineHi;c.lineWidth=1;c.stroke()}else{c.fillStyle=p.rest==='pale'?P.pale:P.line;c.fill()}});
- if(p.red===1){const [x,y]=at[[...red][0]];c.beginPath();c.arc(x,y,Math.max(9,R*2.6),0,TAU);c.strokeStyle=P.ink;c.lineWidth=1.25;c.stroke()}}
+ // the lone red scale at least about 4 px across, so a red dot shows inside its ring however small the scales (atomiquest, 8 Dec)
+ if(p.red===1){const [x,y]=at[[...red][0]];if(r0<2.8){hex(x,y,2.8);c.fillStyle=P.red;c.fill()}c.beginPath();c.arc(x,y,Math.max(9,R*2.6),0,TAU);c.strokeStyle=P.ink;c.lineWidth=1.25;c.stroke()}}
 function findSync(){const on=[...document.querySelectorAll('.fgrid>div')].filter(d=>!d.hidden),any=on.length>0;$('#findings').hidden=!any;
  // an odd one out, in document order, runs across both columns rather than leave half a row empty
  for(const d of document.querySelectorAll('.fgrid>div'))d.classList.toggle('fwide',on.length%2===1&&on.length>1&&d===on[on.length-1]);for(const a of document.querySelectorAll('.navf'))a.hidden=!any}
