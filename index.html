@@ -325,6 +325,8 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .how summary{display:flex;align-items:center;gap:14px;min-height:50px;padding:3px 0;cursor:pointer;list-style:none;color:var(--ink);font:600 16px/1.3 Figtree,sans-serif}.how summary::-webkit-details-marker{display:none}
 .how summary::before{content:'';flex:none;width:7px;height:7px;margin-left:2px;border:solid var(--skin2);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}.how details[open]>summary::before{transform:rotate(45deg)}
 .how details>p{margin:0 0 18px 23px;max-width:72ch;color:var(--mute);font-size:15px}
+/* morning list, 8 Dec (judge review #4, pick 7): three plain lines above the folds, for a reader who opens none of them */
+.hin{max-width:72ch;margin:4px 0 0;font-size:16px;line-height:1.45;color:var(--ink)}.hin p{margin:0 0 6px}.hin .hinh{margin:0 0 2px;font-weight:600}
 .how details>p a{color:var(--skin2);overflow-wrap:anywhere}.how code{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
 .attr{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px;text-decoration:none}
 .f1ra{font-size:13px;color:var(--mute)}.attr img{width:auto;height:24px;flex:none}
@@ -555,6 +557,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
 <!-- How we count (design edit 21): every rule and caveat once, a fold each, closed on load; a "How we count" link elsewhere opens its fold -->
 <section class="band how" id="how" aria-labelledby="howh">
  <h2 id="howh">How we count</h2>
+ <div class="hin" id="hin" hidden><p class="hinh">In short</p><p id="hin1"></p><p id="hin2"></p><p id="hin3"></p></div>
  <div class="folds">
   <details id="hw-gecko"><summary>Why a gecko</summary><p>A gecko can drop its tail to escape. The tail snaps at built-in weak points, keeps wriggling to fool the hunter, and grows back shorter. Launchpad tokens go the same way: most drop off within a day, some keep twitching with small trades after they fall, and new ones grow every hour.</p></details>
   <details id="hw-launches"><summary>Which launches</summary><p id="how1">This preview uses sample data, not real launches.</p></details>
@@ -4926,6 +4929,13 @@ function marksOne(ends,w,t1,fr){const TICKS={max:8,gap:10},mid=Math.floor(t1/DAY
 function codeText(el,parts){el.replaceChildren(...parts.map((x,i)=>{if(i%2){const c=document.createElement('code');c.textContent=x;return c}return document.createTextNode(x)}))}
 const EP={mega:'/onchain/pools/megafilter',multi:'/onchain/networks/solana/tokens/multi',ohlcv:'/onchain/networks/solana/tokens/{address}/ohlcv',price:'/onchain/simple/networks/solana/token_price/{addresses}',accts:'getMultipleAccounts'};
 // the rule in a few words, for How we count's "Still trading" on a snapshot made before the 24-hour trading bar
+// "In short" atop How we count (morning list, 8 Dec): SHED's rule, the fair sample, what SHED doesn't claim; every figure from
+// the snapshot, as in the folds below; hidden on sample data
+function howShort(){if(!LIVE||!snap.rules)return;
+ $('#hin1').textContent=`SHED counts a token as still trading if ${ruleShort()}.`;
+ $('#hin2').textContent=`It follows a sample, ${FS?`up to ${fmt(FS.per_launchpad_per_hour)} launches an hour on each launchpad`:'a few launches an hour on each launchpad'}, picked without looking at how they did and followed from their first days, so the dead stay counted.`;
+ $('#hin3').textContent=`It doesn't claim to see every launch, or that a token still trading will keep trading. "Still trading", "dropped off" and the rest are SHED's labels, not CoinGecko's.`;
+ $('#hin').hidden=false}
 function ruleShort(){const ru=snap.rules||{};return ru.volume_24h_usd!=null?`${ru.liquidity_onchain_scope==='volume_24h_usd'&&ru.liquidity_onchain?'one of its pools':'its main pool'} holds at least $${fmt(ru.alive_reserve_usd)}${Array.isArray(ru.liquidity_onchain_curves)&&ru.liquidity_onchain_curves.length&&ru.liquidity_onchain_curve_factor===1?" (on a launchpad's curve, only what buyers paid in counts)":''} and at least $${fmt(ru.volume_24h_usd)} traded in the last 24 hours`:`its main pool holds at least $${fmt(ru.alive_reserve_usd??1000)} and it traded at least $${fmt(ru.active_volume_usd??1000)} in a 4-hour window in the last 24 hours`}
 /* "How we count", day one within 4 hours of the 24-hour line (atomiquest, 4 Dec: state the margin, counted in code, no rule
    change; data-analyst). Drop-offs are dated on 4-hour candles, so a launch that dropped off between 24 and 28 hours after
@@ -5399,7 +5409,7 @@ tabTo(false);$('#stabs').hidden=!MV;$('#stabs').addEventListener('click',e=>{con
  $('#ptext').textContent=LIVE?`Still trading ${span} after launch, for ${SAMPLED>N0?'the launches shown':'launches'}${rtFirst()!=null?' picked at a random time in their hour':''}. The range shows where the true share very likely falls.`:`Still trading ${span} after launch, for the sample launches.`}
 // day one counts only launches picked at a random time in their hour; the first of them launched after T00 (data-analyst, 7 Dec)
 function rtFirst(){const m=H1&&RTON?ALL.reduce((m,t)=>t.rt&&t.L<m?t.L:m,Infinity):Infinity;return Number.isFinite(m)?m:null}
-howNote();howMark();howWarn();try{howLooser()}catch(e){$('#howl').hidden=true}
+howShort();howNote();howMark();howWarn();try{howLooser()}catch(e){$('#howl').hidden=true}
 // the source line next to the controls: where the data shown comes from, and a link to "How we count"
 const WTXT0=()=>WSAMPLE?'This sample wallet is made up for the preview; a real wallet is read from CoinGecko and Solana RPC.':"This wallet's launchpad tokens, from CoinGecko data and Solana RPC.";
 function srcNote(){const src=$('#src1'),a=document.createElement('a'),w=MODE==='wallet',
