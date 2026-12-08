@@ -335,7 +335,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 /* design edit 16: the wallet check in the left column, under the timeline and "How we count"; the problem line's type for its heading */
 .whead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.whead h2{margin:0;color:var(--ink);font:500 21px/1.25 Anybody,sans-serif;font-stretch:90%}.whead p{margin:0;font-size:15px;color:var(--mute);text-wrap:pretty}
 .wcheck .wform{margin-top:10px}.wcheck .wform input{flex:1 1 180px;min-width:0}.wcheck .wstatus{margin:8px 0 0;min-height:0;font-size:15px}.wcheck .wstatus:empty{margin:0}
-.wcheck .wact{display:block;margin-top:6px;font-size:15px;line-height:1.6;color:var(--mute);text-wrap:pretty}.wcheck #wact:not([hidden]){display:flex;margin:0 0 8px}.wcheck #wsign{margin-right:.3em}#demo{position:relative;min-height:0;font-size:15px}#demo::after{content:"";position:absolute;inset:-11px 0}
+.wcheck .wact{display:block;margin-top:6px;font-size:15px;line-height:1.6;color:var(--mute);text-wrap:pretty}.wcheck #wact:not([hidden]){display:flex;margin:0 0 8px}.wcheck #wsign{margin-right:.3em}.wcheck .tries{white-space:nowrap}#demo,#demot{position:relative;min-height:0;font-size:15px}#demo::after,#demot::after{content:"";position:absolute;inset:-11px 0}
 /* the still-trading count by the shoulders, as a button (design edit 16): the canvas draws the words, the button lies over them;
    "See which" under them says it opens, and the list drops below it, over the bark */
 .alive{position:absolute;z-index:1;display:flex;align-items:flex-end;justify-content:flex-start;min-width:44px;min-height:44px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--mute);font:600 13px/1 Figtree,sans-serif;cursor:pointer}
@@ -495,7 +495,7 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
     <button class="btn ghost" type="submit">Check</button>
    </form>
    <p class="wstatus" id="wstatus" aria-live="polite"></p>
-   <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to SHED's launches</button></span><span class="wwhat" id="wwhat">A token's address opens its card; a wallet's launchpad tokens become the gecko's scales.</span> <span id="wsign">SHED only reads it and never asks you to sign.</span><button class="linkbtn" id="demo" type="button">Try a sample wallet</button></div>
+   <div class="wact"><span id="wact" hidden><button class="btn" id="wcard" type="button">Show the wallet card</button><button class="btn ghost" id="back" type="button">Back to SHED's launches</button></span><span class="wwhat" id="wwhat">A token's address opens its card; a wallet's launchpad tokens become the gecko's scales.</span> <span id="wsign">SHED only reads it and never asks you to sign.</span><span class="tries"><button class="linkbtn" id="demo" type="button">Try a sample wallet</button><span id="demots" hidden> · <button class="linkbtn" id="demot" type="button">Try a token</button></span></span></div>
   </section>
  </div>
  <figure class="scene">
@@ -5272,14 +5272,14 @@ function showWallet(addr,list,sample,own=false,cnt=null,j=null){
  else stage.scrollIntoView({behavior:RM?'auto':'smooth',block:stageAt()})}
 let LOOK=0;
 // link: a ?t= link's token not in the snapshot, checked live (design edit 74)
-async function lookup(raw,own=false,link=false){
+async function lookup(raw,own=false,link=false,tryit=false){
  const addr=String(raw||'').trim(),me=++LOOK;
  if(!addr){wst.textContent='Paste a Solana wallet or token address first, or connect a wallet.';return}
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)){wst.textContent="That doesn't look like a Solana address. Check it and try again.";return}
  if(navigator.onLine===false){wst.textContent="You seem to be offline. Check your connection and try again.";return}
- window.gcEvent&&window.gcEvent(link?'token-link':'wallet-lookup');CKM=null;
+ window.gcEvent&&window.gcEvent(tryit?'token-try':link?'token-link':'wallet-lookup');CKM=null;
  // one box, a wallet or a token (design edit 74): which one is known only from the reply
- wst.textContent=own?'Growing a new tail… Reading the wallet and checking each token with CoinGecko usually takes under 30 seconds.':link?'Checking this token live with CoinGecko and Solana…'
+ wst.textContent=own?'Growing a new tail… Reading the wallet and checking each token with CoinGecko usually takes under 30 seconds.':link||tryit?'Checking this token live with CoinGecko and Solana…'
   :'Growing a new tail… A token takes a few seconds; a wallet, each of its tokens checked with CoinGecko, usually under 30.';
  const ac=typeof AbortController==='function'?new AbortController():null,slow=setTimeout(()=>{if(me===LOOK)wst.textContent='Still checking. Wallets with many tokens take longer; this stops after about a minute.'},12000),stop=setTimeout(()=>ac&&ac.abort(),65000);
  try{const r=await fetch('/api/wallet?address='+encodeURIComponent(addr),ac?{signal:ac.signal}:{});let j=null;try{j=await r.json()}catch(e){}
@@ -5300,6 +5300,12 @@ $('#connect').addEventListener('click',async()=>{
  catch(e){wst.textContent="The wallet didn't connect. Try again, or paste the address instead."}});
 $('#wform').addEventListener('submit',e=>{e.preventDefault();lookup(addrEl.value)});
 demo.addEventListener('click',()=>showWallet('sample',sampleWallet(),true));
+// "Try a token" (judge pick 4, atomiquest, 8 Dec): the live token check without an address to hand. The token is picked in
+// code from the snapshot, never typed: the oldest launch SHED follows that was still trading at the snapshot (not too young
+// to tell). Its address goes in the box and is checked live, as a pasted one would be; hidden with sample data
+{const tt=LIVE?ALL.reduce((a,t)=>!t.ny&&t.D===Infinity&&typeof t.mint==='string'&&MINT_RE.test(t.mint)&&(!a||t.L<a.L)?t:a,null):null;
+ if(tt){$('#demots').hidden=false;$('#demot').title=`Checks $${tt.tick} live: the oldest launch SHED follows that was still trading at the last update`;
+  $('#demot').addEventListener('click',()=>{addrEl.value=tt.mint;lookup(tt.mint,false,false,true)})}}
 function backToSolana(){if(!SOL)return;MODE='solana';WSAMPLE=false;MORPH=VISIT_MORPH;WCUT=null;$('#wcut').hidden=true;useData(...pickPeriod(SOL.per));wact.hidden=true;$('#wfacts').hidden=true;$('#wres').hidden=true;wHead()}
 // the wallet check's heading (design edit 16): in a wallet's view the same place checks another
 function wHead(){const w=MODE==='wallet';$('#wch').textContent=w?'Check another wallet or token':'Check a wallet or token';$('#wwhat').hidden=w;vgLine()}

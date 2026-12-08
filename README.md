@@ -116,7 +116,7 @@ The hosted site and the data jobs read Solana through Helius's RPC (free plan).
 - **Pools at a launch's 24-hour mark,** rebuilt from the last transactions before the mark.
 - **Mint accounts** (`getMultipleAccounts`, parsed) for every token trading now, for the authority sign above.
 - **Token or wallet.** An address pasted in "Check a wallet or token" is read on Solana first (`getAccountInfo`, parsed): a mint account of the SPL Token or Token-2022 program is a token, checked on its own by SHED's rule; anything else is a wallet. [The token check](docs/METHOD.md#the-token-check).
-- **Wallet connect.** Any Solana wallet in the browser, or a pasted address. SHED asks only for the public address, never for a signature.
+- **Wallet connect.** Any Solana wallet in the browser, or a pasted address. SHED asks only for the public address, never for a signature. "Try a sample wallet" shows a made-up one; "Try a token" checks a real token live with no address to hand, picked in code from the snapshot (the oldest launch SHED follows that was still trading at the last update).
 - **Token accounts.** `getTokenAccountsByOwner` gives a wallet's tokens and the SOL held as rent deposits by tokens that stopped trading. SHED only reports it.
 
 In full: [Solana reads in full](docs/METHOD.md#solana-reads-in-full).
