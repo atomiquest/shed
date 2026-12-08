@@ -3820,7 +3820,7 @@ function drawCard(t,logo){cwStart();
   c.font='500 20px Figtree, sans-serif';while(name.length>4&&c.measureText(name).width>640)name=name.slice(0,-2).trimEnd()+'…',name=name.replace(/……$/,'…');
   c.fillStyle=P.mute;fitFont(c,name,640,28,500,'Figtree');c.fillText(name,500,248)}
  const W8=MODE==='wallet'||!!t.chk,res=W8?'daily':'4-hour',lc1=s=>s.charAt(0).toLowerCase()+s.slice(1);
- let pts=[],pk=0,pa=0,l2,miss=false,pv=0,calD=null,calL=null;
+ let pts=[],pk=0,pa=0,l2,miss=false,pv=0,calD=null,calL=null,axL=null;
  // the chart's label carries the peak (design edit 47). Snapshot cards: t.peak, the true 4-hour peak; from 48 points on the
  // script adds candles together, so the label stops calling the points 4-hour (data-analyst, 6 Dec). Wallet and sample cards:
  // the chart's own top, since a wallet's peak can sit before the 48 days it sends and the sample's is drawn apart from its chart
@@ -3834,6 +3834,18 @@ function drawCard(t,logo){cwStart();
   if(calD){const yr=x=>new Date(x*DAYMS).getUTCFullYear(),ny0=yr(calD[0])!==yr(calD[1])||yr(calD[1])!==new Date(Date.now()).getUTCFullYear(),
     dl=x=>dayOf(x*DAYMS)+(ny0?' '+yr(x):'');calL=[dl(calD[0]),dl(calD[1])];
    l2=miss?`CoinGecko's ${res} candles miss most of its trading`:`Daily volume, ${calL[0]} to ${calL[1]}${pv>0?`, peak ${money(pv)}`:''}`}
+  else if(!W8&&!miss){
+   // design edit 116 (atomiquest, 8 Dec): a 4-hour chart says what it spans, and its axis labels its two ends: times alone
+   // ("12:07", "18:20", UTC as the footer) under a day, dates ("3 Dec", "8 Dec", edit 103's year rule) from a day, never the
+   // footer's whole timestamp. The snapshot's candles start at launch, or 12 candles before the window for an older launch
+   // (the fetch script's limit), so the caption says "since launch" or how many days it shows
+   const fin=Number.isFinite(t.D),e1=T0+(fin?t.D:tNow(t))*DAYMS,l0=T0+t.L*DAYMS,ws=LIVE&&snap.window_start?Date.parse(snap.window_start)-2*DAYMS:-Infinity,
+    s0=Math.max(l0,ws),sl=s0===l0,nd=Math.max(1,Math.round((e1-s0)/DAYMS)),
+    hm=x=>new Date(x).toISOString().slice(11,16),yr=x=>new Date(x).getUTCFullYear(),ny=yr(s0)!==yr(e1)||yr(e1)!==new Date(Date.now()).getUTCFullYear(),
+    dy=x=>dayOf(x)+(ny?' '+yr(x):'');
+   if(e1>s0)axL=e1-s0<DAYMS?[hm(s0),hm(e1)]:[dy(s0),dy(e1)];
+   const sp=sl?'since launch':`last ${nd} ${nd===1?'day':'days'}`;
+   l2=n<48?`4-hour volume ${sp}${pv>0?`, peak ${money(pv)}`:''}`:`Volume ${sp}${pv>0?`, 4-hour peak ${money(pv)}`:''}`}
   else l2=miss?`CoinGecko's ${res} candles miss most of its trading`:W8?`Daily volume${pv>0?`, peak ${money(pv)}`:''}`:n<48?`4-hour volume${pv>0?`, peak ${money(pv)}`:''}`:`Trading volume${pv>0?`, 4-hour peak ${money(pv)}`:''}`}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Liquidity, peak ${money(pk)} on day ${Math.floor(pa)+1}`}
  // design edit 54 (6 Dec): with fewer than three candles the chart would be one wide flat block, so the card draws none and
@@ -3884,7 +3896,7 @@ function drawCard(t,logo){cwStart();
  if(lpk){c.fillStyle=P.ink;fit1(lpk,26,500);c.fillText(lpk,500,last+(wr.length?42:40),640)}
  // on calendar days the caption goes over the chart where it leaves the chart 56 px; where the lines above leave less (a checked
  // token's two rows of warning signs) it stays under the axis, as before, without the end date (the caption names the period)
- const x0=500,x1=1140,y0=540,capT=!!calD&&!noCh&&y0-last-68>=56,hh=Math.max(56,Math.min(120,y0-last-34-(capT?34:0))),px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
+ const x0=500,x1=1140,y0=540,capT=!!(calD||axL)&&!noCh&&y0-last-68>=56,hh=Math.max(56,Math.min(120,y0-last-34-(capT?34:0))),px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
  if(!noCh){
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=pl?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=pl?P.shed:P.skin;c.lineWidth=3;c.stroke();
@@ -3895,6 +3907,7 @@ function drawCard(t,logo){cwStart();
   fitFont(c,l2,x1-x0,20,500,'Figtree');c.fillText(l2,x0,y0-hh-14,x1-x0);c.font='500 20px Figtree, sans-serif';
   // the axis's dates stay out of the phone's text version (the caption above names the period): not recorded (CW)
   const cw0=CW;CW=null;
+  if(axL){c.fillText(axL[0],x0,y0+30);c.textAlign='right';c.fillText(axL[1],x1,y0+30);c.textAlign='left';CW=cw0}else{
   const [d0,d1]=calD,ax=d=>x0+(x1-x0)*(d-d0)/(d1-d0),w0=c.measureText(calL[0]).width,w1=c.measureText(calL[1]).width;
   c.fillText(calL[0],x0,y0+30);c.textAlign='right';c.fillText(calL[1],x1,y0+30);c.textAlign='center';
   const ms=[];c.strokeStyle=P.line;c.lineWidth=1.5;
@@ -3905,8 +3918,8 @@ function drawCard(t,logo){cwStart();
   const lo=x0+w0+20,hi=x1-w1-20;
   for(const st of [1,2,3,6,12]){const sel=ms.filter(m=>m.k%st===0&&m.x-m.w/2>=lo&&m.x+m.w/2<=hi);
    if(sel.every((m,q)=>!q||m.x-m.w/2>=sel[q-1].x+sel[q-1].w/2+20)){sel.forEach(m=>c.fillText(m.nm,m.x,y0+30));break}}
-  c.textAlign='left';CW=cw0}
- else{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,end=t.series?(fin?t.D:tNow(t)):(dd?t.D:T),dt=calL?'':ck?dms(t.ck):dstr(end),dw=dt?c.measureText(dt).width:-24;fitFont(c,l2,x1-x0-dw-24,20,500,'Figtree');c.fillText(l2,x0,y0+30,x1-x0-dw-24);c.font='500 20px Figtree, sans-serif';c.textAlign='right';c.fillText(dt,x1,y0+30)}}
+  c.textAlign='left';CW=cw0}}
+ else{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,end=t.series?(fin?t.D:tNow(t)):(dd?t.D:T),dt=calL||axL?'':ck?dms(t.ck):dstr(end),dw=dt?c.measureText(dt).width:-24;fitFont(c,l2,x1-x0-dw-24,20,500,'Figtree');c.fillText(l2,x0,y0+30,x1-x0-dw-24);c.font='500 20px Figtree, sans-serif';c.textAlign='right';c.fillText(dt,x1,y0+30)}}
  c.textAlign='right';c.fillStyle=P.mute;
  // the footer names SHED's labels and Solana once; a sample's says it is sample data and is never cut (fitFont shrinks it)
  const foot=t.chk?chkFoot(t):cardFoot();fitFont(c,foot,690,CTS.s,500,'Figtree');c.fillText(foot,x1,600);c.font=`500 ${CTS.s}px Figtree, sans-serif`;c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
