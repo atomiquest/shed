@@ -709,7 +709,7 @@ const SIGN_IDS=['vol_liq','few_traders','few_holders','authority'];
 // liquidity at the 24-hour, 7-day and 30-day marks, read on Solana by SHED (the script's rules.liquidity_at_mark): 1 passed,
 // 0 failed (the launch did not last to that mark, whatever its trading), -1 read with no verdict; absent = not read
 const MKV=v=>v===1||v===0||v===-1?v:undefined;
-const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),pn:poolName(x.pn),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed')||'Unnamed',tick:unesc(x.s||'?').trim().replace(/^\$+/,'').slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,rt:x.rt===1,lq:x.lq||null,unk:x.lq==='unknown',m1:MKV(x.m1),m7:MKV(x.m7),m30:MKV(x.m30),lqw:typeof x.lqw==='string'?x.lqw:null,lqm:typeof x.lqm==='string'&&Number.isFinite(Date.parse(x.lqm))?Date.parse(x.lqm):null,w:x.w&&typeof x.w==='object'?x.w:null,ws:Array.isArray(x.ws)?x.ws.filter(v=>SIGN_IDS.includes(v)):x.ws===null?null:undefined,wu:Array.isArray(x.wu)?x.wu:[],warn:!Number.isFinite(D)&&Array.isArray(x.ws)&&x.ws.some(v=>SIGN_IDS.includes(v)),j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
+const mk=(x,L,D,S=null)=>({img:logoUrl(x.img),cg:coinId(x.cg),pool:poolId(x.p),pn:poolName(x.pn),v24:Number.isFinite(+x.v24)&&x.v24!=null?+x.v24:null,L,age:Math.max(.02,D-L),D,S,lp:LPM[x.lp],name:unesc(x.n||x.s||'Unnamed')||'Unnamed',tick:unesc(x.s||'?').trim().replace(/^\$+/,'').slice(0,12)||'?',cause:String(x.c||'Trading stopped'),series:Array.isArray(x.v)?x.v.map(Number):[],vd:Array.isArray(x.vd)&&Array.isArray(x.v)&&x.vd.length===x.v.length&&x.vd.every(d=>Number.isInteger(+d))?x.vd.map(Number):null,peak:+x.pk||0,reserve:+x.r||0,mint:x.m,f:!!x.f,fk:+x.f||0,rt:x.rt===1,lq:x.lq||null,unk:x.lq==='unknown',m1:MKV(x.m1),m7:MKV(x.m7),m30:MKV(x.m30),lqw:typeof x.lqw==='string'?x.lqw:null,lqm:typeof x.lqm==='string'&&Number.isFinite(Date.parse(x.lqm))?Date.parse(x.lqm):null,w:x.w&&typeof x.w==='object'?x.w:null,ws:Array.isArray(x.ws)?x.ws.filter(v=>SIGN_IDS.includes(v)):x.ws===null?null:undefined,wu:Array.isArray(x.wu)?x.wu:[],warn:!Number.isFinite(D)&&Array.isArray(x.ws)&&x.ws.some(v=>SIGN_IDS.includes(v)),j:hsh(x.m+'a'),r2:hsh(x.m+'b')});
 // Not at the bar yet (judge fix 3; atomiquest, 6 Dec): a launch under a day old at the snapshot that rule B doesn't count as
 // still trading only because its trading hasn't reached the bar, and that no refresh ever counted as still trading. The script
 // marks exactly these "Never really traded" (rules.drop_off: one hour after launch if the 24 hours of candles never held
@@ -3784,13 +3784,21 @@ function drawCard(t,logo){cwStart();
   c.font='500 20px Figtree, sans-serif';while(name.length>4&&c.measureText(name).width>640)name=name.slice(0,-2).trimEnd()+'…',name=name.replace(/……$/,'…');
   c.fillStyle=P.mute;fitFont(c,name,640,28,500,'Figtree');c.fillText(name,500,248)}
  const W8=MODE==='wallet'||!!t.chk,res=W8?'daily':'4-hour',lc1=s=>s.charAt(0).toLowerCase()+s.slice(1);
- let pts=[],pk=0,pa=0,l2,miss=false,pv=0;
+ let pts=[],pk=0,pa=0,l2,miss=false,pv=0,calD=null,calL=null;
  // the chart's label carries the peak (design edit 47). Snapshot cards: t.peak, the true 4-hour peak; from 48 points on the
  // script adds candles together, so the label stops calling the points 4-hour (data-analyst, 6 Dec). Wallet and sample cards:
  // the chart's own top, since a wallet's peak can sit before the 48 days it sends and the sample's is drawn apart from its chart
  if(t.series){pts=t.series.length>1?t.series:t.series.length?[t.series[0],t.series[0]]:[0,0];pts.forEach(v=>{if(v>pk)pk=v});const n=t.series.length;miss=!dd&&t.unk&&t.v24>0&&pts.slice(-6).reduce((a,v)=>a+v,0)<t.v24/2;
   pv=W8?pk:n<48?t.peak||pk:t.peak;
-  l2=miss?`CoinGecko's ${res} candles miss most of its trading`:W8?`Daily volume${n>=48?', last 48 days it traded':''}${pv>0?`, peak ${money(pv)}`:''}`:n<48?`4-hour volume${pv>0?`, peak ${money(pv)}`:''}`:`Trading volume${pv>0?`, 4-hour peak ${money(pv)}`:''}`}
+  // design edit 103 (atomiquest, 8 Dec): daily volume on calendar days, first candle to last, a zero for each day without trades,
+  // so a gap in its trading shows as one; the caption names the period ("Daily volume, 15 Oct to 1 Dec, peak $1.1M") and the axis
+  // labels its ends and each month's start. Without the days (an older reply) the points stay as they were, undated
+  if(W8&&t.vd&&t.vd.length>1){const d0=t.vd[0],d1=t.vd[t.vd.length-1];
+   if(d1>d0&&d1-d0<=800){const by=new Map();t.vd.forEach((d,q)=>by.set(d,(by.get(d)||0)+t.series[q]));pts=[];for(let d=d0;d<=d1;d++)pts.push(by.get(d)||0);calD=[d0,d1]}}
+  if(calD){const yr=x=>new Date(x*DAYMS).getUTCFullYear(),ny0=yr(calD[0])!==yr(calD[1])||yr(calD[1])!==new Date(Date.now()).getUTCFullYear(),
+    dl=x=>dayOf(x*DAYMS)+(ny0?' '+yr(x):'');calL=[dl(calD[0]),dl(calD[1])];
+   l2=miss?`CoinGecko's ${res} candles miss most of its trading`:`Daily volume, ${calL[0]} to ${calL[1]}${pv>0?`, peak ${money(pv)}`:''}`}
+  else l2=miss?`CoinGecko's ${res} candles miss most of its trading`:W8?`Daily volume${pv>0?`, peak ${money(pv)}`:''}`:n<48?`4-hour volume${pv>0?`, peak ${money(pv)}`:''}`:`Trading volume${pv>0?`, 4-hour peak ${money(pv)}`:''}`}
  else{const end=Math.max(.02,a);for(let q=0;q<=90;q++){const aa=end*q/90,v=liq(t,aa);pts.push(v);if(v>pk){pk=v;pa=aa}}l2=`Liquidity, peak ${money(pk)} on day ${Math.floor(pa)+1}`}
  // design edit 54 (6 Dec): with fewer than three candles the chart would be one wide flat block, so the card draws none and
  // gives the peak in words in the text's stack (or the candles' gap, where they miss most of its trading). Daily volume (a
@@ -3838,12 +3846,31 @@ function drawCard(t,logo){cwStart();
  if(wr.length){c.font=`600 ${WSZ}${WF}`;c.fillStyle=P.ink;const hw=c.measureText(WHD).width;c.fillText(WHD,500,ys);c.font=`500 ${WSZ}${WF}`;c.fillStyle=P.mute;
   wr.forEach((r,q)=>c.fillText(r,q?500:500+hw,ys+q*28,q?640:640-hw))}
  if(lpk){c.fillStyle=P.ink;fit1(lpk,26,500);c.fillText(lpk,500,last+(wr.length?42:40),640)}
- const x0=500,x1=1140,y0=540,hh=Math.max(56,Math.min(120,y0-last-34)),px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
+ // on calendar days the caption goes over the chart where it leaves the chart 56 px; where the lines above leave less (a checked
+ // token's two rows of warning signs) it stays under the axis, as before, without the end date (the caption names the period)
+ const x0=500,x1=1140,y0=540,capT=!!calD&&!noCh&&y0-last-68>=56,hh=Math.max(56,Math.min(120,y0-last-34-(capT?34:0))),px=q=>x0+(x1-x0)*q/nq,py=v=>y0-v/pk*hh;
  if(!noCh){
  c.beginPath();c.moveTo(x0,y0);pts.forEach((v,q)=>c.lineTo(px(q),py(v)));c.lineTo(x1,y0);c.closePath();c.fillStyle=pl?tint(P.shed,.16):tint(P.skin,.22);c.fill();
  c.beginPath();pts.forEach((v,q)=>q?c.lineTo(px(q),py(v)):c.moveTo(px(q),py(v)));c.strokeStyle=pl?P.shed:P.skin;c.lineWidth=3;c.stroke();
  c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0+.5);c.lineTo(x1,y0+.5);c.stroke();
- c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,end=t.series?(fin?t.D:tNow(t)):(dd?t.D:T),dt=ck?dms(t.ck):dstr(end),dw=c.measureText(dt).width;fitFont(c,l2,x1-x0-dw-24,20,500,'Figtree');c.fillText(l2,x0,y0+30,x1-x0-dw-24);c.font='500 20px Figtree, sans-serif';c.textAlign='right';c.fillText(dt,x1,y0+30)}}
+ c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;
+ if(capT){// the caption over the chart, the dates under it: both ends, then each month's first day between them where it clears
+  // its neighbours (a month's name, with its year when the year changes)
+  fitFont(c,l2,x1-x0,20,500,'Figtree');c.fillText(l2,x0,y0-hh-14,x1-x0);c.font='500 20px Figtree, sans-serif';
+  // the axis's dates stay out of the phone's text version (the caption above names the period): not recorded (CW)
+  const cw0=CW;CW=null;
+  const [d0,d1]=calD,ax=d=>x0+(x1-x0)*(d-d0)/(d1-d0),w0=c.measureText(calL[0]).width,w1=c.measureText(calL[1]).width;
+  c.fillText(calL[0],x0,y0+30);c.textAlign='right';c.fillText(calL[1],x1,y0+30);c.textAlign='center';
+  const ms=[];c.strokeStyle=P.line;c.lineWidth=1.5;
+  for(let m=new Date(d0*DAYMS),k=0;k<40;k++){m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,1));const d=Math.round(m.getTime()/DAYMS);if(d>=d1)break;
+   const x=ax(d),nm=m.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+(m.getUTCMonth()===0?' '+m.getUTCFullYear():'');
+   ms.push({x,nm,w:c.measureText(nm).width,k:m.getUTCFullYear()*12+m.getUTCMonth()});c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0+7);c.stroke()}
+  // every month where they fit, else every 2nd, 3rd, 6th or 12th (calendar-aligned, so the gaps are even); one too near an end goes
+  const lo=x0+w0+20,hi=x1-w1-20;
+  for(const st of [1,2,3,6,12]){const sel=ms.filter(m=>m.k%st===0&&m.x-m.w/2>=lo&&m.x+m.w/2<=hi);
+   if(sel.every((m,q)=>!q||m.x-m.w/2>=sel[q-1].x+sel[q-1].w/2+20)){sel.forEach(m=>c.fillText(m.nm,m.x,y0+30));break}}
+  c.textAlign='left';CW=cw0}
+ else{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,end=t.series?(fin?t.D:tNow(t)):(dd?t.D:T),dt=calL?'':ck?dms(t.ck):dstr(end),dw=dt?c.measureText(dt).width:-24;fitFont(c,l2,x1-x0-dw-24,20,500,'Figtree');c.fillText(l2,x0,y0+30,x1-x0-dw-24);c.font='500 20px Figtree, sans-serif';c.textAlign='right';c.fillText(dt,x1,y0+30)}}
  c.textAlign='right';c.fillStyle=P.mute;
  // the footer names SHED's labels and Solana once; a sample's says it is sample data and is never cut (fitFont shrinks it)
  const foot=t.chk?chkFoot(t):cardFoot();fitFont(c,foot,690,CTS.s,500,'Figtree');c.fillText(foot,x1,600);c.font=`500 ${CTS.s}px Figtree, sans-serif`;c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
@@ -3865,7 +3892,7 @@ function drawCard(t,logo){cwStart();
   +(!dd&&!t.unk?(!t.series?` Its liquidity now is ${money(liq(t,a))}.`:t.lq==='chain'?` The largest of its pools SHED read on Solana held ${money(t.reserve)} of liquidity.`:t.lq==='pool'?` CoinGecko's figure for its main pool's liquidity is ${money(t.reserve)}.`:` Its liquidity is ${money(t.reserve)}.`):'')
   +lqx
   +(fn?` At its ${nd} mark its pools held under $${fmt(lqRules().alive_reserve_usd)} (read on Solana by SHED), so SHED's survival figures don't count it as lasting ${fn===1?'a day':`${fn} days`}.`:'')
-  +(miss?` CoinGecko's ${res} candles miss most of its trading.`:!t.series?` Its liquidity peaked at ${money(pkd)} on day ${Math.floor(pa)+1}.`:pv>0?` Its ${res} volume peaked at ${money(pv)}${W8&&t.series.length>=48?' in the last 48 days it traded':''}.`:'')
+  +(miss?` CoinGecko's ${res} candles miss most of its trading.`:!t.series?` Its liquidity peaked at ${money(pkd)} on day ${Math.floor(pa)+1}.`:pv>0?` Its ${res} volume peaked at ${money(pv)}${calL?`, from ${calL[0]} to ${calL[1]}`:''}.`:'')
   +(dd&&t.lq==='chain'&&!NEVER(t)?` When SHED last read its pools on Solana${t.lqm?`, on ${dayOf(t.lqm)}`:''}, the largest held ${money(t.reserve)} of liquidity.`:'')
   +(sl.length?` Warning signs, SHED's reading of ${signSrc(t)}: ${signLines(t,false).join('; ')}.`:'')
   +(ho?` Not measured, SHED's reading of CoinGecko data: ${ho}.`:'')
@@ -5406,6 +5433,10 @@ function sampleWallet(){const r=mul(Date.now()|0),now=Date.now(),out=[],n=24+(r(
  for(const x of out)if(x.D!=null&&(x.D<=x.L||x.D>=now)){x.D=null;x.c=null;x.r=Math.round(5e3+r()*3.6e4)}
  // the list's two columns (design edit 102), made up like the rest: a still-trading sample token has both figures
  for(const x of out)if(x.D==null){x.lq='chain';x.v24=Math.round(5e3+r()*6e4)}
+ // the days its daily volume falls on (design edit 103), from its launch day to its last, with a quiet day now and then
+ for(const x of out){const d0=Math.floor(x.L/DAYMS),d1=Math.floor((x.D!=null?x.D:now)/DAYMS),vd=[];
+  for(let d=d1;d>=d0&&vd.length<x.v.length;d--){if(vd.length&&d>d0&&r()<.15)continue;vd.unshift(d)}
+  x.v=x.v.slice(0,vd.length);x.vd=vd}
  return out}
 /* the line under a wallet's timeline (design edit 52): what the lookup judged, when it left older tokens out (cs, the reply's
    capped.complete_since; null: nothing left out, no line). Counted from the tokens shown: those launched at or after the cut-off
