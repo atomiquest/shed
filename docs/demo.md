@@ -78,7 +78,7 @@ The beats follow the page:
 ### Beat 3. Launchpads (0:55–1:21)
 
 **Shot 3.1, 0:55–1:10.** Sync: the small geckos run in on a phrase start.
-- On screen: the top bar's **Survival** jumps to "Survival by launchpad", tab **Since [WINDOW_DAY]** pressed. The caption "Since [WINDOW_DAY], each launchpad as its own gecko. Tap one to watch it shed." The small geckos run in and settle, each in its launchpad's colours, with its name and "[n] followed since [WINDOW_DAY], [k] still trading" under it. Below, the rows: each name, a small curve, the share in the column the header names ("After [ROW_SPAN]"), and under it "k of n" and "likely …". Under the rows: [ROWS_LINE]. The text credit "Source: GeckoTerminal".
+- On screen: the top bar's **Survival** jumps to "Survival by launchpad", tab **Since [WINDOW_DAY]** pressed. The caption "Since [WINDOW_DAY], each launchpad as its own gecko. Tap one to watch it shed." The small geckos run in and settle, each in its launchpad's colours, with its name and "[n] followed since [WINDOW_DAY], [k] still trading" under it. Below, the rows: each name, a small curve, the share in the column the header names ("After [ROW_SPAN]"), and under it "k of n" and "likely …". Under the rows: [ROWS_LINE].
 - Click: **Survival** (top bar). Then scroll a little, if needed, to bring the Pump.fun row and the line under the rows into frame.
 - Say:
   > Each launchpad gets a gecko of its own, and a row: the share still trading [ROW_SPAN] after launch, with its likely range. On Pump.fun, [PF_K] of [PF_N]. [ROWS_LINE]
@@ -116,7 +116,7 @@ The beats follow the page:
 ### Beat 5. A finding (2:01–2:15)
 
 **Shot 5.1, 2:01–2:15.** Sync: the jump on a beat; the counts in a quiet bar.
-- On screen: the top bar's **What SHED found** jumps to the section. Frame the heading, the four findings and the credit under them, "Source: GeckoTerminal". The 24-hour finding leads: "[DAY_KEPT] launches kept trading for a day. [DAY_HELD] still held [BAR] in their pools at the 24-hour mark." with its note "Of [DAY_JUDGED] launches judged, picked at random times; pools read on Solana by SHED."
+- On screen: the top bar's **What SHED found** jumps to the section. Frame the heading, and the four findings. The 24-hour finding leads: "[DAY_KEPT] launches kept trading for a day. [DAY_HELD] still held [BAR] in their pools at the 24-hour mark." with its note "Of [DAY_JUDGED] launches judged, picked at random times; pools read on Solana by SHED."
 - Click: **What SHED found** (top bar).
 - Say:
   > What SHED found. Of [DAY_JUDGED] launches picked at random times, [DAY_KEPT] kept trading for a day. Read on Solana, [DAY_HELD] still held [BAR] in their pools at the 24-hour mark.

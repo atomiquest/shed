@@ -116,7 +116,7 @@ The code is public, with setup above. Hosted on Vercel; the data refreshes about
 
 ## Attribution
 
-Onchain data is credited as "On-chain data powered by" with the official GeckoTerminal lockup (`assets/GT-Lockup-1.svg`, unmodified, from CoinGecko's Brand Kit), linked to the CoinGecko API page, following CoinGecko's attribution guide: once on the page, under the gecko scene, and on every card, since cards travel alone. "What SHED found", both survival tabs and the wallet facts carry a one-line text credit, "Source: GeckoTerminal", with the same link; How we count credits it inside its "The data" fold ("On-chain data powered by GeckoTerminal", the same link), and "Built with" links "Data powered by CoinGecko API". Made-up sample data carries none. SHED is an independent hackathon entry, not made, endorsed or sponsored by CoinGecko.
+Onchain data is credited as "On-chain data powered by" with the official GeckoTerminal lockup (`assets/GT-Lockup-1.svg`, unmodified, from CoinGecko's Brand Kit), linked to the CoinGecko API page, following CoinGecko's attribution guide: on the page, in the gecko scene's corner, and on every card, since cards travel alone; "Built with" links "Data powered by CoinGecko API". Those are the page's two credits (atomiquest, 8 Dec); How we count names CoinGecko as the source in words. Made-up sample data carries none. SHED is an independent hackathon entry, not made, endorsed or sponsored by CoinGecko.
 
 "Still trading", "dropped off", "too young to tell", "never had a day with $5,000 traded" and warning signs are SHED's labels, worked out from CoinGecko data and SHED's own reads on Solana. They are not CoinGecko's.
 
