@@ -758,12 +758,15 @@ async function judge(t, ctx, now) {
   const maxHigh = Math.max(0, ...life.map(([, x]) => x.h));
   const lastClose = life.length ? life[life.length - 1][1].c : 0;
   // Daily volumes for the card ("peak daily volume") and its sparkline: the 4-hour candles summed by UTC day.
-  let daily;
-  if (days) daily = days.filter(([ts]) => death === null || ts < death).map(([, x]) => x.v);
+  // dayN: each volume's UTC day (days since 1 Jan 1970), so the card can draw them on calendar days, a zero for a day
+  // without trades (design edit 103, atomiquest, 8 Dec: the candles skip such days)
+  let daily, dayN;
+  if (days) { const k = days.filter(([ts]) => death === null || ts < death); daily = k.map(([, x]) => x.v); dayN = k.map(([ts]) => Math.floor(ts / DAY)); }
   else {
     const by = new Map();
     for (const [ts, x] of life) { const d = Math.floor(ts / DAY) * DAY; by.set(d, (by.get(d) || 0) + x.v); }
-    daily = [...by.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+    const e = [...by.entries()].sort((a, b) => a[0] - b[0]);
+    daily = e.map(([, v]) => v); dayN = e.map(([d]) => Math.round(d / DAY));
   }
   return {
     s: t.symbol || '', n: t.name || t.symbol || '', m: t.mint, lp: t.lp, p: t.main, ...(t.mainName ? { pn: t.mainName } : {}),
@@ -776,6 +779,7 @@ async function judge(t, ctx, now) {
     pk: Math.round(Math.max(0, ...daily)), r: Math.round(Number.isFinite(t.liq) ? t.liq : 0), lq: t.lq, ...(t.lqw ? { lqw: t.lqw } : {}),
     ...(Number.isFinite(t.lqm) ? { lqm: new Date(t.lqm).toISOString() } : {}), // when a remembered reading was made (t.last)
     v: daily.slice(-48).map(Math.round),
+    vd: dayN.slice(-48),
     v24: Math.round(v24),
     res,
     ...(t.img ? { img: t.img } : {}),

@@ -383,9 +383,18 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .wstatus{margin:12px 0 0;min-height:1.5em;color:var(--mute);max-width:70ch}
 .wfacts{margin:18px 0 0;max-width:1100px}.wvs{margin:0;max-width:70ch;color:var(--ink)}
 .wlists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 40px;margin-top:14px}
-.wlists h3{margin:0 0 6px;font:600 17px/1.3 Figtree,sans-serif}.wl{list-style:none;margin:0;padding:0;font-size:15px;color:var(--mute)}
-.wl li{padding:3px 0;font-variant-numeric:tabular-nums}.wl .linkbtn{font-weight:600;color:var(--ink);min-height:44px;overflow-wrap:anywhere;text-align:start;margin-right:2px}.wl .more{color:var(--hint)}
-.wacc,.wcap{margin:8px 0 0;max-width:62ch;color:var(--mute);font-size:15px}.wcap:empty,.wacc:empty{display:none}
+/* design edit 102 (atomiquest, 8 Dec): the wallet's tokens as two clean tables in three sizes, the heading (17), the rows (15)
+   and small notes (13); rows align as the numbers block's do, a line between them, numbers right-aligned in tabular figures */
+.wlists h3{margin:0 0 4px;font:600 17px/1.3 Figtree,sans-serif}
+.wt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.wt[hidden]{display:none}
+.wt th{padding:0 0 6px;color:var(--hint);font:500 13px/1.3 Figtree,sans-serif;text-align:right;vertical-align:bottom;white-space:nowrap}.wt th:first-child{text-align:left;white-space:normal}
+.wt td{height:44px;padding:0;border-top:1px solid var(--line);text-align:right;vertical-align:middle;white-space:nowrap;color:var(--ink)}.wt tr:last-child td{border-bottom:1px solid var(--line)}
+.wt td:first-child{text-align:left;white-space:normal}.wt td+td{padding-left:16px}
+.wt .sw{width:12px;height:12px;margin:0 12px 0 0;vertical-align:-1px}.wt .sw.ring{background:none;box-shadow:inset 0 0 0 2px var(--mute)}
+.wt .linkbtn{min-height:0;font-weight:600;color:var(--ink);overflow-wrap:anywhere;text-align:start;position:relative}.wt .linkbtn::after{content:"";position:absolute;inset:-12px -4px}
+.wt .wlp,.wt .wtag,.wt .na{color:var(--mute);font-size:13px}.wt .wlp{margin-left:8px}.wt .wtag{margin-left:8px;color:var(--hint);white-space:nowrap}.wt .na{color:var(--hint)}
+.wmore{margin:8px 0 0;color:var(--hint);font-size:13px}.wmore:empty{display:none}
+.wacc,.wcap{margin:10px 0 0;max-width:80ch;color:var(--mute);font-size:13px}.wcap:empty,.wacc:empty{display:none}
 .wact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 #wact:not([hidden]){display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .linkbtn{min-height:44px;padding:0;border:0;background:none;color:var(--skin2);font:inherit;text-decoration:underline;cursor:pointer}
@@ -568,7 +577,8 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
  <h2 id="wrh">The wallet's launchpad tokens</h2>
  <div class="wfacts" id="wfacts" hidden>
   <p class="wvs" id="wvs"></p>
-  <div class="wlists"><div><h3 id="wlh"></h3><ul class="wl" id="wlive"></ul></div><div><h3 id="wdh"></h3><ul class="wl" id="wdead"></ul><p class="wacc" id="wacc"></p></div></div>
+  <div class="wlists"><div><h3 id="wlh"></h3><table class="wt" id="wlivet"><thead><tr><th scope="col"><span class="sr">Token</span></th><th scope="col">Liquidity (read on Solana)</th><th scope="col">Traded, 24 h</th></tr></thead><tbody id="wlive"></tbody></table><p class="wmore" id="wlmore"></p></div><div><h3 id="wdh"></h3><table class="wt" id="wdeadt"><thead><tr><th scope="col" id="wdwhy"></th><th scope="col"><span class="sr">Date SHED saw it stop</span></th></tr></thead><tbody id="wdead"></tbody></table><p class="wmore" id="wdmore"></p></div></div>
+  <p class="wacc" id="wacc"></p>
   <p class="wcap" id="wcap"></p>
   <p class="msrc" id="wsrc"><span id="wsrct">SHED's labels. The SOL figure is read on Solana.</span><a class="attr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>Source: GeckoTerminal</span></a></p>
  </div>
@@ -5304,24 +5314,29 @@ const markShown=m=>!!m&&m.b.tested>=30&&m.b.pending<=m.b.tested/10&&m.early>=0,
    launches are judged here as the wallet's tokens are, by trading: their drop-off from trading alone (Dt where the chain
    dated it earlier), without the test at the marks, which a wallet's tokens don't get ---------- */
 function wFacts(j,list,sample){
- const box=$('#wfacts');box.hidden=true;$('#wvs').textContent='';$('#wlive').replaceChildren();$('#wdead').replaceChildren();$('#wacc').textContent='';$('#wcap').textContent='';
+ const box=$('#wfacts');box.hidden=true;$('#wvs').textContent='';$('#wlive').replaceChildren();$('#wdead').replaceChildren();$('#wacc').textContent='';$('#wcap').textContent='';$('#wlmore').textContent='';$('#wdmore').textContent='';
  if(!list.length)return;
  const now=Date.now(),H=36e5,who=sample?"this sample wallet's":WOWN?'your':"this wallet's",live=list.filter(x=>x.D==null),dead=list.filter(x=>x.D!=null&&!x.ny).sort((a,b)=>b.D-a.D),young=list.filter(x=>x.ny);
- // one row per token: ticker, launchpad, and either its trading now or when it stopped; a click opens its card
- const row=x=>{const li=document.createElement('li'),b=document.createElement('button'),i=toks.findIndex(t=>t.mint===x.m);
-  b.type='button';b.className='linkbtn';b.textContent='$'+(String(unesc(x.s||'?')).trim().replace(/^\$+/,'')||'?');b.setAttribute('aria-label',`Open the card for ${b.textContent}`);if(i>=0)b.addEventListener('click',()=>openCard(i));else b.disabled=true;
-  const lp=LPM[x.lp],sp=document.createElement('span');
-  sp.textContent=` ${lp?lp.name:''} · `+(x.ny?`too young to tell: ${nyAge((now-x.L)/DAYMS)} old`:x.D==null?(x.lq==='unknown'?'liquidity unknown':money(+x.r||0)+' liquidity'+(x.lq==='chain'?' (read on Solana by SHED)':''))+(Number.isFinite(+x.v24)&&x.v24!=null?', '+money(+x.v24)+' traded in its pools on Solana in 24 hours':''):x.ck!=null?ckTxt(String(x.c),x.ck,dayOf,1):'stopped '+dayOf(x.D))+(x.source==='traded'?' · no longer held':'');
-  li.append(b,sp);return li};
- const MAX=12,fill=(ul,a,where)=>{ul.replaceChildren(...a.slice(0,MAX).map(row));if(a.length>MAX){const li=document.createElement('li');li.className='more';li.textContent=`and ${fmt(a.length-MAX)} more ${where}`;ul.append(li)}};
- // the heading says what its rows are: "still trading" only where every row's liquidity is known to pass
- {const nu=live.filter(x=>x.lq==='unknown').length;live.sort((a,b)=>(a.lq==='unknown')-(b.lq==='unknown'));
-  // launches not at the bar yet sit on the back too (judge fix 3): the heading names them apart
-  const yn=young.length,ns=live.length-nu;
-  $('#wlh').textContent=yn&&list.length===1?"On the gecko's back (1): too young to tell":yn?`On the gecko's back (${fmt(live.length+yn)}): ${[ns?`${fmt(ns)} still trading`:nu?'':'none still trading',nu?`${fmt(nu)} liquidity unknown`:'',`${fmt(yn)} too young to tell`].filter(Boolean).join(', ')}`
-   :!live.length?'Still trading: none':!nu?`Still trading (${fmt(live.length)})`:nu===live.length?`Trading, liquidity unknown (${fmt(nu)})`:`Trading now (${fmt(live.length)}): ${fmt(live.length-nu)} still trading, ${fmt(nu)} liquidity unknown`}
- fill($('#wlive'),[...live,...young],"on the gecko's back");
- $('#wdh').textContent=`Stopped trading (${fmt(dead.length)})`;fill($('#wdead'),dead,"in the gecko's tail");
+ // design edit 102 (atomiquest, 8 Dec): two tables. On the back: the first screen's dot (red still trading, the fresh skin too young
+ // to tell, a ring for liquidity unknown), the ticker (its card), the launchpad small, the liquidity and 24 hours traded
+ // right-aligned under headings shown once, "no longer held" where true; still trading first, by liquidity. Stopped: the most
+ // common reason once in the heading, each other reason a short tag on its row, and the date SHED saw it stop
+ const el=(t,cl,x)=>{const e=document.createElement(t);if(cl)e.className=cl;if(x!=null)e.textContent=x;return e},td=(...k)=>{const e=el('td');e.append(...k);return e},
+  btn=x=>{const b=el('button','linkbtn','$'+(String(unesc(x.s||'?')).trim().replace(/^\$+/,'')||'?')),i=toks.findIndex(t=>t.mint===x.m);b.type='button';b.setAttribute('aria-label',`Open the card for ${b.textContent}`);if(i>=0)b.addEventListener('click',()=>openCard(i));else b.disabled=true;return b},
+  pad=x=>el('span','wlp',LPM[x.lp]?LPM[x.lp].name:''),gone=x=>x.source==='traded'?[el('span','wtag','no longer held')]:[],
+  num=v=>v!=null&&Number.isFinite(+v)?document.createTextNode(money(+v)):el('span','na','\u2013');
+ const liveRow=x=>{const tr=el('tr'),k=x.ny?'n':x.lq==='unknown'?'ring':'r',dot=el('i','sw '+k);dot.setAttribute('aria-hidden','true');
+  tr.append(td(dot,el('span','sr',x.ny?'Too young to tell: ':k==='ring'?'Trading, liquidity unknown: ':'Still trading: '),btn(x),pad(x),...gone(x)),
+   td(x.lq==='unknown'?el('span','na','unknown'):num(x.r)),td(num(x.v24)));return tr};
+ const cause=x=>String(x.c||'').replace(/ of liquidity$/,'').replace(/^./,c=>c.toLowerCase()),why={};for(const x of dead)why[cause(x)]=(why[cause(x)]||0)+1;
+ const top0=Object.entries(why).sort((p,q)=>q[1]-p[1])[0],main=top0?top0[0]:'';
+ const deadRow=x=>{const tr=el('tr'),c=cause(x);tr.append(td(btn(x),pad(x),...(c&&c!==main?[el('span','wtag',c)]:[]),...gone(x)),td(document.createTextNode(dayOf(x.ck!=null?x.ck:x.D))));return tr};
+ const MAX=12,fill=(tb,more,a,row,where)=>{tb.replaceChildren(...a.slice(0,MAX).map(row));tb.parentNode.hidden=!a.length;more.textContent=a.length>MAX?`and ${fmt(a.length-MAX)} more ${where}`:''};
+ {const by=(a,b)=>(a.lq==='unknown')-(b.lq==='unknown')||(+b.r||0)-(+a.r||0);live.sort(by);young.sort((a,b)=>b.L-a.L);
+  $('#wlh').textContent=`On the gecko's back (${fmt(live.length+young.length)})`;
+  fill($('#wlive'),$('#wlmore'),[...live,...young],liveRow,"on the gecko's back")}
+ $('#wdh').textContent=`Stopped trading (${fmt(dead.length)})`;$('#wdwhy').textContent=main?`Stopped: ${main}`:'';
+ fill($('#wdead'),$('#wdmore'),dead,deadRow,"in the gecko's tail");
  // the stopped tokens' token accounts and the SOL in them (rent deposits), read from Solana RPC; closing an account, once empty, returns it
  const a=j&&j.accounts;
  if(sample)$('#wacc').textContent='A real wallet also shows how many token accounts its stopped tokens occupy and the SOL held in them.';
