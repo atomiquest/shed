@@ -1456,6 +1456,14 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+**The final look polish (8 Dec), design edits 92 to 100, live**, pushed one or a few at a time: the first screen fits 1,536 × 784 and 1,366 × 768 (Replay and the timeline show without scrolling), the scene follows the left column and the gecko fills it, the numbers block always has the same four rows (the strip doesn't move during the playback), only the sample line under them, the bracket's "Still trading" opens the list, Check is the bright button, the wallet block spans the width, the tail ends lie small at the foot of the tree, and Survival's intro is shorter. Stills at 1,536 × 784, at the end of the playback, mid-playback, and the foot of the tree:
+
+![First screen at 1,536 × 784, end of the playback](research/final-polish-8dec/first-screen-1536x784-end.png)
+
+![First screen at 1,536 × 784, mid-playback](research/final-polish-8dec/first-screen-1536x784-mid.png)
+
+![The foot of the tree](research/final-polish-8dec/foot-of-the-tree-1536.png)
+
 **Design edit 91 (8 Dec): the first screen in one order, live**, one commit, under "Design edits". Headline, lede, the numbers block (the rows are the legend; the sentence and the legend line are gone), the scene without its own counts, the playback strip under both, the wallet block on its own. Stills of the first screen at the end of the playback:
 
 ![First screen at 1,440 × 900](research/first-screen-8dec/first-screen-1440.png)
