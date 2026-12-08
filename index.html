@@ -179,18 +179,17 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .nbar .d,.nbar .l{background:var(--pale)}.nbar .y{background:var(--fresh)}.nbar .r{background:var(--red)}.nbar .u{background:var(--skin);box-shadow:inset 0 0 0 3px var(--red)}
 .nrows{list-style:none;margin:0;padding:0}.nrows li{display:grid;grid-template-columns:12px 1fr auto;column-gap:12px;align-items:center;min-height:44px;border-top:1px solid var(--line)}.nrows li:last-of-type,.nrows li:has(~li[hidden]):not(:has(~li:not([hidden]))){border-bottom:1px solid var(--line)}
 .nrows li[hidden]{display:none}.nrows li .sw{width:12px;height:12px;margin:0;vertical-align:0}.nrows span{color:var(--ink);font:500 17px Figtree,sans-serif}.nrows b{color:var(--ink);font:700 24px Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-align:right}
-.nrows li.sub{padding-left:24px;grid-template-columns:12px 1fr auto}.nrows li.sub span{color:var(--mute)}
 .alive{position:relative;margin-left:10px;padding:0;border:0;background:none;color:var(--skin2);font:500 15px Figtree,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.alive::after{content:"";position:absolute;inset:-12px -4px}.alive[hidden]{display:none}
 .alive:hover,.alive[aria-expanded=true]{text-decoration-thickness:2px}
-.nlab{margin:8px 0 0;font-size:13px;color:var(--hint)}
-.nums .srcnote{margin:4px 0 0;font-size:14px;line-height:1.45;max-width:56ch}.nums .srcnote a{text-decoration-thickness:1px;text-underline-offset:3px}
+.nnote{margin-left:10px;color:var(--mute);font-size:15px}.nnote[hidden]{display:none}.nrows li>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nums .srcnote{margin:10px 0 0;max-width:56ch}
 .strip{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:start;padding:40px 0 8px}
 .strip #play{min-width:108px;margin-top:-12px}
 .strip .scrub{position:relative;grid-column:auto}
 .bub{position:absolute;bottom:calc(100% - 2px);left:0;will-change:transform;display:flex;align-items:center;gap:10px;pointer-events:none;white-space:nowrap}
 .bub #bubt{background:var(--tip-solid);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font:600 13px/1.3 Figtree,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
 .dhint{position:absolute;right:calc(100% + 10px)}.bub.rt .dhint{right:auto;left:calc(100% + 10px)}.dhint{font:500 13px Figtree,sans-serif;color:var(--mute);transition:opacity .3s}.strip.dragged .dhint{opacity:0}
-@media(prefers-reduced-motion:reduce){.dhint{transition:none}}@media(min-width:861px){#src1{margin-top:-6px}}
+@media(prefers-reduced-motion:reduce){.dhint{transition:none}}
 .scene{margin:0;padding-top:12px}
 /* the wordmark (design edits 5 and 9): the logo's own outlines and colours (docs/research/logo, olive #7AA820), never the palette's.
    Since 4 Dec the D has the hole the font's own D has (one path, even-odd, so whatever is behind shows through) and the eye sits in the hole, no outline.
@@ -342,7 +341,6 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 /* design edit 83: the legend starts "SHED's labels:" (the labels are never read as GeckoTerminal's, whose credit stands alone
    under it); where that and the red entry don't fit one line (under 350 px), it takes its own */
 @media(max-width:349px){.legend .lgh{display:block}}
-.statsv{margin:6px 0 0;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
 .srcnote{margin:0;font-size:13px;color:var(--mute);max-width:90ch}
 .srcnote code{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
 .srcnote a{color:var(--skin2);white-space:nowrap;position:relative}.srcnote a::after{content:"";position:absolute;inset:-14px 0} /* a 44 px tap height that leaves the line's height and the focus ring alone (design edit 8: the line now wraps on a desktop) */
@@ -514,15 +512,11 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <div class="nbar" id="nbar" aria-hidden="true"><i class="d"></i><i class="l"></i><i class="y"></i><i class="r"></i><i class="u"></i></div>
    <ul class="nrows" id="nrows">
     <li id="nr-d"><i class="sw p"></i><span>Dropped off</span><b></b></li>
-    <li id="nr-l" hidden><i class="sw p"></i><span>About to stop</span><b></b></li>
-    <li id="nr-y" hidden><i class="sw n"></i><span>Too young to tell</span><b></b></li>
-    <li id="nr-r"><i class="sw r"></i><span>Still trading<button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span aria-hidden="true">See which</span></button></span><b></b></li>
-    <li id="nr-u" hidden><i class="sw u"></i><span>Trading, liquidity unknown</span><b></b></li>
-    <li id="nr-w" class="sub" hidden><i class="sw w"></i><span>Shows warning signs</span><b></b></li>
+    <li id="nr-l"><i class="sw p"></i><span>About to stop</span><b></b></li>
+    <li id="nr-y"><i class="sw n"></i><span>Too young to tell</span><b></b></li>
+    <li id="nr-r"><i class="sw r"></i><span>Still trading<span class="nnote" id="nrw" hidden></span><button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span aria-hidden="true">See which</span></button></span><b></b></li>
    </ul>
    <div class="alist" id="alist" role="region" aria-label="Tokens trading at the time shown" hidden></div>
-   <p class="nlab" id="nlab">SHED's labels.</p>
-   <p class="statsv" id="statsv" hidden></p>
    <p class="srcnote" id="src1"></p>
   </section>
  </div>
@@ -3520,7 +3514,7 @@ function statText(np,nw){
   // a period (design edit 2) counts the launches made in it, and says so (data-analyst, 3 Dec). Within three lines at 1,440 and
   // 1,920 (storyteller's pick A, atomiquest, 6 Dec; docs/research/story-6dec-close.md): the scope first, then the total in
   // its own sentence, a lit launchpad in its survival row's own words ("894 followed"); every count and label as before. A
-  // lit launchpad's survival in the whole window goes on the line under the sentence (svTxt, #statsv)
+  // lit launchpad's survival in the whole window goes into the canvas description (svTxt)
   const hd=pl?(np?'':filter?`${nm}, ${PERD.lead.toLowerCase()}: `:`${PERD.lead}: `):filter?`${nm}: `:'';
   // (a launchpad's own gecko, design edit 70, in the scene's own words: "Pump.fun, last week: SHED followed 1,007 launches.")
   const tot=LIVE?(filter&&!LPV?`${fmt(n)} ${thin?'shown':'followed'}`:thin?`${fmt(n)} ${lch} shown`:`SHED\u00a0followed ${fmt(n)} ${lch}`)
@@ -3559,12 +3553,14 @@ function nums(){const nw=performance.now();if(playing&&!RM&&T<DAYS&&nw-NT<83&&NC
   key=[c.n,dd,lo,c.yn,c.al-lo,c.au,w,lbl].join();
  NC={...c,end,lo,dd,w};if(key!==lastN){lastN=key;$('#nn').textContent=fmt(c.n);$('#nnl').textContent=lbl;
   const row=(id,v,show)=>{const e=$('#nr-'+id);e.hidden=!show;e.querySelector('b').textContent=fmt(v)};
-  row('d',dd,true);row('l',lo,lo>0);row('y',c.yn,c.yn>0);row('r',c.al-lo,true);row('u',c.au,c.au>0);row('w',w,w>0);
+  // design edit 94 (atomiquest, 8 Dec): always the same four rows, 0 when empty, so nothing under the block moves during the
+  // playback. Trading with liquidity unknown makes Still trading a range (as Survival's rows show unread pools); warning
+  // signs are a short note in that row, not a row of their own
+  row('d',dd,true);row('l',lo,true);row('y',c.yn,true);row('r',c.al-lo,true);
+  if(c.au)$('#nr-r b').textContent=`${fmt(c.al-lo)}\u2013${fmt(c.al-lo+c.au)}`;
+  const nw=$('#nrw');nw.hidden=!w;nw.textContent=w?`${fmt(w)} with warning signs`:'';
   const bar=$('#nbar').children,v=[dd,lo,c.yn,c.al-lo,c.au];for(let i=0;i<5;i++){bar[i].style.flexGrow=v[i];bar[i].hidden=!v[i]}}
  aliveSync()}
-// a wallet's longest-lived token still trading, under its rows once the clock stops (the closing sentence's second half)
-function heldTxt(){if(MODE!=='wallet'||!(T>=DAYS)||HOLD)return '';let b=null;for(const t of toks)if(!(filter&&t.lp.id!==filter)&&t.L<=T&&!t.ny&&t.D>T&&(!b||t.L<b.L))b=t;
- return b?`${cash(b.tick)} has held on for ${ageStr(T-b.L)}.`:''}
 function statMin(){} // (design edit 91: the sentence it kept from jumping is gone; the numbers block holds its rows)
 function texts(){
  // while playing, the sentence keeps its running form until the labels arrive, then the closing sentence fades in with them
@@ -3573,7 +3569,7 @@ function texts(){
  if(lastG!=='on'&&T>=DAYS&&N){$('#gshare').removeAttribute('data-off');lastG='on';SR=null}
  if(s!==lastS){cv.setAttribute('aria-label',(MODE==='wallet'&&MORPH?`${WSAMPLE?"This sample wallet's":WOWN?"Your wallet's":"This wallet's"} gecko, ${/^[aeiou]/i.test(morphName())?'an':'a'} ${morphName().replace(/^./,x=>x.toLowerCase())}, clinging head-up to a tree; ${N===1?`its one scale is ${WOWN?'your':"the wallet's"} one launchpad token`:`each scale is one of ${WOWN?'your':'its'} launchpad tokens`}. `:`${LPV&&MORPH&&MORPH.lp?'A gecko':vgAria()} clinging head-up to a tree; each scale is a Solana ${LIVE?'launch SHED follows':'token'}. `)+s+(svTxt()?' '+svTxt():''));lastS=s}
  {const v=svTxt();if(v!==lastSV){lastSV=v;cv.setAttribute('aria-label',cv.getAttribute('aria-label').replace(/ [^.]*judged lasted a [^.]*\.$/,'')+(v?' '+v:''))}
-  const e=$('#statsv'),x=v||heldTxt();if(e.textContent!==x){e.textContent=x;e.hidden=!x}}
+  }
  // the readout (design edit 27): the date alone while playing (the hour in the last day), the window's end time at the end
  // (design edit 91: the numbers block's first line, "Up to …", and the bubble on the handle; "Each second plays …" is gone)
  const d=T>=DAYS-1e-9?endTxt():dstr(T);if(d!==lastD){dayEl.textContent='Up to '+d;$('#bubt').textContent=d;slider.setAttribute('aria-valuetext',d);lastD=d;lastF='';BUBW=0}
@@ -5608,15 +5604,16 @@ function rtFirst(){const m=H1&&RTON?ALL.reduce((m,t)=>t.rt&&t.L<m?t.L:m,Infinity
 howShort();howNote();howMark();howWarn();try{howLooser()}catch(e){$('#howl').hidden=true}
 // the source line next to the controls: where the data shown comes from, and a link to "How we count"
 const WTXT0=()=>WSAMPLE?'This sample wallet is made up for the preview; a real wallet is read from CoinGecko and Solana RPC.':"This wallet's launchpad tokens, from CoinGecko data and Solana RPC.";
-function srcNote(){const src=$('#src1'),a=document.createElement('a'),w=MODE==='wallet',
+function srcNote(){const src=$('#src1'),w=MODE==='wallet',
   // design edit 78 (atomiquest, 7 Dec): one "follow" on the first screen, the lede's; this line says only that the launches are
   // a sample and that nothing about how a launch did picks it. Design edit 91 (atomiquest, 8 Dec): short, under the rows ("A
   // sample: …"); the data's time is the block's first line, "Up to …". "Up to" the rate covers the hours before it (2 an hour);
   // how they were picked is in How we count, "Which launches" (howNote). The even-sample tail only once the snapshot passes the scene's cap
   smp=LIVE&&!w&&FS&&FS.per_launchpad_per_hour>0?`A sample: up to ${fmt(FS.per_launchpad_per_hour)} launches an hour from each launchpad, never picked by how they did.${SAMPLED>N0?` The gecko shows an even ${fmt(N0)} of the ${fmt(SAMPLED)} picked.`:''} `:'',
-  txt=w?WTXT0()+' ':LIVE?smp:'This preview uses sample data, not real launches. ';
- a.href=w?'#hw-wallet':'#hw-launches';a.textContent='How we count';
- src.replaceChildren(document.createTextNode(txt),a)}
+  txt=w?WTXT0():LIVE?smp.trim():'This preview uses sample data, not real launches.';
+ // design edit 95 (atomiquest, 8 Dec): under the numbers only this line; How we count is in the top bar, "SHED's labels" in
+ // In short and on every card
+ src.textContent=txt}
 srcNote();
 // "A month later": 1-, 7- and 30-day survival from the onchain sample of one past week (scripts/sample-30day.mjs). Every
 // figure is read from the summary file; the launchpads the calibration hasn't checked yet come last, with a note
