@@ -3355,7 +3355,7 @@ const utcStr=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short
 const wAsOf=()=>utcStr(WAT||Date.now());
 // the token card's footer (design edit 47; design edit 81, atomiquest, 7 Dec: only what a shared card needs, whose labels and
 // when, a wallet's token with its reply's time; the GeckoTerminal credit beside it names the data): the wallet and gecko cards keep lblFrom()
-const cardFoot=()=>isSample()?"Sample data, not real figures. SHED's labels":`SHED's labels as of ${MODE==='wallet'?wAsOf():asOf}`;
+const cardFoot=()=>isSample()?"Sample data, not real figures. SHED's labels.":`SHED's labels as of ${MODE==='wallet'?wAsOf():asOf}`;
 // phones (≤640 px): shorter stat lines and lede, same figures and conditions; checked on every call, so a resize switches them
 const PHQ=matchMedia('(max-width:640px)');
 // Mid-playback the sentence says what the eye sees (judge review #3, accuracy point 3; atomiquest's pick 3, 5 Dec). A token the
@@ -4133,7 +4133,7 @@ function drawWalletCard(shot){cwStart();
  c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,(nt?458:442)-dy);
  // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
  c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,(nt?492:476)-dy);
- {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${wAsOf()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
+ {const l=sample?'Sample data, not real figures. Labels are SHED\'s.':`Labels are SHED's, ${lblFrom()} ${wAsOf()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);cwShow();
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
@@ -4195,7 +4195,7 @@ function drawGeckoCard(shot,pc={}){cwStart();
  if(oct){c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(40,y+24.5);c.lineTo(40+W0,y+24.5);c.stroke();
   c.fillStyle=P.mute;c.font='500 20px Figtree, sans-serif';y+=30;for(const l of wrapLines(c,hd,W0))c.fillText(l,40,y+=26);
   y+=64;[[oct.k1,'a day later'],[oct.k7,'a week later'],[oct.k30,'30 days later']].forEach(([v,l],q)=>{const cx=40+q*178;c.fillStyle=P.skinLight;fitFont(c,fmt(v),165,60,800,'Anybody');c.fillText(fmt(v),cx,y);c.fillStyle=P.mute;fitFont(c,l,165,20,500,'Figtree');c.fillText(l,cx,y+26)})}
- {const l=sample?'Sample data, not real figures. Labels are SHED\'s':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
+ {const l=sample?'Sample data, not real figures. Labels are SHED\'s.':`Labels are SHED's, ${lblFrom()} ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
  // no GeckoTerminal credit when the figures are made up (no snapshot loaded), as on the sample wallet's cards (pick 7)
  c.font='500 19px Figtree, sans-serif';cgCredit(c,40,585,!sample);cwShow();
  cardTxt=`${ttl}${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` Since ${dayOf(snap.window_start)}, ${markSay(dm).replace(/^Of/,'of')}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
@@ -4248,7 +4248,7 @@ function aliveOpen(){window.gcEvent&&window.gcEvent('still-trading-list');
  const group=(title,ids)=>{const h=document.createElement('h3'),ul=document.createElement('ul');h.textContent=title;ul.append(...ids.sort(by).map(row));return[h,ul]};
  const out=[];if(live.length)out.push(...group(`Still trading (${fmt(live.length)})`,live));if(unk.length)out.push(...group(`Trading, liquidity unknown (${fmt(unk.length)})`,unk));
  if(!out.length){const q=document.createElement('p');q.textContent=MODE==='wallet'?"None of this wallet's launchpad tokens is trading now.":filter?`None of these ${LPM[filter]?LPM[filter].name+' ':''}launches is trading now.`:'None of these launches is trading now.';out.push(q)}
- else{const q=document.createElement('p');q.className='own';q.textContent=isSample()?(MODE==='wallet'?'Made-up sample wallet, not CoinGecko data.':'Sample data for the design preview, not CoinGecko data.'):lqAll()?"These labels are SHED's, from CoinGecko and Solana data.":"These labels are SHED's, from CoinGecko data.";out.push(q)}
+ else{const q=document.createElement('p');q.className='own';q.textContent=isSample()?(MODE==='wallet'?'Made-up sample wallet, not CoinGecko data.':'Sample data for the design preview, not CoinGecko data.'):"SHED's labels.";out.push(q)}
  alist.replaceChildren(...out);alist.hidden=false;alist.scrollTop=0;aliveBtn.setAttribute('aria-expanded','true');alist.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
 aliveBtn.addEventListener('click',()=>{if(aliveBtn.getAttribute('aria-expanded')==='true')aliveClose();else aliveOpen()});
 alist.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();aliveClose()}});
