@@ -223,9 +223,8 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .zoom button[aria-disabled=true]{color:var(--mute);cursor:default}.zoom button:focus-visible{outline-offset:0}
 @media(max-width:860px),(pointer:coarse){.zoom button{width:44px;height:44px}}
 /* design edit 82 (atomiquest, 7 Dec): "Share this gecko" on the scene, at its top left across from the zoom buttons; the one
-   share button. It fades in once as the clock stops and stays (there from the start with reduced motion). Its box takes no room
-   (height 0), so nothing under it moves; at 1x it stays at the scene's top, so it never rides over the age labels as the page
-   scrolls; zoomed in it sticks under the bar as the zoom buttons do, and the words drawn on the view step aside from it (zFits).
+   share button. It fades in once as the clock stops and stays (there from the start with reduced motion). Since design edit 114 it
+   sits in the caption, bottom-left (below); the words drawn on the view still step aside from it (sFits).
    Lighter on the scene (design edit 89, atomiquest, 8 Dec): the scene's dark at half opacity, so the bark and leaves show
    through, a 1.5 px rim in the page's link green and the ink words; hover and focus fill it to three quarters, the focus ring as
    everywhere, and so does zooming in, where it rides over the gecko (half over its palest scales would fall to about 3.7:1; three
@@ -497,6 +496,16 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
  .nums{margin-top:clamp(10px,3.1vh - 10px,28px)}.nbig{margin-top:clamp(6px,1.9vh - 4px,18px)}.nbig b{font-size:clamp(40px,min(5.4vw,7.4vh,14vh - 50px),80px)}
  .nbar{margin:clamp(8px,1.8vh - 2px,16px) 0 6px}.nrows li{min-height:clamp(28px,min(4.6vh,9vh - 33.4px),44px)}.nums .srcnote{margin-top:8px}
  .strip{padding:clamp(24px,4vh - 2px,40px) 0 8px}}
+/* design edit 114 (atomiquest, 8 Dec): "Share this gecko" in the caption, the scene's bottom-left corner on the credit's line
+   (bottom-right), their baselines aligned; the caption's band at the stage's foot (resize(), abNow) keeps both clear of the
+   gecko, its fallen ends, the ants and the labels, and the top-left corner is empty. Phones: under the scene, the button left
+   and the credit right on one row */
+@media(min-width:861px){.scene .src{left:8px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;justify-items:end;gap:0 12px;max-width:none}
+ .scene .src .gsh{grid-column:1;grid-row:3;justify-self:start}.scene .src .vg{grid-column:2;grid-row:1;margin-bottom:4px}
+ .scene .src .legend{grid-column:2;grid-row:2;margin-bottom:4px}.scene .src .attr{grid-column:2;grid-row:3}
+ .scene .src>.gsh:not([hidden]){padding:0;background:none}}
+.src .gsh{position:static;height:auto}.src .gsh .btn{position:static}
+@media(max-width:860px){.src{align-items:center;gap:4px 8px}.src .gsh{order:-1;margin-right:auto}.src .vg{order:-2}.src .attr{gap:6px;font-size:12px}.src .attr img{height:18px}}
 </style>
 <script>
 /* Vercel Web Analytics and Speed Insights (edit 38.5): page views, named clicks and page speed, cookieless, on Vercel's own hosts alone
@@ -566,10 +575,10 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
   </section>
  </div>
  <figure class="scene">
-  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><button class="sbr" id="sbr" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="sbrt"></span></button><div class="gsh" id="gshare" data-off><button class="btn" id="gcard" type="button">Share this <span>gecko</span></button></div><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko" aria-describedby="zkeys"><button type="button" id="zin" aria-label="Zoom in, now 1×" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out, now 1×" title="Zoom out" aria-disabled="true">−</button><span class="sr" id="zlive" aria-live="polite"></span><span class="sr" id="zkeys">Zoomed in, the arrow keys move the view.</span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
+  <section class="stage" id="stage"><canvas id="cv" tabindex="-1" role="img" aria-label="A gecko clinging head-up to a tree; each scale is a Solana launch SHED follows"></canvas><button class="sbr" id="sbr" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="sbrt"></span></button><div class="zoom" id="zoom" role="group" aria-label="Zoom on the gecko" aria-describedby="zkeys"><button type="button" id="zin" aria-label="Zoom in, now 1×" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out, now 1×" title="Zoom out" aria-disabled="true">−</button><span class="sr" id="zlive" aria-live="polite"></span><span class="sr" id="zkeys">Zoomed in, the arrow keys move the view.</span><span class="zhint" id="zhint" aria-hidden="true">Scroll to zoom</span></div><div class="tip" id="tip" hidden></div>
   </section>
   <!-- the GeckoTerminal lockup once on the page, here under the scene (design edit 29); other data sections carry a text credit, cards keep their own -->
-  <figcaption class="src"><p class="vg" id="vg"><span id="vgn"></span><button class="vgb" id="vgb" type="button" hidden>Back to every launch</button></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
+  <figcaption class="src"><div class="gsh" id="gshare" data-off><button class="btn" id="gcard" type="button">Share this <span>gecko</span></button></div><p class="vg" id="vg"><span id="vgn"></span><button class="vgb" id="vgb" type="button" hidden>Back to every launch</button></p><p class="legend madeup" id="madeup" hidden></p><a class="attr" id="srcattr" href="https://www.coingecko.com/en/api?utm_source=shed&amp;utm_medium=referral"><span>On-chain data powered by</span><img src="assets/GT-Lockup-1.svg" alt="GeckoTerminal" width="126" height="24"></a></figcaption>
  </figure>
  <!-- design edit 91: the playback strip, under both columns: Replay, the timeline, the handle's time in a bubble, and a hint
       on the handle until the first drag -->
