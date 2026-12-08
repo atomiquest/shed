@@ -4603,7 +4603,7 @@ gpuDrop(()=>{const P=LPG.pics||[];if(P.some(g=>GPU.hit.has(g.cr.sv))){LPG.key=nu
    The crawl (lpCrawl): each runner is drawn every frame along a bending spine. The path is a smooth curve. Off, it starts at
    the hips, behind them its own resting tail, turns on an arc from the way its trunk points to its heading (tighter for a
    bigger turn), then runs straight; as it sets off the front half bends from its rest onto the path, so the head swings round
-   beside the body (a lizard turns about its hips), and the tail follows the trail, its curl unrolling. Back: straight in, an
+   beside the body (a lizard turns about its hips), and the tail straightens behind and follows the trail. Back: straight in, an
    arc that meets its resting trunk at the hips, and up the trunk to its snout. Every point of the spine is on the path where
    the body was that far back, plus a travelling S-wave head to tail (lateral undulation): small at the head, more along the
    trunk, most at the tail end, travelling tailward, so the tail follows with a lag. Speed eases in from rest (off) and out to
@@ -4611,8 +4611,9 @@ gpuDrop(()=>{const P=LPG.pics||[];if(P.some(g=>GPU.hit.has(g.cr.sv))){LPG.key=nu
    lands and stays there while the body moves over it, then lifts and swings forward to land ahead. The stride lengthens with
    speed (up to what the legs reach, then the steps quicken), and both the stride and the wave advance with distance
    travelled, never with time, so feet never slide. Back, as it stops: a last small wiggle, the feet step into their places
-   and the tail curls back into its rest. The tail (design edit 72) is laid at its resting lengths, its base following the
-   path and the rest keeping its curl, so it never stretches or lies straight. The body is the gecko drawn once straight
+   and the tail curls back into its rest. The tail (design edit 72) is laid at its resting lengths, so it never
+   stretches; as a run starts it straightens into a line behind the hips, trails straight with the wave and curls back into
+   its rest only once the gecko has stopped home (atomiquest, 8 Dec; from edit 72 its end kept the curl all the way). The body is the gecko drawn once straight
    (lpFlat), cut into slices laid along the spine; the legs are drawn as limbs with their feet and toe pads in the leg's own
    shades (lpBody, which also draws the settled gecko in its frame, so the two hand over at the same pose by a 0.08 s cross). A frame loop runs only while a
    gecko runs, on one canvas in the page with the row (lpLay; design edit 76), cleared and hidden after. Its frame meanwhile is empty.
@@ -4629,9 +4630,10 @@ const lpHead=id=>LPDIR[Math.max(0,Object.keys(P.lpSkin).indexOf(id))%8]*Math.PI/
 // (radians); cap: no run off lasts longer
 // (design edit 72) the tail: laid piece by piece at its resting lengths, its base following the path (up to tb of its length,
 // then handing over by tk) and the rest keeping its resting curl, a sway of up to sway radians at the tip travelling down it;
-// on arrival it curls back into its rest over curl s. fade: the frame and the layer hand a gecko over by crossing over fade s at
+// as a run starts the curl straightens over str s (8 Dec), then the tail takes tf of the path's turn, so it trails nearly
+// straight behind the hips, lagging a little on a bend; on arrival, once stopped, it curls back into its rest over curl s. fade: the frame and the layer hand a gecko over by crossing over fade s at
 // its pose at rest (the two draw the same picture, only on different pixel grids)
-const LPC={ta:.35,pivot:.45,de:.45,set:.55,T:1.2,Vmin:2.2,Vmax:3.4,turn:.3,tight:.1,f:7,Smin:1.2,Smax:2.6,duty:.55,lam:1.1,n:28,nt:20,merge:.14,cap:8,tb:.15,tk:.55,sway:.3,curl:.3,fade:.08};
+const LPC={ta:.35,pivot:.45,de:.45,set:.55,T:1.2,Vmin:2.2,Vmax:3.4,turn:.3,tight:.1,f:7,Smin:1.2,Smax:2.6,duty:.55,lam:1.1,n:28,nt:20,merge:.14,cap:8,tb:.15,tk:.55,sway:.3,str:.15,tf:.25,curl:.2,fade:.08};
 const lpWrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<=-Math.PI?a+2*Math.PI:a};
 // the path in the frame's scene units: pos(σ) = [x, y, heading]. Off, σ is the hips' way along it (0: the hips at rest; behind
 // them, the resting tail), the snout a body length ahead; back, the snout's (0: the snout at rest, the last body length its
@@ -4692,13 +4694,19 @@ function lpCrawl(g,R,now,r,W,H,d,x,lx,ly){const C=g.cr,[bx0,by0,bx1]=LPG.box,u=r
   X0[j]=BX[j]+Math.sin(a)*y;Y0[j]=BY[j]-Math.cos(a)*y}
  // the tail (design edit 72; until then it lay on the path behind the hips, straight along a straight run and stretched by the
  // wave, then swung into its curl as the gecko stopped): each piece at its resting length, turning from the one before by the
- // path's turn there (its base, so it follows the body round a bend with a lag) or by its own turn at rest (the rest, so it
- // keeps its curl), plus a sway travelling down it, most at the tip; on arrival every piece turns as at rest over LPC.curl s,
- // the sway a last small wiggle fading. Its length never changes and it is never laid straight
- const Lt=C.Lt-sT,sw0=ts<0?sp:.6*(1-ec);let th=Math.atan2(Y0[jb]-Y0[jb-1],X0[jb]-X0[jb-1]),pa=Math.atan2(BY[jb]-BY[jb-1],BX[jb]-BX[jb-1]),ps=0;
- for(let j=jb+1;j<n;j++){const u=(bs[j]-sT)/Lt,pa1=Math.atan2(BY[j]-BY[j-1],BX[j]-BX[j-1]),c0=smooth(clamp01((u-LPC.tb)/LPC.tk)),c=c0+(1-c0)*ec,
-   y=sw0*LPC.sway*u*Math.sin(2*Math.PI*(bs[j]/lam-R.g)+ph);
-  th+=lpWrap(pa1-pa)*(1-c)+lpWrap(C.RA[j]-C.RA[j-1])*c+y-ps;pa=pa1;ps=y;X0[j]=X0[j-1]+Math.cos(th)*C.RL[j];Y0[j]=Y0[j-1]+Math.sin(th)*C.RL[j]}
+ // path's turn there (so it follows the body round a bend with a lag), plus a sway travelling down it, most at the tip, the
+ // crawl's wave; on arrival, once stopped, every piece turns as at rest over LPC.curl s, the sway a last small wiggle fading.
+ // Its length never changes. Like a lizard's (atomiquest, 8 Dec; from edit 72 to then the tail's end kept its resting curl all
+ // the way, so a hooked tail swept across the page behind a running body): off, as the run starts the curl straightens over
+ // LPC.str s (st) into a line behind the hips, where the path behind them is still the resting spine (rz) laid straight, so the
+ // tail never travels through its own curl; on the path it takes only LPC.tf of the path's turn, so on the arc home it stays
+ // nearly straight behind the hips rather than lying in a U (a U-turn into the frame left it pointing back the way it came);
+ // back, it runs in straight, then curls once home. At the hand-over off (st 0) and
+ // home (curled before the frame takes it) it is the pose at rest, as before
+ const Lt=C.Lt-sT,sw0=ts<0?sp:.6*(1-ec),st=R.back?1:smooth(clamp01(t/LPC.str));let th=Math.atan2(Y0[jb]-Y0[jb-1],X0[jb]-X0[jb-1]),pa=Math.atan2(BY[jb]-BY[jb-1],BX[jb]-BX[jb-1]),ps=0;
+ for(let j=jb+1;j<n;j++){const u=(bs[j]-sT)/Lt,pa1=Math.atan2(BY[j]-BY[j-1],BX[j]-BX[j-1]),c0=smooth(clamp01((u-LPC.tb)/LPC.tk))*(1-st),c=c0+(1-c0)*ec,
+   rz=!R.back&&sh-bs[j]<=0,y=sw0*LPC.sway*u*Math.sin(2*Math.PI*(bs[j]/lam-R.g)+ph);
+  th+=lpWrap(pa1-pa)*(1-st+st*(rz?0:LPC.tf))*(1-c)+lpWrap(C.RA[j]-C.RA[j-1])*c+y-ps;pa=pa1;ps=y;X0[j]=X0[j-1]+Math.cos(th)*C.RL[j];Y0[j]=Y0[j-1]+Math.sin(th)*C.RL[j]}
  // the legs: a trot, each foot planted, or swinging from where it lifted to where it will land; settling, each steps home.
  // Where a foot lands: ahead of its resting place under the shoulder by half the stance (less how far the body has come since,
  // or plus how far it will come before), on the body's frame there (fr)
