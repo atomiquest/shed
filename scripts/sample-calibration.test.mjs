@@ -14,7 +14,20 @@ let pass = 0, fail = 0;
 const check = (name, ok, more = '') => { if (ok) pass++; else { fail++; console.log(`FAIL ${name}${more ? `: ${more}` : ''}`); } };
 const same = (name, a, b) => check(name, isDeepStrictEqual(a, b), `\n  got      ${JSON.stringify(a)?.slice(0, 300)}\n  expected ${JSON.stringify(b)?.slice(0, 300)}`);
 const root = new URL('..', import.meta.url).pathname;
-const s = JSON.parse(readFileSync(join(root, 'data/sample-30day.json'), 'utf8'));
+const file = JSON.parse(readFileSync(join(root, 'data/sample-30day.json'), 'utf8'));
+// The tests below start from round 1 as written on 2 Dec. Once later rounds are merged into the committed file (8 Dec: round 2,
+// StonkFun and Bonk.fun), round 1 is rebuilt from it: first_round's verdict, and the tokens without the later rounds' r<k>- sets.
+const roundOne = f => {
+  const c = structuredClone(f), cal = c.calibration, fr = cal.first_round;
+  if (!fr) return c;
+  Object.assign(cal, { fit_for_page: { ...fr.fit_for_page }, reasons: [...fr.reasons], pass: fr.pass });
+  Object.assign(c.results.fit_for_page, fr.fit_for_page);
+  for (const k of ['first_round', 'later', 'later_note', 'fit_for_page_from']) delete cal[k];
+  c.tokens = c.tokens.filter(t => !/^r\d+-/.test(t.set));
+  c.tokens_about = String(c.tokens_about).split(' Later calibration rounds:')[0];
+  return c;
+};
+const s = roundOne(file);
 const ALL = ['pump-fun', 'letsbonk-fun', 'stonkfun', 'raydium-launchlab', 'meteora-dbc'];
 const DAY = 864e5, H = 36e5;
 
@@ -107,15 +120,27 @@ const fakeTokens = [{ set: 'dec', m: 'StandInMintA', lp: 'stonkfun', t: '2026-12
     same('summary: pump-fun calibration from round 1', sum.launchpads['pump-fun'].calibration, { round: 1, window: s.calibration.window, day_one: s.calibration.day_one['pump-fun'] });
     for (const id of ['pump-fun', 'raydium-launchlab', 'meteora-dbc']) {
       const { calibration, ...rest } = sum.launchpads[id];
-      same(`summary: ${id} otherwise as committed`, rest, committed.launchpads[id]);
+      const { calibration: c0, ...rest0 } = committed.launchpads[id];
+      same(`summary: ${id} otherwise as committed`, rest, rest0);
     }
     for (const id of ['stonkfun', 'letsbonk-fun']) {
       const { calibration, coverage, fit_for_page, ...rest } = sum.launchpads[id];
-      const { coverage: c0, fit_for_page: f0, ...rest0 } = committed.launchpads[id];
+      const { calibration: k0, coverage: c0, fit_for_page: f0, ...rest0 } = committed.launchpads[id];
       same(`summary: ${id}'s October figures unchanged`, rest, rest0);
     }
     same('summary: later rounds listed', sum.calibration.later.map(r => [r.round, r.launchpads]), [[2, ['stonkfun', 'letsbonk-fun']]]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+// 3b. The committed file is round 1 with its later rounds merged by mergeCalibration, nothing else changed
+if (file.calibration.later?.length) {
+  let m = s;
+  for (const r of file.calibration.later) {
+    const { round, tokens_sets, ...rest } = r;
+    const toks = file.tokens.filter(t => tokens_sets.includes(t.set)).map(t => ({ ...t, set: t.set.replace(/^r\d+-/, '') }));
+    m = mergeCalibration(m, rest, toks);
+  }
+  same('committed file = round 1 + its later rounds, merged', m, file);
 }
 
 // 4. The self-check reads the main script as it is now, and agrees with the sample script's own copy of the rule

@@ -303,7 +303,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
    counts (two up to 1,000 px, where
    "Raydium LaunchLab" wraps below about 950) and the counts for --lps (three phrases since the morning list of 8 Dec; five lines where they wrap), the line above them room for two lines where it can wrap, and the placeholder is a gecko's frame with the same room under it */
 .lpg{--lpn:1;--lps:1}.lpgc{display:flex;flex-direction:column;align-items:center;min-width:0}.lpgc>.lpgb{width:100%}.lpgk{position:relative;margin:-8px 6px 8px;font-size:13px;line-height:1.3;color:var(--skin2);text-align:center}.lpgk::after{content:'';position:absolute;inset:-13px 0}@media(max-width:1000px){.lpg{--lpn:2}}@media(max-width:400px){.lpgh{min-height:3.1em}}.lpgb b{min-height:calc(var(--lpn)*1.3em);display:flex;flex-direction:column;justify-content:flex-end}.lpgb small{min-height:calc(var(--lps)*1.3em)}.lpgp{min-height:0}
-.lpgs:empty::before{content:'';display:block;box-sizing:content-box;width:min(160px,calc(100% - 20px));aspect-ratio:320/460;margin:10px auto 0;padding-bottom:calc(8px + var(--lpn)*20.8px + var(--lps)*16.9px + 12px + var(--lpf,114px))}
+.lpgs:empty::before{content:'';display:block;box-sizing:content-box;width:min(160px,calc(100% - 20px));aspect-ratio:320/460;margin:10px auto 0;padding-bottom:calc(8px + var(--lpn)*20.8px + var(--lps)*16.9px + 12px + var(--lpf,97px))}
 /* design edit 85: each name reads as a link (the page's link colour and underline, as in "What SHED found"); gecko and name stay one button */
 .lpgb b{color:var(--skin2);text-decoration:underline 1px color-mix(in srgb,var(--skin2) 45%,transparent);text-underline-offset:3px}.lpgb:hover b,.lpgb:focus-visible b{text-decoration-color:currentColor}
 .lpgs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 12px;margin:4px -10px 0}
@@ -319,7 +319,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 @media(max-width:359px){.lpgb small span{white-space:normal;text-wrap:balance}.lpg{--lps:3}}.lpgb small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 /* phones: one row that scrolls sideways (the five stay side by side to compare, a gecko's height of page instead of three; the
    third gecko cut at the edge shows there is more), snapping to each gecko */
-@media(max-width:640px){.lpgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(5vw,16px);scrollbar-width:thin;margin:4px calc(-1 * max(5vw,16px)) 0;padding:0 max(5vw,16px) 4px;gap:4px}.lpgs{scroll-snap-type:x proximity}.lpgc{flex:0 0 42%;scroll-snap-align:start}.lpgb{padding:10px 6px 12px}.lpgc:last-child{scroll-snap-align:end}.lpgs:empty::before{flex:0 0 42%;width:auto;height:0;aspect-ratio:auto;margin:0;padding:calc(10px + min(160px,42% - 12px)*460/320) 0 calc(8px + var(--lpn)*20.8px + var(--lps)*16.9px + 12px + var(--lpf,114px))}.lpg{--lpn:2;--lpf:114px}}
+@media(max-width:640px){.lpgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(5vw,16px);scrollbar-width:thin;margin:4px calc(-1 * max(5vw,16px)) 0;padding:0 max(5vw,16px) 4px;gap:4px}.lpgs{scroll-snap-type:x proximity}.lpgc{flex:0 0 42%;scroll-snap-align:start}.lpgb{padding:10px 6px 12px}.lpgc:last-child{scroll-snap-align:end}.lpgs:empty::before{flex:0 0 42%;width:auto;height:0;aspect-ratio:auto;margin:0;padding:calc(10px + min(160px,42% - 12px)*460/320) 0 calc(8px + var(--lpn)*20.8px + var(--lps)*16.9px + 12px + var(--lpf,97px))}.lpg{--lpn:2;--lpf:100px}}
 .lps{max-width:1004px;margin:18px -12px 0;border-bottom:1px solid var(--line)}
 .lpgf{display:block;margin:6px 0 2px;color:var(--ink);font:600 clamp(32px,2.9vw,44px)/1.05 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lpgl{display:block;min-height:2.6em;margin:0 0 4px;color:var(--ink);font-size:15px;line-height:1.3;text-wrap:balance}.lpgf .ab{font-size:.5em;font-weight:500;margin-right:.25em}.lpgb.unfit .lpgf,.lpgb.unfit .lpgl{color:var(--mute)}
@@ -5706,7 +5706,7 @@ function srcNote(){const src=$('#src1'),w=MODE==='wallet',
  src.textContent=txt}
 srcNote();
 // "A month later": 1-, 7- and 30-day survival from the onchain sample of one past week (scripts/sample-30day.mjs). Every
-// figure is read from the summary file; the launchpads the calibration hasn't checked yet come last, with a note
+// figure is read from the summary file; a launchpad the calibration hasn't passed (fit_for_page false) comes last, with a note
 function monthView(){
  const L=SS30&&SS30.launchpads;if(!L||!Object.keys(L).length||!SS30.window)return;
  const DEXN={'bags-fm':'Bags.fm','moonshot':'Moonshot'},pc=v=>{const x=v*100;return x===0?'0':x<.05?'under 0.1':x.toFixed(1)},
