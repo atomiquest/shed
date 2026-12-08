@@ -3633,6 +3633,15 @@ function cwShow(){const box=$('#ctext'),R=CW||[];CW=null;const out=[],el=(tag,cl
 // the card's big scale is the logo's (docs/research/logo): a regular hexagon with points left and right, crisp corners, upright
 function hexPath(c,r){c.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3;c[q?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}c.closePath()}
 function fitFont(c,txt,w,size,wt,fam){let s=size;do{c.font=`${wt} ${s}px ${fam}, sans-serif`;s-=2}while(c.measureText(txt).width>w&&s>14)}
+// design edit 101 (atomiquest, 8 Dec): three type sizes on the wallet and gecko cards, as on the first screen: the title (CTS.t),
+// the big numbers (CTS.n) with their labels, and one small size for every other line, the footer included (CTS.s)
+const CTS={t:60,n:72,s:20};
+// a row of big numbers, each with its label under it at the small size, the columns as wide as their words, 40 apart;
+// one number size for the row, smaller only where the row would not fit w. Returns the labels' baseline
+function bigRow(c,cols,x,y,w){let z=CTS.n;const sw=(v,l)=>{c.font=`800 ${z}px Anybody, sans-serif`;const a=c.measureText(v).width;c.font=`500 ${CTS.s}px Figtree, sans-serif`;return Math.max(a,c.measureText(l).width)};
+ while(z>40&&cols.reduce((a,[v,l])=>a+sw(v,l),0)+40*(cols.length-1)>w)z-=4;
+ let cx=x;for(const [v,l,col] of cols){const cw=sw(v,l);c.fillStyle=col;c.font=`800 ${z}px Anybody, sans-serif`;c.fillText(v,cx,y);c.fillStyle=P.mute;c.font=`500 ${CTS.s}px Figtree, sans-serif`;c.fillText(l,cx,y+28);cx+=cw+40}
+ return y+28}
 /* ---------- design edit 49 (atomiquest, 6 Dec; direction 3 of docs/research/art/2026-12-06-card-directions.jpg): the gecko reacts ----------
    The token card's picture is the visit's gecko (tokenShot: never a wallet's morph; design edit 58: the one on screen) on a
    branch before its tree, in a card pose with the token's own scale. Still trading: proud (flexing or hands on hips beside its scale on the branch, or pointing up at it held
@@ -3826,7 +3835,7 @@ function drawCard(t,logo){cwStart();
  c.font='500 20px Figtree, sans-serif';c.fillStyle=P.mute;{const fin=Number.isFinite(t.D),ck=fin&&t.ck!=null,end=t.series?(fin?t.D:tNow(t)):(dd?t.D:T),dt=ck?dms(t.ck):dstr(end),dw=c.measureText(dt).width;fitFont(c,l2,x1-x0-dw-24,20,500,'Figtree');c.fillText(l2,x0,y0+30,x1-x0-dw-24);c.font='500 20px Figtree, sans-serif';c.textAlign='right';c.fillText(dt,x1,y0+30)}}
  c.textAlign='right';c.fillStyle=P.mute;
  // the footer names SHED's labels and Solana once; a sample's says it is sample data and is never cut (fitFont shrinks it)
- const foot=t.chk?chkFoot(t):cardFoot();c.font='500 19px Figtree, sans-serif';fitFont(c,foot,690,19,500,'Figtree');c.fillText(foot,x1,600);c.font='500 19px Figtree, sans-serif';c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
+ const foot=t.chk?chkFoot(t):cardFoot();fitFont(c,foot,690,CTS.s,500,'Figtree');c.fillText(foot,x1,600);c.font=`500 ${CTS.s}px Figtree, sans-serif`;c.textAlign='left';// a sample wallet's made-up token: no GeckoTerminal credit (judge review #3, pick 7, as on its wallet card)
  cgCredit(c,60,581,!isSample());cwShow();
  // the screen-reader text: the post's sentence in the card's own names, then in plain sentences what the picture shortened
  // (it may say "Solana" as often as it needs)
@@ -4266,27 +4275,21 @@ function drawWalletCard(shot){cwStart();
  c.textBaseline='alphabetic';
  // the name: the gecko on one line, its extras and rarity under it
  const parts=MORPH?MORPH.plain.split(', '):['Giant day gecko'],extra=[...parts.slice(1),...(MORPH&&MORPH.rare.length?['rare']:[]),...(sample?['sample']:[])].join(' · ');
- c.fillStyle=P.ink;fitFont(c,parts[0],520,60,800,'Anybody');c.fillText(parts[0],40,170);
- if(extra){c.fillStyle=P.skinLight;fitFont(c,extra,520,28,600,'Figtree');c.fillText(extra,40,212)}
+ c.fillStyle=P.ink;fitFont(c,parts[0],520,CTS.t,800,'Anybody');c.fillText(parts[0],40,170);
+ if(extra){c.fillStyle=P.skinLight;fitFont(c,extra,520,CTS.s,600,'Figtree');c.fillText(extra,40,204)}
  // no wallet address on the picture (design edit 34): people share it; the page shows the address, the card only what it grew.
  // A real wallet's counts close up under the name by the line the address took (sample cards keep their line, and their layout)
- if(sample){const who='A sample wallet, with made-up tokens';c.fillStyle=P.mute;fitFont(c,who,520,24,500,'Figtree');c.fillText(who,40,extra?252:216)}
- const dy=sample?0:extra?40:82;
- // the counts
- const cols=[[n,`launchpad ${n===1?'token':'tokens'}`,P.ink],[alive.length,unk?'trading now':'still trading',P.skinLight],[dead,'dropped off',P.shed]];
- cols.forEach(([v,l,col],q)=>{const cx=40+q*178;c.fillStyle=col;fitFont(c,fmt(v),165,72,800,'Anybody');c.fillText(fmt(v),cx,352-dy);c.fillStyle=P.mute;fitFont(c,l,165,21,500,'Figtree');c.fillText(l,cx,382-dy)});
- const nt=unk||yn;if(nt){const u=n===1?`Its one token is ${yn?"under a day old, too young to tell":'trading, liquidity unknown'}`:[unk?`${fmt(unk)} of those trading with liquidity unknown`:'',yn?`${fmt(yn)} under a day old, too young to tell`:''].filter(Boolean).join('; ');c.fillStyle=P.mute;fitFont(c,u,520,20,500,'Figtree');c.fillText(u,40,414-dy)}
- // after a lookup's cut-off (design edit 52), the dates are the window's, and the older tokens are counted apart: "40
- // newest launched between 26 Nov and 6 Dec, 5 older" (the two add up to the tokens counted above; data-analyst, 6 Dec)
- const cw=WCUT&&!sample&&WCUT.o&&WCUT.n?(WCUT.cs-T0)/DAYMS:null,inw=cw==null?toks:toks.filter(t=>t.L>=cw-1e-9),
-  L0=Math.min(...inw.map(t=>t.L)),L1=Math.max(...inw.map(t=>t.L)),one=inw.length===1||dstr(L0)===dstr(L1),
-  span=cw!=null?`${fmt(inw.length)} newest launched ${one?`on ${dstr(L0)}`:`between ${dstr(L0)} and ${dstr(L1)}`}, ${fmt(n-inw.length)} older`:!one?`Launched between ${dstr(L0)} and ${dstr(L1)}`:`Launched ${dstr(L0)}`;
- c.fillStyle=P.ink;fitFont(c,span,520,24,500,'Figtree');c.fillText(span,40,(nt?458:442)-dy);
- // how many ends its tail shed in its scene, counted as the scene drops them (design edit 17's rule; edit 18)
- c.fillStyle=P.ink;fitFont(c,endsTxt(),520,24,500,'Figtree');c.fillText(endsTxt(),40,(nt?492:476)-dy);
- {const l=sample?"Sample data, not real figures. SHED's labels.":`SHED's labels as of ${wAsOf()}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,562)}
+ if(sample){const who='A sample wallet, with made-up tokens';c.fillStyle=P.mute;fitFont(c,who,520,CTS.s,500,'Figtree');c.fillText(who,40,extra?232:204)}
+ const dy=sample?0:extra?28:56;
+ // design edit 101 (atomiquest, 8 Dec): the counts with the first screen's words; still trading is a range where some of it
+ // trades with liquidity unknown ("15–17 still trading", as Survival's rows show unread pools); then one small line, each part
+ // only when true. The window's dates stay in the wallet's view on the page, not on the card
+ const lo=alive.length-unk,stw=unk?`${fmt(lo)}\u2013${fmt(alive.length)}`:fmt(alive.length);
+ const yb=bigRow(c,[[fmt(n),`launchpad ${n===1?'token':'tokens'}`,P.ink],[stw,'still trading',P.skinLight],[fmt(dead),'dropped off',P.shed]],40,340-dy,540);
+ {const u=[yn?`${fmt(yn)} too young to tell.`:'',DROPS.length?endsTxt():''].filter(Boolean).join(' ');if(u){c.fillStyle=P.mute;fitFont(c,u,540,CTS.s,500,'Figtree');c.fillText(u,40,yb+44)}}
+ {const l=sample?"Sample data, not real figures. SHED's labels.":`SHED's labels as of ${wAsOf()}`;c.fillStyle=P.mute;fitFont(c,l,560,CTS.s,500,'Figtree');c.fillText(l,40,562)}
  // no GeckoTerminal credit on the sample wallet's card, in the picture or over it (#cglink): its data is made up (judge review #3, pick 7)
- c.font='500 19px Figtree, sans-serif';cgCredit(c,40,581,!sample);cwShow();
+ c.font=`500 ${CTS.s}px Figtree, sans-serif`;cgCredit(c,40,583,!sample);cwShow();
  const nm=MORPH?MORPH.plain:'giant day gecko',art=/^[aeiou]/i.test(nm)?'an':'a';
  cardTxt=`${sample?"A sample wallet's":WOWN?"My wallet's":"This wallet's"} gecko on SHED is ${art} ${nm.charAt(0).toLowerCase()+nm.slice(1)}${MORPH&&MORPH.rare.length?' (rare)':''}. ${n===1?`Its one launchpad token ${yn?"is under a day old and too young to tell":dead?"dropped off Solana's long tail":unk?"is trading on Solana's long tail; its liquidity is unknown":"is still trading on Solana's long tail"}. ${endsTxt('The gecko')}`:`${yn&&yn===n?`Its ${fmt(n)} launchpad ${n===1?'token is':'tokens are'} under a day old and too young to tell`:`Of ${WCUT&&WCUT.n&&!sample?'the':'its'} ${fmt(n)} launchpad ${n===1?'token':'tokens'}${WCUT&&WCUT.n&&!sample?' SHED judged':''}, ${(n===1||yn)&&!alive.length?'none is':`${fmt(alive.length)} ${alive.length===1?'is':'are'}`} ${unk?'trading':'still trading'} and ${yn&&!dead?'none':fmt(dead)} dropped off Solana's long tail${yn?`; ${fmt(yn)} ${yn===1?'is':'are'} under a day old and too young to tell`:''}`}. ${endsTxt()}`}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=`${cardTxt} In the picture it is ${POSES[WPOSE].name}.`;
@@ -4321,34 +4324,31 @@ function drawGeckoCard(shot,pc={}){cwStart();
  logoMark(c,42,89,33.75);
  c.textBaseline='alphabetic';
  const W0=530;let y=158;
- c.fillStyle=P.ink;fitFont(c,ttl,W0,54,800,'Anybody');c.fillText(ttl,40,y);
- {const ph=FS&&FS.per_launchpad_per_hour,sub=ph>0?`A sample: up to ${fmt(ph)} ${ph===1?'launch':'launches'} an hour on ${lpn?lpn:pads===1?'1 Solana launchpad':`each of ${fmt(pads)} Solana launchpads`}${PH()?'':`, ${dstr(0)} to ${dstr(DAYS)}`}`
-   :`Launches SHED followed on ${lpn?lpn:`${fmt(pads)} Solana ${pads===1?'launchpad':'launchpads'}`}, ${PH()?`made ${PH()}`:`${dstr(0)} to ${dstr(DAYS)}`}${sample?' (sample data)':''}`;c.fillStyle=P.mute;fitFont(c,sub,W0,22,500,'Figtree');
+ c.fillStyle=P.ink;fitFont(c,ttl,W0,CTS.t,800,'Anybody');c.fillText(ttl,40,y);
+ {const ph=FS&&FS.per_launchpad_per_hour,sub=ph>0?`A sample: up to ${fmt(ph)} ${ph===1?'launch':'launches'} an hour on ${lpn?lpn:pads===1?'1 Solana launchpad':`each of ${fmt(pads)} Solana launchpads`}, ${PH()?PH():`${dstr(0)} to ${dstr(DAYS)}`}`
+   :`Launches SHED followed on ${lpn?lpn:`${fmt(pads)} Solana ${pads===1?'launchpad':'launchpads'}`}, ${PH()?`made ${PH()}`:`${dstr(0)} to ${dstr(DAYS)}`}${sample?' (sample data)':''}`;c.fillStyle=P.mute;fitFont(c,sub,W0,CTS.s,500,'Figtree');
   // too long for one line even at the smallest size (the whole window's dates): two lines at 18 px
-  if(c.measureText(sub).width>W0){c.font='500 18px Figtree, sans-serif';y+=12;for(const l of wrapLines(c,sub,W0))c.fillText(l,40,y+=24)}else c.fillText(sub,40,y+=38)}
- // October's block and the 24-hour mark line, measured first so the closing sentence can make room for them
+  if(c.measureText(sub).width>W0){c.font=`500 ${CTS.s}px Figtree, sans-serif`;y+=12;for(const l of wrapLines(c,sub,W0))c.fillText(l,40,y+=26)}else c.fillText(sub,40,y+=38)}
+ // design edit 101 (atomiquest, 8 Dec): the first screen's numbers in place of the closing sentence: the launches with the
+ // numbers block's words, still trading (a range where some trade with liquidity unknown) and dropped off; then one small line
+ const cn=countAt(toks,null,DAYS,false),dd=cn.n-cn.al-cn.au-cn.yn,stv=cn.au?`${fmt(cn.al)}\u2013${fmt(cn.al+cn.au)}`:fmt(cn.al),lch=cn.n===1?'launch':'launches',
+  nl=!LIVE?`${cn.n===1?'token':'tokens'} launched, sample data`:LIVE&&SAMPLED>N0?`${lch} shown`:`${lpn?lpn+' ':''}${lch} followed`;
+ let yb=bigRow(c,[[fmt(cn.n),nl,P.ink],[stv,'still trading',P.skinLight],[fmt(dd),'dropped off',P.shed]],40,y+78,W0);
+ {const sm=[cn.yn?`${fmt(cn.yn)} too young to tell.`:'',WS&&cn.wa?`${fmt(cn.wa)} trading with warning signs.`:''].filter(Boolean).join(' ');
+  if(sm){c.fillStyle=P.mute;fitFont(c,sm,W0,CTS.s,500,'Figtree');c.fillText(sm,40,yb+=32)}}
+ // October's block, measured first: the 24-hour mark line (judge review #3, pick 5) shows only where October's labels still
+ // end clear of the footer with it (530 at most)
  const e=oct?pfEst():null,hd=oct?`In an earlier week, ${oct.span}, SHED picked ${fmt(oct.n)}${e?` of ${e}`:''} Pump.fun launches at random. Still trading:`:'';
- c.font='500 20px Figtree, sans-serif';const octH=oct?30+wrapLines(c,hd,W0).length*26+64+26:0;
- const dm=sample||lpn?null:dayMark();
- // the closing sentence, as on the page
- let fz=36;c.font=`600 ${fz}px Anybody, sans-serif`;while(fz>28&&wrapLines(c,line,W0).length>2){fz-=2;c.font=`600 ${fz}px Anybody, sans-serif`}while(fz>24&&wrapLines(c,line,W0).length>3){fz-=2;c.font=`600 ${fz}px Anybody, sans-serif`}
- // a step smaller (24 px at least) where that alone keeps the 24-hour line on the card: the whole window's two-line subtitle (item 5, 6 Dec)
- {const end=f=>{c.font=`600 ${f}px Anybody, sans-serif`;return y+18+wrapLines(c,line,W0).length*Math.round(f*1.17)+(unk?30:0)+30+octH};
-  if(markShown(dm)&&end(fz)>530){let f=fz;while(f>24&&end(f)>530)f-=2;if(end(f)<=530)fz=f}c.font=`600 ${fz}px Anybody, sans-serif`}
- c.fillStyle=P.ink;y+=18;for(const l of wrapLines(c,line,W0)){c.fillText(l,40,y+=Math.round(fz*1.17))}
- // the callout's own split of "trading now", as by the gecko's back
- if(unk){const u=`${fmt(trading-unk)} still trading + ${fmt(unk)} trading, liquidity unknown`;c.fillStyle=P.mute;fitFont(c,u,W0,20,500,'Figtree');c.fillText(u,40,y+=30)}
- // the 24-hour mark finding, in one line (judge review #3, pick 5), only where October's block still ends clear of the labels line
- // with it (its lowest baseline at 530 at most, against 568); the sentence above steps down to make the room where it can
- const dmOn=markShown(dm)&&y+30+octH<=530;
- if(dmOn){const l=`Since ${dayOf(snap.window_start)}: ${fmt(dm.N)} kept trading a day, ${fmt(dm.b.passed)} held ${dm.bar} at 24 hours.`;c.fillStyle=P.mute;fitFont(c,l,W0,20,500,'Figtree');c.fillText(l,40,y+=30)}
+ c.font=`500 ${CTS.s}px Figtree, sans-serif`;const hl=oct?wrapLines(c,hd,W0):[],octH=oct?16+hl.length*26+72+28:0;
+ const dm=sample||lpn?null:dayMark(),dmOn=markShown(dm)&&yb+28+octH<=530;
+ if(dmOn){const l=`Since ${dayOf(snap.window_start)}: ${fmt(dm.N)} kept trading a day, ${fmt(dm.b.passed)} held ${dm.bar} at 24 hours.`;c.fillStyle=P.mute;fitFont(c,l,W0,CTS.s,500,'Figtree');c.fillText(l,40,yb+=28)}
  // October's finding: one earlier week, followed onchain for 30 days
- if(oct){c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(40,y+24.5);c.lineTo(40+W0,y+24.5);c.stroke();
-  c.fillStyle=P.mute;c.font='500 20px Figtree, sans-serif';y+=30;for(const l of wrapLines(c,hd,W0))c.fillText(l,40,y+=26);
-  y+=64;[[oct.k1,'a day later'],[oct.k7,'a week later'],[oct.k30,'30 days later']].forEach(([v,l],q)=>{const cx=40+q*178;c.fillStyle=P.skinLight;fitFont(c,fmt(v),165,60,800,'Anybody');c.fillText(fmt(v),cx,y);c.fillStyle=P.mute;fitFont(c,l,165,20,500,'Figtree');c.fillText(l,cx,y+26)})}
- {const l=sample?"Sample data, not real figures. SHED's labels.":`SHED's labels as of ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,19,500,'Figtree');c.fillText(l,40,568)}
+ if(oct){c.strokeStyle=P.line;c.lineWidth=1.5;c.beginPath();c.moveTo(40,yb+16.5);c.lineTo(40+W0,yb+16.5);c.stroke();yb+=16;
+  c.fillStyle=P.mute;c.font=`500 ${CTS.s}px Figtree, sans-serif`;for(const l of hl)c.fillText(l,40,yb+=26);
+  bigRow(c,[[fmt(oct.k1),'a day later',P.skinLight],[fmt(oct.k7),'a week later',P.skinLight],[fmt(oct.k30),'30 days later',P.skinLight]],40,yb+72,W0)}
+ {const l=sample?"Sample data, not real figures. SHED's labels.":`SHED's labels as of ${asOf}`;c.fillStyle=P.mute;fitFont(c,l,560,CTS.s,500,'Figtree');c.fillText(l,40,566)}
  // no GeckoTerminal credit when the figures are made up (no snapshot loaded), as on the sample wallet's cards (pick 7)
- c.font='500 19px Figtree, sans-serif';cgCredit(c,40,585,!sample);cwShow();
+ c.font=`500 ${CTS.s}px Figtree, sans-serif`;cgCredit(c,40,587,!sample);cwShow();
  cardTxt=`${ttl}${PH()?`, ${PERD.lead.toLowerCase()}`:''}: ${bare.replace(/\u00a0/g,' ')}${dmOn?` Since ${dayOf(snap.window_start)}, ${markSay(dm).replace(/^Of/,'of')}`:''}${oct?` In an earlier week, ${fmt(oct.k1)} of ${fmt(oct.n)} random Pump.fun launches ${oct.k1===1?'was':'were'} still trading a day later, ${fmt(oct.k30)} at 30 days.`:''}`;
  {const dc=$('#dcap');dc.hidden=true;dc.textContent=''}$('#cardtxt').textContent=cardTxt;
  // the post (storyteller's 1f): the closing count only, counted as the closing sentence counts it (October stays on the picture)
