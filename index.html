@@ -359,20 +359,21 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .wform{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px;max-width:900px}
 /* design edit 91 (atomiquest, 8 Dec; designer's values): the wallet check, its own block under the playback strip. A dark leaf
    green box with a darker green edge; every shade in it at least CIEDE2000 15 from CoinGecko's #8DC63F (box #1A230B 59.5, edge
-   #5E7F1A 21.9, Check #4F6B15 30.0 with ink on it 5.2:1, links in ink); the input on the page's deep brown */
+   #5E7F1A 21.9, links in ink); the input on the page's deep brown. Design edits 97 and 98 (atomiquest, 8 Dec): Check is the page's
+   bright green button, as Replay (the wallet card's button too), and the box spans the content width, as the strip */
 .wblock{max-width:1400px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px) clamp(40px,5vw,72px)}
-.wbox{max-width:920px;background:#1A230B;border:1.5px solid #5E7F1A;border-radius:20px;padding:clamp(24px,3.5vw,44px)}
+.wbox{background:#1A230B;border:1.5px solid #5E7F1A;border-radius:20px;padding:clamp(24px,3.5vw,44px)}
 .wbox h2{margin:0 0 8px;color:var(--ink);font:700 clamp(28px,3vw,40px)/1.08 Anybody,sans-serif;font-stretch:90%;text-wrap:balance}
 .wbox .wwhat{margin:0;max-width:60ch;color:var(--mute);font-size:17px;text-wrap:pretty}.wbox .wwhat[hidden]{display:none}
 .wbox .wform{margin-top:22px;max-width:none;gap:16px 12px;color:var(--mute);font-size:15px}.wbox .brk{flex:0 0 100%;height:0;margin-top:-4px}
 .wbox .wform input{flex:1 1 200px;min-width:0;min-height:56px;padding:0 22px;font-size:18px;border:1.5px solid #5E7F1A;background:var(--deep)}
 .wbox .wform input:focus-visible{border-color:var(--skin2)}
-.wbox .wgo{min-height:56px;padding:0 28px;font-size:16px;background:#4F6B15;border-color:#4F6B15;color:var(--ink)}
+.wbox .wgo{min-height:56px;padding:0 28px;font-size:16px}
 .wbox #connect{min-height:48px;border-color:#5E7F1A;color:var(--ink)}
 .wbox .tries{white-space:nowrap;margin-left:6px}.wbox .linkbtn{position:relative;min-height:0;color:var(--ink);font-size:15px;text-decoration-thickness:1px;text-underline-offset:3px}.wbox .linkbtn::after{content:"";position:absolute;inset:-12px 0}
 .wbox .wsign{margin:14px 0 0;font-size:14px;color:var(--hint)}
 .wbox .wstatus{margin:12px 0 0;min-height:0;font-size:15px}.wbox .wstatus:empty{display:none}
-.wbox .wact:not([hidden]){display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:14px}.wbox .wact .btn{min-height:48px;background:#4F6B15;border-color:#4F6B15;color:var(--ink)}.wbox .wact .btn.ghost{border-color:#5E7F1A;color:var(--ink)}
+.wbox .wact:not([hidden]){display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:14px}.wbox .wact .btn{min-height:48px}.wbox .wact .btn.ghost{border-color:#5E7F1A;color:var(--ink)}
 .alist{position:absolute;z-index:6;overflow:auto;width:min(360px,100%);max-height:min(360px,70vh);padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--tip-solid);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px var(--scrim)}
 .alist h3{margin:0 0 2px;font:600 15px/1.3 Figtree,sans-serif}.alist h3+ul{margin-bottom:8px}.alist ul{list-style:none;margin:0;padding:0}.alist li{border-top:1px solid var(--line)}.alist li:first-child{border-top:0}
 .alist li button{display:block;width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--mute);font:inherit;text-align:start;cursor:pointer}.alist li button:hover{color:var(--ink)}.alist li b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
@@ -5600,7 +5601,8 @@ tabTo(false);$('#stabs').hidden=!MV;$('#stabs').addEventListener('click',e=>{con
 // intro says it once; "a week" once week-one figures start, "a week and a month" once 30-day ones do)
 // (morning list, 8 Dec: the intro names no date, the tab does; day one's first random-time launch is said in How we count)
 {const span=H1?'a day':MONTH?'a week and a month':'a week';$('#tabf').textContent=`Since ${dayOf(T00)}`;
- $('#ptext').textContent=LIVE?`Still trading ${span} after launch, for ${SAMPLED>N0?'the launches shown':'launches'}${rtFirst()!=null?' picked at a random time in their hour':''}. The range shows where the true share very likely falls.`:`Still trading ${span} after launch, for the sample launches.`}
+ // (design edit 100, atomiquest, 8 Dec: no "for launches …"; which launches each figure counts is in How we count)
+ $('#ptext').textContent=LIVE?`Still trading ${span} after launch. The range shows where the true share very likely falls.`:`Still trading ${span} after launch, for the sample launches.`}
 // day one counts only launches picked at a random time in their hour; the first of them launched after T00 (data-analyst, 7 Dec)
 function rtFirst(){const m=H1&&RTON?ALL.reduce((m,t)=>t.rt&&t.L<m?t.L:m,Infinity):Infinity;return Number.isFinite(m)?m:null}
 howShort();howNote();howMark();howWarn();try{howLooser()}catch(e){$('#howl').hidden=true}
