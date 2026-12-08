@@ -57,6 +57,23 @@ const QUOTES = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5
 const PUMP_PROGRAM = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const LAUNCHLAB_PROGRAM = 'LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj';
 const LAUNCHLAB_DEXES = ['letsbonk-fun', 'stonkfun', 'raydium-launchlab'];
+// Design edit 121 (atomiquest, 8 Dec): CoinGecko doesn't list every launchpad curve (a Pump.fun launch whose curve it never
+// listed, with no "pump" suffix, was called "not a launchpad launch" on the live page). For a token with no launchpad pool
+// and no suffix, its own curve addresses, derived from its mint as above (the Pump.fun bonding curve; the LaunchLab pool
+// against wrapped SOL), are read on Solana in one getMultipleAccounts call (readCurves). An account at one of them owned by
+// that launchpad's program can only be that program's launch of this mint, since the address comes from the mint itself
+// (launchpad.from 'curve'); a LaunchLab one must also be a PoolState naming the mint as its base (LL_POOL, as
+// lib/onchain-mint.js), its app told by its platform config, as scripts/sample-30day.mjs does. Its launch date: the oldest
+// transaction on that account (getSignaturesForAddress, up to LIMITS.curve_pages pages of 1,000; none when the history
+// is longer or the read fails).
+const WSOL_MINT = 'So11111111111111111111111111111111111111112';
+const LL_POOL = { disc: 'f7ede3f5d7c3de46', status: 17, config: 173, base: 205, min: 237 };
+// the Pump.fun curve's type tag and its 'complete' flag (0: still on the curve), as lib/onchain-liquidity.js reads it
+const PUMP_CURVE = { disc: '17b7f83760d8ac60', complete: 48, min: 49 };
+const LAUNCHLAB_PLATFORMS = { // as scripts/sample-30day.mjs (checked 2 Dec): any other platform is 'raydium-launchlab'
+  FfYek5vEz23cMkWsdJwG2oa6EphsvXSHrGpdALN4g6W1: 'letsbonk-fun', BuM6KDpWiTcxvrpXywWFiw45R2RNH8WURdvqoTDV1BW4: 'letsbonk-fun',
+  '6BwHHDg3u1854jC8PDLXvR4spTcLNaoBxLJNGC4nTESt': 'stonkfun', '4E876qZTE9FJMrBzgVtBrSrzz2TLivB5Y5QXPjB4gZL7': 'stonkfun',
+};
 // "Still trading", rule B, exactly as in scripts/fetch-snapshot.mjs: the main pool holds at least alive_reserve_usd
 // of liquidity and at least volume_24h_usd of the token traded in the last 24 hours (volume_usd.h24, believed only up
 // to h24_max_over_candles times the 4-hour candles of the last 28 hours, else the candles). Liquidity (lq on each
@@ -113,6 +130,11 @@ const LIMITS = {
   kind_ms: 2500,         // the read on Solana that tells a token from a wallet (one call, one retry)
   kind_cg_ms: 4000,      // CoinGecko's answer to the same question, asked only when that read failed
   signs_ms: 6000,        // the warning signs' two reads (the mint account on Solana, CoinGecko's tokens/info), side by side
+  // The curve read (design edit 121): one getMultipleAccounts call for up to 50 tokens (two addresses each), and for a
+  // token check the curve's oldest transaction
+  curve_call_ms: 2500,   // one RPC call's timeout (one retry)
+  curve_pages: 3,        // pages of 1,000 signatures, at most, to reach a curve's first transaction
+  curve_ms: 6000,        // the whole date read
 };
 const CANDLE = 4 * 3600e3, WINDOW = 24 * 3600e3, HOUR = 3600e3, DAY = 24 * HOUR;
 
@@ -851,9 +873,61 @@ const TOKEN_ERRORS = {
   unreadable: a => ({ kind: 'token', address: a, code: 'unreadable', error: "Couldn't read that token right now. Try again in a minute." }),
   unknown: a => ({ kind: 'token', address: a, code: 'unknown_token', error: "CoinGecko has no data for this token yet, so SHED can't judge it. A token minutes old may not be listed yet." }),
   noPool: a => ({ kind: 'token', address: a, code: 'no_pool', error: "CoinGecko lists no pool for this token, so SHED can't tell whether it trades." }),
+  curveUnlisted: (a, lp) => ({ kind: 'token', address: a, code: 'curve_unlisted', error: `This token is still on its ${lp} curve, which CoinGecko doesn't list, so SHED can't tell whether it trades.` }),
   noOwnPool: a => ({ kind: 'token', address: a, code: 'no_own_pool', error: "CoinGecko lists this token only as the price unit of other tokens' pools: it has no market of its own for SHED to judge." }),
 };
 const tokenMint = d => (typeof d?.attributes?.address === 'string' ? d.attributes.address : String(d?.id || '').replace(/^solana_/, ''));
+
+// One JSON-RPC call (design edit 121): its result, or null when it failed twice. ctx.rpc counts the calls made. The RPC URL
+// can hold a key: never logged or returned.
+async function rpcCall(ctx, method, params, until = Infinity) {
+  for (let i = 0; i < 2; i++) {
+    const left = Math.min(LIMITS.curve_call_ms, until - Date.now());
+    if (left < 300) break;
+    ctx.rpc = (ctx.rpc || 0) + 1;
+    try {
+      const r = await fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(left), body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+      if (!r.ok) { if (r.status === 429 || r.status >= 500) { await sleep(300); continue; } break; }
+      const j = await r.json();
+      if (j?.error || !j || !('result' in j)) { await sleep(300); continue; }
+      return j.result;
+    } catch { /* a timeout or a network error: tried once more */ }
+  }
+  return null;
+}
+// mint -> { lp, curve } for the mints whose own curve is on Solana (design edit 121, see LAUNCHLAB_PLATFORMS), or null when
+// a read failed (then nothing is claimed for those mints). 50 mints a call (100 addresses).
+async function readCurves(ctx, mints, until) {
+  const { pda, unb58, b58 } = KEY_HELPERS, out = new Map();
+  const ask = mints.filter(isAddr).map(m => ({ m, pump: pda([Buffer.from('bonding-curve'), unb58(m)], PUMP_PROGRAM), ll: pda([Buffer.from('pool'), unb58(m), unb58(WSOL_MINT)], LAUNCHLAB_PROGRAM) }));
+  let ok = true;
+  for (let i = 0; i < ask.length; i += 50) {
+    const ch = ask.slice(i, i + 50), keys = ch.flatMap(x => [x.pump, x.ll]);
+    const r = await rpcCall(ctx, 'getMultipleAccounts', [keys, { encoding: 'base64', commitment: 'confirmed', dataSlice: { offset: 0, length: LL_POOL.min } }], until);
+    if (!Array.isArray(r?.value) || r.value.length !== keys.length) { ok = false; continue; }
+    ch.forEach((x, k) => {
+      const a = r.value[2 * k], b = r.value[2 * k + 1];
+      const p = a && a.owner === PUMP_PROGRAM && Array.isArray(a.data) ? Buffer.from(a.data[0] || '', 'base64') : null;
+      if (p && p.length >= PUMP_CURVE.min && p.subarray(0, 8).toString('hex') === PUMP_CURVE.disc) { out.set(x.m, { lp: 'pump-fun', curve: x.pump, onCurve: p[PUMP_CURVE.complete] === 0 }); return; }
+      const d = b && b.owner === LAUNCHLAB_PROGRAM && Array.isArray(b.data) ? Buffer.from(b.data[0] || '', 'base64') : null;
+      if (d && d.length >= LL_POOL.min && d.subarray(0, 8).toString('hex') === LL_POOL.disc && b58(d.subarray(LL_POOL.base, LL_POOL.base + 32)) === x.m)
+        out.set(x.m, { lp: LAUNCHLAB_PLATFORMS[b58(d.subarray(LL_POOL.config, LL_POOL.config + 32))] || 'raydium-launchlab', curve: x.ll, onCurve: d[LL_POOL.status] === 0 });
+    });
+  }
+  return ok || out.size ? out : null;
+}
+// The curve's first transaction, in ms: the oldest successful one of its signatures, when the last page read is not full; else null
+async function curveDate(ctx, curve, until) {
+  let before;
+  for (let i = 0; i < LIMITS.curve_pages; i++) {
+    const r = await rpcCall(ctx, 'getSignaturesForAddress', [curve, { limit: 1000, commitment: 'confirmed', ...(before ? { before } : {}) }], until);
+    if (!Array.isArray(r) || !r.length) return null;
+    // the oldest transaction that succeeded (a failed earlier attempt is not the launch; data-analyst, 8 Dec)
+    if (r.length < 1000) { const ok = r.filter(x => x && x.err == null), t = ok.length ? ok[ok.length - 1].blockTime : null; return Number.isFinite(t) ? t * 1000 : null; }
+    before = r[r.length - 1].signature;
+  }
+  return null;
+}
 
 // The address's account on Solana: { ok: true, mint, program } or { ok: false } when the read failed. A mint account is
 // one owned by either token program that the RPC decodes as type 'mint'; where it sends the raw bytes instead (an
@@ -910,7 +984,7 @@ function snapshotRow(mint) {
       try {
         const s = unpackSnapshot(JSON.parse(readFileSync(p, 'utf8')));
         if (!Array.isArray(s.tokens)) continue;
-        follow = { at: s.generated_at ?? null, atMs: Date.parse(s.generated_at), ws: Date.parse(s.window_start), rows: new Map(s.tokens.map((x, i) => [x.m, { i, x }])) };
+        follow = { at: s.generated_at ?? null, atMs: Date.parse(s.generated_at), ws: Date.parse(s.window_start), bf: Date.parse(s.backfill_from), rows: new Map(s.tokens.map((x, i) => [x.m, { i, x }])) };
         break;
       } catch { /* next path */ }
     }
@@ -1009,7 +1083,15 @@ async function checkToken(mint, ctx, what) {
   const lpPool = [...byAddr.values()].filter(p => LAUNCHPADS.includes(dexOf(p)) && sideOf(p, mint) === 'base')
     .sort((a, b) => (Number.isFinite(at(a)) ? at(a) : Infinity) - (Number.isFinite(at(b)) ? at(b) : Infinity))[0] || null;
   const suffix = SUFFIX.find(([s]) => mint.endsWith(s))?.[1] || null;
-  const lp = lpPool ? dexOf(lpPool) : suffix;
+  // else its own curve on Solana, where CoinGecko lists none (design edit 121): one call, then its date beside the judging
+  const curveAt = Date.now(), curveRead = !lpPool && !suffix ? await readCurves(ctx, [mint], Date.now() + LIMITS.curve_call_ms * 2).catch(() => null) : undefined;
+  if (curveRead === null) ctx.failed['curve read'] = 1; // nothing was checked: the page doesn't say flatly "not a launchpad launch"
+  const curve = curveRead?.get(mint) || null;
+  // still on a curve CoinGecko doesn't list (data-analyst, 8 Dec): its trading there can't be seen, so no verdict
+  if (curve?.onCurve) return fail(200, TOKEN_ERRORS.curveUnlisted(mint, LAUNCHPAD_NAMES[curve.lp] || curve.lp));
+  const curveDateP = curve ? curveDate(ctx, curve.curve, Date.now() + LIMITS.curve_ms).catch(() => null) : null;
+  if (!lpPool && !suffix) ctx.timing.curve_ms = Date.now() - curveAt;
+  const lp = lpPool ? dexOf(lpPool) : suffix || curve?.lp || null;
 
   // its own market (design edit 67), from every pool known for it; its main pool: its own top pool with the most
   // liquidity, else its own listed pool with the most (as the scene's ownPools)
@@ -1078,7 +1160,16 @@ async function checkToken(mint, ctx, what) {
     } else r.ws = null;
   }
 
-  const lpOut = lp ? { id: lp, name: LAUNCHPAD_NAMES[lp] || lp, from: lpPool ? 'pool' : 'suffix' } : null;
+  const lpOut = lp ? { id: lp, name: LAUNCHPAD_NAMES[lp] || lp, from: lpPool ? 'pool' : suffix ? 'suffix' : 'curve', ...(curve && !lpPool && !suffix ? { curve: curve.curve } : {}) } : null;
+  // a launch found by its curve alone (design edit 121): dated by the curve's first transaction, never by a later pool; with no
+  // date, before: the start of SHED's window (the snapshot's backfill_from) when even its earliest pool on CoinGecko is older
+  // (data-analyst, 8 Dec) a date is kept only when it isn't after its earliest pool on CoinGecko (every pool comes after the curve;
+  // a later one means a short history); "before" counts from the start of backfill_from's UTC day, the day the page prints
+  const cRaw = curveDateP ? await curveDateP : null, fromCurve = !!lpOut && lpOut.from === 'curve' && !t.hist && !t.judgedLaunchPool;
+  const cDate = fromCurve && Number.isFinite(cRaw) && Number.isFinite(r.L) && cRaw <= r.L ? cRaw : null;
+  if (Number.isFinite(cDate)) r.L = cDate;
+  const bf0 = fromCurve && !Number.isFinite(cDate) ? snapshotRow(mint)?.snap.bf : NaN, bf = Number.isFinite(bf0) ? Math.floor(bf0 / DAY) * DAY : NaN;
+  if (curveDateP) ctx.timing.curve_date_ms = Date.now() - curveAt;
   const mainObj = r.p ? byAddr.get(r.p) : null;
   const body = {
     kind: 'token',
@@ -1087,10 +1178,14 @@ async function checkToken(mint, ctx, what) {
     token_program: what.program,    // 'token' (SPL Token), 'token-2022', or null when CoinGecko told
     state: stateOf(r, now),         // still_trading, liquidity_unknown, too_young or dropped_off (SHED's labels)
     token: r,                       // the card: a snapshot token's fields, with L, D and S in ms (as a wallet's tokens)
-    launchpad: lpOut,               // null: not a launchpad launch SHED covers (still judged)
+    launchpad: lpOut,               // null: not a launchpad launch SHED covers (still judged); with curve_read 'failed', its curves couldn't be read
+    ...(curveRead === null ? { curve_read: 'failed' } : {}),
     // from 'snapshot' for a launch the snapshot holds; 'first_pool' (not a launchpad launch SHED covers) is only the earliest
     // pool on CoinGecko's first page, so the page shows no date or age for it (decision 15)
-    launched: { at: r.L, from: t.hist ? 'snapshot' : t.judgedLaunchPool ? 'launch_pool' : 'first_pool' },
+    // 'curve' (design edit 121): its curve's first transaction on Solana; a launch found by its curve with no such date is
+    // 'first_pool', with before (ISO) where that pool is older than the start of SHED's window, and the page shows no date
+    launched: { at: r.L, from: t.hist ? 'snapshot' : t.judgedLaunchPool ? 'launch_pool' : fromCurve && Number.isFinite(cDate) ? 'curve' : 'first_pool',
+      ...(Number.isFinite(bf) && Number.isFinite(r.L) && r.L < bf ? { before: new Date(bf).toISOString() } : {}) },
     drop_off_from: r.D === null ? null : t.keep ? 'snapshot' : 'check', // decision 13: a drop-off the snapshot has keeps its date and reason
     main_pool: r.p ? {
       address: r.p, dex: dexOf(mainObj) || null,
@@ -1102,6 +1197,7 @@ async function checkToken(mint, ctx, what) {
     followed: followedOf(mint),
     onchain,
     calls: ctx.calls,
+    ...(ctx.rpc ? { curve_rpc_calls: ctx.rpc } : {}), // design edit 121: the curve read's calls on Solana
     ...(Object.keys(ctx.failed).length ? { failed: ctx.failed } : {}),
     degraded: Object.keys(ctx.failed).length > 0 || (r.D === null && !Array.isArray(r.ws)),
     rules: RULES,

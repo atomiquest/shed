@@ -857,7 +857,10 @@ const signSrc=t=>(t.ws||[]).includes('authority')&&t.w&&t.w.ao==='chain'?'CoinGe
 const DF={};const dms=ms=>{const y=DAYS>300||ms<T0+(DAYS-300)*DAYMS?1:DAYS<=1.5?2:0;return(DF[y]??=new Intl.DateTimeFormat('en-GB',y===1?{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}:y===2?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'})).format(new Date(ms))+(y===2?' UTC':'')},dstr=d=>dms(T0+d*DAYMS);
 const cash=s=>'$'+String(s??'').replace(/^\$+/,'');// a ticker with its $, once ($MFRG is a real ticker)
 const ageStr=a=>{if(a<1){const h=Math.max(1,Math.round(a*24));return h+(h===1?' hour':' hours')}const d=Math.floor(a);return d.toLocaleString('en-GB')+(d===1?' day':' days')};
-const NEVER=t=>t.cause===NYC&&!t.ny,neverTxt=()=>{const v=snap&&snap.rules&&snap.rules.volume_24h_usd;return v!=null?`never had a day with $${fmt(v)} traded`:'never really traded'};
+const NEVER=t=>t.cause===NYC&&!t.ny,neverTxt=t=>{const v=snap&&snap.rules&&snap.rules.volume_24h_usd;
+  // a checked launch found by its curve on Solana (design edit 121): its curve's trading is unseen, so only CoinGecko's pools are named
+  if(t&&t.chk&&t.chk.cv)return `had no day with $${fmt(v!=null?v:5000)} traded in the pools CoinGecko lists`;
+  return v!=null?`never had a day with $${fmt(v)} traded`:'never really traded'};
 // when a launch dropped off, in words: one that failed its 24-hour (or 7-day) liquidity test and is dated at or just before
 // that mark says "by its 24-hour mark", never "after 24 hours" or "after 1 day", which would read as lasting to it
 const failN=t=>t.m1===0?1:t.m7===0?7:t.m30===0?30:null,
@@ -3861,7 +3864,7 @@ function drawCard(t,logo){cwStart();
  const rd="SHED's read on Solana",src=t.lq==='chain'?` (${rd})`:t.lq==='pool'?' (CoinGecko)':'',
   l1=`Launched on ${t.lp.name}, ${dstr(t.L)}`,
   na=noAge(t),// a checked token from no launchpad SHED covers: no age (decision 15); when it dropped off is a date
-  l3=dd?(NEVER(t)?`Dropped off: ${neverTxt()}`:t.ck!=null?ckTxt(t.cause,t.ck,dms):na?`Dropped off on ${dstr(t.D)}: ${lc1(t.cause)}`:/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${lc1(t.cause.replace(/ at .*$/,''))}`:`Dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${lc1(t.cause).replace(/^pools under (\$[\d,]+ at )/,'pools still under $1')}`)
+  l3=dd?(NEVER(t)?(t.chk&&t.chk.cv?`Dropped off: ${neverTxt(t).replace(/^had /,'')}`:`Dropped off: ${neverTxt()}`):t.ck!=null?ckTxt(t.cause,t.ck,dms):na?`Dropped off on ${dstr(t.D)}: ${lc1(t.cause)}`:/^by /.test(offAfter(t))&&/^Pools under \$[\d,]+ at /.test(t.cause||'')?`Dropped off ${offAfter(t)}: ${lc1(t.cause.replace(/ at .*$/,''))}`:`Dropped off ${t.age<1/24?'within its first hour':offAfter(t)}: ${lc1(t.cause).replace(/^pools under (\$[\d,]+ at )/,'pools still under $1')}`)
    :ny?(na?'Too young to tell: its pools are under a day old':`Too young to tell: ${nyAge(a)} old`):t.unk?(na?'Trading, liquidity unknown':`Trading after ${ageStr(a)}, liquidity unknown`):na?'Still trading':`Still trading after ${ageStr(a)}`,
   l5=!t.series?(dd?'':`Liquidity now: ${money(liq(t,a))}`)
    :!dd?(t.v24!=null?`${money(t.v24)} traded in 24 hours${t.unk?'':`, ${money(t.reserve)} liquidity now${src}`}`:t.unk?'':`Liquidity now: ${money(t.reserve)}${src}`)
@@ -3887,7 +3890,7 @@ function drawCard(t,logo){cwStart();
  const yl1=298,yl3=yl1+44,yl5=yl3+40,ylw=(l5?yl5:yl3)+34,ys=(lw?ylw:l5?yl5:yl3)+36,last=wr.length?ys+28*(wr.length-1):lw?ylw:l5?yl5:yl3;
  // each line at the largest whole size that fits, a line up to 3% over its width counting as fitting (fillText narrows it)
  const fit1=(s,size,wt)=>{let z=size;do{c.font=`${wt} ${z}px Figtree, sans-serif`}while(c.measureText(s).width>640*1.03&&--z>14)};
- {const l=t.lp.none?chkL1(t):l1;c.fillStyle=P.ink;fit1(l,30,500);c.fillText(l,500,yl1,640)}
+ {const l=t.lp.none?chkL1(t):t.chk&&t.chk.nd?chkNd(t):l1;c.fillStyle=P.ink;fit1(l,30,500);c.fillText(l,500,yl1,640)}
  c.fillStyle=pl?P.shed:P.skinLight;fit1(l3,30,600);c.fillText(l3,500,yl3,640);
  if(l5){c.fillStyle=P.ink;fit1(l5,26,500);c.fillText(l5,500,yl5,640)}
  if(lw){c.fillStyle=P.mute;fit1(lw,22,500);c.fillText(lw,500,ylw,640)}
@@ -4094,10 +4097,18 @@ function chkTok(j){const x=j.token,at=Date.parse(j.generated_at)||Date.now(),ny=
  const fw=j.followed,fa=fw&&Date.parse(fw.snapshot_at),un=j.liquidity&&j.liquidity.unreadable;
  t.now=(at-T0)/DAYMS;t.chk={at,state:j.state,inAll:LIVE&&ALL.some(y=>y.mint===x.m),
   was:LIVE&&fw&&fw.in_snapshot&&CKS[fw.state]&&fw.state!==j.state&&Number.isFinite(fa)?{state:fw.state,at:fa}:null,
-  lqx:t.unk&&CKX[un]?un:null};return t}
+  lqx:t.unk&&CKX[un]?un:null,
+  // design edit 121: cv, its launchpad found by its curve on Solana; cf, that read failed (nothing was checked)
+  cv:!!(j.launchpad&&j.launchpad.from==='curve'),cf:j.curve_read==='failed'};
+ // a launch found by its curve on Solana alone, with no date from it (design edit 121): nd, with before where even its first pool
+ // on CoinGecko is older than SHED's window
+ {const lj=j.launchpad,lc=j.launched||{};if(lj&&lj.from==='curve'&&lc.from!=='curve')t.chk.nd={before:Date.parse(lc.before)||null}}
+ return t}
 // the first line of the card for a token not from a launchpad SHED covers. No date and no age anywhere for such a token (decision 15
 // after edit 74): its first pool on CoinGecko is only the earliest on the first page of its pools (wrapped SOL's read 1 May)
-const chkL1=()=>'Not a launchpad launch SHED covers',noAge=t=>!!(t.chk&&t.lp.none);
+const chkL1=t=>t&&t.chk&&t.chk.cf?'No launchpad SHED covers found':'Not a launchpad launch SHED covers',noAge=t=>!!(t.chk&&(t.lp.none||t.chk.nd));
+// design edit 121: the first line for a launch found by its curve alone, with no date (chkTok's nd)
+const chkNd=t=>`Launched on ${t.lp.name}${t.chk.nd.before?` before ${dayOf(t.chk.nd.before)}`:', day unknown'}`;
 // the footer: when it was checked, in place of the snapshot's time (the picture travels alone, so a time, not "just now")
 const chkFoot=t=>`SHED's labels, checked live ${utcStr(t.chk.at)}`;
 // its one fact, for the screen-reader text and the post (post: the post's names); SHED's live check, never the scene's verdict
@@ -4105,13 +4116,18 @@ function chkSay(t,dd,a,post){const tk=post?postTick(t):cash(t.tick),
   why=t.chk.lqx?`: ${CKX[t.chk.lqx]} on Solana`:'',unk=`With its liquidity unknown, SHED doesn't count it as still trading${why}.`;
  let s;
  // a token from no launchpad SHED covers: what it does now, and when it dropped off, never how old it is (decision 15)
- if(t.lp.none){const on=`${tk}, not a launchpad launch SHED covers,`;
+ if(t.lp.none){const on=t.chk.cf?`${tk}, with no launchpad SHED covers found (its launchpad couldn't be checked on Solana just now),`:`${tk}, not a launchpad launch SHED covers,`;
   if(t.ny&&!dd){const b=barTxt();s=`${on} is too young to tell by SHED's rule${b?` (${b})`:''}: CoinGecko lists no pool of it older than a day.`}
   else if(dd)s=t.ck!=null?`${on} ${ckTxt(t.cause,t.ck,ms=>PDATE.format(new Date(ms)),2)}.`:NEVER(t)?`${on} ${neverTxt()}.`:`${on} dropped off on ${postDate(t.D)}.`;
   else s=t.unk?`${on} is trading. ${unk}`:`${on} still trades.`}
+ // a launch found by its curve alone, with no date (design edit 121): never an age, as above
+ else if(t.chk.nd){const b=t.chk.nd.before,on=`${tk} launched on ${post?postPad(t.lp):t.lp.name}${b?` before ${PDATE.format(new Date(b))}, earlier than any launch SHED follows`:" on a day SHED couldn't find"}.`;
+  if(t.ny&&!dd)s=`${on} CoinGecko lists no pool of it older than a day, so SHED can't judge it yet.`;
+  else if(dd)s=t.ck!=null?`${on} ${(c2=>/^its /.test(c2)?'I'+c2.slice(1):'It '+c2)(ckTxt(t.cause,t.ck,ms=>PDATE.format(new Date(ms)),2))}.`:NEVER(t)?`${on} It ${neverTxt(t)}.`:`${on} It dropped off on ${postDate(t.D)}.`;
+  else s=t.unk?`${on} It is trading. ${unk}`:`${on} It still trades.`}
  else{const on=`${tk} launched on ${post?postPad(t.lp):t.lp.name} on ${postDate(t.L)}`;
   if(t.ny&&!dd){const b=barTxt();s=`${on}; ${nyAge(a)} later it is too young to tell by SHED's rule${b?` (${b})`:''}. SHED can judge it once it is a day old.`}
-  else if(dd)s=t.ck!=null?`${on} and ${ckTxt(t.cause,t.ck,ms=>PDATE.format(new Date(ms)),2)}.`:NEVER(t)?`${on} and ${neverTxt()}.`:`${on} and dropped off ${t.age<1/24?'within its first hour':offAfter(t)}.`;
+  else if(dd)s=t.ck!=null?`${on} and ${ckTxt(t.cause,t.ck,ms=>PDATE.format(new Date(ms)),2)}.`:NEVER(t)?`${on} and ${neverTxt(t)}.`:`${on} and dropped off ${t.age<1/24?'within its first hour':offAfter(t)}.`;
   else s=t.unk?`${on} and is trading ${ageStr(a)} later. ${unk}`:`${on} and still trades ${ageStr(a)} later.`}
  return `SHED's live check: ${s}`}
 // the line of context under the card, from the snapshot: what happened to the launches SHED followed on the same launchpad
@@ -4152,7 +4168,7 @@ async function openCheck(j){const m=String(j.token.m||j.address);
  if(MODE==='wallet')backToSolana();
  const lit=LIVE&&!!(j.followed&&j.followed.in_snapshot)?sceneHold(m):null;CKM=lit==='lit'?m:null;CKK=null;
  const t=chkTok(j);cur=-1;CARD='token';CHK=t;dlg.setAttribute('aria-label','Token card, checked live');if(!dlg.open)opener=document.activeElement;
- wst.textContent=`That's a token: ${cash(t.tick)}${t.lp.none?', not a launchpad launch SHED covers':` on ${t.lp.name}`}.${lit?` SHED follows it: ${CHKW[lit]}.`:''}`;
+ wst.textContent=`That's a token: ${cash(t.tick)}${t.lp.none?(t.chk.cf?', no launchpad SHED covers found':', not a launchpad launch SHED covers'):` on ${t.lp.name}`}.${lit?` SHED follows it: ${CHKW[lit]}.`:''}`;
  {const u=new URL(location.href);u.searchParams.set('t',m);history.replaceState(null,'',u.pathname+u.search+u.hash)}
  const lp=loadLogo(t.img);
  try{await Promise.all([document.fonts.load('800 84px Anybody'),document.fonts.load('500 28px Figtree')])}catch(e){}
@@ -5503,7 +5519,7 @@ async function lookup(raw,own=false,link=false,tryit=false){
   if(me!==LOOK)return;
   // a token (design edit 74): its card, judged live; its plain errors as the server words them
   if(j&&j.kind==='token'){if(r.ok&&j.token&&j.state){window.gcEvent&&window.gcEvent('token-check');openCheck(j);return}
-   wst.textContent=j.error?(/^(unknown_token|no_pool|no_own_pool)$/.test(j.code||'')?`That's a token. ${j.error}`:String(j.error)):"Couldn't read that token right now. Try again in a minute.";return}
+   wst.textContent=j.error?(/^(unknown_token|no_pool|no_own_pool|curve_unlisted)$/.test(j.code||'')?`That's a token. ${j.error}`:String(j.error)):"Couldn't read that token right now. Try again in a minute.";return}
   if(link&&r.ok&&j){wst.textContent="The address in this link is a wallet, not a token. Check it here to see its gecko.";return}
   if(!r.ok||!j){wst.textContent=j&&j.error?String(j.error):r.status===404?OFFLINE:"Couldn't read that wallet right now. Try again in a minute.";demo.hidden=false;return}
   const cnt=Number.isFinite(j.checked)&&Number.isFinite(j.total)?{checked:j.checked,total:j.total}:null;

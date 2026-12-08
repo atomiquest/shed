@@ -121,6 +121,41 @@ const MINT = {
   const p = pool(p0, 'orca', m, WSOL, 3000, 800, born);
   token(m, { name: 'Other test', symbol: 'OTHER', h24: '800', top: [p], list: [p], chart: candles(NOW - 10 * DAY, () => 130) });
 }
+// 5b. A Pump.fun launch CoinGecko never listed on its curve (design edit 121): no "pump" suffix, no pump-fun pool, its curve
+//     on Solana (owned by the Pump.fun program, empty since migration) and a PumpSwap pool after. Dated by the curve's first
+//     transaction. 5c: the same with a long history (three full pages of signatures: no date) and a first pool older than
+//     the snapshot's backfill_from (the card says before SHED's window)
+const SIGS = new Map(); // curve -> blockTimes (s), newest first; a negative time is a failed transaction at that time
+// a Pump.fun curve account: its type tag, then complete (byte 48): 1 once it has left the curve
+const unlistedCurve = complete => { const d = Buffer.alloc(49); Buffer.from('17b7f83760d8ac60', 'hex').copy(d, 0); d[48] = complete ? 1 : 0; return raw(PUMP, d, 1500000); };
+{
+  const m = fake('an unlisted pump curve'), curve = pda([Buffer.from('bonding-curve'), unb58(m)], PUMP), born = NOW - 6 * DAY;
+  const p = pool(fake('pumpswap pool of the unlisted curve'), 'pumpswap', m, WSOL, 9000, 7000, born + 2 * HOUR);
+  token(m, { name: 'Curve test', symbol: 'CURVE', h24: '7000', top: [p], list: [p], chart: candles(born + 2 * HOUR, () => 1500) });
+  RAW.set(curve, unlistedCurve(true));
+  SIGS.set(curve, [Math.floor((born + HOUR) / 1000), Math.floor(born / 1000), -Math.floor((born - DAY) / 1000)]); // the oldest failed
+  MINT.curve = m; MINT.curveBorn = Math.floor(born / 1000) * 1000;
+  const m2 = fake('an old unlisted pump curve'), c2 = pda([Buffer.from('bonding-curve'), unb58(m2)], PUMP), old = Date.parse(snap.backfill_from) - 50 * DAY;
+  const p2 = pool(fake('pumpswap pool of the old curve'), 'pumpswap', m2, WSOL, 200, 0, old);
+  token(m2, { name: 'Old curve test', symbol: 'OLDC', h24: '0', top: [p2], list: [p2], chart: candles(old, s => (s < old + DAY ? 2000 : 0)) });
+  RAW.set(c2, unlistedCurve(true));
+  SIGS.set(c2, Array.from({ length: 5000 }, (_, i) => Math.floor(NOW / 1000) - i * 60));
+  MINT.oldCurve = m2;
+  // 5d: still on a curve CoinGecko doesn't list, another pool listed: no verdict. 5e: a curve dated after its first pool
+  //     (a short history): the date is not used. 5f: an account at the curve address with another type tag: not a launch
+  const m3 = fake('an active unlisted curve'), c3 = pda([Buffer.from('bonding-curve'), unb58(m3)], PUMP);
+  const p3 = pool(fake('a side pool of the active curve'), 'orca', m3, WSOL, 3000, 100, NOW - 2 * DAY);
+  token(m3, { name: 'Active curve test', symbol: 'ACTC', h24: '100', top: [p3], list: [p3], chart: candles(NOW - 2 * DAY, () => 10) });
+  RAW.set(c3, unlistedCurve(false)); MINT.activeCurve = m3;
+  const m4 = fake('a curve dated late'), c4 = pda([Buffer.from('bonding-curve'), unb58(m4)], PUMP), b4 = NOW - 9 * DAY;
+  const p4 = pool(fake('pumpswap pool of the late curve'), 'pumpswap', m4, WSOL, 9000, 7000, b4);
+  token(m4, { name: 'Late curve test', symbol: 'LATE', h24: '7000', top: [p4], list: [p4], chart: candles(b4, () => 1500) });
+  RAW.set(c4, unlistedCurve(true)); SIGS.set(c4, [Math.floor((NOW - DAY) / 1000)]); MINT.lateCurve = m4;
+  const m5 = fake('another account at the curve address'), c5 = pda([Buffer.from('bonding-curve'), unb58(m5)], PUMP);
+  const p5 = pool(fake('orca pool of m5'), 'orca', m5, WSOL, 9000, 7000, NOW - 9 * DAY);
+  token(m5, { name: 'Tag test', symbol: 'TAG', h24: '7000', top: [p5], list: [p5], chart: candles(NOW - 9 * DAY, () => 1500) });
+  RAW.set(c5, raw(PUMP, Buffer.alloc(49))); MINT.tagCurve = m5;
+}
 // 6a. Only the quote of another token's pool: a StonkFun launch priced in it, and nothing of its own
 {
   const m = MINT.quoteOnly, x = fake('a launch priced in it'), born = NOW - 5 * DAY;
@@ -226,7 +261,7 @@ for (const [k, cgUsd] of [['rem', 3000], ['rem2', 20000]]) {
 }
 
 // ---- the stand-ins ----
-let cgCalls = 0, keySeen = true;
+let cgCalls = 0, keySeen = true, rpcSigCalls = 0;
 const json = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body, text: async () => JSON.stringify(body), body: null });
 function coingecko(url, init) {
   cgCalls++;
@@ -270,6 +305,12 @@ function rpc(init) {
   if (method === 'getMultipleAccounts') {
     const [keys, opt] = params;
     return ok({ context: { slot: 1 }, value: keys.map(k => (opt?.encoding === 'jsonParsed' ? MINTS.get(k) ?? null : RAW.get(k) ?? null)) });
+  }
+  if (method === 'getSignaturesForAddress') {
+    const [a, opt] = params, all = (SIGS.get(a) || []).map((t, i) => ({ signature: `sig${i}`, blockTime: Math.abs(t), err: t < 0 ? { InstructionError: [0, 'Custom'] } : null }));
+    const from = opt?.before ? all.findIndex(x => x.signature === opt.before) + 1 : 0;
+    rpcSigCalls++;
+    return ok(all.slice(from, from + (opt?.limit || 1000)));
   }
   if (method === 'getTokenAccountsByOwner') return ok({ context: { slot: 1 }, value: [] });
   if (method === 'getEpochInfo') return ok({ epoch: 900 });
@@ -342,6 +383,26 @@ async function ask(address) {
 {
   const r = await ask(MINT.other), b = r.body;
   check('other: judged, no launchpad', r.code === 200 && b.launchpad === null && b.token.lp === null && b.state === 'dropped_off' && b.launched.from === 'first_pool', `${b.state} ${JSON.stringify(b.launchpad)}`);
+}
+// 5b, 5c. launches found by their curve on Solana alone (design edit 121)
+{
+  const r = await ask(MINT.curve), b = r.body;
+  check('curve: Pump.fun from its curve', r.code === 200 && b.launchpad?.id === 'pump-fun' && b.launchpad.from === 'curve' && typeof b.launchpad.curve === 'string', JSON.stringify(b.launchpad));
+  check('curve: dated by the curve\'s first transaction', b.launched.from === 'curve' && b.launched.at === MINT.curveBorn && b.token.L === MINT.curveBorn && !b.launched.before, JSON.stringify(b.launched));
+  check('curve: two calls on Solana (accounts, one page of signatures)', b.curve_rpc_calls === 2, `${b.curve_rpc_calls}`);
+  const r2 = await ask(MINT.oldCurve), b2 = r2.body;
+  check('old curve: from its curve, no date past three pages', b2.launchpad?.from === 'curve' && b2.launched.from === 'first_pool' && b2.curve_rpc_calls === 4, `${JSON.stringify(b2.launched)} ${b2.curve_rpc_calls}`);
+  check('old curve: before the day SHED\'s window starts', b2.launched.before === new Date(Math.floor(Date.parse(snap.backfill_from) / DAY) * DAY).toISOString(), JSON.stringify(b2.launched));
+  const r5 = await ask(MINT.activeCurve);
+  check('active unlisted curve: no verdict', r5.code === 200 && r5.body.code === 'curve_unlisted' && /Pump\.fun curve/.test(r5.body.error), `${r5.body.code}`);
+  const r6 = await ask(MINT.lateCurve), b6 = r6.body;
+  check('curve dated after its first pool: not used', b6.launchpad?.from === 'curve' && b6.launched.from === 'first_pool' && !b6.launched.before, JSON.stringify(b6.launched));
+  const r7 = await ask(MINT.tagCurve);
+  check('another type tag at the curve address: no launchpad', r7.body.launchpad === null, JSON.stringify(r7.body.launchpad));
+  const r3 = await ask(MINT.other);
+  check('other: its curves read, none found', r3.body.launchpad === null && r3.body.curve_rpc_calls === 1, `${r3.body.curve_rpc_calls}`);
+  const r4 = await ask(MINT.trading);
+  check('a listed launch: no curve read', !r4.body.curve_rpc_calls, `${r4.body.curve_rpc_calls}`);
 }
 // 6. only the quote of another token's pool
 {
