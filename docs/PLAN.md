@@ -1550,6 +1550,43 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+**Ship day, 9 Dec: all four parts done.** Captures, the video, the words and the pre-submit check.
+
+**No release link.** This cloud session may not create GitHub releases: the API answered "not permitted for this session type" (HTTP 403). There is no draft release "demo", so the files went to you in the session's chat instead. They are not in the repo (`captures/` is gitignored). To make the release yourself, create a draft named "demo" in the repo's Releases and attach these four files:
+- `shed-demo.mp4`: 1,920 x 1,080, 30 fps, H.264, no audio, 176.000 s (5,280 frames), about 12.5 MB.
+  - Rendered from https://shedgecko.app/?gecko=classic by `scripts/demo-video.mjs`, one snapshot (8 Dec, 22:33 UTC).
+  - The clicks and cuts fall on your downbeats; the tail end breaking and the ants are snapped to them too.
+- `shot-list.md`: each shot's start time and every caption as filled in that run.
+- `x-clip.mp4`: 1,080 x 1,350, 12 s.
+- `share-1280x640.png`: under 1 MB, also in `docs/screenshots/`.
+
+**What you need to do or decide:**
+1. **Social preview.** GitHub doesn't read it from the repo. Upload `share-1280x640.png` in the repo's Settings, General, Social preview.
+2. **The X post's figure.** Fill [PERIOD] and [STILL] in `docs/x-post.md` from the video's run so the two agree. That run read "Last week" and 7, as printed in the shot list's 1:02.58 caption.
+   - If you re-render on the day (`node scripts/demo-video.mjs`), the counts will move: use the new shot list.
+   - If [STILL] is a range, recount the characters (the note under the post explains how).
+3. **The token address in the video.** At 2:13 a followed launch's address is pasted into the Check field, as the shot asks, and stays on screen through its card. It appears nowhere in the repo. Keep it, or blur it?
+4. **The sample card has no lockup.** The code leaves the credit off made-up cards on purpose. The README says so too ("Made-up sample data carries none"). CLAUDE.md, though, says every card, the sample's included, keeps its lockup. The judge flagged the mismatch; it is not a disqualifier, since the card shows no CoinGecko data and says "Sample data, not real figures". Which one stands? The other gets corrected.
+5. **Links to fill after posting:**
+   - [DEMO_LINK] in the README, with the X post's link.
+   - [LIVE_LINK] and [TWEET_LINK] in `docs/submission.md`.
+
+**Pre-submit check.**
+- **The judge (disqualifiers only): none.**
+  - No key in the tree or in any of the 824 commits; only made-up test values and the `.env.example` placeholder.
+  - "Run it locally" works from a fresh clone, and the page loads its committed data with zero errors.
+  - Both credits are on the page, and the lockup is on every card with real data.
+  - Every figure in the README, the submission text, the X post and the captions is a slot, a rule constant, or dated in METHOD.md.
+  - No "open source", no advice, no address, and no other entry named.
+  - The live site at 1,440 has zero console errors: the only one, the analytics script, is blocked by this container's network.
+  - The README had 5 screenshots and the form asks for 2 to 4, so "What SHED found" is out (`cebc1cc`). It was also the one with data and no credit in frame.
+- **QA (live, 1,440 and 390, motion on and reduced; fresh clone; `npm test` passes): no blockers.**
+  - One bug, fixed (`81fe7b9`): after the playback, the scene's hover label could name one token while a click opened another, because falling ends and the ants move scales under a resting pointer. The label now follows the pointer. In a 30-click test that went from 7 or 8 mismatches to 1, the 1 being a scale that moved in the instant of the click.
+  - Left as they are (the look is final):
+    - The zoom buttons are 34 px on a laptop (44 on phones).
+    - A local copy served by `python3 -m http.server` logs a 404 for token logos. The README already says logos need `api/`.
+    - The sample wallet's tail label can read "This end holds 0 of 1 dead token".
+
 **Design edit 109 (8 Dec): first screen fit, live.** At 1,552 x 845 and 1,920 x 1,080 below, at the end of the playback. Nothing to decide; one note: at 2,560 x 1,440 the scene's column (the page is at most 1,400 px wide) is too narrow for the gecko to reach both the top and the bottom, so it stands on the ground with space above its head. A wider page on big screens would fix that; say if you want it.
 
 ![First screen at 1,552 x 845](research/first-screen-fit-8dec/first-screen-1552x845.png)
