@@ -270,7 +270,7 @@ The hackathon added a Seeker Mobile Apps track (native Android only, wrapped web
 
 ## Submitted, 9 Dec (atomiquest)
 
-atomiquest submitted SHED to the Analytics, Data & Media track on Superteam Earn on 9 Dec at about 18:15 (UTC+1), five days before the plan's 14 Dec; Superteam's "Submission received" email came at 18:17. The answers are those in `docs/submission.md` (OG SHED filled the form in atomiquest's browser; atomiquest verified the X post, ticked the box and submitted). The submitted code is tagged `v1.0`. From here: fixes only, no new features or look changes; the data refresh keeps running through judging (winners on 22 Dec; the Analyst key lasts to 31 Dec); the warning-sign recheck runs by hand after 21:41 UTC on 11 Dec; atomiquest uploads the 1,280 x 640 share image as GitHub's social preview.
+atomiquest submitted SHED to the Analytics, Data & Media track on Superteam Earn on 9 Dec at about 18:15 (UTC+1), five days before the plan's 14 Dec; Superteam's "Submission received" email came at 18:17. The answers are those in `docs/submission.md` (OG SHED filled the form in atomiquest's browser; atomiquest verified the X post, ticked the box and submitted). The submitted code is commit 16eb5a6 (a `v1.0` tag on it is for the coder to push: OG SHED's session can't push tags). From here: fixes only, no new features or look changes; the data refresh keeps running through judging (winners on 22 Dec; the Analyst key lasts to 31 Dec); the warning-sign recheck runs by hand after 21:41 UTC on 11 Dec. The 1,280 x 640 share image is GitHub's social preview (OG SHED uploaded it, 9 Dec).
 
 ## Posted on X, 9 Dec (atomiquest)
 
