@@ -268,6 +268,10 @@ Item 0b's "For atomiquest" 1 to 5 were answered on 4 Dec, with OG SHED's picks: 
 
 The hackathon added a Seeker Mobile Apps track (native Android only, wrapped web apps rejected). SHED stays in Analytics: one project, one track, and a phone version would count as the same project. Analytics now shows 98 submissions (17 on 2 Dec). The free Analyst key ends 31 Dec: after that the refresh fails unless a plan is kept. **For the coder, when there is a free slot:** check that a failed run (401 or 429 from CoinGecko) leaves the last good snapshot in place and commits nothing, and that the page then still shows its "as of" time. Details: `docs/research/hackathon-check-2-dec.md`, "Update, 4 Dec".
 
+## Submitted, 9 Dec (atomiquest)
+
+atomiquest submitted SHED to the Analytics, Data & Media track on Superteam Earn on 9 Dec at about 18:15 (UTC+1), five days before the plan's 14 Dec; Superteam's "Submission received" email came at 18:17. The answers are those in `docs/submission.md` (OG SHED filled the form in atomiquest's browser; atomiquest verified the X post, ticked the box and submitted). The submitted code is tagged `v1.0`. From here: fixes only, no new features or look changes; the data refresh keeps running through judging (winners on 22 Dec; the Analyst key lasts to 31 Dec); the warning-sign recheck runs by hand after 21:41 UTC on 11 Dec; atomiquest uploads the 1,280 x 640 share image as GitHub's social preview.
+
 ## Posted on X, 9 Dec (atomiquest)
 
 The entry post went up on 9 Dec at 18:11 (UTC+1) as a quote of the hackathon announcement, with the demo video attached and GeckoTerminal and CoinGecko tagged on the video: https://x.com/atomiquest/status/2130711759648432457. Its figures (7 of the 4,156 launches followed still trading; 14 of 108) are the video's, from the 8 Dec 22:33 UTC snapshot. The link is the README's demo video and the form's "Demo video" and "Tweet link".
