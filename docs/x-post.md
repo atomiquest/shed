@@ -2,12 +2,12 @@
 
 One post, with the rendered demo video attached (`docs/demo.md`). atomiquest posts it, then puts its link in the Superteam Earn form as both the demo video and the tweet link (`docs/submission.md`).
 
-## The post (277 characters at the widest slots)
+## The post (atomiquest has X Premium, so the 280 limit does not bind; keep it short anyway)
 
 > My entry for the Long Tail hackathon by @coingecko_api and @superteam.
 >
-> SHED: Solana's long tail as a gecko.
-> Each scale is one launch; it falls into the tail when it stops.
+> SHED: every Solana launchpad token is a scale on a gecko.
+> It climbs the back while it trades and falls into the tail when it stops.
 >
 > [PERIOD]: [STILL] launches SHED followed are still trading (SHED's label).
 >

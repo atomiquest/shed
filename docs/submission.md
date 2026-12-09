@@ -16,13 +16,13 @@ https://github.com/atomiquest/shed
 
 ## Project name and one-line pitch
 
-SHED. Solana's long tail, drawn as a gecko: each scale is one launchpad token, which climbs the back while it trades and falls into the tail when it stops.
+SHED: the long tail doesn't last long. Every Solana launchpad token is a scale on a gecko: it climbs the back while it trades and falls into the tail when it stops.
 
 ## What role does Coingecko API play in your project?
 
 CoinGecko API is where SHED finds the launches it follows, and where all the trading on the page comes from. SHED samples new launches on five Solana launchpads with `/onchain/pools/megafilter`, a few an hour on each, never picked by how they did, and follows each one from its first days. `tokens/multi`, `pools/multi` and a token's own pools say where each token trades now and how much traded in 24 hours. 4-hour OHLCV says when trading stopped. `token_price` and `/coins/{id}/market_chart/range` price the pools SHED reads on Solana, now and at each launch's 24-hour mark. Token info feeds the warning signs. Wallet PnL (the token list only, never a profit figure) and wallet trades find a wallet's launchpad tokens, and `/simple/price` gives the SOL price.
 
-"Still trading", "dropped off" and the other labels are SHED's, worked out from that data, not CoinGecko fields. The page credits it as CoinGecko's attribution guide asks: "On-chain data powered by" with the GeckoTerminal lockup in the scene's corner and on every card, and "Data powered by CoinGecko API" in "Built with". SHED is an independent hackathon entry, not made or endorsed by CoinGecko.
+"Still trading", "dropped off" and the other labels are SHED's, worked out from that data, not CoinGecko fields. The page credits it as CoinGecko's attribution guide asks: "On-chain data powered by" with the GeckoTerminal lockup in the scene's corner and on every card of real data, and "Data powered by CoinGecko API" in "Built with". SHED is an independent hackathon entry, not made or endorsed by CoinGecko.
 
 ## How does your project use Solana?
 
