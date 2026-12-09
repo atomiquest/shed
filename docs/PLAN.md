@@ -1564,6 +1564,66 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+*Judge review #5, 10 Dec (live site at 1,440 and 390, motion on and reduced; repo at `abe51d4`; page figures from the 9 Dec, 23:05 UTC snapshot). Report only: nothing changed.*
+
+*Scores:* usefulness 6 (was 6), CoinGecko data 8 (was 8), execution 8 (was 8), Solana 8 (was 8), design and demo 8 (was 7), track lens 8 (was 7).
+  - **Usefulness 6.**
+    - Up: "a token" beside the sample wallet gives a live verdict with warning signs in one click, and the October contrast (Raydium LaunchLab's launches lasting about ten times as often per launch as Pump.fun's) gives a token's maker something to act on.
+    - Held: neither the page nor the README says who SHED is for, or what that person would do with it next week.
+  - **CoinGecko data 8.**
+    - Megafilter, tokens and pools multi, OHLCV, token info, wallet PnL and trades, token price and market chart range, used well.
+    - Every figure rechecked matches, on the live page and in `data/snapshot.json`: 4,045 followed last week, 5 still trading, 351 under the looser rule.
+  - **Execution 8.**
+    - The live site works at 1,440 and 390, motion on and reduced, with zero console errors (only the analytics script, blocked by the review's network) and no sideways scroll.
+    - A local copy run as the README says shows the same counts with zero errors; "a token" there fails with a clear message.
+    - Held by drift in the repo: `docs/demo.md` describes another video than the one posted, and CLAUDE.md's sample-card rule contradicts the code and README.
+  - **Solana 8.**
+    - Pool reserves read now and at the 24-hour mark, mint and Token-2022 authorities, creation transactions for the October sample and the census, a read-only wallet.
+    - No Actions, Blinks or transactions.
+  - **Design and demo 8.**
+    - Up because #4's two biggest gaps are closed: four current captures in the README, the tail GIF among them, and a demo.
+    - Also up for #4's look changes: the problem said in the lede, "In short" atop How we count, "a token" by the sample wallet.
+    - Not higher because the video couldn't be watched and the repo's demo docs describe another cut.
+  - **Track lens 8.**
+    - Up for three original findings that match the data:
+      - "16 of 114" at the 24-hour mark (on the page; 16 is in the snapshot's `day_mark`, 114 recomputed from its tokens);
+      - "5, not 351" (on the page and in the snapshot);
+      - the per-launch LaunchLab against Pump.fun line, with its "trading alone" caveat.
+    - Held back by the census line's "at least 1 in 5,000". `census.json`'s own note says it is never a rate, and beside "1 in 1,000 … 30 days later" it reads as a contradiction.
+
+*Demo: judged without watching it.* x.com is refused by the review's network, so the demo was judged from the README (1:07, on X) and `docs/demo.md` only, with no guess at what the video shows. The repo's demo docs don't match the posted video:
+  - `docs/demo.md`, `scripts/demo-video.mjs` and `scripts/demo-captions.json` describe the 176 s render in 13 shots.
+  - The 1:07 cut is described only in this plan ("The demo video, 9 Dec"), and its render scripts are not in the repo.
+  - The ship-day summary below lists a `shot-list.md` that isn't in the repo.
+  - The video's figures (from the 8 Dec, 22:33 UTC snapshot) differ from today's page, as they should, but nothing by the README's link says so.
+
+*Disqualifiers and requirements: none.*
+  - **Keys:** pass. All 1,131 commits scanned. Matches were only a made-up test fixture and an old words-only placeholder. `.env` was never tracked, and the page holds no key.
+  - **Sample data labelled:** pass. The lede, the note, the scene, the lists and the card all say so. Its counts change per visit, as made-up data may.
+  - **Original working build:** pass. Not a reskinned kit and not a mock-up.
+  - **README sections:** pass. Run it locally, How CoinGecko API is used, How Solana is used, the live link, the demo link and Screenshots.
+  - **`.env.example`:** pass. Four names with empty values, consistent with the README; the two hosted-only ones are marked as such.
+  - **Screenshots:** pass. Four embedded (three PNG, one GIF), all from one dated snapshot.
+  - **Two page credits:** pass. The lockup in the scene's corner and "Data powered by CoinGecko API" in Built with, both with the referral link.
+  - **Lockup on cards:** on token and gecko cards, pass. The sample card has none, as the code and README intend, but CLAUDE.md says every card keeps one.
+  - **GT-Lockup-1.svg unmodified:** pass. One commit on 1 Dec; the live copy is byte-identical.
+  - **No implied partnership:** pass.
+  - **Built from 1 Dec:** pass.
+  - **Demo up to 3 minutes:** linked, and the README says 1:07, but not verified (see Demo).
+
+*The changes that would most raise the score, ranked* (fix = a bug or a wrong or inconsistent statement, allowed now; change = new, or changes the look, not allowed after 9 Dec). Nothing built until atomiquest picks:
+  1. **fix:** bring `docs/demo.md` in line with the posted video.
+     - Open it with the 1:07 cut and its shot order (as in this plan).
+     - Mark the 176 s table and `scripts/demo-video.mjs` as an earlier render.
+     - Drop or explain `shot-list.md`.
+     - One story for a judge who reads the repo; moves design and demo, and execution.
+  2. **fix:** one line by the README's demo link saying the video's figures are from the 8 Dec, 22:33 UTC snapshot and the page refreshes during the day, so different counts on the page don't look like an error. Moves track lens and execution.
+  3. **fix:** drop "at least 1 in 5,000" from the census finding and keep the head count ("at least 280 of them still traded"). Words only; redrawing its patch would be a change. Moves track lens.
+  4. **fix:** one name for LaunchLab. The gecko says "Raydium LaunchLab", the line "Raydium LaunchLab's other apps": use one, or say in a few words that it means LaunchLab launches outside Bonk.fun. Moves track lens and usefulness.
+  5. **fix:** make CLAUDE.md's attribution rule say what ships: no lockup on made-up sample cards, as the code and README do. Moves execution (minor).
+  6. **change:** a short "Who it's for" in the README (README only): a launch's maker comparing launchpads, a writer covering how long launches last; no buy, sell or hold. Moves usefulness.
+  7. **change:** cut the README's "The page" to about six bullets linking to METHOD (README only; #4's item 10). Moves execution and design.
+
 **Ship day, 9 Dec: all four parts done.** Captures, the video, the words and the pre-submit check.
 
 **No release link.** This cloud session may not create GitHub releases: the API answered "not permitted for this session type" (HTTP 403). There is no draft release "demo", so the files went to you in the session's chat instead. They are not in the repo (`captures/` is gitignored). To make the release yourself, create a draft named "demo" in the repo's Releases and attach these four files:
