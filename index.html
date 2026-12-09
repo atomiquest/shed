@@ -4543,9 +4543,14 @@ dlg.addEventListener('close',()=>{if(!aCard)return;aCard=false;aliveClose(false)
 // still never gets a ring or a tooltip of its own: only a token is ever picked)
 function pick(x,y){let best=-1,bd=Infinity;for(let j=0;j<MKS.length;j+=4){const i=MKS[j];if(VIS[i]!==1)continue;const d=(MKS[j+1]-x)**2+(MKS[j+2]-y)**2;if(d<=MKS[j+3]**2)return i;if(d<bd&&d<Math.max(8/k,MKS[j+3]*2)**2){bd=d;best=i}}for(let i=0;i<N;i++){if(!VIS[i])continue;const d=(SX[i]-x)**2+(SY[i]-y)**2;if(VIS[i]!==1)continue;if(d<bd&&d<Math.max(8/k,CS[i]*.5)**2){bd=d;best=i}}return best}
 const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};hover=e.target===cv?pick(ptr.x,ptr.y):-1;cv.style.cursor=hover>=0?'pointer':'';
- if(hover>=0){const t=toks[hover];tip.textContent=`${cash(t.tick)} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true});
-stage.addEventListener('pointerleave',()=>{ptr=null;hover=-1;tip.hidden=true});
+function hoverSet(h){hover=h;cv.style.cursor=hover>=0?'pointer':'';
+ if(hover>=0){const t=toks[hover];tip.textContent=`${cash(t.tick)} on ${t.lp.name}. ${status(t)}`;tip.hidden=false;tip.style.left=Math.max(120,Math.min(W-120,SX[hover]*k+ox))+'px';tip.style.top=(SY[hover]*k+oy)+'px'}else tip.hidden=true}
+// a pointer resting on the scene while scales fall and ants carry ends: its label is picked again a few times a second (rePick, in
+// frame), so it always names the scale a click would open (pre-submit QA, 8 Dec: 2 in 61 clicks opened another token or none)
+let ptrS=null,rePickT=0;
+function rePick(now){if(!ptrS||!G||zDrag||now-rePickT<150||document.querySelector('dialog[open]'))return;rePickT=now;ptr={x:(ptrS[0]-ox)/k,y:(ptrS[1]-oy)/k};hoverSet(pick(ptr.x,ptr.y))}
+stage.addEventListener('pointermove',e=>{if(!G)return;const [mx,my]=local(e);ptr={x:(mx-ox)/k,y:(my-oy)/k};const on=e.target===cv;ptrS=on&&e.pointerType!=='touch'?[mx,my]:null;hoverSet(on?pick(ptr.x,ptr.y):-1)});
+stage.addEventListener('pointerleave',()=>{ptr=null;ptrS=null;hover=-1;tip.hidden=true});
 cv.addEventListener('click',e=>{if(!G)return;const [mx,my]=local(e),h=hover>=0?hover:pick((mx-ox)/k,(my-oy)/k);if(h>=0){tip.hidden=true;openCard(h)}});
 /* ---------- zoom (design edit 50, atomiquest, 6 Dec) ----------
    To see the scales and their motion up close: 1x, 2x and 4x from the buttons at the stage's corner, a double-click or double-tap
@@ -4785,7 +4790,7 @@ function lpFlat(lg,sc){const rx=Float32Array.from(X),ry=Float32Array.from(Y),rw=
 // (the scene's state is kept aside as it is, every array and figure the drawing reads or writes, and put back as it was, so the
 // scene is exactly as before: no rebuild, nothing redrawn but the legs' small pictures)
 function lpDraw(q,l){const S={toks,N,rank,DAYS,T0,MORPH,SKC,MODE,PERD,filter,hover,ptr,T,p,pX,time,headA,blinkT,blinkD,nextBlink,lidB,dpr,k,ox,oy,ctx,antOver,NOLAB,HD0,HLEG,HID,LAST,EM,EL,EMT,SX,SY,CS,VIS,Q,PX,PY,pB,pD,pLo,pDet,pArr,cycOf,slotOf,ORD,PORD,gMaxY,BX,BY,X,Y,NX,NY,LXa,LYa,RXa,RYa,WA,WO,M,Lb,Ltot,ib,ipv,iHip,iSh,iB,RW,BNX,BNY,TROW,TI,TLT,TRD,TKD,TSH,tileN,dTail,dBody,ROWS,TT,occ,tokTile,TDS,TU,TR0,TDS0,TCUT,TCUT0,CUTS,TE,KAP,HK,NBR,MK,PNB,PO,PZ,PN,MKF,PQ,PG,RGM,RGU,MKS,PC,PMI,pileY,CAP,CY,cycList,pileTop,curCyc,tailEnd,crack,pileKey,WATCH,SINCE,KEEP,LONG,FAST,TWT,BAKE,SKV,iK,fK,SK,gK,gS,SEGL,PL,TSS,ND,WP,B0,NEND,pileL,ELB,HMAX,V1,V2,p1,p2,P_DAYS,P_END,BANDS,HB,HL,HS,HTOP,DROPS,pCar,G0:{ctrl:G.ctrl,ground:G.ground,h:G.h},ar:stage.style.getPropertyValue('--ar')},out=[];
- try{MODE='solana';PERD=q.pd;filter=null;hover=-1;ptr=null;time=0;headA=0;blinkT=-9;lidB=.32;antOver=0;NOLAB=true;LPPLAIN=1;DAYS=q.days;T0=q.pd?T00+(WD0-q.pd.d)*DAYMS:T00;
+ try{MODE='solana';PERD=q.pd;filter=null;hover=-1;ptr=null;ptrS=null;time=0;headA=0;blinkT=-9;lidB=.32;antOver=0;NOLAB=true;LPPLAIN=1;DAYS=q.days;T0=q.pd?T00+(WD0-q.pd.d)*DAYMS:T00;
   {const list=q.list.filter(t=>t.lp===l);
    toks=list;N=toks.length;MORPH=lpMorph(l.id);alloc();ranks();build();schedule();
    const e=countAt(toks,null,DAYS,false);
@@ -5663,7 +5668,7 @@ function frame(now){
   // the sentence and the timeline go on as ever, and the first frame back draws the moment the clock has reached, since every
   // scale, end and ant is placed from the playback's time, not from frames drawn (atomiquest, 7 Dec: most of a phone's frame time
   // went to a scene no one could see)
-  if(STON&&!document.hidden){pose();sceneDraw(now,busy)}texts()}
+  if(STON&&!document.hidden){pose();sceneDraw(now,busy);rePick(now)}texts()}
  requestAnimationFrame(frame)}
 let STON=true;if('IntersectionObserver' in window)new IntersectionObserver(es=>{STON=es[es.length-1].isIntersecting},{rootMargin:'50% 0px'}).observe(stage);
 {const per=$('#per');
