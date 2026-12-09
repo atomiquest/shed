@@ -4,7 +4,7 @@ One answer per field of the form (the fields as read on 8 Dec, `docs/PLAN.md`, "
 
 ## Link to your submission
 
-[LIVE_LINK]: https://shedgecko.app
+https://shedgecko.app
 
 ## GitHub repository
 
@@ -12,7 +12,7 @@ https://github.com/atomiquest/shed
 
 ## Demo video
 
-[DEMO_LINK] (the X post's link, with the video attached)
+https://x.com/atomiquest/status/2130711759648432457
 
 ## Project name and one-line pitch
 
@@ -39,7 +39,7 @@ Everything SHED shows is about Solana launchpad tokens, and SHED reads the chain
 
 ## Tweet link
 
-[TWEET_LINK]
+https://x.com/atomiquest/status/2130711759648432457
 
 ## Any feedback on building with Coingecko API?
 

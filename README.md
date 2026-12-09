@@ -6,7 +6,7 @@ SHED draws Solana's launchpad tokens as a gecko clinging to a tree. Each scale i
 
 Live: https://shedgecko.app (shedgecko.vercel.app still serves the same site)
 
-Demo video (up to 3 minutes): [DEMO_LINK] (the link to atomiquest's post on X, with the video attached)
+Demo video (1:07, on X): https://x.com/atomiquest/status/2130711759648432457
 
 Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Data & Media track), from 1 December 2026 onwards.
 
