@@ -8,6 +8,8 @@ Live: https://shedgecko.app (shedgecko.vercel.app still serves the same site)
 
 Demo video (1:07, on X): https://x.com/atomiquest/status/2130711759648432457
 
+The video's figures are from the 8 Dec 2026, 22:33 UTC snapshot. The live page refreshes about four times a day, so its counts differ.
+
 Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Data & Media track), from 1 December 2026 onwards.
 
 ## Run it locally

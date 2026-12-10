@@ -1617,7 +1617,7 @@ After submitting: keep the site and the data job running. Winners are announced 
      - Mark the 176 s table and `scripts/demo-video.mjs` as an earlier render.
      - Drop or explain `shot-list.md`.
      - One story for a judge who reads the repo; moves design and demo, and execution.
-  2. **fix:** one line by the README's demo link saying the video's figures are from the 8 Dec, 22:33 UTC snapshot and the page refreshes during the day, so different counts on the page don't look like an error. Moves track lens and execution.
+  2. **fix:** **Done (10 Dec: one line under the README's demo link).** one line by the README's demo link saying the video's figures are from the 8 Dec, 22:33 UTC snapshot and the page refreshes during the day, so different counts on the page don't look like an error. Moves track lens and execution.
   3. **fix:** drop "at least 1 in 5,000" from the census finding and keep the head count ("at least 280 of them still traded"). Words only; redrawing its patch would be a change. Moves track lens.
   4. **fix:** one name for LaunchLab. The gecko says "Raydium LaunchLab", the line "Raydium LaunchLab's other apps": use one, or say in a few words that it means LaunchLab launches outside Bonk.fun. Moves track lens and usefulness.
   5. **fix:** make CLAUDE.md's attribution rule say what ships: no lockup on made-up sample cards, as the code and README do. Moves execution (minor).
