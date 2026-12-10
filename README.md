@@ -12,6 +12,12 @@ The video's figures are from the 8 Dec 2026, 22:33 UTC snapshot. The live page r
 
 Built for the Long Tail hackathon by CoinGecko API and Superteam (Analytics, Data & Media track), from 1 December 2026 onwards.
 
+## Who it's for
+
+- **People making a launch, comparing launchpads.** How often each launchpad's launches kept trading, every launchpad judged by the same rule, counts first.
+- **Anyone checking a wallet or a token.** Connect a wallet, or paste a wallet's or a token's address. SHED shows which launchpad tokens in a wallet still trade, by SHED's rule, or what became of one token. Read-only: it never asks you to sign.
+- **Writers covering how long launches last.** The counts, the whole method in [docs/METHOD.md](docs/METHOD.md), and token, wallet and gecko cards to share.
+
 ## Run it locally
 
 You need Node 18 or later. The repo carries the latest data, so the page runs without a key.
