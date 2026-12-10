@@ -1,8 +1,31 @@
-# Demo video, the rendered cut
+# Demo video
 
-The demo video is rendered from the live page, https://shedgecko.app, by `scripts/demo-video.mjs`: no audio, 1920 × 1080, 30 fps, 176.0 s. OG SHED adds atomiquest's track from 0:00. The video has no voice; its captions are in `scripts/demo-captions.json` (one line each, times in seconds from the first frame, figures as slots the renderer fills from the page in the same run). Earlier drafts, with a voice-over, are in this file's git history.
+## The posted cut: 1:07, on X
 
-## Shots
+The demo video is atomiquest's post on X (the link is in the README): 1:07, 1,920 × 1,080, 30 fps, cut to atomiquest's own edit of the SHED theme. OG SHED rendered it from the repo at the 8 Dec, 22:33 UTC snapshot, with the page's own clock stepped frame by frame and the scene's own zoom for close-ups; the live token check is footage from the same snapshot. Captions sit on a pale, partly see-through pill, their figures read from the page in the same run. Its figures are that snapshot's, so the live page, refreshed during the day, shows different counts.
+
+Shots, in order (times where the edit fixes them):
+
+1. The gecko's eye.
+2. Play, on the beat.
+3. Scales climbing the back and falling into the tail.
+4. The 24-hour finding.
+5. Five tail ends breaking off (0:26).
+6. The live token check.
+7. Five token cards in five poses (0:33.5).
+8. The ants carrying an end away (0:36.5).
+9. The share card.
+10. Four skins (0:47).
+11. Survival by launchpad and Pump.fun's gecko (0:52).
+12. The end card.
+
+The track is atomiquest's and the 1:07 cut's render scripts stay with OG SHED, so neither is in the repo.
+
+## An earlier render: 176 s, not posted
+
+Before the 1:07 cut, `scripts/demo-video.mjs` rendered a longer version from the live page: no audio, 1920 × 1080, 30 fps, 176.0 s, captions from `scripts/demo-captions.json` (one line each, times in seconds from the first frame, figures as slots the renderer fills from the page in the same run). It is kept here as a record and was not posted. Its shot list (`shot-list.md`) was handed over with the video and is not in the repo; the table below has the same shots. Earlier drafts, with a voice-over, are in this file's git history.
+
+### Shots
 
 Times are seconds from the first frame. The renderer loads the page with `?gecko=classic`, so every shot shows the classic giant day gecko.
 
@@ -24,7 +47,7 @@ Times are seconds from the first frame. The renderer loads the page with `?gecko
 
 Rules for the render: the sample wallet's counts are made up and never captioned; its cards stay closed. The token in shot 10 is one SHED follows, picked in the same run; its address never appears in a caption. No other logos.
 
-## Slots
+### Slots
 
 The renderer reads every slot from the page in the same run, so all figures come from one snapshot. The data-analyst can confirm each against `data/snapshot.json`.
 

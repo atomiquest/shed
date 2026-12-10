@@ -1612,7 +1612,7 @@ After submitting: keep the site and the data job running. Winners are announced 
   - **Demo up to 3 minutes:** linked, and the README says 1:07, but not verified (see Demo).
 
 *The changes that would most raise the score, ranked* (fix = a bug or a wrong or inconsistent statement, allowed now; change = new, or changes the look, not allowed after 9 Dec). Nothing built until atomiquest picks:
-  1. **fix:** bring `docs/demo.md` in line with the posted video.
+  1. **fix:** **Done (10 Dec: the 1:07 cut opens the file; the 176 s render and its script marked earlier, not posted; shot-list.md said to be outside the repo).** bring `docs/demo.md` in line with the posted video.
      - Open it with the 1:07 cut and its shot order (as in this plan).
      - Mark the 176 s table and `scripts/demo-video.mjs` as an earlier render.
      - Drop or explain `shot-list.md`.
@@ -1630,7 +1630,7 @@ After submitting: keep the site and the data job running. Winners are announced 
 - `shed-demo.mp4`: 1,920 x 1,080, 30 fps, H.264, no audio, 176.000 s (5,280 frames), about 12.5 MB.
   - Rendered from https://shedgecko.app/?gecko=classic by `scripts/demo-video.mjs`, one snapshot (8 Dec, 22:33 UTC).
   - The clicks and cuts fall on your downbeats; the tail end breaking and the ants are snapped to them too.
-- `shot-list.md`: each shot's start time and every caption as filled in that run.
+- `shot-list.md`: each shot's start time and every caption as filled in that run (handed over, not in the repo).
 - `x-clip.mp4`: 1,080 x 1,350, 12 s.
 - `share-1280x640.png`: under 1 MB, also in `docs/screenshots/`.
 

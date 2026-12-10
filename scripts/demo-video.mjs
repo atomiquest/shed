@@ -1,3 +1,4 @@
+// An earlier render, not posted: the demo on X is a 1:07 cut rendered outside the repo (docs/demo.md).
 // Renders the demo video from the live site, frame by frame on the page's own clock: no screen recording, no audio.
 //   captures/demo/shed-demo.mp4    1,920 x 1,080, 30 fps, H.264, exactly 176.0 s, no audio track
 //   captures/demo/slots.json       every figure the captions carry, read from the page in the same run
