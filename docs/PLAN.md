@@ -1620,7 +1620,7 @@ After submitting: keep the site and the data job running. Winners are announced 
   2. **fix:** **Done (10 Dec: one line under the README's demo link).** one line by the README's demo link saying the video's figures are from the 8 Dec, 22:33 UTC snapshot and the page refreshes during the day, so different counts on the page don't look like an error. Moves track lens and execution.
   3. **fix:** **Done (10 Dec: the ratio is gone from the sentence; head count, note and patch as they were; one look at 1,440 and 390, zero console errors).** drop "at least 1 in 5,000" from the census finding and keep the head count ("at least 280 of them still traded"). Words only; redrawing its patch would be a change. Moves track lens.
   4. **fix:** one name for LaunchLab. The gecko says "Raydium LaunchLab", the line "Raydium LaunchLab's other apps": use one, or say in a few words that it means LaunchLab launches outside Bonk.fun. Moves track lens and usefulness.
-  5. **fix:** make CLAUDE.md's attribution rule say what ships: no lockup on made-up sample cards, as the code and README do. Moves execution (minor).
+  5. **fix:** **Done (10 Dec: CLAUDE.md now says made-up sample cards carry no lockup).** make CLAUDE.md's attribution rule say what ships: no lockup on made-up sample cards, as the code and README do. Moves execution (minor).
   6. **change:** a short "Who it's for" in the README (README only): a launch's maker comparing launchpads, a writer covering how long launches last; no buy, sell or hold. Moves usefulness.
   7. **change:** cut the README's "The page" to about six bullets linking to METHOD (README only; #4's item 10). Moves execution and design.
 
