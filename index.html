@@ -5818,7 +5818,7 @@ function censusLine(c){
  const usd=v=>`$${fmt(v)}`,pct=(String(L.interval||'').match(/(\d+(?:\.\d+)?)%/)||[])[1],ns=L.sample&&ok(L.sample.size)?L.sample.size:null;
   // design edit 104: the head count as a patch of about N/m scales (one per launch, the one survivor among them red)
   {const rq=h.m?h.n_high/h.m:null,one=rq==null?null:rq<100?Math.round(rq):+rq.toPrecision(2);
-   findSet(1,`tokens launched on Pump.fun from ${day(from)} to ${day(cut)}. ${day(at)===day(cut)?'That day':`On ${day(at)}`}, ${h.m?`at least ${fmt(h.m)} of them still traded: at least 1 in ${fmt(one)}`:'none of them was found still trading'}.`,
+   findSet(1,`tokens launched on Pump.fun from ${day(from)} to ${day(cut)}. ${day(at)===day(cut)?'That day':`On ${day(at)}`}, ${h.m?`at least ${fmt(h.m)} of them still traded`:'none of them was found still trading'}.`,
     ["A head count across every age, not a survival rate: launches counted on Solana, survivors from CoinGecko's lists."],about(h.n),one?{n:one,red:1,rest:'dark'}:null)}
  // How we count, "Warning signs" (design edit 106): the recheck, until its result (recheckLine) replaces the sentence
  {const sp=$('#hwrc');if(sp&&h.m){sp.textContent=` A recheck due from ${dayOf(cut+7*DAYMS)} judges the ${fmt(h.m)} Pump.fun launches still trading on ${dayOf(cut)} again: did the signs tell who lasted?`;sp.hidden=false}}
