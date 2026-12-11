@@ -444,7 +444,8 @@ async function cg(path, params = {}) {
     }
     if (res.ok) return res.json();
     if (res.status === 404) return null;
-    if (res.status === 429 || res.status >= 500) { await sleep(1000 * 2 ** attempt); continue; }
+    // 408 too (11 Dec: a CoinGecko request timeout ended the 21:05 UTC refresh)
+    if (res.status === 408 || res.status === 429 || res.status >= 500) { await sleep(1000 * 2 ** attempt); continue; }
     throw new Error(`${res.status} on ${path}: ${(await res.text()).slice(0, 200)}`);
   }
   throw new Error(`Gave up on ${path} after retries`);
