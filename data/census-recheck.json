@@ -1,4 +1,2851 @@
 {
- "complete": false,
- "about": "Placeholder, not a result: the warning-signs recheck (scripts/census-recheck.mjs, hand-run workflow census-recheck.yml) runs once, by hand, from 11 Dec 2026, 21:41 UTC, and replaces this file. It is here so the page's request for it finds a file instead of a 404 until then. The page shows nothing from it while complete is not true."
+ "generated_at": "2026-12-11T21:49:42.559Z",
+ "complete": true,
+ "incomplete_because": [],
+ "purpose": "The warning-signs recheck (docs/PLAN.md, 6 Dec, item 1): the 280 Pump.fun launches the survivors census found still trading at its cut, judged again by the same rule B at least a week later, in two groups fixed at the cut, with warning signs and without. Do SHED's warning signs tell who lasts? The file says so either way. \"Still trading\", \"dropped off\", \"liquidity unknown\" and the warning signs are SHED's labels from CoinGecko data and SHED's own reading of pools on Solana, not CoinGecko fields.",
+ "attribution": "Trading data: CoinGecko API (GeckoTerminal onchain endpoints). Liquidity: read on Solana by SHED. Groups: data/census.json at its cut. Labels and counts: SHED's.",
+ "census": {
+  "file": "data/census.json",
+  "sha256": "882f27f6dd7c5a2c9de13455607e309e97ac344274caf65d8259b87811612f2c",
+  "generated_at": "2026-12-04T21:41:28.314Z",
+  "cut": "2026-12-04T21:41:00.000Z",
+  "checked_at": "2026-12-04T21:54:15.305Z",
+  "still_trading": 280,
+  "with_warning_signs": 31
+ },
+ "recheck": {
+  "started_at": "2026-12-11T21:49:42.559Z",
+  "checked_at": "2026-12-11T21:50:08.588Z",
+  "earliest_allowed": "2026-12-11T21:41:00.000Z",
+  "days_after_cut": 7.01
+ },
+ "headline": {
+  "about": "The figures for the page line, all from this run (stats.main). n of m still trading at checked_at, per group; m excludes liquidity unknown and could not judge, given apart. low and high: Wilson range at level. fisher_p: two-sided, unrounded. signs_tell: the page shows \"the signs told who lasted\" only when it is true, and says they did not otherwise. Read only when complete.",
+  "checked_at": "2026-12-11T21:50:08.588Z",
+  "complete": true,
+  "level": 0.95,
+  "with_warning_signs": {
+   "at_cut": 31,
+   "n": 8,
+   "m": 30,
+   "low": 0.14182663319596317,
+   "high": 0.4444796169518888,
+   "liquidity_unknown": 1,
+   "could_not_judge": 0
+  },
+  "without_warning_signs": {
+   "at_cut": 249,
+   "n": 90,
+   "m": 246,
+   "low": 0.3081545157657131,
+   "high": 0.42767795851003637,
+   "liquidity_unknown": 3,
+   "could_not_judge": 0
+  },
+  "fisher_p": 0.3190708389701288,
+  "direction": "fewer with signs still trading",
+  "signs_tell": false,
+  "both_empty": false
+ },
+ "rule": {
+  "alive_reserve_usd": 5000,
+  "volume_24h_usd": 5000,
+  "liquidity_unknown_below_usd": 10,
+  "h24_max_over_candles": 1.5,
+  "liquidity_onchain": "read on Solana by SHED (lib/onchain-liquidity.js), not a CoinGecko figure: the largest of the token's pools that could be read; in a pool the launch moved to (Meteora DAMM v2, PumpSwap, Raydium CPMM), pool_factor times the quote-side vault balance in US dollars; on a launchpad's curve (curves: the Pump.fun curve, the Raydium LaunchLab curve, Meteora DBC), curve_factor times the curve's quote reserve in US dollars (the quote tokens paid in, counted once, not doubled; the unsold tokens on the curve are never counted); a curve that has migrated is closed and not a reading; a figure under alive_reserve_usd is given only when every pool known for the token was read, otherwise the read failed; other programs (not_decoded) are not read; quote tokens priced by CoinGecko (/onchain/simple/networks/solana/token_price)",
+  "liquidity_precedence": "for a token at volume_24h_usd SHED reads the pools on Solana and a reading that succeeds is the liquidity (lq chain), whatever CoinGecko reports. When the read fails (lqw says why): a token last read under alive_reserve_usd keeps that reading (lq chain, lqm; the script only, the wallet lookup keeps no readings), unless CoinGecko reports alive_reserve_usd or more for a pool that reading did not cover; otherwise, when one of the pools that failed is a launchpad curve whose quote token CoinGecko gives no price for (liquidity_unpriced_curve), the token is liquidity unknown (lq unknown), whatever CoinGecko reports; otherwise a CoinGecko figure for the main pool from liquidity_unknown_below_usd up to alive_reserve_usd stands, since it can only fail the token (lq pool with lqw); a CoinGecko figure at alive_reserve_usd or over is never a pass on its own, so the token is liquidity unknown (lq unknown), and so is a token with no CoinGecko figure of liquidity_unknown_below_usd or more. A token under volume_24h_usd is not read (it has dropped off whatever its pools hold) and carries CoinGecko's figure",
+  "liquidity_unpriced_curve": "a token whose read on Solana failed on a launchpad curve (liquidity_onchain_curves) holding a quote token that CoinGecko gives no price for, with no pool read at alive_reserve_usd or more, is liquidity unknown (lq unknown, lqw \"<curve>: no quote price\"): never a pass, and never dropped off on CoinGecko's figure, which on a curve counts the unsold tokens, since the curve could hold alive_reserve_usd or more. A reading SHED remembers under alive_reserve_usd (liquidity_remembered) still stands before this: it is SHED's own reading of the same pools, made while the quote token had a price. A pool after migration whose quote token has no price fails the read like any other (lqw \"no quote price\") and is not covered by this. A pool read at alive_reserve_usd or more is a pass whatever else failed",
+  "still_trading": "rule B: liquidity known (read on Solana by SHED, or CoinGecko's figure where the read failed and it is under the bar, which can only fail a token) at alive_reserve_usd or more, and v24 at volume_24h_usd or more; as scripts/census.mjs judged at the cut",
+  "rule_check": {
+   "against": "data/census.json rules",
+   "differences": [],
+   "matches": true
+  }
+ },
+ "method": {
+  "groups": {
+   "with": "ws non-empty in data/census.json still_trading (the census's warning signs at its cut)",
+   "without": "every other token in data/census.json still_trading (ws empty, or null where the signs could not be checked at the cut)",
+   "fixed": "Fixed at the census cut; signs are never recomputed. Later changes to how signs are read (docs/PLAN.md, 6 Dec, item 2) do not move these groups."
+  },
+  "m_counts": "M is the tokens of the group judged by rule B at the recheck: still trading plus dropped off. N is those still trading. Liquidity unknown and could not judge are outside N and M, counted per group (counts), so a share is never raised or lowered by a token rule B could not decide or SHED could not read. The census kept liquidity unknown out of m in the same way.",
+  "liquidity_unknown": "Trading at the volume bar while rule B can't value the liquidity (a pool on a program SHED does not decode, a curve whose quote token CoinGecko gives no price, or CoinGecko's figure at the bar after a failed read). stats gives the comparison three ways: without them (main), with them counted as still trading (unknown_as_trading), and as not (unknown_as_not_trading).",
+  "could_not_judge": "A read failed (tokens/multi even with include_inactive_source, a pool list, the candles, the RPC after a second try, a quote price call), or a cap or the time limit stopped the run first. Allowed per group before the file is not complete: 1 with warning signs, 4 without (2% of the group, at least 1).",
+  "stats": "Wilson score interval at level 0.95 (z 1.959963984540054) for each group's N of M; Fisher's exact test, two-sided, of the 2x2 table [[N with, M with - N with], [N without, M without - N without]] (p 1 when a row or column is empty). differs: p under 0.05 and the two Wilson ranges apart. signs_tell: complete, and differs in the same direction all three ways (main, unknown_as_trading, unknown_as_not_trading). Shares, bounds and p unrounded.",
+  "judged": [
+   "The tokens and groups: data/census.json still_trading, as it is.",
+   "curves: pools/multi on each Pump.fun curve derived from the mint: launchpad_details.completed and migrated_destination_pool_address.",
+   "tokens: tokens/multi with top_pools: volume_usd.h24, CoinGecko's main pool (the top pool with the most liquidity) and its reserve_in_usd. Not returned: asked again with include_inactive_source=true.",
+   "Liquidity: every token at the volume bar read on Solana with lib/onchain-liquidity.js and judged by judgeLiquidity (SHED's remembered reading where data/registry.json holds the token). Pools sent: the curve, CoinGecko's main and top pools, the census's main pool and liquidity pool for the token, the pool the curve moved to, the PumpSwap pool derived from the mint, the registry's pools, and the token's own pool list where it was read. Quote prices: CoinGecko's /onchain/simple/networks/solana/token_price.",
+   "The token's own pool list (tokens/{address}/pools) for every token whose read failed, or that the read left under the bar after leaving its curve; read again where it names a new pool.",
+   "v24: volume_usd.h24, believed only up to h24_max_over_candles times its 4-hour candles of the last 28 hours (the token chart, then its pools by address); otherwise its candles of the last 24 hours. No volume_usd.h24: its candles."
+  ],
+  "differs_from_census": [
+   "No megafilter or identity step: the tokens are known. The census's megafilter rows for each token are not in its file; in their place the recheck sends the census's main pool (p) and liquidity pool (lq_pool) for the token, and counts the token as having left its curve where either is not the curve (the census's test for reading the pool list).",
+   "launchpad_details come from one pools/multi call on the curves, as the census's identity step did for tokens its lists did not show on their curve.",
+   "tokens/multi is asked again with include_inactive_source=true for tokens it does not return (as scripts/sample-30day.mjs): the census left such tokens out, but a week later a token not returned is more likely gone quiet, and leaving it out would raise the survivors' share.",
+   "A liquidity read that failed on the RPC itself is read once more after a pause; a token still failing that way, with liquidity unknown, is counted as could not judge, not liquidity unknown (the census counted it unknown; both are outside N and M).",
+   "No warning signs and no launch count: signs are fixed at the cut."
+  ]
+ },
+ "counts": {
+  "with_warning_signs": {
+   "at_cut": 31,
+   "still_trading": 8,
+   "dropped_off": 22,
+   "m": 30,
+   "liquidity_unknown": 1,
+   "could_not_judge": 0,
+   "dropped_by_reason": {
+    "under the volume bar (volume_usd.h24)": 22
+   },
+   "liquidity_unknown_by_reason": {
+    "Pump.fun curve: not the launch token's curve; program not decoded (another program)": 1
+   },
+   "could_not_judge_by_reason": {}
+  },
+  "without_warning_signs": {
+   "at_cut": 249,
+   "still_trading": 90,
+   "dropped_off": 156,
+   "m": 246,
+   "liquidity_unknown": 3,
+   "could_not_judge": 0,
+   "dropped_by_reason": {
+    "under the volume bar (volume_usd.h24)": 152,
+    "liquidity under the bar (read on Solana)": 3,
+    "liquidity under the bar (CoinGecko figure stands after a failed read)": 1
+   },
+   "liquidity_unknown_by_reason": {
+    "Pump.fun curve: not the launch token's curve": 2,
+    "Pump.fun curve: not the launch token's curve; program not decoded (another program)": 1
+   },
+   "could_not_judge_by_reason": {},
+   "signs_not_checked_at_cut": 1
+  },
+  "own_market": {
+   "about": "Report only: the verdicts and every figure above keep the census's rule (comparable with the cut). Under SHED's own-market rule (lib/own-market.js, design edit 67: A token is judged by its own pools: a pool where CoinGecko prices another token in it is that token's market, and counts for neither its trading nor its liquidity; a pool pairing it with the token it launched priced in stays its own, even where GeckoTerminal lists that pair the other way round.) a token with a pool that is another token's market is judged again from its own pools: v24 less those pools' volume_usd.h24 (where v24 came from candles that read such a pool, this is approximate), and, at the volume bar, its liquidity read again on Solana without them where its reading came from, or failed with, one of them. Pools known: tokens/multi top pools and, where read, the token's pool list.",
+   "compared": 280,
+   "not_compared": 0,
+   "with_foreign_pool": 5,
+   "foreign_pools": 15,
+   "reread": 4,
+   "reread_failed": 2,
+   "changed": 2,
+   "changed_with": 0,
+   "changed_without": 2,
+   "changes": {
+    "liquidity unknown -> dropped off": 2
+   }
+  },
+  "steps": {
+   "curves": {
+    "asked": 280,
+    "returned": 280,
+    "complete": 272,
+    "moved_to_known": 272,
+    "failed_calls": 0
+   },
+   "tokens": {
+    "asked": 280,
+    "returned": 280,
+    "returned_only_with_inactive_source": 0,
+    "not_returned": 0,
+    "failed": 0,
+    "at_volume_bar": 106,
+    "under_volume_bar": 174,
+    "volume_missing": 0
+   },
+   "liquidity": {
+    "rpc": "SOLANA_RPC_URL",
+    "batches": 2,
+    "read": 101,
+    "at_bar": 98,
+    "under_bar": 3,
+    "failed": 5,
+    "failed_by_reason": {
+     "Pump.fun curve: not the launch token's curve": 3,
+     "Pump.fun curve: not the launch token's curve; program not decoded (another program)": 2
+    },
+    "slot": 480359163,
+    "not_read": 0,
+    "second_try": {
+     "tried": 0,
+     "read": 0
+    },
+    "most_failed": false,
+    "price_calls": 1,
+    "price_calls_failed": 0
+   },
+   "lists2": {
+    "wanted": 8,
+    "read": 8,
+    "failed": 0,
+    "new_pools": 25,
+    "read_again": 6,
+    "now_at_bar": 0,
+    "not_read": 0
+   },
+   "candles": {
+    "checked": 102,
+    "backed_by_the_chart": 102,
+    "pools_read": 0,
+    "pools_added": 0,
+    "backed_with_pools": 0,
+    "not_backed": 0,
+    "not_backed_under_bar": 0,
+    "volume_missing_judged_on_candles": 0,
+    "failed": 0,
+    "not_checked": 0,
+    "lists_read": 0
+   }
+  }
+ },
+ "stats": {
+  "level": 0.95,
+  "z": 1.959963984540054,
+  "main": {
+   "with_warning_signs": {
+    "n": 8,
+    "m": 30,
+    "share": 0.26666666666666666,
+    "low": 0.14182663319596317,
+    "high": 0.4444796169518888,
+    "empty": false
+   },
+   "without_warning_signs": {
+    "n": 90,
+    "m": 246,
+    "share": 0.36585365853658536,
+    "low": 0.3081545157657131,
+    "high": 0.42767795851003637,
+    "empty": false
+   },
+   "fisher_p": 0.3190708389701288,
+   "ranges_apart": false,
+   "differs": false,
+   "direction": "fewer with signs still trading",
+   "both_empty": false
+  },
+  "unknown_as_trading": {
+   "with_warning_signs": {
+    "n": 9,
+    "m": 31,
+    "share": 0.2903225806451613,
+    "low": 0.1609580015630062,
+    "high": 0.46592329330749926,
+    "empty": false
+   },
+   "without_warning_signs": {
+    "n": 93,
+    "m": 249,
+    "share": 0.37349397590361444,
+    "low": 0.3157600333147709,
+    "high": 0.4350719691034824,
+    "empty": false
+   },
+   "fisher_p": 0.4318370072524935,
+   "ranges_apart": false,
+   "differs": false,
+   "direction": "fewer with signs still trading",
+   "both_empty": false
+  },
+  "unknown_as_not_trading": {
+   "with_warning_signs": {
+    "n": 8,
+    "m": 31,
+    "share": 0.25806451612903225,
+    "low": 0.13701705906393744,
+    "high": 0.43246135809433794,
+    "empty": false
+   },
+   "without_warning_signs": {
+    "n": 90,
+    "m": 249,
+    "share": 0.3614457831325301,
+    "low": 0.30429672459041235,
+    "high": 0.42280499234386515,
+    "empty": false
+   },
+   "fisher_p": 0.31984296013591873,
+   "ranges_apart": false,
+   "differs": false,
+   "direction": "fewer with signs still trading",
+   "both_empty": false
+  },
+  "signs_tell": false,
+  "both_empty": false,
+  "about": "main: N and M as defined in method.m_counts. signs_tell is the flag the page reads; it never decides it itself."
+ },
+ "api": {
+  "coingecko_calls": 127,
+  "coingecko_cap": 1500,
+  "coingecko_retries": 0,
+  "coingecko_stopped": null,
+  "by_step": {
+   "curves": 6,
+   "tokens": 10,
+   "liquidity": 1,
+   "lists2": 8,
+   "candles": 102
+  },
+  "steps": {
+   "curves": {
+    "budget": 20,
+    "calls": 6,
+    "stopped": null
+   },
+   "tokens": {
+    "budget": 30,
+    "calls": 10,
+    "stopped": null
+   },
+   "liquidity": {
+    "budget": 25,
+    "calls": 1,
+    "stopped": null
+   },
+   "lists2": {
+    "budget": 593,
+    "calls": 8,
+    "stopped": null
+   },
+   "candles": {
+    "budget": 1475,
+    "calls": 102,
+    "stopped": null
+   }
+  },
+  "rpc_calls": 10,
+  "rpc_cap": 600,
+  "rpc_stopped": null,
+  "rpc": "SOLANA_RPC_URL",
+  "minutes": 0.4
+ },
+ "tokens": [
+  {
+   "m": "MAXXib7SQAQn4ymrwhhR9qMRUcYv8BNhbQxizJn5CCk",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1850,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsXXpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 8042,
+   "v24_from": "volume_usd.h24",
+   "l": 16926,
+   "lq": "chain"
+  },
+  {
+   "m": "4wmT5vPBJ3iiFRmNhciCZ67yasiXSjzz3g9VukXrpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 6211,
+   "v24_from": "volume_usd.h24",
+   "l": 8280,
+   "lq": "chain"
+  },
+  {
+   "m": "FrBbF1ZLJkULNybjXoTm8Jv7aj9LQ7xx8SdpdA9opump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 724,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "F2xQeTCTqnczXxXQaBWAfDpUnpxn4wQHRPSqvUYJpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 17095,
+   "v24_from": "volume_usd.h24",
+   "l": 20965,
+   "lq": "chain"
+  },
+  {
+   "m": "DDmGnuvroxVrb7CSyjYcezFU8gnAfhKasg4ZZezmpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 10030,
+   "v24_from": "volume_usd.h24",
+   "l": 41259,
+   "lq": "chain"
+  },
+  {
+   "m": "B82PFKmT4aM38EUUqVoZs6sZdAfxDHHrB6DSXxCKpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1157,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "92j5cWKjdVKDC7skBw1HjvYtrTU8nMM1zKjC4dqmpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 5024,
+   "v24_from": "volume_usd.h24",
+   "l": 21953,
+   "lq": "chain"
+  },
+  {
+   "m": "34As1e1Kop9zBvu5e84kjg452Uigq8krcoGEJiWRpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 34106,
+   "v24_from": "volume_usd.h24",
+   "l": 29876,
+   "lq": "chain"
+  },
+  {
+   "m": "5wSQpQfbdSKs7amvyxa2XTzWXNyionERZWdDWykYm1At",
+   "g": "without",
+   "r": "still trading",
+   "v24": 12265,
+   "v24_from": "volume_usd.h24",
+   "l": 27164,
+   "lq": "chain"
+  },
+  {
+   "m": "HZbiEpF2oM658EpjNRRqxharz5L9Ddm8akpSH2R5pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 803,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6NkaU1hq3MqwPapru9uLyKaKGQwAZR1Uf6SHGLHQpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1859,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "PgFtGGquvnv2zEkjG2N2QPvBTBrafuExGYEqahRpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 250,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "ngwxpGYdkauMcxLFrNTKp8qBgK7JV53zVvd7F2spump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 21305,
+   "v24_from": "volume_usd.h24",
+   "l": 20793,
+   "lq": "chain"
+  },
+  {
+   "m": "Hm6oB55fQvgT5wnq5KKKqLE6sweimNTeyQvDkDNVpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 9589,
+   "v24_from": "volume_usd.h24",
+   "l": 5351,
+   "lq": "chain"
+  },
+  {
+   "m": "4xgqefa5WcdHWKXzqvM9MRJqWYGaHVEUnpUL4Vq5pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3664,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "21apr67oLeTQczkdNkeRTjMhdkWKsCy2fH3bpVqapump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1918,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "uHMWNFjUNxbPy1q43WrdbzygmJwdeh6AiQm1NKdxPAY",
+   "g": "without",
+   "r": "still trading",
+   "v24": 58888,
+   "v24_from": "volume_usd.h24",
+   "l": 24520,
+   "lq": "chain"
+  },
+  {
+   "m": "6E8hG4V3aHjgTXLR2qrXkQFri5KFZXfoxCrgjmx2pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 833,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "AURA7HMWMRn7qrDYGPaN5LcQgXcpVV16ohCEnAebpURe",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1698,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "zK42Ztz6TdFUgd1f7cULoJMduX2B91auZpFK7hvpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 170852,
+   "v24_from": "volume_usd.h24",
+   "l": 88474,
+   "lq": "chain"
+  },
+  {
+   "m": "4Ye6Y6Vaic8cyPdfW2f9PcLhXkysBtSmV84G8X7spump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3429,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "8wbxHYCKbGimALpDvNkxcvzGm1tAG4GN69Jzfejtpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4467,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "FiVRbrKNxzVotLBc8QMrhEJSK9qtF3uu5QkY3GcHpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 11018,
+   "v24_from": "volume_usd.h24",
+   "l": 5709,
+   "lq": "chain"
+  },
+  {
+   "m": "5qaP7oKUqKffwwo5DaEqDoTtsBLMpdbQTxEkCDaTpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 30087,
+   "v24_from": "volume_usd.h24",
+   "l": 52378,
+   "lq": "chain"
+  },
+  {
+   "m": "7cPKubouxwsSy4aAKHtDKUETZ6uxVZDntRuy7Cappump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 21806,
+   "v24_from": "volume_usd.h24",
+   "l": 8324,
+   "lq": "chain"
+  },
+  {
+   "m": "FTu55MyigXns96jz4nTCDDiTCjYJjyrHSceCgG9Upump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 9148,
+   "v24_from": "volume_usd.h24",
+   "l": 12077,
+   "lq": "chain"
+  },
+  {
+   "m": "D7MyAD7k3AqJpg4uxjUcmL51EDHrEsJxkjUynsxcpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 14529,
+   "v24_from": "volume_usd.h24",
+   "l": 12812,
+   "lq": "chain"
+  },
+  {
+   "m": "B8bkqfwkisTKcEQHpVZp5YeH5Wii2GWzjRiK4f7Cpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 36275,
+   "v24_from": "volume_usd.h24",
+   "l": 29504,
+   "lq": "chain"
+  },
+  {
+   "m": "27oigFPt9uXqDYkMETm1KBwwMrAvrk4XtsbKJgT9pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1181,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6EHTywfoXpDNhL4JGkeYUhiL6mumpmD7j8ByjQaXpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 15872,
+   "v24_from": "volume_usd.h24",
+   "l": 18514,
+   "lq": "chain"
+  },
+  {
+   "m": "9cmXfuC26anZtH9AUWVzpUxU1UJ7PPogYxftYTepump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 614,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "2Lw9FQA1iAwg5Wo1NTh8GTs3zmVQc7XHGBbexqZgqtWJ",
+   "g": "without",
+   "r": "still trading",
+   "v24": 10582,
+   "v24_from": "volume_usd.h24",
+   "l": 6449,
+   "lq": "chain"
+  },
+  {
+   "m": "85RhcSEMy15SNhFLmSArNm7udPKXVagVgsq4YmSopump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4004,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 12958,
+   "v24_from": "volume_usd.h24",
+   "l": 17434,
+   "lq": "chain"
+  },
+  {
+   "m": "Acgs6mb4PC7tQbDm9T4EeTfNx3ZDh5fNSjHcHZQLpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 484,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "GeGrjnLfeHs5snvTRrVZMcHjtKbceiZ5iLa2m8Uvpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 118,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "7mH4PaR9BMxAid2i1QNDBmziAwxyXBsPNKSMiWySpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1791,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "CXiFtcydRwRXhDp6YgUkzvjUvASFdbxHNRQfMCBfpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3316,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "FVzqGqRmr4UH1Fif6dewmwbJ1p4YUZCu8dcw4Efopump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 37339,
+   "v24_from": "volume_usd.h24",
+   "l": 60557,
+   "lq": "chain"
+  },
+  {
+   "m": "Bp5PCTcWrwjV9Sn87oJPCPEbqogDeXuetNaWDUT9pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1069,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6iUizCbYh4nCWBcpK7DwZpR9PFcjnrkMcS48fE5wpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 30145,
+   "v24_from": "volume_usd.h24",
+   "l": 12675,
+   "lq": "chain"
+  },
+  {
+   "m": "EBM6Qa4yJzpyS7xfJueYfMgELRJGWUeaqomWe47Jpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 91,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "HkRQ6Qcadi5yuoNpZdA1Q7yVF3r7LdEmAw1aKkSxpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 26259,
+   "v24_from": "volume_usd.h24",
+   "l": 57125,
+   "lq": "chain"
+  },
+  {
+   "m": "Euj4Mx9GemNfFb36fAXYMKBaA2S9qgnt5qptmo8CKbX6",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 565,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "A6tuVRQaWWkXoPzE7SQry3YK995tJVt4NdgduQuBpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1945,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "CUg7AzWL5p8imZVqqdjEPgRhUsXAkBMW5JxkSJ9fpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 62506,
+   "v24_from": "volume_usd.h24",
+   "l": 23653,
+   "lq": "chain"
+  },
+  {
+   "m": "7pZ5HMPTFQsLP6D8Zg6VfgjbKRycitG3H4Dq7cmBpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2608,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "D3g7TDE64JvXDQkoVnswXPEv1i28kovsDYCvBs89pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 37689,
+   "v24_from": "volume_usd.h24",
+   "l": 15489,
+   "lq": "chain"
+  },
+  {
+   "m": "6ZbWPYxFf8XyQ6dncrPAef1yz4W9nRF6rX3CYuE7pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 34891,
+   "v24_from": "volume_usd.h24",
+   "l": 9220,
+   "lq": "chain"
+  },
+  {
+   "m": "4htgg1WaAis8nui7d5PrHiou6YyNykzzA35yA53Vpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2877,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 188168,
+   "v24_from": "volume_usd.h24",
+   "l": 50593,
+   "lq": "chain"
+  },
+  {
+   "m": "8rjgC1GsBo4fwuXjq7Hy12SAFxgFxbtSJJSFBYkVpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 22110,
+   "v24_from": "volume_usd.h24",
+   "l": 32766,
+   "lq": "chain"
+  },
+  {
+   "m": "9Gu5JYt4Pas6cW4S6qtyFkDucFj6GMtpJiDC9sQbpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3652,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "4jfRNGVvZCCe98hWLPtizGxMAGrCDCVgLzdBHgM2pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 72519,
+   "v24_from": "volume_usd.h24",
+   "l": 81707,
+   "lq": "chain"
+  },
+  {
+   "m": "7ACq9bgHPCT33TWC6yaxLX5CfNQBbFachy9xKD7Spump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2525,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "DEgAkPNxz3dtMsesD2FDkNA2S6sch5YWfGUDT7R2pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4686,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "BWkSWbiyfbw1Td5hFwQn7E4B7vTjgCcF96M25aiCpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 740,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9msLfYfXBrSbrApCZAPuPMCNmPqNtEL1VPKh1AEYpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 9091,
+   "v24_from": "volume_usd.h24",
+   "l": 5718,
+   "lq": "chain"
+  },
+  {
+   "m": "8mnJZnxaNLqVwkaWWGH7dKmoEzyYzGJx5pHaCp7spump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 21212,
+   "v24_from": "volume_usd.h24",
+   "l": 12961,
+   "lq": "chain"
+  },
+  {
+   "m": "4YQ4sjcFKdBDX6oJrfUkgDeeDuR4n8mCexSFfRyzpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 10618,
+   "v24_from": "volume_usd.h24",
+   "l": 12534,
+   "lq": "chain"
+  },
+  {
+   "m": "3umHFkiMHyphCkLxtbf8Aabie8r5hxn86QeBAovTpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 48663,
+   "v24_from": "volume_usd.h24",
+   "l": 27379,
+   "lq": "chain"
+  },
+  {
+   "m": "ei5DwkdJy6ewCW4tgxmiRfoJjU3CyXJdEtL23uHpump",
+   "g": "without",
+   "r": "liquidity unknown",
+   "why": "Pump.fun curve: not the launch token's curve",
+   "v24": 9788,
+   "v24_from": "volume_usd.h24",
+   "l": 5952,
+   "lq": "unknown"
+  },
+  {
+   "m": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2347,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "EV7J2QaPXPytSkM1LD9GPRkgAbmSEr9R3kYiXBzbpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1038,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "FuKY3dk7QmpbDdQRjzbjB3G6PiCuqKNvN4dAWDpwpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2076,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "4jPVfKpDNzZ9WrVrPoDBAGPsVcu8zbkN2WUw5GiCpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 49649,
+   "v24_from": "volume_usd.h24",
+   "l": 17111,
+   "lq": "chain"
+  },
+  {
+   "m": "FryQiSLqU7NfPvpQJRiYrVuvRRW66uB4FLorrKmjpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1954,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "E4KkMBqEpJbiD8bpifZu2JXKaLorMSHYFzMZY1fmpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3031,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9WB75GUzmTT1P3bvX9WYCHaGdKdZrKiWz7LDBujLpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 13696,
+   "v24_from": "volume_usd.h24",
+   "l": 9260,
+   "lq": "chain"
+  },
+  {
+   "m": "BwgcBr42Zw5GsYQTiepwTng1pU2FRDK9oMvgj3tipump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 71950,
+   "v24_from": "volume_usd.h24",
+   "l": 28149,
+   "lq": "chain"
+  },
+  {
+   "m": "7Kn92xBncvzp8FUrmZKFnEDd7wS3iLAugr5A8vWBpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1318,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "EiQ1JvEUZCXN5kQi2UdS4CdQapidqC7MCXd5sRTPpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 13961,
+   "v24_from": "volume_usd.h24",
+   "l": 9640,
+   "lq": "chain"
+  },
+  {
+   "m": "38M2z4UCfZEkUHFzD48vhKQhFhNyRGto8pZbLjNipump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 81427,
+   "v24_from": "volume_usd.h24",
+   "l": 24912,
+   "lq": "chain"
+  },
+  {
+   "m": "E95f6TRF7Rw2GAXuzCahrz2LEhsMzrYHcHiV3N1Ppump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1372,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Cocrz7BR2xE2sgKn3VbmaTXH6HTVgCiVFWTVWmyTpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 21562,
+   "v24_from": "volume_usd.h24",
+   "l": 16139,
+   "lq": "chain"
+  },
+  {
+   "m": "EaiNiPA791st8dtYYuRKqU4M2wetyRdRzk5K2VT1pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 10788,
+   "v24_from": "volume_usd.h24",
+   "l": 7662,
+   "lq": "chain"
+  },
+  {
+   "m": "ANvsL4A6tJKAXJsPg7XVSHQA7KYmFcpW42jPuhVtpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 84145,
+   "v24_from": "volume_usd.h24",
+   "l": 122691,
+   "lq": "chain"
+  },
+  {
+   "m": "CeNmcqXsRk8aJBoApi1PA4fitm9WtxemHpaGz1wKpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6W3H5nEzuLUpTbcMrhRfMiDPCZ4QuBmZPBkeAMzypump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 12002,
+   "v24_from": "volume_usd.h24",
+   "l": 7893,
+   "lq": "chain"
+  },
+  {
+   "m": "FgiAt79m1e5w8Akk25fxQSW2Vrf5UYieeprF1NKypump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4702,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "BTbP7QckBbsEqnkynYF4BcmAz8CQAnxYsuPHbtXYpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4584,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "DVdWuNK8ncn79B6z8nCiwcNAiwyFcmBPfChgxJGTpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 14397,
+   "v24_from": "volume_usd.h24",
+   "l": 12741,
+   "lq": "chain"
+  },
+  {
+   "m": "8g7BgshVGoSQzrXRkX83K4WBYr22FhPUttETF6RJpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 47553,
+   "v24_from": "volume_usd.h24",
+   "l": 18621,
+   "lq": "chain"
+  },
+  {
+   "m": "F6zdY2XVfVtBvVaWh6CQ4q4DM6vMtkWsH1wW8qv9pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 19744,
+   "v24_from": "volume_usd.h24",
+   "l": 7870,
+   "lq": "chain"
+  },
+  {
+   "m": "FK7bc3fR8UL8uogN2u8J9yEpEbQJKR7yKsp3G8rvpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 35036,
+   "v24_from": "volume_usd.h24",
+   "l": 17688,
+   "lq": "chain"
+  },
+  {
+   "m": "5JVfKqoLSpjfBVzuxjXCzKb3RjfTSaQzsDuyPq7zpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 20657,
+   "v24_from": "volume_usd.h24",
+   "l": 38501,
+   "lq": "chain"
+  },
+  {
+   "m": "7k35PSHkzijfRN6FyCFJFCYpi2nNisnQFFCgtTj8hjXY",
+   "g": "without",
+   "r": "still trading",
+   "v24": 40366,
+   "v24_from": "volume_usd.h24",
+   "l": 46050,
+   "lq": "chain"
+  },
+  {
+   "m": "5uuSiadvZCPZtCzy78ufJD8yw1hxH2JEDp1ychUHpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 15993,
+   "v24_from": "volume_usd.h24",
+   "l": 5660,
+   "lq": "chain"
+  },
+  {
+   "m": "J9eBkCb4UtquAMQqB6duwBmR99fFSMoTnDcaMB9Wpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3944,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9TKbd3VFaMSXsEAicD9JVQWpWwAoLi4fSgWmZL2cpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 27517,
+   "v24_from": "volume_usd.h24",
+   "l": 15691,
+   "lq": "chain"
+  },
+  {
+   "m": "DYxYsFH17cSfyNyxmQjo8hgZiLrYmrkeEzC1mX6Mpump",
+   "g": "with",
+   "r": "still trading",
+   "v24": 12765,
+   "v24_from": "volume_usd.h24",
+   "l": 5483,
+   "lq": "chain"
+  },
+  {
+   "m": "6B5X3keXJ4J8LLvswa2mbqMhrRDbt85Jo88sbB6apump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 9608,
+   "v24_from": "volume_usd.h24",
+   "l": 11594,
+   "lq": "chain"
+  },
+  {
+   "m": "52a6B3qpwGN9daQBTu8kvbXQVgThuiGMJE1mmCEgpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 67090,
+   "v24_from": "volume_usd.h24",
+   "l": 34852,
+   "lq": "chain"
+  },
+  {
+   "m": "ASQAXq3M6N7WKJHdKNFUJMPfRcBCfpjR6qXFRnNjHPAY",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1330,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "EuK8wj65fyW6swEeGM6UGrXToT9VdbEwVgYtLNcJpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1965,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6T5vWx7WCWqbRb2MqtzXJ812JSeQyTKbFwpRRKHhpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 664,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Bwwc9n2mPn1k5rGv6UjAudiPPYmQpSzYevddjdmHpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 98,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "63jDWWFwp25ChLvsofbVRMprRbhiXuWoWVxrwFfypump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 29115,
+   "v24_from": "volume_usd.h24",
+   "l": 23544,
+   "lq": "chain"
+  },
+  {
+   "m": "CvXQ9qEriGgTbMWyF8L1U7oqn9ev8A49N1dzNE8cpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1586,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "8NnchH8Y6Z4ieWcqDEqF2w9531xm2oE4YwZyA2ybpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 432,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "RecRFwNXRbTuDwDnvokNv5h4hLQubaDZMJwKfshpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 27,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "CZDmgpdCRmCBFP3hmKoqZfxY2xCh1KNWGc1BJHSfpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 704,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "22xfCgu2A8mp8q7YjppsiChfHuvSJZPtSDEJbnWxpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 19923,
+   "v24_from": "volume_usd.h24",
+   "l": 11720,
+   "lq": "chain"
+  },
+  {
+   "m": "BSZzR22nTfhU3c1kd8eLCVrLoyuEqaYSkyQNSXoLpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1380,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "3r2mDAnjES2vYqVuzFqNpnejZB4FadfXtGRiMxcepump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "HSbk2kPyr4uAkEHpcYyD89MHpzNshLbijZJNdD2fpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 9857,
+   "v24_from": "volume_usd.h24",
+   "l": 14645,
+   "lq": "chain"
+  },
+  {
+   "m": "7Y2CVbnqZRvR5RUvEJ9RQ73fZEfv7ybNcysytAepump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3019,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "3gVoT2jMFisyEWMrrpZQRA4m7gsRPZgFpU7gdqrkpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 8682,
+   "v24_from": "volume_usd.h24",
+   "l": 29625,
+   "lq": "chain"
+  },
+  {
+   "m": "9PGt6yqAW8XJPeBdfMzc2zxPqQeijGgyTahpK2Bppump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 877,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "GXjSWDoMQkDEbhon9ALxz8chUUsVKg3x8V3NajjDpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 66089,
+   "v24_from": "volume_usd.h24",
+   "l": 63360,
+   "lq": "chain"
+  },
+  {
+   "m": "4HdH4EKBKCVaPD9f4TxdGhcWyhm259qKa7JHSGhMpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 84,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "GWWSMCBgq1C6KzX5Uj87Z8fhnWcWGFT2LrC1norEpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 19831,
+   "v24_from": "volume_usd.h24",
+   "l": 42907,
+   "lq": "chain"
+  },
+  {
+   "m": "71rz1BykfmpTQxQ8QEuZQvqY82uLn6rFqrqV5MkFpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4239,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "HmGQsYJyeiWrV6jABUY2Cb3bEmVxwk6LzVxCchsCpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4402,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "5jjJWZfTTaZtG74zSpiEZbMBHNM2jieHEXM2UZvapump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 21076,
+   "v24_from": "volume_usd.h24",
+   "l": 12600,
+   "lq": "chain"
+  },
+  {
+   "m": "HnRPNwcYZFhsuRg5ChqdBEUR7DLx1XrGXdYkuSBqpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1401,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "GfCYBjm53ccUbyyDUqWTQc2idTsjM1EQCPPYUiR3pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1084,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Ef762wN5dESWVoxpme57gBhJYXgL5mcsfmQLLiHcpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 8,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 825,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "5ZyZnFDerMbR9nUppZa1NktsRYEYh3Vi78RHAZiMpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 844,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "2F41kB2x33544Nr3F33bwrTtVfLDjEHquGVagjx6pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 40045,
+   "v24_from": "volume_usd.h24",
+   "l": 13352,
+   "lq": "chain"
+  },
+  {
+   "m": "HW4HPMHwUE6j45YesgvsX9sAqrSG4UBGscGx7mmupump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3347,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "sGiF6WKS7xUBPxqoqt2msBkZHpfN5ahuB7bvDHNpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "YMtRgNFSDxSrRjDDCwPmBmdijbqkKhXqhiGF9u7pump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1223,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "12HTogYMgqF9T86MctTPNiGYFKPDLE9U4AvPtm1Dpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 540,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Bq8t7KDUF6iABDCywSLRWV9JU69TjT79qb5PLqe5pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1230,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "4uA8HhXaoi9AAPa6QWWsSX9AaAsdmssLJQBfNYEXZKXZ",
+   "g": "without",
+   "r": "still trading",
+   "v24": 7519,
+   "v24_from": "volume_usd.h24",
+   "l": 12410,
+   "lq": "chain"
+  },
+  {
+   "m": "4tE4fQb2C4pFRG4H3SrfjKY3kUkEWUqN5GETbrrLpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 597,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "CMfGCUAbxAQsxJXPYJKK8cyPS91DXUXSajtmRSAfpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 25243,
+   "v24_from": "volume_usd.h24",
+   "l": 10735,
+   "lq": "chain"
+  },
+  {
+   "m": "wQbxdT7QDbpztnwR2QE4XKpCUaDv9SwQpUpvFZmpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "bVmqbm8JzGRCwpDFzFfcavwL1LJuCFU6fuwnLYopump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "7jx6yAoM1EpShvFTeS6YsVAq9Myr3LWGapQERQgHpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 5883,
+   "v24_from": "volume_usd.h24",
+   "l": 5961,
+   "lq": "chain"
+  },
+  {
+   "m": "AFkr74CHhiQ88ML4eHb6LPNfd8SLhXx9TCwSjAwzpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2002,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "ACb7gZZvc73phDQfaLxUffHcdBymyiJsGCqioFQrpump",
+   "g": "with",
+   "r": "still trading",
+   "v24": 47711,
+   "v24_from": "volume_usd.h24",
+   "l": 38013,
+   "lq": "chain"
+  },
+  {
+   "m": "SaUNS2tP83H3UbWWCfQvbWzzQU47qyt24cUufAspump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "EBwiomLkxztRzkcJEyYE4faqx7avmEAgLQR12eJQ2Muw",
+   "g": "without",
+   "r": "still trading",
+   "v24": 12795,
+   "v24_from": "volume_usd.h24",
+   "l": 5412,
+   "lq": "chain"
+  },
+  {
+   "m": "6xPgth5SLHh9sAkrxMNZn3CdkgDCfV1ukdT5KVPkpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "liquidity under the bar (read on Solana)",
+   "v24": null,
+   "l": 2411,
+   "lq": "chain"
+  },
+  {
+   "m": "daKZvBEvEvtnX5nhHjoNiuSTWQu5EFWBEJDPkZnm7or",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2360,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "3gZmTYQwXBLj9cH1DCbH6xrv2xchP7DvpwoxnLx1z3q6",
+   "g": "without",
+   "r": "still trading",
+   "v24": 13166,
+   "v24_from": "volume_usd.h24",
+   "l": 8250,
+   "lq": "chain"
+  },
+  {
+   "m": "DDLgQGL6RffzriJkvaCWSzY7FypoiHx84ZaLHqe8pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "E25hS13Q4vNntgEpP8wDdZqBLPU6HbueqMnSTjbepump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 151365,
+   "v24_from": "volume_usd.h24",
+   "l": 38430,
+   "lq": "chain"
+  },
+  {
+   "m": "24wZwCMRFeqrgt7CyBsALmFgx3LxXWKEKZwPkQjYpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "liquidity under the bar (read on Solana)",
+   "v24": null,
+   "l": 365,
+   "lq": "chain"
+  },
+  {
+   "m": "TSCGEePZnF6EDkrodQi8vwrya5xY5Vc5xAyWMqtpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "133GD7eQN2pbCvaoBkm5o5U81JHViWddtnDNKZv4pump",
+   "g": "with",
+   "r": "still trading",
+   "v24": 105470,
+   "v24_from": "volume_usd.h24",
+   "l": 707280,
+   "lq": "chain"
+  },
+  {
+   "m": "4qsoLNAv7EwPSuGMaMqU76wyVT5Be4h7Sg2AMdF7pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 21749,
+   "v24_from": "volume_usd.h24",
+   "l": 116176,
+   "lq": "chain"
+  },
+  {
+   "m": "AMubZEgELE8MxN6kgXDNemkzyXQTo6ANbsixb64npump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "2tNwen8ucVf4hXmcLkjiyd5ehQLDPkkm8x5MspbZpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 9223,
+   "v24_from": "volume_usd.h24",
+   "l": 180606,
+   "lq": "chain"
+  },
+  {
+   "m": "B3zoiVnSK5WtGDXEfQB9pLDXpT3LZzXafUsjon2Lpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 11244,
+   "v24_from": "volume_usd.h24",
+   "l": 28069,
+   "lq": "chain"
+  },
+  {
+   "m": "5Bca3oUBDCawrf5WCShW25d2jLJ6hVLXXTn9kpLspump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 122644,
+   "v24_from": "volume_usd.h24",
+   "l": 25251,
+   "lq": "chain"
+  },
+  {
+   "m": "ANsAMz6DySYCU9wa1jr4iaUjybDPEkY441BGhTWRpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3617,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 68813,
+   "v24_from": "volume_usd.h24",
+   "l": 39262,
+   "lq": "chain"
+  },
+  {
+   "m": "vnnsWdp2otPCqYc5MoZuNopN2K5Z7djQhi8CiPwpump",
+   "g": "with",
+   "r": "still trading",
+   "v24": 174281,
+   "v24_from": "volume_usd.h24",
+   "l": 354947,
+   "lq": "chain"
+  },
+  {
+   "m": "8wgwVYMZarRJrhLhhefXTmRFeZ6FmDv8oGJ477WLpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3363,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "4g7EmE4EnfiGde11HjPA3C4t8WKR4oW6VDcezP4aqhr4",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2418,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "8psfjWzZQBLa7vGpBDkYN8EnLbrG1u4GhjKKXpMDpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 203,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "54JFD3gVokTwG8RQ4UoownHtGxv9MHFpt5jwxeyngmUD",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1178,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "CraShGkiqiR58Dp6gmth7kbsxXV8D9E1myfZFenipump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1759,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "4uELySf2J2RWzPVTFFMxiqgoqeMqh6gWLhYzoaZ9pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 29,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "8GUBieQBbMSioPM8LUQRiHX681SoWWrdQFkozo6sPdbh",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 149,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6qMnD456KRrMsyvZummer4XXRLPLMi5Zv9JpAxDFpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3460,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "CR7qZaHhkUgNF5hi6is2mbNFRg5AiunGeF4NVcxdpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1249,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Debu7uyAvPXCugLVR9p8UPfhnP3iMiEw63dJJfBNpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 404,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "A6xPvC34wGDHRMs132bVf1v3SSALPEPJgT5m4sLeR8Gb",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1602,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6RGaPtSQSHCaqmU7k9sQZCVfTDqE5yyuqiJoi6tapump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 8795,
+   "v24_from": "volume_usd.h24",
+   "l": 10069,
+   "lq": "chain"
+  },
+  {
+   "m": "HuCQrRhgYHAFGzRmJdf4GgqPs2mK7ucS7fkAgQQuxY6s",
+   "g": "without",
+   "r": "liquidity unknown",
+   "why": "Pump.fun curve: not the launch token's curve",
+   "v24": 18740,
+   "v24_from": "volume_usd.h24",
+   "l": 5694,
+   "lq": "unknown"
+  },
+  {
+   "m": "xP47GrSmBB9Fiu8PRbsfw9AUTKwiGFJpY1UVi17pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "BnoQk7icWeaJ9xow3pNCX4e7L87s9A3ECnjuCqLpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 508,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "7fRsmS6PhxnPuEAmM98FLu1T6XSSKhopLETiCyCSn74x",
+   "g": "without",
+   "r": "still trading",
+   "v24": 8673,
+   "v24_from": "volume_usd.h24",
+   "l": 6342,
+   "lq": "chain"
+  },
+  {
+   "m": "AUpmNmDVaBs5LZSef978pMwLmWSDXXjcxH23cC9kpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 27414,
+   "v24_from": "volume_usd.h24",
+   "l": 15519,
+   "lq": "chain"
+  },
+  {
+   "m": "XMASVt5dN7SS9rLzCxDaGdED9BwR2c6U8V6BvsQKeG9",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1361,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "xYhVk2d5EAWrYJhrL8Aq2wjoezyozN4wZSCTNMupump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Ba1sutp3oAne2EesRNzceSBRKvTca2u2wADPSL52pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 15037,
+   "v24_from": "volume_usd.h24",
+   "l": 6076,
+   "lq": "chain"
+  },
+  {
+   "m": "bcaUjerjGaLnc49dckx3974gHocEXTVsFz28Dqwpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "DitosWZWPwMmWCQahxThPRRc75E3MGw6n4Fe45Cmpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 6246,
+   "v24_from": "volume_usd.h24",
+   "l": 7648,
+   "lq": "chain"
+  },
+  {
+   "m": "As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 16269,
+   "v24_from": "volume_usd.h24",
+   "l": 11136,
+   "lq": "chain"
+  },
+  {
+   "m": "qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 345,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "nB56adVr9j8AXnfZYeKBQHNdnHveSf5B9JbKk7Npump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "pDbo8mf7VC8s7TUd5mrZ8HqaNST36WQVxTe9ewKpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9bGVLG2wB1zPE1kynkMe5McMLgqTK17ZESr4otZRpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 339,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "EvnbdZT65P2zU1dWLrWSxiZ615y8bnkSp7YWrnVQpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 27373,
+   "v24_from": "volume_usd.h24",
+   "l": 8432,
+   "lq": "chain"
+  },
+  {
+   "m": "Gq5eW7Mog4tAizybKLjdkZqtpp4XpWbVzCNEeBuvVnxz",
+   "g": "without",
+   "r": "still trading",
+   "v24": 5392,
+   "v24_from": "volume_usd.h24",
+   "l": 6316,
+   "lq": "chain"
+  },
+  {
+   "m": "BvDo9voZGZhZ4CkLMsPwJ7tyoTfv2gTnDxzYEbnuM9Ad",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2403,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "AwrZr57FnmSq4zr2Ui6emZpw2rAQ8Jk19467q7BCpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1778,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "E34jN7HCA9HMxicogDF2pp46TxKJHRZqPDtZYJfyuzV1",
+   "g": "without",
+   "r": "still trading",
+   "v24": 32191,
+   "v24_from": "volume_usd.h24",
+   "l": 29187,
+   "lq": "chain"
+  },
+  {
+   "m": "55htpU7uyrWXurgqehH988Yq4phFZxxYbygJb5ULpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2996,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "8HeKAKqyCHXvQMZnAiV56sS3wDp5Pqi7RuYqYs4Apump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4064,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "22QLkaa8ojmW2gq681VTAAeVKPMHwk4w56CVzXCNpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 28,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 152944,
+   "v24_from": "volume_usd.h24",
+   "l": 26617,
+   "lq": "chain"
+  },
+  {
+   "m": "q3BH9HSsvJnsxnG5WvJi4Ryp2JQvZXSdekygSovpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "13qp25B4TbLcFeYY1Rs27mug1fYKDmfCqkzfj9uwpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 8,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Px5aMYj7fu4t54qCuGNav4XRcPbmuHdoFfrsHexpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "NaVP1QLZz4VpiF6L6phzLAjJ8uPjxRnU5pqZi9Npump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 14551,
+   "v24_from": "volume_usd.h24",
+   "l": 267708,
+   "lq": "chain"
+  },
+  {
+   "m": "tgEicproZD9xvLpKpLJQk8PS8FVv6n4KxhsPu9mpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "cJASFKWYo1MZ8DCh7r1YHRyu4HJ9n8VXamwWXfXpump",
+   "g": "with",
+   "r": "still trading",
+   "v24": 174434,
+   "v24_from": "volume_usd.h24",
+   "l": 362807,
+   "lq": "chain"
+  },
+  {
+   "m": "Fer4PK9mCk5qspa4iNYZDoSTBqjucrZhhVzZ3Fqrpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 5615,
+   "v24_from": "volume_usd.h24",
+   "l": 6768,
+   "lq": "chain"
+  },
+  {
+   "m": "5BCxuqaibLTBqQxUrch8FFieKqe8pdk5DPFc3P9J7Qsv",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3355,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "kQ7vLoHAyf8PMdBY92uZMdnHyioD9kHPj66hJGz9CBD",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3268,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "5MzF4oHZyG6uzyLDeXtoNb8JoTZLfVUvoFpDYPFvpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 31680,
+   "v24_from": "volume_usd.h24",
+   "l": 13237,
+   "lq": "chain"
+  },
+  {
+   "m": "SKa94xktNx5V9gd6mURuutmSf9rK41vr6MXXqLKpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Gqh43fjFihSNqXiP6okU7Z6HgQSJfV8dtTrj7mEWpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "HZaqG2tQp82rWueMWVAAvsVdHZh1GUXzbKFqBAdLpump",
+   "g": "without",
+   "r": "liquidity unknown",
+   "why": "Pump.fun curve: not the launch token's curve; program not decoded (another program)",
+   "v24": 6485,
+   "v24_from": "volume_usd.h24",
+   "l": 5706,
+   "lq": "unknown"
+  },
+  {
+   "m": "AFZ8nS744vgTPtsS37qTCipu9Dh2oGfrTrFZeJmcpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 6614,
+   "v24_from": "volume_usd.h24",
+   "l": 6068,
+   "lq": "chain"
+  },
+  {
+   "m": "kKqHGxMBJHBhaV95uATM6A8tPLff7suwi1LtS2dpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 175,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "2czA996zn3KGDrdfjvFnm7WzSv212gGSp8M5ptsRTxFH",
+   "g": "without",
+   "r": "still trading",
+   "v24": 56759,
+   "v24_from": "volume_usd.h24",
+   "l": 42351,
+   "lq": "chain"
+  },
+  {
+   "m": "7Fb2WgmR1Bv16m5ptxomcMtie68xafREpKs7AkYhqqxg",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 799,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "5PHwxowi88MhRLtHcVvCHBDaQK1uJhRzarrVC2PXn9LG",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2555,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "d18Zr64UzPzeH4eXyD86KEzvjLyz3vDiNWdm9fipump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "8YyHwFYfkrZEySzPPgYhHUTQHRK4MHvzYfuVbMrCpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1010,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "FT7wJDH92J3mtwHmpX3RViUDRKdKvLAcmVXCz9Uupump",
+   "g": "with",
+   "r": "liquidity unknown",
+   "why": "Pump.fun curve: not the launch token's curve; program not decoded (another program)",
+   "v24": 7843,
+   "v24_from": "volume_usd.h24",
+   "l": 5799,
+   "lq": "unknown"
+  },
+  {
+   "m": "9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2523,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "AUjM4bZpYBCSzsT4gLJUHfh61PJ4HnJXhCTenc15pump",
+   "g": "with",
+   "r": "still trading",
+   "v24": 7264,
+   "v24_from": "volume_usd.h24",
+   "l": 10957,
+   "lq": "chain"
+  },
+  {
+   "m": "9ebU8NAv26Sj5XpfVQc81pgfH33LizusJRYb81WYKXCh",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 215,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9AQY9ydzQwvPfU1LSTXNFaTbgcVZmPYkWPtmxeydpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9D45aLoVt6eVoRq7119kKp28Msg7AQh8E7T7VRZJpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 12,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "J3YGucjN813yWeCER9FNKZhy8yLstFhitMn8CbAgpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "liquidity under the bar (CoinGecko figure stands after a failed read)",
+   "v24": null,
+   "l": 4603,
+   "lq": "pool"
+  },
+  {
+   "m": "DLSr1v8QSCY1YGZZYYxVntV6oGQ4kLrBfauXr2Aspump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "c4fsc8CVSWvzeinVt9NVu3chLvrqm7nX4bHgTrQpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "AC5wyK4kKg4RxzaYa1jt1fgLhH7xNiHA9PJ67QJkpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 29,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH",
+   "g": "without",
+   "r": "still trading",
+   "v24": 679116,
+   "v24_from": "volume_usd.h24",
+   "l": 101334,
+   "lq": "chain"
+  },
+  {
+   "m": "GyLuCXcH18a2D44cfXZs1GUghxxbktLUnEzXTFdRpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2648,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Fp2Gh2eG6LzEdmVUhdi9abSSmW3tfMmtgJmJgcj2pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 366,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6ZyUWJmaQFAgg2RBFg1UHnSwLeY9VyvAtNgsEJixpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 521,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "H1tVfbY4VLthfbkwV4BCxDb2f7EJ2Z28F39PYmrDpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1959,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Sn8hgDXVY3K6Drd8jTQziEprh4dzUQeJtAkZLsjpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 572,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Dkbos6U52J1Qoy2qi6hH5eaZ7HRMmmxuyMupNufApump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "gDgXKDajdjSvuAUiGL7SkhHNvy3bPyNsq6Tnjbtpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9CJitU1qjFAZwgELvKWnEqv6MYvhMnvtEtbEMvDzBPKw",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4323,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "D1DrWsR5dBkYR4jd5BKFv3crsM7hcwWKDmCr6x3bpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 25374,
+   "v24_from": "volume_usd.h24",
+   "l": 5563,
+   "lq": "chain"
+  },
+  {
+   "m": "3EgUTXCDNWXLsXLUMVAm2Prcny3jUvEHFJYmWLS5pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump",
+   "g": "with",
+   "r": "still trading",
+   "v24": 100438,
+   "v24_from": "volume_usd.h24",
+   "l": 22004,
+   "lq": "chain"
+  },
+  {
+   "m": "AwkjRLtSeoJ3mjdxATSpkG2z9oW4JP9L9dheqTp2pump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1164,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6P36WAtHvsN5Ao74P99ZhUwcjtG7QJd9TrhuJpoDpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "FDb8yi6J2kwJjj6SCwNDxLAcvhUn1VSqkMAMeXnGpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "liquidity under the bar (read on Solana)",
+   "v24": null,
+   "l": 651,
+   "lq": "chain"
+  },
+  {
+   "m": "G1DebYVUStApCGbCEL4gdkecc9FWW8EVhe1omZZTpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 290,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "QX6cwd2PaPRb2hisBEptFypeGSpqib6V6piMZfQpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 520,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "rPH7j4AvsaxUFWW7t5z1r9SCzBE8X1ZmWMcb2qipump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "mFaTstfV68AdE57x4mC1ridEJhr6jK8o9VvkZpDpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "DwVLD5QQVpBbGQez53Qb4iKHq3vt9Lq51ZNSPdopump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "zGNpshXHNQDGnogd7Exp1YYMvSNvJn85gk7gvLfpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "XLUPTsojvxx6TtaEMoWbXro3i2RYd6qijkeuUG5pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 25,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "rZrkKKCCb7EV9LJp4adyrTyDuhzeobNucicwBkPpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 37,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "3mdU25EpUV8ULJakFvFdjM98GiraJWrFM8fjyUE7pump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 7498,
+   "v24_from": "volume_usd.h24",
+   "l": 40509,
+   "lq": "chain"
+  },
+  {
+   "m": "ETbrpFUqjykqjwCBbHV5uu1dKzfzABJDj3zv4cJ1iEJf",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 435,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "GkjTMB4BGMaAeNN2YWruLP3g27b6ty96wwZPqD7dYWGb",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3468,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "ki5BRf3ELmBXmZQShhBESjutNkaKMk3qCJqxnthpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 14,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "HLXa8TgMpY2Q3FCHDRHuYteAgF12H2aeSeweSr72pump",
+   "g": "with",
+   "r": "still trading",
+   "v24": 120052,
+   "v24_from": "volume_usd.h24",
+   "l": 14149,
+   "lq": "chain"
+  },
+  {
+   "m": "uJjitzKyToUHc7fzbmEMH3x9AzWtJS5fd4QoAkZpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "aJcxZYptERtfPFDUBkN25pqb7N2rzz9u4qY1Nt5pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "ERyoqXRwwTxLoK3A3Y2n5Q7VB8omxBdGoA1GUXgpump",
+   "g": "without",
+   "r": "still trading",
+   "v24": 145986,
+   "v24_from": "volume_usd.h24",
+   "l": 278881,
+   "lq": "chain"
+  },
+  {
+   "m": "JCHeY54hMRjrzfYnwLorUhpeV9MwhNarzu7H79h8pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "7EZBxiYVnrgokdgsLPHbiKyuAXAG8GuTbYQT63hpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "sYS6Wik3ioeD8jaVfo23BAKxqGnk5TtDTSoVbdkpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9CrNpJLFyfGqPpSdaHde7drhredCd1x37PXtemvrpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "5pw5jABqGauY2eM34yij1UxvX2r1HGtkqyWRuZF9pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 266,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "mEask9u974n3Ci4rk6eiNnw4JboeDHAh5GbttL4pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "5DWneVX4nvMG1fLEfaXrdkbBZi4iRW8zi4onTpM9pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2184,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "CN8tC8gLJeDR7npEh9RUx5oKZBw49rRVn51Sq2qApump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 51,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "6wwwcmBGNFRg29yPQUKy9nuZBmPKDs5dRdAyRW8Rpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "9F3cYEdZSw3BeNerZafSsDoqBoefRg5QTAPos2vjpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 4529,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "J73LinR5EWVzsbN6YmH6ERsELZjP7Eqmx93X5155pump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "EzQJWeJZ6NcnWTfAiypKx4nJW3nbDnjucvq5H4Szpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "GURDk6ek4cTUfEqwaw1dxKc2LDRUW2VyNmpz1W9Ximgn",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 319,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "3JpsrHbm6VXMLfqctxeRp65JULFVyjYXJB1Zxcq8pump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 1954,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "5MwByHK7aaQ1bXKJU7RiPKErBrUsa5FmWLbYevvkpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 60,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "BMX6L8s3TEEgEQzhHHByMJzYxpBLwbpio2mWzVzwRLQC",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Bry8GokYCtPZYSbstNXoBsHgLZTcnMaEwEDoanBRpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "E4AKbPcbSNnMcf271QFrQJfthpKYpxa1MRQj15LQpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "w8ZZv8LQiiGWFNYv2fnbrZDn6iha6DviZbDNGbapump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "5vockRXYTZZ2UamaTQzq3LgqptC7tLHzMy87vhnrpump",
+   "g": "with",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "ZBbdzK4hRKvxeXCSUVC9EJ95di4k9J7JaEZ1U1gpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "Ho83h5LBWtTHpRWyBEnr3jJGV5ofTJTKgWqn3YMRpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 2,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "63zPw33QVJCajjffFYQBUUmdMLXLHTi4XYuPuKWypump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "B2t337HPPfWpDAPkuCqBtJbdXbPYpCyiyysGn7Aapump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "BvuoUwzsAJXFpSGBamKU1Ph4R2wYxm5X9LRpxQVTpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 3,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "B4vzhX872TgMqKkAotBjE7Bsu3AAUDnFTjvjm7nUpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "C9cV3uiztAp8F6PMf9p93ZBz554t5kYt7KYYtQhpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 0,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "5dsJThUrU2gYZEfGCmsdazvFW1fFdcqNnJ3QgY1Ypump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 5,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  },
+  {
+   "m": "4iYYYBaJHHnetZZbHTkSiBTugSv1c7r9r6yoae7zpump",
+   "g": "without",
+   "r": "dropped off",
+   "why": "under the volume bar (volume_usd.h24)",
+   "v24": 323,
+   "v24_from": "volume_usd.h24",
+   "l": null
+  }
+ ]
 }
