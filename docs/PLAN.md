@@ -1568,8 +1568,8 @@ After submitting: keep the site and the data job running. Winners are announced 
 ## Open questions for you
 
 *Fixes, 12 Dec (atomiquest; words and data only, the look stays):*
-  1. [x] **The lede says who SHED is for:** "For anyone choosing a launchpad, checking a token or a wallet, or writing about how long launches last." after the current lede (the page's HTML and `LEDE`). At 1,440 x 900 the first screen still fits one window; at 1,440 x 780, 1,440 x 820 and 1,366 x 768 the timeline's dates now fall 7 to 19 px below the fold (atomiquest, 12 Dec: keep it). Zero console errors at 1,440 and 390.
-  2. [ ] **README "The page" cut to six one-line bullets** linking to METHOD, any detail METHOD lacked moved there (judge review #5, item 7).
+  1. [x] `a68d97d` **The lede says who SHED is for:** "For anyone choosing a launchpad, checking a token or a wallet, or writing about how long launches last." after the current lede (the page's HTML and `LEDE`). At 1,440 x 900 the first screen still fits one window; at 1,440 x 780, 1,440 x 820 and 1,366 x 768 the timeline's dates now fall 7 to 19 px below the fold (atomiquest, 12 Dec: keep it). Zero console errors at 1,440 and 390.
+  2. [x] **README "The page" cut to six one-line bullets** (the scene, the period picker, the launchpad rows, the wallet or token check, the cards, How we count, with "What SHED found" named in the last), each linking to METHOD (judge review #5, item 7). METHOD's "What you can do" already had every detail but one: its "Read how it's counted" still listed the fourteen folds from before design edit 106; it now gives "In short" and the six folds.
   3. [ ] **README screenshots retaken** from the latest snapshot (`node scripts/capture.mjs`), captions dated.
   4. [ ] **Judge review #6**, live site, report only.
 
