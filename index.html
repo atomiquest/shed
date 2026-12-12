@@ -5816,10 +5816,11 @@ function censusLine(c){
  // "about": two significant figures, in millions from a million up
  const about=n=>{if(n>=1e6)return `${Math.round(n/1e5)/10}${S}million`;const q=10**Math.max(0,Math.floor(Math.log10(n))-1);return fmt(Math.round(n/q)*q)};
  const usd=v=>`$${fmt(v)}`,pct=(String(L.interval||'').match(/(\d+(?:\.\d+)?)%/)||[])[1],ns=L.sample&&ok(L.sample.size)?L.sample.size:null;
-  // design edit 104: the head count as a patch of about N/m scales (one per launch, the one survivor among them red)
+  // design edit 104: the head count as a patch of about N/m scales; since judge review #6 (atomiquest, 12 Dec) no red scale among
+  // them, as one red in N/m drew the "1 in N" rate the words say this isn't: the patch is just the crowd
   {const rq=h.m?h.n_high/h.m:null,one=rq==null?null:rq<100?Math.round(rq):+rq.toPrecision(2);
    findSet(1,`tokens launched on Pump.fun from ${day(from)} to ${day(cut)}. ${day(at)===day(cut)?'That day':`On ${day(at)}`}, ${h.m?`at least ${fmt(h.m)} of them still traded`:'none of them was found still trading'}.`,
-    ["A head count across every age, not a survival rate: launches counted on Solana, survivors from CoinGecko's lists."],about(h.n),one?{n:one,red:1,rest:'dark'}:null)}
+    ["A head count across every age, not a survival rate: launches counted on Solana, survivors from CoinGecko's lists."],about(h.n),one?{n:one,red:0,rest:'dark',label:`A crowd of scales for the ${about(h.n)} launches; no rate drawn`}:null)}
  // How we count, "Warning signs" (design edit 106): the recheck, until its result (recheckLine) replaces the sentence
  {const sp=$('#hwrc');if(sp&&h.m){sp.textContent=` A recheck due from ${dayOf(cut+7*DAYMS)} judges the ${fmt(h.m)} Pump.fun launches still trading on ${dayOf(cut)} again: did the signs tell who lasted?`;sp.hidden=false}}
  findSync()}
@@ -5836,7 +5837,7 @@ function findSet(i,s,n=[],fig='',pat=null){const box=$('#f'+i);box.hidden=!s;if(
 const FPAT={};
 function findPatch(cv,p,id){if(!cv)return;const out=p&&p.out||0;if(!p||!(p.n>0)||p.n>8000||!(p.red>=0&&p.red+out<=p.n)){cv.hidden=true;cv.setAttribute('aria-label','');return}
  // (data-analyst, 8 Dec: say what a scale is, where it is one launch; the census patch is a ratio, not one scale per launch)
- cv.hidden=false;cv.setAttribute('aria-label',`${fmt(p.n)} ${p.n===1?'scale':'scales'}${p.per?', one per launch':''}, ${p.red?fmt(p.red):'none'} red${out?`, ${fmt(out)} outlined (not checked)`:''}`);
+ cv.hidden=false;cv.setAttribute('aria-label',p.label||`${fmt(p.n)} ${p.n===1?'scale':'scales'}${p.per?', one per launch':''}, ${p.red?fmt(p.red):'none'} red${out?`, ${fmt(out)} outlined (not checked)`:''}`);
  const key=[p.n,p.red,p.rest,out].join('|');if(FPAT[id]===key)return;FPAT[id]=key;
  const W=500,H=150,pad=6,z=Math.min(2,Math.max(1,Math.round(devicePixelRatio||1))),c=cv.getContext('2d',{willReadFrequently:true}),S3=Math.sqrt(3);
  cv.width=W*z;cv.height=H*z;c.setTransform(z,0,0,z,0,0);c.clearRect(0,0,W,H);
@@ -5871,8 +5872,10 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
    n=[`Looser: $${fmt(r.liquidity_usd)} of liquidity and $${fmt(r.volume_24h_usd)} traded; SHED's: ${same?`$${fmt(b.liquidity_usd)} of each`:`$${fmt(b.liquidity_usd)} of liquidity and $${fmt(b.volume_24h_usd)} traded`}, liquidity read on Solana.`];
    // design edit 104: the looser rule's count as scales, SHED's among them in red (only where every one SHED counts the looser rule
    // counts too: rule_b_not_looser 0)
-   if(x.rule_b_not_looser===0&&M<=L){fig=`${fmt(M)}, not ${fmt(L)}`;
-    s=`of the ${fmt(m)} launches SHED followed ${days===7?'last week':days!=null?`in the last ${fmt(days)} days`:`since ${dayOf(Date.parse(x.window.from))}`} ${M===1?'is':'are'} still trading by SHED's rule. A looser rule would count ${fmt(L)}.`;
+   // (atomiquest, 12 Dec: "7, not 307" read as a riddle; the figure now says what the patch shows, SHED's count among the looser
+   // rule's, in the same "N of M" form as the 24-hour finding)
+   if(x.rule_b_not_looser===0&&M<=L){fig=M?`${fmt(M)} of ${fmt(L)}`:`None of ${fmt(L)}`;
+    s=`launches still trading by a looser rule also ${M===1?'passes':'pass'} SHED's stricter one. SHED followed ${fmt(m)} launches ${days===7?'last week':days!=null?`in the last ${fmt(days)} days`:`since ${dayOf(Date.parse(x.window.from))}`}.`;
     n=[`Looser: $${fmt(r.liquidity_usd)} in the pool by CoinGecko's figure and $${fmt(r.volume_24h_usd)} traded in a day. SHED: ${same?`$${fmt(b.liquidity_usd)} of each`:`$${fmt(b.liquidity_usd)} in the pool and $${fmt(b.volume_24h_usd)} traded`}, the pool read on Solana.`];
     pat={n:L,red:M,rest:'outline',per:true}}}
   findSet(3,s,n,fig,pat)}
