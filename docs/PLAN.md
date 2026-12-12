@@ -1569,8 +1569,8 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 *Fixes, 12 Dec (atomiquest; words and data only, the look stays):*
   1. [x] `a68d97d` **The lede says who SHED is for:** "For anyone choosing a launchpad, checking a token or a wallet, or writing about how long launches last." after the current lede (the page's HTML and `LEDE`). At 1,440 x 900 the first screen still fits one window; at 1,440 x 780, 1,440 x 820 and 1,366 x 768 the timeline's dates now fall 7 to 19 px below the fold (atomiquest, 12 Dec: keep it). Zero console errors at 1,440 and 390.
-  2. [x] **README "The page" cut to six one-line bullets** (the scene, the period picker, the launchpad rows, the wallet or token check, the cards, How we count, with "What SHED found" named in the last), each linking to METHOD (judge review #5, item 7). METHOD's "What you can do" already had every detail but one: its "Read how it's counted" still listed the fourteen folds from before design edit 106; it now gives "In short" and the six folds.
-  3. [ ] **README screenshots retaken** from the latest snapshot (`node scripts/capture.mjs`), captions dated.
+  2. [x] `1d4841d` **README "The page" cut to six one-line bullets** (the scene, the period picker, the launchpad rows, the wallet or token check, the cards, How we count, with "What SHED found" named in the last), each linking to METHOD (judge review #5, item 7). METHOD's "What you can do" already had every detail but one: its "Read how it's counted" still listed the fourteen folds from before design edit 106; it now gives "In short" and the six folds.
+  3. [x] **README screenshots retaken** from the live site at the 12 Dec, 09:32 UTC snapshot (`node scripts/capture.mjs --only readme,gif`, as on 9 Dec; the GIF scaled to 600 px wide as then), captions dated; METHOD's "The screenshots", still describing the 5 Dec placeholders, rewritten. No page errors in the capture run.
   4. [ ] **Judge review #6**, live site, report only.
 
 *Judge review #5, 10 Dec (live site at 1,440 and 390, motion on and reduced; repo at `abe51d4`; page figures from the 9 Dec, 23:05 UTC snapshot). Report only: nothing changed.*

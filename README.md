@@ -74,19 +74,19 @@ The whole method, every caveat and every count: [docs/METHOD.md](docs/METHOD.md)
 
 ## Screenshots
 
-From the live site, the 8 Dec 2026, 22:33 UTC snapshot, the classic gecko (`node scripts/capture.mjs`).
+From the live site, the 12 Dec 2026, 09:32 UTC snapshot, the classic gecko (`node scripts/capture.mjs`, retaken 12 Dec).
 
 ![The first screen at the end of the playback, 1,440 px wide: the tagline, the counts for last week (launches followed, dropped off, too young to tell, still trading) on the left; the gecko with red marks on its back, its pale tail, dropped tail ends and the GeckoTerminal lockup on the right](docs/screenshots/end-1440.png)
 
-*The end of the playback, 1,440 px wide.*
+*The end of the playback, 1,440 px wide (12 Dec 2026, 09:32 UTC).*
 
 ![A tail end full of dead tokens breaking off and falling to the foot of the tree, in the "Last day" playback](docs/screenshots/tail-end.gif)
 
-*A tail end breaks off ("Last day", 4 seconds).*
+*A tail end breaks off ("Last day", 4 seconds; 12 Dec 2026, 09:32 UTC).*
 
 ![A token card for a launch that dropped off, with its 4-hour volume chart and the GeckoTerminal lockup](docs/screenshots/token-card.png)
 
-*A token card, as "Save image" gives it.*
+*A token card, as "Save image" gives it (12 Dec 2026, 09:32 UTC).*
 
 ![The sample wallet's card: its gecko, its name, its counts and "Sample data, not real figures"](docs/screenshots/sample-wallet.png)
 

@@ -170,7 +170,7 @@ SHED describes what happened to launches. It doesn't tell anyone to buy, sell or
 
 ## The screenshots
 
-The four screenshots are in the [README](../README.md#screenshots). They are placeholders, to retake after the final look: the page has changed since (the findings screenshot is from 5 Dec, before the findings changed). All four come from the same data snapshot (5 Dec 2026, 07:42 UTC), taken by `node scripts/screenshots.mjs`, which takes them again from the current one. It opens the page with reduced motion, so the page starts on the end of the playback. The figures in them are that snapshot's; the live page has newer ones.
+The four screenshots are in the [README](../README.md#screenshots): the end of the playback at 1,440 px wide, a tail end breaking off (a GIF of the "Last day" playback, scaled to 600 px wide), a token card and the sample wallet's card. All four come from the live site and the same data snapshot (12 Dec 2026, 09:32 UTC), taken on 12 Dec by `node scripts/capture.mjs --only readme,gif` with the classic gecko. It opens the page with reduced motion for the stills, so the page starts on the end of the playback, and steps the page's own clock for the GIF. The figures in them are that snapshot's; the live page has newer ones. The sample wallet's tokens are made up and change on every load, and its card says so.
 
 ## Running it: the details
 
