@@ -4762,7 +4762,7 @@ const lpWin=()=>({k:'all',pd:null,list:ALL,days:WD0});
 // the caption above the row (design edit 85): the window, and what a tap does; set from the first layout, so the row's height is too
 // design edit 105 (atomiquest, 8 Dec): the intro says what the geckos show and what a tap does; no caption row over them
 function lpCap(){const el=$('#ptext');if(!el)return;const w=SS30&&SS30.window,ru=SS30&&SS30.rules,ok=w&&ru&&ru.volume_24h_usd>0&&octWhen()&&LP.some(l=>octEst(l.id)),
-  tap=MODE==='wallet'?'Tap a gecko to light its launches on the gecko above.':`Tap a gecko to watch its launches since ${dayOf(T00).replace(' ','\u00a0')} shed.`;
+  tap=MODE==='wallet'?'Tap a gecko to light its launches on the gecko above.':`Tap a gecko to watch it shed its launches since ${dayOf(T00).replace(' ','\u00a0')}.`;
  // design edit 115 (data-analyst: October was judged by trading alone, so not "still trading", SHED's label with its liquidity test)
  if(ok){const d1=dayOf(w.from),d2=dayOf(Date.parse(w.to)-1),sp=(d1.split(' ')[1]===d2.split(' ')[1]?`${d1.split(' ')[0]} to ${d2}`:`${d1} to ${d2}`).replace(/ (\S+)$/,'\u00a0$1');
   el.textContent=`Each launchpad as its own gecko: how many of one week's launches (${sp}) still had $${fmt(ru.volume_24h_usd)} a day of trading a week later. ${tap}`;return}
@@ -5740,8 +5740,9 @@ function monthView(){
    b=same?(hi.k?`${pc(hi.k/hi.n)}%`:`under ${up(hi.ci95[1]).toFixed(1)}%`):`${pc(lo.k/lo.n)}–${pc(hi.k/hi.n)}%`;
   return `<td data-h="${h}"><b>${b}</b><small>${ks} of ${ns}</small><small>${rng(lo.ci95[0],hi.ci95[1])}</small></td>`};
  $('#mrows').innerHTML=ids.map(id=>{const r=L[id],l=LPM[id],nm=id==='raydium-launchlab'?'Raydium LaunchLab (outside Bonk.fun and StonkFun)':l?l.name:id,bits=[];
-  // design edit 105: "1,000 of about 308,000 that week", "All 444 that week"
-  bits.push(r.census&&r.sampled===r.estimated_period_total?`All ${fmt(r.sampled)} that week`:`${fmt(r.sampled)} of ${r.census?'':'about '}${fmt(r.census?r.estimated_period_total:about(r.estimated_period_total))}${r.other_dex?` on the ${nm} program`:''} that week`);
+  // design edit 105: "1,000 of about 308,000 that week", "All 444 that week"; where apps CoinGecko lists on their own are left out, their own total too, the one
+  // under the gecko (atomiquest, 12 Dec: "about 19,000" here and "about 18,000" there read as a mismatch)
+  bits.push(r.census&&r.sampled===r.estimated_period_total?`All ${fmt(r.sampled)} that week`:`${fmt(r.sampled)} of ${r.census?'':'about '}${fmt(r.census?r.estimated_period_total:about(r.estimated_period_total))}${r.other_dex?` on the ${nm} program`:''} that week${r.other_dex&&octEst(id)?` (${octTot(octEst(id))} without apps CoinGecko lists on their own${id==='meteora-dbc'?', such as Bags':''})`:''}`);
   return `<tr${r.fit_for_page?'':' class="unfit"'}><th scope="row"><b>${nm}</b>${bits.map(b=>`<small>${b}</small>`).join('')}</th>${cell(r,'1')}${cell(r,'7')}${cell(r,'30')}</tr>`}).join('');
  // the line under the table, from this tab's own rows (8 Dec, judge review #4, pick 5): the first tab's test (beatPairs), each
  // share at both ends (CoinGecko's unfound launches left out, and counted as dropped off), the ranges as the cells show them;
@@ -5761,7 +5762,7 @@ function monthView(){
    if(ws.length===1&&!lead.includes(false)){const w0=pn(ws[0]),others=ids.map(pn).filter(x=>x!==w0),
      parts=lead.map((v,i)=>{if(!v)return null;const beat=new Set(cols[i].win.map(p=>p[1])),miss=others.filter(x=>!beat.has(x));
       return {when:cols[i].when.replace(/ later$/,''),who:miss.length?`all but ${lst(miss)}`:'every other launchpad'}}).filter(Boolean);
-    el.textContent=`${nm2(ws[0])} lasted longest: ${parts.map((p,i)=>`after ${p.when} ${i?'of':'clearly ahead of'} ${p.who}`).join(', ')}.${none.length?` After ${lst(none)}, no launchpad clearly beat another.`:''}`}
+    el.textContent=`${nm2(ws[0])} lasted longest: ${parts.map((p,i)=>`after ${p.when}, ${i?'ahead of':'clearly ahead of'} ${p.who}`).join('; ')}.${none.length?` After ${lst(none)}, no launchpad clearly beat another.`:''}`}
    else el.textContent=ovlSay(cols,order,'Judged by trading alone')}MPAIRS=el.hidden?null:cols.map(c=>c.pairs);
   /* design edit 120 (atomiquest, 8 Dec; storyteller's words, data-analyst's check): the per-launch finding, under the geckos (#poct),
      from this table's week column and the same test as #movl (beatPairs; the leader is the top share with every clear pair won).
