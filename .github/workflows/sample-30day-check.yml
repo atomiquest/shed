@@ -1,0 +1,61 @@
+name: 30-day check, a second week (Pump.fun)
+# One-off check (docs/PLAN.md, "30-day check, a second week", 12 Dec; atomiquest asked for it): does the October week's
+# 30-day figure hold in another week? Draws a seeded random sample of Pump.fun creations from a past week (default 5 to
+# 12 Nov, each at least 30 days old on 12 Dec) from Solana mainnet and judges it with CoinGecko by address, with the same
+# script and rule as the October sample (scripts/sample-30day.mjs). No calibration round: the listing method is the one
+# the October rounds already checked.
+#
+# It writes data/sample-30day-nov.json only. Nothing on the page reads that file, and it never touches the October files
+# (data/sample-30day.json, data/sample-30day-summary.json). SOLANA_RPC_URL is deliberately not passed: Pump.fun is
+# listed through Solana's public RPC, so the run spends none of the keyed plan's credits that the site's own reads use.
+on:
+  workflow_dispatch:
+    inputs:
+      window:
+        description: 'the week, from/to in ISO time (UTC, Z), ending at least 30 days ago'
+        type: string
+        default: '2026-11-05T00:00:00Z/2026-11-12T00:00:00Z'
+      seed:
+        description: 'seed for the random draw'
+        type: string
+        default: 'shed-30day-2026-11-05'
+permissions:
+  contents: write
+concurrency:
+  group: sample-30day
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The inputs reach the shell as environment variables (never written into the script text) and are checked against
+      # strict patterns before use. Only the CoinGecko key is passed, as an environment variable; the script never prints it.
+      - name: Draw and judge a second week of Pump.fun launches
+        run: |
+          set -euo pipefail
+          [[ "$WINDOW" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z/[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$ ]] || { echo "window: from/to in ISO time (UTC, Z)"; exit 1; }
+          [[ "$SEED" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || { echo "seed: letters, digits, dots, dashes"; exit 1; }
+          TO="${WINDOW#*/}"
+          [ $(( $(date -u +%s) - $(date -u -d "$TO" +%s) )) -ge $(( 30 * 86400 )) ] || { echo "window: must end at least 30 days ago"; exit 1; }
+          node scripts/sample-30day.mjs --launchpads pump-fun --window "$WINDOW" --seed "$SEED" --no-calibration --out data/sample-30day-nov.json --max-minutes 280
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          WINDOW: ${{ inputs.window }}
+          SEED: ${{ inputs.seed }}
+      # Runs even if the script failed after writing its listing, so the partial file can be read. Commits that file only.
+      - name: Commit the check
+        if: always()
+        run: |
+          [ -f data/sample-30day-nov.json ] || exit 0
+          git config user.name "shed-bot"
+          git config user.email "shed-bot@users.noreply.github.com"
+          git add data/sample-30day-nov.json
+          git diff --cached --quiet && exit 0
+          git commit -m "30-day check: a second week of Pump.fun launches (data/sample-30day-nov.json; not on the page)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          exit 1
