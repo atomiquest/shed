@@ -414,7 +414,9 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .mtab td b{display:block;font:600 20px/1.2 Anybody,sans-serif;font-variant-numeric:tabular-nums}
 .mtab tr.unfit td b,.mtab tr.unfit th b{color:var(--mute)}
 .month>p.ovl{margin:14px 0 10px;color:var(--ink)}.month>p.msrc{max-width:none}.month>p.note{max-width:90ch;font-size:13px}.msrc{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin:8px 0 0;font-size:13px;color:var(--mute)}
-@media(max-width:640px){.mtab thead tr,.mtab tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}.mtab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mtab td::before{content:attr(data-h);display:block;font-size:13px;color:var(--hint)}.mtab tbody th{grid-column:1/-1;width:auto;padding-bottom:2px}.mtab tbody td{border-top:0;padding-top:2px;padding-right:0}.mtab td::before{white-space:nowrap}.mtab td b{font-size:18px}}
+/* phones (atomiquest, 12 Dec): the launchpad's name and its week's count span the row above its three figures; How we count's
+   desktop width (30%) no longer squeezes them into a narrow column */
+@media(max-width:640px){.mtab thead tr,.mtab tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}.mtab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mtab td::before{content:attr(data-h);display:block;font-size:13px;color:var(--hint)}.mtab tbody th,.how .mtab tbody th{grid-column:1/-1;width:auto;padding-bottom:2px}.mtab tbody td{border-top:0;padding-top:2px;padding-right:0}.mtab td::before{white-space:nowrap}.mtab td b{font-size:18px}}
 .foot{max-width:1400px;margin:0 auto;padding-top:clamp(28px,3vw,40px);padding-bottom:clamp(28px,3vw,48px);border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 .foot a{color:var(--skin2);display:inline-flex;align-items:center;min-height:44px}
 dialog{width:min(820px,94vw);padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--deep);color:var(--ink)}
