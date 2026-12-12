@@ -52,4 +52,11 @@ Thanks for the onchain endpoints: megafilter made a fair sample of new launches 
 
 ## Anything else?
 
+**What SHED found** (from the snapshot of 12 Dec 2026, 09:32 UTC, unless a line gives its own dates; the live page refreshes about four times a day):
+
+- **Most day-one survivors had under $5,000 in their pools.** Of 146 launches that kept trading for a day, from 7,245 picked at random, 21 still had $5,000 in their pools at the 24-hour mark, read on Solana by SHED; 122 were read under it by then and 3 couldn't be checked.
+- **The bar decides who counts as alive.** Of the 3,912 launches SHED followed from 5 to 12 Dec, 7 were still trading by SHED's rule at the snapshot; a looser rule ($1,000 in the pool, $100 traded) would count 307, most of the rest trading under $5,000 a day.
+- **SHED's warning signs didn't tell who lasted.** Of the Pump.fun launches still trading on 4 Dec, 8 of 30 with signs and 90 of 246 without still traded on 11 Dec (Fisher's exact test, p = 0.32).
+- **One launchpad stood out in October; recent launches are too few to tell.** Judged by trading alone, about 2 in 100 Raydium LaunchLab launches outside Bonk.fun and StonkFun from 25 to 31 Oct lasted a week, against about 2 in 1,000 on Pump.fun (not clearly apart from Bonk.fun); by SHED's stricter rule, 3 of 4,341 launches since 26 Nov lasted a week, too few to tell the launchpads apart.
+
 The whole method, every caveat and every count is in `docs/METHOD.md`, with dated runs behind the figures: the Pump.fun census (4 Dec, "All of Pump.fun"), the October sample listed from Solana and its calibration rounds against the launches SHED follows from birth (2 and 8 Dec, "October, a month later"; all five launchpads passed, a check that at these sizes rules out only a large difference), and the dead-pool test (2 Dec, "Following launches from birth"). The code is public, and a judge can run the page from the README without a key. SHED describes what happened to launches; it never tells anyone to buy, sell or hold.
