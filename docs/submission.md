@@ -55,7 +55,7 @@ Thanks for the onchain endpoints: megafilter made a fair sample of new launches 
 **What SHED found** (from the snapshot of 12 Dec 2026, 09:32 UTC, unless a line gives its own dates; the live page refreshes about four times a day):
 
 - **Most day-one survivors had under $5,000 in their pools.** Of 146 launches that kept trading for a day, from 7,245 picked at random, 21 still had $5,000 in their pools at the 24-hour mark, read on Solana by SHED; 122 were read under it by then and 3 couldn't be checked.
-- **The bar decides who counts as alive.** Of the 3,912 launches SHED followed from 5 to 12 Dec, 7 were still trading by SHED's rule at the snapshot; a looser rule ($1,000 in the pool, $100 traded) would count 307, most of the rest trading under $5,000 a day.
+- **The rule decides who counts as alive.** Of the 3,912 launches SHED followed from 5 to 12 Dec, a loose rule ($1,000 in the pool by CoinGecko's figure, $100 traded in a day) would count 307 still trading at the snapshot. SHED's rule ($5,000 of each, with the pool read on Solana) counts 7. Most of the difference traded under $5,000 a day.
 - **SHED's warning signs didn't tell who lasted.** Of the Pump.fun launches still trading on 4 Dec, 8 of 30 with signs and 90 of 246 without still traded on 11 Dec (Fisher's exact test, p = 0.32).
 - **One launchpad stood out in October; recent launches are too few to tell.** Judged by trading alone, about 2 in 100 Raydium LaunchLab launches outside Bonk.fun and StonkFun from 25 to 31 Oct lasted a week, against about 2 in 1,000 on Pump.fun (not clearly apart from Bonk.fun); by SHED's stricter rule, 3 of 4,341 launches since 26 Nov lasted a week, too few to tell the launchpads apart.
 
