@@ -1570,8 +1570,32 @@ After submitting: keep the site and the data job running. Winners are announced 
 *Fixes, 12 Dec (atomiquest; words and data only, the look stays):*
   1. [x] `a68d97d` **The lede says who SHED is for:** "For anyone choosing a launchpad, checking a token or a wallet, or writing about how long launches last." after the current lede (the page's HTML and `LEDE`). At 1,440 x 900 the first screen still fits one window; at 1,440 x 780, 1,440 x 820 and 1,366 x 768 the timeline's dates now fall 7 to 19 px below the fold (atomiquest, 12 Dec: keep it). Zero console errors at 1,440 and 390.
   2. [x] `1d4841d` **README "The page" cut to six one-line bullets** (the scene, the period picker, the launchpad rows, the wallet or token check, the cards, How we count, with "What SHED found" named in the last), each linking to METHOD (judge review #5, item 7). METHOD's "What you can do" already had every detail but one: its "Read how it's counted" still listed the fourteen folds from before design edit 106; it now gives "In short" and the six folds.
-  3. [x] **README screenshots retaken** from the live site at the 12 Dec, 09:32 UTC snapshot (`node scripts/capture.mjs --only readme,gif`, as on 9 Dec; the GIF scaled to 600 px wide as then), captions dated; METHOD's "The screenshots", still describing the 5 Dec placeholders, rewritten. No page errors in the capture run.
-  4. [ ] **Judge review #6**, live site, report only.
+  3. [x] `d9a6834` **README screenshots retaken** from the live site at the 12 Dec, 09:32 UTC snapshot (`node scripts/capture.mjs --only readme,gif`, as on 9 Dec; the GIF scaled to 600 px wide as then), captions dated; METHOD's "The screenshots", still describing the 5 Dec placeholders, rewritten. No page errors in the capture run.
+  4. [x] **Judge review #6**, live site, report only: below.
+
+*Judge review #6, 12 Dec (live site at 1,440 and 390, motion on and reduced; repo at `d9a6834` and a fresh clone; page figures from the 12 Dec, 09:32 UTC snapshot). Report only: nothing changed.*
+
+*Scores:* usefulness 7 (was 6), CoinGecko data 8 (was 8), execution 9 (was 8), Solana 8 (was 8), design and demo 8 (was 8), track lens 8 (was 8).
+  - **Usefulness 7.** Up: the lede and the README now say who SHED is for, and "a token" gives a live verdict in one click. Held: little reason to come back next week, and the followed sample can't yet tell the launchpads apart ("too few lasted to tell the launchpads apart"), so the launchpad comparison rests on one October week.
+  - **CoinGecko data 8.** Unchanged and used well. Every figure quoted matches its file: the numbers block, "7, not 307" and "3 of 4,341" in the snapshot; October's per-launchpad counts in the 30-day summary; "1.4 million" and "280" in the census; 8 of 30 and 90 of 246 in the recheck.
+  - **Execution 9.** Up: #5's drift is fixed (the demo docs describe the posted cut; CLAUDE.md's sample-card rule matches the code). A fresh clone run as the README says shows the live counts; `npm test` passes; zero console errors live in all four runs. Not 10: METHOD's "Liquidity at the 24-hour mark, counted" gives undated figures that disagree with the page.
+  - **Solana 8.** Unchanged: pool reserves now and at the 24-hour mark, mint and Token-2022 authorities, creation transactions, a read-only wallet, a token-or-wallet lookup. No Actions, Blinks or transactions.
+  - **Design and demo 8.** The repo tells one demo story and the README captures come from one snapshot; the look is unchanged. Held because the video can't be watched from the review's network.
+  - **Track lens 8.** Gains: no ratio in the census sentence, one name for LaunchLab, the recheck's honest null result, "21 of 146" recomputed from the snapshot. Not 9: the census patch still draws about 5,000 scales with one red, the ratio the words dropped, above "not a survival rate".
+
+*Demo:* judged from the README and `docs/demo.md` only (x.com is blocked from the review's network); no claim about what the video shows.
+
+*Disqualifiers and requirements: none.* Keys: none in 1,158 commits (a words-only placeholder and a test fixture only). Sample data labelled everywhere. Original working build. README sections, `.env.example`, four screenshots from one snapshot, the two page credits, lockups on real-data cards and none on made-up ones, the lockup file unmodified, no implied partnership, built from 1 Dec: all pass. Demo linked as 1:07, not verified.
+
+*Fixes (allowed now), ranked:*
+  1. **The census patch still draws "1 in 5,000"** above "not a survival rate": drop it or reduce it to the head count. Changes how the section looks, so atomiquest's call. Track lens.
+  2. **Date or update METHOD's "Liquidity at the 24-hour mark, counted":** its 106 / 14 and "14 of the 5,098" have no date and differ from the page's 21 of 146; give their snapshot, as "Under a looser rule" does. Execution.
+  3. **Remove or retake `docs/screenshots/findings-1440.png`:** not embedded, from 8 Dec, with the dropped ratio and old counts. Execution (minor).
+
+*Changes (not allowed now), ranked:*
+  1. A Solana Action or Blink for the token check. Solana.
+  2. A reason to return: watch a token or wallet, or a weekly per-launchpad line once the sample can separate them. Usefulness.
+  3. Keep the timeline's dates on the first screen of laptop windows under about 850 px tall (known, accepted 12 Dec), and a wider page on very large screens.
 
 *Judge review #5, 10 Dec (live site at 1,440 and 390, motion on and reduced; repo at `abe51d4`; page figures from the 9 Dec, 23:05 UTC snapshot). Report only: nothing changed.*
 
