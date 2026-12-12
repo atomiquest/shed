@@ -1567,6 +1567,12 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 ## Open questions for you
 
+*Fixes, 12 Dec (atomiquest; words and data only, the look stays):*
+  1. [x] **The lede says who SHED is for:** "For anyone choosing a launchpad, checking a token or a wallet, or writing about how long launches last." after the current lede (the page's HTML and `LEDE`). At 1,440 x 900 the first screen still fits one window; at 1,440 x 780, 1,440 x 820 and 1,366 x 768 the timeline's dates now fall 7 to 19 px below the fold (atomiquest, 12 Dec: keep it). Zero console errors at 1,440 and 390.
+  2. [ ] **README "The page" cut to six one-line bullets** linking to METHOD, any detail METHOD lacked moved there (judge review #5, item 7).
+  3. [ ] **README screenshots retaken** from the latest snapshot (`node scripts/capture.mjs`), captions dated.
+  4. [ ] **Judge review #6**, live site, report only.
+
 *Judge review #5, 10 Dec (live site at 1,440 and 390, motion on and reduced; repo at `abe51d4`; page figures from the 9 Dec, 23:05 UTC snapshot). Report only: nothing changed.*
 
 *Scores:* usefulness 6 (was 6), CoinGecko data 8 (was 8), execution 8 (was 8), Solana 8 (was 8), design and demo 8 (was 7), track lens 8 (was 7).
