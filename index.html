@@ -5799,12 +5799,13 @@ function recheckLine(c,r){
  if(!grp(W)||!grp(O)||W.at_cut!==ch.m_with_warning_signs||W.at_cut+O.at_cut!==ch.m||!r.census||r.census.checked_at!==ch.checked_at)return;
  const at=Date.parse(h.checked_at),p=h.fisher_p,lv=h.level;if(Number.isNaN(at)||!Number.isFinite(p)||!(lv>0&&lv<1))return;
  const d0=dayOf(ch.checked_at),d1=dayOf(at),tell=h.signs_tell===true,sw=W.n/W.m,so=O.n/O.m;if(tell&&sw===so)return;
+ // the card's line ties the recheck to the census count above it (atomiquest, 12 Dec: "those 280", and how much later)
+ const gap=Math.round((at-Date.parse(ch.checked_at))/DAYMS),later=gap===7?'A week later':`${fmt(gap)} days later`;
  const of=x=>x.n===0?`none of ${fmt(x.m)}`:x.n===x.m?`all ${fmt(x.m)}`:`${fmt(x.n)} of ${fmt(x.m)}`,
   rng=x=>{const lo=Math.floor(x.low*1000+1e-9)/10,hi=Math.ceil(x.high*1000-1e-9)/10;return lo===0?`up to ${hi.toFixed(1)}%`:`${lo.toFixed(1)}–${hi.toFixed(1)}%`},
   pv=p<.001?'under 0.001':`= ${p>=.995?'1':p.toFixed(p<.01?3:2)}`,none=W.n===0&&O.n===0;
- $('#f1rt').textContent=none?`None of the ${fmt(W.m+O.m)} Pump.fun launches still trading on ${d0} was still trading on ${d1}, with SHED's warning signs or without.`
-  :tell?`Pump.fun launches with SHED's warning signs lasted ${sw<so?'less':'more'} often. Of those still trading on ${d0}, ${of(W)} with signs still traded on ${d1}, against ${of(O)} without.`
-  :`SHED's warning signs didn't tell which Pump.fun launches lasted. Of those still trading on ${d0}, ${of(W)} with signs still traded on ${d1}, and ${of(O)} without.`;
+ $('#f1rt').textContent=none?`${later} SHED checked those ${fmt(ch.m)} again: none of the ${fmt(W.m+O.m)} it could judge still traded on ${d1}, with its warning signs or without.`
+  :`${later} SHED checked those ${fmt(ch.m)} again. With its warning signs, ${of(W)} still traded on ${d1}; without, ${of(O)}. ${tell?`Launches with the signs lasted ${sw<so?'less':'more'} often.`:"The signs didn't tell who would last."}`;
  const u=W.liquidity_unknown+O.liquidity_unknown,j=W.could_not_judge+O.could_not_judge,be=n=>n===1?'is':'are',split=k=>` (${fmt(W[k])} with signs, ${fmt(O[k])} without)`,
   left=u&&j?` ${fmt(u)} traded with liquidity unknown${split('liquidity_unknown')} and ${fmt(j)} couldn't be judged${split('could_not_judge')}; neither count includes them.`
   :u?` ${fmt(u)} traded with liquidity unknown${split('liquidity_unknown')} and ${be(u)} in neither count.`:j?` ${fmt(j)} couldn't be judged${split('could_not_judge')} and ${be(j)} in neither count.`:'',
@@ -5824,8 +5825,9 @@ function censusLine(c){
   // design edit 104: the head count as a patch of about N/m scales; since judge review #6 (atomiquest, 12 Dec) no red scale among
   // them, as one red in N/m drew the "1 in N" rate the words say this isn't: the patch is just the crowd
   {const rq=h.m?h.n_high/h.m:null,one=rq==null?null:rq<100?Math.round(rq):+rq.toPrecision(2);
-   findSet(1,`tokens launched on Pump.fun from ${day(from)} to ${day(cut)}. ${day(at)===day(cut)?'That day':`On ${day(at)}`}, ${h.m?`at least ${fmt(h.m)} of them still traded`:'none of them was found still trading'}.`,
-    ["A head count across every age, not a survival rate: launches counted on Solana, survivors from CoinGecko's lists."],about(h.n),one?{n:one,red:0,rest:'dark',label:`A crowd of scales for the ${about(h.n)} launches; no rate drawn`}:null)}
+   // (atomiquest, 12 Dec: the card was hard to follow; plain words, the day named, the caveat said as a reason)
+   findSet(1,`tokens launched on Pump.fun from ${day(from)} to ${day(cut)}. On ${day(at)}, ${h.m?`at least ${fmt(h.m)} of them still traded`:'none of them was found still trading'}.`,
+    ["Not a survival rate, since old and new tokens are counted together. Launches counted on Solana; those still trading found in CoinGecko's lists."],about(h.n),one?{n:one,red:0,rest:'dark',label:`A crowd of scales for the ${about(h.n)} launches; no rate drawn`}:null)}
  // How we count, "Warning signs" (design edit 106): the recheck, until its result (recheckLine) replaces the sentence
  {const sp=$('#hwrc');if(sp&&h.m){sp.textContent=` A recheck due from ${dayOf(cut+7*DAYMS)} judges the ${fmt(h.m)} Pump.fun launches still trading on ${dayOf(cut)} again: did the signs tell who lasted?`;sp.hidden=false}}
  findSync()}

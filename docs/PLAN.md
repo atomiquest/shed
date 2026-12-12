@@ -1599,6 +1599,8 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 *Also 12 Dec (OG SHED, same go):* the October finding ("1 in 1,000") now says why it is an October week: "The launches SHED follows from birth first turn 30 days old on 31 Dec, so this is an earlier week, listed from Solana itself." The date is computed (`MONTH_FROM`, from the snapshot's `followed_since`), and the sentence goes once SHED's own 30-day figures start (`MONTH`). Checked at 1,440 and 390, motion on and reduced: zero console errors, no sideways scroll.
 
+*Also 12 Dec (OG SHED, same go):* the census card ("1.4 million") was hard to follow, so it now reads in order: "tokens launched on Pump.fun from 1 Nov to 4 Dec. On 4 Dec, at least 280 of them still traded." / "Not a survival rate, since old and new tokens are counted together. Launches counted on Solana; those still trading found in CoinGecko's lists." / "A week later SHED checked those 280 again. With its warning signs, 8 of 30 still traded on 11 Dec; without, 90 of 246. The signs didn't tell who would last." Every figure and date computed as before (the gap in days from the two check times); the How we count fold keeps the ranges, the test and the 4 with liquidity unknown. Checked at 1,440 and 390, motion on and reduced: zero console errors, no sideways scroll.
+
 *Changes (not allowed now), ranked:*
   1. A Solana Action or Blink for the token check. Solana.
   2. A reason to return: watch a token or wallet, or a weekly per-launchpad line once the sample can separate them. Usefulness.
