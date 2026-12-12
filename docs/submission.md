@@ -16,7 +16,7 @@ https://x.com/atomiquest/status/2130711759648432457
 
 ## Project name and one-line pitch
 
-SHED: the long tail doesn't last long. Every Solana launchpad token is a scale on a gecko: it climbs the back while it trades and falls into the tail when it stops.
+SHED: the long tail doesn't last long, and trading alone isn't proof of life. Every Solana launchpad token is a scale on a gecko: it climbs the back while it trades and falls into the tail when it stops.
 
 ## What role does Coingecko API play in your project?
 
