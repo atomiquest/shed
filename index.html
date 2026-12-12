@@ -3966,12 +3966,19 @@ function drawCard(t,logo){cwStart();
   if(mint){ca.title=mint;ca.setAttribute('aria-label','Copy address '+mint)}else{ca.removeAttribute('title');ca.removeAttribute('aria-label')}}
  viewLink(t)}
 // the token on CoinGecko: its coin page if it has one, otherwise its main pool on GeckoTerminal (not in the picture)
-function viewLink(t){cardFill(t);const vw=$('#view'),utm='?utm_source=shed&utm_medium=referral',live=!isSample(),vn=$('#vnote');vn.hidden=true;vn.textContent='';
+function viewLink(t){cardFill(t);const vw=$('#view'),utm='?utm_source=shed&utm_medium=referral',live=!isSample(),vn=$('#vnote'),notes=[];vn.hidden=true;vn.textContent='';
+ // no warning signs (atomiquest, 12 Dec: a card with none read as a clean bill, and the pool page's warning about the other token
+ // as one about this token): under the card, never in the picture, say what SHED checked, and that it isn't a verdict. Only for a
+ // token trading at the snapshot whose every sign was read (ws an empty list, none unmeasured), as the picture shows signs (sg)
+ {const TT=t.series?tNow(t):T,w=t.w;if(live&&MODE!=='wallet'&&!(t.D<=TT)&&!t.ny&&!Number.isFinite(t.D)&&w&&Array.isArray(t.ws)&&!t.ws.length&&!(t.wu||[]).length)
+   notes.push(`None of SHED's ${fmt(SIGN_IDS.length)} warning signs showed${w.ma==='no'&&w.fa==='no'?`; it has no mint or freeze authority (${w.ao==='chain'?'read on Solana':"CoinGecko's data"})`:''}. That's what SHED checked, not a verdict on the token.`)}
  if(live&&t.cg){vw.href=`https://www.coingecko.com/en/coins/${t.cg}${utm}`;vw.textContent='View on CoinGecko';vw.hidden=false}
  else if(live&&t.pool){vw.href=`https://www.geckoterminal.com/solana/pools/${t.pool}${utm}`;vw.textContent='View on GeckoTerminal';vw.hidden=false;
-  // its own pool, which CoinGecko names the other way round (design edit 67): say so, so the pair's order doesn't read as another token's market
-  if(t.pn){const pr=t.pn.split(' / '),q=pr.length===2?pr[0].trim():'',tk=cash(t.tick);vn.textContent=q?`GeckoTerminal names this pool \u201c${t.pn}\u201d: ${tk} launched priced in ${q}, so this is ${tk}'s own market.`:`GeckoTerminal names this pool \u201c${t.pn}\u201d, the other way round: it is ${tk}'s own market, paired with the token it launched priced in.`;vn.hidden=false}}
- else{vw.removeAttribute('href');vw.hidden=true}}
+  // its own pool, which CoinGecko names the other way round (design edit 67): say so, so the pair's order doesn't read as another token's market;
+  // and GeckoTerminal's pool page leads with the token named first, so its warnings there are about that token (atomiquest, 12 Dec)
+  if(t.pn){const pr=t.pn.split(' / '),q=pr.length===2?pr[0].trim():'',tk=cash(t.tick);notes.push(q?`GeckoTerminal names this pool \u201c${t.pn}\u201d: ${tk} launched priced in ${q}, so this is ${tk}'s own market. The page leads with ${q}, so what it says about the token is about ${q}.`:`GeckoTerminal names this pool \u201c${t.pn}\u201d, the other way round: it is ${tk}'s own market, paired with the token it launched priced in.`)}}
+ else{vw.removeAttribute('href');vw.hidden=true}
+ if(notes.length){vn.replaceChildren(...notes.flatMap((x,i)=>i?[document.createElement('br'),x]:[x]));vn.hidden=false}}
 // the slim snapshot's cards folder (CARDS_AT): each scene token's main pool and logo, keyed by mint, in parts by mint; a part
 // is loaded once, at the first card that needs it (t.cd), and a failed load is tried again at the next card. cardFill puts
 // them on the token object the card is drawn from (a period's tokens are copies of the scene's, so each copy is filled
