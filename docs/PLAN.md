@@ -1597,6 +1597,8 @@ After submitting: keep the site and the data job running. Winners are announced 
 
 *After judge review #6 (12 Dec, OG SHED, at atomiquest's go to make the page clear for users and judges):* the numbers block's two pale rows, which look alike because on the gecko they are the same pale, now say where their scales are: "Dropped off" with "in the tail", "About to stop" with "still on the back". The row notes now show in their intended style (muted, 15 px; `.nrows span` had overridden `.nnote`, so "N with warning signs" showed full size too), and on phones (under 550 px) a row whose label, note and "See which" don't fit wraps between them instead of cutting "See which" off behind an ellipsis (it was cut off at 390 when the warning-sign note showed). Checked at 320, 390, 768 and 1,440, motion on and reduced: zero console errors, no sideways scroll, nothing clipped; `npm test` passes.
 
+*Also 12 Dec (OG SHED, same go):* the October finding ("1 in 1,000") now says why it is an October week: "The launches SHED follows from birth first turn 30 days old on 31 Dec, so this is an earlier week, listed from Solana itself." The date is computed (`MONTH_FROM`, from the snapshot's `followed_since`), and the sentence goes once SHED's own 30-day figures start (`MONTH`). Checked at 1,440 and 390, motion on and reduced: zero console errors, no sideways scroll.
+
 *Changes (not allowed now), ranked:*
   1. A Solana Action or Blink for the token check. Solana.
   2. A reason to return: watch a token or wallet, or a weekly per-launchpad line once the sample can separate them. Usefulness.

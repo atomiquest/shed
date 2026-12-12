@@ -5905,7 +5905,9 @@ function findings(){const wd=n=>['','one','two','three','four','five','six','sev
    // design edit 104: the figure on its own ("1 in 1,000"), one scale per launch, the survivors red
    const N30=A('30').n,K30=k('30');fig=K30===1?`1 in ${fmt(N30)}`:K30===0?`None of ${fmt(N30)}`:`${fmt(K30)} of ${fmt(N30)}`;
    s=`Pump.fun launches from ${span}, picked at random, ${K30===1?'was':'were'} still trading 30 days later.`;
-   n=[tabLink(`${fmt(k('1'))} after a day, ${fmt(k('7'))} after a week${MKR?', judged by trading alone':''}.`,true)];pat={n:N30,red:K30,rest:'dark',per:true}}
+   // why October (atomiquest, 12 Dec): until the launches SHED follows from birth reach 30 days, say so, with the date computed
+   const why=!MONTH&&MONTH_FROM?`The launches SHED follows from birth first turn 30 days old on ${dayOf(MONTH_FROM)}, so this is an earlier week, listed from Solana itself. `:'';
+   n=[why,tabLink(`${fmt(k('1'))} after a day, ${fmt(k('7'))} after a week${MKR?', judged by trading alone':''}.`,true)];pat={n:N30,red:K30,rest:'dark',per:true}}
   findSet(4,s,n,fig,pat)}
  findSync()}
 try{findings()}catch(e){for(const i of [3,4,5])findSet(i,null);findSync()}
