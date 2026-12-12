@@ -1595,6 +1595,8 @@ After submitting: keep the site and the data job running. Winners are announced 
   2. **Done (12 Dec, OG SHED: the paragraph now opens "In the data run of 8 Dec, 14:05 UTC", the run the section's intro already names).** **Date or update METHOD's "Liquidity at the 24-hour mark, counted":** its 106 / 14 and "14 of the 5,098" have no date and differ from the page's 21 of 146; give their snapshot, as "Under a looser rule" does. Execution.
   3. **Done (12 Dec, OG SHED: removed; `scripts/capture.mjs` and `scripts/screenshots.mjs` still write it if run).** **Remove or retake `docs/screenshots/findings-1440.png`:** not embedded, from 8 Dec, with the dropped ratio and old counts. Execution (minor).
 
+*After judge review #6 (12 Dec, OG SHED, at atomiquest's go to make the page clear for users and judges):* the numbers block's two pale rows, which look alike because on the gecko they are the same pale, now say where their scales are: "Dropped off" with "in the tail", "About to stop" with "still on the back". The row notes now show in their intended style (muted, 15 px; `.nrows span` had overridden `.nnote`, so "N with warning signs" showed full size too), and on phones (under 550 px) a row whose label, note and "See which" don't fit wraps between them instead of cutting "See which" off behind an ellipsis (it was cut off at 390 when the warning-sign note showed). Checked at 320, 390, 768 and 1,440, motion on and reduced: zero console errors, no sideways scroll, nothing clipped; `npm test` passes.
+
 *Changes (not allowed now), ranked:*
   1. A Solana Action or Blink for the token check. Solana.
   2. A reason to return: watch a token or wallet, or a weekly per-launchpad line once the sample can separate them. Usefulness.

@@ -181,7 +181,7 @@ section[tabindex="-1"]:focus,details[tabindex="-1"]:focus,footer[tabindex="-1"]:
 .nrows li[hidden]{display:none}.nrows li .sw{width:12px;height:12px;margin:0;vertical-align:0;outline:1px solid color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:0}.nrows span{color:var(--ink);font:500 17px Figtree,sans-serif}.nrows b{color:var(--ink);font:700 24px Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums;text-align:right}
 .alive{position:relative;margin-left:10px;padding:0;border:0;background:none;color:var(--skin2);font:500 15px Figtree,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.alive::after{content:"";position:absolute;inset:-12px -4px}.alive[hidden]{display:none}
 .alive:hover,.alive[aria-expanded=true]{text-decoration-thickness:2px}
-.nnote{margin-left:10px;color:var(--mute);font-size:15px}.nnote[hidden]{display:none}.nrows li>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nnote{margin-left:10px;color:var(--mute);font-size:15px}.nrows .nnote{color:var(--mute);font-size:15px}.nnote[hidden]{display:none}.nrows li>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nums .srcnote{margin:10px 0 0;max-width:56ch}
 .strip{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:start;padding:40px 0 8px}
 .strip #play{min-width:108px;margin-top:-12px}
@@ -461,6 +461,9 @@ dialog canvas{display:block;width:100%;height:auto;border-radius:10px}
 /* under 510 the legend's red and pale entries (472 px on one line since design edit 61's longer red entry, 429 before) no longer fit beside the page's margins: the pale one takes its own line
    (design edit 83: with "SHED's labels:" before them, 567 px: under 550, and from 861 to 1,159) */
 @media(max-width:549px),(min-width:861px) and (max-width:1159px){.legend .lgp{display:block}.legend .sw.p{margin-left:0}}
+/* phones (atomiquest, 12 Dec): a row whose label, note and "See which" don't fit on one line wraps between them, rather than cut
+   "See which" off behind an ellipsis */
+@media(max-width:549px){.nrows li>span{white-space:normal}.nrows li>span>*{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.per button{transition:none}.btn:hover{filter:none}.how summary::before{transition:none}}
 /* design edit 91 on phones (designer): the headline two lines, the strip's button narrower, the wallet box tighter with the input
    full width and Check and Connect wallet side by side */
@@ -553,6 +556,8 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <h1 class="prob" id="prob"><span>The long tail doesn't last long.</span></h1>
    <p class="lede" id="lede">Each scale is one Solana launch. It climbs the gecko's back while the token trades and falls into the tail when it stops. Launch lists drop dead tokens after about a week; SHED follows each launch from its first days, so the dead stay counted. For anyone choosing a launchpad, checking a token or a wallet, or writing about how long launches last.</p>
   </header>
+  <!-- (atomiquest, 12 Dec: the two pale rows looked the same; on the gecko they are the same pale, so each row says where its
+       scales are: dropped off in the tail, about to stop still on the back) -->
   <!-- design edit 91: the numbers block, in place of the sentence. Every count from countAt (nums()); the rows' dots and the bar
        are the gecko's own colours, so the rows are the legend -->
   <section class="nums" id="stat" aria-label="The numbers">
@@ -560,8 +565,8 @@ s.onerror=function(){q=null};document.head.appendChild(s)})();
    <p class="nbig"><b id="nn">0</b> <span id="nnl"></span></p>
    <div class="nbar" id="nbar" aria-hidden="true"><i class="d"></i><i class="l"></i><i class="y"></i><i class="r"></i><i class="u"></i></div>
    <ul class="nrows" id="nrows">
-    <li id="nr-d"><i class="sw p"></i><span>Dropped off</span><b></b></li>
-    <li id="nr-l"><i class="sw p"></i><span>About to stop</span><b></b></li>
+    <li id="nr-d"><i class="sw p"></i><span>Dropped off<span class="nnote">in the tail</span></span><b></b></li>
+    <li id="nr-l"><i class="sw p"></i><span>About to stop<span class="nnote">still on the back</span></span><b></b></li>
     <li id="nr-y"><i class="sw n"></i><span>Too young to tell</span><b></b></li>
     <li id="nr-r"><i class="sw r"></i><span>Still trading<span class="nnote" id="nrw" hidden></span><button class="alive" id="alive" type="button" aria-expanded="false" aria-controls="alist" hidden><span class="sr" id="alivet"></span><span aria-hidden="true">See which</span></button></span><b></b></li>
    </ul>
