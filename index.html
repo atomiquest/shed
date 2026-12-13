@@ -25,6 +25,15 @@
 <meta name="twitter:description" content="The long tail doesn't last long. Each scale on this gecko is a Solana launchpad token: it climbs while trading and falls into the tail when it stops. Live CoinGecko data.">
 <meta name="twitter:image" content="https://shedgecko.app/assets/og-image.png">
 <meta name="twitter:image:alt" content="A green day gecko covered in small tiled scales climbs a dark bark tree trunk on a diagonal, its long tail ending in a curl. On the left, the wordmark SHED in heavy green capitals, its D a scale with a hole and a golden gecko eye looking out of it, and the words: Each scale is one Solana launchpad token. The long tail doesn't last long.">
+<!-- Speed (13 Dec): the data starts downloading here, while the rest of this page is still arriving, instead of after all of
+     it has been read (the page's script sits at its end). The page's script takes these if they are there and fetches as
+     before if not. "no-cache" still asks the server every time, but an unchanged file comes back as a short "not modified"
+     in place of the whole download ("no-store" fetched all of it on every visit). -->
+<script>
+(function(){try{var j=function(u,o){return fetch(u,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};
+window.SHED_EARLY={snap:j('data/snapshot.json',{cache:'no-cache'}),ss30:j('data/sample-30day-summary.json',{cache:'no-cache'}),cov:j('data/coverage.json')}}catch(e){}})();
+</script>
+<link rel="modulepreload" href="lib/snapshot-format.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Figtree:wght@400;500;600;700&display=swap">
@@ -710,15 +719,16 @@ const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.i
 const R=mul(20261201);
 const gauss=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
 // one day of new pools per launchpad on CoinGecko (data/coverage.json, 2 Dec): only the launchpad rows' order comes from it
-const COVP=fetch('data/coverage.json').then(r=>r.ok?r.json():null).catch(()=>null);
+const EARLY=window.SHED_EARLY||{};
+const COVP=EARLY.cov||fetch('data/coverage.json').then(r=>r.ok?r.json():null).catch(()=>null);
 // the snapshot in either form: lib/snapshot-format.js reads the slim one (4 Dec) back into exactly the plain one, whose token
 // fields the page reads; the slim one keeps each token's main pool and logo in a cards folder, a part loaded when a card opens (CARDS)
 const SFMT=import('./lib/snapshot-format.js').catch(()=>null);
-const snapRaw=await fetch('data/snapshot.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),SF=await SFMT;
+const snapRaw=await(EARLY.snap||fetch('data/snapshot.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)),SF=await SFMT;
 const snap=(()=>{if(!snapRaw||!SF)return snapRaw&&Array.isArray(snapRaw.tokens)?snapRaw:null;try{return SF.unpackSnapshot(snapRaw)}catch(e){return null}})();
 const CARDS_AT=SF&&snapRaw?SF.cardsInfo(snapRaw):null;
 const LIVE=!!(snap&&Array.isArray(snap.tokens)&&snap.tokens.length);
-const SS30=await fetch('data/sample-30day-summary.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const SS30=await(EARLY.ss30||fetch('data/sample-30day-summary.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null));
 const STEP=2,TAU=Math.PI*2,DAYMS=864e5;let DAYS=LIVE?(+snap.window_days||30):30,T0=LIVE?Date.parse(snap.window_start):Date.UTC(2026,10,1);
 
 /* ---------- data: CoinGecko snapshot when present, otherwise sample data ---------- */
